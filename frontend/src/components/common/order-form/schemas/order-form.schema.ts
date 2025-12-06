@@ -5,6 +5,37 @@ import { PaymentMethod } from "@/lib/shared/enums/order.enums"
 const paymentMethodValues = Object.values(PaymentMethod) as [PaymentMethod, ...PaymentMethod[]]
 
 /**
+ * Validation schema cho số điện thoại Việt Nam
+ * Hỗ trợ các format:
+ * - 0xxxxxxxxx (10 số: 0 + 9 số)
+ * - +84xxxxxxxxx hoặc 84xxxxxxxxx (9 số sau prefix)
+ * - xxxxxxxxx (9 số bắt đầu bằng 3-9)
+ */
+const vietnamesePhoneSchema = z
+  .string()
+  .min(1, "Vui lòng nhập số điện thoại")
+  .refine(
+    (phone) => {
+      if (!phone) return false
+      
+      // Loại bỏ khoảng trắng, dấu gạch ngang, dấu chấm
+      const sanitized = phone.replace(/[\s\-.]/g, "")
+      
+      // Kiểm tra các pattern hợp lệ cho số điện thoại Việt Nam
+      const patterns = [
+        /^0[3-9][0-9]{8}$/, // 0xxxxxxxxx (10 số: 0 + số bắt đầu 3-9 + 8 số)
+        /^(\+84|84)[3-9][0-9]{8}$/, // +84xxxxxxxxx hoặc 84xxxxxxxxx (9 số sau prefix, bắt đầu 3-9)
+        /^[3-9][0-9]{8}$/, // xxxxxxxxx (9 số bắt đầu bằng 3-9)
+      ]
+      
+      return patterns.some((pattern) => pattern.test(sanitized))
+    },
+    {
+      message: "Số điện thoại không hợp lệ. Vui lòng nhập số điện thoại Việt Nam (ví dụ: 0988888888, +84988888888)",
+    }
+  )
+
+/**
  * Schema cho OrderItem trong form
  * OrderItem là item trong đơn hàng, có thể được tạo từ Product hoặc nhập tay
  */
@@ -30,7 +61,7 @@ export const orderItemSchema = z.object({
 export const orderFormSchema = z.object({
   // Customer info
   name: z.string().min(1, "Vui lòng nhập tên khách hàng"),
-  phone: z.string().min(1, "Vui lòng nhập số điện thoại"),
+  phone: vietnamesePhoneSchema,
   email: z
     .string()
     .refine((val) => !val || z.string().email().safeParse(val).success, {
@@ -60,6 +91,13 @@ export const orderFormSchema = z.object({
   shippingFee: z.coerce.number().min(0, "Phí vận chuyển không được âm").default(0),
   freeShipping: z.boolean().default(false),
   paymentMethod: z.enum(paymentMethodValues).default(PaymentMethod.COD),
+
+  // Shipping Config (optional - chỉ dùng khi tạo đơn từ telesales)
+  shippingConfigId: z.string().optional().default(""),
+  providerConfig: z.object({
+    shopId: z.string().optional().default(""),
+    serviceTypeId: z.number().optional().default(2),
+  }).optional().default({ shopId: "", serviceTypeId: 2 }),
 
   // Notes
   notes: z.string().default(""),

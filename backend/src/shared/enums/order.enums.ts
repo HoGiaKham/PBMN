@@ -32,7 +32,8 @@ export enum OrderStatus {
  * Trạng thái vận đơn
  */
 export enum ShipmentStatus {
-  PENDING = "pending", // Chờ xử lý - Vận đơn mới tạo
+  DRAFT = "draft", // Nháp - Vận đơn mới tạo, chưa gửi sang provider
+  PENDING = "pending", // Chờ xử lý - Vận đơn đã gửi sang provider
   PICKING = "picking", // Đang lấy hàng - Shipper đang tới lấy
   PICKED = "picked", // Đã lấy hàng - Đã lấy hàng thành công
   IN_TRANSIT = "in_transit", // Đang vận chuyển - Đang trên đường giao

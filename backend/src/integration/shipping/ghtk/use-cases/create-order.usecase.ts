@@ -3,6 +3,7 @@ import { GHTKClient } from "../ghtk.client";
 import { CreateOrderDto } from "../dtos/create-order.dto";
 import { CreateOrderMapper } from "../mappers/create-order.mapper";
 import { ShipmentResult } from "src/application/shipping/ports/shipping-provider.port";
+import { GHTK_API_ENDPOINTS } from "../constants/ghtk-api.constants";
 
 @Injectable()
 export class CreateOrderUseCase {
@@ -11,28 +12,27 @@ export class CreateOrderUseCase {
   ) {}
 
   async execute(input: CreateOrderDto): Promise<ShipmentResult> {
-    // Frontend gửi providerAddressId (names cho GHTK)
-    // input.customer.providerProvinceId = "Hồ Chí Minh"
-    // input.customer.providerDistrictId = "Quận 1"
-    // input.customer.providerWardId = "Phường Bến Nghé"
-    
+    // Validate required metadata
+    if (!input.providerMetadata?.token) {
+      throw new Error("GHTK token is required in providerMetadata");
+    }
+
+    // Map payload - GHTK sử dụng names (tên) cho addresses
+    // providerProvinceId, providerDistrictId, providerWardId từ frontend đã là names
     const payload = CreateOrderMapper.toGHTK({
       ...input,
-      customerProvinceName: input.customer.providerProvinceId || input.customer.provinceId,
-      customerDistrictName: input.customer.providerDistrictId || input.customer.districtId,
-      customerWardName: input.customer.providerWardId || input.customer.wardId,
+      customerProvinceName: input.customer.providerProvinceId,
+      customerDistrictName: input.customer.providerDistrictId,
+      customerWardName: input.customer.providerWardId,
       pickProvinceName: input.pick.province,
       pickDistrictName: input.pick.district,
       pickWardName: input.pick.ward,
     });
 
-    // Extract token from providerMetadata
-    const token = input.providerMetadata?.token || "";
-
     const response = await this.client.post(
-      "/services/shipment/order/?ver=1.5",
+      `${GHTK_API_ENDPOINTS.CREATE_ORDER}/?ver=1.5`,
       payload,
-      token,
+      input.providerMetadata.token,
     );
 
     // Map response từ GHTK sang ShipmentResult

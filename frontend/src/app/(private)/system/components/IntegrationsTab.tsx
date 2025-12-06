@@ -1,20 +1,19 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
-import Image from "next/image"
-import IntegrationConfigPanel from "./integrations/IntegrationConfigPanel"
-import { IntegrationProvider, getIntegrationType } from "@/lib/shared/enums/integration.enums"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import { CreateIntegrationConfigDto, IntegrationConfig } from "@/features/integration-config"
 import {
-	type IntegrationConfig,
-	type CreateIntegrationConfigDto,
-	updateIntegrationConfig,
 	createIntegrationConfig,
 	deleteIntegrationConfig,
 	getIntegrationConfigs,
 	toggleProviderIntegrations,
+	updateIntegrationConfig,
 } from "@/features/integration-config/services/integration-config.service"
+import { IntegrationProvider, getIntegrationType } from "@/lib/shared/enums/integration.enums"
+import Image from "next/image"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import IntegrationConfigPanel from "./integrations/IntegrationConfigPanel"
 import { IntegrationOption } from "./integrations/types"
-import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 
 const integrationOptions: IntegrationOption[] = [
 	{

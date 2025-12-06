@@ -1,23 +1,22 @@
 "use client"
 
-import { useCallback, useEffect, useMemo, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
-import { getWards, deleteWard, Ward, AddressMapping } from "@/features/address"
-import { queryClientParams } from "@/lib/server"
-import { formatDate } from "@/lib/server"
-import { IntegrationProvider, getProviderName } from "@/lib/shared/enums/integration.enums"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
-import AddressFormModal from "./AddressFormModal"
-import AddressMappingModal from "./AddressMappingModal"
+import { AddressMapping, deleteWard, getWards, Ward } from "@/features/address"
+import { formatDate, queryClientParams } from "@/lib/server"
+import { getProviderName } from "@/lib/shared/enums/integration.enums"
+import { useQuery } from "@tanstack/react-query"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import {
+  LuCirclePlus as CirclePlus,
   LuPencilLine as PencilLine,
   LuTrash2 as Trash2,
-  LuCirclePlus as CirclePlus,
 } from "react-icons/lu"
+import AddressFormModal from "./AddressFormModal"
+import AddressMappingModal from "./AddressMappingModal"
 
 interface WardsTabProps {
   page: number

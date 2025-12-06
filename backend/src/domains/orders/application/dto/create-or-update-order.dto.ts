@@ -1,0 +1,208 @@
+import { Type, Transform } from "class-transformer";
+import {
+  IsArray,
+  IsBoolean,
+  IsEnum,
+  IsNotEmpty,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  ValidateNested,
+  Min,
+} from "class-validator";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
+import {
+  OrderType,
+  PaymentMethod,
+  PaymentStatus,
+  ShippingMethod,
+  ShippingProvider,
+} from "src/shared/enums/order.enums";
+import { CreateOrderItemDto, CreateOrderShipmentItemDto, ShippingAddressDto } from "./create-order.dto";
+
+export class CreateOrUpdateOrderDto {
+  @IsString()
+  @IsOptional()
+  @IsUUID7()
+  orderId?: string; // Nếu có thì update, không có thì create
+
+  // Source information
+  @IsEnum(OrderType)
+  @IsOptional()
+  orderType?: OrderType;
+
+  @IsString()
+  @IsOptional()
+  conversationId?: string;
+
+  @IsString()
+  @IsOptional()
+  sourcePlatformId?: string;
+
+  @IsString()
+  @IsOptional()
+  taskId?: string;
+
+  // Customer information
+  @IsString()
+  @IsOptional()
+  customerId?: string;
+
+  @IsString()
+  @IsOptional()
+  customerName?: string;
+
+  @IsString()
+  @IsOptional()
+  customerPhone?: string;
+
+  @IsString()
+  @IsOptional()
+  customerEmail?: string;
+
+  @IsString()
+  @IsOptional()
+  providerId?: string;
+
+  @IsString()
+  @IsOptional()
+  channelId?: string;
+
+  // Shipping address
+  @IsString()
+  @IsOptional()
+  shippingAddressLine?: string;
+
+  @IsUUID7()
+  @IsOptional()
+  shippingProvinceId?: string;
+
+  @IsUUID7()
+  @IsOptional()
+  shippingDistrictId?: string;
+
+  @IsUUID7()
+  @IsOptional()
+  shippingWardId?: string;
+
+  @IsString()
+  @IsOptional()
+  shippingCountry?: string;
+
+  // Order items
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateOrderItemDto)
+  items: CreateOrderItemDto[];
+
+  // Pricing
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Transform(({ value }) => {
+    if (typeof value === "string") {
+      return parseFloat(value);
+    }
+    return value;
+  })
+  @Type(() => Number)
+  @IsOptional()
+  discount?: number;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Transform(({ value }) => {
+    if (typeof value === "string") {
+      return parseFloat(value);
+    }
+    return value;
+  })
+  @Type(() => Number)
+  @IsOptional()
+  shippingFee?: number;
+
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Transform(({ value }) => {
+    if (typeof value === "string") {
+      return parseFloat(value);
+    }
+    return value;
+  })
+  @Type(() => Number)
+  @IsOptional()
+  tax?: number;
+
+  @IsBoolean()
+  @IsOptional()
+  freeShipping?: boolean;
+
+  // Payment
+  @IsEnum(PaymentStatus)
+  @IsOptional()
+  paymentStatus?: PaymentStatus;
+
+  @IsEnum(PaymentMethod)
+  @IsOptional()
+  paymentMethod?: PaymentMethod;
+
+  // Shipping
+  @IsObject()
+  @ValidateNested()
+  @Type(() => ShippingAddressDto)
+  @IsOptional()
+  shippingAddress?: ShippingAddressDto;
+
+  // Notes
+  @IsString()
+  @IsOptional()
+  notes?: string;
+
+  @IsString()
+  @IsOptional()
+  customerNote?: string;
+
+  // Order Shipment (Optional - chỉ tạo nếu có các field này)
+  @IsEnum(ShippingProvider)
+  @IsOptional()
+  shippingProvider?: ShippingProvider;
+
+  @IsEnum(ShippingMethod)
+  @IsOptional()
+  shippingMethod?: ShippingMethod;
+
+  @IsString()
+  @IsOptional()
+  configId?: string;
+
+  @IsString()
+  @IsOptional()
+  shopId?: string;
+
+  @IsNumber()
+  @IsOptional()
+  serviceTypeId?: number;
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => CreateOrderShipmentItemDto)
+  @IsOptional()
+  shipmentItems?: CreateOrderShipmentItemDto[];
+
+  @IsString()
+  @IsOptional()
+  providerProvinceId?: string;
+
+  @IsString()
+  @IsOptional()
+  providerDistrictId?: string;
+
+  @IsString()
+  @IsOptional()
+  providerWardId?: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isSendProvider?: boolean; // Flag để gửi shipment sang provider ngay
+}
+

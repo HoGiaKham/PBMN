@@ -45,7 +45,14 @@ export interface OrderShipmentContextValue {
   cancelling: boolean
   
   // Mode
+  isCreateMode: boolean
   isUpdateMode: boolean
+  
+  // Permissions
+  canCreateShipment: boolean
+  canUpdateShipment: boolean
+  canUpdate: boolean
+  canCancelShipment: boolean
 }
 
 const OrderShipmentContext = createContext<OrderShipmentContextValue | null>(null)

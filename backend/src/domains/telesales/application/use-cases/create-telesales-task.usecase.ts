@@ -22,6 +22,7 @@ import { CreateTelesalesTaskDto } from "../dto/create-telesales-task.dto";
 import { DetermineInitialStatusUseCase } from "./determine-initial-status.usecase";
 import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-robin.usecase";
 import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
+import { FindUserOwnerChannelUseCase } from "src/domains/channels/application/use-cases/find-user-owner-channel.usecase";
 
 @Injectable()
 export class CreateTelesalesTaskUseCase {
@@ -31,6 +32,7 @@ export class CreateTelesalesTaskUseCase {
     private readonly resolveUserPool: ResolveUserPoolUseCase,
     private readonly determineInitialStatus: DetermineInitialStatusUseCase,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
+    private readonly findUserOwnerChannel: FindUserOwnerChannelUseCase,
   ) { }
 
   /**
@@ -54,6 +56,7 @@ export class CreateTelesalesTaskUseCase {
       let finalAssignedUserId: string | null = dto.assignedUserId || null;
       let finalGroupUserId: string | null = dto.groupUserId || null;
       let statusId: string | undefined = dto.statusId;
+      let finalAdsUserId: string | undefined = dto.adsUserId;
 
       if (dto.flowId) {
         flow = await flowRepo.findOne({
@@ -172,6 +175,13 @@ export class CreateTelesalesTaskUseCase {
         }
       }
 
+      // Tìm ads user từ channelId nếu có channelId và chưa có adsUserId
+      // Có thể tìm ngay cả khi không có flowId
+      if (!finalAdsUserId && dto.channelId) {
+        const adsUser = await this.findUserOwnerChannel.execute(dto.channelId);
+        finalAdsUserId = adsUser?.id;
+      }
+
       // PhoneNumberVariants đã là array format
       let phonesArray: PhoneNumberVariants = [];
 
@@ -217,6 +227,7 @@ export class CreateTelesalesTaskUseCase {
           assignedUserId: finalAssignedUserId,
           groupUserId: finalGroupUserId || undefined,
           statusId,
+          adsUserId: finalAdsUserId || undefined,
           isPendingInteraction: true,
           isComplete: false,
           notes,

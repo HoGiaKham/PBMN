@@ -56,166 +56,164 @@ export const CustomerInfoSection = memo(({
 	onWardChange,
 }: CustomerInfoSectionProps) => {
 	return (
-		<div className="h-[80vh] flex flex-col min-h-0 overflow-y-scroll custom-scrollbar rounded-l-md border border-r-0 border-line">
-			<section className="border-r border-line h-full">
-				<header className="flex items-center justify-between border-b border-line px-4 py-3">
-					<div>
-						<p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
-							Khách hàng
-						</p>
-						<h5 className="text-[0.8rem] font-semibold text-slate-900">
-							Thông tin liên hệ & địa chỉ
-						</h5>
-					</div>
-				</header>
-				<div className="p-4 space-y-4">
-					{/* Customer Selector */}
-					{isLookingUpCustomer && (
+		<section className="flex flex-col">
+			<header className="flex items-center justify-between border-b border-line px-4 py-3">
+				<div>
+					<p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
+						Khách hàng
+					</p>
+					<h5 className="text-[0.8rem] font-semibold text-slate-900">
+						Thông tin liên hệ & địa chỉ
+					</h5>
+				</div>
+			</header>
+			<div className="p-4 space-y-4">
+				{/* Customer Selector */}
+				{isLookingUpCustomer && (
+					<div className="space-y-2">
+						<div className="h-4 w-40 bg-slate-200 rounded animate-pulse" />
 						<div className="space-y-2">
-							<div className="h-4 w-40 bg-slate-200 rounded animate-pulse" />
-							<div className="space-y-2">
-								<div className="h-16 bg-slate-200 rounded-df animate-pulse" />
-								<div className="h-10 bg-slate-200 rounded-df animate-pulse" />
-							</div>
-						</div>
-					)}
-					{!isLookingUpCustomer && showCustomerSelector && (
-						<div className="space-y-1.5">
-							{lookupCustomers.length > 0 && (
-								<>
-									<label className="text-xs font-semibold text-slate-600">
-										Khách hàng tìm thấy ({lookupCustomers.length})
-									</label>
-									<div className="space-y-2">
-										{lookupCustomers.map((customer, index) => (
-											<button
-												key={customer.id}
-												type="button"
-												onClick={() => onSelectCustomer(customer)}
-												className={clsx(
-													"w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3",
-													selectedCustomerId === customer.id && "bg-primary/5 border-l-2 border-l-primary"
-												)}
-											>
-												<div className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
-													<span className="text-xs font-semibold text-slate-600">{index + 1}</span>
-												</div>
-												<div className="flex-1 min-w-0">
-													<div className="text-sm font-medium text-slate-900 truncate">
-														{customer.name || "Không có tên"}
-													</div>
-													{customer.phones && customer.phones.length > 0 && (
-														<div className="text-xs text-slate-500 mt-0.5 truncate">
-															{customer.phones.map((p: any, idx: number) => (
-																<span key={idx}>
-																	{p.national || p.international}
-																	{idx < customer.phones!.length - 1 && ", "}
-																</span>
-															))}
-														</div>
-													)}
-												</div>
-												{selectedCustomerId === customer.id && (
-													<div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-														<div className="w-2 h-2 rounded-full bg-white" />
-													</div>
-												)}
-											</button>
-										))}
-									</div>
-								</>
-							)}
-
-							{/* Luôn hiển thị option "Tạo mới" */}
-							<button
-								type="button"
-								onClick={() => onSelectCustomer(null)}
-								className={clsx(
-									"w-full text-left p-2 py-3 rounded border transition-colors flex items-center gap-2",
-									selectedCustomerId === null
-										? "border-primary bg-primary/5 border-solid"
-										: "border-dashed border-line hover:border-primary/50 hover:bg-slate-50"
-								)}
-							>
-								<Plus className="w-3 h-3 text-slate-500 flex-shrink-0" />
-								<span className="text-xs font-semibold text-slate-600 flex-1">
-									Tạo khách hàng mới
-								</span>
-								{selectedCustomerId === null && (
-									<div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-										<div className="w-2 h-2 rounded-full bg-white" />
-									</div>
-								)}
-							</button>
-						</div>
-					)}
-
-					{/* Customer Fields */}
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-						<div className="space-y-1.5">
-							<label className="text-xs font-semibold text-slate-600">Tên khách hàng *</label>
-							<input
-								type="text"
-								value={values.name}
-								onChange={(e) => onFieldChange("name", e.target.value)}
-								placeholder="Nhập tên khách hàng"
-								className="input-normal"
-							/>
-							{errors.name && <p className="text-xs text-red-600">{errors.name.message}</p>}
-						</div>
-						<div className="space-y-1.5">
-							<label className="text-xs font-semibold text-slate-600">Số điện thoại *</label>
-							<PhoneInput
-								value={values.phone}
-								onChange={(value) => onFieldChange("phone", value)}
-								phoneNumbers={availablePhones}
-								placeholder="Số điện thoại"
-							/>
-							{errors.phone && <p className="text-xs text-red-600">{errors.phone.message}</p>}
+							<div className="h-16 bg-slate-200 rounded-df animate-pulse" />
+							<div className="h-10 bg-slate-200 rounded-df animate-pulse" />
 						</div>
 					</div>
+				)}
+				{!isLookingUpCustomer && showCustomerSelector && (
+					<div className="space-y-1.5">
+						{lookupCustomers.length > 0 && (
+							<>
+								<label className="text-xs font-semibold text-slate-600">
+									Khách hàng tìm thấy ({lookupCustomers.length})
+								</label>
+								<div className="space-y-2">
+									{lookupCustomers.map((customer, index) => (
+										<button
+											key={customer.id}
+											type="button"
+											onClick={() => onSelectCustomer(customer)}
+											className={clsx(
+												"w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3",
+												selectedCustomerId === customer.id && "bg-primary/5 border-l-2 border-l-primary"
+											)}
+										>
+											<div className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
+												<span className="text-xs font-semibold text-slate-600">{index + 1}</span>
+											</div>
+											<div className="flex-1 min-w-0">
+												<div className="text-sm font-medium text-slate-900 truncate">
+													{customer.name || "Không có tên"}
+												</div>
+												{customer.phones && customer.phones.length > 0 && (
+													<div className="text-xs text-slate-500 mt-0.5 truncate">
+														{customer.phones.map((p: any, idx: number) => (
+															<span key={idx}>
+																{p.national || p.international}
+																{idx < customer.phones!.length - 1 && ", "}
+															</span>
+														))}
+													</div>
+												)}
+											</div>
+											{selectedCustomerId === customer.id && (
+												<div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+													<div className="w-2 h-2 rounded-full bg-white" />
+												</div>
+											)}
+										</button>
+									))}
+								</div>
+							</>
+						)}
 
-					{/* Address Section */}
-					<CustomerAddressSection
-						control={control}
-						values={values}
-						errors={errors}
-						provinces={provinces}
-						districts={districts}
-						wards={wards}
-						isProvincesLoading={isProvincesLoading}
-						isDistrictsLoading={isDistrictsLoading}
-						isWardsLoading={isWardsLoading}
-						onProvinceChange={onProvinceChange}
-						onDistrictChange={onDistrictChange}
-						onWardChange={onWardChange}
-						onFieldChange={onFieldChange}
-					/>
+						{/* Luôn hiển thị option "Tạo mới" */}
+						<button
+							type="button"
+							onClick={() => onSelectCustomer(null)}
+							className={clsx(
+								"w-full text-left p-2 py-3 rounded border transition-colors flex items-center gap-2",
+								selectedCustomerId === null
+									? "border-primary bg-primary/5 border-solid"
+									: "border-dashed border-line hover:border-primary/50 hover:bg-slate-50"
+							)}
+						>
+							<Plus className="w-3 h-3 text-slate-500 flex-shrink-0" />
+							<span className="text-xs font-semibold text-slate-600 flex-1">
+								Tạo khách hàng mới
+							</span>
+							{selectedCustomerId === null && (
+								<div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+									<div className="w-2 h-2 rounded-full bg-white" />
+								</div>
+							)}
+						</button>
+					</div>
+				)}
 
-					{/* Notes */}
-					<div className="border-t border-line pt-4 space-y-4">
-						<div className="space-y-1.5">
-							<label className="text-xs font-semibold text-slate-600">Ghi chú nội bộ</label>
-							<textarea
-								value={values.notes}
-								onChange={(e) => onFieldChange("notes", e.target.value)}
-								placeholder="Nhập ghi chú nội bộ..."
-								className="w-full input-normal min-h-[100px]"
-							/>
-						</div>
-						<div className="space-y-1.5">
-							<label className="text-xs font-semibold text-slate-600">Ghi chú cho khách</label>
-							<textarea
-								value={values.customerNote}
-								onChange={(e) => onFieldChange("customerNote", e.target.value)}
-								placeholder="Thông tin gửi khách hàng..."
-								className="w-full input-normal min-h-[100px]"
-							/>
-						</div>
+				{/* Customer Fields */}
+				<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+					<div className="space-y-1.5">
+						<label className="text-xs font-semibold text-slate-600">Tên khách hàng *</label>
+						<input
+							type="text"
+							value={values.name}
+							onChange={(e) => onFieldChange("name", e.target.value)}
+							placeholder="Nhập tên khách hàng"
+							className="input-normal"
+						/>
+						{errors.name && <p className="text-xs text-red-600">{errors.name.message}</p>}
+					</div>
+					<div className="space-y-1.5">
+						<label className="text-xs font-semibold text-slate-600">Số điện thoại *</label>
+						<PhoneInput
+							value={values.phone}
+							onChange={(value) => onFieldChange("phone", value)}
+							phoneNumbers={availablePhones}
+							placeholder="Số điện thoại"
+						/>
+						{errors.phone && <p className="text-xs text-red-600">{errors.phone.message}</p>}
 					</div>
 				</div>
-			</section>
-		</div>
+
+				{/* Address Section */}
+				<CustomerAddressSection
+					control={control}
+					values={values}
+					errors={errors}
+					provinces={provinces}
+					districts={districts}
+					wards={wards}
+					isProvincesLoading={isProvincesLoading}
+					isDistrictsLoading={isDistrictsLoading}
+					isWardsLoading={isWardsLoading}
+					onProvinceChange={onProvinceChange}
+					onDistrictChange={onDistrictChange}
+					onWardChange={onWardChange}
+					onFieldChange={onFieldChange}
+				/>
+
+				{/* Notes */}
+				<div className="border-t border-line pt-4 space-y-4">
+					<div className="space-y-1.5">
+						<label className="text-xs font-semibold text-slate-600">Ghi chú nội bộ</label>
+						<textarea
+							value={values.notes}
+							onChange={(e) => onFieldChange("notes", e.target.value)}
+							placeholder="Nhập ghi chú nội bộ..."
+							className="w-full input-normal min-h-[100px]"
+						/>
+					</div>
+					<div className="space-y-1.5">
+						<label className="text-xs font-semibold text-slate-600">Ghi chú cho khách</label>
+						<textarea
+							value={values.customerNote}
+							onChange={(e) => onFieldChange("customerNote", e.target.value)}
+							placeholder="Thông tin gửi khách hàng..."
+							className="w-full input-normal min-h-[100px]"
+						/>
+					</div>
+				</div>
+			</div>
+		</section>
 	)
 })
 

@@ -2,7 +2,7 @@
 
 import { showErrorToast } from "@/components/common/ToastMessage"
 import Modal from "@/components/common/modal/Modal"
-import { TelesaleOrderForm } from "@/components/common/order-form"
+import { TelesaleOrderForm } from "@/components/common/order-telesale"
 import { OrderFormSkeleton } from "@/components/common/order-form/OrderFormSkeleton"
 import { TelesalesTask } from "@/features/telesales/types"
 import type { Order } from "@/features/orders"

@@ -19,6 +19,8 @@ import { UpdateShipmentUseCase } from "../../application/use-cases/update-shipme
 import { CalculateShippingFeeUseCase } from "../../application/use-cases/calculate-shipping-fee.usecase";
 import { CalculateMultipleShippingFeeUseCase } from "../../application/use-cases/calculate-multiple-shipping-fee.usecase";
 import { CancelShipmentUseCase } from "../../application/use-cases/cancel-shipment.usecase";
+import { CreateOrUpdateShipmentUseCase } from "../../application/use-cases/create-or-update-shipment.usecase";
+import { CreateOrUpdateShipmentDto } from "../../application/dto/create-or-update-shipment.dto";
 import { OrderShipmentRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IOrderShipmentRepository } from "../../domain/repositories/order-shipment.repository.interface";
 import { Inject } from "@nestjs/common";
@@ -32,16 +34,23 @@ export class OrderShipmentsController {
     private readonly calculateShippingFee: CalculateShippingFeeUseCase,
     private readonly calculateMultipleShippingFee: CalculateMultipleShippingFeeUseCase,
     private readonly cancelShipment: CancelShipmentUseCase,
+    private readonly createOrUpdateShipment: CreateOrUpdateShipmentUseCase,
     @Inject(OrderShipmentRepositoryToken)
     private readonly shipmentRepository: IOrderShipmentRepository,
   ) { }
 
   @Post()
+  async createOrUpdate(@CurrentUserId() userId: string, @Body() dto: CreateOrUpdateShipmentDto) {
+    return this.createOrUpdateShipment.execute(userId, dto);
+  }
+
+  // Keep old endpoints for backward compatibility
+  @Post("create")
   async create(@CurrentUserId() userId: string, @Body() dto: CreateShipmentDto) {
     return this.createShipment.execute(userId, dto);
   }
 
-  @Put()
+  @Put("update")
   async update(@CurrentUserId() userId: string, @Body() dto: UpdateShipmentDto) {
     return this.updateShipment.execute(userId, dto);
   }

@@ -33,6 +33,8 @@ import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-ord
 import { DeleteOrderUseCase } from "../../application/use-cases/delete-order.usecase";
 import { GetOrderStatisticsUseCase } from "../../application/use-cases/get-order-statistics.usecase";
 import { GetOrderDashboardUseCase } from "../../application/use-cases/get-order-dashboard.usecase";
+import { CreateOrUpdateOrderUseCase } from "../../application/use-cases/create-or-update-order.usecase";
+import { CreateOrUpdateOrderDto } from "../../application/dto/create-or-update-order.dto";
 
 @Controller("orders")
 @UseGuards(JwtAuthGuard)
@@ -49,11 +51,12 @@ export class OrdersController {
     private readonly deleteOrder: DeleteOrderUseCase,
     private readonly getOrderStatistics: GetOrderStatisticsUseCase,
     private readonly getOrderDashboard: GetOrderDashboardUseCase,
+    private readonly createOrUpdateOrder: CreateOrUpdateOrderUseCase,
   ) {}
 
   @Post()
-  async create(@CurrentUserInfo() user: User, @Body() dto: CreateOrderDto) {
-    return this.createOrder.execute(user.id, dto);
+  async createOrUpdate(@CurrentUserInfo() user: User, @Body() dto: CreateOrUpdateOrderDto) {
+    return this.createOrUpdateOrder.execute(user.id, dto);
   }
 
   @Get()
@@ -105,6 +108,7 @@ export class OrdersController {
     return this.findOrderById.execute(id);
   }
 
+  // Keep PUT for backward compatibility, but recommend using POST createOrUpdate
   @Put(":id")
   async update(
     @Param("id") id: string,

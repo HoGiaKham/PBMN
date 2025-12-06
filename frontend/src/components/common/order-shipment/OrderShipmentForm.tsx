@@ -7,16 +7,15 @@ import { getOrderById } from "@/features/orders"
 import { showToast } from "@/components/common/ToastMessage"
 import { OrderShipmentProvider } from "./context/OrderShipmentContext"
 import { useOrderShipmentForm } from "./hooks/useOrderShipmentForm"
-import CustomerDisplaySection from "./components/CustomerDisplaySection"
-import CustomerInfoSection from "./components/CustomerInfoSection"
-import OrderSummarySection from "./components/OrderSummarySection"
-import { OrderAddressSection, GHNMappedAddressSection, GHTKMappedAddressSection, VTPMappedAddressSection } from "./components/address-sections"
-import ShippingConfigSection from "./components/ShippingConfigSection"
-import OrderItemsSection from "./components/OrderItemsSection"
-import NotesSection from "./components/NotesSection"
-import PackageSummarySection from "./components/PackageSummarySection"
-import FormActions from "./components/FormActions"
-import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
+import OrderSummarySection from "./components/order-default/OrderSummarySection"
+import CustomerDisplaySection from "./components/order-default/CustomerDisplaySection"
+import CustomerInfoSection from "./components/order-change/CustomerInfoSection"
+import ShippingConfigSection from "./components/order-change/ShippingConfigSection"
+import OrderItemsSection from "./components/order-default/OrderItemsSection"
+import OrderShipmentItemsSection from "./components/order-change/OrderShipmentItemsSection"
+import NotesSection from "./components/order-change/NotesSection"
+import PackageSummarySection from "./components/order-change/PackageSummarySection"
+import FormActions from "./components/order-change/FormActions"
 import type { OrderShipmentFormProps } from "./types"
 
 /**
@@ -44,6 +43,43 @@ const OrderShipmentForm = memo(({
   })
 
   const order = useMemo(() => fetchedOrder || initialOrder, [fetchedOrder, initialOrder])
+
+  // Tính toán các quyền dựa trên order status và shipment status
+  // Nhân viên kho chỉ có thể edit shipment khi order status khác NEW
+  const shipmentPermissions = useMemo(() => {
+    const currentShipment = order?.currentShipment
+    const shipmentStatus = currentShipment?.status
+    const orderStatus = order?.orderStatus
+    
+    // Nhân viên kho chỉ có thể edit khi order status khác NEW
+    const canEdit = orderStatus !== "new"
+    
+    // Có thể tạo vận đơn: chưa có shipment hoặc shipment là DRAFT
+    const canCreateShipment = canEdit && (!currentShipment || shipmentStatus === "draft")
+    
+    // Có thể cập nhật vận đơn: có shipment (bất kỳ status nào, trừ cancelled)
+    const canUpdateShipment = canEdit && !!currentShipment && shipmentStatus !== "cancelled"
+    
+    // Có thể hủy vận đơn: có shipment, đã gửi sang provider (khác DRAFT và CANCELLED)
+    const canCancelShipment = canEdit && !!currentShipment && 
+                              shipmentStatus !== "cancelled" && 
+                              shipmentStatus !== "draft"
+    
+    // Có thể gửi vận đơn: order status là CONFIRMED hoặc shipment status là DRAFT
+    const canSendShipment = canEdit && (
+      orderStatus === "confirmed" || 
+      shipmentStatus === "draft"
+    )
+    
+    return {
+      canEdit,
+      canCreateShipment,
+      canUpdateShipment,
+      canUpdate: canEdit, // Alias for canEdit
+      canCancelShipment,
+      canSendShipment,
+    }
+  }, [order?.currentShipment, order?.orderStatus])
 
   // Wrapped callback to invalidate cache after successful submit/cancel
   const wrappedCallback = useCallback(async () => {
@@ -74,6 +110,7 @@ const OrderShipmentForm = memo(({
     handleCancelShipment,
     submitting,
     cancelling,
+    isCreateMode,
     isUpdateMode,
   } = useOrderShipmentForm(order, configs, wrappedCallback)
 
@@ -134,7 +171,9 @@ const OrderShipmentForm = memo(({
     onCancel,
     onCancelShipment: handleCancelShipment,
     cancelling,
+    isCreateMode,
     isUpdateMode,
+    ...shipmentPermissions,
   }), [
     order,
     configs,
@@ -154,7 +193,9 @@ const OrderShipmentForm = memo(({
     onCancel,
     handleCancelShipment,
     cancelling,
+    isCreateMode,
     isUpdateMode,
+    shipmentPermissions,
   ])
 
   if (isLoadingOrder) {
@@ -215,8 +256,8 @@ const OrderShipmentForm = memo(({
                 Lịch sử đơn hàng
               </button>
 
-              {/* Cancel Shipment Button - Only show if has shipment and not cancelled */}
-              {isUpdateMode && order.currentShipment && order.currentShipment.status !== "cancelled" && (
+              {/* Cancel Shipment Button */}
+              {shipmentPermissions.canCancelShipment && (
                 <button
                   type="button"
                   className="px-3 py-1.5 text-xs font-semibold text-red-600 border border-red-300 rounded hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -232,25 +273,19 @@ const OrderShipmentForm = memo(({
           {/* Scrollable Content */}
           <div className="flex-1 overflow-hidden">
             <div className="grid grid-cols-[2fr_3fr] h-[75vh]">
-              {/* Left Column: Order Summary + Customer Info + Address */}
+              {/* Left Column: Customer & Address Display (from Order) + Items + Summary */}
               <div className="h-full border-r border-line overflow-y-auto custom-scrollbar">
                 <CustomerDisplaySection />
-                <CustomerInfoSection />
-                <OrderAddressSection />
+                <OrderItemsSection />
                 <OrderSummarySection />
               </div>
 
-              {/* Right Column: Config + Address + Notes + Package Summary + Items */}
+              {/* Right Column: Config + Customer Info (with Mapped Address) + Package Summary + Shipment Items + Notes */}
               <div className="h-full overflow-y-auto custom-scrollbar">
                 <ShippingConfigSection />
-
-                {/* Render mapped address section dựa vào provider */}
-                {selectedConfig?.provider === IntegrationProvider.GHN && <GHNMappedAddressSection />}
-                {selectedConfig?.provider === IntegrationProvider.GHTK && <GHTKMappedAddressSection />}
-                {selectedConfig?.provider === IntegrationProvider.VIETTEL_POST && <VTPMappedAddressSection />}
-
+                <CustomerInfoSection />
                 <PackageSummarySection />
-                <OrderItemsSection />
+                <OrderShipmentItemsSection />
                 <NotesSection />
               </div>
             </div>

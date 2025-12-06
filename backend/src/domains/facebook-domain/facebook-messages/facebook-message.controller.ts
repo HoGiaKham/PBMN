@@ -50,14 +50,6 @@ export class FacebookMessageController {
     return this.facebookMessageService.getByMessageId(messageId);
   }
 
-  // POST /facebook/message
-  @Post("messages")
-  async create(
-    @Body() body: Partial<MessageEntity>,
-  ): Promise<MessageEntity | null> {
-    return this.facebookMessageService.createMessage(body);
-  }
-
   // DELETE /facebook/messages/:id
   @Delete("messages/:id")
   async remove(@Param("id") id: string) {

@@ -32,7 +32,8 @@ export enum OrderStatus {
  * Trạng thái vận đơn
  */
 export enum ShipmentStatus {
-  PENDING = "pending",
+  DRAFT = "draft", // Nháp - Vận đơn mới tạo, chưa gửi sang provider
+  PENDING = "pending", // Chờ xử lý - Vận đơn đã gửi sang provider
   PICKING = "picking",
   PICKED = "picked",
   IN_TRANSIT = "in_transit",
@@ -94,90 +95,61 @@ export const ShippingProviderNameMap: Record<ShippingProvider, string> = {
   [ShippingProvider.VIETTEL_POST]: "Viettel Post",
 }
 
-// ORDER_STATUS_CONFIG moved to order-status-config.tsx
-const ORDER_STATUS_CONFIG = {
-  [OrderStatus.NEW]: { 
-    label: "Mới", 
-    bgColor: "bg-blue-100", 
-    textColor: "text-blue-700" 
-  },
-  [OrderStatus.PENDING_SHIPMENT]: { 
-    label: "Đã tạo vận đơn", 
-    bgColor: "bg-amber-100", 
-    textColor: "text-amber-700" 
-  },
-  [OrderStatus.CONFIRMED]: { 
-    label: "Đã xác nhận", 
-    bgColor: "bg-cyan-100", 
-    textColor: "text-cyan-700" 
-  },
-  [OrderStatus.DELIVERED]: { 
-    label: "Đã giao", 
-    bgColor: "bg-green-100", 
-    textColor: "text-green-700" 
-  },
-  [OrderStatus.COMPLETED]: { 
-    label: "Hoàn tất", 
-    bgColor: "bg-emerald-100", 
-    textColor: "text-emerald-700" 
-  },
-  [OrderStatus.CANCELLED]: { 
-    label: "Đã hủy", 
-    bgColor: "bg-red-100", 
-    textColor: "text-red-700" 
-  },
-} as const
-
 export const SHIPMENT_STATUS_CONFIG = {
-  [ShipmentStatus.PENDING]: { 
-    label: "Chờ xử lý", 
-    bgColor: "bg-slate-100", 
-    textColor: "text-slate-700" 
+  [ShipmentStatus.DRAFT]: {
+    label: "Nháp",
+    bgColor: "bg-gray-100",
+    textColor: "text-gray-700"
   },
-  [ShipmentStatus.PICKING]: { 
-    label: "Đang lấy hàng", 
-    bgColor: "bg-amber-100", 
-    textColor: "text-amber-700" 
+  [ShipmentStatus.PENDING]: {
+    label: "Chờ xử lý",
+    bgColor: "bg-slate-100",
+    textColor: "text-slate-700"
   },
-  [ShipmentStatus.PICKED]: { 
-    label: "Đã lấy hàng", 
-    bgColor: "bg-cyan-100", 
-    textColor: "text-cyan-700" 
+  [ShipmentStatus.PICKING]: {
+    label: "Đang lấy hàng",
+    bgColor: "bg-amber-100",
+    textColor: "text-amber-700"
   },
-  [ShipmentStatus.IN_TRANSIT]: { 
-    label: "Đang vận chuyển", 
-    bgColor: "bg-blue-100", 
-    textColor: "text-blue-700" 
+  [ShipmentStatus.PICKED]: {
+    label: "Đã lấy hàng",
+    bgColor: "bg-cyan-100",
+    textColor: "text-cyan-700"
   },
-  [ShipmentStatus.OUT_FOR_DELIVERY]: { 
-    label: "Đang giao", 
-    bgColor: "bg-indigo-100", 
-    textColor: "text-indigo-700" 
+  [ShipmentStatus.IN_TRANSIT]: {
+    label: "Đang vận chuyển",
+    bgColor: "bg-blue-100",
+    textColor: "text-blue-700"
   },
-  [ShipmentStatus.DELIVERED]: { 
-    label: "Đã giao", 
-    bgColor: "bg-green-100", 
-    textColor: "text-green-700" 
+  [ShipmentStatus.OUT_FOR_DELIVERY]: {
+    label: "Đang giao",
+    bgColor: "bg-indigo-100",
+    textColor: "text-indigo-700"
   },
-  [ShipmentStatus.FAILED_DELIVERY]: { 
-    label: "Giao thất bại", 
-    bgColor: "bg-red-100", 
-    textColor: "text-red-700" 
+  [ShipmentStatus.DELIVERED]: {
+    label: "Đã giao",
+    bgColor: "bg-green-100",
+    textColor: "text-green-700"
   },
-  [ShipmentStatus.RETURNING]: { 
-    label: "Đang hoàn", 
-    bgColor: "bg-orange-100", 
-    textColor: "text-orange-700" 
+  [ShipmentStatus.FAILED_DELIVERY]: {
+    label: "Giao thất bại",
+    bgColor: "bg-red-100",
+    textColor: "text-red-700"
   },
-  [ShipmentStatus.RETURNED]: { 
-    label: "Đã hoàn", 
-    bgColor: "bg-purple-100", 
-    textColor: "text-purple-700" 
+  [ShipmentStatus.RETURNING]: {
+    label: "Đang hoàn",
+    bgColor: "bg-orange-100",
+    textColor: "text-orange-700"
   },
-  [ShipmentStatus.CANCELLED]: { 
-    label: "Đã hủy", 
-    bgColor: "bg-red-100", 
-    textColor: "text-red-700" 
+  [ShipmentStatus.RETURNED]: {
+    label: "Đã hoàn",
+    bgColor: "bg-purple-100",
+    textColor: "text-purple-700"
+  },
+  [ShipmentStatus.CANCELLED]: {
+    label: "Đã hủy",
+    bgColor: "bg-red-100",
+    textColor: "text-red-700"
   },
 } as const
 

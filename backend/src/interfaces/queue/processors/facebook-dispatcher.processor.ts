@@ -16,8 +16,6 @@ export class FacebookDispatcherProcessor extends WorkerHost {
     super();
   }
   async process(job: Job): Promise<any> {
-    console.log(job.name);
-    
     const handler = this.registry.get(job.name);
     if (!handler) {
       this.logger.error(`No handler for job: ${job.name}`);

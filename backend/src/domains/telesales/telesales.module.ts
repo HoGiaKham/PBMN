@@ -28,6 +28,7 @@ import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
 import { UserGroupsModule } from "../user-groups/user-groups.module";
 import { User } from "../users/entities/user.entity";
 import { UsersModule } from "../users/users.module";
+import { ChannelsModule } from "../channels/channels.module";
 import { CheckAndReassignUserUseCase } from "./application/use-cases/check-and-reassign-user.usecase";
 import { CreateFollowUpTelesalesTaskUseCase } from "./application/use-cases/create-follow-up-telesales-task.usecase";
 import { CreateNewTelesalesTaskUseCase } from "./application/use-cases/create-new-telesales-task.usecase";
@@ -111,6 +112,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     CustomersModule,
     NotificationsModule,
     TelesalesFlowAssignmentModule,
+    ChannelsModule,
     ProducersModule,
     OrdersModule,
     BullModule.registerQueue(TELESALE_QUEUE_CONFIG),

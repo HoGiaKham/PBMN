@@ -2,7 +2,7 @@
 
 import { memo } from "react"
 import { useFormContext } from "react-hook-form"
-import type { OrderShipmentFormData } from "../schemas/order-shipment.schema"
+import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 
 /**
  * Section để nhập ghi chú cho vận đơn

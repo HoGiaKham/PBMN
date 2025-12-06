@@ -73,6 +73,14 @@ export async function updateOrder(id: string, dto: UpdateOrderDto): Promise<Orde
 }
 
 /**
+ * Tạo hoặc cập nhật đơn hàng
+ * Nếu dto có orderId thì update, không có thì create
+ */
+export async function createOrUpdateOrder(dto: CreateOrderDto & { orderId?: string }): Promise<Order> {
+  return httpRequest("/orders", { method: "POST", body: dto })
+}
+
+/**
  * Cập nhật trạng thái đơn hàng
  */
 export async function updateOrderStatus(id: string, orderStatus: OrderStatus): Promise<Order> {

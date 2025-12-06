@@ -13,6 +13,7 @@ export const shipmentItemSchema = z.object({
   length: z.number().min(1, "Chiều dài tối thiểu là 1 cm").default(10),
   width: z.number().min(1, "Chiều rộng tối thiểu là 1 cm").default(10),
   height: z.number().min(1, "Chiều cao tối thiểu là 1 cm").default(10),
+  orderItemId: z.string().optional(), // Link đến OrderItem gốc (nếu có)
 })
 
 /**

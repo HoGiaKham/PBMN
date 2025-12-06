@@ -1,7 +1,7 @@
 "use client"
 
 import { memo } from "react"
-import { useOrderShipmentContext } from "../context/OrderShipmentContext"
+import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import { getOrderStatusLabel } from "@/lib/shared/enums/order-status-config"
 import { 
   getPaymentStatusLabel, 
@@ -148,14 +148,7 @@ const OrderSummarySection = memo(() => {
                 <span className="text-slate-600">Service Type:</span>
                 <span className="text-slate-900">{order.currentShipment.metadata.serviceTypeId}</span>
               </div>
-            )}
-
-            {order.currentShipment?.metadata?.fee?.total && (
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-600">Phí vận chuyển (tính toán):</span>
-                <span className="text-slate-900">{formatCurrency(order.currentShipment.metadata.fee.total)}</span>
-              </div>
-            )}
+            )} 
           </>
         )}
 

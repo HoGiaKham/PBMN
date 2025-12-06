@@ -10,6 +10,7 @@ export {
   getOrdersByCustomerId,
   createOrder,
   updateOrder,
+  createOrUpdateOrder,
   updateOrderStatus,
   deleteOrder,
   getOrderStatistics,
@@ -19,6 +20,7 @@ export {
 export {
   createShipment,
   updateShipment,
+  createOrUpdateShipment,
   cancelShipment,
   calculateShippingFee,
   getShipmentsByOrderId,

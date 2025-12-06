@@ -1,15 +1,16 @@
 "use client"
 
-import { useMemo, useEffect, useState, useCallback } from "react"
-import { useForm } from "react-hook-form"
+import { showToast } from "@/components/common/ToastMessage"
+import { cancelShipment, createOrUpdateShipment } from "@/features/orders"
+import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
+import { OrderStatus, ShipmentStatus } from "@/lib/shared/enums/order.enums"
 import { zodResolver } from "@hookform/resolvers/zod"
+import { useCallback, useEffect, useMemo, useState } from "react"
+import { useForm } from "react-hook-form"
 import { orderShipmentSchema, type OrderShipmentFormData } from "../schemas/order-shipment.schema"
+import type { IntegrationConfig, Order } from "../types"
 import { useAddressMapping } from "./useAddressMapping"
 import { useFeeCalculation } from "./useFeeCalculation"
-import { createShipment, updateShipment, cancelShipment } from "@/features/orders"
-import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
-import { showToast } from "@/components/common/ToastMessage"
-import type { Order, IntegrationConfig } from "../types"
 
 /**
  * Main hook tổng hợp tất cả logic cho Order Shipment Form
@@ -80,8 +81,8 @@ export function useOrderShipmentForm(
 
   // Callback để auto-select address sau khi mapping load - Set cả internalId và providerAddressId
   const handleAutoSelectAddress = useCallback((
-    field: "provinceId" | "districtId" | "wardId", 
-    internalId: string, 
+    field: "provinceId" | "districtId" | "wardId",
+    internalId: string,
     providerAddressId: string
   ) => {
     setValue(`customer.${field}`, internalId)
@@ -107,57 +108,119 @@ export function useOrderShipmentForm(
   // Fee calculation hook
   const { calculatingFee, feeResult, calculateFee, resetFeeResult } = useFeeCalculation()
 
+  // Tính toán isCreateMode và isUpdateMode từ order
+  // - Create: chưa có shipment hoặc shipment bị hủy (CANCELLED)
+  // - Update: có shipment và status khác CANCELLED
+  const { isCreateMode, isUpdateMode } = useMemo(() => {
+    const currentShipment = order?.currentShipment
+    const shipmentStatus = currentShipment?.status
+    const isCreate = !currentShipment || shipmentStatus === ShipmentStatus.CANCELLED
+    const isUpdate = !isCreate
+    return { isCreateMode: isCreate, isUpdateMode: isUpdate }
+  }, [order?.currentShipment])
+
   // Initialize form values từ order
   useEffect(() => {
     if (!order) return
 
-    // Nếu có shipment, lấy config từ shipment metadata
-    const configIdFromShipment = order.currentShipment?.metadata?.configId || ""
-    const shopIdFromShipment = order.currentShipment?.metadata?.shopId || ""
-    const serviceTypeIdFromShipment = order.currentShipment?.metadata?.serviceTypeId || 2
+    const currentShipment = order.currentShipment
 
-    reset({
-      configId: configIdFromShipment,
-      codAmount: Math.floor(order.totalAmount || 0),
-      codFailedAmount: 50000,
-      items: (order.items || []).map((item) => ({
-        id: item.id,
-        title: String(item.title || ""),
-        sku: String(item.sku || ""),
-        quantity: Math.floor(Number(item.quantity) || 1),
-        price: Math.floor(Number(item.price) || 0),
-        weight: Math.floor(Number(item.weight) || 100),
-        length: Math.floor(Number(item.length) || 10),
-        width: Math.floor(Number(item.width) || 10),
-        height: Math.floor(Number(item.height) || 10),
-      })),
-      customer: {
-        name: order.customer?.name || "",
-        phone: order.customerPhone || "",
-        address: order.shippingAddressLine || "",
-        provinceId: order.shippingProvinceId || "",
-        districtId: order.shippingDistrictId || "",
-        wardId: order.shippingWardId || "",
-        hamlet: "",
-        providerProvinceId: "",
-        providerDistrictId: "",
-        providerWardId: "",
-      },
-      pick: {
-        name: "",
-        address: "",
-        province: "",
-        district: "",
-        ward: "",
-        phone: "",
-      },
-      providerConfig: {
-        shopId: shopIdFromShipment,
-        serviceTypeId: serviceTypeIdFromShipment,
-      },
-      note: order.customerNote || order.notes || "",
-    })
-  }, [order, reset])
+    // Nếu update mode: lấy dữ liệu chính xác từ shipment (không fallback)
+    // Nếu create mode: lấy dữ liệu từ order làm default
+    if (isUpdateMode && currentShipment) {
+      // Update mode: dùng dữ liệu từ shipment (kể cả khi field là empty/null)
+      const shipmentCustomer = currentShipment.customer || {}
+      const shipmentPick = currentShipment.pick || {}
+      const shipmentMetadata = currentShipment.metadata || {}
+      
+      reset({
+        configId: shipmentMetadata.configId || "",
+        codAmount: Math.floor(order.totalAmount || 0), // COD amount vẫn lấy từ order total
+        codFailedAmount: 50000,
+        items: (order.items || []).map((item) => ({
+          id: item.id,
+          title: String(item.title || ""),
+          sku: String(item.sku || ""),
+          quantity: Math.floor(Number(item.quantity) || 1),
+          price: Math.floor(Number(item.price) || 0),
+          weight: Math.floor(Number(item.weight) || 100),
+          length: Math.floor(Number(item.length) || 10),
+          width: Math.floor(Number(item.width) || 10),
+          height: Math.floor(Number(item.height) || 10),
+        })),
+        customer: {
+          // Dùng chính xác từ shipment, không fallback
+          name: shipmentCustomer.name ?? "",
+          phone: shipmentCustomer.phone ?? "",
+          address: shipmentCustomer.address ?? "",
+          provinceId: shipmentCustomer.provinceId ?? "",
+          districtId: shipmentCustomer.districtId ?? "",
+          wardId: shipmentCustomer.wardId ?? "",
+          hamlet: shipmentCustomer.hamlet ?? "",
+          providerProvinceId: "",
+          providerDistrictId: "",
+          providerWardId: "",
+        },
+        pick: {
+          // Dùng chính xác từ shipment, không fallback
+          name: shipmentPick.name ?? "",
+          address: shipmentPick.address ?? "",
+          province: shipmentPick.province ?? "",
+          district: shipmentPick.district ?? "",
+          ward: shipmentPick.ward ?? "",
+          phone: shipmentPick.phone ?? "",
+        },
+        providerConfig: {
+          shopId: shipmentMetadata.shopId ?? "",
+          serviceTypeId: shipmentMetadata.serviceTypeId ?? undefined,
+        },
+        note: currentShipment.notes ?? "",
+      })
+    } else {
+      // Create mode: dùng dữ liệu từ order làm default
+      reset({
+        configId: "",
+        codAmount: Math.floor(order.totalAmount || 0),
+        codFailedAmount: 50000,
+        items: (order.items || []).map((item) => ({
+          id: item.id,
+          title: String(item.title || ""),
+          sku: String(item.sku || ""),
+          quantity: Math.floor(Number(item.quantity) || 1),
+          price: Math.floor(Number(item.price) || 0),
+          weight: Math.floor(Number(item.weight) || 100),
+          length: Math.floor(Number(item.length) || 10),
+          width: Math.floor(Number(item.width) || 10),
+          height: Math.floor(Number(item.height) || 10),
+        })),
+        customer: {
+          name: order.customer?.name || "",
+          phone: order.customerPhone || order.customer?.phones?.[0]?.national || "",
+          address: order.shippingAddressLine || "",
+          provinceId: order.shippingProvinceId || "",
+          districtId: order.shippingDistrictId || "",
+          wardId: order.shippingWardId || "",
+          hamlet: "",
+          providerProvinceId: "",
+          providerDistrictId: "",
+          providerWardId: "",
+        },
+        pick: {
+          name: "",
+          address: "",
+          province: "",
+          district: "",
+          ward: "",
+          phone: "",
+        },
+        providerConfig: {
+          shopId: "",
+          serviceTypeId: 2,
+        },
+        note: order.customerNote || order.notes || "",
+      })
+    }
+  }, [order, reset, isUpdateMode])
 
 
   /**
@@ -246,8 +309,10 @@ export function useOrderShipmentForm(
 
   /**
    * Handle submit - Call API directly
+   * @param data Form data
+   * @param forceSendProvider Force send to provider (for send button)
    */
-  const handleFormSubmit = async (data: OrderShipmentFormData) => {
+  const handleFormSubmit = async (data: OrderShipmentFormData, forceSendProvider?: boolean) => {
     console.log("=== SUBMIT DATA ===", {
       order: order?.id,
       config: selectedConfig?.name,
@@ -317,35 +382,41 @@ export function useOrderShipmentForm(
 
       // Check if this is update or create
       const isUpdate = !!order.currentShipment
+      const shipmentStatus = order.currentShipment?.status
+      const orderStatus = order.orderStatus
 
-      // Call appropriate API
-      console.log("=== CALLING API ===", { isUpdate, dto })
+      // Xác định có gửi sang provider hay không
+      // - Nếu forceSendProvider = true → gửi
+      // - Nếu shipment status là DRAFT → chỉ lưu (không gửi) trừ khi forceSendProvider
+      // - Nếu order status là CONFIRMED và chưa có shipment → tạo và gửi
+      // - Nếu đã có shipment và status khác DRAFT → update và gửi lại
+      const isSendProvider = forceSendProvider ||
+        (shipmentStatus !== ShipmentStatus.DRAFT) ||
+        (orderStatus === OrderStatus.CONFIRMED && !isUpdate) ||
+        (orderStatus === OrderStatus.CONFIRMED && shipmentStatus === ShipmentStatus.DRAFT)
 
-      if (isUpdate && order.currentShipment) {
-        // Update shipment
-        const updateDto = {
-          shipmentId: order.currentShipment.id,
-          ...dto,
-        }
-        const result = await updateShipment(updateDto)
-        console.log("=== UPDATE SUCCESS ===", result)
-
-        showToast({
-          status: "success",
-          title: "Cập nhật vận đơn thành công",
-          content: `Đơn #${order.orderNumber} đã được cập nhật.`,
-        })
-      } else {
-        // Create new shipment
-        const result = await createShipment(dto)
-        console.log("=== CREATE SUCCESS ===", result)
-
-        showToast({
-          status: "success",
-          title: "Tạo vận đơn thành công",
-          content: `Đơn #${order.orderNumber} đã được tạo vận đơn.`,
-        })
+      // Build DTO với shipmentId nếu update
+      const finalDto = {
+        ...(isUpdate && order.currentShipment ? { shipmentId: order.currentShipment.id } : {}),
+        ...dto,
+        isSendProvider,
       }
+
+      // Call createOrUpdateShipment API
+      console.log("=== CALLING API ===", { isUpdate, isSendProvider, dto: finalDto })
+
+      const result = await createOrUpdateShipment(finalDto)
+      console.log("=== SUCCESS ===", result)
+
+      showToast({
+        status: "success",
+        title: isSendProvider
+          ? (isUpdate ? "Cập nhật và gửi vận đơn thành công" : "Tạo và gửi vận đơn thành công")
+          : (isUpdate ? "Cập nhật vận đơn thành công" : "Tạo vận đơn thành công"),
+        content: isSendProvider
+          ? `Đơn #${order.orderNumber} đã được gửi sang nhà vận chuyển với mã ${result.trackingNumber || ""}`
+          : `Đơn #${order.orderNumber} đã được lưu ở trạng thái DRAFT.`,
+      })
 
       // Call callback for parent to handle success (refetch, close modal, etc)
       await onSubmitCallback()
@@ -363,6 +434,14 @@ export function useOrderShipmentForm(
     }
   }
 
+  /**
+   * Handle send shipment to provider
+   * Gọi handleFormSubmit với forceSendProvider = true
+   */
+  const handleSendShipment = useCallback(async (data: OrderShipmentFormData) => {
+    await handleFormSubmit(data, true)
+  }, [])
+
   return {
     form,
     selectedConfig,
@@ -376,12 +455,13 @@ export function useOrderShipmentForm(
     feeResult,
     handleCalculateFee,
     handleFormSubmit,
+    handleSendShipment,
     handleCancelShipment,
     resetFeeResult,
     submitting,
     cancelling,
-    // Check if this is update mode (order has existing shipment)
-    isUpdateMode: !!order?.currentShipment,
+    isCreateMode,
+    isUpdateMode,
   }
 }
 

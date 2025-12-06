@@ -38,8 +38,6 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
   }
 
   async createShipment(payload: CreateShipmentPayload): Promise<ShipmentResult> {
-    // Lấy config từ payload.configId nếu có
-    const config = payload.configId ? await this.getConfigFromDatabase(payload.configId) : null;
     // Base provider sẽ nhận payload và tự xử lý config
     return this.baseProvider.createShipment(payload);
   }
@@ -51,7 +49,6 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
         trackingCode: payload.trackingCode 
       };
     }
-    const config = payload.configId ? await this.getConfigFromDatabase(payload.configId) : null;
     return this.baseProvider.updateShipment(payload);
   }
 
@@ -59,7 +56,6 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
     if (!this.baseProvider.getTrackingStatus) {
       return { status: "unknown" };
     }
-    const config = payload.configId ? await this.getConfigFromDatabase(payload.configId) : null;
     return this.baseProvider.getTrackingStatus(payload);
   }
 
@@ -67,7 +63,6 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
     if (!this.baseProvider.cancelShipment) {
       return { success: false };
     }
-    const config = payload.configId ? await this.getConfigFromDatabase(payload.configId) : null;
     return this.baseProvider.cancelShipment(payload);
   }
 
@@ -75,7 +70,6 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
     if (!this.baseProvider.calculateFee) {
       return { fee: 0 };
     }
-    const config = payload.configId ? await this.getConfigFromDatabase(payload.configId) : null;
     return this.baseProvider.calculateFee(payload);
   }
 

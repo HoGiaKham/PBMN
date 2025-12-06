@@ -1,16 +1,12 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { IntegrationOption } from "./types"
-import {
-  type IntegrationConfig,
-  type CreateIntegrationConfigDto,
-  type UpdateIntegrationConfigDto,
-} from "@/features/integration-config/services/integration-config.service"
+import { IntegrationOption } from "./types" 
 import Modal from "@/components/common/modal/Modal"
 import { IntegrationProvider, getIntegrationType } from "@/lib/shared/enums/integration.enums"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { LuTrash2, LuCopy } from "react-icons/lu"
+import { CreateIntegrationConfigDto, IntegrationConfig, UpdateIntegrationConfigDto } from "@/features/integration-config"
 
 interface IntegrationConfigPanelProps {
   integration: IntegrationOption

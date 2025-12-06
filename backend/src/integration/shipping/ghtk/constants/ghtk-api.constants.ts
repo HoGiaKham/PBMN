@@ -6,27 +6,22 @@ export const GHTK_API_ENDPOINTS = {
   /**
    * Tính phí vận chuyển (SOC - Shipping Order Calculate)
    */
-  CALCULATE_FEE: "/shiip/public-api/v2/shipping-order/soc",
+  CALCULATE_FEE: "/services/shipment/fee",
 
   /**
    * Tạo đơn hàng vận chuyển
    */
-  CREATE_ORDER: "/v2/order/createOrder1",
-
-  /**
-   * Tạo đơn hàng vận chuyển
-   */
-  UPDATE_ORDER: "/v2/order/createOrder1",
+  CREATE_ORDER: "/services/shipment/order",
 
   /**
    * Hủy đơn hàng
    */
-  CANCEL_ORDER: "",
+  CANCEL_ORDER: "/services/shipment/cancel",
 
   /**
    * Tra cứu vận đơn
    */
-  TRACKING: "",
+  TRACKING: "/services/shipment/v2",
 
   /**
    * Lấy danh sách kho/bưu cục (inventories)

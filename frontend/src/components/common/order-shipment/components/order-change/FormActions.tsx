@@ -1,9 +1,9 @@
 "use client"
 
-import { memo } from "react"
+import { memo, useMemo } from "react"
 import { useFormContext } from "react-hook-form"
-import type { OrderShipmentFormData } from "../schemas/order-shipment.schema"
-import { useOrderShipmentContext } from "../context/OrderShipmentContext"
+import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
+import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 
 /**
  * Form action buttons
@@ -17,8 +17,26 @@ const FormActions = memo(() => {
     submitting,
     calculatingFee,
     selectedConfig,
+    isCreateMode,
     isUpdateMode,
+    order,
   } = useOrderShipmentContext()
+  
+  // Xác định text button dựa trên shipment status và order status
+  const shipmentStatus = order?.currentShipment?.status
+  const isDraftStatus = shipmentStatus === "draft"
+  
+  const submitButtonText = useMemo(() => {
+    if (submitting) return "Đang xử lý..."
+    if (isDraftStatus) return "Lưu vận đơn"
+    if (isUpdateMode) return "Cập nhật vận đơn"
+    return "Tạo vận đơn"
+  }, [submitting, isDraftStatus, isUpdateMode])
+  
+  const sendButtonText = useMemo(() => {
+    if (submitting) return "Đang gửi..."
+    return "Gửi vận đơn"
+  }, [submitting])
 
   // Count item errors
   const itemsWithErrors = errors.items ? Object.keys(errors.items).length : 0
@@ -58,7 +76,7 @@ const FormActions = memo(() => {
           onClick={onSubmit}
           disabled={submitting}
         >
-          {submitting ? "Đang xử lý..." : isUpdateMode ? "Cập nhật vận đơn" : "Xác nhận gửi đơn"}
+          {submitButtonText}
         </button>
       </div>
     </div>

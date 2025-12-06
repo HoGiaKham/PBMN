@@ -440,7 +440,7 @@ export class CreateOrderUseCase {
             trackingNumber: tempTrackingNumber,
             shippingProvider: dto.shippingProvider,
             shippingMethod: dto.shippingMethod || ShippingMethod.STANDARD,
-            status: ShipmentStatus.PENDING,
+            status: ShipmentStatus.DRAFT,
             customer: {
               name: dto.customerName,
               phone: dto.customerPhone,

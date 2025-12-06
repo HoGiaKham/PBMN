@@ -1,19 +1,16 @@
+import { AddressDistrict, AddressProvince, AddressWard } from "@/features/address"
+import { CustomerSource, CustomerStatus, CustomerType } from "@/lib/shared/enums/customer.enums"
 import {
-  OrderType,
   OrderStatus,
-  PaymentStatus,
+  OrderType,
   PaymentMethod,
+  PaymentStatus,
+  ShipmentStatus,
   ShippingMethod,
   ShippingProvider,
-  ShipmentStatus,
 } from "@/lib/shared/enums/order.enums"
-import { CustomerSource, CustomerType, CustomerStatus } from "@/lib/shared/enums/customer.enums"
 import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
-import type {
-  AddressProvince,
-  AddressDistrict,
-  AddressWard,
-} from "@/features/address/services/address.service"
+ 
 
 export interface OrderItem extends IdentifiableEntity, TimestampedEntity {
   orderId: string

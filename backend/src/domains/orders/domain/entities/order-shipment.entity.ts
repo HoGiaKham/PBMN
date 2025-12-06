@@ -18,9 +18,9 @@ import { User } from "src/domains/users/entities/user.entity";
  * Đại diện cho việc đơn hàng đã lên đơn vận chuyển
  */
 @Entity("order_shipments")
-@Index(["orderId"]) // Index cho query theo order
-@Index(["trackingNumber"]) // Index cho tìm kiếm theo mã vận đơn
-@Index(["status"]) // Index cho filter theo trạng thái
+@Index("idx_order_shipments_order_id", ["orderId"]) // Index cho query theo order
+@Index("idx_order_shipments_tracking_number", ["trackingNumber"]) // Index cho tìm kiếm theo mã vận đơn
+@Index("idx_order_shipments_status", ["status"]) // Index cho filter theo trạng thái
 export class OrderShipmentEntity extends BaseSnowflakeEntity {
   /**
    * ID của đơn hàng
@@ -66,7 +66,7 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   @Column({
     type: "enum",
     enum: ShipmentStatus,
-    default: ShipmentStatus.PENDING,
+    default: ShipmentStatus.DRAFT,
     name: "status",
   })
   status: ShipmentStatus;

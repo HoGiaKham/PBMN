@@ -6,8 +6,7 @@ import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import {
-  type IntegrationConfig,
+import { 
   getIntegrationConfigs,
 } from "@/features/integration-config/services/integration-config.service"
 import {
@@ -37,6 +36,7 @@ import {
 } from "react-icons/lu"
 import OrderModalForm from "./components/OrderModalForm"
 import OrderShippingModal from "./components/OrderShippingModal"
+import { IntegrationConfig } from "@/features/integration-config"
 
 // StatusDropdownCell Component
 interface StatusDropdownCellProps {
@@ -111,8 +111,7 @@ function StatusDropdownCell({ order }: StatusDropdownCellProps) {
   return (
     <div className={clsx(
       "inline-flex px-2 py-0.5 rounded text-xs font-medium",
-      statusConfig?.bgColor || "bg-slate-100",
-      statusConfig?.textColor || "text-slate-700"
+   
     )}>
       {statusConfig?.label || order.orderStatus}
     </div>
@@ -587,13 +586,14 @@ const OrderTable = React.memo(function OrderTable({
         className: "w-[120px] min-w-[120px] max-w-[120px] whitespace-nowrap text-center",
         render: (_: any, row) => (
           <div className="justify-center flex items-center gap-1">
-            <SingleIconButton
+            {/* Tạm thời bỏ nút edit - không dùng */}
+            {/* <SingleIconButton
               tabIndex={-1}
               onClick={() => onUpdate(row)}
               title="Chỉnh sửa"
               variant="primary"
               icon={<PencilLine size={14} />}
-            />
+            /> */}
 
             <SingleIconButton
               tabIndex={-1}

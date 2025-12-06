@@ -27,7 +27,7 @@ export async function calculateShippingFee(
  * Tạo vận đơn cho đơn hàng
  */
 export async function createShipment(dto: CreateShipmentDto) {
-  return httpRequest(`/orders/shipments`, {
+  return httpRequest(`/orders/shipments/create`, {
     method: "POST",
     body: dto,
   })
@@ -37,8 +37,23 @@ export async function createShipment(dto: CreateShipmentDto) {
  * Cập nhật vận đơn
  */
 export async function updateShipment(dto: any) {
-  return httpRequest(`/orders/shipments`, {
+  return httpRequest(`/orders/shipments/update`, {
     method: "PUT",
+    body: dto,
+  })
+}
+
+/**
+ * Tạo hoặc cập nhật vận đơn
+ * Nếu dto có shipmentId thì update, không có thì create
+ * Nếu isSendProvider = true thì gửi sang provider ngay
+ */
+export async function createOrUpdateShipment(dto: CreateShipmentDto & { 
+  shipmentId?: string
+  isSendProvider?: boolean 
+}) {
+  return httpRequest(`/orders/shipments`, {
+    method: "POST",
     body: dto,
   })
 }

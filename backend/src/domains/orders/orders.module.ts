@@ -41,6 +41,8 @@ import { CalculateShippingFeeUseCase } from "./application/use-cases/calculate-s
 import { CalculateMultipleShippingFeeUseCase } from "./application/use-cases/calculate-multiple-shipping-fee.usecase";
 import { CancelShipmentUseCase } from "./application/use-cases/cancel-shipment.usecase";
 import { CheckCustomerHasOrderUseCase } from "./application/use-cases/check-customer-has-order.usecase";
+import { CreateOrUpdateOrderUseCase } from "./application/use-cases/create-or-update-order.usecase";
+import { CreateOrUpdateShipmentUseCase } from "./application/use-cases/create-or-update-shipment.usecase";
 import { AddressModule } from "../address/address.module";
 
 @Module({
@@ -98,6 +100,8 @@ import { AddressModule } from "../address/address.module";
     CalculateMultipleShippingFeeUseCase,
     CancelShipmentUseCase,
     CheckCustomerHasOrderUseCase,
+    CreateOrUpdateOrderUseCase,
+    CreateOrUpdateShipmentUseCase,
   ],
   exports: [
     OrderRepositoryToken,

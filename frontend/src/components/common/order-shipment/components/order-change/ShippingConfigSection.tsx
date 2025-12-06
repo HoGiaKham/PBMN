@@ -3,11 +3,11 @@
 import { memo, useMemo, useEffect } from "react"
 import { useFormContext } from "react-hook-form"
 import { IntegrationProvider, getProviderName } from "@/lib/shared/enums/integration.enums"
-import type { OrderShipmentFormData } from "../schemas/order-shipment.schema"
-import { useOrderShipmentContext } from "../context/OrderShipmentContext"
+import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
+import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import { formatCurrency } from "@/lib/server"
 import clsx from "clsx"
-import { GHNConfigSection, GHTKConfigSection, VTPConfigSection } from "./provider-configs"
+import { GHNConfigSection, GHTKConfigSection, VTPConfigSection } from "../provider-configs"
 
 /**
  * Section quản lý shipping config và shops
@@ -20,13 +20,19 @@ const ShippingConfigSection = memo(() => {
     selectedConfig,
     feeResult,
     isUpdateMode,
+    order,
   } = useOrderShipmentContext()
   
   const configId = watch("configId")
 
+  // Lấy shipment status từ context
+  const shipmentStatus = order?.currentShipment?.status
+  const isDraftStatus = shipmentStatus === "draft"
+  const canUpdateProvider = !isUpdateMode || isDraftStatus
+
   // Auto-reset providerConfig khi configId thay đổi
   useEffect(() => {
-    if (!isUpdateMode && configId && selectedConfig) {
+    if (canUpdateProvider && configId && selectedConfig) {
       // Reset providerConfig về default values khi chọn config mới
       setValue("providerConfig.shopId", "")
       
@@ -34,7 +40,7 @@ const ShippingConfigSection = memo(() => {
       const defaultServiceTypeId = selectedConfig.provider === IntegrationProvider.GHN ? 2 : 2
       setValue("providerConfig.serviceTypeId", defaultServiceTypeId)
     }
-  }, [configId, selectedConfig, isUpdateMode, setValue])
+  }, [configId, selectedConfig, canUpdateProvider, setValue])
 
   // Sort configs by provider để các config cùng provider render gần nhau
   const sortedConfigs = useMemo(() => {
@@ -44,10 +50,10 @@ const ShippingConfigSection = memo(() => {
   return (
     <section className="p-4 space-y-3 border-b border-line">
       <div className="space-y-4">
-        {/* Config Selection - Readonly when update mode */}
+        {/* Config Selection - Readonly when update mode và không phải DRAFT */}
         <div> 
-          {isUpdateMode && selectedConfig ? (
-            // Update mode: Hiển thị config đã chọn (readonly)
+          {isUpdateMode && selectedConfig && !isDraftStatus ? (
+            // Update mode (không phải DRAFT): Hiển thị config đã chọn (readonly)
             <div className="bg-slate-50 border border-slate-200 rounded p-3">
               <div className="flex items-center justify-between">
                 <div>

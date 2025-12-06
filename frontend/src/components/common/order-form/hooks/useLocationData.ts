@@ -1,16 +1,14 @@
 "use client"
 
-import { useEffect } from "react"
-import { useQuery } from "@tanstack/react-query"
-import { queryClientParams } from "@/lib/server"
+import { AddressDistrict, AddressProvince, AddressWard } from "@/features/address"
 import {
-  getProvinces,
   getDistricts,
+  getProvinces,
   getWards,
-  type AddressProvince,
-  type AddressDistrict,
-  type AddressWard,
 } from "@/features/address/services/address.service"
+import { queryClientParams } from "@/lib/server"
+import { useQuery } from "@tanstack/react-query"
+import { useEffect } from "react"
 
 interface UseLocationDataOptions {
   /** Có sử dụng structured address hay không */
