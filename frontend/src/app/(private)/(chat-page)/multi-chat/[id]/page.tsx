@@ -7,6 +7,7 @@ import ConversationSidebarInfo from "@/components/common/chat/conversation-sideb
 import { ConversationSidebar } from "@/components/common/chat/conversation-sidebar/ConversationSidebar"
 import ChatHeaderFilters from "@/components/common/chat/shared/ChatHeaderFilters"
 import GroupChannelChatDropdown from "@/components/common/chat/shared/GroupChannelChatDropdown"
+import ChatPageSkeleton from "@/components/common/chat/shared/ChatPageSkeleton"
 import { ChannelSettingsProvider } from "@/context/ChannelSettingsContext"
 import { ChatEventProvider } from "@/context/ChatEventContext"
 import { ConversationsProvider, useConversationsContext } from "@/context/ConversationsContext"
@@ -93,7 +94,7 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
     [groupChannelChat?.channels],
   )
 
-  if (!groupChannelChat) return null
+  if (!groupChannelChat) return <ChatPageSkeleton />
 
   return (
     <ChatEventProvider channelIds={channelIds}>

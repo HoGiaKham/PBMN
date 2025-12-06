@@ -6,6 +6,7 @@ import ConversationSidebarInfo from "@/components/common/chat/conversation-sideb
 import { ConversationSidebar } from "@/components/common/chat/conversation-sidebar/ConversationSidebar"
 import ChannelDropdown from "@/components/common/chat/shared/ChannelDropdown"
 import ChatHeaderFilters from "@/components/common/chat/shared/ChatHeaderFilters"
+import ChatPageSkeleton from "@/components/common/chat/shared/ChatPageSkeleton"
 import { useChannels } from "@/context/ChannelContext"
 import { ChannelSettingsProvider } from "@/context/ChannelSettingsContext"
 import { ChatEventProvider } from "@/context/ChatEventContext"
@@ -40,7 +41,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
 
   const channelIds = useMemo(() => (channel ? [String(channel.id)] : []), [channel])
 
-  if (!channel) return null
+  if (!channel) return <ChatPageSkeleton />
 
   return (
     <ChatEventProvider channelIds={channelIds}>

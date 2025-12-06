@@ -1,5 +1,4 @@
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
-import { FACEBOOK_GRAPH_API_URL } from "@/lib/constants/facebook"
 
 interface FacebookProfilePictureResponse {
 	profile_pic: string
@@ -47,10 +46,10 @@ export function useFacebookProfilePicture(
 				const data: FacebookProfilePictureResponse = await response.json()
 				return data.profile_pic || null
 			} catch (error: any) {
-				console.error("[useFacebookProfilePicture] Failed to fetch profile picture:", error.message)
-				throw error
+				return Promise.reject(error)
 			}
 		},
+		throwOnError: false,
 		enabled: options?.enabled !== false && !!psid && !!accessToken,
 		staleTime: 1000 * 60 * 60 * 24, // Cache 24 hours
 		retry: 10, // Retry 10 lần khi fail
