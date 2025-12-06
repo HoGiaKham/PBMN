@@ -166,8 +166,12 @@ export class FacebookConversationService {
     }
 
     // Xử lý filter unread nếu có
+    // Unread = (isRead = false) AND (unReadCount > 0)
     if (unread === true) {
-      qb.andWhere("c.is_read = :isRead", { isRead: false });
+      qb.andWhere("(c.is_read = :isRead AND c.unread_count > :unreadCount)", {
+        isRead: false,
+        unreadCount: 0,
+      });
     }
 
     // Xử lý filter phone number
@@ -212,14 +216,23 @@ export class FacebookConversationService {
 
     // Optimized sorting for marketing:
     // 1. Customer messages first (lastInboundMessageAt DESC, NULLS LAST)
-    // 2. Unread conversations (isRead = false)
+    // 2. Unread conversations first: (isRead = false) AND (unReadCount > 0)
     // 3. Recent activity (lastMessageAt DESC)
-    // Lưu ý: orderBy dùng property names, TypeORM sẽ tự map sang column names
-    qb.orderBy("c.isRead", "ASC")
-      .addOrderBy("c.lastInboundMessageAt", "DESC", "NULLS LAST") // false (0) lên trước true (1)
+    // Sử dụng raw SQL trong orderBy để ưu tiên unread conversations
+    // Unread = (isRead = false) AND (unReadCount > 0)
+    // Dùng raw SQL với cách viết đúng cho PostgreSQL
+    // qb.expressionMap.aliasNamePrefixingEnabled = false; // <-- THÊM DÒNG NÀY
+    qb.addSelect(
+      `CASE WHEN c.is_read = FALSE AND c.unread_count > 0 THEN 0 ELSE 1 END`,
+      "priority"
+    );
+
+    qb.orderBy("priority", "ASC")
       .addOrderBy("c.lastMessageAt", "DESC")
+      .addOrderBy("c.lastInboundMessageAt", "DESC")
       .skip((page - 1) * limit)
       .take(limit);
+
 
     const [data, total] = await qb.getManyAndCount();
 
@@ -389,10 +402,11 @@ export class FacebookConversationService {
       try {
         // Build values cho bulk insert - sử dụng parameterized query để tránh SQL injection
         // ID sẽ được tự động tạo bởi PostgreSQL (gen_random_uuid() hoặc uuidv7() function)
+        // is_read được tính tự động: nếu unread_count > 0 thì false, ngược lại true
         const values = conversations
           .map((conv, index) => {
             const baseIndex = index * 7; // 7 parameters per row (không có ID)
-            return `(gen_random_uuid(), $${baseIndex + 1}, $${baseIndex + 2}, $${baseIndex + 3}, $${baseIndex + 4}, $${baseIndex + 5}, $${baseIndex + 6}, $${baseIndex + 7}, NOW(), NOW())`;
+            return `(gen_random_uuid(), $${baseIndex + 1}, $${baseIndex + 2}, $${baseIndex + 3}, $${baseIndex + 4}, $${baseIndex + 5}, $${baseIndex + 6}, $${baseIndex + 7}, CASE WHEN $${baseIndex + 5} > 0 THEN false ELSE true END, NOW(), NOW())`;
           })
           .join(",\n");
 
@@ -412,7 +426,7 @@ export class FacebookConversationService {
 
         const sql = `
           INSERT INTO conversation 
-            (id, conversation_id, psid, user_name, snippet, unread_count, last_message_at, channel_id, created_at, updated_at)
+            (id, conversation_id, psid, user_name, snippet, unread_count, last_message_at, channel_id, is_read, created_at, updated_at)
           VALUES ${values}
           ON CONFLICT (conversation_id, channel_id) 
           DO UPDATE SET
@@ -421,6 +435,7 @@ export class FacebookConversationService {
             unread_count = EXCLUDED.unread_count,
             last_message_at = EXCLUDED.last_message_at,
             psid = EXCLUDED.psid,
+            is_read = CASE WHEN EXCLUDED.unread_count > 0 THEN false ELSE true END,
             updated_at = NOW()
         `;
 
@@ -469,61 +484,6 @@ export class FacebookConversationService {
         }
       }
     }
-  }
-
-  /**
-   * Cập nhật conversation khi nhận được tin nhắn mới (từ webhook)
-   * Logic khác nhau theo direction:
-   * - Inbound (khách gửi): tăng unreadCount, đánh dấu chưa đọc (isRead = false)
-   * - Outbound (page gửi): giữ nguyên unreadCount, đánh dấu đã đọc (isRead = true)
-   */
-  async updateConversationOnNewMessage(data: {
-    conversationId: string;
-    snippet: string;
-    lastMessageAt: Date;
-    direction: "inbound" | "outbound";
-  }): Promise<ConversationEntity> {
-    const conversation = await this.conversationRepo.findOne({
-      where: { id: data.conversationId },
-    });
-
-    if (!conversation) {
-      throw new Error("Conversation not found");
-    }
-
-    // Cập nhật snippet và lastMessageAt
-    conversation.snippet = data.snippet;
-    conversation.lastMessageAt = data.lastMessageAt;
-
-    // Nếu là tin nhắn đến (inbound), tăng unreadCount và đánh dấu chưa đọc
-    if (data.direction === "inbound") {
-      conversation.unreadCount = (conversation.unreadCount || 0) + 1;
-      conversation.isRead = false;
-    }
-    // Nếu là tin nhắn đi (outbound), không thay đổi unreadCount nhưng đánh dấu đã đọc
-    else {
-      conversation.isRead = true;
-    }
-
-    return this.conversationRepo.save(conversation);
-  }
-
-  /**
-   * Cập nhật snippet và lastMessageAt của conversation
-   * KHÔNG tác động đến unreadCount (dùng cho delivery webhook)
-   */
-  async updateConversationSnippetOnly(data: {
-    conversationId: string;
-    snippet: string;
-    lastMessageAt: Date;
-  }): Promise<void> {
-    await this.conversationRepo.update(
-      { id: data.conversationId },
-      {
-        snippet: data.snippet,
-        lastMessageAt: data.lastMessageAt,
-      },
-    );
   }
 
   /**
@@ -887,6 +847,7 @@ export class FacebookConversationService {
       lastInboundMessageAt?: Date;
       unreadCount?: number;
       isRead?: boolean;
+      isEcho?: boolean;
     },
   ): Promise<ConversationEntity> {
     // Prepare update object with only provided fields
@@ -899,16 +860,17 @@ export class FacebookConversationService {
     if (updateData.direction !== undefined)
       updateFields.direction = updateData.direction;
     if (updateData.phoneNumbers !== undefined)
-      updateFields.phoneNumbers = ensurePhoneNumberVariants(
-        updateData.phoneNumbers,
-      );
+      updateFields.phoneNumbers = ensurePhoneNumberVariants(updateData.phoneNumbers);
     if (updateData.referral !== undefined)
       updateFields.referral = updateData.referral;
     if (updateData.lastInboundMessageAt !== undefined)
       updateFields.lastInboundMessageAt = updateData.lastInboundMessageAt;
-    if (updateData.unreadCount !== undefined)
+    // Tin nhắn echo không cập nhật unreadCount và isRead 
+    // Echo từ app mình thì bỏ qua từ trước
+    // Echo từ app khác không ảnh hưởng app mình
+    if (updateData.unreadCount !== undefined && updateData.isEcho !== true)
       updateFields.unreadCount = updateData.unreadCount;
-    if (updateData.isRead !== undefined)
+    if (updateData.isRead !== undefined && updateData.isEcho !== true)
       updateFields.isRead = updateData.isRead;
     if (updateData.conversationId !== undefined)
       updateFields.conversationId = updateData.conversationId;

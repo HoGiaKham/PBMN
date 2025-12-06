@@ -302,7 +302,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       userName,
       conversation,
       date,
-      referral,
+      referral, 
     );
 
     // Bước 7.5: Nếu tin nhắn hiện tại có trích xuất được số điện thoại từ text, enqueue job để tạo telesale task
@@ -359,6 +359,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           ...conversationUpdateData,
           userName: conversationName,
           conversationId,
+          isEcho: Boolean(msg.message?.is_echo),
         },
       );
 
@@ -660,7 +661,18 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       direction,
     };
 
+    if (referral) {
+      updateData.referral = [
+        {
+          adId: referral.ad_id,
+          source: referral.source,
+          postId: referral.ads_context_data?.post_id,
+        },
+      ];
+    }
+
     // Nếu message do customer gửi thì check lại số điện thoại
+    // Cập nhật lastInboundMessageAt nếu message là inbound (từ user đến page)
     if (direction === "inbound") {
       // Trích xuất số điện thoại từ message text
       const { variants: extractedPhoneVariants, normalized: normalizedPhones } =
@@ -708,20 +720,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           updateData.newPhoneVariants = newPhoneVariants;
         }
       }
-    }
 
-    if (referral) {
-      updateData.referral = [
-        {
-          adId: referral.ad_id,
-          source: referral.source,
-          postId: referral.ads_context_data?.post_id,
-        },
-      ];
-    }
-
-    // Cập nhật lastInboundMessageAt nếu message là inbound (từ user đến page)
-    if (direction === "inbound") {
       updateData.lastInboundMessageAt = date;
       updateData.unreadCount = conversation.unreadCount + 1;
       updateData.isRead = false;
