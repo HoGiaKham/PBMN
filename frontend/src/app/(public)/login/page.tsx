@@ -64,7 +64,8 @@ export default function LoginPage() {
                 alt="Company Logo"
                 width={46}
                 height={46}
-                className="w-[46px] h-[46px] object-contain"
+                className="object-contain"
+                sizes="46px"
               />
             </p>
           </div>
@@ -81,13 +82,17 @@ export default function LoginPage() {
         </div>
       </div>
       <div className="bg-[#fff] p-10 flex-1 relative flex justify-center items-center h-full max-h-full rounded-md">
-        <Image
-          src="/images/logo.png"
-          alt="Logo"
-          width={170}
-          height={85}
-          className="absolute top-2.5 left-5"
-        />
+        <div className="absolute top-2.5 left-5 w-[170px] h-[85px]">
+          <Image
+            src="/images/logo.png"
+            alt="Logo"
+            fill
+            sizes="170px"
+            className="object-contain"
+          />
+        </div>
+
+
         <div className="absolute bottom-5 left-5 right-5 font-medium text-[0.8rem] flex justify-between">
           <p className="leading-none text-slate-700 font-semibold flex-1 flex items-center">
             © 2025 CÔNG TY TNHH TMDV XNK PHÂN BÓN MIỀN NAM
@@ -127,7 +132,8 @@ export default function LoginPage() {
                 alt="Company Logo"
                 width={20}
                 height={20}
-                className="w-[25px] h-[25px] object-contain"
+                className="object-contain"
+                sizes="20px"
               />
             </p>
             <p className="font-poppins font-semibold text-[#1F2937] text-[20px] tracking-tight leading-none">
