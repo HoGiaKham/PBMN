@@ -1,7 +1,19 @@
+import { FACEBOOK_GRAPH_API_URL } from "@/lib/constants/facebook"
 import { useQuery, UseQueryResult } from "@tanstack/react-query"
 
 interface FacebookProfilePictureResponse {
-	profile_pic: string
+	profile_pic?: string
+	error?: {
+		message: string
+		type: string
+		code: number
+		fbtrace_id?: string
+	}
+}
+
+export interface FacebookProfilePictureResult {
+	url: string | null
+	isBlocked: boolean // true nếu user đã block page hoặc page block user
 }
 
 /**
@@ -11,12 +23,16 @@ interface FacebookProfilePictureResponse {
  * @param psid - Page-Scoped ID của user
  * @param accessToken - Page Access Token để gọi Facebook API
  * @param enabled - Có nên fetch hay không (default: true)
- * @returns React Query result với profile picture URL
+ * @returns React Query result với object chứa profile picture URL và flag isBlocked
  *
  * @example
  * ```tsx
- * const { data: profilePicUrl, isLoading } = useFacebookProfilePicture(psid, accessToken, { enabled: hasBeenVisible })
- * <img src={profilePicUrl || '/images/avatar-placeholder.png'} alt="Profile" />
+ * const { data, isLoading } = useFacebookProfilePicture(psid, accessToken, { enabled: hasBeenVisible })
+ * {data?.isBlocked ? (
+ *   <IconBanned />
+ * ) : (
+ *   <img src={data?.url || '/images/avatar-placeholder.png'} alt="Profile" />
+ * )}
  * ```
  */
 export function useFacebookProfilePicture(
@@ -27,8 +43,8 @@ export function useFacebookProfilePicture(
 		width?: number
 		height?: number
 	},
-): UseQueryResult<string | null, Error> {
-	return useQuery<string | null, Error>({
+): UseQueryResult<FacebookProfilePictureResult | null, Error> {
+	return useQuery<FacebookProfilePictureResult | null, Error>({
 		queryKey: ["facebook-profile-picture", psid, accessToken],
 		queryFn: async () => {
 			if (!psid || !accessToken) {
@@ -36,23 +52,64 @@ export function useFacebookProfilePicture(
 			}
 
 			try {
-				const url = `https://graph.facebook.com/v24.0/${psid}?fields=profile_pic&access_token=${accessToken}`
+				const url = `${FACEBOOK_GRAPH_API_URL}/${psid}?fields=profile_pic&access_token=${accessToken}`
 				const response = await fetch(url)
+
+				const data: FacebookProfilePictureResponse = await response.json()
+
+				// Check nếu có error từ Facebook API
+				if (data.error) {
+					// Error code 100: No matching user found (user đã chặn page hoặc page block user)
+					if (data.error.code === 100 || data.error.message?.includes("No matching user found")) {
+						// Trả về object với flag isBlocked = true
+						return {
+							url: null,
+							isBlocked: true,
+						}
+					}
+					// Các error khác vẫn throw để retry
+					throw new Error(
+						`Facebook API Error (${data.error.code}): ${data.error.message}`,
+					)
+				}
 
 				if (!response.ok) {
 					throw new Error(`HTTP ${response.status}: ${response.statusText}`)
 				}
 
-				const data: FacebookProfilePictureResponse = await response.json()
-				return data.profile_pic || null
+				// Trả về object với URL và flag isBlocked = false
+				return {
+					url: data.profile_pic || null,
+					isBlocked: false,
+				}
 			} catch (error: any) {
-				return Promise.reject(error)
+				// Nếu là error về user not found, trả về object với flag isBlocked = true
+				if (
+					error.message?.includes("No matching user found") ||
+					error.message?.includes("code 100")
+				) {
+					return {
+						url: null,
+						isBlocked: true,
+					}
+				}
+				throw error
 			}
 		},
 		throwOnError: false,
 		enabled: options?.enabled !== false && !!psid && !!accessToken,
 		staleTime: 1000 * 60 * 60 * 24, // Cache 24 hours
-		retry: 10, // Retry 10 lần khi fail
+		retry: (failureCount, error) => {
+			// Không retry nếu là lỗi user not found (code 100) - đây là lỗi permanent
+			if (
+				error?.message?.includes("No matching user found") ||
+				error?.message?.includes("code 100")
+			) {
+				return false
+			}
+			// Retry tối đa 3 lần cho các lỗi khác
+			return failureCount < 10
+		},
 		retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
 		refetchOnWindowFocus: false,
 	})

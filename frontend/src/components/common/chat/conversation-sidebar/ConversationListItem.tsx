@@ -38,8 +38,8 @@ export const ConversationListItem = memo(function ConversationListItem({
   const phoneNumbers = flattenPhoneNumberVariants(conversation.phoneNumbers)
   const shouldRenderMedia = hasBeenVisible || isSelected
 
-  // Lấy profilePictureUrl để truyền vào onSelect callback
-  const { data: profilePictureUrl } = useFacebookProfilePicture(
+  // Lấy profilePictureData để truyền vào onSelect callback
+  const { data: profilePictureData } = useFacebookProfilePicture(
     conversation.psid,
     accessToken,
     {
@@ -109,11 +109,12 @@ export const ConversationListItem = memo(function ConversationListItem({
   return (
     <div
       ref={itemRef}
-      onClick={() => !isSelected && onSelect(conversation.id, { profilePictureUrl })}
+      onClick={() => !isSelected && onSelect(conversation.id, { profilePictureUrl: profilePictureData?.url })}
       className={clsx(
-        "py-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line flex items-start gap-3 transition-colors relative",
-        isSelected && "!bg-blue-100",
-        hasUnread && !isSelected && "bg-blue-50/50",
+        "py-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line border-l-4 flex items-start gap-3 transition-colors relative",
+        "border-l-transparent", // Border left mặc định transparent để không làm layout thụt vào
+        isSelected && "!bg-blue-100 !border-l-blue-800", // Active: background đỏ nhẹ, border left đỏ đậm
+        hasUnread && !isSelected && "bg-blue-50/40",
       )}
     >
       <div className="relative min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px]">

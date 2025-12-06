@@ -36,7 +36,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookConversationService: FacebookConversationService,
     private readonly telesaleProducer: TelesaleProducer,
-  ) {}
+  ) { }
 
   /**
    * Luồng xử lý chính cho Facebook Message Webhook:
@@ -282,13 +282,13 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       attachments: normalizedAttachments,
       templates: referral
         ? [
-            {
-              type: "referral",
-              adId: referral.ad_id,
-              source: referral.source,
-              postId: referral.ads_context_data?.post_id,
-            },
-          ]
+          {
+            type: "referral",
+            adId: referral.ad_id,
+            source: referral.source,
+            postId: referral.ads_context_data?.post_id,
+          },
+        ]
         : null,
       sentAt: date,
       direction: direction,
@@ -302,7 +302,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       userName,
       conversation,
       date,
-      referral,
+      referral, 
     );
 
     // Bước 7.5: Nếu tin nhắn hiện tại có trích xuất được số điện thoại từ text, enqueue job để tạo telesale task
@@ -359,6 +359,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           ...conversationUpdateData,
           userName: conversationName,
           conversationId,
+          isEcho: Boolean(msg.message?.is_echo),
         },
       );
 
@@ -635,9 +636,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       userName,
     );
 
-    // Trích xuất số điện thoại từ message text
-    const { variants: extractedPhoneVariants, normalized: normalizedPhones } =
-      extractPhoneNumbersWithVariants(text);
 
     // Chuẩn bị dữ liệu cập nhật cơ bản
     const updateData: {
@@ -663,49 +661,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       direction,
     };
 
-    // Lưu số điện thoại được trích xuất từ text hiện tại (dùng để kiểm tra có enqueue telesale task không)
-    if (extractedPhoneVariants.length > 0) {
-      updateData.extractedPhoneVariants = extractedPhoneVariants;
-    }
-
-    // Thêm số điện thoại nếu tìm thấy
-    if (extractedPhoneVariants.length > 0) {
-      // Lấy số điện thoại hiện có từ conversation
-      const existingPhoneNumbers = ensurePhoneNumberVariants(
-        conversation.phoneNumbers,
-      );
-
-      // Tìm số điện thoại mới (chưa có trong conversation) dựa trên international format
-      const existingSet = new Set(
-        existingPhoneNumbers.map((p) => p.international).filter(Boolean),
-      );
-      const newPhoneNumbers = normalizedPhones.filter(
-        (phone) => !existingSet.has(phone),
-      );
-
-      // Merge số điện thoại mới với số điện thoại hiện có
-      const mergedPhoneNumbers = mergePhoneNumberVariants(
-        existingPhoneNumbers,
-        extractedPhoneVariants,
-      );
-      updateData.phoneNumbers = mergedPhoneNumbers;
-
-      // Set thông tin số điện thoại mới
-      updateData.hasNewPhoneNumbers = newPhoneNumbers.length > 0;
-      updateData.newPhoneNumbers =
-        newPhoneNumbers.length > 0 ? newPhoneNumbers : undefined;
-
-      // Lọc variants cho số mới: chỉ lấy những số có trong newPhoneNumbers (international format)
-      if (newPhoneNumbers.length > 0) {
-        const newPhoneSet = new Set(newPhoneNumbers);
-        const newPhoneVariants: PhoneNumberVariants = extractedPhoneVariants.filter(
-          (phone) => newPhoneSet.has(phone.international),
-        );
-
-        updateData.newPhoneVariants = newPhoneVariants;
-      }
-    }
-
     if (referral) {
       updateData.referral = [
         {
@@ -716,8 +671,56 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       ];
     }
 
+    // Nếu message do customer gửi thì check lại số điện thoại
     // Cập nhật lastInboundMessageAt nếu message là inbound (từ user đến page)
     if (direction === "inbound") {
+      // Trích xuất số điện thoại từ message text
+      const { variants: extractedPhoneVariants, normalized: normalizedPhones } =
+        extractPhoneNumbersWithVariants(text);
+
+      // Lưu số điện thoại được trích xuất từ text hiện tại (dùng để kiểm tra có enqueue telesale task không)
+      if (extractedPhoneVariants.length > 0) {
+        updateData.extractedPhoneVariants = extractedPhoneVariants;
+      }
+
+      // Thêm số điện thoại nếu tìm thấy
+      if (extractedPhoneVariants.length > 0) {
+        // Lấy số điện thoại hiện có từ conversation
+        const existingPhoneNumbers = ensurePhoneNumberVariants(
+          conversation.phoneNumbers,
+        );
+
+        // Tìm số điện thoại mới (chưa có trong conversation) dựa trên international format
+        const existingSet = new Set(
+          existingPhoneNumbers.map((p) => p.international).filter(Boolean),
+        );
+        const newPhoneNumbers = normalizedPhones.filter(
+          (phone) => !existingSet.has(phone),
+        );
+
+        // Merge số điện thoại mới với số điện thoại hiện có
+        const mergedPhoneNumbers = mergePhoneNumberVariants(
+          existingPhoneNumbers,
+          extractedPhoneVariants,
+        );
+        updateData.phoneNumbers = mergedPhoneNumbers;
+
+        // Set thông tin số điện thoại mới
+        updateData.hasNewPhoneNumbers = newPhoneNumbers.length > 0;
+        updateData.newPhoneNumbers =
+          newPhoneNumbers.length > 0 ? newPhoneNumbers : undefined;
+
+        // Lọc variants cho số mới: chỉ lấy những số có trong newPhoneNumbers (international format)
+        if (newPhoneNumbers.length > 0) {
+          const newPhoneSet = new Set(newPhoneNumbers);
+          const newPhoneVariants: PhoneNumberVariants = extractedPhoneVariants.filter(
+            (phone) => newPhoneSet.has(phone.international),
+          );
+
+          updateData.newPhoneVariants = newPhoneVariants;
+        }
+      }
+
       updateData.lastInboundMessageAt = date;
       updateData.unreadCount = conversation.unreadCount + 1;
       updateData.isRead = false;

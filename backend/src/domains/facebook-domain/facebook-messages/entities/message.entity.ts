@@ -66,6 +66,4 @@ export class MessageEntity extends BaseSnowflakeEntity {
 
   @Column({ default: false, name: "is_sent" })
   isSent: boolean;
-
-  // createdAt & updatedAt inherited from BaseSnowflakeEntity
 }

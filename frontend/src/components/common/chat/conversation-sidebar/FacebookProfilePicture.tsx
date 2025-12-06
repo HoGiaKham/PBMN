@@ -4,6 +4,7 @@ import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePic
 import clsx from "clsx"
 import Image from "next/image"
 import { useState } from "react"
+import { LuBan } from "react-icons/lu"
 
 interface FacebookProfilePictureProps {
   psid: string | undefined
@@ -34,14 +35,14 @@ export function FacebookProfilePicture({
   const [isImageLoaded, setIsImageLoaded] = useState(false)
   const [hasError, setHasError] = useState(false)
 
-  const { data: profilePictureUrl, isLoading } = useFacebookProfilePicture(psid, accessToken, {
+  const { data: profilePictureData, isLoading } = useFacebookProfilePicture(psid, accessToken, {
     enabled,
     width: size,
     height: size,
   })
 
   // Hiển thị skeleton pulse khi đang loading hoặc chưa có data
-  if (isLoading || profilePictureUrl === undefined) {
+  if (isLoading || profilePictureData === undefined) {
     return (
       <div
         className={clsx(
@@ -50,6 +51,22 @@ export function FacebookProfilePicture({
         )}
         style={{ width: size, height: size }}
       />
+    )
+  }
+
+  // Hiển thị icon banned nếu user đã block page hoặc page block user
+  if (profilePictureData?.isBlocked) {
+    return (
+      <div
+        className={clsx(
+          "rounded-full border border-line bg-white flex items-center justify-center",
+          className,
+        )}
+        style={{ width: size, height: size }}
+        title="Người dùng đã chặn trang hoặc trang đã chặn người dùng"
+      >
+        <LuBan className="text-red-700" size={size * 0.45} />
+      </div>
     )
   }
 
@@ -64,7 +81,7 @@ export function FacebookProfilePicture({
         />
       )}
       <Image
-        src={profilePictureUrl || "/images/avatar-placeholder.png"}
+        src={profilePictureData?.url || "/images/avatar-placeholder.png"}
         alt={alt}
         width={size}
         height={size}
@@ -73,7 +90,7 @@ export function FacebookProfilePicture({
           !isImageLoaded && !hasError && "opacity-0",
         )}
         style={{ width: size, height: size }}
-        unoptimized={!!profilePictureUrl}
+        unoptimized={!!profilePictureData?.url}
         loading="lazy"
         onLoad={() => setIsImageLoaded(true)}
         onError={(e) => {
