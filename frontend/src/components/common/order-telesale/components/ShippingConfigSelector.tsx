@@ -38,7 +38,7 @@ export const ShippingConfigSelector = memo(({
 			<div className="space-y-2">
 				<div className="h-4 w-32 bg-slate-200 rounded animate-pulse" />
 				<div className="flex flex-wrap gap-2">
-					{[1, 2, 3].map((i) => (
+					{[1, 2, 3, 4].map((i) => (
 						<div key={i} className="h-10 w-32 bg-slate-200 rounded animate-pulse" />
 					))}
 				</div>

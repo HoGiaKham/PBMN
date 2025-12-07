@@ -13,6 +13,7 @@ import { FlowWithGroups, GroupWithUsers, UserInGroup } from "@/features/telesale
 import { useQuery } from "@tanstack/react-query"
 import { queryClientParams } from "@/lib/server"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
+import { getPhoneValidationError } from "@/lib/shared/utils/phone-validation"
 
 interface ModalTaskProps {
   isOpen: boolean
@@ -29,8 +30,8 @@ export default function ModalTask({
   const { currentUser } = useAuthStore()
   const currentUserId = currentUser?.id
 
-  const [customerName, setCustomerName] = useState("")
-  const [phone, setPhone] = useState("")
+  const [customerName, setCustomerName] = useState("Test")
+  const [phone, setPhone] = useState("0946286955")
   const [note, setNote] = useState("")
   const [selectedFlow, setSelectedFlow] = useState<FlowWithGroups | null>(null)
   const [selectedGroup, setSelectedGroup] = useState<GroupWithUsers | null>(null)
@@ -138,11 +139,13 @@ export default function ModalTask({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
 
-    if (!phone.trim()) {
+    // Validate phone number
+    const phoneError = getPhoneValidationError(phone)
+    if (phoneError) {
       showToast({
         type: "ERROR",
         status: "failed",
-        title: "Vui lòng nhập số điện thoại",
+        title: phoneError,
       })
       return
     }

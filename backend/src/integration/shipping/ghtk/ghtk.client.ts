@@ -12,16 +12,19 @@ export class GHTKClient {
     @Inject(ConfigService)
     private readonly configService: ConfigService,
   ) {
-    this.baseUrl =
-      this.configService.get<string>("GHTK_BASE_URL") ||
-      "https://services.giaohangtietkiem.vn";
+    const baseUrl = this.configService.get<string>("GHTK_BASE_URL");
+    if (!baseUrl) {
+      throw new Error("GHTK_BASE_URL is required in environment variables");
+    }
+    this.baseUrl = baseUrl;
   }
 
-  async post(url: string, data: any, token: string) {
+  async post(url: string, data: any = {}, token: string, partnerCode: string) {
     const res = await firstValueFrom(
       this.http.post(`${this.baseUrl}${url}`, data, {
         headers: {
           Token: token,
+          'X-Client-Source': partnerCode,
           'Content-Type': 'application/json',
         },
       }),
@@ -30,11 +33,13 @@ export class GHTKClient {
     return res.data;
   }
 
-  async get(url: string, token: string) {
+  async get(url: string, token: string, partnerCode?: string) {
     const res = await firstValueFrom(
       this.http.get(`${this.baseUrl}${url}`, {
         headers: {
           Token: token,
+          'X-Client-Source': partnerCode,
+          'Content-Type': 'application/json',
         },
       }),
     );

@@ -39,6 +39,11 @@ export class CreateOrderUseCase {
       throw new Error("ViettelPost token is required in providerMetadata");
     }
 
+    // Validate pick address provider IDs (required for ViettelPost)
+    if (!input.pick.providerProvinceId || !input.pick.providerDistrictId || !input.pick.providerWardId) {
+      throw new Error("Pick address provider IDs (providerProvinceId, providerDistrictId, providerWardId) are required for ViettelPost");
+    }
+
     const payload = CreateOrderMapper.toViettelPost(input);
 
     // Extract token from providerMetadata

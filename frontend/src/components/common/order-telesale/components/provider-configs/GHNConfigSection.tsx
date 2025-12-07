@@ -3,7 +3,7 @@
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { useProviderConfig } from "@/components/common/order-shipment/hooks/useProviderConfig"
 import type { IntegrationConfig } from "@/features/integration-config"
-import { memo, useEffect } from "react"
+import { memo } from "react"
 import { useFormContext } from "react-hook-form"
 import type { OrderFormSchema } from "../../../order-form/schemas/order-form.schema"
 
@@ -31,55 +31,42 @@ const GHNConfigSection = memo(({ selectedConfig, disabled = false }: GHNConfigSe
 	const shopId = watch("providerConfig.shopId")
 	const serviceTypeId = watch("providerConfig.serviceTypeId")
 
-	// Auto-select first shop khi load xong
-	useEffect(() => {
-		if (shops.length > 0 && !shopId && !disabled) {
-			setValue("providerConfig.shopId", shops[0].id)
-		}
-	}, [shops, shopId, setValue, disabled])
-
-	// Auto-select default service type
-	useEffect(() => {
-		if (!serviceTypeId && !disabled) {
-			setValue("providerConfig.serviceTypeId", 2)
-		}
-	}, [serviceTypeId, setValue, disabled])
-
 	return (
 		<div className="grid grid-cols-2 gap-4">
 			{/* Shop Selection */}
-			{shops.length > 0 && (
-				<div className="space-y-2">
-					<label className="text-xs font-semibold text-slate-600">
-						Cửa hàng / Kho
-					</label>
+			<div className="space-y-2">
+				{loadingShops ? (
+					<>
+						<label className="text-xs font-semibold text-slate-600">Địa chỉ lấy hàng</label>
+						<div className="h-10 bg-slate-200 rounded animate-pulse" />
+					</>
+				) : shops.length > 0 ? (
 					<DefaultSelectDropdown
+						label="Địa chỉ lấy hàng"
 						options={shops}
 						value={shopId || null}
 						onChange={(shop) => !disabled && setValue("providerConfig.shopId", shop?.id || "")}
 						getLabel={(shop) => shop.name || shop.id}
 						getValue={(shop) => shop.id}
-						placeholder={loadingShops ? "Đang tải..." : "Chọn cửa hàng/kho"}
+						placeholder="Chọn địa chỉ lấy hàng"
 						buttonClassName="!py-1.5 !text-xs"
-						disabled={loadingShops || disabled}
+						disabled={disabled}
 						allowClear
 					/>
-					{errors.providerConfig?.shopId && (
-						<p className="text-xs text-red-600">{errors.providerConfig.shopId.message}</p>
-					)}
-				</div>
-			)}
+				) : null}
+				{errors.providerConfig?.shopId && (
+					<p className="text-xs text-red-600">{errors.providerConfig.shopId.message}</p>
+				)}
+			</div>
 
 			{/* Service Type Selection */}
 			{serviceTypes.length > 0 && (
 				<div className="space-y-2">
-					<label className="text-xs font-semibold text-slate-600">
-						Loại dịch vụ
-					</label>
 					<DefaultSelectDropdown
+						label="Loại dịch vụ"
 						options={serviceTypes}
 						value={serviceTypeId || null}
-						onChange={(st) => !disabled && setValue("providerConfig.serviceTypeId", st?.service_type_id || 2)}
+						onChange={(st) => !disabled && setValue("providerConfig.serviceTypeId", st?.service_type_id || undefined as any)}
 						getLabel={(st) => st.short_name}
 						getValue={(st) => st.service_type_id}
 						placeholder="Chọn loại dịch vụ"

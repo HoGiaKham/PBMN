@@ -10,7 +10,7 @@ import {
   ShippingProvider,
 } from "@/lib/shared/enums/order.enums"
 import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
- 
+
 
 export interface OrderItem extends IdentifiableEntity, TimestampedEntity {
   orderId: string
@@ -59,7 +59,8 @@ export interface OrderStatusTimeline {
 
 export interface OrderShipment extends IdentifiableEntity, TimestampedEntity {
   orderId: string
-  trackingNumber: string
+  trackingNumber: string | null
+  needCheck?: boolean
   shippingProvider?: ShippingProvider
   shippingMethod?: ShippingMethod
   status: ShipmentStatus
@@ -73,18 +74,24 @@ export interface OrderShipment extends IdentifiableEntity, TimestampedEntity {
     name?: string
     phone?: string
     address?: string
-    provinceId?: string // providerAddressId từ address-mapping
-    districtId?: string // providerAddressId từ address-mapping
-    wardId?: string // providerAddressId từ address-mapping
+    provinceId?: string // ID nội bộ
+    districtId?: string // ID nội bộ
+    wardId?: string // ID nội bộ
     hamlet?: string
+    providerProvinceId?: string // providerAddressId từ address-mapping
+    providerDistrictId?: string // providerAddressId từ address-mapping
+    providerWardId?: string // providerAddressId từ address-mapping
   }
   pick?: {
     name?: string
-    address?: string
-    province?: string // providerAddressId từ address-mapping
-    district?: string // providerAddressId từ address-mapping
-    ward?: string // providerAddressId từ address-mapping
     phone?: string
+    address?: string
+    provinceId?: string // ID nội bộ
+    districtId?: string // ID nội bộ
+    wardId?: string // ID nội bộ
+    providerProvinceId?: string // providerAddressId từ address-mapping
+    providerDistrictId?: string // providerAddressId từ address-mapping
+    providerWardId?: string // providerAddressId từ address-mapping
   }
   notes?: string
   cancelReason?: string
@@ -260,6 +267,20 @@ export interface CreateOrderDto {
   shopId?: string
   serviceTypeId?: number
   shipmentItems?: CreateOrderShipmentItemDto[]
+  // Pick address fields
+  pickName?: string
+  pickPhone?: string
+  pickAddress?: string
+  pickProvinceId?: string // ID tỉnh/thành phố (UUID nội bộ)
+  pickDistrictId?: string // ID quận/huyện (UUID nội bộ)
+  pickWardId?: string // ID phường/xã (UUID nội bộ)
+  pickProviderProvinceId?: string // Provider province ID
+  pickProviderDistrictId?: string // Provider district ID
+  pickProviderWardId?: string // Provider ward ID
+  // Provider address IDs (từ address mapping)
+  providerProvinceId?: string
+  providerDistrictId?: string
+  providerWardId?: string
   notes?: string
   customerNote?: string
 }

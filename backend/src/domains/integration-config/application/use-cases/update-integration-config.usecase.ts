@@ -13,7 +13,7 @@ export class UpdateIntegrationConfigUseCase {
     @Inject(IntegrationConfigRepositoryToken)
     private readonly repository: IIntegrationConfigRepository,
     private readonly cacheService: CacheService,
-  ) {}
+  ) { }
 
   async execute(
     id: string,
@@ -27,7 +27,7 @@ export class UpdateIntegrationConfigUseCase {
 
     // Build update data, handling config separately to ensure type safety
     const updateData: Partial<IntegrationConfigEntity> = {};
-    
+
     if (dto.name !== undefined) {
       updateData.name = dto.name;
     }
@@ -74,8 +74,6 @@ export class UpdateIntegrationConfigUseCase {
       case IntegrationProvider.GHN: {
         const ghnConfig: GHNConfig = {
           token: config.token,
-          shopIds: Array.isArray(config.shopIds) ? config.shopIds : [],
-          webhookSecret: config.webhookSecret,
         };
         return ghnConfig;
       }
@@ -83,21 +81,18 @@ export class UpdateIntegrationConfigUseCase {
         const ghtkConfig: GHTKConfig = {
           token: config.token,
           partnerCode: config.partnerCode,
-          webhookSecret: config.webhookSecret,
         };
         return ghtkConfig;
       }
       case IntegrationProvider.VIETTEL_POST: {
         const vtpConfig: ViettelPostConfig = {
           token: config.token,
-          webhookSecret: config.webhookSecret,
         };
         return vtpConfig;
       }
       case IntegrationProvider.MISA: {
         const misaConfig: MISAConfig = {
           token: config.token,
-          webhookSecret: config.webhookSecret,
         };
         return misaConfig;
       }

@@ -12,9 +12,11 @@ export class ViettelPostClient {
     @Inject(ConfigService)
     private readonly configService: ConfigService,
   ) {
-    this.baseUrl =
-      this.configService.get<string>("VIETTEL_POST_BASE_URL") ||
-      "https://partner.viettelpost.vn";
+    const baseUrl = this.configService.get<string>("VIETTEL_POST_BASE_URL");
+    if (!baseUrl) {
+      throw new Error("VIETTEL_POST_BASE_URL is required in environment variables");
+    }
+    this.baseUrl = baseUrl;
   }
 
   async post(url: string, data: any, token: string) {

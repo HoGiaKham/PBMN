@@ -3,7 +3,7 @@
 import { memo, useMemo, useCallback } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { FormProvider } from "react-hook-form"
-import { getOrderById } from "@/features/orders"
+import { getOrderById, OrderStatus } from "@/features/orders"
 import { showToast } from "@/components/common/ToastMessage"
 import { OrderShipmentProvider } from "./context/OrderShipmentContext"
 import { useOrderShipmentForm } from "./hooks/useOrderShipmentForm"
@@ -16,7 +16,10 @@ import OrderShipmentItemsSection from "./components/order-change/OrderShipmentIt
 import NotesSection from "./components/order-change/NotesSection"
 import PackageSummarySection from "./components/order-change/PackageSummarySection"
 import FormActions from "./components/order-change/FormActions"
+import { OrderShipmentHeader } from "./components/order-change/OrderShipmentHeader"
 import type { OrderShipmentFormProps } from "./types"
+import { ShipmentStatus } from "@/lib/shared/enums"
+import { queryClientParams } from "@/lib/server"
 
 /**
  * Order Shipment Form - Refactored with modular structure
@@ -38,8 +41,8 @@ const OrderShipmentForm = memo(({
   const { data: fetchedOrder, isLoading: isLoadingOrder } = useQuery({
     queryKey: ["orders", initialOrder?.id, "detail"],
     queryFn: () => getOrderById(initialOrder!.id),
-    enabled: !!initialOrder?.id,
-    staleTime: 1000 * 60 * 5,
+    enabled: !!initialOrder?.id, 
+    ...queryClientParams,
   })
 
   const order = useMemo(() => fetchedOrder || initialOrder, [fetchedOrder, initialOrder])
@@ -50,27 +53,24 @@ const OrderShipmentForm = memo(({
     const currentShipment = order?.currentShipment
     const shipmentStatus = currentShipment?.status
     const orderStatus = order?.orderStatus
-    
+
     // Nhân viên kho chỉ có thể edit khi order status khác NEW
     const canEdit = orderStatus !== "new"
-    
+
     // Có thể tạo vận đơn: chưa có shipment hoặc shipment là DRAFT
-    const canCreateShipment = canEdit && (!currentShipment || shipmentStatus === "draft")
-    
+    const canCreateShipment = canEdit && (!currentShipment || shipmentStatus === ShipmentStatus.DRAFT)
+
     // Có thể cập nhật vận đơn: có shipment (bất kỳ status nào, trừ cancelled)
-    const canUpdateShipment = canEdit && !!currentShipment && shipmentStatus !== "cancelled"
-    
+    const canUpdateShipment = canEdit && !!currentShipment && shipmentStatus !== ShipmentStatus.CANCELLED
+
     // Có thể hủy vận đơn: có shipment, đã gửi sang provider (khác DRAFT và CANCELLED)
-    const canCancelShipment = canEdit && !!currentShipment && 
-                              shipmentStatus !== "cancelled" && 
-                              shipmentStatus !== "draft"
-    
+    const canCancelShipment = canEdit && !!currentShipment &&
+      shipmentStatus !== ShipmentStatus.CANCELLED &&
+      shipmentStatus !== ShipmentStatus.DRAFT
+
     // Có thể gửi vận đơn: order status là CONFIRMED hoặc shipment status là DRAFT
-    const canSendShipment = canEdit && (
-      orderStatus === "confirmed" || 
-      shipmentStatus === "draft"
-    )
-    
+    const canSendShipment = canEdit && (orderStatus === OrderStatus.CONFIRMED || shipmentStatus === ShipmentStatus.DRAFT)
+
     return {
       canEdit,
       canCreateShipment,
@@ -82,15 +82,19 @@ const OrderShipmentForm = memo(({
   }, [order?.currentShipment, order?.orderStatus])
 
   // Wrapped callback to invalidate cache after successful submit/cancel
+  // Không đóng modal, chỉ refetch data để update UI
   const wrappedCallback = useCallback(async () => {
-    await onSubmitCallback()
-    
-    // Invalidate order detail cache to refetch fresh data
+    // Invalidate order detail cache - useQuery sẽ tự động refetch
+    // Không cần gọi refetchQueries vì invalidateQueries đã trigger refetch tự động
     if (initialOrder?.id) {
       await queryClient.invalidateQueries({
         queryKey: ["orders", initialOrder.id, "detail"],
       })
     }
+    
+    // Gọi onSubmitCallback nếu có (parent có thể cần refetch list, nhưng không đóng modal)
+    // Parent component sẽ tự quyết định có đóng modal hay không
+    await onSubmitCallback()
   }, [onSubmitCallback, queryClient, initialOrder?.id])
 
   // Main form hook (tổng hợp tất cả logic)
@@ -114,7 +118,7 @@ const OrderShipmentForm = memo(({
     isUpdateMode,
   } = useOrderShipmentForm(order, configs, wrappedCallback)
 
-  // Handle submit
+  // Handle submit (chỉ update, không gửi vận đơn)
   const onSubmit = useCallback(async () => {
     const errors = form.formState.errors
     if (Object.keys(errors).length > 0) {
@@ -133,9 +137,36 @@ const OrderShipmentForm = memo(({
     }
 
     try {
-      await form.handleSubmit(handleFormSubmit as any)()
+      // Gọi handleFormSubmit với forceSendProvider = false (chỉ update)
+      await form.handleSubmit((data) => handleFormSubmit(data, false))()
     } catch (error) {
       console.error("=== SUBMIT ERROR ===", error)
+    }
+  }, [form, handleFormSubmit])
+
+  // Handle send shipment (vừa update vừa gửi vận đơn)
+  const handleSendShipment = useCallback(async () => {
+    const errors = form.formState.errors
+    if (Object.keys(errors).length > 0) {
+      console.error("=== VALIDATION ERRORS ===", errors)
+
+      // Show validation errors
+      const firstError = Object.values(errors)[0]
+      const errorMessage = firstError?.message || "Vui lòng kiểm tra lại thông tin"
+
+      showToast({
+        status: "failed",
+        title: "Thiếu thông tin",
+        content: String(errorMessage),
+      })
+      return
+    }
+
+    try {
+      // Gọi handleFormSubmit với forceSendProvider = true (vừa update vừa gửi vận đơn)
+      await form.handleSubmit((data) => handleFormSubmit(data, true))()
+    } catch (error) {
+      console.error("=== SEND SHIPMENT ERROR ===", error)
     }
   }, [form, handleFormSubmit])
 
@@ -146,6 +177,12 @@ const OrderShipmentForm = memo(({
       console.error(result.error)
     }
   }, [handleCalculateFee])
+
+  // Handle show history
+  const handleShowHistory = useCallback(() => {
+    // TODO: Implement history modal
+    console.log("Show shipment history")
+  }, [])
 
   // Context value
   const contextValue = useMemo(() => ({
@@ -223,61 +260,28 @@ const OrderShipmentForm = memo(({
       <FormProvider {...form}>
         <div className="flex flex-col min-w-[90vw]">
           {/* Header */}
-          <header className="px-4 py-3 border-b border-line flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <p className="text-[0.825rem] uppercase tracking-wide text-primary font-semibold">
-                Đơn hàng #{order.orderNumber}
-              </p>
-              {(order.customerPhone || form.watch("customer.phone")) && (
-                <div className="flex items-center gap-1.5 text-slate-600">
-                  <span className="text-xs">📞</span>
-                  <span className="text-sm font-medium">{form.watch("customer.phone")}</span>
-                </div>
-              )}
-              {order.lastShipment && (
-                <div className="flex items-center gap-1.5 text-slate-600">
-                  <span className="text-xs">📦</span>
-                  <span className="text-sm font-medium">{order.lastShipment.trackingNumber}</span>
-                  <span className="text-sm font-medium">{order.lastShipment.shippingProvider}</span>
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              {/* History Button - Always show */}
-              <button
-                type="button"
-                className="px-3 py-1.5 text-xs font-semibold text-slate-600 border border-slate-300 rounded hover:bg-slate-50"
-                onClick={() => {
-                  // TODO: Implement history modal
-                  console.log("Show shipment history")
-                }}
-              >
-                Lịch sử đơn hàng
-              </button>
-
-              {/* Cancel Shipment Button */}
-              {shipmentPermissions.canCancelShipment && (
-                <button
-                  type="button"
-                  className="px-3 py-1.5 text-xs font-semibold text-red-600 border border-red-300 rounded hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
-                  onClick={handleCancelShipment}
-                  disabled={cancelling}
-                >
-                  {cancelling ? "Đang hủy..." : "Hủy vận đơn"}
-                </button>
-              )}
-            </div>
-          </header>
+          <OrderShipmentHeader
+            order={order}
+            selectedConfig={selectedConfig}
+            shipmentPermissions={shipmentPermissions}
+            calculatingFee={calculatingFee}
+            cancelling={cancelling}
+            onCalculateFee={onCalculateFee}
+            onSendShipment={handleSendShipment}
+            onCancelShipment={handleCancelShipment}
+            onShowHistory={handleShowHistory}
+          />
 
           {/* Scrollable Content */}
           <div className="flex-1 overflow-hidden">
             <div className="grid grid-cols-[2fr_3fr] h-[75vh]">
               {/* Left Column: Customer & Address Display (from Order) + Items + Summary */}
-              <div className="h-full border-r border-line overflow-y-auto custom-scrollbar">
-                <CustomerDisplaySection />
-                <OrderItemsSection />
-                <OrderSummarySection />
+              <div className="h-full border-r border-line overflow-y-scroll custom-scrollbar">
+                <div className="border-r border-line min-h-fit h-full">
+                  <CustomerDisplaySection />
+                  <OrderItemsSection />
+                  <OrderSummarySection />
+                </div>
               </div>
 
               {/* Right Column: Config + Customer Info (with Mapped Address) + Package Summary + Shipment Items + Notes */}

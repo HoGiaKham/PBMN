@@ -11,7 +11,7 @@ export const GHTK_API_ENDPOINTS = {
   /**
    * Tạo đơn hàng vận chuyển
    */
-  CREATE_ORDER: "/services/shipment/order",
+  CREATE_ORDER: "/services/shipment/order/?ver=1.5",
 
   /**
    * Hủy đơn hàng

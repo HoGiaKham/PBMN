@@ -35,8 +35,14 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   /**
    * Mã vận đơn (tracking number)
    */
-  @Column({ name: "tracking_number" })
-  trackingNumber: string;
+  @Column({ name: "tracking_number", nullable: true })
+  trackingNumber?: string;
+
+  /**
+   * Cần kiểm tra
+   */
+  @Column({ type: "boolean", default: false, name: "need_check" })
+  needCheck: boolean;
 
   /**
    * Nhà vận chuyển
@@ -74,8 +80,8 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   /**
    * Thông tin người nhận & địa chỉ giao hàng (JSONB)
    */
-  @Column({ type: "jsonb", nullable: true, name: "customer" })
-  customer?: {
+  @Column({ type: "jsonb", name: "customer" })
+  customer: {
     name?: string; // Tên người nhận
     phone?: string; // SĐT người nhận
     address?: string; // Địa chỉ chi tiết
@@ -91,14 +97,17 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   /**
    * Thông tin lấy hàng (JSONB)
    */
-  @Column({ type: "jsonb", nullable: true, name: "pick" })
-  pick?: {
+  @Column({ type: "jsonb", name: "pick" })
+  pick: {
     name?: string; // Tên người/địa điểm lấy hàng
-    address?: string; // Địa chỉ lấy hàng
-    province?: string; // providerAddressId từ address-mapping
-    district?: string; // providerAddressId từ address-mapping
-    ward?: string; // providerAddressId từ address-mapping
     phone?: string; // SĐT liên hệ
+    address?: string; // Địa chỉ lấy hàng
+    provinceId?: string; // internalId (UUID nội bộ)
+    districtId?: string; // internalId (UUID nội bộ)
+    wardId?: string; // internalId (UUID nội bộ)
+    providerProvinceId?: string; // providerAddressId từ address-mapping
+    providerDistrictId?: string; // providerAddressId từ address-mapping
+    providerWardId?: string; // providerAddressId từ address-mapping
   };
 
   /**
@@ -112,12 +121,6 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
    */
   @Column({ type: "text", nullable: true, name: "cancel_reason" })
   cancelReason?: string;
-
-  /**
-   * Nhật ký thay đổi trạng thái
-   */
-  @Column({ type: "jsonb", nullable: true, name: "status_timeline" })
-  statusTimeline?: ShipmentStatusTimeline;
 
   /**
    * Metadata bổ sung (JSONB) - Thông tin cấu hình và provider
@@ -150,14 +153,6 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
     cascade: true,
   })
   items: OrderShipmentItemEntity[];
-}
-
-export interface ShipmentStatusTimeline {
-  confirmedAt?: Date;
-  shippedAt?: Date;
-  deliveredAt?: Date;
-  cancelledAt?: Date;
-  statusUpdatedAt?: Date;
 }
 
 export interface ShipmentMetadata {

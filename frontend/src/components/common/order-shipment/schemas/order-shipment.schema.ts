@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { isValidVietnamesePhone } from "@/lib/shared/utils/phone-validation"
 
 /**
  * Schema cho item trong shipment
@@ -33,7 +34,13 @@ export const orderShipmentSchema = z.object({
   // Customer - Thông tin người nhận (khớp với CustomerDto)
   customer: z.object({
     name: z.string().min(1, "Vui lòng nhập tên người nhận").default(""),
-    phone: z.string().min(1, "Vui lòng nhập số điện thoại").default(""),
+    phone: z.string()
+      .min(1, "Vui lòng nhập số điện thoại")
+      .refine(
+        (phone) => isValidVietnamesePhone(phone),
+        { message: "Số điện thoại không đúng định dạng. Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số bắt đầu bằng 0, hoặc 9 số bắt đầu bằng 3-9)" }
+      )
+      .default(""),
     address: z.string().min(1, "Vui lòng nhập địa chỉ chi tiết").default(""),
     provinceId: z.string().min(1, "Vui lòng chọn tỉnh/thành phố").default(""), // internalId (UUID nội bộ)
     districtId: z.string().min(1, "Vui lòng chọn quận/huyện").default(""), // internalId (UUID nội bộ)
@@ -47,12 +54,21 @@ export const orderShipmentSchema = z.object({
   // Pick - Thông tin lấy hàng (khớp với PickDto)
   pick: z.object({
     name: z.string().default(""),
+    phone: z.string()
+      .refine(
+        (phone) => !phone || phone.trim() === "" || isValidVietnamesePhone(phone),
+        { message: "Số điện thoại không đúng định dạng. Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số bắt đầu bằng 0, hoặc 9 số bắt đầu bằng 3-9)" }
+      )
+      .default(""),
     address: z.string().default(""),
-    province: z.string().default(""), // providerAddressId từ address-mapping
-    district: z.string().default(""), // providerAddressId từ address-mapping
-    ward: z.string().default(""), // providerAddressId từ address-mapping
-    phone: z.string().default(""),
-  }).default({ name: "", address: "", province: "", district: "", ward: "", phone: "" }),
+    // New fields (structured IDs)
+    provinceId: z.string().optional().default(""), // internalId (UUID nội bộ)
+    districtId: z.string().optional().default(""), // internalId (UUID nội bộ)
+    wardId: z.string().optional().default(""), // internalId (UUID nội bộ)
+    providerProvinceId: z.string().optional().default(""), // providerAddressId từ address-mapping
+    providerDistrictId: z.string().optional().default(""), // providerAddressId từ address-mapping
+    providerWardId: z.string().optional().default(""), // providerAddressId từ address-mapping
+  }).default({ name: "", phone: "", address: "", provinceId: "", districtId: "", wardId: "", providerProvinceId: "", providerDistrictId: "", providerWardId: "" }),
 
   // Provider Config - Metadata riêng từng provider
   providerConfig: z.object({

@@ -1,53 +1,44 @@
 "use client"
 
+import { OrderStatus } from "@/lib/shared/enums/order.enums"
 import { memo, useMemo } from "react"
 import { useFormContext } from "react-hook-form"
-import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
+import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 
 /**
  * Form action buttons
  */
 const FormActions = memo(() => {
   const { formState: { errors } } = useFormContext<OrderShipmentFormData>()
-  const {
-    onSubmit,
-    onCancel,
-    onCalculateFee,
-    submitting,
-    calculatingFee,
-    selectedConfig,
-    isCreateMode,
-    isUpdateMode,
-    order,
-  } = useOrderShipmentContext()
-  
-  // Xác định text button dựa trên shipment status và order status
-  const shipmentStatus = order?.currentShipment?.status
-  const isDraftStatus = shipmentStatus === "draft"
-  
+  const { onSubmit, onCancel, submitting, order } = useOrderShipmentContext()
+
   const submitButtonText = useMemo(() => {
     if (submitting) return "Đang xử lý..."
-    if (isDraftStatus) return "Lưu vận đơn"
-    if (isUpdateMode) return "Cập nhật vận đơn"
-    return "Tạo vận đơn"
-  }, [submitting, isDraftStatus, isUpdateMode])
-  
-  const sendButtonText = useMemo(() => {
-    if (submitting) return "Đang gửi..."
-    return "Gửi vận đơn"
-  }, [submitting])
+    if (order?.currentShipment?.id) return "Cập nhật đơn hàng"
+    return "Tạo đơn hàng"
+  }, [submitting, order?.currentShipment?.id])
+
+  // Chỉ cho phép cập nhật khi order status khác NEW
+  const canUpdate = useMemo(() => {
+    return order?.orderStatus && order.orderStatus !== OrderStatus.NEW
+  }, [order?.orderStatus])
 
   // Count item errors
   const itemsWithErrors = errors.items ? Object.keys(errors.items).length : 0
 
   return (
-    <div className="flex items-center justify-between border-t border-line p-4">
+    <div className="flex items-center justify-between border-t border-line p-3">
       {/* Left: Error Messages */}
       <div className="flex-1 mr-4">
         {itemsWithErrors > 0 && (
           <p className="text-xs text-red-600 font-medium">
-            ⚠️ {itemsWithErrors} sản phẩm có lỗi - vui lòng kiểm tra các ô viền đỏ
+            {itemsWithErrors} sản phẩm có lỗi - vui lòng kiểm tra các ô viền đỏ
+          </p>
+        )}
+        {!canUpdate && order?.orderStatus === OrderStatus.NEW && (
+          <p className="text-xs text-amber-600 font-medium">
+            Đơn hàng đang ở trạng thái mới (NEW). Vui lòng xác nhận đơn hàng trước khi tạo/cập nhật vận đơn.
           </p>
         )}
       </div>
@@ -56,25 +47,17 @@ const FormActions = memo(() => {
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="rounded-[6px] border border-line px-4 py-2.5 text-sm font-semibold text-slate-700 hover:border-primary/40"
+          className="px-3 py-1.5 rounded border border-line text-[0.775rem] font-medium text-slate-600 hover:bg-slate-50 transition"
           onClick={onCancel}
-          disabled={submitting || calculatingFee}
+          disabled={submitting}
         >
           Đóng
         </button>
         <button
           type="button"
-          className="rounded-[6px] border border-primary/30 bg-white px-4 py-2.5 text-sm font-semibold text-primary hover:bg-primary/5 disabled:opacity-50 disabled:cursor-not-allowed"
-          onClick={onCalculateFee}
-          disabled={calculatingFee || !selectedConfig}
-        >
-          {calculatingFee ? "Đang tính..." : "Tính phí"}
-        </button>
-        <button
-          type="button"
-          className="rounded-[6px] bg-primary px-6 py-2.5 text-sm font-semibold text-white disabled:opacity-50 disabled:cursor-not-allowed min-w-[160px]"
+          className="px-3 py-1.5 rounded bg-primary text-white text-[0.775rem] font-semibold hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
           onClick={onSubmit}
-          disabled={submitting}
+          disabled={submitting || !canUpdate}
         >
           {submitButtonText}
         </button>

@@ -478,11 +478,11 @@ export default function OrdersPage() {
   const handleSubmitShipment = useCallback(
     async () => {
       // Form đã handle submit và show toast
-      // Chỉ cần refetch và close modal
-      closeShippingModal()
+      // Chỉ refetch data để update UI, KHÔNG đóng modal
+      // Modal sẽ tự động update với data mới từ query
       refetch()
     },
-    [closeShippingModal, refetch],
+    [refetch],
   )
 
   return (

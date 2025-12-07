@@ -3,9 +3,9 @@
 import { showToast } from "@/components/common/ToastMessage"
 import { cancelShipment, createOrUpdateShipment } from "@/features/orders"
 import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
-import { OrderStatus, ShipmentStatus } from "@/lib/shared/enums/order.enums"
+import { ShipmentStatus } from "@/lib/shared/enums/order.enums"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { orderShipmentSchema, type OrderShipmentFormData } from "../schemas/order-shipment.schema"
 import type { IntegrationConfig, Order } from "../types"
@@ -42,15 +42,17 @@ export function useOrderShipmentForm(
       },
       pick: {
         name: "",
-        address: "",
-        province: "",
-        district: "",
-        ward: "",
         phone: "",
+        address: "",
+        provinceId: "",
+        districtId: "",
+        wardId: "",
+        providerProvinceId: "",
+        providerDistrictId: "",
+        providerWardId: "",
       },
       providerConfig: {
         shopId: "",
-        serviceTypeId: 2,
       },
       note: "",
     },
@@ -119,11 +121,31 @@ export function useOrderShipmentForm(
     return { isCreateMode: isCreate, isUpdateMode: isUpdate }
   }, [order?.currentShipment])
 
+  // Track order ID và shipment ID để chỉ reset form khi thực sự thay đổi
+  const orderIdRef = useRef<string | null>(null)
+  const shipmentIdRef = useRef<string | null>(null)
+
   // Initialize form values từ order
+  // Chỉ reset khi order ID hoặc shipment ID thay đổi, không reset khi chỉ update shipment
   useEffect(() => {
     if (!order) return
 
     const currentShipment = order.currentShipment
+    const currentOrderId = order.id
+    const currentShipmentId = currentShipment?.id || null
+
+    // Chỉ reset form nếu order ID hoặc shipment ID thay đổi
+    // Tránh reset khi chỉ update shipment (giữ lại form values hiện tại)
+    if (
+      orderIdRef.current === currentOrderId &&
+      shipmentIdRef.current === currentShipmentId
+    ) {
+      return // Không reset, giữ nguyên form values
+    }
+
+    // Update refs
+    orderIdRef.current = currentOrderId
+    shipmentIdRef.current = currentShipmentId
 
     // Nếu update mode: lấy dữ liệu chính xác từ shipment (không fallback)
     // Nếu create mode: lấy dữ liệu từ order làm default
@@ -132,7 +154,7 @@ export function useOrderShipmentForm(
       const shipmentCustomer = currentShipment.customer || {}
       const shipmentPick = currentShipment.pick || {}
       const shipmentMetadata = currentShipment.metadata || {}
-      
+
       reset({
         configId: shipmentMetadata.configId || "",
         codAmount: Math.floor(order.totalAmount || 0), // COD amount vẫn lấy từ order total
@@ -157,18 +179,22 @@ export function useOrderShipmentForm(
           districtId: shipmentCustomer.districtId ?? "",
           wardId: shipmentCustomer.wardId ?? "",
           hamlet: shipmentCustomer.hamlet ?? "",
-          providerProvinceId: "",
-          providerDistrictId: "",
-          providerWardId: "",
+          providerProvinceId: shipmentCustomer.providerProvinceId ?? "",
+          providerDistrictId: shipmentCustomer.providerDistrictId ?? "",
+          providerWardId: shipmentCustomer.providerWardId ?? "",
         },
         pick: {
           // Dùng chính xác từ shipment, không fallback
           name: shipmentPick.name ?? "",
-          address: shipmentPick.address ?? "",
-          province: shipmentPick.province ?? "",
-          district: shipmentPick.district ?? "",
-          ward: shipmentPick.ward ?? "",
           phone: shipmentPick.phone ?? "",
+          address: shipmentPick.address ?? "",
+          // New structured fields
+          provinceId: shipmentPick.provinceId ?? "",
+          districtId: shipmentPick.districtId ?? "",
+          wardId: shipmentPick.wardId ?? "",
+          providerProvinceId: shipmentPick.providerProvinceId ?? "",
+          providerDistrictId: shipmentPick.providerDistrictId ?? "",
+          providerWardId: shipmentPick.providerWardId ?? "",
         },
         providerConfig: {
           shopId: shipmentMetadata.shopId ?? "",
@@ -207,15 +233,17 @@ export function useOrderShipmentForm(
         },
         pick: {
           name: "",
-          address: "",
-          province: "",
-          district: "",
-          ward: "",
           phone: "",
+          address: "",
+          provinceId: "",
+          districtId: "",
+          wardId: "",
+          providerProvinceId: "",
+          providerDistrictId: "",
+          providerWardId: "",
         },
         providerConfig: {
           shopId: "",
-          serviceTypeId: 2,
         },
         note: order.customerNote || order.notes || "",
       })
@@ -252,7 +280,7 @@ export function useOrderShipmentForm(
   /**
    * Validate provider-specific config
    */
-  const validateProviderConfig = (data: OrderShipmentFormData): string | null => {
+  const validateProviderConfig = useCallback((data: OrderShipmentFormData): string | null => {
     if (!selectedConfig) return "Vui lòng chọn cấu hình vận chuyển"
 
     // GHN requires shopId
@@ -263,7 +291,7 @@ export function useOrderShipmentForm(
     }
 
     return null
-  }
+  }, [selectedConfig])
 
   /**
    * Handle cancel shipment
@@ -312,14 +340,7 @@ export function useOrderShipmentForm(
    * @param data Form data
    * @param forceSendProvider Force send to provider (for send button)
    */
-  const handleFormSubmit = async (data: OrderShipmentFormData, forceSendProvider?: boolean) => {
-    console.log("=== SUBMIT DATA ===", {
-      order: order?.id,
-      config: selectedConfig?.name,
-      formData: data,
-      items: data.items,
-    })
-
+  const handleFormSubmit = useCallback(async (data: OrderShipmentFormData, forceSendProvider?: boolean) => {
     if (!order || !selectedConfig) {
       console.error("Missing order or config")
       return
@@ -382,18 +403,12 @@ export function useOrderShipmentForm(
 
       // Check if this is update or create
       const isUpdate = !!order.currentShipment
-      const shipmentStatus = order.currentShipment?.status
-      const orderStatus = order.orderStatus
 
       // Xác định có gửi sang provider hay không
-      // - Nếu forceSendProvider = true → gửi
-      // - Nếu shipment status là DRAFT → chỉ lưu (không gửi) trừ khi forceSendProvider
-      // - Nếu order status là CONFIRMED và chưa có shipment → tạo và gửi
-      // - Nếu đã có shipment và status khác DRAFT → update và gửi lại
-      const isSendProvider = forceSendProvider ||
-        (shipmentStatus !== ShipmentStatus.DRAFT) ||
-        (orderStatus === OrderStatus.CONFIRMED && !isUpdate) ||
-        (orderStatus === OrderStatus.CONFIRMED && shipmentStatus === ShipmentStatus.DRAFT)
+      // - Nếu forceSendProvider = true → gửi (nút "Gửi vận đơn")
+      // - Nếu forceSendProvider = false → chỉ update, không gửi (nút "Cập nhật vận đơn")
+      // Logic cũ (tự động gửi) đã bị loại bỏ để user có quyền kiểm soát hoàn toàn
+      const isSendProvider = forceSendProvider === true
 
       // Build DTO với shipmentId nếu update
       const finalDto = {
@@ -402,11 +417,7 @@ export function useOrderShipmentForm(
         isSendProvider,
       }
 
-      // Call createOrUpdateShipment API
-      console.log("=== CALLING API ===", { isUpdate, isSendProvider, dto: finalDto })
-
       const result = await createOrUpdateShipment(finalDto)
-      console.log("=== SUCCESS ===", result)
 
       showToast({
         status: "success",
@@ -432,7 +443,7 @@ export function useOrderShipmentForm(
     } finally {
       setSubmitting(false)
     }
-  }
+  }, [order, selectedConfig, validateProviderConfig, onSubmitCallback])
 
   /**
    * Handle send shipment to provider
@@ -440,7 +451,7 @@ export function useOrderShipmentForm(
    */
   const handleSendShipment = useCallback(async (data: OrderShipmentFormData) => {
     await handleFormSubmit(data, true)
-  }, [])
+  }, [handleFormSubmit])
 
   return {
     form,

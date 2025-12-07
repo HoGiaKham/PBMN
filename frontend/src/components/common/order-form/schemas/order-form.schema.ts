@@ -17,17 +17,17 @@ const vietnamesePhoneSchema = z
   .refine(
     (phone) => {
       if (!phone) return false
-      
+
       // Loại bỏ khoảng trắng, dấu gạch ngang, dấu chấm
       const sanitized = phone.replace(/[\s\-.]/g, "")
-      
+
       // Kiểm tra các pattern hợp lệ cho số điện thoại Việt Nam
       const patterns = [
         /^0[3-9][0-9]{8}$/, // 0xxxxxxxxx (10 số: 0 + số bắt đầu 3-9 + 8 số)
         /^(\+84|84)[3-9][0-9]{8}$/, // +84xxxxxxxxx hoặc 84xxxxxxxxx (9 số sau prefix, bắt đầu 3-9)
         /^[3-9][0-9]{8}$/, // xxxxxxxxx (9 số bắt đầu bằng 3-9)
       ]
-      
+
       return patterns.some((pattern) => pattern.test(sanitized))
     },
     {
@@ -62,12 +62,7 @@ export const orderFormSchema = z.object({
   // Customer info
   name: z.string().min(1, "Vui lòng nhập tên khách hàng"),
   phone: vietnamesePhoneSchema,
-  email: z
-    .string()
-    .refine((val) => !val || z.string().email().safeParse(val).success, {
-      message: "Email không hợp lệ",
-    })
-    .default(""),
+  email: z.union([z.string().email("Email không hợp lệ"), z.literal("")]).default(""),
   customerId: z.string().nullable().optional(),
 
   // Address
@@ -96,8 +91,19 @@ export const orderFormSchema = z.object({
   shippingConfigId: z.string().optional().default(""),
   providerConfig: z.object({
     shopId: z.string().optional().default(""),
-    serviceTypeId: z.number().optional().default(2),
-  }).optional().default({ shopId: "", serviceTypeId: 2 }),
+    serviceTypeId: z.number().optional(),
+  }).optional().default({ shopId: "" }),
+
+  // Pick address fields (optional - chỉ dùng khi tạo shipment)
+  pickName: z.string().optional().default(""),
+  pickPhone: z.string().optional().default(""),
+  pickAddress: z.string().optional().default(""),
+  pickProvinceId: z.string().optional().default(""),
+  pickDistrictId: z.string().optional().default(""),
+  pickWardId: z.string().optional().default(""),
+  pickProviderProvinceId: z.string().optional().default(""),
+  pickProviderDistrictId: z.string().optional().default(""),
+  pickProviderWardId: z.string().optional().default(""),
 
   // Notes
   notes: z.string().default(""),

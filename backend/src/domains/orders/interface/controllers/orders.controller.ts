@@ -9,50 +9,45 @@ import {
   Query,
   UseGuards,
 } from "@nestjs/common";
-import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
-import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
-import { User } from "../../../users/entities/user.entity";
 import { CurrentUserId } from "src/common/decorators";
-import { CreateOrderDto } from "../../application/dto/create-order.dto";
-import { UpdateOrderDto } from "../../application/dto/update-order.dto";
-import { UpdateOrderStatusDto } from "../../application/dto/update-order-status.dto";
-import { GetOrderDto } from "../../application/dto/get-order.dto";
-import { OrderStatisticsResponse } from "../../application/dto/order-statistics-response.dto";
-import { GetOrderStatisticsDto } from "../../application/dto/get-order-statistics.dto";
-import { OrderDashboardResponse } from "../../application/dto/order-dashboard-response.dto";
+import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { User } from "../../../users/entities/user.entity";
+import { CreateOrUpdateOrderDto } from "../../application/dto/create-or-update-order.dto";
 import { GetOrderDashboardDto } from "../../application/dto/get-order-dashboard.dto";
+import { GetOrderStatisticsDto } from "../../application/dto/get-order-statistics.dto";
+import { GetOrderDto } from "../../application/dto/get-order.dto";
 import { LookupOrdersDto } from "../../application/dto/lookup-orders.dto";
-import { CreateOrderUseCase } from "../../application/use-cases/create-order.usecase";
-import { FindOrdersUseCase } from "../../application/use-cases/find-orders.usecase";
+import { OrderDashboardResponse } from "../../application/dto/order-dashboard-response.dto";
+import { OrderStatisticsResponse } from "../../application/dto/order-statistics-response.dto";
+import { UpdateOrderStatusDto } from "../../application/dto/update-order-status.dto";
+import { CreateOrUpdateOrderUseCase } from "../../application/use-cases/create-or-update-order.usecase";
+import { DeleteOrderUseCase } from "../../application/use-cases/delete-order.usecase";
 import { FindOrderByIdUseCase } from "../../application/use-cases/find-order-by-id.usecase";
 import { FindOrdersByConversationIdUseCase } from "../../application/use-cases/find-orders-by-conversation-id.usecase";
 import { FindOrdersByCustomerIdUseCase } from "../../application/use-cases/find-orders-by-customer-id.usecase";
-import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.usecase";
-import { UpdateOrderUseCase } from "../../application/use-cases/update-order.usecase";
-import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
-import { DeleteOrderUseCase } from "../../application/use-cases/delete-order.usecase";
-import { GetOrderStatisticsUseCase } from "../../application/use-cases/get-order-statistics.usecase";
+import { FindOrdersUseCase } from "../../application/use-cases/find-orders.usecase";
 import { GetOrderDashboardUseCase } from "../../application/use-cases/get-order-dashboard.usecase";
-import { CreateOrUpdateOrderUseCase } from "../../application/use-cases/create-or-update-order.usecase";
-import { CreateOrUpdateOrderDto } from "../../application/dto/create-or-update-order.dto";
+import { GetOrderStatisticsUseCase } from "../../application/use-cases/get-order-statistics.usecase";
+import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.usecase";
+import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
 
 @Controller("orders")
 @UseGuards(JwtAuthGuard)
 export class OrdersController {
   constructor(
-    private readonly createOrder: CreateOrderUseCase,
     private readonly findOrders: FindOrdersUseCase,
     private readonly findOrderById: FindOrderByIdUseCase,
     private readonly findOrdersByConversationId: FindOrdersByConversationIdUseCase,
     private readonly findOrdersByCustomerId: FindOrdersByCustomerIdUseCase,
     private readonly lookupOrders: LookupOrdersUseCase,
-    private readonly updateOrder: UpdateOrderUseCase,
+    // private readonly updateOrder: UpdateOrderUseCase,
     private readonly updateOrderStatus: UpdateOrderStatusUseCase,
     private readonly deleteOrder: DeleteOrderUseCase,
     private readonly getOrderStatistics: GetOrderStatisticsUseCase,
     private readonly getOrderDashboard: GetOrderDashboardUseCase,
     private readonly createOrUpdateOrder: CreateOrUpdateOrderUseCase,
-  ) {}
+  ) { }
 
   @Post()
   async createOrUpdate(@CurrentUserInfo() user: User, @Body() dto: CreateOrUpdateOrderDto) {
@@ -66,7 +61,7 @@ export class OrdersController {
   ) {
     return this.findOrders.execute(payload);
   }
-  
+
   @Get("statistics")
   async getStatistics(
     @CurrentUserId() userId: string,
@@ -109,14 +104,15 @@ export class OrdersController {
   }
 
   // Keep PUT for backward compatibility, but recommend using POST createOrUpdate
-  @Put(":id")
-  async update(
-    @Param("id") id: string,
-    @CurrentUserInfo() user: User,
-    @Body() dto: UpdateOrderDto,
-  ) {
-    return this.updateOrder.execute(id, user.id, dto);
-  }
+  // @Put(":id")
+  // async update(
+  //   @Param("id") id: string,
+  //   @CurrentUserInfo() user: User,
+  //   @Body() dto: UpdateOrderDto,
+  // ) {
+  //   dto.orderId = id;
+  //   return this.updateOrder.execute(user.id, dto);
+  // }
 
   @Put(":id/status")
   async updateStatus(

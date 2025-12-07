@@ -55,10 +55,10 @@ export class IntegrationConfigEntity extends BaseSnowflakeEntity {
 
   /**
    * Thông tin cấu hình (JSONB) - cấu trúc khác nhau tùy theo provider
-   * - GHN: { token: string, shopIds: string[], webhookSecret?: string }
-   * - GHTK: { token: string, partnerCode?: string, webhookSecret?: string }
-   * - Viettel Post: { token: string, webhookSecret?: string }
-   * - MISA: { token: string, webhookSecret?: string }
+   * - GHN: { token: string }
+   * - GHTK: { token: string, partnerCode?: string }
+   * - Viettel Post: { token: string }
+   * - MISA: { token: string }
    */
   @Column({ type: "jsonb", name: "config" })
   config: IntegrationConfigData;

@@ -33,22 +33,16 @@ const VTPConfigSection = memo(() => {
   useEffect(() => {
     if (inventoryId && inventories.length > 0) {
       const selectedInventory = inventories.find(inv => inv.id === inventoryId)
-      if (selectedInventory) {
-        console.log("📦 Auto-filling pick address from inventory:", selectedInventory)
+      if (selectedInventory) { 
+        // Set pick address từ inventory data
         setValue("pick.name", selectedInventory.name || "")
         setValue("pick.phone", selectedInventory.phone || "")
         setValue("pick.address", selectedInventory.address || "")
-        
         // VTP inventory có provinceId, districtId, wardId - đây là provider IDs (strings)
-        if (selectedInventory.provinceId) {
-          setValue("pick.province", selectedInventory.provinceId)
-        }
-        if (selectedInventory.districtId) {
-          setValue("pick.district", selectedInventory.districtId)
-        }
-        if (selectedInventory.wardId) {
-          setValue("pick.ward", selectedInventory.wardId)
-        }
+        // Set provider IDs từ inventory
+        setValue("pick.providerProvinceId", selectedInventory.provinceId || "")
+        setValue("pick.providerDistrictId", selectedInventory.districtId || "")
+        setValue("pick.providerWardId", selectedInventory.wardId || "")
       }
     }
   }, [inventoryId, inventories, setValue])
@@ -64,7 +58,27 @@ const VTPConfigSection = memo(() => {
           <DefaultSelectDropdown
             options={inventories}
             value={inventoryId || null}
-            onChange={(opt) => setValue("providerConfig.shopId", opt?.id || "")}
+            onChange={(opt) => {
+              setValue("providerConfig.shopId", opt?.id || "")
+              // Tự động set pick address từ inventory khi chọn
+              if (opt) {
+                setValue("pick.name", opt.name || "")
+                setValue("pick.phone", opt.phone || "")
+                setValue("pick.address", opt.address || "")
+                // Set provider IDs từ inventory
+                setValue("pick.providerProvinceId", opt.provinceId || "")
+                setValue("pick.providerDistrictId", opt.districtId || "")
+                setValue("pick.providerWardId", opt.wardId || "")
+              } else {
+                // Reset pick khi clear selection
+                setValue("pick.name", "")
+                setValue("pick.phone", "")
+                setValue("pick.address", "")
+                setValue("pick.providerProvinceId", "")
+                setValue("pick.providerDistrictId", "")
+                setValue("pick.providerWardId", "")
+              }
+            }}
             getLabel={(opt) => `${opt.name}`}
             getValue={(opt) => opt.id}
             placeholder="Chọn kho/bưu cục"

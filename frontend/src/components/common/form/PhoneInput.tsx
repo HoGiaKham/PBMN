@@ -8,6 +8,7 @@ interface PhoneInputProps {
   onChange: (value: string) => void
   phoneNumbers?: string[]
   placeholder?: string
+  disabled?: boolean
 }
 
 export default function PhoneInput({
@@ -15,6 +16,7 @@ export default function PhoneInput({
   onChange,
   phoneNumbers = [],
   placeholder,
+  disabled = false,
 }: PhoneInputProps) {
   const [showDropdown, setShowDropdown] = useState(false)
   const containerRef = useRef<HTMLDivElement>(null)
@@ -42,12 +44,14 @@ export default function PhoneInput({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           className="input-normal pr-10"
+          disabled={disabled}
         />
         {hasPhoneNumbers && (
           <button
             type="button"
             onClick={() => setShowDropdown(!showDropdown)}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-slate-100 rounded transition-colors"
+            disabled={disabled}
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 hover:bg-slate-100 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <ChevronDown className="w-4 h-4 text-slate-500" />
           </button>
@@ -55,7 +59,7 @@ export default function PhoneInput({
       </div>
 
       {/* Dropdown */}
-      {showDropdown && hasPhoneNumbers && (
+      {showDropdown && hasPhoneNumbers && !disabled && (
         <div className="absolute z-10 mt-1 w-full bg-white border border-slate-300 rounded-sm shadow-lg max-h-40 overflow-y-auto">
           {phoneNumbers.map((phone, index) => (
             <button

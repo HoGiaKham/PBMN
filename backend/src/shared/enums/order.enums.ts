@@ -21,8 +21,8 @@ export enum OrderType {
  */
 export enum OrderStatus {
   NEW = "new", // Mới - Đơn hàng mới tạo
+  CONFIRMED = "confirmed", // Đã xác nhận - Đơn hàng được xác nhận - Bởi người tạo đơn không phải người vận đơn
   PENDING_SHIPMENT = "pending_shipment", // Đã tạo vận đơn - Chờ xử lý
-  CONFIRMED = "confirmed", // Đã xác nhận - Đơn hàng được xác nhận
   DELIVERED = "delivered", // Đã giao - Đã giao thành công
   COMPLETED = "completed", // Hoàn tất - Đã hoàn tất đơn hàng
   CANCELLED = "cancelled", // Đã hủy

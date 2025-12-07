@@ -36,8 +36,9 @@ export class GetConfigUseCase {
     try {
       const response = await this.client.get(
         GHTK_API_ENDPOINTS.GET_PICK_ADDRESSES,
-        dto.token,
+        dto.token, 
       ) as GHTKPickAddressesResponse;
+
 
       if (response.success && response.data) {
         const result: ConfigResult = {

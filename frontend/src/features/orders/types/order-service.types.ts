@@ -85,11 +85,14 @@ export interface CreateShipmentDto {
   // Pick info
   pick: {
     name: string
-    address: string
-    province: string // GHN: provider ID, GHTK: name
-    district: string // GHN: provider ID, GHTK: name
-    ward: string // GHN: provider ID, GHTK: name
     phone: string
+    address: string
+    provinceId?: string // ID nội bộ (UUID)
+    districtId?: string // ID nội bộ (UUID)
+    wardId?: string // ID nội bộ (UUID)
+    providerProvinceId?: string // Provider province ID
+    providerDistrictId?: string // Provider district ID
+    providerWardId?: string // Provider ward ID
   }
 
   // Optional fields

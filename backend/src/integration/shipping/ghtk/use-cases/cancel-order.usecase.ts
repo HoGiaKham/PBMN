@@ -3,6 +3,8 @@ import { GHTKClient } from "../ghtk.client";
 import { CancelResult, CancelShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
 import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
+import { GHTK_API_ENDPOINTS } from "../constants/ghtk-api.constants";
+import { GHTKConfig } from "src/domains/integration-config/domain/types/integration-config.types";
 
 @Injectable()
 export class CancelOrderUseCase {
@@ -14,22 +16,25 @@ export class CancelOrderUseCase {
 
   async execute(payload: CancelShipmentPayload): Promise<CancelResult> {
     // 1. Get config using configId
-    const config = await this.configRepository.findById(payload.configId);
-    if (!config) {
+    const integrationConfig = await this.configRepository.findById(payload.configId);
+    if (!integrationConfig) {
       throw new Error(`Integration config with id ${payload.configId} not found`);
     }
 
     // 2. Extract token from config
-    const token = config.config?.token;
-    if (!token) {
-      throw new Error("GHTK token is required in config");
+    const partnerCode = (integrationConfig.config as GHTKConfig).partnerCode;
+    const token = integrationConfig.config.token;
+
+    if (!partnerCode || !token) {
+      throw new Error("Partner code and token are required");
     }
 
     // 3. Call GHTK API with tracking code
     const response = await this.client.post(
-      "/services/shipment/cancel",
-      { order_id: payload.trackingCode },
+     `${ GHTK_API_ENDPOINTS.CANCEL_ORDER}/${payload.trackingCode}`,
+      {   },
       token,
+      partnerCode,
     );
 
     return {

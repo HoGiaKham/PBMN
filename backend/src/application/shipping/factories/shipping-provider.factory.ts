@@ -45,10 +45,7 @@ export class ShippingProviderFactory {
     }
 
     // Wrap with adapter
-    const wrapped = new ConfigurableShippingProviderAdapter(
-      baseProvider,
-      this.configRepository,
-    );
+    const wrapped = new ConfigurableShippingProviderAdapter(baseProvider);
 
     this.wrappedProviders.set(code, wrapped);
     return wrapped;

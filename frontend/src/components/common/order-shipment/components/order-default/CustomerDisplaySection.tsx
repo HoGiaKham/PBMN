@@ -31,7 +31,7 @@ const CustomerDisplaySection = memo(() => {
   })
 
   return (
-    <section className="p-4 border-b border-line bg-slate-50">
+    <section className="p-4 border-b border-line">
       <h6 className="mb-3 text-sm font-semibold text-slate-900">
         Thông tin khách hàng & Địa chỉ <span className="text-xs font-normal text-slate-500">(Đơn hàng)</span>
       </h6>

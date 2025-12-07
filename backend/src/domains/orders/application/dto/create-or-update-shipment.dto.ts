@@ -91,19 +91,34 @@ class PickDto {
   name: string;
 
   @IsString()
-  address: string;
-
-  @IsString()
-  province: string;
-
-  @IsString()
-  district: string;
-
-  @IsString()
-  ward: string;
-
-  @IsString()
   phone: string;
+
+  @IsString()
+  address: string;
+ 
+  @IsOptional()
+  @IsString()
+  provinceId?: string; // ID nội bộ (UUID)
+
+  @IsOptional()
+  @IsString()
+  districtId?: string; // ID nội bộ (UUID)
+
+  @IsOptional()
+  @IsString()
+  wardId?: string; // ID nội bộ (UUID)
+
+  @IsOptional()
+  @IsString()
+  providerProvinceId?: string; // Provider province ID
+
+  @IsOptional()
+  @IsString()
+  providerDistrictId?: string; // Provider district ID
+
+  @IsOptional()
+  @IsString()
+  providerWardId?: string; // Provider ward ID
 }
 
 export class CreateOrUpdateShipmentDto {

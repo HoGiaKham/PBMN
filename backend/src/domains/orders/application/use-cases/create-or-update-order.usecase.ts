@@ -16,7 +16,7 @@ export class CreateOrUpdateOrderUseCase {
   constructor(
     private readonly createOrder: CreateOrderUseCase,
     private readonly updateOrder: UpdateOrderUseCase,
-  ) {}
+  ) { }
 
   async execute(userId: string, dto: CreateOrUpdateOrderDto): Promise<OrderEntity> {
     const isUpdate = !!dto.orderId;
@@ -25,6 +25,7 @@ export class CreateOrUpdateOrderUseCase {
       // Update existing order
       // Convert CreateOrUpdateOrderDto to UpdateOrderDto
       const updateDto: UpdateOrderDto = {
+        orderId: dto.orderId!,
         customerId: dto.customerId,
         customerName: dto.customerName,
         customerPhone: dto.customerPhone,
@@ -55,7 +56,7 @@ export class CreateOrUpdateOrderUseCase {
         providerWardId: dto.providerWardId,
       };
 
-      return this.updateOrder.execute(dto.orderId!, userId, updateDto);
+      return this.updateOrder.execute(userId, updateDto);
     } else {
       // Create new order
       // Convert CreateOrUpdateOrderDto to CreateOrderDto

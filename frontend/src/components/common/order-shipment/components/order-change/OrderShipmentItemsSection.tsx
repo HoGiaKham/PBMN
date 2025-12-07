@@ -57,7 +57,7 @@ const OrderShipmentItemsSection = memo(() => {
       orderItemId: orderItem.id, // Link đến order item gốc
     }
     append(newItem)
-  }, [append, orderItems])
+  }, [append])
 
   // Tạo shipment item mới (trống)
   const addNewItem = useCallback(() => {
@@ -90,41 +90,50 @@ const OrderShipmentItemsSection = memo(() => {
 
   if (fields.length === 0) {
     return (
-      <section className="border-b border-line p-4">
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h6 className="text-sm font-semibold text-slate-900">
-              Kiện hàng trong vận đơn
-            </h6>
-            <button
-              type="button"
-              onClick={addNewItem}
-              className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary border border-primary rounded hover:bg-primary/5"
-            >
-              <LuPlus size={14} />
-              Thêm kiện hàng
-            </button>
-          </div>
-          <div className="text-center py-8 text-slate-500 text-sm border border-dashed border-line rounded">
-            <p className="mb-3">Chưa có kiện hàng nào</p>
-            {orderItems && orderItems.length > 0 && (
-              <div className="space-y-2">
-                <p className="text-xs text-slate-400 mb-2">Hoặc tạo từ sản phẩm đơn hàng:</p>
-                <div className="flex flex-wrap gap-2 justify-center">
-                  {orderItems.map((orderItem) => (
-                    <button
-                      key={orderItem.id}
-                      type="button"
-                      onClick={() => duplicateFromOrderItem(orderItem)}
-                      className="px-2 py-1 text-xs border border-line rounded hover:bg-slate-50"
-                    >
-                      <LuCopy size={12} className="inline mr-1" />
-                      {orderItem.title}
-                    </button>
-                  ))}
+      <section className="border-b border-line">
+        <div className="flex flex-col">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 flex-shrink-0">
+            <div>
+              <p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
+                Kiện hàng
+              </p>
+              <h5 className="text-[0.8rem] font-semibold text-slate-900">
+                Kiện hàng trong vận đơn
+              </h5>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={addNewItem}
+                className="flex items-center gap-1 px-3 py-1.5 text-[0.775rem] font-semibold rounded bg-primary text-white hover:bg-primary-dark transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <LuPlus className="w-4 h-4" />
+                Thêm kiện hàng
+              </button>
+            </div>
+          </header>
+          <div className="p-4">
+            <div className="text-center py-8 text-slate-500 text-sm border border-dashed border-line rounded">
+              <p className="mb-3">Chưa có kiện hàng nào</p>
+              {orderItems && orderItems.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-xs text-slate-400 mb-2">Hoặc tạo từ sản phẩm đơn hàng:</p>
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    {orderItems.map((orderItem) => (
+                      <button
+                        key={orderItem.id}
+                        type="button"
+                        onClick={() => duplicateFromOrderItem(orderItem)}
+                        className="px-2 py-1 text-xs border border-line rounded hover:bg-slate-50"
+                      >
+                        <LuCopy size={12} className="inline mr-1" />
+                        {orderItem.title}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       </section>
@@ -132,63 +141,52 @@ const OrderShipmentItemsSection = memo(() => {
   }
 
   return (
-    <section className="border-b border-line p-4">
-      <div className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h6 className="text-sm font-semibold text-slate-900">
-            Kiện hàng trong vận đơn ({fields.length})
-          </h6>
-          <button
-            type="button"
-            onClick={addNewItem}
-            className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-primary border border-primary rounded hover:bg-primary/5"
-          >
-            <LuPlus size={14} />
-            Thêm kiện hàng
-          </button>
-        </div>
+    <section className="border-b border-line">
+      <div className="flex flex-col">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 flex-shrink-0">
+          <div>
+            <p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
+              Kiện hàng
+            </p>
+            <h5 className="text-[0.8rem] font-semibold text-slate-900">
+              Kiện hàng trong vận đơn ({fields.length})
+            </h5>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={addNewItem}
+              className="flex items-center gap-1 px-3 py-1.5 text-[0.775rem] font-semibold rounded bg-primary text-white hover:bg-primary-dark transition disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <LuPlus className="w-4 h-4" />
+              Thêm kiện hàng
+            </button>
+          </div>
+        </header>
+        <div className="flex-1 overflow-y-auto custom-scrollbar">
+          <div className="overflow-x-auto custom-scrollbar">
+            <table className="w-full text-xs border border-line rounded-lg overflow-hidden">
+              <thead className="bg-slate-50 text-slate-600">
+                <tr>
+                  <th className="px-3 py-2 text-left font-semibold">Sản phẩm</th>
+                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">Đơn giá</th>
+                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">SL</th>
+                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">Nặng (g)</th>
+                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">Dài</th>
+                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">Rộng</th>
+                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">Cao</th>
+                  <th className="px-3 py-2 text-center font-semibold">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody>
+                {fields.map((field, index) => {
+                  const item = items[index]
+                  if (!item) return null
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm border border-line">
-            <thead>
-              <tr className="border-b border-line bg-slate-50">
-                <th className="text-left py-1.5 px-2 font-semibold text-slate-700 text-[11px]">
-                  Sản phẩm
-                </th>
-                <th className="text-right py-1.5 px-2 font-semibold text-slate-700 text-[11px] whitespace-nowrap">
-                  Đơn giá
-                </th>
-                <th className="text-right py-1.5 px-2 font-semibold text-slate-700 text-[11px] whitespace-nowrap">
-                  SL
-                </th>
-                <th className="text-right py-1.5 px-2 font-semibold text-slate-700 text-[11px] whitespace-nowrap">
-                  Nặng (g)
-                </th>
-                <th className="text-right py-1.5 px-2 font-semibold text-slate-700 text-[11px] whitespace-nowrap">
-                  Dài
-                </th>
-                <th className="text-right py-1.5 px-2 font-semibold text-slate-700 text-[11px] whitespace-nowrap">
-                  Rộng
-                </th>
-                <th className="text-right py-1.5 px-2 font-semibold text-slate-700 text-[11px] whitespace-nowrap">
-                  Cao
-                </th>
-                <th className="text-center py-1.5 px-2 font-semibold text-slate-700 text-[11px] w-[100px]">
-                  Thao tác
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {fields.map((field, index) => {
-                const item = items[index]
-                if (!item) return null
-
-                const itemTotal = (Number(item.price) || 0) * (Number(item.quantity) || 0)
-
-                return (
-                  <tr key={field.id} className="border-b border-line hover:bg-slate-50">
+                  return (
+                    <tr key={field.id} className="group border-t border-line even:bg-slate-50/40 text-slate-800">
                     {/* Product Name */}
-                    <td className="py-1.5 px-2">
+                    <td className="px-3 py-2">
                       <input
                         type="text"
                         value={item.title || ""}
@@ -206,7 +204,7 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Price */}
-                    <td className="py-1.5 px-2 text-right">
+                    <td className="px-3 py-2 text-right">
                       <input
                         type="number"
                         min="0"
@@ -221,7 +219,7 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Quantity */}
-                    <td className="py-1.5 px-2 text-right">
+                    <td className="px-3 py-2 text-right">
                       <input
                         type="number"
                         min="1"
@@ -235,7 +233,7 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Weight */}
-                    <td className="py-1.5 px-2 text-right">
+                    <td className="px-3 py-2 text-right">
                       <input
                         type="number"
                         min="1"
@@ -250,7 +248,7 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Length */}
-                    <td className="py-1.5 px-2 text-right">
+                    <td className="px-3 py-2 text-right">
                       <input
                         type="number"
                         min="1"
@@ -265,7 +263,7 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Width */}
-                    <td className="py-1.5 px-2 text-right">
+                    <td className="px-3 py-2 text-right">
                       <input
                         type="number"
                         min="1"
@@ -280,7 +278,7 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Height */}
-                    <td className="py-1.5 px-2 text-right">
+                    <td className="px-3 py-2 text-right">
                       <input
                         type="number"
                         min="1"
@@ -295,7 +293,7 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Actions */}
-                    <td className="py-1.5 px-2">
+                    <td className="px-3 py-2">
                       <div className="flex items-center justify-center gap-1">
                         <button
                           type="button"
@@ -320,15 +318,15 @@ const OrderShipmentItemsSection = memo(() => {
               })}
             </tbody>
             <tfoot>
-              <tr className="bg-slate-50 border-t-2 border-line">
-                <td colSpan={2} className="py-2 px-3 text-right text-xs font-semibold text-slate-700">
+              <tr className="bg-slate-50 border-t border-line">
+                <td colSpan={2} className="px-3 py-2 text-right text-xs font-semibold text-slate-700">
                   Tổng:
                 </td>
-                <td className="py-2 px-3 text-right text-xs font-semibold text-slate-900">
+                <td className="px-3 py-2 text-right text-xs font-semibold text-slate-900">
                   {items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}
                 </td>
                 <td colSpan={4}></td>
-                <td className="py-2 px-3 text-right text-xs font-semibold text-slate-900">
+                <td className="px-3 py-2 text-right text-xs font-semibold text-slate-900">
                   {formatViCurrency(
                     items.reduce((sum, item) => {
                       const price = Number(item.price) || 0
@@ -341,6 +339,7 @@ const OrderShipmentItemsSection = memo(() => {
             </tfoot>
           </table>
         </div>
+      </div>
       </div>
     </section>
   )

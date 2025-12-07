@@ -30,6 +30,16 @@ interface FormData {
   paymentMethod: PaymentMethod
   notes: string
   customerNote: string
+  // Pick address fields (optional)
+  pickName?: string
+  pickPhone?: string
+  pickAddress?: string
+  pickProvinceId?: string
+  pickDistrictId?: string
+  pickWardId?: string
+  pickProviderProvinceId?: string
+  pickProviderDistrictId?: string
+  pickProviderWardId?: string
 }
 
 interface CreateParams {
@@ -125,6 +135,15 @@ export function formatCreateOrderDto({
     paymentMethod,
     notes,
     customerNote,
+    pickName,
+    pickPhone,
+    pickAddress,
+    pickProvinceId,
+    pickDistrictId,
+    pickWardId,
+    pickProviderProvinceId,
+    pickProviderDistrictId,
+    pickProviderWardId,
   } = formData
 
   // Filter valid products
@@ -165,6 +184,16 @@ export function formatCreateOrderDto({
     shippingMethod: ShippingMethod.STANDARD,
     notes: notes || undefined,
     customerNote: customerNote || undefined,
+    // Pick address fields (nếu có)
+    ...(pickName && { pickName }),
+    ...(pickPhone && { pickPhone }),
+    ...(pickAddress && { pickAddress }),
+    ...(pickProvinceId && { pickProvinceId }),
+    ...(pickDistrictId && { pickDistrictId }),
+    ...(pickWardId && { pickWardId }),
+    ...(pickProviderProvinceId && { pickProviderProvinceId }),
+    ...(pickProviderDistrictId && { pickProviderDistrictId }),
+    ...(pickProviderWardId && { pickProviderWardId }),
     // Shipment data (nếu có)
     ...(shipmentData && {
       shippingProvider: shipmentData.shippingProvider as any,
@@ -201,6 +230,15 @@ export function formatUpdateOrderDto({ formData, customerId, shipmentData }: Upd
     paymentMethod,
     notes,
     customerNote,
+    pickName,
+    pickPhone,
+    pickAddress,
+    pickProvinceId,
+    pickDistrictId,
+    pickWardId,
+    pickProviderProvinceId,
+    pickProviderDistrictId,
+    pickProviderWardId,
   } = formData
 
   // Filter valid products
@@ -235,6 +273,16 @@ export function formatUpdateOrderDto({ formData, customerId, shipmentData }: Upd
     shippingMethod: ShippingMethod.STANDARD,
     notes: notes || undefined,
     customerNote: customerNote || undefined,
+    // Pick address fields (nếu có)
+    ...(pickName && { pickName }),
+    ...(pickPhone && { pickPhone }),
+    ...(pickAddress && { pickAddress }),
+    ...(pickProvinceId && { pickProvinceId }),
+    ...(pickDistrictId && { pickDistrictId }),
+    ...(pickWardId && { pickWardId }),
+    ...(pickProviderProvinceId && { pickProviderProvinceId }),
+    ...(pickProviderDistrictId && { pickProviderDistrictId }),
+    ...(pickProviderWardId && { pickProviderWardId }),
     // Shipment data (nếu có)
     ...(shipmentData && {
       shippingProvider: shipmentData.shippingProvider as any,

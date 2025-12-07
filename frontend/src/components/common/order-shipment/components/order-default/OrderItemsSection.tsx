@@ -15,7 +15,7 @@ const OrderItemsSection = memo(() => {
   if (!orderItems || orderItems.length === 0) {
     return (
       <section className="border-b border-line p-4">
-        <h6 className="text-sm font-semibold text-slate-900 border-b border-line pb-2 mb-3">
+        <h6 className="text-sm font-semibold text-slate-900 mb-3">
           Sản phẩm trong đơn hàng
         </h6>
         <div className="text-center py-8 text-slate-500 text-sm">
@@ -27,7 +27,7 @@ const OrderItemsSection = memo(() => {
 
   return (
     <section className="border-b border-line p-4">
-      <h6 className="text-sm font-semibold text-slate-900 border-b border-line pb-2 mb-3">
+      <h6 className="text-sm font-semibold text-slate-900 mb-3">
         Sản phẩm trong đơn hàng
       </h6>
       <div className="overflow-x-auto">

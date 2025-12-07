@@ -22,6 +22,7 @@ interface OrderProductsSectionProps {
 	onRemoveItem: (index: number) => void
 	onUpdateItem: (index: number, field: keyof OrderFormSchema["items"][0], value: any) => void
 	onSelectProduct: (index: number, product: { id: string; name: string; price?: number; unit?: string } | null) => void
+	disabled?: boolean
 }
 
 /**
@@ -35,6 +36,7 @@ export const OrderProductsSection = memo(({
 	onRemoveItem,
 	onUpdateItem,
 	onSelectProduct,
+	disabled = false,
 }: OrderProductsSectionProps) => {
 	return (
 		<div className="flex-1 min-h-0 flex flex-col border-b border-line">
@@ -52,7 +54,8 @@ export const OrderProductsSection = memo(({
 						<button
 							type="button"
 							onClick={onAddItem}
-							className="flex items-center gap-1 px-3 py-1.5 text-[0.775rem] font-semibold rounded bg-primary text-white hover:bg-primary-dark transition"
+							disabled={disabled}
+							className="flex items-center gap-1 px-3 py-1.5 text-[0.775rem] font-semibold rounded bg-primary text-white hover:bg-primary-dark transition disabled:opacity-50 disabled:cursor-not-allowed"
 						>
 							<Plus className="w-4 h-4" />
 							Thêm sản phẩm
@@ -99,6 +102,7 @@ export const OrderProductsSection = memo(({
 													dropdownClassName="!min-w-[280px]"
 													optionTextClassName="text-xs"
 													usePortal={true}
+													disabled={disabled}
 												/>
 											</td>
 											<td className="px-3 py-2">
@@ -106,6 +110,7 @@ export const OrderProductsSection = memo(({
 													value={item.price}
 													onChange={(value) => onUpdateItem(index, "price", value)}
 													placeholder="0"
+													disabled={disabled}
 												/>
 											</td>
 											<td className="px-3 py-2">
@@ -115,6 +120,7 @@ export const OrderProductsSection = memo(({
 													value={item.quantity}
 													onChange={(e) => onUpdateItem(index, "quantity", Number(e.target.value))}
 													className="input-normal !py-2 !text-xs"
+													disabled={disabled}
 												/>
 											</td>
 											<td className="px-3 py-2 text-center">
@@ -124,6 +130,7 @@ export const OrderProductsSection = memo(({
 													onChange={(e) => onUpdateItem(index, "isGift", e.target.checked)}
 													className="rounded border-slate-300 text-primary focus:ring-primary cursor-pointer"
 													title="Hàng tặng kèm - không tính vào tổng đơn hàng"
+													disabled={disabled}
 												/>
 											</td>
 											<td className="px-3 py-2 text-right text-[0.85rem] font-semibold text-slate-900">
@@ -139,7 +146,8 @@ export const OrderProductsSection = memo(({
 												<button
 													type="button"
 													onClick={() => onRemoveItem(index)}
-													className="inline-flex items-center justify-center p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors"
+													disabled={disabled}
+													className="inline-flex items-center justify-center p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
 													title="Xóa sản phẩm"
 												>
 													<Trash size={16} />

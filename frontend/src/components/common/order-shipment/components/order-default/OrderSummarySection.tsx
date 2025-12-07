@@ -1,13 +1,12 @@
 "use client"
 
-import { memo } from "react"
-import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
-import { getOrderStatusLabel } from "@/lib/shared/enums/order-status-config"
-import { 
-  getPaymentStatusLabel, 
-  getPaymentMethodLabel 
+import {
+  getPaymentMethodLabel,
+  getPaymentStatusLabel
 } from "@/lib/shared/enums/order.enums"
 import { formatCurrency } from "@/lib/shared/utils/format"
+import { memo } from "react"
+import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 
 /**
  * Section hiển thị thông tin tổng quan của order
@@ -18,31 +17,12 @@ const OrderSummarySection = memo(() => {
   if (!order) return null
 
   return (
-    <section className="p-4 border-b border-line">
+    <section className="p-4">
       <h6 className="mb-3 text-sm font-semibold text-slate-900">
         Thông tin đơn hàng
       </h6>
       
-      <div className="space-y-3">
-        {/* Order Status */}
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-slate-600">Trạng thái đơn:</span>
-          <span className="font-semibold text-slate-900">
-            {getOrderStatusLabel(order.orderStatus)}
-          </span>
-        </div>
-
-        {/* Order Type */}
-        {order.orderType && (
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-600">Loại đơn:</span>
-            <span className="text-slate-900">{order.orderType}</span>
-          </div>
-        )}
-
-        {/* Divider */}
-        <div className="border-t border-slate-200 my-2" />
-
+      <div className="space-y-3"> 
         {/* Financial Info */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
@@ -76,9 +56,7 @@ const OrderSummarySection = memo(() => {
             <span className="text-primary text-base">{formatCurrency(order.totalAmount)}</span>
           </div>
         </div>
-
-        {/* Divider */}
-        <div className="border-t border-slate-200 my-2" />
+ 
 
         {/* Payment Info */}
         {order.paymentStatus && (
@@ -101,82 +79,31 @@ const OrderSummarySection = memo(() => {
             <span className="text-green-600 font-semibold">{formatCurrency(order.paidAmount)}</span>
           </div>
         )}
-
-        {/* Shipping Info */}
-        {(order.shippingMethod || order.shippingProvider || order.trackingNumber) && (
-          <>
-            <div className="border-t border-slate-200 my-2" />
-            
-            {order.shippingMethod && (
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-600">Phương thức vận chuyển:</span>
-                <span className="text-slate-900">{order.shippingMethod}</span>
-              </div>
-            )}
-
-            {order.shippingProvider && (
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-600">Đơn vị vận chuyển:</span>
-                <span className="text-slate-900">{order.shippingProvider}</span>
-              </div>
-            )}
-
-            {order.trackingNumber && (
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-600">Mã vận đơn:</span>
-                <span className="text-slate-900 font-mono text-xs">{order.trackingNumber}</span>
-              </div>
-            )}
-
-            {/* Shipment Metadata - Show config, shop & service info */}
-            {order.currentShipment?.metadata?.configName && (
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-600">Cấu hình:</span>
-                <span className="text-slate-900">{order.currentShipment.metadata.configName}</span>
-              </div>
-            )}
-
-            {order.currentShipment?.metadata?.shopId && (
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-600">Shop ID:</span>
-                <span className="text-slate-900">{order.currentShipment.metadata.shopId}</span>
-              </div>
-            )}
-
-            {order.currentShipment?.metadata?.serviceTypeId && (
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-slate-600">Service Type:</span>
-                <span className="text-slate-900">{order.currentShipment.metadata.serviceTypeId}</span>
-              </div>
-            )} 
-          </>
-        )}
-
+ 
         {/* Notes */}
         {(order.notes || order.customerNote) && (
           <>
             <div className="border-t border-slate-200 my-2" />
             
             {order.notes && (
-              <div className="space-y-1">
-                <span className="text-xs font-semibold text-slate-600">Ghi chú nội bộ:</span>
-                <p className="text-sm text-slate-900 bg-slate-50 p-2 rounded border border-slate-200">
+              <div className="flex items-start gap-2">
+                <span className="text-[0.75rem] font-semibold text-slate-600 flex-shrink-0 min-w-[140px]">Ghi chú nội bộ:</span>
+                <p className="text-[0.75rem] text-slate-900">
                   {order.notes}
                 </p>
               </div>
             )}
 
             {order.customerNote && (
-              <div className="space-y-1">
-                <span className="text-xs font-semibold text-slate-600">Ghi chú khách hàng:</span>
-                <p className="text-sm text-slate-900 bg-amber-50 p-2 rounded border border-amber-200">
+              <div className="flex items-start gap-2">
+                <span className="text-[0.75rem] font-semibold text-slate-600 flex-shrink-0 min-w-[140px]">Ghi chú khách hàng:</span>
+                <p className="text-[0.75rem] text-slate-900">
                   {order.customerNote}
                 </p>
               </div>
             )}
           </>
         )}
-
 
         {/* Cancel reason if cancelled */}
         {order.cancelReason && (

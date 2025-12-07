@@ -167,6 +167,37 @@ const GHTKMappedAddressSection = memo(() => {
 					</div>
 				</div>
 
+				<div className="mt-3 grid grid-cols-2 gap-3">
+					<div className="space-y-1.5">
+						<label className="text-xs font-semibold text-slate-600">Tên thành phố</label>
+						<input
+							type="text"
+							value={watch("pick.providerProvinceId") || ""}
+							onChange={(e) => {
+								const value = e.target.value
+								// GHTK sử dụng name-based, nên providerProvinceId là tên
+								setValue("pick.providerProvinceId", value)
+							}}
+							placeholder="VD: Hà Nội"
+							className="input-normal"
+						/>
+					</div>
+					<div className="space-y-1.5">
+						<label className="text-xs font-semibold text-slate-600">Tên quận/huyện</label>
+						<input
+							type="text"
+							value={watch("pick.providerDistrictId") || ""}
+							onChange={(e) => {
+								const value = e.target.value
+								// GHTK sử dụng name-based, nên providerDistrictId là tên
+								setValue("pick.providerDistrictId", value)
+							}}
+							placeholder="VD: Quận 1"
+							className="input-normal"
+						/>
+					</div>
+				</div>
+
 				<div className="mt-3 space-y-1.5">
 					<label className="text-xs font-semibold text-slate-600">Địa chỉ lấy hàng đầy đủ</label>
 					<input
@@ -177,8 +208,6 @@ const GHTKMappedAddressSection = memo(() => {
 						className="input-normal"
 					/>
 				</div>
-
-				{/* GHTK không cần province/district/ward riêng - dùng full address */}
 			</div>
 		</section>
 	)

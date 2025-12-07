@@ -11,6 +11,7 @@ export class TrackingUseCase {
     const response = await this.client.get(
       `/services/shipment/v2/${input.orderCode}`,
       input.token || "",
+      "",
     );
 
     // Map response từ GHTK sang TrackingResult

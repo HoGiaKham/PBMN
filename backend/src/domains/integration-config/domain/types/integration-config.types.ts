@@ -1,11 +1,9 @@
-import { IntegrationProvider } from "src/shared/enums/integration.enums";
 
 /**
  * Base config interface - tất cả config đều có token
  */
 export interface BaseIntegrationConfig {
   token: string;
-  webhookSecret?: string;
 }
 
 /**
@@ -14,7 +12,7 @@ export interface BaseIntegrationConfig {
  * - shopIds: Danh sách shop IDs được chọn để sử dụng (có thể có nhiều shop)
  */
 export interface GHNConfig extends BaseIntegrationConfig {
-  shopIds: string[]; // Danh sách shop IDs đã chọn
+  readonly _brand?: "GHN";
 }
 
 /**
@@ -31,7 +29,7 @@ export interface GHTKConfig extends BaseIntegrationConfig {
  * - token: API token từ Viettel Post
  */
 export interface ViettelPostConfig extends BaseIntegrationConfig {
-  // Có thể thêm các field khác sau
+  readonly _brand?: "ViettelPost";
 }
 
 /**
@@ -50,21 +48,4 @@ export type IntegrationConfigData =
   | GHTKConfig
   | ViettelPostConfig
   | MISAConfig;
-
-/**
- * Type guard để check config type
- */
-export function isGHNConfig(
-  provider: IntegrationProvider,
-  config: any,
-): config is GHNConfig {
-  return provider === IntegrationProvider.GHN;
-}
-
-export function isGHTKConfig(
-  provider: IntegrationProvider,
-  config: any,
-): config is GHTKConfig {
-  return provider === IntegrationProvider.GHTK;
-}
 

@@ -1,19 +1,17 @@
-import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
-import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
 import {
+  CalculateFeePayload,
   CancelResult,
+  CancelShipmentPayload,
+  ConfigResult,
   CreateShipmentPayload,
   FeeResult,
+  GetConfigPayload,
+  GetTrackingStatusPayload,
   ShipmentResult,
   ShippingProviderPort,
   TrackingResult,
-  CalculateFeePayload,
-  GetTrackingStatusPayload,
-  CancelShipmentPayload,
   UpdateShipmentPayload,
   UpdateShipmentResult,
-  GetConfigPayload,
-  ConfigResult,
 } from "../ports/shipping-provider.port";
 
 /**
@@ -24,25 +22,19 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
   readonly code: string;
 
   constructor(
-    private readonly baseProvider: ShippingProviderPort,
-    private readonly configRepository: IIntegrationConfigRepository,
+    private readonly baseProvider: ShippingProviderPort, 
   ) {
     this.code = baseProvider.code;
-  }
-
-  /**
-   * Lấy config từ database theo ID
-   */
-  private async getConfigFromDatabase(configId: string): Promise<IntegrationConfigEntity | null> {
-    return this.configRepository.findById(configId);
-  }
+  } 
 
   async createShipment(payload: CreateShipmentPayload): Promise<ShipmentResult> {
+    console.warn(`[${this.code}] createShipment`);
     // Base provider sẽ nhận payload và tự xử lý config
     return this.baseProvider.createShipment(payload);
   }
 
   async updateShipment(payload: UpdateShipmentPayload): Promise<UpdateShipmentResult> {
+    console.warn(`[${this.code}] updateShipment`);
     if (!this.baseProvider.updateShipment) {
       return { 
         success: false, 
@@ -53,6 +45,7 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
   }
 
   async getTrackingStatus(payload: GetTrackingStatusPayload): Promise<TrackingResult> {
+    console.warn(`[${this.code}] getTrackingStatus`);
     if (!this.baseProvider.getTrackingStatus) {
       return { status: "unknown" };
     }
@@ -60,6 +53,7 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
   }
 
   async cancelShipment(payload: CancelShipmentPayload): Promise<CancelResult> {
+    console.warn(`[${this.code}] cancelShipment`);
     if (!this.baseProvider.cancelShipment) {
       return { success: false };
     }
@@ -67,6 +61,7 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
   }
 
   async calculateFee(payload: CalculateFeePayload): Promise<FeeResult> {
+    console.warn(`[${this.code}] calculateFee`);
     if (!this.baseProvider.calculateFee) {
       return { fee: 0 };
     }
@@ -74,6 +69,7 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
   }
 
   async getConfig(payload: GetConfigPayload): Promise<ConfigResult> {
+    console.warn(`[${this.code}] getConfig`);
     if (!this.baseProvider.getConfig) {
       return { message: "Provider does not support config fetching" };
     }

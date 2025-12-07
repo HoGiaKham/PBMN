@@ -19,6 +19,7 @@ interface CustomerAddressSectionProps {
 	onDistrictChange: (districtId: string) => void
 	onWardChange: (wardId: string) => void
 	onFieldChange: <K extends keyof OrderFormSchema>(field: K, value: OrderFormSchema[K]) => void
+	disabled?: boolean
 }
 
 /**
@@ -38,6 +39,7 @@ export const CustomerAddressSection = memo(({
 	onDistrictChange,
 	onWardChange,
 	onFieldChange,
+	disabled = false,
 }: CustomerAddressSectionProps) => {
 	return (
 		<>
@@ -48,6 +50,7 @@ export const CustomerAddressSection = memo(({
 					{...control.register("addressLine")}
 					placeholder="Số nhà, tên đường..."
 					className="input-normal"
+					disabled={disabled}
 				/>
 				{errors.addressLine && <p className="text-xs text-red-600">{errors.addressLine.message}</p>}
 			</div>
@@ -60,6 +63,7 @@ export const CustomerAddressSection = memo(({
 						onChange={(e) => onFieldChange("country", e.target.value)}
 						placeholder="VN"
 						className="input-normal"
+						disabled={disabled}
 					/>
 				</div>
 				<div className="space-y-1.5">
@@ -72,7 +76,7 @@ export const CustomerAddressSection = memo(({
 						getValue={(opt) => opt.id}
 						placeholder={isProvincesLoading ? "Đang tải..." : "Chọn tỉnh/thành phố"}
 						buttonClassName="input-normal"
-						disabled={isProvincesLoading}
+						disabled={disabled || isProvincesLoading}
 					/>
 					{errors.provinceId && <p className="text-xs text-red-600">{errors.provinceId.message}</p>}
 				</div>
@@ -92,7 +96,7 @@ export const CustomerAddressSection = memo(({
 									: "Chọn quận/huyện"
 						}
 						buttonClassName="input-normal"
-						disabled={!values.provinceId || isDistrictsLoading}
+						disabled={disabled || !values.provinceId || isDistrictsLoading}
 					/>
 					{errors.districtId && <p className="text-xs text-red-600">{errors.districtId.message}</p>}
 				</div>
@@ -112,7 +116,7 @@ export const CustomerAddressSection = memo(({
 									: "Chọn phường/xã"
 						}
 						buttonClassName="input-normal"
-						disabled={!values.districtId || isWardsLoading}
+						disabled={disabled || !values.districtId || isWardsLoading}
 					/>
 					{errors.wardId && <p className="text-xs text-red-600">{errors.wardId.message}</p>}
 				</div>

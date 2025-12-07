@@ -23,27 +23,34 @@ const GHTKConfigSection = memo(({ selectedConfig, disabled = false }: GHTKConfig
 	const pickAddressId = watch("providerConfig.shopId")
 
 	return (
-		<div className="space-y-3">
+		<div className="grid grid-cols-2 gap-4">
 			{/* Pick Address Selection */}
-			{pickAddresses.length > 0 && (
-				<div className="space-y-2">
-					<label className="text-xs font-semibold text-slate-600">Địa chỉ lấy hàng</label>
+			<div className="space-y-2">
+				{loadingAddresses ? (
+					<>
+						<label className="text-xs font-semibold text-slate-600">Địa chỉ lấy hàng</label>
+						<div className="h-10 bg-slate-200 rounded animate-pulse" />
+					</>
+				) : pickAddresses.length > 0 ? (
 					<DefaultSelectDropdown
+						label="Địa chỉ lấy hàng"
 						options={pickAddresses}
 						value={pickAddressId || null}
 						onChange={(opt) => !disabled && setValue("providerConfig.shopId", opt?.id || "")}
 						getLabel={(opt) => opt.name}
 						getValue={(opt) => opt.id}
-						placeholder={loadingAddresses ? "Đang tải..." : "Chọn địa chỉ lấy hàng"}
+						placeholder="Chọn địa chỉ lấy hàng"
 						buttonClassName="!py-1.5 !text-xs"
-						disabled={loadingAddresses || disabled}
+						disabled={disabled}
 						allowClear
 					/>
-					{errors.providerConfig?.shopId && (
-						<p className="text-xs text-red-600">{errors.providerConfig.shopId.message}</p>
-					)}
-				</div>
-			)}
+				) : null}
+				{errors.providerConfig?.shopId && (
+					<p className="text-xs text-red-600">{errors.providerConfig.shopId.message}</p>
+				)}
+			</div>
+			{/* Empty column for consistent layout */}
+			<div></div>
 		</div>
 	)
 })

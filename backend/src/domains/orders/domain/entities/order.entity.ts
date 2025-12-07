@@ -275,10 +275,6 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @Column({ type: "text", nullable: true, name: "cancel_reason" })
   cancelReason?: string; // Lý do hủy
 
-  // ============ STATUS TIMELINE ============
-  @Column({ type: "jsonb", nullable: true, name: "status_timeline" })
-  statusTimeline?: OrderStatusTimeline;
-
   // ============ USER TRACKING ============
   @Column({ type: "uuid", nullable: true, name: "created_by" })
   createdBy?: string | null;
@@ -303,18 +299,14 @@ export class OrderEntity extends BaseSnowflakeEntity {
    * false: đơn hàng đã được xác nhận/đang xử lý, không thể chỉnh sửa
    * true: đơn hàng vẫn có thể chỉnh sửa
    */
-  @Column({
-    type: "boolean",
-    default: true,
-    name: "is_editable",
-  })
+  @Column({ type: "boolean", default: true, name: "is_editable" })
   isEditable: boolean;
-}
 
-export interface OrderStatusTimeline {
-  confirmedAt?: Date;
-  shippedAt?: Date;
-  deliveredAt?: Date;
-  cancelledAt?: Date;
-  statusUpdatedAt?: Date;
+  /**
+   * Cần kiểm tra đơn hàng tiếp không
+   * false: đơn hàng không cần kiểm tra
+   * true: đơn hàng cần kiểm tra
+   */
+  @Column({ type: "boolean", default: false, name: "need_check" })
+  needCheck: boolean;
 }

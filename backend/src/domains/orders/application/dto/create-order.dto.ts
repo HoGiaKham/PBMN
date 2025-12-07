@@ -100,78 +100,92 @@ export class ShippingAddressDto {
 }
 
 export class CreateOrderDto {
-  // Source information
+  // ============ SOURCE INFORMATION ============
+  /**
+   * Loại đơn hàng (FACEBOOK, ZALO, TELESALE, etc.)
+   */
   @IsEnum(OrderType)
   @IsOptional()
   orderType?: OrderType;
 
+  /**
+   * ID cuộc trò chuyện (conversation ID) - liên kết với conversation
+   */
   @IsString()
   @IsOptional()
   conversationId?: string;
 
+  /**
+   * ID nền tảng nguồn (PSID, Zalo ID, etc.)
+   */
   @IsString()
   @IsOptional()
-  sourcePlatformId?: string; // PSID, Zalo ID, etc.
+  sourcePlatformId?: string;
 
-
+  /**
+   * ID task telesales - nếu order được tạo từ task
+   */
   @IsString()
   @IsOptional()
-  taskId?: string; // Telesales task ID - nếu order được tạo từ task
+  taskId?: string;
 
-  // Customer information
+  // ============ CUSTOMER INFORMATION ============
+  /**
+   * ID khách hàng (UUID) - nếu customer đã tồn tại trong hệ thống
+   */
   @IsString()
   @IsOptional()
-  customerId?: string; // UUID - Nếu customer đã tồn tại
+  customerId?: string;
 
+  /**
+   * Tên khách hàng - nếu tạo customer mới
+   */
   @IsString()
   @IsOptional()
-  customerName?: string; // Nếu tạo customer mới
+  customerName?: string;
 
+  /**
+   * Số điện thoại khách hàng
+   */
   @IsString()
   @IsOptional()
   customerPhone?: string;
 
+  /**
+   * Email khách hàng
+   */
   @IsString()
   @IsOptional()
   customerEmail?: string;
 
-  // Customer metadata (để tracking nguồn gốc)
+  // ============ CUSTOMER METADATA ============
+  /**
+   * Provider ID - để tracking nguồn gốc (thay thế pageId)
+   */
   @IsString()
   @IsOptional()
-  providerId?: string; // Provider ID (thay thế pageId)
+  providerId?: string;
 
+  /**
+   * Channel ID - kênh tạo đơn hàng
+   */
   @IsString()
   @IsOptional()
   channelId?: string;
 
-  // Shipping address (structured)
-  @IsString()
-  @IsOptional()
-  shippingAddressLine?: string;
-
-  @IsUUID7()
-  @IsOptional()
-  shippingProvinceId?: string;
-
-  @IsUUID7()
-  @IsOptional()
-  shippingDistrictId?: string;
-
-  @IsUUID7()
-  @IsOptional()
-  shippingWardId?: string;
-
-  @IsString()
-  @IsOptional()
-  shippingCountry?: string;
-
-  // Order items
+  // ============ ORDER ITEMS ============
+  /**
+   * Danh sách sản phẩm trong đơn hàng
+   */
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CreateOrderItemDto)
   items: CreateOrderItemDto[];
 
-  // Pricing
+  // ============ PRICING ============
+  /**
+   * Số tiền giảm giá
+   */
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   @Transform(({ value }) => {
@@ -184,6 +198,9 @@ export class CreateOrderDto {
   @IsOptional()
   discount?: number;
 
+  /**
+   * Phí vận chuyển
+   */
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   @Transform(({ value }) => {
@@ -196,6 +213,9 @@ export class CreateOrderDto {
   @IsOptional()
   shippingFee?: number;
 
+  /**
+   * Thuế
+   */
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   @Transform(({ value }) => {
@@ -208,38 +228,176 @@ export class CreateOrderDto {
   @IsOptional()
   tax?: number;
 
+  /**
+   * Miễn phí vận chuyển - flag từ frontend
+   */
   @IsBoolean()
   @IsOptional()
-  freeShipping?: boolean; // Frontend flag
+  freeShipping?: boolean;
 
-  // Payment
+  // ============ PAYMENT ============
+  /**
+   * Trạng thái thanh toán
+   */
   @IsEnum(PaymentStatus)
   @IsOptional()
   paymentStatus?: PaymentStatus;
 
+  /**
+   * Phương thức thanh toán (COD, BANK_TRANSFER, etc.)
+   */
   @IsEnum(PaymentMethod)
   @IsOptional()
   paymentMethod?: PaymentMethod;
 
-  // Shipping
+  // ============ SHIPPING ADDRESS ============
+  /**
+   * Địa chỉ chi tiết giao hàng
+   */
+  @IsString()
+  @IsOptional()
+  shippingAddressLine?: string;
+
+  /**
+   * ID tỉnh/thành phố (UUID nội bộ)
+   */
+  @IsUUID7()
+  @IsOptional()
+  shippingProvinceId?: string;
+
+  /**
+   * ID quận/huyện (UUID nội bộ)
+   */
+  @IsUUID7()
+  @IsOptional()
+  shippingDistrictId?: string;
+
+  /**
+   * ID phường/xã (UUID nội bộ)
+   */
+  @IsUUID7()
+  @IsOptional()
+  shippingWardId?: string;
+
+  /**
+   * Quốc gia
+   */
+  @IsString()
+  @IsOptional()
+  shippingCountry?: string;
+
+  /**
+   * Tên người/địa điểm lấy hàng
+   */
+  @IsString()
+  @IsOptional()
+  pickName?: string;
+
+  /**
+   * Số điện thoại liên hệ lấy hàng
+   */
+  @IsString()
+  @IsOptional()
+  pickPhone?: string;
+
+  /**
+   * Địa chỉ lấy hàng - địa chỉ đầy đủ của kho/shop lấy hàng
+   */
+  @IsString()
+  @IsOptional()
+  pickAddress?: string;
+
+  /**
+   * Tên thành phố lấy hàng - tên thành phố của kho/shop lấy hàng
+   */
+  @IsString()
+  @IsOptional()
+  pickProvince?: string;
+
+  /**
+   * Tên quận/huyện lấy hàng - tên quận/huyện của kho/shop lấy hàng
+   */
+  @IsString()
+  @IsOptional()
+  pickDistrict?: string;
+
+  /**
+   * Tên phường/xã lấy hàng - tên phường/xã của kho/shop lấy hàng
+   */
+  @IsString()
+  @IsOptional()
+  pickWard?: string;
+
+  /**
+   * ID tỉnh/thành phố lấy hàng (UUID nội bộ)
+   */
+  @IsUUID7()
+  @IsOptional()
+  pickProvinceId?: string;
+
+  /**
+   * ID quận/huyện lấy hàng (UUID nội bộ)
+   */
+  @IsUUID7()
+  @IsOptional()
+  pickDistrictId?: string;
+
+  /**
+   * ID phường/xã lấy hàng (UUID nội bộ)
+   */
+  @IsUUID7()
+  @IsOptional()
+  pickWardId?: string;
+
+  /**
+   * Provider province ID lấy hàng - ID tỉnh/thành phố từ nhà vận chuyển (từ address mapping)
+   */
+  @IsString()
+  @IsOptional()
+  pickProviderProvinceId?: string;
+
+  /**
+   * Provider district ID lấy hàng - ID quận/huyện từ nhà vận chuyển (từ address mapping)
+   */
+  @IsString()
+  @IsOptional()
+  pickProviderDistrictId?: string;
+
+  /**
+   * Provider ward ID lấy hàng - ID phường/xã từ nhà vận chuyển (từ address mapping)
+   */
+  @IsString()
+  @IsOptional()
+  pickProviderWardId?: string;
+
+  // ============ SHIPPING (LEGACY) ============
+  /**
+   * Địa chỉ giao hàng (legacy format) - dùng cho tương thích ngược
+   */
   @IsObject()
   @ValidateNested()
   @Type(() => ShippingAddressDto)
   @IsOptional()
   shippingAddress?: ShippingAddressDto;
 
-  // Notes
+  // ============ NOTES ============
+  /**
+   * Ghi chú nội bộ
+   */
   @IsString()
   @IsOptional()
   notes?: string;
 
+  /**
+   * Ghi chú khách hàng
+   */
   @IsString()
   @IsOptional()
   customerNote?: string;
 
   // ============ ORDER SHIPMENT (Optional - chỉ tạo nếu có các field này) ============
   /**
-   * Shipping provider (GHN, GHTK, etc.)
+   * Nhà vận chuyển (GHN, GHTK, VIETTEL_POST, etc.)
    * Nếu có field này, sẽ tạo order-shipment cùng lúc với order
    */
   @IsEnum(ShippingProvider)
@@ -247,35 +405,35 @@ export class CreateOrderDto {
   shippingProvider?: ShippingProvider;
 
   /**
-   * Shipping method (STANDARD, EXPRESS, etc.)
+   * Phương thức vận chuyển (STANDARD, EXPRESS, etc.)
    */
   @IsEnum(ShippingMethod)
   @IsOptional()
   shippingMethod?: ShippingMethod;
 
   /**
-   * Integration config ID (để lấy token và config)
+   * ID cấu hình tích hợp - để lấy token và config từ database
    */
   @IsString()
   @IsOptional()
   configId?: string;
 
   /**
-   * Shop ID (GHN shop ID, GHTK shop ID, etc.)
+   * Shop ID - ID shop/kho của nhà vận chuyển (GHN shop ID, GHTK shop ID, etc.)
    */
   @IsString()
   @IsOptional()
   shopId?: string;
 
   /**
-   * Service type ID (GHN service type, GHTK service type, etc.)
+   * Service type ID - loại dịch vụ vận chuyển (GHN service type, GHTK service type, etc.)
    */
   @IsNumber()
   @IsOptional()
   serviceTypeId?: number;
 
   /**
-   * Shipment items - các kiện hàng trong vận đơn
+   * Danh sách kiện hàng trong vận đơn
    * Mỗi item có thể chứa nhiều order items hoặc được chia tách từ order items
    */
   @IsArray()
@@ -285,17 +443,23 @@ export class CreateOrderDto {
   shipmentItems?: CreateOrderShipmentItemDto[];
 
   /**
-   * Provider address IDs (từ address mapping)
+   * Provider province ID - ID tỉnh/thành phố từ nhà vận chuyển (từ address mapping)
    * Được mapping từ internal IDs sang provider IDs ở client side
    */
   @IsString()
   @IsOptional()
   providerProvinceId?: string;
 
+  /**
+   * Provider district ID - ID quận/huyện từ nhà vận chuyển (từ address mapping)
+   */
   @IsString()
   @IsOptional()
   providerDistrictId?: string;
 
+  /**
+   * Provider ward ID - ID phường/xã từ nhà vận chuyển (từ address mapping)
+   */
   @IsString()
   @IsOptional()
   providerWardId?: string;

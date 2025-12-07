@@ -23,9 +23,9 @@ export class CreateOrderMapper {
       SENDER_ADDRESS: input.pick.address,
       SENDER_PHONE: input.pick.phone,
       SENDER_EMAIL: "",
-      SENDER_WARD: parseInt(input.pick.ward) || 0,
-      SENDER_DISTRICT: parseInt(input.pick.district) || 0,
-      SENDER_PROVINCE: parseInt(input.pick.province) || 0,
+      SENDER_WARD: parseInt(input.pick.providerWardId || "0") || 0,
+      SENDER_DISTRICT: parseInt(input.pick.providerDistrictId || "0") || 0,
+      SENDER_PROVINCE: parseInt(input.pick.providerProvinceId || "0") || 0,
 
       // Receiver (Customer) information
       RECEIVER_FULLNAME: input.customer.name,

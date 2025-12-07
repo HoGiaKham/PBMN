@@ -5,7 +5,7 @@ import { FeeResult } from "src/application/shipping/ports/shipping-provider.port
 
 @Injectable()
 export class CalculateFeeUseCase {
-  constructor(private client: GHTKClient) {}
+  constructor(private client: GHTKClient) { }
 
   async execute(input: CalculateFeeDto): Promise<FeeResult> {
     const payload = {
@@ -24,6 +24,7 @@ export class CalculateFeeUseCase {
       "/services/shipment/fee",
       payload,
       input.token || "",
+      "",
     );
 
     if (response.success && response.fee) {

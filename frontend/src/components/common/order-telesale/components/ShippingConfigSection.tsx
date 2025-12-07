@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useMemo, useEffect } from "react"
+import { memo, useMemo, useRef } from "react"
 import { useFormContext } from "react-hook-form"
 import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
 import type { OrderFormSchema } from "../schemas/order-form.schema"
@@ -33,27 +33,25 @@ export const ShippingConfigSection = memo(({
 	const { watch, setValue, formState: { errors } } = useFormContext<OrderFormSchema>()
 	
 	const shippingConfigId = watch("shippingConfigId")
+	const prevConfigIdRef = useRef<string | null>(null)
 
 	// Tìm config đã chọn
 	const selectedConfig = useMemo(() => {
 		return configs.find(c => c.id === shippingConfigId) || null
 	}, [configs, shippingConfigId])
 
-	// Reset providerConfig khi configId thay đổi
-	useEffect(() => {
-		if (shippingConfigId && selectedConfig && !disabled) {
-			// Reset providerConfig về default values khi chọn config mới
-			setValue("providerConfig.shopId", "")
-			
-			// Set default serviceTypeId based on provider
-			const defaultServiceTypeId = selectedConfig.provider === IntegrationProvider.GHN ? 2 : 2
-			setValue("providerConfig.serviceTypeId", defaultServiceTypeId)
-		}
-	}, [shippingConfigId, selectedConfig, setValue, disabled])
-
-	const handleConfigChange = (configId: string) => {
+		const handleConfigChange = (configId: string) => {
 		if (!disabled) {
+			// Chỉ clear khi config thực sự thay đổi (không phải lần đầu set)
+			if (prevConfigIdRef.current && prevConfigIdRef.current !== configId) {
+				// Clear các giá trị cũ của providerConfig khi chọn config mới
+				setValue("providerConfig.shopId", "")
+				setValue("providerConfig.serviceTypeId", undefined as any)
+			}
+			
+			// Set configId mới
 			setValue("shippingConfigId", configId)
+			prevConfigIdRef.current = configId
 		}
 	}
 
