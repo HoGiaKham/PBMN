@@ -30,12 +30,12 @@ export class CancelOrderUseCase {
     }
 
     // 3. Call GHTK API with tracking code
-    const response = await this.client.post(
-     `${ GHTK_API_ENDPOINTS.CANCEL_ORDER}/${payload.trackingCode}`,
-      {   },
-      token,
-      partnerCode,
-    );
+    const response = await this.client.request({
+      url: `${GHTK_API_ENDPOINTS.CANCEL_ORDER}/${payload.trackingCode}`,
+      method: "POST",
+      body: {},
+      metadata: { token, partnerCode },
+    });
 
     return {
       success: response.success === true,

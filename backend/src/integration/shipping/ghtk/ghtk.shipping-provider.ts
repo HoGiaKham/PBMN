@@ -11,6 +11,8 @@ import {
   CancelShipmentPayload,
   CalculateFeePayload,
   GHTKProviderMetadata,
+  PrintLabelPayload,
+  PrintLabelResult,
   UpdateShipmentResult,
   ConfigResult,
 } from "src/application/shipping/ports/shipping-provider.port";
@@ -19,6 +21,7 @@ import { CancelOrderUseCase } from "./use-cases/cancel-order.usecase";
 import { TrackingUseCase } from "./use-cases/tracking.usecase";
 import { CalculateFeeUseCase } from "./use-cases/calculate-fee.usecase";
 import { GetConfigUseCase } from "./use-cases/get-config.usecase";
+import { PrintLabelUseCase } from "./use-cases/print-label.usecase";
 import { CalculateFeeDto } from "./dtos/calculate-fee.dto";
 import { ShippingProvider } from "src/shared/enums/order.enums";
 
@@ -32,6 +35,7 @@ export class GHTKShippingProvider implements ShippingProviderPort {
     private readonly trackingUC: TrackingUseCase,
     private readonly calculateFeeUC: CalculateFeeUseCase,
     private readonly getConfigUC: GetConfigUseCase,
+    private readonly printLabelUC: PrintLabelUseCase,
     @Inject(ConfigService)
     private readonly configService: ConfigService,
   ) {}
@@ -50,6 +54,10 @@ export class GHTKShippingProvider implements ShippingProviderPort {
     });
   }
 
+  async cancelShipment(payload: CancelShipmentPayload): Promise<CancelResult> {
+    return this.cancelOrderUC.execute(payload);
+  }
+
   async getTrackingStatus(
     payload: GetTrackingStatusPayload,
   ): Promise<TrackingResult> {
@@ -60,10 +68,6 @@ export class GHTKShippingProvider implements ShippingProviderPort {
       orderCode: payload.trackingCode,
       token,
     });
-  }
-
-  async cancelShipment(payload: CancelShipmentPayload): Promise<CancelResult> {
-    return this.cancelOrderUC.execute(payload);
   }
 
   async calculateFee(payload: CalculateFeePayload): Promise<FeeResult> {
@@ -125,5 +129,9 @@ export class GHTKShippingProvider implements ShippingProviderPort {
       throw new Error("GHTK token is required");
     }
     return this.getConfigUC.execute({ token: payload.token });
+  }
+
+  async printLabel(payload: PrintLabelPayload): Promise<PrintLabelResult> {
+    return this.printLabelUC.execute(payload);
   }
 }

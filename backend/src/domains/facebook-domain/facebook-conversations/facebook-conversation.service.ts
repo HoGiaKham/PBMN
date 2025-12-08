@@ -87,7 +87,7 @@ export class FacebookConversationService {
       readByMe,
       fromDate,
       toDate,
-      adId,
+      adIds,
     } = query;
 
     const qb = this.conversationRepo
@@ -205,12 +205,13 @@ export class FacebookConversationService {
       qb.andWhere("c.last_message_at <= :toDate", { toDate });
     }
 
-    // Xử lý filter theo adId trong referral
+    // Xử lý filter theo adIds trong referral
     // referral là JSON array format: [{source, adId, postId}, ...]
-    if (adId && adId.trim()) {
+    if (adIds && adIds.length > 0) {
+      // Filter conversations có referral chứa ít nhất một trong các adIds
       qb.andWhere(
-        `(c.referral IS NOT NULL AND jsonb_typeof(c.referral::jsonb) = 'array' AND EXISTS (SELECT 1 FROM jsonb_array_elements(c.referral::jsonb) AS ref_elem WHERE ref_elem->>'adId' = :adId))`,
-        { adId: adId.trim() },
+        `(c.referral IS NOT NULL AND jsonb_typeof(c.referral::jsonb) = 'array' AND EXISTS (SELECT 1 FROM jsonb_array_elements(c.referral::jsonb) AS ref_elem WHERE ref_elem->>'adId' IN (:...adIds)))`,
+        { adIds },
       );
     }
 

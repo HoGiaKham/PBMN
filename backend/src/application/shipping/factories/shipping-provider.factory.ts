@@ -1,6 +1,4 @@
-import { Injectable, Inject } from "@nestjs/common";
-import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
+import { Injectable } from "@nestjs/common";
 import { ShippingProvider } from "src/shared/enums/order.enums";
 import { ConfigurableShippingProviderAdapter } from "../adapters/configurable-shipping-provider.adapter";
 import { ShippingProviderPort } from "../ports/shipping-provider.port";
@@ -14,11 +12,6 @@ import { ShippingProviderPort } from "../ports/shipping-provider.port";
 export class ShippingProviderFactory {
   private baseProviders: Map<string, ShippingProviderPort> = new Map();
   private wrappedProviders: Map<string, ShippingProviderPort> = new Map();
-
-  constructor(
-    @Inject(IntegrationConfigRepositoryToken)
-    private readonly configRepository: IIntegrationConfigRepository,
-  ) { }
 
   /**
    * Đăng ký một provider (base provider, chưa có config)

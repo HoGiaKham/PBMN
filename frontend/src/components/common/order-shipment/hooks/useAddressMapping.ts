@@ -47,10 +47,8 @@ export function useAddressMapping({
 
         // 2. Auto-load districts if orderProvinceId exists
         if (orderProvinceId && mappedProvs.length > 0) {
-          console.log("orderProvinceId", orderProvinceId)
           const matchedProvince = provinceMappingsMap[orderProvinceId]
           if (matchedProvince) {
-            console.log("matchedProvince", matchedProvince.providerAddressId)
             onAutoSelect?.("provinceId", matchedProvince.internalId, matchedProvince.providerAddressId)
 
             const districtMappingsMap = await getMappedDistricts(provider, orderProvinceId)

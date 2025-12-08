@@ -25,6 +25,8 @@ export class CreateOrderUseCase {
 
     const response = await this.client.post(GHN_API_ENDPOINTS.CREATE_ORDER, payload, input.providerMetadata);
 
+    console.log("response", response);
+    
     // Map response từ GHN sang ShipmentResult
     if (response.code === 200 && response.data?.order_code) {
       return {

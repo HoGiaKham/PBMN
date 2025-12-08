@@ -21,7 +21,7 @@ const OrderShipmentItemsSection = memo(() => {
   })
 
   const items = watch("items")
-
+ 
   // Auto-update COD amount khi shipment items thay đổi
   useEffect(() => {
     if (!items || items.length === 0) return
@@ -168,14 +168,14 @@ const OrderShipmentItemsSection = memo(() => {
             <table className="w-full text-xs border border-line rounded-lg overflow-hidden">
               <thead className="bg-slate-50 text-slate-600">
                 <tr>
-                  <th className="px-3 py-2 text-left font-semibold">Sản phẩm</th>
-                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">Đơn giá</th>
-                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">SL</th>
-                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">Nặng (g)</th>
-                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">Dài</th>
-                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">Rộng</th>
-                  <th className="px-3 py-2 text-right font-semibold whitespace-nowrap">Cao</th>
-                  <th className="px-3 py-2 text-center font-semibold">Thao tác</th>
+                  <th className="pl-4 pr-1 py-2 text-left font-semibold">Sản phẩm</th>
+                  <th className="px-1 py-2 text-right font-semibold whitespace-nowrap">Đơn giá</th>
+                  <th className="px-1 py-2 text-right font-semibold whitespace-nowrap">SL</th>
+                  <th className="px-1 py-2 text-right font-semibold whitespace-nowrap">Nặng (g)</th>
+                  <th className="px-1 py-2 text-right font-semibold whitespace-nowrap">Dài</th>
+                  <th className="px-1 py-2 text-right font-semibold whitespace-nowrap">Rộng</th>
+                  <th className="px-1 py-2 text-right font-semibold whitespace-nowrap">Cao</th>
+                  <th className="pr-4 pl-4 py-2 text-center font-semibold">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
@@ -186,12 +186,12 @@ const OrderShipmentItemsSection = memo(() => {
                   return (
                     <tr key={field.id} className="group border-t border-line even:bg-slate-50/40 text-slate-800">
                     {/* Product Name */}
-                    <td className="px-3 py-2">
+                    <td className="pl-3 pr-1 py-2">
                       <input
                         type="text"
                         value={item.title || ""}
                         onChange={(e) => setValue(`items.${index}.title`, e.target.value)}
-                        className={`w-full text-xs font-medium text-slate-900 rounded border px-1.5 py-1 outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                        className={`w-full min-w-[300px] text-xs font-medium text-slate-900 rounded border px-1.5 py-2 outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
                           errors.items?.[index]?.title ? "border-red-500" : "border-line"
                         }`}
                         placeholder="Tên sản phẩm"
@@ -204,14 +204,14 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Price */}
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-1 py-2 text-right">
                       <input
                         type="number"
                         min="0"
                         step="1"
                         value={Math.floor(Number(item.price) || 0)}
                         onChange={(e) => setValue(`items.${index}.price`, Math.floor(Number(e.target.value) || 0))}
-                        className={`w-20 text-right rounded border px-1.5 py-1 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                        className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
                           errors.items?.[index]?.price ? "border-red-500" : "border-line"
                         }`}
                         placeholder="0"
@@ -219,28 +219,28 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Quantity */}
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-1 py-2 text-right">
                       <input
                         type="number"
                         min="1"
                         step="1"
                         value={Math.floor(Number(item.quantity) || 1)}
                         onChange={(e) => setValue(`items.${index}.quantity`, Math.floor(Number(e.target.value) || 1))}
-                        className={`w-16 text-right rounded border px-1.5 py-1 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                        className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
                           errors.items?.[index]?.quantity ? "border-red-500" : "border-line"
                         }`}
                       />
                     </td>
 
                     {/* Weight */}
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-1 py-2 text-right">
                       <input
                         type="number"
                         min="1"
                         step="1"
                         value={Math.floor(Number(item.weight) || 100)}
                         onChange={(e) => setValue(`items.${index}.weight`, Math.floor(Number(e.target.value) || 100))}
-                        className={`w-16 text-right rounded border px-1.5 py-1 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                        className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
                           errors.items?.[index]?.weight ? "border-red-500" : "border-line"
                         }`}
                         placeholder="100"
@@ -248,14 +248,14 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Length */}
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-1 py-2 text-right">
                       <input
                         type="number"
                         min="1"
                         step="1"
                         value={Math.floor(Number(item.length) || 10)}
                         onChange={(e) => setValue(`items.${index}.length`, Math.floor(Number(e.target.value) || 10))}
-                        className={`w-16 text-right rounded border px-1.5 py-1 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                        className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
                           errors.items?.[index]?.length ? "border-red-500" : "border-line"
                         }`}
                         placeholder="10"
@@ -263,14 +263,14 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Width */}
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-1 py-2 text-right">
                       <input
                         type="number"
                         min="1"
                         step="1"
                         value={Math.floor(Number(item.width) || 10)}
                         onChange={(e) => setValue(`items.${index}.width`, Math.floor(Number(e.target.value) || 10))}
-                        className={`w-16 text-right rounded border px-1.5 py-1 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                        className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
                           errors.items?.[index]?.width ? "border-red-500" : "border-line"
                         }`}
                         placeholder="10"
@@ -278,14 +278,14 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Height */}
-                    <td className="px-3 py-2 text-right">
+                    <td className="px-1 py-2 text-right">
                       <input
                         type="number"
                         min="1"
                         step="1"
                         value={Math.floor(Number(item.height) || 10)}
                         onChange={(e) => setValue(`items.${index}.height`, Math.floor(Number(e.target.value) || 10))}
-                        className={`w-16 text-right rounded border px-1.5 py-1 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                        className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
                           errors.items?.[index]?.height ? "border-red-500" : "border-line"
                         }`}
                         placeholder="10"
@@ -293,7 +293,7 @@ const OrderShipmentItemsSection = memo(() => {
                     </td>
 
                     {/* Actions */}
-                    <td className="px-3 py-2">
+                    <td className="pr-4 pl-4 py-2">
                       <div className="flex items-center justify-center gap-1">
                         <button
                           type="button"
@@ -319,14 +319,14 @@ const OrderShipmentItemsSection = memo(() => {
             </tbody>
             <tfoot>
               <tr className="bg-slate-50 border-t border-line">
-                <td colSpan={2} className="px-3 py-2 text-right text-xs font-semibold text-slate-700">
+                <td colSpan={2} className="px-1 py-2 text-right text-xs font-semibold text-slate-700">
                   Tổng:
                 </td>
-                <td className="px-3 py-2 text-right text-xs font-semibold text-slate-900">
+                <td className="px-1 py-2 text-right text-xs font-semibold text-slate-900">
                   {items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}
                 </td>
                 <td colSpan={4}></td>
-                <td className="px-3 py-2 text-right text-xs font-semibold text-slate-900">
+                <td className="px-1 py-2 text-right text-xs font-semibold text-slate-900">
                   {formatViCurrency(
                     items.reduce((sum, item) => {
                       const price = Number(item.price) || 0

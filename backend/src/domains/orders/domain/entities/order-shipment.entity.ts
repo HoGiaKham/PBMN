@@ -159,5 +159,4 @@ export interface ShipmentMetadata {
   configId?: string; // ID cấu hình tích hợp
   configName?: string; // Tên cấu hình (để hiển thị)
   shopId?: string; // ID shop (GHN, GHTK, etc)
-  serviceTypeId?: number; // ID loại dịch vụ
 }

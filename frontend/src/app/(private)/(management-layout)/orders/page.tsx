@@ -6,7 +6,8 @@ import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { 
+import { IntegrationConfig } from "@/features/integration-config"
+import {
   getIntegrationConfigs,
 } from "@/features/integration-config/services/integration-config.service"
 import {
@@ -16,12 +17,13 @@ import {
   GetOrderStatisticsParams,
   Order,
   OrderStatisticsItem,
-  // updateOrderStatus
+  PrintShipmentLabelDto,
 } from "@/features/orders"
 import { useTablePagination } from "@/hooks/useTablePagination"
+import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import { ORDERS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
-import { ShippingProviderNameMap, ShipmentStatus, SHIPMENT_STATUS_CONFIG, OrderStatus, ORDER_STATUS_CONFIG } from "@/lib/shared/enums"
+import { ORDER_STATUS_CONFIG, OrderStatus, SHIPMENT_STATUS_CONFIG, ShipmentStatus, ShippingProviderNameMap } from "@/lib/shared/enums"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
@@ -30,13 +32,11 @@ import {
   LuColumns3 as Columns3,
   LuChevronRight,
   LuTruck,
-  LuPencilLine as PencilLine,
   LuRotateCcw as RotateCcw,
   LuTrash2 as Trash2
 } from "react-icons/lu"
 import OrderModalForm from "./components/OrderModalForm"
 import OrderShippingModal from "./components/OrderShippingModal"
-import { IntegrationConfig } from "@/features/integration-config"
 
 // StatusDropdownCell Component
 interface StatusDropdownCellProps {
@@ -111,7 +111,7 @@ function StatusDropdownCell({ order }: StatusDropdownCellProps) {
   return (
     <div className={clsx(
       "inline-flex px-2 py-0.5 rounded text-xs font-medium",
-   
+
     )}>
       {statusConfig?.label || order.orderStatus}
     </div>
@@ -263,8 +263,8 @@ function StatusTabs({
   }
 
   return (
-    <div className="bg-white border-b border-line">
-      <div className="relative flex items-center justify-start px-content py-2 gap-2">
+    <div className="pt-content bg-white">
+      <div className="relative flex items-center justify-start px-content gap-2">
         {canScrollPrev && (
           <button
             onClick={handlePrev}
@@ -277,7 +277,7 @@ function StatusTabs({
 
         <div
           ref={tabsContainerRef}
-          className="flex gap-0 items-center overflow-x-auto scrollbar-hide scroll-smooth max-w-[80%]"
+          className="flex gap-2 items-center overflow-x-auto scrollbar-hide scroll-smooth max-w-[80%]"
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
           onScroll={() => {
             updateScrollButtons()
@@ -288,24 +288,24 @@ function StatusTabs({
               key={tab.value || "all"}
               onClick={() => onStatusChange(tab.value)}
               className={clsx(
-                "relative flex items-center gap-2 pl-3 pr-2 py-1.5 cursor-pointer transition-all duration-200 whitespace-nowrap",
-                "font-semibold text-[0.8rem] rounded-full",
+                "relative flex items-center gap-2 pl-1.5 pr-4 py-1.5 rounded-sm border cursor-pointer transition-all duration-200 whitespace-nowrap",
+                "font-semibold text-[0.8rem]",
                 selectedStatus === tab.value
-                  ? "text-white bg-primary"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-50/50",
+                  ? "text-primary bg-primary-bg border-primary"
+                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-50/50 border-gray-300",
               )}
             >
-              <span>{tab.label}</span>
               <span
                 className={clsx(
-                  "px-1.5 py-0.5 rounded-full text-xs font-semibold",
+                  "px-1.5 py-0.5 rounded text-xs font-semibold",
                   selectedStatus === tab.value
-                    ? "bg-white text-primary"
+                    ? "bg-primary text-white"
                     : "bg-slate-100 text-slate-600",
                 )}
               >
                 {tab.count}
               </span>
+              <span>{tab.label}</span>
             </button>
           ))}
         </div>
@@ -341,6 +341,10 @@ export default function OrdersPage() {
 
   // Pagination
   const { page, limit, setPage, setLimit } = useTablePagination(1, 100)
+
+  // Selected orders for bulk print
+  const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set())
+  const { printing: printingLabels, printLabels } = usePrintShipmentLabel()
 
   // Build query params for orders list
   const queryParams: GetAllOrdersParams = useMemo(() => {
@@ -485,9 +489,100 @@ export default function OrdersPage() {
     [refetch],
   )
 
+  // Handle print labels for selected orders
+  const handlePrintLabels = useCallback(async () => {
+    if (selectedOrders.size === 0) {
+      showToast({
+        status: "failed",
+        title: "Chưa chọn đơn hàng",
+        content: "Vui lòng chọn ít nhất một đơn hàng để in mã vận đơn",
+      })
+      return
+    }
+
+    // Lấy orders từ data hiện tại
+    const ordersToPrint = (data?.data || []).filter((order) => selectedOrders.has(order.id))
+
+    // Lọc các orders có shipment với đầy đủ thông tin
+    const validOrders: PrintShipmentLabelDto["orders"] = []
+    for (const order of ordersToPrint) {
+      const shipment = order.currentShipment || order.lastShipment
+      if (
+        shipment?.id &&
+        shipment.trackingNumber &&
+        shipment.shippingProvider &&
+        shipment.metadata?.configId
+      ) {
+        validOrders.push({
+          shipmentId: shipment.id,
+          orderId: order.id,
+          trackingCode: shipment.trackingNumber,
+          configId: shipment.metadata.configId,
+          shippingProvider: shipment.shippingProvider,
+        })
+      }
+    }
+
+    if (validOrders.length === 0) {
+      showToast({
+        status: "failed",
+        title: "Không có đơn hàng hợp lệ",
+        content: "Các đơn hàng đã chọn không có đầy đủ thông tin vận đơn để in",
+      })
+      return
+    }
+
+    // Sử dụng hook để xử lý in đơn
+    const result = await printLabels({ orders: validOrders })
+
+    // Clear selection sau khi in thành công
+    if (result.success && result.successCount > 0) {
+      setSelectedOrders(new Set())
+    }
+  }, [selectedOrders, data?.data, printLabels])
+
+  // Toggle select order
+  const toggleSelectOrder = useCallback((orderId: string) => {
+    setSelectedOrders((prev) => {
+      const newSet = new Set(prev)
+      if (newSet.has(orderId)) {
+        newSet.delete(orderId)
+      } else {
+        newSet.add(orderId)
+      }
+      return newSet
+    })
+  }, [])
+
+  // Toggle select all
+  const toggleSelectAll = useCallback(() => {
+    const currentPageOrderIds = (data?.data || []).map((order) => order.id)
+    const allSelected = currentPageOrderIds.every((id) => selectedOrders.has(id))
+
+    setSelectedOrders((prev) => {
+      const newSet = new Set(prev)
+      if (allSelected) {
+        // Deselect all current page
+        currentPageOrderIds.forEach((id) => newSet.delete(id))
+      } else {
+        // Select all current page
+        currentPageOrderIds.forEach((id) => newSet.add(id))
+      }
+      return newSet
+    })
+  }, [data?.data, selectedOrders])
+
   return (
     <section>
-      <div className="bg-white border-b border-line">
+      <div className="bg-white">
+        {/* Tabs for status filtering */}
+        <StatusTabs
+          selectedStatus={selectedStatus}
+          onStatusChange={handleStatusChange}
+          statistics={statisticsData?.statistics}
+          total={statisticsData?.total}
+        />
+
         <div className="p-content">
           {/* Bộ lọc nhanh */}
           <div className="flex gap-3 items-center flex-wrap">
@@ -502,17 +597,27 @@ export default function OrdersPage() {
               }}
               debounceDelay={300}
             />
+            <button
+              type="button"
+              onClick={handlePrintLabels}
+              disabled={printingLabels || selectedOrders.size === 0}
+              className="px-4 py-2 text-sm font-semibold text-white bg-primary rounded hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-2"
+            >
+              {printingLabels ? (
+                <>
+                  <span className="animate-spin">⏳</span>
+                  Đang in...
+                </>
+              ) : (
+                <>
+                  <LuTruck size={16} />
+                  In vận đơn {selectedOrders.size > 0 && `(${selectedOrders.size})`}
+                </>
+              )}
+            </button>
           </div>
         </div>
       </div>
-
-      {/* Tabs for status filtering */}
-      <StatusTabs
-        selectedStatus={selectedStatus}
-        onStatusChange={handleStatusChange}
-        statistics={statisticsData?.statistics}
-        total={statisticsData?.total}
-      />
 
       <div className="p-content min-h-[calc(100vh-var(--header-height)-var(--header-section-height)-120px)]">
         <OrderTable
@@ -526,6 +631,9 @@ export default function OrdersPage() {
           setLimit={setLimit}
           onChangePage={handleChangePage}
           onShip={openShippingModal}
+          selectedOrders={selectedOrders}
+          onToggleSelect={toggleSelectOrder}
+          onToggleSelectAll={toggleSelectAll}
         />
       </div>
 
@@ -562,6 +670,9 @@ interface OrderTableProps {
   onShip: (order: Order) => void
   setLimit: (limit: number) => void
   onChangePage: (page: number) => void
+  selectedOrders: Set<string>
+  onToggleSelect: (orderId: string) => void
+  onToggleSelectAll: () => void
   // onStatusUpdate?: (order: Order, status: string) => void
 }
 
@@ -576,10 +687,43 @@ const OrderTable = React.memo(function OrderTable({
   onShip,
   setLimit,
   onChangePage,
+  selectedOrders,
+  onToggleSelect,
+  onToggleSelectAll,
   // onStatusUpdate,
 }: OrderTableProps) {
+  // Check if all current page orders are selected
+  const allSelected = useMemo(() => {
+    if (columnsData.length === 0) return false
+    return columnsData.every((order) => selectedOrders.has(order.id))
+  }, [columnsData, selectedOrders])
+
   const columns: DataColumn<Order>[] = useMemo(
     () => [
+      {
+        key: "select",
+        label: (
+          <input
+            type="checkbox"
+            checked={allSelected}
+            onChange={onToggleSelectAll}
+            className="cursor-pointer"
+            title="Chọn tất cả"
+          />
+        ),
+        className: "w-[50px] min-w-[50px] max-w-[50px] text-center",
+        render: (_: any, row: Order) => (
+          <div className="flex items-center justify-center">
+            <input
+              type="checkbox"
+              checked={selectedOrders.has(row.id)}
+              onChange={() => onToggleSelect(row.id)}
+              className="cursor-pointer"
+              title="Chọn đơn hàng"
+            />
+          </div>
+        ),
+      },
       {
         key: "action",
         label: "Hành động",
@@ -750,7 +894,7 @@ const OrderTable = React.memo(function OrderTable({
         render: (_: any, row: Order) => <div className="text-xs">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
       },
     ],
-    [onUpdate, onDelete, onShip],
+    [onDelete, onShip, selectedOrders, onToggleSelect, allSelected, onToggleSelectAll],
   )
 
   return (

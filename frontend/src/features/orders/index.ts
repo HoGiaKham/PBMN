@@ -22,6 +22,7 @@ export {
   updateShipment,
   createOrUpdateShipment,
   cancelShipment,
+  printShipmentLabel,
   calculateShippingFee,
   getShipmentsByOrderId,
   getShipmentById,

@@ -39,3 +39,7 @@ BEGIN
 END;
 $$;
  
+
+mc alias set local http://minio:9000 ${MINIO_ROOT_USER} ${MINIO_ROOT_PASSWORD} &&
+mc mb -p local/uploads || true &&
+mc anonymous set download local/uploads &&

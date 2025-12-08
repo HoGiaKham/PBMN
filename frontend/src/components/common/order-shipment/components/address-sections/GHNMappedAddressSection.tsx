@@ -181,6 +181,11 @@ const GHNMappedAddressSection = memo(() => {
 					/>
 				</div>
 
+				{/* Hiển thị giá trị hiện tại của pick */}
+				{/* {pickData.providerProvinceId ? 'Có tỉnh/TP' : 'Không có tỉnh/TP'}
+				{pickData.providerDistrictId ? 'Có quận/huyện' : 'Không có quận/huyện'}
+				{pickData.providerWardId ? 'Có phường/xã' : 'Không có phường/xã'} */}
+
 				{/* Pick Address Selection - Tạm comment, chỉ dùng text input */}
 				{/* <div className="mt-3 grid grid-cols-3 gap-3">
 					<div className="space-y-1.5">

@@ -14,14 +14,13 @@ import { OrderStatus, OrderType, PaymentMethod, ShippingMethod } from "@/lib/sha
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { FormProvider } from "react-hook-form"
-import { useProviderConfig } from "@/components/common/order-shipment/hooks/useProviderConfig"
 import CurrencyInput from "../form/CurrencyInput"
 import { CustomerInfoSection } from "../order-form/components/CustomerInfoSection"
-import { OrderProductsSection } from "../order-form/components/OrderProductsSection"
 import { useOrderForm } from "../order-form/hooks/useOrderForm"
 import { OrderStatusHeader } from "./components/OrderStatusHeader"
 import { ShippingConfigSection } from "./components/ShippingConfigSection"
 import { canEditOrder } from "./utils/canEditOrder"
+import { OrderProductsSection } from "./components/OrderProductsSection"
 
 interface TelesaleOrderFormProps {
 	/** Telesales task */
@@ -324,59 +323,6 @@ const TelesaleOrderForm = memo(({
 		// isEditMode và integrationConfigs chỉ dùng trong logic tự động chọn, không cần trigger re-check
 	])
 
-	// Tự động load pick address từ shop khi shopId hoặc configId thay đổi
-	const selectedConfig = useMemo(() => {
-		return integrationConfigs.find(c => c.id === values.shippingConfigId) || null
-	}, [integrationConfigs, values.shippingConfigId])
-
-	const { shops, inventories } = useProviderConfig(selectedConfig)
-	const allShops = useMemo(() => {
-		// GHN và GHTK dùng shops, VTP dùng inventories (nhưng đều là shops từ API)
-		return shops.length > 0 ? shops : inventories
-	}, [shops, inventories])
-
-	// Tự động fill pick address từ shop khi shopId thay đổi
-	useEffect(() => {
-		// Chỉ load pick từ shop nếu có shopId và config được chọn
-		if (values.providerConfig?.shopId && selectedConfig && allShops.length > 0) {
-			// Chỉ auto-fill nếu shopId thay đổi (không phải lần đầu load từ shipment)
-			if (values.providerConfig.shopId !== loadedShopIdRef.current) {
-				const selectedShop = allShops.find(shop => shop.id === values.providerConfig?.shopId)
-
-				if (selectedShop) {
-					// Auto-fill pick address từ shop data
-					setValue("pickName", selectedShop.name || "")
-					setValue("pickPhone", selectedShop.phone || "")
-					setValue("pickAddress", selectedShop.address || "")
-					// Shop data có thể có provinceId, districtId, wardId (provider IDs hoặc internal IDs)
-					// Luôn set các field này, kể cả khi không có giá trị (set về empty string) để tránh dính data cũ
-					setValue("pickProvinceId", selectedShop.provinceId || "")
-					setValue("pickProviderProvinceId", selectedShop.provinceId || "")
-
-					setValue("pickDistrictId", selectedShop.districtId || "")
-					setValue("pickProviderDistrictId", selectedShop.districtId || "")
-
-					setValue("pickWardId", selectedShop.wardId || "")
-					setValue("pickProviderWardId", selectedShop.wardId || "")
-					loadedShopIdRef.current = values.providerConfig.shopId
-				}
-			}
-		} else if (!values.providerConfig?.shopId) {
-			// Reset pick address khi không có shopId (chỉ khi không phải edit mode hoặc không có shipment pick)
-			if (!isEditMode || !(order?.currentShipment?.pick || order?.lastShipment?.pick)) {
-				setValue("pickName", "")
-				setValue("pickPhone", "")
-				setValue("pickAddress", "")
-				setValue("pickProvinceId", "")
-				setValue("pickDistrictId", "")
-				setValue("pickWardId", "")
-				setValue("pickProviderProvinceId", "")
-				setValue("pickProviderDistrictId", "")
-				setValue("pickProviderWardId", "")
-			}
-			loadedShopIdRef.current = null
-		}
-	}, [values.providerConfig?.shopId, values.shippingConfigId, selectedConfig, allShops, setValue, isEditMode, order?.currentShipment?.pick, order?.lastShipment?.pick])
 
 	// Lấy phone từ task để lookup - chỉ lấy 1 lần khi component mount
 	const initialTaskPhoneRef = useRef<string | null>(null)
@@ -750,8 +696,16 @@ const TelesaleOrderForm = memo(({
 		updateTask,
 	])
 
-	const hasAddressSelected = !!(values.provinceId && values.districtId && values.wardId)
+	// Kiểm tra đã chọn đầy đủ địa chỉ: tỉnh/thành phố, quận/huyện, phường/xã và địa chỉ chi tiết
+	const hasAddressSelected = !!(
+		values.provinceId &&
+		values.districtId &&
+		values.wardId &&
+		values.addressLine?.trim()
+	)
 	const isFormDisabled = isOrderConfirmed || !isEditable
+	// Disable shipping config khi chưa chọn đầy đủ địa chỉ
+	const isShippingConfigDisabled = isFormDisabled || !hasAddressSelected
 
 	// Handle status update - reload order data khi status thay đổi
 	const handleStatusUpdated = useCallback(
@@ -878,7 +832,7 @@ const TelesaleOrderForm = memo(({
 									providerMappings={providerMappings}
 									isCheckingMappings={isCheckingMappings}
 									hasAddressSelected={hasAddressSelected}
-									disabled={isFormDisabled}
+									disabled={isShippingConfigDisabled}
 								/>
 
 								<div className="flex-1 min-h-0 flex flex-col">

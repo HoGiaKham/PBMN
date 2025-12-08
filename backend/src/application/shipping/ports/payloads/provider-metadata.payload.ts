@@ -12,7 +12,6 @@ export interface BaseProviderMetadata {
 export interface GHNProviderMetadata extends BaseProviderMetadata {
   token: string;
   shopId: string; // GHN shop ID
-  serviceTypeId?: number; // GHN service type (2: standard, 5: express)
 }
 
 /**

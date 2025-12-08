@@ -1,11 +1,11 @@
 "use client"
 
-import { memo, useEffect } from "react"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { memo, useEffect, useRef } from "react"
 import { useFormContext } from "react-hook-form"
-import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import { useProviderConfig } from "../../hooks/useProviderConfig"
-import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 
 /**
  * ViettelPost-specific configuration section
@@ -16,75 +16,46 @@ const VTPConfigSection = memo(() => {
   const { selectedConfig } = useOrderShipmentContext()
 
   // Fetch inventories từ backend qua hook
-  const { inventories, loading: loadingInventories } = useProviderConfig(selectedConfig)
+  const { inventories: shops } = useProviderConfig(selectedConfig)
 
-  const inventoryId = watch("providerConfig.shopId") // Dùng shopId để lưu inventoryId
+  const shopId = watch("providerConfig.shopId") // Dùng shopId để lưu ShopId
   const codAmount = watch("codAmount")
   const codFailedAmount = watch("codFailedAmount")
 
-  // Auto-select first inventory khi load xong
-  useEffect(() => {
-    if (inventories.length > 0 && !inventoryId) {
-      setValue("providerConfig.shopId", inventories[0].id)
-    }
-  }, [inventories, inventoryId, setValue])
+  // Track shopId đã xử lý để tránh xử lý lại
+  const processedShopIdRef = useRef<string | null>(null)
 
-  // Auto-fill pick address khi inventory thay đổi
+  // Auto-fill pick address khi inventory thay đổi (chỉ khi ShopId thay đổi, không phải do setValue)
   useEffect(() => {
-    if (inventoryId && inventories.length > 0) {
-      const selectedInventory = inventories.find(inv => inv.id === inventoryId)
-      if (selectedInventory) { 
-        // Set pick address từ inventory data
-        setValue("pick.name", selectedInventory.name || "")
-        setValue("pick.phone", selectedInventory.phone || "")
-        setValue("pick.address", selectedInventory.address || "")
-        // VTP inventory có provinceId, districtId, wardId - đây là provider IDs (strings)
-        // Set provider IDs từ inventory
-        setValue("pick.providerProvinceId", selectedInventory.provinceId || "")
-        setValue("pick.providerDistrictId", selectedInventory.districtId || "")
-        setValue("pick.providerWardId", selectedInventory.wardId || "")
-      }
+    if (shopId && shops.length > 0 && shopId !== processedShopIdRef.current) {
+      const selected = shops.find(inv => inv.id === shopId)
+      setValue("pick.name", selected?.name || "")
+      setValue("pick.phone", selected?.phone || "")
+      setValue("pick.address", selected?.address || "")
+      setValue("pick.providerProvinceId", selected?.provinceId || "")
+      setValue("pick.providerDistrictId", selected?.districtId || "")
+      setValue("pick.providerWardId", selected?.wardId || "")
+      processedShopIdRef.current = shopId
+    } else if (!shopId) {
+      processedShopIdRef.current = null
     }
-  }, [inventoryId, inventories, setValue])
+  }, [shopId, shops, setValue])
 
   return (
     <div className="space-y-3">
       {/* Inventory Selection */}
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-slate-600">Kho/Bưu cục *</label>
-        {loadingInventories ? (
-          <div className="h-10 bg-slate-200 rounded animate-pulse" />
-        ) : (
-          <DefaultSelectDropdown
-            options={inventories}
-            value={inventoryId || null}
-            onChange={(opt) => {
-              setValue("providerConfig.shopId", opt?.id || "")
-              // Tự động set pick address từ inventory khi chọn
-              if (opt) {
-                setValue("pick.name", opt.name || "")
-                setValue("pick.phone", opt.phone || "")
-                setValue("pick.address", opt.address || "")
-                // Set provider IDs từ inventory
-                setValue("pick.providerProvinceId", opt.provinceId || "")
-                setValue("pick.providerDistrictId", opt.districtId || "")
-                setValue("pick.providerWardId", opt.wardId || "")
-              } else {
-                // Reset pick khi clear selection
-                setValue("pick.name", "")
-                setValue("pick.phone", "")
-                setValue("pick.address", "")
-                setValue("pick.providerProvinceId", "")
-                setValue("pick.providerDistrictId", "")
-                setValue("pick.providerWardId", "")
-              }
-            }}
-            getLabel={(opt) => `${opt.name}`}
-            getValue={(opt) => opt.id}
-            placeholder="Chọn kho/bưu cục"
-            buttonClassName="input-normal" 
-          />
-        )}
+        <DefaultSelectDropdown
+          label="Địa chỉ lấy hàng"
+          options={shops}
+          value={shopId || null}
+          onChange={(opt) => setValue("providerConfig.shopId", opt?.id || "")}
+          getLabel={(opt) => `${opt.name}`}
+          getValue={(opt) => opt.id}
+          placeholder="Chọn địa chỉ lấy hàng"
+          buttonClassName="input-normal"
+          allowClear
+        />
         {errors.providerConfig?.shopId && (
           <p className="text-xs text-red-600">{errors.providerConfig.shopId.message}</p>
         )}

@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useEffect } from "react"
+import { memo, useEffect, useRef } from "react"
 import { useFormContext } from "react-hook-form"
 import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
@@ -14,32 +14,39 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 const GHTKConfigSection = memo(() => {
   const { watch, setValue, formState: { errors } } = useFormContext<OrderShipmentFormData>()
   const { selectedConfig } = useOrderShipmentContext()
-  const { shops: pickAddresses } = useProviderConfig(selectedConfig)
+  const { shops } = useProviderConfig(selectedConfig)
 
   const codAmount = watch("codAmount")
   const codFailedAmount = watch("codFailedAmount")
-  const pickAddressId = watch("providerConfig.shopId")
+  const shopId = watch("providerConfig.shopId")
 
-  // Auto-fill pick address khi chọn
+  // Track shopId đã xử lý để tránh xử lý lại
+  const processedShopIdRef = useRef<string | null>(null)
+
+  // Auto-fill pick address khi chọn (chỉ khi pickAddressId thay đổi, không phải do setValue)
   useEffect(() => {
-    if (pickAddressId && pickAddresses.length > 0) {
-      const selectedAddress = pickAddresses.find(addr => addr.id === pickAddressId)
-      if (selectedAddress) {
-        setValue("pick.name", selectedAddress.name || "")
-        setValue("pick.phone", selectedAddress.phone || "")
-        setValue("pick.address", selectedAddress.address || "")
-      }
+    if (shopId && shops.length > 0 && shopId !== processedShopIdRef.current) {
+      const selected = shops.find(inv => inv.id === shopId)
+      setValue("pick.name", selected?.name || "")
+      setValue("pick.phone", selected?.phone || "")
+      setValue("pick.address", selected?.address || "")
+      setValue("pick.providerProvinceId", selected?.provinceId || "")
+      setValue("pick.providerDistrictId", selected?.districtId || "")
+      setValue("pick.providerWardId", selected?.wardId || "")
+      processedShopIdRef.current = shopId
+    } else if (!shopId) {
+      processedShopIdRef.current = null
     }
-  }, [pickAddressId, pickAddresses, setValue])
+  }, [shopId, shops, setValue])
 
   return (
     <div className="space-y-3">
       {/* Pick Address Selection */}
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-slate-600">Địa chỉ lấy hàng</label>
         <DefaultSelectDropdown
-          options={pickAddresses}
-          value={pickAddressId || null}
+          label="Địa chỉ lấy hàng"
+          options={shops}
+          value={shopId || null}
           onChange={(opt) => setValue("providerConfig.shopId", opt?.id || "")}
           getLabel={(opt) => opt.name}
           getValue={(opt) => opt.id}
@@ -47,6 +54,9 @@ const GHTKConfigSection = memo(() => {
           buttonClassName="input-normal"
           allowClear
         />
+        {errors.providerConfig?.shopId && (
+          <p className="text-xs text-red-600">{errors.providerConfig.shopId.message}</p>
+        )}
       </div>
 
       {/* COD Amount Fields */}

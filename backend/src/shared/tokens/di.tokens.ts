@@ -1,4 +1,6 @@
 
+export const MINIO_CLIENT = Symbol("MINIO_CLIENT");
+
 export const REDIS_CACHE = Symbol("REDIS_CACHE");
 export const REDIS_QUEUE_MAIN = Symbol("REDIS_QUEUE_MAIN");
 export const REDIS_PUBSUB = Symbol("REDIS_PUBSUB");

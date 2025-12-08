@@ -1,6 +1,6 @@
 import { BaseProviderMetadata } from "./provider-metadata.payload";
 
- 
+
 /**
  * Payload để tạo vận đơn (Generic với provider metadata)
  */

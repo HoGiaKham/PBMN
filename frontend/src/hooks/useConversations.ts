@@ -30,7 +30,7 @@ export interface ConversationFilters {
   fromDate?: Date | null
   toDate?: Date | null
   timePreset?: TimePreset | null
-  adId?: string
+  adIds?: string[]
 }
 
 interface UseConversationsProps {
@@ -175,7 +175,7 @@ export function useConversations({
       readByMe: filters.readByMe,
       fromDate: filters.fromDate || undefined, // Convert null to undefined
       toDate: filters.toDate || undefined, // Convert null to undefined
-      adId: filters.adId || undefined,
+      adIds: filters.adIds && filters.adIds.length > 0 ? filters.adIds : undefined,
       limit: 50,
       page: 1,
     }

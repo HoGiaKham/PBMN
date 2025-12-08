@@ -20,6 +20,7 @@ import { generateConversationSnippet } from "src/common/helper/generate-conversa
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
+import { MessageService } from "src/domains/message/message.service";
 import { UploadFile } from "src/domains/upload/entities/upload-file.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { CacheService } from "src/infrastructure/cache/cache.service";
@@ -27,6 +28,7 @@ import { NotificationGateway } from "src/interfaces/websocket/gateways/notificat
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { AttachmentType } from "src/shared/enums/attachment.enums";
 import { MessageType } from "src/shared/enums/message.enums";
+import { MINIO_CLIENT } from "src/shared/tokens/di.tokens";
 import { FACEBOOK_ATTACHMENTS_QUERY } from "src/shared/value-objects/cache.constants";
 import {
   FACEBOOK_DEFAULT_LIMIT,
@@ -36,15 +38,14 @@ import {
   FACEBOOK_MESSAGES_ENDPOINT,
   FACEBOOK_SEND_MESSAGE_ENDPOINT,
 } from "src/shared/value-objects/facebook.constants";
+import { Repository } from "typeorm";
 import {
   AttachmentInfo,
   SendFacebookMessageDto,
 } from "./dto/send-facebook-message.dto";
 import { SendReceiptTemplateDto } from "./dto/send-receipt-template.dto";
-import { NormalizedAttachment } from "./types/normalized-attachment.type";
-import { MessageService } from "src/domains/message/message.service";
 import { MessageEntity } from "./entities/message.entity";
-import { Repository } from "typeorm";
+import { NormalizedAttachment } from "./types/normalized-attachment.type";
 
 /**
  * Service xử lý tin nhắn Facebook Messenger
@@ -68,7 +69,7 @@ export class FacebookMessageService {
 
     private readonly cacheService: CacheService,
 
-    @Inject("MINIO_CLIENT")
+    @Inject(MINIO_CLIENT)
     private readonly minioClient: Client,
   ) {}
 

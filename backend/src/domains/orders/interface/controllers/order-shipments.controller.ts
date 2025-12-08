@@ -18,7 +18,9 @@ import { CalculateMultipleShippingFeeUseCase } from "../../application/use-cases
 import { CalculateShippingFeeUseCase } from "../../application/use-cases/calculate-shipping-fee.usecase";
 import { CancelShipmentUseCase } from "../../application/use-cases/cancel-shipment.usecase";
 import { CreateOrUpdateShipmentUseCase } from "../../application/use-cases/create-or-update-shipment.usecase";
+import { PrintShipmentLabelUseCase } from "../../application/use-cases/print-shipment-label.usecase";
 import { IOrderShipmentRepository } from "../../domain/repositories/order-shipment.repository.interface";
+import { PrintShipmentLabelDto } from "../../application/dto/print-shipment-label.dto";
 
 @Controller("orders/shipments")
 @UseGuards(JwtAuthGuard)
@@ -27,6 +29,7 @@ export class OrderShipmentsController {
     private readonly calculateMultipleShippingFee: CalculateMultipleShippingFeeUseCase,
     private readonly cancelShipment: CancelShipmentUseCase,
     private readonly createOrUpdateShipment: CreateOrUpdateShipmentUseCase,
+    private readonly printShipmentLabel: PrintShipmentLabelUseCase,
     @Inject(OrderShipmentRepositoryToken)
     private readonly shipmentRepository: IOrderShipmentRepository,
   ) { }
@@ -60,6 +63,11 @@ export class OrderShipmentsController {
   @Post("cancel")
   async cancel(@CurrentUserId() userId: string, @Body() dto: CancelShipmentDto) {
     return this.cancelShipment.execute(userId, dto);
+  }
+
+  @Post("print-label")
+  async printLabel(@Body() dto: PrintShipmentLabelDto) {
+    return this.printShipmentLabel.execute(dto);
   }
 }
 

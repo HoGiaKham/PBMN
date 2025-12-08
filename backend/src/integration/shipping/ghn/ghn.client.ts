@@ -20,12 +20,12 @@ export class GHNClient {
 		this.baseUrl = baseUrl;
 	}
 
-	async post(url: string, data: any, metadata: GHNProviderMetadata) {
-		const { token, shopId } = metadata;
+	async post(url: string, data?: any, metadata?: GHNProviderMetadata) {
+		const { token, shopId } = metadata || {};
 
 		const headers: Record<string, string> = {
 			"Content-Type": "application/json",
-			Token: token,
+			Token: token || "",
 		};
 
 		if (shopId) {
@@ -39,11 +39,11 @@ export class GHNClient {
 		return res.data;
 	}
 
-	async get(url: string, metadata: GHNProviderMetadata) {
-		const { token, shopId } = metadata;
+	async get(url: string, metadata?: GHNProviderMetadata) {
+		const { token, shopId } = metadata || {};
 		
 		const headers: Record<string, string> = {
-			Token: token,
+			Token: token || "",
 		};
 
 		if (shopId) {
@@ -55,6 +55,10 @@ export class GHNClient {
 		);
 
 		return res.data;
+	}
+
+	getBaseUrl() {
+		return this.baseUrl;
 	}
 }
 

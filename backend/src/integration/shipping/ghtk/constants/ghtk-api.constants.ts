@@ -27,5 +27,8 @@ export const GHTK_API_ENDPOINTS = {
    * Lấy danh sách kho/bưu cục (inventories)
    */
   GET_PICK_ADDRESSES: "/services/shipment/list_pick_add",
+  
+
+  PRINT_LABEL: "/services/label",
 } as const;
 

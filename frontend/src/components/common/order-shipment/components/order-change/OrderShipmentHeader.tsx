@@ -1,11 +1,13 @@
 "use client"
 
 import type { IntegrationConfig } from "@/features/integration-config"
-import { ORDER_STATUS_CONFIG } from "@/features/orders"
 import type { Order } from "@/features/orders"
+import { ORDER_STATUS_CONFIG } from "@/features/orders"
 import { SHIPMENT_STATUS_CONFIG, ShipmentStatus } from "@/lib/shared/enums/order.enums"
-import { memo, useMemo } from "react"
+import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import clsx from "clsx"
+import { memo, useMemo } from "react"
+import { IoWarningOutline } from "react-icons/io5"
 
 interface OrderShipmentHeaderProps {
 	order: Order | null | undefined
@@ -37,6 +39,7 @@ export const OrderShipmentHeader = memo(({
 	onCancelShipment,
 	onShowHistory,
 }: OrderShipmentHeaderProps) => {
+
 	const shipment = useMemo(() => {
 		if (!order) return null
 		return order.currentShipment || order.lastShipment
@@ -51,6 +54,35 @@ export const OrderShipmentHeader = memo(({
 		if (!shipment) return null
 		return SHIPMENT_STATUS_CONFIG[shipment.status as ShipmentStatus]
 	}, [shipment])
+
+	// Check if can print label (cần có shipment, trackingNumber, shippingProvider, và configId)
+	const canPrintLabel = useMemo(() => {
+		if (!shipment || !order) return false
+		if (!shipment.trackingNumber) return false
+		if (!shipment.shippingProvider) return false
+		if (!shipment.metadata?.configId) return false
+		return true
+	}, [shipment, order])
+
+	// Sử dụng hook để xử lý in đơn
+	const { printing: printingLabel, printLabels } = usePrintShipmentLabel()
+
+	// Handle print label
+	const handlePrintLabel = async () => {
+		if (!shipment || !order || !canPrintLabel) return
+
+		await printLabels({
+			orders: [
+				{
+					shipmentId: shipment.id,
+					orderId: order.id,
+					trackingCode: shipment.trackingNumber!,
+					configId: shipment.metadata!.configId!,
+					shippingProvider: shipment.shippingProvider!,
+				},
+			],
+		})
+	}
 
 	// Return null nếu chưa có order
 	if (!order) {
@@ -94,21 +126,9 @@ export const OrderShipmentHeader = memo(({
 
 					{/* Cảnh báo needCheck */}
 					{shipment?.needCheck && (
-						<div className="flex items-center gap-2 border-l-2 border-gray-300 pl-4">
-							<svg
-								className="h-4 w-4 flex-shrink-0 text-amber-600"
-								fill="none"
-								viewBox="0 0 24 24"
-								strokeWidth={2}
-								stroke="currentColor"
-							>
-								<path
-									strokeLinecap="round"
-									strokeLinejoin="round"
-									d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"
-								/>
-							</svg>
-							<p className="text-[0.775rem] font-medium text-amber-800">
+						<div className="flex items-center gap-1.5 border-l-2 border-gray-300 pl-4">
+							<IoWarningOutline className="relative h-4 w-4 flex-shrink-0 text-amber-800" />
+							<p className="text-[0.8rem] font-medium text-amber-800">
 								Cần kiểm tra lại đơn hàng vận chuyển vì đơn hàng gốc đã bị cập nhật
 							</p>
 						</div>
@@ -125,6 +145,18 @@ export const OrderShipmentHeader = memo(({
 							onClick={onShowHistory}
 						>
 							Lịch sử đơn hàng
+						</button>
+					)}
+
+					{/* Print Label Button */}
+					{canPrintLabel && (
+						<button
+							type="button"
+							className="px-3 py-1.5 text-xs font-semibold text-slate-600 border border-slate-300 rounded hover:bg-slate-50 transition disabled:opacity-50 disabled:cursor-not-allowed"
+							onClick={handlePrintLabel}
+							disabled={printingLabel || cancelling}
+						>
+							{printingLabel ? "Đang in..." : "In mã vận đơn"}
 						</button>
 					)}
 

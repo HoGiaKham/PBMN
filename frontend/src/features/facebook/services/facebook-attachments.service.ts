@@ -30,8 +30,6 @@ export const uploadFacebookMessageAttachments = async (
 
   // Append files với key "files"
   files.forEach((file) => {
-    console.log(file.name)
-
     formData.append("files", file)
   })
 

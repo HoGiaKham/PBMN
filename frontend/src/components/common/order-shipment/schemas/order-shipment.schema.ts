@@ -73,8 +73,7 @@ export const orderShipmentSchema = z.object({
   // Provider Config - Metadata riêng từng provider
   providerConfig: z.object({
     shopId: z.string().default(""),
-    serviceTypeId: z.number().default(2),
-  }).default({ shopId: "", serviceTypeId: 2 }),
+  }).default({ shopId: "" }),
 
   // Notes
   note: z.string().optional().default(""),

@@ -149,7 +149,7 @@ const VTPMappedAddressSection = memo(() => {
 				</h6>
 				<div className="grid grid-cols-2 gap-3">
 					<div className="space-y-1.5">
-						<label className="text-xs font-semibold text-slate-600">Tên kho/bưu cục</label>
+						<label className="text-xs font-semibold text-slate-600">Tên cửa hàng / người giao hàng / kho</label>
 						<input
 							type="text"
 							value={watch("pick.name") || ""}
@@ -180,63 +180,39 @@ const VTPMappedAddressSection = memo(() => {
 						className="input-normal"
 					/>
 				</div>
-
 				{/* Pick Address Selection - Tạm comment, chỉ dùng text input */}
-				{/* <div className="mt-3 grid grid-cols-3 gap-3">
-					<div className="space-y-1.5">
-						<label className="text-xs font-semibold text-slate-600">Tỉnh/TP (lấy hàng)</label>
-						{loadingMappings ? (
-							<div className="h-10 bg-slate-200 rounded animate-pulse" />
-						) : (
-							<DefaultSelectDropdown
-								options={mappedProvinces}
-								value={watch("pick.province") || null}
-								onChange={(opt) => setValue("pick.province", opt?.providerAddressId || "")}
-								getLabel={(opt) => opt.providerAddressName}
-								getValue={(opt) => opt.providerAddressId}
-								placeholder="Chọn tỉnh/TP"
-								buttonClassName="input-normal"
-								allowClear
-							/>
-						)}
-					</div>
-
-					<div className="space-y-1.5">
-						<label className="text-xs font-semibold text-slate-600">Quận/Huyện (lấy hàng)</label>
-						{loadingMappings ? (
-							<div className="h-10 bg-slate-200 rounded animate-pulse" />
-						) : (
-							<DefaultSelectDropdown
-								options={mappedDistricts}
-								value={watch("pick.district") || null}
-								onChange={(opt) => setValue("pick.district", opt?.providerAddressId || "")}
-								getLabel={(opt) => opt.providerAddressName}
-								getValue={(opt) => opt.providerAddressId}
-								placeholder="Chọn quận/huyện"
-								buttonClassName="input-normal"
-								allowClear
-							/>
-						)}
-					</div>
-
-					<div className="space-y-1.5">
-						<label className="text-xs font-semibold text-slate-600">Phường/Xã (lấy hàng)</label>
-						{loadingMappings ? (
-							<div className="h-10 bg-slate-200 rounded animate-pulse" />
-						) : (
-							<DefaultSelectDropdown
-								options={mappedWards}
-								value={watch("pick.ward") || null}
-								onChange={(opt) => setValue("pick.ward", opt?.providerAddressId || "")}
-								getLabel={(opt) => opt.providerAddressName}
-								getValue={(opt) => opt.providerAddressId}
-								placeholder="Chọn phường/xã"
-								buttonClassName="input-normal"
-								allowClear
-							/>
-						)}
-					</div>
-				</div> */}
+				<div className="mt-3 grid-cols-3 gap-3 hidden">
+					<DefaultSelectDropdown
+						options={mappedProvinces}
+						value={watch("pick.providerProvinceId") || null}
+						onChange={(opt) => setValue("pick.providerProvinceId", opt?.providerAddressId || "")}
+						getLabel={(opt) => opt.providerAddressName}
+						getValue={(opt) => opt.providerAddressId}
+						placeholder="Chọn tỉnh/TP"
+						buttonClassName="input-normal"
+						allowClear
+					/>
+					<DefaultSelectDropdown
+						options={mappedDistricts}
+						value={watch("pick.providerDistrictId") || null}
+						onChange={(opt) => setValue("pick.providerDistrictId", opt?.providerAddressId || "")}
+						getLabel={(opt) => opt.providerAddressName}
+						getValue={(opt) => opt.providerAddressId}
+						placeholder="Chọn quận/huyện"
+						buttonClassName="input-normal"
+						allowClear
+					/>
+					<DefaultSelectDropdown
+						options={mappedWards}
+						value={watch("pick.providerWardId") || null}
+						onChange={(opt) => setValue("pick.providerWardId", opt?.providerAddressId || "")}
+						getLabel={(opt) => opt.providerAddressName}
+						getValue={(opt) => opt.providerAddressId}
+						placeholder="Chọn phường/xã"
+						buttonClassName="input-normal"
+						allowClear
+					/>
+				</div>
 			</div>
 		</section>
 	)

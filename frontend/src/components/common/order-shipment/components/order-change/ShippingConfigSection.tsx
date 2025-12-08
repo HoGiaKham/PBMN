@@ -35,10 +35,6 @@ const ShippingConfigSection = memo(() => {
     if (canUpdateProvider && configId && selectedConfig) {
       // Reset providerConfig về default values khi chọn config mới
       setValue("providerConfig.shopId", "")
-      
-      // Set default serviceTypeId based on provider
-      const defaultServiceTypeId = selectedConfig.provider === IntegrationProvider.GHN ? 2 : 2
-      setValue("providerConfig.serviceTypeId", defaultServiceTypeId)
     }
   }, [configId, selectedConfig, canUpdateProvider, setValue])
 

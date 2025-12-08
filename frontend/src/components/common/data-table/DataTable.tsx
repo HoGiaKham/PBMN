@@ -11,7 +11,7 @@ import DataTablePagination from "./DataTablePagination"
 export type DataColumn<T> = {
   key: string
   field?: keyof T
-  label: string
+  label: string | React.ReactNode
   render?: (value: any, row: T, rowIndex: number) => React.ReactNode
   className?: string
   rowClassName?: string

@@ -3,9 +3,9 @@
 import { ConversationsContextValue } from "@/context/ConversationsContext"
 import ConversationTimeFilter from "@/components/common/chat/conversation-time-filter/ConversationTimeFilter"
 import ConversationTagsFilter from "@/components/common/chat/conversation-tag/ConversationTagsFilter"
-import { useCallback, useContext, useState, useRef, useEffect } from "react"
+import { useCallback, useContext, useState, useRef, useEffect, useMemo } from "react"
 import { GoUnread } from "react-icons/go"
-import { LuPhone, LuPhoneMissed, LuView, LuMegaphone } from "react-icons/lu"
+import { LuPhone, LuPhoneMissed, LuView, LuMegaphone, LuX } from "react-icons/lu"
 import clsx from "clsx"
 import { ConversationsContext } from "@/context/ConversationsContext"
 
@@ -19,8 +19,11 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
   // Gọi tất cả hooks trước (React hooks rules - hooks must be called unconditionally)
   const { allTags = [], filters = {} as any, updateFilters = () => {} } = context || {}
   const [isAdIdDropdownOpen, setIsAdIdDropdownOpen] = useState(false)
-  const [adIdInput, setAdIdInput] = useState(filters.adId || "")
+  const [adIdInput, setAdIdInput] = useState("")
   const adIdDropdownRef = useRef<HTMLDivElement>(null)
+  
+  // Lấy danh sách adIds hiện tại từ filters
+  const currentAdIds = useMemo(() => (filters.adIds || []) as string[], [filters.adIds])
 
   const handleFilterUnread = useCallback(() => {
     if (!context) return
@@ -60,15 +63,31 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
 
   const handleAdIdSubmit = useCallback(() => {
     if (!context) return
-    const trimmedAdId = adIdInput.trim()
-    updateFilters({ adId: trimmedAdId || undefined })
-    setIsAdIdDropdownOpen(false)
-  }, [context, adIdInput, updateFilters])
+    const trimmedInput = adIdInput.trim()
+    if (!trimmedInput) return
+    
+    // Parse input: có thể là comma-separated hoặc single value
+    const newAdIds = trimmedInput
+      .split(",")
+      .map((id) => id.trim())
+      .filter((id) => id.length > 0)
+    
+    // Merge với adIds hiện tại, loại bỏ trùng lặp
+    const updatedAdIds = Array.from(new Set([...currentAdIds, ...newAdIds]))
+    updateFilters({ adIds: updatedAdIds.length > 0 ? updatedAdIds : undefined })
+    setAdIdInput("")
+  }, [context, adIdInput, currentAdIds, updateFilters])
+
+  const handleAdIdRemove = useCallback((adIdToRemove: string) => {
+    if (!context) return
+    const updatedAdIds = currentAdIds.filter((id: string) => id !== adIdToRemove)
+    updateFilters({ adIds: updatedAdIds.length > 0 ? updatedAdIds : undefined })
+  }, [context, currentAdIds, updateFilters])
 
   const handleAdIdClear = useCallback(() => {
     if (!context) return
     setAdIdInput("")
-    updateFilters({ adId: undefined })
+    updateFilters({ adIds: undefined })
     setIsAdIdDropdownOpen(false)
   }, [context, updateFilters])
 
@@ -92,10 +111,7 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
     }
   }, [isAdIdDropdownOpen])
 
-  // Sync input với filter khi filter thay đổi từ bên ngoài
-  useEffect(() => {
-    setAdIdInput(filters.adId || "")
-  }, [filters.adId])
+  // Không cần sync input với filters vì giờ dùng array
 
   // Early return sau khi đã gọi tất cả hooks
   if (!context) {
@@ -173,25 +189,64 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
         <button
           onClick={() => setIsAdIdDropdownOpen(!isAdIdDropdownOpen)}
           className={clsx(
-            "w-[38px] h-[38px] border rounded-df flex items-center justify-center transition-colors",
-            filters.adId
+            "w-[38px] h-[38px] border rounded-df flex items-center justify-center transition-colors relative",
+            currentAdIds.length > 0
               ? "bg-blue-100 text-blue-900 border-blue-200 hover:bg-blue-200"
               : "bg-white text-slate-700 border-line hover:bg-slate-50",
           )}
-          title={filters.adId ? `Ad ID: ${filters.adId}` : "Lọc theo ID quảng cáo"}
+          title={
+            currentAdIds.length > 0
+              ? `Ad IDs: ${currentAdIds.join(", ")}`
+              : "Lọc theo ID quảng cáo"
+          }
         >
           <LuMegaphone className="w-[18px] h-[18px]" />
+          {currentAdIds.length > 0 && (
+            <span className="absolute -top-1 -right-1 w-4 h-4 bg-blue-600 text-white text-[0.65rem] rounded-full flex items-center justify-center">
+              {currentAdIds.length}
+            </span>
+          )}
         </button>
 
         {/* Dropdown cho Ad ID input */}
         {isAdIdDropdownOpen && (
-          <div className="absolute top-full right-0 mt-2 w-[280px] bg-white border border-line rounded-md shadow-lg z-50">
+          <div className="absolute top-full right-0 mt-2 w-[320px] bg-white border border-line rounded-md shadow-lg z-50">
             <div className="p-3 border-b border-line">
               <div className="text-[0.85rem] font-semibold text-slate-700">
                 Lọc theo ID quảng cáo
               </div>
+              <div className="text-[0.75rem] text-slate-500 mt-1">
+                Nhập nhiều ID cách nhau bằng dấu phẩy
+              </div>
             </div>
             <div className="p-3">
+              {/* Hiển thị danh sách adIds hiện tại */}
+              {currentAdIds.length > 0 && (
+                <div className="mb-3">
+                  <div className="text-[0.75rem] text-slate-600 mb-2 font-medium">
+                    Ad IDs đã chọn ({currentAdIds.length}):
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {currentAdIds.map((adId: string) => (
+                      <div
+                        key={adId}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-blue-50 text-blue-900 text-[0.75rem] rounded-md border border-blue-200"
+                      >
+                        <span className="font-mono">{adId}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleAdIdRemove(adId)}
+                          className="hover:bg-blue-100 rounded-full p-0.5 transition-colors"
+                          title="Xóa"
+                        >
+                          <LuX className="w-3 h-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              
               <input
                 type="text"
                 value={adIdInput}
@@ -203,7 +258,7 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
                     setIsAdIdDropdownOpen(false)
                   }
                 }}
-                placeholder="Nhập ID quảng cáo"
+                placeholder="Nhập ID quảng cáo (cách nhau bằng dấu phẩy)"
                 className="w-full px-3 py-2 border border-line rounded-md text-[0.85rem] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
                 autoFocus
               />
@@ -213,15 +268,15 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
                   onClick={handleAdIdSubmit}
                   className="flex-1 px-3 py-1.5 bg-blue-600 text-white text-[0.8rem] rounded-md hover:bg-blue-700 transition-colors"
                 >
-                  Áp dụng
+                  Thêm
                 </button>
-                {filters.adId && (
+                {currentAdIds.length > 0 && (
                   <button
                     type="button"
                     onClick={handleAdIdClear}
                     className="px-3 py-1.5 bg-slate-100 text-slate-700 text-[0.8rem] rounded-md hover:bg-slate-200 transition-colors"
                   >
-                    Xóa
+                    Xóa tất cả
                   </button>
                 )}
               </div>

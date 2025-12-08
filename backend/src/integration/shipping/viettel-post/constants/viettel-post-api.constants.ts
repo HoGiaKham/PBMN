@@ -32,5 +32,10 @@ export const VIETTEL_POST_API_ENDPOINTS = {
    * Lấy danh sách kho/bưu cục (inventories)
    */
   GET_INVENTORIES: "/v2/user/listInventory",
+
+  /**
+   * In mã vận đơn
+   */
+  PRINT_LABEL: "/v2/order/encryptLinkPrint",
 } as const;
 

@@ -49,12 +49,13 @@ export class CreateOrderUseCase {
     // Extract token from providerMetadata
     const token = input.providerMetadata?.token || "";
 
-
     const response = await this.client.post(
       VIETTEL_POST_API_ENDPOINTS.CREATE_ORDER,
       payload,
       token,
     ) as VTPCreateOrderResponse;
+    
+    console.log("response", response);
 
     // Check response success
     if (response.status === 200 && !response.error && response.data?.ORDER_NUMBER) {

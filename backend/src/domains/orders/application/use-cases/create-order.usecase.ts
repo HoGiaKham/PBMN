@@ -197,7 +197,6 @@ export class CreateOrderUseCase {
               configId: config.id,
               configName: config.name,
               shopId: dto.shopId,
-              serviceTypeId: dto.serviceTypeId,
             },
             createdBy: userId,
             needCheck: true,

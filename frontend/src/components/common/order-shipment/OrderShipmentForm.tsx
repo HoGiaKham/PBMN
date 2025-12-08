@@ -41,7 +41,7 @@ const OrderShipmentForm = memo(({
   const { data: fetchedOrder, isLoading: isLoadingOrder } = useQuery({
     queryKey: ["orders", initialOrder?.id, "detail"],
     queryFn: () => getOrderById(initialOrder!.id),
-    enabled: !!initialOrder?.id, 
+    enabled: !!initialOrder?.id,
     ...queryClientParams,
   })
 
@@ -91,7 +91,7 @@ const OrderShipmentForm = memo(({
         queryKey: ["orders", initialOrder.id, "detail"],
       })
     }
-    
+
     // Gọi onSubmitCallback nếu có (parent có thể cần refetch list, nhưng không đóng modal)
     // Parent component sẽ tự quyết định có đóng modal hay không
     await onSubmitCallback()
@@ -116,6 +116,7 @@ const OrderShipmentForm = memo(({
     cancelling,
     isCreateMode,
     isUpdateMode,
+    isInitializing,
   } = useOrderShipmentForm(order, configs, wrappedCallback)
 
   // Handle submit (chỉ update, không gửi vận đơn)
@@ -235,11 +236,13 @@ const OrderShipmentForm = memo(({
     shipmentPermissions,
   ])
 
-  if (isLoadingOrder) {
+  if (isLoadingOrder || loadingConfigs || isInitializing) {
     return (
       <div className="flex flex-col min-w-[90vw] min-h-[90vh]">
         <div className="w-full h-full flex items-center justify-center text-slate-500">
-          Đang tải thông tin đơn hàng...
+          {isLoadingOrder && "Đang tải thông tin đơn hàng..."}
+          {!isLoadingOrder && loadingConfigs && "Đang tải cấu hình vận chuyển..."}
+          {!isLoadingOrder && !loadingConfigs && isInitializing && "Đang khởi tạo form..."}
         </div>
       </div>
     )
@@ -250,6 +253,16 @@ const OrderShipmentForm = memo(({
       <div className="flex flex-col min-w-[90vw] min-h-[90vh]">
         <div className="w-full h-full flex items-center justify-center text-slate-500">
           Không tìm thấy thông tin đơn hàng
+        </div>
+      </div>
+    )
+  }
+
+  if (configs.length === 0) {
+    return (
+      <div className="flex flex-col min-w-[90vw] min-h-[90vh]">
+        <div className="w-full h-full flex items-center justify-center text-slate-500">
+          Không có cấu hình vận chuyển nào được cấu hình
         </div>
       </div>
     )

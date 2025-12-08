@@ -14,13 +14,14 @@ import { CacheService } from "src/infrastructure/cache/cache.service";
 import { TTL_UPLOAD_SESSION } from "src/shared/value-objects/cache.constants";
 import { FindOptionsWhere, Repository } from "typeorm";
 import { UploadFile } from "./entities/upload-file.entity";
+import { MINIO_CLIENT } from "src/shared/tokens/di.tokens";
 
 @Injectable()
 export class UploadService {
   private readonly bucket: string;
   private readonly publicUrl: string;
   constructor(
-    @Inject("MINIO_CLIENT") private readonly minio: Client,
+    @Inject(MINIO_CLIENT) private readonly minio: Client,
     @InjectRepository(UploadFile)
     private readonly repo: Repository<UploadFile>,
     private readonly config: ConfigService,

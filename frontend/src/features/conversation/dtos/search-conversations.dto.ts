@@ -10,6 +10,7 @@ export interface GetConversationsSearchDto extends PaginatedQuery {
   readByMe?: boolean
   fromDate?: Date
   toDate?: Date
+  adIds?: string[]
 }
 
 

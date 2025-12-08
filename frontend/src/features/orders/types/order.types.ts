@@ -49,13 +49,6 @@ export interface ShippingAddress {
   country?: string
 }
 
-export interface OrderStatusTimeline {
-  confirmedAt?: string
-  shippedAt?: string
-  deliveredAt?: string
-  cancelledAt?: string
-  statusUpdatedAt?: string
-}
 
 export interface OrderShipment extends IdentifiableEntity, TimestampedEntity {
   orderId: string
@@ -108,6 +101,23 @@ export interface OrderShipment extends IdentifiableEntity, TimestampedEntity {
     shopId?: string
     serviceTypeId?: number
   }
+  items?: OrderShipmentItem[]
+}
+
+export interface OrderShipmentItem extends IdentifiableEntity, TimestampedEntity {
+  orderShipmentId: string
+  title: string
+  subtitle?: string
+  quantity: number
+  price: number
+  total: number
+  weight?: number
+  length?: number
+  width?: number
+  height?: number
+  sku?: string
+  productId?: string
+  orderItemId?: string
 }
 
 export interface Phone {
@@ -172,7 +182,6 @@ export interface Order extends IdentifiableEntity, TimestampedEntity {
   currentShipment?: OrderShipment | null
   lastShipmentId?: string | null
   lastShipment?: OrderShipment | null
-  statusTimeline?: OrderStatusTimeline
   notes?: string
   customerNote?: string
   cancelReason?: string

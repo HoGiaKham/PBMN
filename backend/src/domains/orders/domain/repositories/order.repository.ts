@@ -69,6 +69,7 @@ export class OrderRepository implements IOrderRepository {
       .leftJoinAndSelect("order.customer", "customer")
       .leftJoinAndSelect("order.items", "items")
       .leftJoinAndSelect("order.currentShipment", "currentShipment")
+      .leftJoinAndSelect("currentShipment.items", "currentShipmentItems")
       .leftJoin("currentShipment.creator", "shipmentCreator")
       .addSelect(["shipmentCreator.id", "shipmentCreator.fullName"])
       .leftJoinAndSelect("order.lastShipment", "lastShipment")

@@ -178,10 +178,6 @@ export class CreateOrUpdateOrderDto {
   @IsOptional()
   shopId?: string;
 
-  @IsNumber()
-  @IsOptional()
-  serviceTypeId?: number;
-
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CreateOrderShipmentItemDto)
@@ -199,6 +195,42 @@ export class CreateOrUpdateOrderDto {
   @IsString()
   @IsOptional()
   providerWardId?: string;
+
+  @IsString()
+  @IsOptional()
+  pickName?: string;
+
+  @IsString()
+  @IsOptional()
+  pickPhone?: string;
+
+  @IsString()
+  @IsOptional()
+  pickAddress?: string;
+
+  @IsString()
+  @IsOptional()
+  pickProvinceId?: string;
+
+  @IsString()
+  @IsOptional()
+  pickDistrictId?: string;
+
+  @IsString()
+  @IsOptional()
+  pickWardId?: string;
+
+  @IsString()
+  @IsOptional()
+  pickProviderProvinceId?: string;
+
+  @IsString()
+  @IsOptional()
+  pickProviderDistrictId?: string;
+
+  @IsString()
+  @IsOptional()
+  pickProviderWardId?: string;
 
   @IsOptional()
   @IsBoolean()

@@ -20,7 +20,7 @@ export class CreateOrderMapper {
     return {
       payment_type_id: input.codAmount && input.codAmount > 0 ? 2 : 1, // 1: Người gửi trả, 2: Người nhận trả
       note: input.note || null,
-      service_type_id: input.providerMetadata?.serviceTypeId,
+      service_type_id: totalWeight >= 20 * 1000 ? 5 : 2,
       required_note: "CHOXEMHANGKHONGTHU", // Có thể config
       to_name: input.customer.name,
       to_phone: input.customer.phone,

@@ -69,7 +69,12 @@ export class CreateOrderUseCase {
     // Map payload - GHTK sử dụng names (tên) cho addresses
     // providerProvinceId, providerDistrictId, providerWardId từ frontend đã là names
     const payload = CreateOrderMapper.toGHTK({ ...input });
-    const response = await this.client.post(GHTK_API_ENDPOINTS.CREATE_ORDER, payload, token, partnerCode);
+    const response = await this.client.request({
+      url: GHTK_API_ENDPOINTS.CREATE_ORDER,
+      method: "POST",
+      body: payload,
+      metadata: { token, partnerCode },
+    });
 
     console.log("response", response);
 

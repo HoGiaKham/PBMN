@@ -30,8 +30,8 @@ export default function ModalTask({
   const { currentUser } = useAuthStore()
   const currentUserId = currentUser?.id
 
-  const [customerName, setCustomerName] = useState("Test")
-  const [phone, setPhone] = useState("0946286955")
+  const [customerName, setCustomerName] = useState("")
+  const [phone, setPhone] = useState("")
   const [note, setNote] = useState("")
   const [selectedFlow, setSelectedFlow] = useState<FlowWithGroups | null>(null)
   const [selectedGroup, setSelectedGroup] = useState<GroupWithUsers | null>(null)

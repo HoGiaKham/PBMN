@@ -8,6 +8,8 @@ import {
   FeeResult,
   GetTrackingStatusPayload,
   GHNProviderMetadata,
+  PrintLabelPayload,
+  PrintLabelResult,
   ShipmentResult,
   ShippingProviderPort,
   TrackingResult,
@@ -21,6 +23,7 @@ import { CancelOrderUseCase } from "./use-cases/cancel-order.usecase";
 import { CreateOrderUseCase } from "./use-cases/create-order.usecase";
 import { GetConfigUseCase } from "./use-cases/get-config.usecase";
 import { TrackingUseCase } from "./use-cases/tracking.usecase";
+import { PrintLabelUseCase } from "./use-cases/print-label.usecase";
 import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 
@@ -34,6 +37,7 @@ export class GHNShippingProvider implements ShippingProviderPort {
     private readonly trackingUC: TrackingUseCase,
     private readonly calculateFeeUC: CalculateFeeUseCase,
     private readonly getConfigUC: GetConfigUseCase,
+    private readonly printLabelUC: PrintLabelUseCase,
     @Inject(IntegrationConfigRepositoryToken)
     private readonly configRepository: IIntegrationConfigRepository,
   ) { }
@@ -126,7 +130,6 @@ export class GHNShippingProvider implements ShippingProviderPort {
       toWardCode,
       weight: totalWeight,
       serviceId: payload.serviceId,
-      serviceTypeId: payload.serviceTypeId,
       insuranceValue: payload.insuranceValue,
       codFailedAmount: payload.codFailedAmount,
       coupon: payload.coupon,
@@ -159,6 +162,10 @@ export class GHNShippingProvider implements ShippingProviderPort {
     // For getConfig, we use the token directly from the payload
     // This is used when setting up initial configuration
     return this.getConfigUC.execute({ token: payload.token });
+  }
+
+  async printLabel(payload: PrintLabelPayload): Promise<PrintLabelResult> {
+    return this.printLabelUC.execute(payload);
   }
 }
 

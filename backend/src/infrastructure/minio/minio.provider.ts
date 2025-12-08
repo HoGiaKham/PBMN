@@ -1,8 +1,9 @@
-import { Client } from "minio";
 import { ConfigService } from "@nestjs/config";
+import { Client } from "minio";
+import { MINIO_CLIENT } from "src/shared/tokens/di.tokens";
 
 export const MinioProvider = {
-  provide: "MINIO_CLIENT",
+  provide: MINIO_CLIENT,
   useFactory: (config: ConfigService) => {
     return new Client({
       endPoint: config.get<string>("MINIO_ENDPOINT") || "minio",

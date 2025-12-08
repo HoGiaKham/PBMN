@@ -3,6 +3,8 @@ import type {
   CalculateShippingFeeDto,
   CalculateShippingFeeResponse,
   CreateShipmentDto,
+  PrintShipmentLabelDto,
+  PrintLabelResult,
 } from "../types/order-service.types"
 
 /**
@@ -81,6 +83,17 @@ export async function getShipmentById(id: string) {
  */
 export async function cancelShipment(dto: { orderId: string; orderShipmentId: string }) {
   return httpRequest(`/orders/shipments/cancel`, {
+    method: "POST",
+    body: dto,
+  })
+}
+
+/**
+ * In mã vận đơn
+ * Trả về mảng PrintLabelResult (mỗi provider một result)
+ */
+export async function printShipmentLabel(dto: PrintShipmentLabelDto): Promise<PrintLabelResult[]> {
+  return httpRequest<PrintLabelResult[]>(`/orders/shipments/print-label`, {
     method: "POST",
     body: dto,
   })

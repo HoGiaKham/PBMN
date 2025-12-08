@@ -26,15 +26,13 @@ export class CreateOrUpdateOrderUseCase {
       // Convert CreateOrUpdateOrderDto to UpdateOrderDto
       const updateDto: UpdateOrderDto = {
         orderId: dto.orderId!,
+        // Thông tin khách hàng
         customerId: dto.customerId,
         customerName: dto.customerName,
         customerPhone: dto.customerPhone,
         customerEmail: dto.customerEmail,
-        shippingAddressLine: dto.shippingAddressLine,
-        shippingProvinceId: dto.shippingProvinceId,
-        shippingDistrictId: dto.shippingDistrictId,
-        shippingWardId: dto.shippingWardId,
-        shippingCountry: dto.shippingCountry,
+        customerNote: dto.customerNote,
+        // Thông tin đơn hàng
         items: dto.items,
         discount: dto.discount,
         shippingFee: dto.shippingFee,
@@ -43,14 +41,29 @@ export class CreateOrUpdateOrderUseCase {
         paymentStatus: dto.paymentStatus,
         paymentMethod: dto.paymentMethod,
         notes: dto.notes,
-        customerNote: dto.customerNote,
         // Shipment data - chỉ tạo/update shipment nếu có các field này
         shippingProvider: dto.shippingProvider,
         shippingMethod: dto.shippingMethod,
         configId: dto.configId,
         shopId: dto.shopId,
-        serviceTypeId: dto.serviceTypeId,
+        // Thông tin kiện hàng
         shipmentItems: dto.shipmentItems,
+        // Địa chỉ lấy hàng
+        pickName: dto.pickName,
+        pickPhone: dto.pickPhone,
+        pickAddress: dto.pickAddress,
+        pickProvinceId: dto.pickProvinceId,
+        pickDistrictId: dto.pickDistrictId,
+        pickWardId: dto.pickWardId,
+        pickProviderProvinceId: dto.pickProviderProvinceId,
+        pickProviderDistrictId: dto.pickProviderDistrictId,
+        pickProviderWardId: dto.pickProviderWardId,
+        // Địa chỉ giao hàng
+        shippingAddressLine: dto.shippingAddressLine,
+        shippingProvinceId: dto.shippingProvinceId,
+        shippingDistrictId: dto.shippingDistrictId,
+        shippingWardId: dto.shippingWardId,
+        shippingCountry: dto.shippingCountry,
         providerProvinceId: dto.providerProvinceId,
         providerDistrictId: dto.providerDistrictId,
         providerWardId: dto.providerWardId,
@@ -61,21 +74,20 @@ export class CreateOrUpdateOrderUseCase {
       // Create new order
       // Convert CreateOrUpdateOrderDto to CreateOrderDto
       const createDto: CreateOrderDto = {
+        // Thông tin nguồn
         orderType: dto.orderType,
         conversationId: dto.conversationId,
         sourcePlatformId: dto.sourcePlatformId,
         taskId: dto.taskId,
+        channelId: dto.channelId,
+        providerId: dto.providerId,
+        // Thông tin khách hàng
         customerId: dto.customerId,
         customerName: dto.customerName,
         customerPhone: dto.customerPhone,
         customerEmail: dto.customerEmail,
-        providerId: dto.providerId,
-        channelId: dto.channelId,
-        shippingAddressLine: dto.shippingAddressLine,
-        shippingProvinceId: dto.shippingProvinceId,
-        shippingDistrictId: dto.shippingDistrictId,
-        shippingWardId: dto.shippingWardId,
-        shippingCountry: dto.shippingCountry,
+        customerNote: dto.customerNote,
+        // Thông tin đơn hàng
         items: dto.items,
         discount: dto.discount,
         shippingFee: dto.shippingFee,
@@ -84,14 +96,29 @@ export class CreateOrUpdateOrderUseCase {
         paymentStatus: dto.paymentStatus,
         paymentMethod: dto.paymentMethod,
         notes: dto.notes,
-        customerNote: dto.customerNote,
-        // Shipment data - chỉ tạo shipment nếu có các field này
+        // Thông tin vận chuyển
         shippingProvider: dto.shippingProvider,
         shippingMethod: dto.shippingMethod,
         configId: dto.configId,
         shopId: dto.shopId,
-        serviceTypeId: dto.serviceTypeId,
+        // Thông tin kiện hàng
         shipmentItems: dto.shipmentItems,
+        // Địa chỉ lấy hàng
+        pickName: dto.pickName,
+        pickPhone: dto.pickPhone,
+        pickAddress: dto.pickAddress,
+        pickProvinceId: dto.pickProvinceId,
+        pickDistrictId: dto.pickDistrictId,
+        pickWardId: dto.pickWardId,
+        pickProviderProvinceId: dto.pickProviderProvinceId,
+        pickProviderDistrictId: dto.pickProviderDistrictId,
+        pickProviderWardId: dto.pickProviderWardId,
+        // Địa chỉ giao hàng
+        shippingAddressLine: dto.shippingAddressLine,
+        shippingProvinceId: dto.shippingProvinceId,
+        shippingDistrictId: dto.shippingDistrictId,
+        shippingWardId: dto.shippingWardId,
+        shippingCountry: dto.shippingCountry,
         providerProvinceId: dto.providerProvinceId,
         providerDistrictId: dto.providerDistrictId,
         providerWardId: dto.providerWardId,

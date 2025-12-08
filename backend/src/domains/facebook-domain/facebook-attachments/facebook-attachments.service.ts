@@ -6,14 +6,15 @@ import FormData from "form-data";
 import { Client } from "minio";
 import { extname } from "path";
 import { firstValueFrom } from "rxjs";
-import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { FacebookAttachmentUploadFailedException } from "src/common/exceptions";
+import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import {
   normalizeFacebookAttachments,
   normalizeStickerAttachment,
 } from "src/common/helper/extract-message-webhook.helper";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { AttachmentType } from "src/shared/enums/attachment.enums";
+import { MINIO_CLIENT } from "src/shared/tokens/di.tokens";
 import { BUCKET_FACEBOOK_ATTACHMENTS } from "src/shared/value-objects/bucket.constants";
 import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 import {
@@ -37,7 +38,7 @@ export class FacebookAttachmentsService {
     private readonly httpService: HttpService,
     @InjectRepository(UploadFile)
     private readonly uploadFileRepo: Repository<UploadFile>,
-    @Inject("MINIO_CLIENT")
+    @Inject(MINIO_CLIENT)
     private readonly minioClient: Client,
     private readonly configService: ConfigService,
     private readonly cacheService: CacheService,

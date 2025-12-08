@@ -8,6 +8,8 @@ import {
   CreateShipmentPayload,
   FeeResult,
   GetTrackingStatusPayload,
+  PrintLabelPayload,
+  PrintLabelResult,
   ShipmentResult,
   ShippingProviderPort,
   TrackingResult,
@@ -20,6 +22,7 @@ import { CancelOrderUseCase } from "./use-cases/cancel-order.usecase";
 import { CreateOrderUseCase } from "./use-cases/create-order.usecase";
 import { GetConfigUseCase } from "./use-cases/get-config.usecase";
 import { TrackingUseCase } from "./use-cases/tracking.usecase";
+import { PrintLabelUseCase } from "./use-cases/print-label.usecase";
 
 @Injectable()
 export class ViettelPostShippingProvider implements ShippingProviderPort {
@@ -31,6 +34,7 @@ export class ViettelPostShippingProvider implements ShippingProviderPort {
     private readonly trackingUC: TrackingUseCase,
     private readonly calculateFeeUC: CalculateFeeUseCase,
     private readonly getConfigUC: GetConfigUseCase,
+    private readonly printLabelUC: PrintLabelUseCase,
     @Inject(ConfigService)
     private readonly configService: ConfigService,
   ) { } 
@@ -74,6 +78,10 @@ export class ViettelPostShippingProvider implements ShippingProviderPort {
       throw new Error("ViettelPost token is required");
     }
     return this.getConfigUC.execute({ token: payload.token });
+  }
+
+  async printLabel(payload: PrintLabelPayload): Promise<PrintLabelResult> {
+    return this.printLabelUC.execute(payload);
   }
 }
 

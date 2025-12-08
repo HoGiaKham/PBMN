@@ -20,12 +20,12 @@ export class CalculateFeeUseCase {
       transport: input.transport || "fly",
     };
 
-    const response = await this.client.post(
-      "/services/shipment/fee",
-      payload,
-      input.token || "",
-      "",
-    );
+    const response = await this.client.request({
+      url: "/services/shipment/fee",
+      method: "POST",
+      body: payload,
+      metadata: { token: input.token || "" },
+    });
 
     if (response.success && response.fee) {
       return {

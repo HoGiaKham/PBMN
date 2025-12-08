@@ -428,9 +428,6 @@ export class CreateOrderDto {
   /**
    * Service type ID - loại dịch vụ vận chuyển (GHN service type, GHTK service type, etc.)
    */
-  @IsNumber()
-  @IsOptional()
-  serviceTypeId?: number;
 
   /**
    * Danh sách kiện hàng trong vận đơn

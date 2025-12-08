@@ -7,6 +7,7 @@ import { CancelOrderUseCase } from "./use-cases/cancel-order.usecase";
 import { TrackingUseCase } from "./use-cases/tracking.usecase";
 import { CalculateFeeUseCase } from "./use-cases/calculate-fee.usecase";
 import { GetConfigUseCase } from "./use-cases/get-config.usecase";
+import { PrintLabelUseCase } from "./use-cases/print-label.usecase";
 import { ViettelPostShippingProvider } from "./viettel-post.shipping-provider";
 import { ViettelPostGateway } from "./viettel-post.gateway";
 import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
@@ -21,6 +22,7 @@ import { IntegrationConfigModule } from "src/domains/integration-config/integrat
     TrackingUseCase,
     CalculateFeeUseCase,
     GetConfigUseCase,
+    PrintLabelUseCase,
     ViettelPostShippingProvider,
     ViettelPostGateway,
   ],

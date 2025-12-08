@@ -108,3 +108,34 @@ export interface CreateShipmentDto {
   providerMetadata?: Record<string, any>
 }
 
+/**
+ * Order item để in mã vận đơn
+ * Sử dụng type từ shipping provider port
+ */
+export interface PrintLabelOrderItem {
+  shipmentId: string
+  orderId: string
+  trackingCode: string
+  configId: string
+  shippingProvider: string
+}
+
+/**
+ * DTO để in mã vận đơn
+ * Nhận mảng orders để có thể in nhiều mã vận đơn cùng lúc
+ */
+export interface PrintShipmentLabelDto {
+  orders: PrintLabelOrderItem[]
+}
+
+/**
+ * Kết quả in mã vận đơn
+ * Sử dụng type từ shipping provider port
+ */
+export interface PrintLabelResult {
+  labelUrl?: string // URL để tải hoặc xem mã vận đơn (PDF, image, etc.) - có thể là relative path
+  labelData?: string // Token hoặc data để in mã vận đơn (optional)
+  raw?: any // vendor raw response (optional)
+  provider?: string // Provider trả về result này (GHN, GHTK, VTP, etc.)
+}
+

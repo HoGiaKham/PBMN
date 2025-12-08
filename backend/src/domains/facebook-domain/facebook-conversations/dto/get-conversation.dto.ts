@@ -83,6 +83,22 @@ export class GetConversationsSearchDto extends PaginatedQuery {
   toDate?: Date;
 
   @IsOptional()
-  @IsString()
-  adId?: string;
+  @Transform(({ value }) => {
+    if (value === undefined || value === null || value === "") {
+      return undefined;
+    }
+    if (Array.isArray(value)) {
+      return value.map((item) => item.toString().trim()).filter((item) => item.length > 0);
+    }
+    if (typeof value === "string") {
+      return value
+        .split(",")
+        .map((item) => item.trim())
+        .filter((item) => item.length > 0);
+    }
+    return [value.toString().trim()].filter((item) => item.length > 0);
+  })
+  @IsArray()
+  @IsString({ each: true })
+  adIds?: string[];
 }

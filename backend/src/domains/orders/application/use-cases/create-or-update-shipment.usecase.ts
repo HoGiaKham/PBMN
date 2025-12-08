@@ -125,8 +125,8 @@ export class CreateOrUpdateShipmentUseCase {
           configId: dto.configId,
           configName: config.name,
           shopId: dto.providerMetadata?.shopId,
-          serviceTypeId: dto.providerMetadata?.serviceTypeId,
         },
+        needCheck: false,
       };
 
       let shipment: OrderShipmentEntity;

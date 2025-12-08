@@ -12,6 +12,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "**.fbsbx.com", pathname: "/**" },
     ],
   },
+  // Optimize CSS loading to reduce preload warnings
+  experimental: {
+    optimizeCss: true,
+  },
 }
 
 export default nextConfig

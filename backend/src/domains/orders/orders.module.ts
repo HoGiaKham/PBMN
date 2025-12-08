@@ -20,6 +20,7 @@ import { CancelShipmentUseCase } from "./application/use-cases/cancel-shipment.u
 import { CheckCustomerHasOrderUseCase } from "./application/use-cases/check-customer-has-order.usecase";
 import { CreateOrUpdateOrderUseCase } from "./application/use-cases/create-or-update-order.usecase";
 import { CreateOrUpdateShipmentUseCase } from "./application/use-cases/create-or-update-shipment.usecase";
+import { PrintShipmentLabelUseCase } from "./application/use-cases/print-shipment-label.usecase";
 import { CreateOrderUseCase } from "./application/use-cases/create-order.usecase";
 import { DeleteOrderUseCase } from "./application/use-cases/delete-order.usecase";
 import { FindOrderByIdUseCase } from "./application/use-cases/find-order-by-id.usecase";
@@ -98,6 +99,7 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     CheckCustomerHasOrderUseCase,
     CreateOrUpdateOrderUseCase,
     CreateOrUpdateShipmentUseCase,
+    PrintShipmentLabelUseCase,
   ],
   exports: [
     OrderRepositoryToken,

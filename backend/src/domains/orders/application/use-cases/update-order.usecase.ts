@@ -131,6 +131,7 @@ export class UpdateOrderUseCase {
         orderUpdates.shippingWardId = shippingDestination?.wardId;
         orderUpdates.shippingCountry = shippingDestination?.country ?? "VN";
       }
+
       if (dto.notes !== undefined) orderUpdates.notes = dto.notes;
       if (dto.customerNote !== undefined)
         orderUpdates.customerNote = dto.customerNote;
@@ -229,9 +230,9 @@ export class UpdateOrderUseCase {
               providerWardId: shippingDestination.providerWardId,
             },
             pick: {
-              name: dto.pickName || "",
-              phone: dto.pickPhone || "",
-              address: dto.pickAddress || "",
+              name: dto.pickName,
+              phone: dto.pickPhone,
+              address: dto.pickAddress,
               provinceId: dto.pickProvinceId,
               districtId: dto.pickDistrictId,
               wardId: dto.pickWardId,
@@ -243,7 +244,6 @@ export class UpdateOrderUseCase {
               configId: config.id,
               configName: config.name,
               shopId: dto.shopId,
-              serviceTypeId: dto.serviceTypeId,
             },
             needCheck: true,
           });
@@ -300,9 +300,9 @@ export class UpdateOrderUseCase {
                 providerWardId: shippingDestination.providerWardId,
               },
               pick: {
-                name: dto.pickName || "",
-                phone: dto.pickPhone || "",
-                address: dto.pickAddress || "",
+                name: dto.pickName,
+                phone: dto.pickPhone,
+                address: dto.pickAddress,
                 provinceId: dto.pickProvinceId,
                 districtId: dto.pickDistrictId,
                 wardId: dto.pickWardId,
@@ -314,7 +314,6 @@ export class UpdateOrderUseCase {
                 configId: config.id,
                 configName: config.name,
                 shopId: dto.shopId,
-                serviceTypeId: dto.serviceTypeId,
               },
               createdBy: userId,
               needCheck: true,
