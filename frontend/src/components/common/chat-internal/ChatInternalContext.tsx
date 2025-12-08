@@ -128,8 +128,8 @@ export function ChatInternalProvider({ children }: { children: ReactNode }) {
         });
         synchronizeRoomSubscriptions(response.items);
         return response;
-      } catch (error) {
-        console.error(error);
+      } catch {
+        // console.error(error);
         setConversationsError("Không thể tải danh sách trò chuyện");
         return null;
       } finally {
@@ -170,23 +170,23 @@ export function ChatInternalProvider({ children }: { children: ReactNode }) {
         const augmentedMessages =
           currentUserId != null
             ? normalizedMessages.map((message) => {
-                const alreadyRead = message.readBy.some((receipt) => receipt.userId === currentUserId);
-                if (alreadyRead) return message;
-                if (message.senderId === currentUserId) return message;
-                return {
-                  ...message,
-                  readBy: [
-                    ...message.readBy,
-                    {
-                      userId: currentUserId,
-                      fullName: currentUser?.fullName ?? null,
-                      username: currentUser?.username ?? "",
-                      readAt: new Date().toISOString(),
-                    },
-                  ],
-                  unreadBy: message.unreadBy.filter((receipt) => receipt.userId !== currentUserId),
-                };
-              })
+              const alreadyRead = message.readBy.some((receipt) => receipt.userId === currentUserId);
+              if (alreadyRead) return message;
+              if (message.senderId === currentUserId) return message;
+              return {
+                ...message,
+                readBy: [
+                  ...message.readBy,
+                  {
+                    userId: currentUserId,
+                    fullName: currentUser?.fullName ?? null,
+                    username: currentUser?.username ?? "",
+                    readAt: new Date().toISOString(),
+                  },
+                ],
+                unreadBy: message.unreadBy.filter((receipt) => receipt.userId !== currentUserId),
+              };
+            })
             : normalizedMessages;
         setMessagesByRoom((prev) => ({
           ...prev,
@@ -235,8 +235,8 @@ export function ChatInternalProvider({ children }: { children: ReactNode }) {
         const nextMessages = exists
           ? prevMessages
           : [...prevMessages, normalizedMessage].sort(
-              (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-            );
+            (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
+          );
         return {
           ...prev,
           [payload.roomId]: nextMessages,
@@ -274,20 +274,20 @@ export function ChatInternalProvider({ children }: { children: ReactNode }) {
           const nextMessages = messages.map((message) =>
             message.id === normalizedMessage.id
               ? {
-                  ...message,
-                  readBy: message.readBy.some((receipt) => receipt.userId === currentUserId)
-                    ? message.readBy
-                    : [
-                        ...message.readBy,
-                        {
-                          userId: currentUserId,
-                          fullName: currentUser?.fullName ?? null,
-                          username: currentUser?.username ?? "",
-                          readAt: new Date().toISOString(),
-                        },
-                      ],
-                  unreadBy: message.unreadBy.filter((receipt) => receipt.userId !== currentUserId),
-                }
+                ...message,
+                readBy: message.readBy.some((receipt) => receipt.userId === currentUserId)
+                  ? message.readBy
+                  : [
+                    ...message.readBy,
+                    {
+                      userId: currentUserId,
+                      fullName: currentUser?.fullName ?? null,
+                      username: currentUser?.username ?? "",
+                      readAt: new Date().toISOString(),
+                    },
+                  ],
+                unreadBy: message.unreadBy.filter((receipt) => receipt.userId !== currentUserId),
+              }
               : message,
           );
           return {
