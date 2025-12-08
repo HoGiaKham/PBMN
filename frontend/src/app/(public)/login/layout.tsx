@@ -1,6 +1,6 @@
 "use client"
 
-import { loadRuntimeConfig } from "@/lib/server"
+import { loadRuntimeConfig } from "@/lib/shared/loadRuntimeConfig"
 import { useEffect, useState } from "react"
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
