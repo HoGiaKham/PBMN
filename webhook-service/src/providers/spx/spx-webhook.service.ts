@@ -6,10 +6,9 @@ export class SpxWebhookService {
     const webhookLogId = await saveWebhookLog({ source: "spx", payload });
     const type = payload?.Type || payload?.type || "unknown";
     await enqueueShippingWebhook({ 
-      source: "spx", 
+      provider: "spx", 
       payload, 
       webhookLogId,
-      type,
     });
   }
 }

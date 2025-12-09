@@ -6,10 +6,9 @@ export class GhtkWebhookService {
     const webhookLogId = await saveWebhookLog({ source: "ghtk", payload });
     const type = payload?.Type || payload?.type || "unknown";
     await enqueueShippingWebhook({ 
-      source: "ghtk", 
+      provider: "ghtk", 
       payload, 
       webhookLogId,
-      type,
     });
   }
 }

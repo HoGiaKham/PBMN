@@ -6,10 +6,9 @@ export class GhnWebhookService {
     const webhookLogId = await saveWebhookLog({ source: "ghn", payload });
     const type = payload?.Type || payload?.type || "unknown";
     await enqueueShippingWebhook({ 
-      source: "ghn", 
+      provider: "ghn", 
       payload, 
       webhookLogId,
-      type,
     });
   }
 }

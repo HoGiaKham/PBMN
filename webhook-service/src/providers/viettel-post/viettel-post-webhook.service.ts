@@ -6,10 +6,9 @@ export class ViettelPostWebhookService {
     const webhookLogId = await saveWebhookLog({ source: "viettel-post", payload });
     const type = payload?.Type || payload?.type || "unknown";
     await enqueueShippingWebhook({ 
-      source: "viettel-post", 
+      provider: "viettel_post", 
       payload, 
       webhookLogId,
-      type,
     });
   }
 }
