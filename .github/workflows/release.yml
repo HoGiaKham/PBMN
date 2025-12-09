@@ -20,104 +20,105 @@ env:
   WEBHOOK_IMAGE: webhook-service
 
 jobs:
-  # =====================================================
-  # 1) Build Backend (NO CACHE)
-  # =====================================================
+  # ==========================================
+  # 1) Build Backend (NO CACHE) — RUNS IN PARALLEL
+  # ==========================================
   build-backend:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate timestamp tag
-        id: date
-        run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
+      - name: Timestamp
+        id: ts
+        run: echo "stamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
       - uses: docker/setup-buildx-action@v3
-      
+
       - uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build & Push Backend (NO CACHE)
+      - name: Build & Push Backend
         uses: docker/build-push-action@v6
         with:
           context: ./backend
           file: ./backend/Dockerfile
-          platforms: linux/amd64
           push: true
           no-cache: true
+          platforms: linux/amd64
           tags: |
             ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}:latest
-            ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.date.outputs.timestamp }}
+            ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
-  # =====================================================
-  # 2) Build Frontend (NO CACHE)
-  # =====================================================
+  # ==========================================
+  # 2) Build Frontend (NO CACHE) — RUNS IN PARALLEL
+  # ==========================================
   build-frontend:
     runs-on: ubuntu-latest
-    needs: build-backend
+
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate timestamp tag
-        id: date
-        run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
+      - name: Timestamp
+        id: ts
+        run: echo "stamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
       - uses: docker/setup-buildx-action@v3
-      
+
       - uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build & Push Frontend (NO CACHE)
+      - name: Build & Push Frontend
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
           file: ./frontend/Dockerfile
-          platforms: linux/amd64
           push: true
           no-cache: true
+          platforms: linux/amd64
           tags: |
             ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:latest
-            ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.date.outputs.timestamp }}
+            ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
-  # =====================================================
-  # 3) Build Webhook (NO CACHE)
-  # =====================================================
+  # ==========================================
+  # 3) Build Webhook (NO CACHE) — RUNS IN PARALLEL
+  # ==========================================
   build-webhook:
     runs-on: ubuntu-latest
-    needs: build-frontend
+
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate timestamp tag
-        id: date
-        run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
+      - name: Timestamp
+        id: ts
+        run: echo "stamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
       - uses: docker/setup-buildx-action@v3
-      
+
       - uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build & Push Webhook (NO CACHE)
+      - name: Build & Push Webhook
         uses: docker/build-push-action@v6
         with:
           context: ./webhook-service
           file: ./webhook-service/Dockerfile
-          platforms: linux/amd64
           push: true
           no-cache: true
+          platforms: linux/amd64
           tags: |
             ${{ env.NAMESPACE }}/${{ env.WEBHOOK_IMAGE }}:latest
-            ${{ env.NAMESPACE }}/${{ env.WEBHOOK_IMAGE }}:${{ steps.date.outputs.timestamp }}
+            ${{ env.NAMESPACE }}/${{ env.WEBHOOK_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
-  # =====================================================
-  # 4) Deploy ALL to VPS
-  # =====================================================
+  # ==========================================
+  # 4) Deploy after ALL 3 BUILDS FINISH
+  # ==========================================
   deploy:
     runs-on: ubuntu-latest
     needs: [build-backend, build-frontend, build-webhook]
@@ -133,23 +134,22 @@ jobs:
           script_stop: true
           script: |
             set -e
-
+            
             echo "Logging into Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
 
-            echo "----- Deploy Backend -----"
+            echo "--- Deploy Backend ---"
             cd /opt/phanbonmiennam.net/ads
             docker compose pull backend_1 backend_2
             docker compose up -d --no-deps backend_1 backend_2
 
-            echo "----- Deploy Frontend -----"
+            echo "--- Deploy Frontend ---"
             docker compose pull frontend_1 frontend_2
             docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
 
-            echo "----- Deploy Webhook -----"
+            echo "--- Deploy Webhook ---"
             cd /opt/phanbonmiennam.net/webhook-service
             docker compose pull webhook-service
             docker compose up -d --no-deps webhook-service
 
-            echo "Cleaning old images..."
             docker image prune -af || true
