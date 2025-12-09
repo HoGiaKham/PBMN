@@ -54,6 +54,7 @@ export class CalculateMultipleShippingFeeUseCase {
 			[IntegrationProvider.GHN]: ShippingProvider.GHN,
 			[IntegrationProvider.GHTK]: ShippingProvider.GHTK,
 			[IntegrationProvider.VIETTEL_POST]: ShippingProvider.VIETTEL_POST,
+			[IntegrationProvider.SPX]: ShippingProvider.SPX,
 			[IntegrationProvider.MISA]: null as any, // MISA không phải shipping provider
 		};
 
