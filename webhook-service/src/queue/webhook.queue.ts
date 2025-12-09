@@ -46,8 +46,27 @@ export async function enqueueShippingWebhook(
 	const timestamp = formatTimestampKeyForQueue();
 	const jobId = buildJobName(payload);
 
-	return shippingQueue.add(JOBS.SHIPPING_WEBHOOK_EVENT, payload, {
-		jobId: `${JOBS.SHIPPING_WEBHOOK_EVENT}:${jobId}:${timestamp}`,
+	// Xác định job name dựa trên provider
+	let jobName: string;
+	switch (payload.provider) {
+		case "ghn":
+			jobName = JOBS.SHIPPING_WEBHOOK_GHN;
+			break;
+		case "ghtk":
+			jobName = JOBS.SHIPPING_WEBHOOK_GHTK;
+			break;
+		case "spx":
+			jobName = JOBS.SHIPPING_WEBHOOK_SPX;
+			break;
+		case "viettel_post":
+			jobName = JOBS.SHIPPING_WEBHOOK_VIETTEL_POST;
+			break;
+		default:
+			throw new Error(`Unknown shipping provider: ${payload.provider}`);
+	}
+
+	return shippingQueue.add(jobName, payload, {
+		jobId: `${jobName}:${jobId}:${timestamp}`,
 		delay: options?.delay ?? 0,
 		removeOnComplete: true,
 		removeOnFail: true,

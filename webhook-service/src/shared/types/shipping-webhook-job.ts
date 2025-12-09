@@ -1,7 +1,6 @@
 export interface ShippingWebhookJob {
-  source: "ghn" | "ghtk" | "spx" | "viettel-post";
+  provider: "ghn" | "ghtk" | "spx" | "viettel_post";
   payload: any;
-  webhookLogId: string;
-  type: string; // Event type from the shipping provider
+  webhookLogId?: string;
 }
 

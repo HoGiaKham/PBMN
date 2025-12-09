@@ -7,7 +7,10 @@ export const QUEUES = {
 
 export const JOBS = {
   WEBHOOK_EVENT: "webhook_events",
-  SHIPPING_WEBHOOK_EVENT: "shipping_webhook_events",
+  SHIPPING_WEBHOOK_GHN: "shipping_webhook_ghn",
+  SHIPPING_WEBHOOK_GHTK: "shipping_webhook_ghtk",
+  SHIPPING_WEBHOOK_SPX: "shipping_webhook_spx",
+  SHIPPING_WEBHOOK_VIETTEL_POST: "shipping_webhook_viettel_post",
 } as const;
 
 
