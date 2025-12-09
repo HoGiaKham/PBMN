@@ -42,6 +42,9 @@ jobs:
             echo "📌 Deploying backend + frontend..."
             cd /opt/phanbonmiennam.net/ads
 
+            echo "🧹 Cleaning old frontend images before pull..."
+            docker images | grep "tthanhnhan1512/socialflow-frontend" | awk '{print $3}' | xargs -r docker rmi -f || true
+
             echo "⬇️ Pulling latest backend + frontend images..."
             docker compose -f docker-compose.yml pull backend_1 backend_2 frontend_1 frontend_2
 
@@ -58,16 +61,22 @@ jobs:
             docker compose up -d --no-deps backend_2
             sleep 8
 
-            # --- Frontend update ---
-            echo "📦 Updating frontend_1..."
-            docker compose stop frontend_1
-            docker compose up -d --no-deps frontend_1
-            sleep 5
+            # --- Frontend update (stop both, remove containers, then start both fresh) ---
+            echo "📦 Stopping both frontend instances..."
+            docker compose stop frontend_1 frontend_2
 
-            echo "📦 Updating frontend_2..."
-            docker compose stop frontend_2
-            docker compose up -d --no-deps frontend_2
-            sleep 5
+            echo "🧹 Removing frontend containers to ensure clean state..."
+            docker compose rm -f frontend_1 frontend_2 || true
+
+            echo "📦 Starting frontend_1 and frontend_2 with new images (force recreate, no cache)..."
+            docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
+
+            echo "🧹 Cleaning Next.js cache and build artifacts inside containers..."
+            docker compose exec -T frontend_1 sh -c "rm -rf .next/cache .next/server .next/static /tmp/* || true" || true
+            docker compose exec -T frontend_2 sh -c "rm -rf .next/cache .next/server .next/static /tmp/* || true" || true
+
+            echo "🔄 Restarting frontend services to clear all cache..."
+            docker compose restart frontend_1 frontend_2
 
             # ============================================================
             # 2) DEPLOY WEBHOOK-SERVICE (separate folder)
