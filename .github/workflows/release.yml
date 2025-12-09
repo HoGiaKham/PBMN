@@ -21,44 +21,10 @@ env:
 
 jobs:
   # =====================================================
-  # 1) Detect which service changed
-  # =====================================================
-  changes:
-    runs-on: ubuntu-latest
-    outputs:
-      backend: ${{ steps.filter.outputs.backend }}
-      frontend: ${{ steps.filter.outputs.frontend }}
-      webhook: ${{ steps.filter.outputs.webhook }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # IMPORTANT — allow diff for paths-filter
-
-      - id: filter
-        uses: dorny/paths-filter@v3
-        with:
-          filters: |
-            backend:
-              - "backend/**"
-            frontend:
-              - "frontend/**"
-            webhook:
-              - "webhook-service/**"
-
-      - name: Debug changed services
-        run: |
-          echo "Backend changed: ${{ steps.filter.outputs.backend }}"
-          echo "Frontend changed: ${{ steps.filter.outputs.frontend }}"
-          echo "Webhook changed: ${{ steps.filter.outputs.webhook }}"
-
-  # =====================================================
-  # 2) Build Backend (NO CACHE)
+  # 1) Build Backend (NO CACHE)
   # =====================================================
   build-backend:
-    needs: changes
-    if: ${{ needs.changes.outputs.backend == 'true' }}
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
@@ -67,7 +33,7 @@ jobs:
         run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
       - uses: docker/setup-buildx-action@v3
-
+      
       - uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -86,13 +52,11 @@ jobs:
             ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.date.outputs.timestamp }}
 
   # =====================================================
-  # 3) Build Frontend (NO CACHE)
+  # 2) Build Frontend (NO CACHE)
   # =====================================================
   build-frontend:
-    needs: changes
-    if: ${{ needs.changes.outputs.frontend == 'true' }}
     runs-on: ubuntu-latest
-
+    needs: build-backend
     steps:
       - uses: actions/checkout@v4
 
@@ -101,7 +65,7 @@ jobs:
         run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
       - uses: docker/setup-buildx-action@v3
-
+      
       - uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -120,13 +84,11 @@ jobs:
             ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.date.outputs.timestamp }}
 
   # =====================================================
-  # 4) Build Webhook (NO CACHE)
+  # 3) Build Webhook (NO CACHE)
   # =====================================================
   build-webhook:
-    needs: changes
-    if: ${{ needs.changes.outputs.webhook == 'true' }}
     runs-on: ubuntu-latest
-
+    needs: build-frontend
     steps:
       - uses: actions/checkout@v4
 
@@ -135,7 +97,7 @@ jobs:
         run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
       - uses: docker/setup-buildx-action@v3
-
+      
       - uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
@@ -154,15 +116,11 @@ jobs:
             ${{ env.NAMESPACE }}/${{ env.WEBHOOK_IMAGE }}:${{ steps.date.outputs.timestamp }}
 
   # =====================================================
-  # 5) Deploy only required services (NO unnecessary restart)
+  # 4) Deploy ALL to VPS
   # =====================================================
   deploy:
-    needs: [changes, build-backend, build-frontend, build-webhook]
     runs-on: ubuntu-latest
-    if: >
-      needs.changes.outputs.backend == 'true' ||
-      needs.changes.outputs.frontend == 'true' ||
-      needs.changes.outputs.webhook == 'true'
+    needs: [build-backend, build-frontend, build-webhook]
 
     steps:
       - name: Deploy to VPS
@@ -179,29 +137,19 @@ jobs:
             echo "Logging into Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
 
-            # ----- Backend deploy -----
-            if [[ "${{ needs.changes.outputs.backend }}" == "true" ]]; then
-              echo "Deploying BACKEND..."
-              cd /opt/phanbonmiennam.net/ads
-              docker compose pull backend_1 backend_2
-              docker compose up -d --no-deps backend_1 backend_2
-            fi
+            echo "----- Deploy Backend -----"
+            cd /opt/phanbonmiennam.net/ads
+            docker compose pull backend_1 backend_2
+            docker compose up -d --no-deps backend_1 backend_2
 
-            # ----- Frontend deploy -----
-            if [[ "${{ needs.changes.outputs.frontend }}" == "true" ]]; then
-              echo "Deploying FRONTEND..."
-              cd /opt/phanbonmiennam.net/ads
-              docker compose pull frontend_1 frontend_2
-              docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
-            fi
+            echo "----- Deploy Frontend -----"
+            docker compose pull frontend_1 frontend_2
+            docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
 
-            # ----- Webhook deploy -----
-            if [[ "${{ needs.changes.outputs.webhook }}" == "true" ]]; then
-              echo "Deploying WEBHOOK..."
-              cd /opt/phanbonmiennam.net/webhook-service
-              docker compose pull webhook-service
-              docker compose up -d --no-deps webhook-service
-            fi
+            echo "----- Deploy Webhook -----"
+            cd /opt/phanbonmiennam.net/webhook-service
+            docker compose pull webhook-service
+            docker compose up -d --no-deps webhook-service
 
-            echo "Cleanup old images..."
+            echo "Cleaning old images..."
             docker image prune -af || true
