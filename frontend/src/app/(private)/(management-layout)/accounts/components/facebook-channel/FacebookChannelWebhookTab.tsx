@@ -299,7 +299,7 @@ export default function WebhookSettings({
         <div className="bg-amber-50 border-l-4 border-amber-400 rounded-df p-4">
           <div className="flex items-start gap-3">
             <svg
-              className="h-6 w-6 text-amber-600 flex-shrink-0"
+              className="h-6 w-6 text-amber-600 shrink-0"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"

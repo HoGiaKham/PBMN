@@ -1,9 +1,10 @@
 "use client"
 
-import { AnimatePresence, motion } from "framer-motion"
+import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import { createPortal } from "react-dom"
 import { LuLoader as Loader2 } from "react-icons/lu"
 import React, { useEffect, useState } from "react"
+import clsx from "clsx"
 
 export default function PageLoadingOverlay({ show }: { show: boolean }) {
   const [container, setContainer] = useState<HTMLElement | null>(null)
@@ -13,22 +14,21 @@ export default function PageLoadingOverlay({ show }: { show: boolean }) {
   }, [])
 
   if (!container) return null
-  // tránh chạy exit ngay lần mount đầu
+
   return createPortal(
-    <AnimatePresence initial={false}>
-      {show && (
-        <motion.div
-          key="page-loader"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          className="fixed inset-0 z-[9999] bg-white backdrop-blur-sm flex items-center justify-center"
+    <MiniPresence isOpen={show}>
+      {({ state, onTransitionEnd }) => (
+        <div
+          className={clsx("presence-fade motion-item fixed inset-0 z-[9999] bg-white backdrop-blur-sm flex items-center justify-center", {
+            "presence-fade--enter": state === "enter",
+            "presence-fade--exit": state === "exit",
+          })}
+          onTransitionEnd={onTransitionEnd}
         >
           <Loader2 className="h-12 w-12 animate-spin text-primary" />
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>,
+    </MiniPresence>,
     document.body,
   )
 }

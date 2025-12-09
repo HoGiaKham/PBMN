@@ -13,9 +13,15 @@ export default function Portal({
   const el = useMemo(() => document.createElement("div"), [])
   useEffect(() => {
     const target = container ?? document.body
-    target.appendChild(el)
+    // Kiểm tra xem element đã được append chưa để tránh lỗi
+    if (!target.contains(el)) {
+      target.appendChild(el)
+    }
     return () => {
-      target.removeChild(el)
+      // Kiểm tra xem element vẫn còn trong DOM trước khi remove
+      if (target.contains(el)) {
+        target.removeChild(el)
+      }
     }
   }, [el, container])
 

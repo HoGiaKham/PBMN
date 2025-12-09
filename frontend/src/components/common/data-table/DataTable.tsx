@@ -66,15 +66,15 @@ function DataTableInner<T>({
   const isCompact = size === "compact"
 
   // Style classes based on size
-  const headerTextClass = isCompact ? "text-[0.7rem]" : "text-[0.825rem]"
-  const bodyTextClass = isCompact ? "text-[0.7rem]" : "text-[0.825rem]"
+  const headerTextClass = isCompact ? "text-[0.72rem]" : "text-[0.825rem]"
+  const bodyTextClass = isCompact ? "text-[0.72rem]" : "text-[0.825rem]"
   const headerPaddingClass = isCompact ? "px-1.5 py-2" : "px-2.5 py-2"
   const bodyPaddingClass = isCompact ? "px-1.5 py-1" : "px-2.5 py-2"
   const indexWidthClass = isCompact ? "min-w-[45px] max-w-[45px] w-[45px]" : "min-w-[60px] max-w-[60px] w-[60px]"
   const footerPaddingClass = isCompact ? "py-1.5" : "py-3"
-  const footerTextClass = isCompact ? "text-[0.725rem]" : "text-[0.85rem]"
+  const footerTextClass = isCompact ? "text-[0.72rem]" : "text-[0.825rem]"
   const emptyStatePaddingClass = isCompact ? "py-4" : "py-6"
-  const emptyStateTextClass = isCompact ? "text-[0.725rem]" : "text-sm"
+  const emptyStateTextClass = isCompact ? "text-[0.72rem]" : "text-[0.825rem]"
 
   return (
     <div className="w-full max-w-full relative">
@@ -82,7 +82,7 @@ function DataTableInner<T>({
       <div className="overflow-scroll 2xl:max-h-[65vh] 3xl:max-h-[65vh] max-h-[50vh] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar">
         <table className="min-w-full border-separate border-spacing-0">
           <thead>
-            <tr className={clsx("text-left tracking-tight font-semibold", headerTextClass)}>
+            <tr className={clsx("text-left", headerTextClass)}>
               <th
                 className={clsx(
                   "border-r border-line border-b sticky top-0 z-10 bg-slate-100 text-center",
@@ -126,7 +126,7 @@ function DataTableInner<T>({
                 <tr
                   key={`row-${rowIndex}`}
                   className={clsx(
-                    "border-t border-t-line hover:bg-slate-50 even:bg-slate-100 transition tracking-tight font-medium",
+                    "border-t border-t-line hover:bg-slate-50 even:bg-slate-100 transition font-medium",
                     bodyTextClass,
                     getRowClassName?.(row, rowIndex),
                   )}

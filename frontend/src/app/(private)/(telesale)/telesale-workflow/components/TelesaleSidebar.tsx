@@ -66,7 +66,7 @@ export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
   return (
     <div className="w-full h-full bg-white border-r border-line flex flex-col">
       {/* Title Section */}
-      <div className="px-4 py-3 border-b border-line flex-shrink-0">
+      <div className="px-4 py-3 border-b border-line shrink-0">
         <h3 className="text-[0.825rem] font-bold text-slate-600 uppercase tracking-wide">
           Quy trình tác nghiệp
         </h3>
@@ -89,7 +89,7 @@ export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
                   : "text-slate-700 hover:bg-slate-100",
               )}
             >
-              <span className="flex-shrink-0 transition-colors duration-200 ease-in-out">
+              <span className="shrink-0 transition-colors duration-200 ease-in-out">
                 {item.icon}
               </span>
               <div className="flex-1">

@@ -84,61 +84,50 @@ const VTPMappedAddressSection = memo(() => {
 			<div className="grid grid-cols-3 gap-3">
 				<div className="space-y-1.5">
 					<label className="text-xs font-semibold text-slate-600">Tỉnh/TP *</label>
-					{loadingMappings ? (
-						<div className="h-10 bg-slate-200 rounded animate-pulse" />
-					) : (
-						<DefaultSelectDropdown
-							options={mappedProvinces}
-							value={provinceId || null}
-							onChange={handleProvinceChange}
-							getLabel={(opt) => opt.providerAddressName}
-							getValue={(opt) => opt.internalId}
-							placeholder="Chọn tỉnh/TP"
-							buttonClassName={`input-normal ${errors.customer?.provinceId ? "border-red-500" : ""}`}
-							allowClear
-						/>
-					)}
+					<DefaultSelectDropdown
+						options={mappedProvinces}
+						value={provinceId || null}
+						onChange={handleProvinceChange}
+						getLabel={(opt) => opt.providerAddressName}
+						getValue={(opt) => opt.internalId}
+						placeholder="Chọn tỉnh/TP"
+						buttonClassName={`input-normal ${errors.customer?.provinceId ? "border-red-500" : ""}`}
+						disabled={loadingMappings}
+						allowClear
+					/>
 				</div>
 
 				<div className="space-y-1.5">
 					<label className="text-xs font-semibold text-slate-600">Quận/Huyện *</label>
-					{loadingMappings ? (
-						<div className="h-10 bg-slate-200 rounded animate-pulse" />
-					) : (
-						<DefaultSelectDropdown
-							options={mappedDistricts}
-							value={districtId || null}
-							onChange={handleDistrictChange}
-							getLabel={(opt) => opt.providerAddressName}
-							getValue={(opt) => opt.internalId}
-							placeholder={!provinceId ? "Chọn tỉnh trước" : "Chọn quận/huyện"}
-							buttonClassName={`input-normal ${errors.customer?.districtId ? "border-red-500" : ""}`}
-							disabled={!provinceId}
-							allowClear
-						/>
-					)}
+					<DefaultSelectDropdown
+						options={mappedDistricts}
+						value={districtId || null}
+						onChange={handleDistrictChange}
+						getLabel={(opt) => opt.providerAddressName}
+						getValue={(opt) => opt.internalId}
+						placeholder={!provinceId ? "Chọn tỉnh trước" : "Chọn quận/huyện"}
+						buttonClassName={`input-normal ${errors.customer?.districtId ? "border-red-500" : ""}`}
+						disabled={!provinceId || loadingMappings}
+						allowClear
+					/>
 				</div>
 
 				<div className="space-y-1.5">
 					<label className="text-xs font-semibold text-slate-600">Phường/Xã *</label>
-					{loadingMappings ? (
-						<div className="h-10 bg-slate-200 rounded animate-pulse" />
-					) : (
-						<DefaultSelectDropdown
-							options={mappedWards}
-							value={watch("customer.wardId") || null}
-							onChange={(opt) => {
-								setValue("customer.wardId", opt?.internalId || "")
-								setValue("customer.providerWardId", opt?.providerAddressId || "")
-							}}
-							getLabel={(opt) => opt.providerAddressName}
-							getValue={(opt) => opt.internalId}
-							placeholder={!districtId ? "Chọn quận trước" : "Chọn phường/xã"}
-							buttonClassName={`input-normal ${errors.customer?.wardId ? "border-red-500" : ""}`}
-							disabled={!districtId}
-							allowClear
-						/>
-					)}
+					<DefaultSelectDropdown
+						options={mappedWards}
+						value={watch("customer.wardId") || null}
+						onChange={(opt) => {
+							setValue("customer.wardId", opt?.internalId || "")
+							setValue("customer.providerWardId", opt?.providerAddressId || "")
+						}}
+						getLabel={(opt) => opt.providerAddressName}
+						getValue={(opt) => opt.internalId}
+						placeholder={!districtId ? "Chọn quận trước" : "Chọn phường/xã"}
+						buttonClassName={`input-normal ${errors.customer?.wardId ? "border-red-500" : ""}`}
+						disabled={!districtId || loadingMappings}
+						allowClear
+					/>
 				</div>
 			</div>
 

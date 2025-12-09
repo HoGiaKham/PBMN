@@ -18,6 +18,7 @@ interface OrderShipmentHeaderProps {
 	}
 	calculatingFee: boolean
 	cancelling: boolean
+	submitting: boolean
 	onCalculateFee: () => void
 	onSendShipment: () => void
 	onCancelShipment: () => void
@@ -34,6 +35,7 @@ export const OrderShipmentHeader = memo(({
 	shipmentPermissions,
 	calculatingFee,
 	cancelling,
+	submitting,
 	onCalculateFee,
 	onSendShipment,
 	onCancelShipment,
@@ -90,7 +92,7 @@ export const OrderShipmentHeader = memo(({
 	}
 
 	return (
-		<header className="px-4 py-3 border-b border-line">
+		<header className="px-4 py-3 border-b border-line mb-px">
 			<div className="flex items-center justify-between">
 				{/* Bên trái: Trạng thái đơn hàng và vận đơn */}
 				<div className="flex items-center gap-4 flex-1">
@@ -127,7 +129,7 @@ export const OrderShipmentHeader = memo(({
 					{/* Cảnh báo needCheck */}
 					{shipment?.needCheck && (
 						<div className="flex items-center gap-1.5 border-l-2 border-gray-300 pl-4">
-							<IoWarningOutline className="relative h-4 w-4 flex-shrink-0 text-amber-800" />
+							<IoWarningOutline className="relative h-4 w-4 shrink-0 text-amber-800" />
 							<p className="text-[0.8rem] font-medium text-amber-800">
 								Cần kiểm tra lại đơn hàng vận chuyển vì đơn hàng gốc đã bị cập nhật
 							</p>
@@ -176,9 +178,9 @@ export const OrderShipmentHeader = memo(({
 							type="button"
 							className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
 							onClick={onSendShipment}
-							disabled={cancelling}
+							disabled={submitting || cancelling}
 						>
-							{cancelling ? "Đang gửi..." : "Gửi vận đơn"}
+							{submitting ? "Đang gửi..." : "Gửi vận đơn"}
 						</button>
 					)}
 

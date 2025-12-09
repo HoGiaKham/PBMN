@@ -20,7 +20,7 @@ export default function FacebookAdChannelSkeletonRows({ rowCount = 5, taskKeys }
           </td>
           <td className="px-3 py-2 border-r border-b border-line align-middle min-w-[480px] max-w-[480px] w-[480px]">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 bg-slate-200 rounded animate-pulse flex-shrink-0" />
+              <div className="w-9 h-9 bg-slate-200 rounded animate-pulse shrink-0" />
               <div className="flex flex-col gap-1.5 flex-1 min-w-0">
                 <div className="h-4 bg-slate-200 rounded animate-pulse w-full max-w-[400px]" />
                 <div className="h-3 bg-slate-200 rounded animate-pulse w-full max-w-[300px]" />

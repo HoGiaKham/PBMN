@@ -190,7 +190,7 @@ export const ChatInputSection = memo(function ChatInputSection({
         {/* Left: Avatar and Page Name */}
         <div className="flex-1 flex items-center gap-3">
           {pageId && (
-            <div className="min-w-[30px] min-h-[30px] max-w-[30px] max-h-[30px] rounded-full flex-shrink-0 overflow-hidden border border-line">
+            <div className="min-w-[30px] min-h-[30px] max-w-[30px] max-h-[30px] rounded-full shrink-0 overflow-hidden border border-line">
               <Image
                 src={getFacebookPictureUrl(pageId, "normal")}
                 alt={pageId}

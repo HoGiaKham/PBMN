@@ -48,7 +48,7 @@ export default function ChannelItem({
 
         <div className="flex-1 flex items-center gap-3">
           <div className="flex gap-3 flex-1 items-start">
-            <div className="relative flex-shrink-0">
+            <div className="relative shrink-0">
               <Image
                 src={getFacebookPictureUrl(channel.providerId)}
                 alt={`${channel.providerId} avatar`}
@@ -70,12 +70,12 @@ export default function ChannelItem({
               >
                 {channel.accountChannels?.length && channel.accountChannels.length > 1 ? (
                   <PiWarningCircleBold
-                    className="w-4 h-4 text-amber-500 flex-shrink-0"
+                    className="w-4 h-4 text-amber-500 shrink-0"
                     title={`Cảnh báo: Kênh này đang được kết nối bởi ${channel.accountChannels.length} tài khoản`}
                   />
                 ) : (
                   <PiCheckCircleBold
-                    className="w-4 h-4 text-emerald-500 flex-shrink-0"
+                    className="w-4 h-4 text-emerald-500 shrink-0"
                     title="Kênh hoạt động bình thường"
                   />
                 )}

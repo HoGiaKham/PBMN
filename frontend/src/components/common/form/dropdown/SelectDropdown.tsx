@@ -1,9 +1,9 @@
 "use client"
 
 import clsx from "clsx"
-import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useRef, useState } from "react"
 import * as styles from "./dropdownStyles"
+import { MiniPresence } from "@/components/common/animations"
 
 export interface Option<T> {
   value: T
@@ -71,23 +71,15 @@ export default function SelectDropdown<T>({
         </svg>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
+      <MiniPresence isOpen={open}>
+        {({ state, onTransitionEnd }) => (
+          <div
             ref={popRef}
-            initial={{
-              opacity: 0,
-              y: position === "top" ? 6 : -6,
-              scale: 0.98,
-            }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{
-              opacity: 0,
-              y: position === "top" ? 6 : -6,
-              scale: 0.98,
-            }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+            onTransitionEnd={onTransitionEnd}
             className={clsx(
+              "presence-slide-top",
+              state === "enter" && "presence-slide-top--enter",
+              state === "exit" && "presence-slide-top--exit",
               styles.popup,
               position === "top" ? "mb-2 bottom-full" : "mt-2"
             )}
@@ -125,9 +117,9 @@ export default function SelectDropdown<T>({
                 )
               })}
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </MiniPresence>
     </div>
   )
 }

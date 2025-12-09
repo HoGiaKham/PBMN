@@ -96,7 +96,7 @@ export default function TemplateList({ templates, loading, onRefresh, onEdit, on
           row.topic ? (
             <div className="flex items-center gap-2">
               <div
-                className="w-[160px] text-center px-4 py-0.5 rounded-full flex-shrink-0"
+                className="w-[160px] text-center px-4 py-0.5 rounded-full shrink-0"
                 style={{ backgroundColor: row.topic.color }}
               >
                 <span className="text-[0.85rem] font-medium text-white">{row.topic.name}</span>

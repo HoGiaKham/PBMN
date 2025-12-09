@@ -25,7 +25,7 @@ export default function SourceCell({ sourceType, metadata, flow }: SourceCellPro
         {isFacebookPage && providerId && (
           <div className="flex items-center gap-2">
             {/* {providerId && (
-              <div className="relative w-6 h-6 rounded-full overflow-hidden flex-shrink-0">
+              <div className="relative w-6 h-6 rounded-full overflow-hidden shrink-0">
                 <Image
                   src={getFacebookPictureUrl(providerId, "large")}
                   alt={providerName || "Page"}

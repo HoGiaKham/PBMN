@@ -10,7 +10,7 @@ export default function MessageSkeleton() {
     <div className="space-y-5 p-4">
       {/* Inbound message skeleton */}
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-full bg-slate-200 animate-pulse flex-shrink-0" />
+        <div className="w-9 h-9 rounded-full bg-slate-200 animate-pulse shrink-0" />
         <div className="flex-1 max-w-[72%]">
           <div className={inboundBubbleClasses}>
             <div className={`${lineClasses} w-3/4`} />
@@ -33,7 +33,7 @@ export default function MessageSkeleton() {
 
       {/* Inbound message skeleton */}
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-full bg-slate-200 animate-pulse flex-shrink-0" />
+        <div className="w-9 h-9 rounded-full bg-slate-200 animate-pulse shrink-0" />
         <div className="flex-1 max-w-[72%]">
           <div className={inboundBubbleClasses}>
             <div className={`${lineClasses} w-full`} />
@@ -56,7 +56,7 @@ export default function MessageSkeleton() {
 
       {/* Inbound message skeleton */}
       <div className="flex items-start gap-3">
-        <div className="w-9 h-9 rounded-full bg-slate-200 animate-pulse flex-shrink-0" />
+        <div className="w-9 h-9 rounded-full bg-slate-200 animate-pulse shrink-0" />
         <div className="flex-1 max-w-[72%]">
           <div className={inboundBubbleClasses}>
             <div className={`${lineClasses} w-1/2`} />

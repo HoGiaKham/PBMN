@@ -251,13 +251,7 @@ export const menuItems: MenuItem[] = [
         href: "/customers",
         icon: <History size={sizeIcon} />,
         permission: "main.customer.list",
-      },
-      {
-        label: "Báo cáo",
-        href: "/report/orders",
-        icon: <History size={sizeIcon} />,
-        permission: "main.order.report",
-      },
+      }, 
     ],
   },
   {
@@ -420,7 +414,7 @@ function CollapsedMenuDropdown({ item, pathname }: { item: MenuItem; pathname: s
                             : "text-gray-700 hover:bg-slate-50 hover:text-primary",
                         )}
                       >
-                        <span className="flex-shrink-0">{child.icon}</span>
+                        <span className="shrink-0">{child.icon}</span>
                         <span className="truncate">{child.label}</span>
                       </Link>
                     ) : (
@@ -430,7 +424,7 @@ function CollapsedMenuDropdown({ item, pathname }: { item: MenuItem; pathname: s
                           childActive ? "bg-primary-bg text-primary" : "text-gray-700",
                         )}
                       >
-                        <span className="flex-shrink-0">{child.icon}</span>
+                        <span className="shrink-0">{child.icon}</span>
                         <span className="truncate">{child.label}</span>
                       </div>
                     )}

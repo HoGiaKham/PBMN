@@ -6,6 +6,7 @@ import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import { useTheme } from "@/context/ThemeContext"
 import { IntegrationConfig } from "@/features/integration-config"
 import {
   getIntegrationConfigs,
@@ -19,24 +20,35 @@ import {
   OrderStatisticsItem,
   PrintShipmentLabelDto,
 } from "@/features/orders"
-import { useTablePagination } from "@/hooks/useTablePagination"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
+import { useTablePagination } from "@/hooks/useTablePagination"
 import { ORDERS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
-import { ORDER_STATUS_CONFIG, OrderStatus, SHIPMENT_STATUS_CONFIG, ShipmentStatus, ShippingProviderNameMap } from "@/lib/shared/enums"
+import { ORDER_STATUS_CONFIG, OrderStatus, SHIPMENT_STATUS_CONFIG, ShipmentStatus, ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { ImPrinter } from "react-icons/im"
 import {
   LuColumns3 as Columns3,
   LuChevronRight,
+  LuLoader,
   LuTruck,
   LuRotateCcw as RotateCcw,
   LuTrash2 as Trash2
 } from "react-icons/lu"
-import OrderModalForm from "./components/OrderModalForm"
 import OrderShippingModal from "./components/OrderShippingModal"
+import Badge from "@/components/common/Badge"
+import Checkbox from "@/components/common/Checkbox"
+
+// Shipping Provider Color Config - dùng pattern Badge (bg-{color}-50 text-{color}-700 ring-1 ring-{color}-200)
+const SHIPPING_PROVIDER_COLORS: Record<ShippingProvider, string> = {
+  [ShippingProvider.GHN]: "bg-blue-50 text-blue-700 ring-1 ring-blue-200",
+  [ShippingProvider.GHTK]: "bg-green-50 text-green-700 ring-1 ring-green-200",
+  [ShippingProvider.SPX]: "bg-orange-50 text-orange-700 ring-1 ring-orange-200",
+  [ShippingProvider.VIETTEL_POST]: "bg-purple-50 text-purple-700 ring-1 ring-purple-200",
+}
 
 // StatusDropdownCell Component
 interface StatusDropdownCellProps {
@@ -108,13 +120,22 @@ function StatusDropdownCell({ order }: StatusDropdownCellProps) {
   //   setOpen(false)
   // }
 
-  return (
-    <div className={clsx(
-      "inline-flex px-2 py-0.5 rounded text-xs font-medium",
+  // Map badgeColor từ bg-{color}-100 text-{color}-700 sang pattern Badge
+  const getBadgeClasses = (badgeColor?: string) => {
+    if (!badgeColor) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
+    
+    // Extract color từ badgeColor (ví dụ: "bg-blue-100 text-blue-700" -> "blue")
+    const colorMatch = badgeColor.match(/bg-(\w+)-100/)
+    if (!colorMatch) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
+    
+    const color = colorMatch[1]
+    return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
+  }
 
-    )}>
+  return (
+    <Badge colorClasses={getBadgeClasses(statusConfig?.badgeColor)}>
       {statusConfig?.label || order.orderStatus}
-    </div>
+    </Badge>
     // <>
     //   <button
     //     ref={buttonRef}
@@ -268,7 +289,7 @@ function StatusTabs({
         {canScrollPrev && (
           <button
             onClick={handlePrev}
-            className="flex-shrink-0 h-full px-2 bg-white/80 backdrop-blur-sm hover:bg-white transition-colors"
+            className="shrink-0 h-full px-2 bg-white/80 backdrop-blur-sm hover:bg-white transition-colors"
             aria-label="Scroll previous"
           >
             <LuChevronRight size={18} className="rotate-180 text-slate-600" />
@@ -289,7 +310,7 @@ function StatusTabs({
               onClick={() => onStatusChange(tab.value)}
               className={clsx(
                 "relative flex items-center gap-2 pl-1.5 pr-4 py-1.5 rounded-sm border cursor-pointer transition-all duration-200 whitespace-nowrap",
-                "font-semibold text-[0.8rem]",
+                "font-medium text-[0.8rem]",
                 selectedStatus === tab.value
                   ? "text-primary bg-primary-bg border-primary"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-50/50 border-gray-300",
@@ -297,7 +318,7 @@ function StatusTabs({
             >
               <span
                 className={clsx(
-                  "px-1.5 py-0.5 rounded text-xs font-semibold",
+                  "px-1.5 py-0.5 rounded text-xs font-medium",
                   selectedStatus === tab.value
                     ? "bg-primary text-white"
                     : "bg-slate-100 text-slate-600",
@@ -313,7 +334,7 @@ function StatusTabs({
         {canScrollNext && (
           <button
             onClick={handleNext}
-            className="flex-shrink-0 h-full px-2 bg-white/80 backdrop-blur-sm hover:bg-white transition-colors"
+            className="shrink-0 h-full px-2 bg-white/80 backdrop-blur-sm hover:bg-white transition-colors"
             aria-label="Scroll next"
           >
             <LuChevronRight size={18} className="text-slate-600" />
@@ -326,10 +347,9 @@ function StatusTabs({
 
 export default function OrdersPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [selected, setSelected] = useState<Order | undefined>(undefined)
+  const { sidebarCollapsed } = useTheme()
   const [isShippingModalOpen, setIsShippingModalOpen] = useState(false)
-  const [shippingOrder, setShippingOrder] = useState<Order | null>(null)
+  const [shippingOrderId, setShippingOrderId] = useState<string | null>(null)
   const [shippingConfigs, setShippingConfigs] = useState<IntegrationConfig[]>([])
   const [shippingConfigsLoading, setShippingConfigsLoading] = useState(false)
 
@@ -376,11 +396,6 @@ export default function OrdersPage() {
     ...queryClientParams,
   })
 
-  const handleUpdate = useCallback((order: Order) => {
-    setSelected(order)
-    setIsModalOpen(true)
-  }, [])
-
   const handleDelete = useCallback(
     async (order: Order) => {
       try {
@@ -399,11 +414,6 @@ export default function OrdersPage() {
     },
     [refetch],
   )
-
-  const handleClose = useCallback(() => {
-    setIsModalOpen(false)
-    setSelected(undefined)
-  }, [])
 
   const handleChangePage = (newPage: number) => {
     setPage(newPage)
@@ -455,7 +465,7 @@ export default function OrdersPage() {
 
   const openShippingModal = useCallback(
     async (order: Order) => {
-      setShippingOrder(order)
+      setShippingOrderId(order.id)
       setIsShippingModalOpen(true)
       setShippingConfigsLoading(true)
       try {
@@ -476,7 +486,7 @@ export default function OrdersPage() {
 
   const closeShippingModal = useCallback(() => {
     setIsShippingModalOpen(false)
-    setShippingOrder(null)
+    setShippingOrderId(null)
   }, [])
 
   const handleSubmitShipment = useCallback(
@@ -583,7 +593,7 @@ export default function OrdersPage() {
           total={statisticsData?.total}
         />
 
-        <div className="p-content">
+        <div className="px-content pt-content">
           {/* Bộ lọc nhanh */}
           <div className="flex gap-3 items-center flex-wrap">
             <SearchInput
@@ -597,24 +607,6 @@ export default function OrdersPage() {
               }}
               debounceDelay={300}
             />
-            <button
-              type="button"
-              onClick={handlePrintLabels}
-              disabled={printingLabels || selectedOrders.size === 0}
-              className="px-4 py-2 text-sm font-semibold text-white bg-primary rounded hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center gap-2"
-            >
-              {printingLabels ? (
-                <>
-                  <span className="animate-spin">⏳</span>
-                  Đang in...
-                </>
-              ) : (
-                <>
-                  <LuTruck size={16} />
-                  In vận đơn {selectedOrders.size > 0 && `(${selectedOrders.size})`}
-                </>
-              )}
-            </button>
           </div>
         </div>
       </div>
@@ -626,7 +618,6 @@ export default function OrdersPage() {
           page={data?.page}
           limit={data?.limit}
           loading={isLoading || isRefetching}
-          onUpdate={handleUpdate}
           onDelete={handleDelete}
           setLimit={setLimit}
           onChangePage={handleChangePage}
@@ -637,24 +628,48 @@ export default function OrdersPage() {
         />
       </div>
 
-      <OrderModalForm
-        orderId={selected?.id}
-        isOpen={isModalOpen}
-        onClose={handleClose}
-        onSuccess={() => {
-          refetch()
-          refetchStatistics()
-        }}
-      />
-
       <OrderShippingModal
         open={isShippingModalOpen}
-        order={shippingOrder}
+        orderId={shippingOrderId}
         configs={shippingConfigs}
         loadingConfigs={shippingConfigsLoading}
         onClose={closeShippingModal}
         onSubmit={handleSubmitShipment}
       />
+
+      <div className={clsx(
+        "z-[103] fixed bottom-0 p-content",
+        sidebarCollapsed ? "left-[var(--sidebar-width-collapsed)]" : "left-[var(--sidebar-width)]",
+      )}>
+        {/* Fixed Print Label Button - Icon Circle with Tooltip */}
+        <div className="relative group">
+          <button
+            type="button"
+            onClick={handlePrintLabels}
+            disabled={printingLabels || selectedOrders.size === 0}
+            className={clsx(
+              "w-12 h-12 rounded-full bg-primary text-white hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center shadow-lg",
+              "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
+            )}
+          >
+            {printingLabels ? (
+              <LuLoader size={20} className="animate-spin" />
+            ) : (
+              <ImPrinter size={20} />
+            )}
+          </button>
+
+          {/* Tooltip on hover */}
+          {!printingLabels && (
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+              <div className="bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded whitespace-nowrap shadow-lg">
+                In vận đơn {selectedOrders.size > 0 && `(${selectedOrders.size})`}
+                <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-slate-900"></div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   )
 }
@@ -665,7 +680,6 @@ interface OrderTableProps {
   total?: number
   page?: number
   limit?: number
-  onUpdate: (order: Order) => void
   onDelete: (order: Order) => void
   onShip: (order: Order) => void
   setLimit: (limit: number) => void
@@ -673,7 +687,6 @@ interface OrderTableProps {
   selectedOrders: Set<string>
   onToggleSelect: (orderId: string) => void
   onToggleSelectAll: () => void
-  // onStatusUpdate?: (order: Order, status: string) => void
 }
 
 const OrderTable = React.memo(function OrderTable({
@@ -682,7 +695,6 @@ const OrderTable = React.memo(function OrderTable({
   page = 1,
   limit = 10,
   loading,
-  onUpdate,
   onDelete,
   onShip,
   setLimit,
@@ -703,22 +715,18 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "select",
         label: (
-          <input
-            type="checkbox"
+          <Checkbox
             checked={allSelected}
             onChange={onToggleSelectAll}
-            className="cursor-pointer"
             title="Chọn tất cả"
           />
         ),
         className: "w-[50px] min-w-[50px] max-w-[50px] text-center",
         render: (_: any, row: Order) => (
           <div className="flex items-center justify-center">
-            <input
-              type="checkbox"
+            <Checkbox
               checked={selectedOrders.has(row.id)}
               onChange={() => onToggleSelect(row.id)}
-              className="cursor-pointer"
               title="Chọn đơn hàng"
             />
           </div>
@@ -758,23 +766,23 @@ const OrderTable = React.memo(function OrderTable({
         ),
       },
       {
+        key: "orderNumber",
+        field: "orderNumber",
+        label: "Mã đơn hàng",
+        className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
+        render: (_: any, row: Order) => (
+          <div className="text-[0.72rem]">
+            #{row.orderNumber}
+          </div>
+        ),
+      },
+      {
         key: "orderStatus",
         label: "Trạng thái đơn hàng",
         className: "w-[140px] min-w-[140px] max-w-[140px]",
         render: (_: any, row: Order) => {
           return <StatusDropdownCell order={row} />
         },
-      },
-      {
-        key: "orderNumber",
-        field: "orderNumber",
-        label: "Mã đơn hàng",
-        className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
-        render: (_: any, row: Order) => (
-          <div className="text-xs">
-            #{row.orderNumber}
-          </div>
-        ),
       },
       {
         key: "trackingNumber",
@@ -784,10 +792,10 @@ const OrderTable = React.memo(function OrderTable({
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment
           if (!shipment?.trackingNumber) {
-            return <div className="text-slate-400 text-xs">-</div>
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
           return (
-            <div className="font-mono text-xs">
+            <div className="text-[0.72rem] tracking-normal">
               {shipment.trackingNumber}
             </div>
           )
@@ -801,20 +809,27 @@ const OrderTable = React.memo(function OrderTable({
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment
           if (!shipment?.status) {
-            return <div className="text-slate-400 text-xs">-</div>
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
           const statusConfig = SHIPMENT_STATUS_CONFIG[shipment.status as ShipmentStatus]
           if (!statusConfig) {
-            return <div className="text-slate-400 text-xs">{shipment.status}</div>
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
+          
+          // Map bgColor từ bg-{color}-100 sang pattern Badge (bg-{color}-50 + ring)
+          const getShipmentBadgeClasses = (bgColor: string) => {
+            // Extract color từ bgColor (ví dụ: "bg-gray-100" -> "gray")
+            const colorMatch = bgColor.match(/bg-(\w+)-100/)
+            if (!colorMatch) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
+            
+            const color = colorMatch[1]
+            return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
+          }
+          
           return (
-            <div className={clsx(
-              "inline-flex px-2 py-0.5 rounded text-xs font-medium",
-              statusConfig.bgColor,
-              statusConfig.textColor
-            )}>
+            <Badge colorClasses={getShipmentBadgeClasses(statusConfig.bgColor)}>
               {statusConfig.label}
-            </div>
+            </Badge>
           )
         },
       },
@@ -826,13 +841,16 @@ const OrderTable = React.memo(function OrderTable({
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment
           if (!shipment?.shippingProvider) {
-            return <div className="text-slate-400 text-xs">-</div>
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
 
+          const provider = shipment.shippingProvider as ShippingProvider
+          const colorClasses = SHIPPING_PROVIDER_COLORS[provider] || "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
+
           return (
-            <div className="text-xs">
-              {ShippingProviderNameMap[shipment.shippingProvider]}
-            </div>
+            <Badge colorClasses={colorClasses}>
+              {ShippingProviderNameMap[provider]}
+            </Badge>
           )
         },
       },
@@ -844,9 +862,9 @@ const OrderTable = React.memo(function OrderTable({
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment
           if (!shipment?.creator) {
-            return <div className="text-slate-400 text-xs">-</div>
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
-          return <div className="text-xs">{shipment.creator.fullName}</div>
+          return <div className="text-[0.72rem]">{shipment.creator.fullName}</div>
         },
       },
       {
@@ -854,44 +872,52 @@ const OrderTable = React.memo(function OrderTable({
         label: "Người tạo đơn",
         className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
         render: (_: any, row: Order) => {
-          return <div className="text-xs">{row.creator?.fullName}</div>
+          return <div className="text-[0.72rem]">{row.creator?.fullName}</div>
         },
       },
       {
-        key: "customer",
-        label: "Khách hàng",
+        key: "customerName",
+        label: "Tên khách hàng",
         className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
-        render: (_: any, row: Order) => (
-          <div className="space-y-1">
-            <p className="text-xs">
-              {row.customer?.name}
-            </p>
-            <p className="text-slate-500">
-              {row.customer?.phones?.[row.customer?.phones?.length - 1]?.national}
-            </p>
-          </div>
-        )
+        render: (_: any, row: Order) => {
+          if (!row.customer?.name) {
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
+          }
+          return <div className="text-[0.72rem]">{row.customer.name}</div>
+        },
+      },
+      {
+        key: "customerPhone",
+        label: "Số điện thoại",
+        className: "w-[130px] min-w-[130px] max-w-[130px] truncate",
+        render: (_: any, row: Order) => {
+          const phone = row.customer?.phones?.[row.customer?.phones?.length - 1]?.national
+          if (!phone) {
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
+          }
+          return <div className="text-[0.72rem]">{phone}</div>
+        },
       },
       {
         key: "totalAmount",
         label: "Tổng tiền",
         className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
         render: (_: any, row: Order) => {
-          return <div className="text-xs">{formatViCurrency(row.totalAmount)}</div>
+          return <div className="text-[0.72rem] tracking-normal">{formatViCurrency(row.totalAmount)}</div>
         },
       },
       {
         key: "createdAt",
         label: "Ngày tạo",
         className: "w-[130px] min-w-[130px] max-w-[130px]",
-        render: (_: any, row: Order) => <div className="text-xs">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>,
+        render: (_: any, row: Order) => <div className="text-[0.72rem] tracking-normal">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>,
       },
 
       {
         key: "updatedAt",
         label: "Cập nhật lần cuối",
         className: "w-[130px] min-w-[130px] max-w-[130px]",
-        render: (_: any, row: Order) => <div className="text-xs">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
+        render: (_: any, row: Order) => <div className="text-[0.72rem] tracking-normal">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
       },
     ],
     [onDelete, onShip, selectedOrders, onToggleSelect, allSelected, onToggleSelectAll],

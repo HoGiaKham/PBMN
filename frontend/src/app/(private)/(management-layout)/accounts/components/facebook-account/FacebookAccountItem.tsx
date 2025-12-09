@@ -77,7 +77,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
       <div className="relative z-1 flex-1 p-2.5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex gap-2.5 flex-1 min-w-0">
-            <div className="flex-shrink-0">
+            <div className="shrink-0">
               <Image
                 src={avatarUrl}
                 alt="User avatar"
@@ -101,7 +101,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
               type="button"
               onClick={handleLogout}
               disabled={isLoggingOut}
-              className="outline-none group relative flex-shrink-0 px-2.5 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-red-600 to-rose-600 rounded shadow-sm hover:shadow hover:from-red-00 hover:to-rose-600 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:from-red-500 disabled:hover:to-rose-600 transition-all duration-200"
+              className="outline-none group relative shrink-0 px-2.5 py-1.5 text-xs font-semibold text-white bg-gradient-to-r from-red-600 to-rose-600 rounded shadow-sm hover:shadow hover:from-red-00 hover:to-rose-600 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-red-500 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:shadow-sm disabled:hover:from-red-500 disabled:hover:to-rose-600 transition-all duration-200"
               title="Đăng xuất"
             >
               <span className="flex items-center gap-1.5">
@@ -117,21 +117,21 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
 
         {account.providerAccountEmail && (
           <p className="mt-3 text-[0.775rem] font-medium leading-none text-gray-500 flex items-center gap-1.5 truncate">
-            <Mail size={14} className="flex-shrink-0" />
+            <Mail size={14} className="shrink-0" />
             <span className="truncate">{account.providerAccountEmail}</span>
           </p>
         )}
 
         {account.updatedAt && (
           <p className="mt-3 text-[0.775rem] font-medium leading-none text-gray-500 flex items-center gap-1.5">
-            <Clock size={14} className="flex-shrink-0" />
+            <Clock size={14} className="shrink-0" />
             Cập nhật lần cuối {formatDate(account.updatedAt)}
           </p>
         )}
 
         {account.accountUsers[0]?.expiresAt && (
           <p className="mt-3 text-[0.775rem] font-medium leading-none text-red-700 flex items-center gap-1.5">
-            <Clock size={14} className="flex-shrink-0" />
+            <Clock size={14} className="shrink-0" />
             Hết hạn lúc {formatDate(account.accountUsers[0]?.expiresAt)}
           </p>
         )}

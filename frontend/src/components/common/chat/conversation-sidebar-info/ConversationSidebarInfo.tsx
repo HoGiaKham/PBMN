@@ -261,7 +261,7 @@ export default function ConversationSidebarInfo({
 
   const containerClass = useMemo(() => {
     const baseClass =
-      "bg-white flex flex-col transition-all duration-300 ease-in-out flex-shrink-0"
+      "bg-white flex flex-col transition-all duration-300 ease-in-out shrink-0"
 
     const sizingClass = isOverlay
       ? "fixed top-[var(--header-height)] bottom-0 right-0 z-[9999] w-full max-w-[500px] shadow-2xl border-l border-line"

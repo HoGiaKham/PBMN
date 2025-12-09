@@ -324,9 +324,9 @@ export default function TaskActivityTab() {
 
             return (
               <div key={action.id} className="flex items-center gap-1.5 text-[0.7rem]">
-                <LuClock className="text-blue-600 flex-shrink-0" size={12} />
+                <LuClock className="text-blue-600 shrink-0" size={12} />
                 <span className="text-gray-700 font-medium min-w-max">{delayText}</span>
-                <LuArrowRight className="text-gray-400 flex-shrink-0" size={12} />
+                <LuArrowRight className="text-gray-400 shrink-0" size={12} />
                 <span className="text-gray-800 truncate">
                   {targetStatus?.label ?? "Chưa chọn trạng thái"}
                 </span>

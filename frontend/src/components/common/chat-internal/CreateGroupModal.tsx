@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { MiniPresence } from "@/components/common/animations/MiniPresence";
 import { LuX as Close } from "react-icons/lu";
 import clsx from "clsx";
 import { ChatMemberSummary } from "@/features/chat-internal/types/chat-internal.types";
@@ -33,27 +33,36 @@ export default function CreateGroupModal({
   onClose,
 }: CreateGroupModalProps) {
   return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            key="create-group-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 0.45 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/70 z-[280]"
+    <>
+      {/* Overlay - tách riêng để luôn có fade-in */}
+      <MiniPresence isOpen={open}>
+        {({ state, onTransitionEnd }) => (
+          <div
+            className={clsx("presence-fade motion-item fixed inset-0 bg-black/70 z-[280]", {
+              "presence-fade--enter": state === "enter",
+              "presence-fade--exit": state === "exit",
+            })}
+            style={{ opacity: state === "enter" ? 0.45 : 0 }}
+            onTransitionEnd={onTransitionEnd}
             onClick={onClose}
           />
-          <motion.div
-            key="create-group-modal"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[281] flex items-center justify-center px-4"
-          >
-            <div className="w-full max-w-lg rounded-xl bg-white shadow-2xl border border-line overflow-hidden">
+        )}
+      </MiniPresence>
+
+      {/* Modal content */}
+      <MiniPresence isOpen={open} initialOpen={false}>
+        {({ state, onTransitionEnd }) => (
+          <div className="fixed inset-0 z-[281] flex items-center justify-center px-4">
+            <div
+              className={clsx(
+                "presence-scale motion-item w-full max-w-lg rounded-xl bg-white shadow-2xl border border-line overflow-hidden",
+                {
+                  "presence-scale--enter": state === "enter",
+                  "presence-scale--exit": state === "exit",
+                }
+              )}
+              onTransitionEnd={onTransitionEnd}
+            >
               <div className="flex items-center justify-between px-4 py-3 border-b border-line">
                 <h3 className="text-sm font-semibold text-gray-800">Tạo nhóm chat mới</h3>
                 <button
@@ -139,10 +148,10 @@ export default function CreateGroupModal({
                 </button>
               </div>
             </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
+          </div>
+        )}
+      </MiniPresence>
+    </>
   );
 }
 

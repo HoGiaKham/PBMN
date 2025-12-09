@@ -87,7 +87,7 @@ const OrderSummarySection = memo(() => {
             
             {order.notes && (
               <div className="flex items-start gap-2">
-                <span className="text-[0.75rem] font-semibold text-slate-600 flex-shrink-0 min-w-[140px]">Ghi chú nội bộ:</span>
+                <span className="text-[0.75rem] font-semibold text-slate-600 shrink-0 min-w-[140px]">Ghi chú nội bộ:</span>
                 <p className="text-[0.75rem] text-slate-900">
                   {order.notes}
                 </p>
@@ -96,7 +96,7 @@ const OrderSummarySection = memo(() => {
 
             {order.customerNote && (
               <div className="flex items-start gap-2">
-                <span className="text-[0.75rem] font-semibold text-slate-600 flex-shrink-0 min-w-[140px]">Ghi chú khách hàng:</span>
+                <span className="text-[0.75rem] font-semibold text-slate-600 shrink-0 min-w-[140px]">Ghi chú khách hàng:</span>
                 <p className="text-[0.75rem] text-slate-900">
                   {order.customerNote}
                 </p>

@@ -51,7 +51,7 @@ export default function UserAvatar({
   return (
     <div
       className={clsx(
-        "rounded-full flex items-center justify-center flex-shrink-0 font-medium leading-none border",
+        "rounded-full flex items-center justify-center shrink-0 font-medium leading-none border",
         sizeClasses[size],
         defaultBgColor,
         defaultBorderColor,

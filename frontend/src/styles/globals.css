@@ -379,6 +379,109 @@
     font-size: 0.7rem;
   }
 
+  /* CSS Animations - Thay thế Framer Motion */
+  .motion-item {
+    will-change: transform, opacity;
+  }
+
+  /* Fade In/Out */
+  .presence-fade {
+    opacity: 0;
+    transition: opacity 200ms ease-out;
+    will-change: opacity;
+  }
+
+  .presence-fade--enter {
+    opacity: 1;
+  }
+
+  .presence-fade--exit {
+    opacity: 0;
+  }
+
+  /* Slide In/Out */
+  .presence-slide {
+    opacity: 0;
+    transform: translateY(-8px);
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+    will-change: opacity, transform;
+  }
+
+  .presence-slide--enter {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .presence-slide--exit {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  /* Slide Right (for side panels) */
+  .presence-slide-right {
+    opacity: 0;
+    transform: translateX(500px);
+    transition: opacity 300ms ease-out, transform 300ms ease-out;
+    will-change: opacity, transform;
+  }
+
+  .presence-slide-right--enter {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .presence-slide-right--exit {
+    opacity: 0;
+    transform: translateX(500px);
+  }
+
+  /* Scale In/Out */
+  .presence-scale {
+    opacity: 0;
+    transform: scale(0.95);
+    transition: opacity 200ms ease-out, transform 200ms ease-out;
+    will-change: opacity, transform;
+  }
+
+  .presence-scale--enter {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .presence-scale--exit {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  /* Slide Top (for dropdowns) */
+  .presence-slide-top {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition: opacity 180ms ease-out, transform 180ms ease-out;
+    will-change: opacity, transform;
+  }
+
+  .presence-slide-top--enter {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .presence-slide-top--exit {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  /* Respect reduced motion preference */
+  @media (prefers-reduced-motion: reduce) {
+    .presence-fade,
+    .presence-slide,
+    .presence-slide-right,
+    .presence-scale,
+    .presence-slide-top {
+      transition: none;
+    }
+  }
+
   .label-base {
     @apply text-[0.825rem] text-slate-800 font-medium leading-normal;
   }
@@ -396,6 +499,7 @@
 
   /* Firefox */
   input[type="number"] {
+    appearance: textfield;
     -moz-appearance: textfield;
   }
 }

@@ -849,7 +849,7 @@ const TelesaleOrderForm = memo(({
 									/>
 
 									{/* Summary Section - Rút gọn thành 1 hàng */}
-									<div className="flex-shrink-0 px-3 py-2 flex items-center justify-between">
+									<div className="shrink-0 px-3 py-2 flex items-center justify-between">
 										<div className="flex items-center gap-2">
 											<span className="text-xs uppercase text-primary font-semibold">Tổng cộng:</span>
 										</div>

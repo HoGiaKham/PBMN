@@ -9,6 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { orderShipmentSchema, type OrderShipmentFormData } from "../schemas/order-shipment.schema"
 import type { IntegrationConfig, Order } from "../types"
+import type { OrderShipmentItem } from "@/features/orders/types/order.types"
 import { useAddressMapping } from "./useAddressMapping"
 import { useFeeCalculation } from "./useFeeCalculation"
 
@@ -22,20 +23,10 @@ export function useOrderShipmentForm(
 ) {
   const [submitting, setSubmitting] = useState(false)
   const [cancelling, setCancelling] = useState(false)
-  const [isInitializing, setIsInitializing] = useState(true)
-  const initializationRef = useRef<{
-    orderId: string | null
-    configsLoaded: boolean
-    initialized: boolean
-    resetCalled: boolean
-    expectedItemsCount: number | undefined
-  }>({
-    orderId: null,
-    configsLoaded: false,
-    initialized: false,
-    resetCalled: false,
-    expectedItemsCount: undefined,
-  })
+  
+  // Track initialized orderId để tránh reset lại khi order không đổi
+  const initializedOrderIdRef = useRef<string | null>(null)
+  const [isInitialized, setIsInitialized] = useState(false)
 
   // React Hook Form
   const form = useForm<OrderShipmentFormData>({
@@ -81,62 +72,52 @@ export function useOrderShipmentForm(
     [configs, configId],
   )
 
-  /**
-   * Initialize form values - Chỉ chạy khi có đầy đủ dữ liệu
-   * Thứ tự: order detail -> configs -> set form values -> load address mappings
-   */
-  const initializeForm = useCallback(() => {
-    if (!order || configs.length === 0) {
-      setIsInitializing(true)
-      return
-    }
-    const currentOrderId = order.id
-    const currentShipment = order.currentShipment
-
-    // Reset initialization nếu order ID thay đổi
-    if (initializationRef.current.orderId !== currentOrderId) {
-      initializationRef.current.initialized = false
-      initializationRef.current.configsLoaded = false
-      initializationRef.current.resetCalled = false
-      initializationRef.current.expectedItemsCount = undefined
-      initializationRef.current.orderId = currentOrderId
+  // Initialize form values khi có đầy đủ dữ liệu (order và configs)
+  useEffect(() => {
+    // Reset initialized state khi order thay đổi
+    if (order && initializedOrderIdRef.current !== order.id) {
+      setIsInitialized(false)
     }
 
-    // Kiểm tra xem đã initialize cho order này chưa
-    if (
-      initializationRef.current.initialized &&
-      initializationRef.current.orderId === currentOrderId &&
-      initializationRef.current.configsLoaded
-    ) {
-      setIsInitializing(false)
+    // Chỉ initialize khi có order và configs, và chưa initialize cho order này
+    if (!order || configs.length === 0 || initializedOrderIdRef.current === order.id) {
       return
     }
 
-    // Đánh dấu configs đã load
-    initializationRef.current.configsLoaded = true
+    // Lấy shipment theo thứ tự ưu tiên: currentShipment → lastShipment → null
+    const activeShipment = order.currentShipment || order.lastShipment || null
+    const shipmentStatus = activeShipment?.status
+    const isUpdate = !!activeShipment && shipmentStatus !== ShipmentStatus.CANCELLED
 
-    // Tính toán isCreateMode và isUpdateMode
-    const shipmentStatus = currentShipment?.status
-    const isUpdate = !!currentShipment && shipmentStatus !== ShipmentStatus.CANCELLED
+    // Lấy items theo thứ tự ưu tiên: currentShipment.items → lastShipment.items → order.items
+    const itemsToSet = (
+      order.currentShipment?.items || 
+      order.lastShipment?.items || 
+      order.items || 
+      []
+    ).map((item) => {
+      const shipmentItem = item as OrderShipmentItem | typeof item
+      return {
+        id: item.id,
+        title: String(item.title || ""),
+        sku: String(item.sku || ""),
+        quantity: Math.floor(Number(item.quantity) || 1),
+        price: Math.floor(Number(item.price) || 0),
+        weight: Math.floor(Number(item.weight) || 100),
+        length: Math.floor(Number(item.length) || 10),
+        width: Math.floor(Number(item.width) || 10),
+        height: Math.floor(Number(item.height) || 10),
+        orderItemId: "orderItemId" in shipmentItem && shipmentItem.orderItemId !== null 
+          ? shipmentItem.orderItemId 
+          : undefined,
+      }
+    })
 
-    // Set form values
-    const itemsToSet = (order.currentShipment?.items || order.items || []).map((item) => ({
-      id: item.id,
-      title: String(item.title || ""),
-      sku: String(item.sku || ""),
-      quantity: Math.floor(Number(item.quantity) || 1),
-      price: Math.floor(Number(item.price) || 0),
-      weight: Math.floor(Number(item.weight) || 100),
-      length: Math.floor(Number(item.length) || 10),
-      width: Math.floor(Number(item.width) || 10),
-      height: Math.floor(Number(item.height) || 10),
-    }))
-
-    if (isUpdate && currentShipment) {
-      // Update mode: dùng dữ liệu từ shipment
-      const shipmentCustomer = currentShipment.customer || {}
-      const shipmentPick = currentShipment.pick || {}
-      const shipmentMetadata = currentShipment.metadata || {}
+    if (isUpdate && activeShipment) {
+      // Update mode: dùng dữ liệu từ shipment (ưu tiên currentShipment, fallback lastShipment)
+      const shipmentCustomer = activeShipment.customer || {}
+      const shipmentPick = activeShipment.pick || {}
+      const shipmentMetadata = activeShipment.metadata || {}
 
       reset({
         configId: shipmentMetadata.configId || "",
@@ -169,10 +150,10 @@ export function useOrderShipmentForm(
         providerConfig: {
           shopId: shipmentMetadata.shopId ?? "",
         },
-        note: currentShipment.notes ?? "",
+        note: activeShipment.notes ?? "",
       })
     } else {
-      // Create mode: dùng dữ liệu từ order
+      // Create mode: dùng dữ liệu từ order (fallback khi không có shipment)
       reset({
         configId: "",
         codAmount: Math.floor(order.totalAmount || 0),
@@ -213,50 +194,32 @@ export function useOrderShipmentForm(
       }
     }
 
-    // Lưu expected items count vào ref để check sau
-    initializationRef.current.expectedItemsCount = itemsToSet.length
-
-    // Đánh dấu đã gọi reset
-    // Form state sẽ được update trong render cycle tiếp theo
-    initializationRef.current.resetCalled = true
+    // Đánh dấu đã initialize cho order này
+    initializedOrderIdRef.current = order.id
+    setIsInitialized(true)
   }, [order, configs, reset, setValue])
 
-  // Initialize form khi có đầy đủ dữ liệu
-  useEffect(() => {
-    initializeForm()
-  }, [initializeForm])
+  // Tính toán isInitializing: chưa có order/configs hoặc chưa initialize
+  const isInitializing = useMemo(() => {
+    if (!order || configs.length === 0) return true
+    return !isInitialized || initializedOrderIdRef.current !== order.id
+  }, [order, configs, isInitialized])
 
-  // Watch items để đảm bảo form đã được reset xong trước khi set isInitializing = false
-  // React Hook Form sẽ tự động trigger re-render khi form state thay đổi
-  const currentItems = watch("items")
-  useEffect(() => {
-    // Chỉ check khi đã gọi reset và chưa initialized
-    if (
-      !initializationRef.current.resetCalled ||
-      initializationRef.current.initialized ||
-      initializationRef.current.expectedItemsCount === undefined
-    ) {
-      return
-    }
-    // Kiểm tra xem items đã được set đúng chưa
-    // Nếu expectedItemsCount = 0, thì currentItems.length cũng phải = 0
-    // Nếu expectedItemsCount > 0, thì currentItems.length phải = expectedItemsCount
-    const itemsMatch =
-      initializationRef.current.expectedItemsCount === 0
-        ? currentItems.length === 0
-        : currentItems.length === initializationRef.current.expectedItemsCount
-
-    if (itemsMatch) {
-      // Đánh dấu đã initialize
-      initializationRef.current.initialized = true
-      setIsInitializing(false)
-    }
-  }, [currentItems])
-
-  // Order address IDs
-  const orderProvinceId = order?.shippingProvinceId || null
-  const orderDistrictId = order?.shippingDistrictId || null
-  const orderWardId = order?.shippingWardId || null
+  // Order address IDs - ưu tiên từ shipment (currentShipment → lastShipment) → order
+  const orderProvinceId = useMemo(() => {
+    const activeShipment = order?.currentShipment || order?.lastShipment || null
+    return activeShipment?.customer?.provinceId || order?.shippingProvinceId || null
+  }, [order?.currentShipment, order?.lastShipment, order?.shippingProvinceId])
+  
+  const orderDistrictId = useMemo(() => {
+    const activeShipment = order?.currentShipment || order?.lastShipment || null
+    return activeShipment?.customer?.districtId || order?.shippingDistrictId || null
+  }, [order?.currentShipment, order?.lastShipment, order?.shippingDistrictId])
+  
+  const orderWardId = useMemo(() => {
+    const activeShipment = order?.currentShipment || order?.lastShipment || null
+    return activeShipment?.customer?.wardId || order?.shippingWardId || null
+  }, [order?.currentShipment, order?.lastShipment, order?.shippingWardId])
 
   // Callback để auto-select address sau khi mapping load - Set cả internalId và providerAddressId
   const handleAutoSelectAddress = useCallback((
@@ -284,19 +247,21 @@ export function useOrderShipmentForm(
     onAutoSelect: handleAutoSelectAddress,
   })
 
+
   // Fee calculation hook
   const { calculatingFee, feeResult, calculateFee, resetFeeResult } = useFeeCalculation()
 
   // Tính toán isCreateMode và isUpdateMode từ order
-  // - Create: chưa có shipment hoặc shipment bị hủy (CANCELLED)
-  // - Update: có shipment và status khác CANCELLED
+  // - Create: chưa có shipment (cả currentShipment và lastShipment) hoặc shipment bị hủy (CANCELLED)
+  // - Update: có shipment (currentShipment hoặc lastShipment) và status khác CANCELLED
+  // Ưu tiên: currentShipment → lastShipment
   const { isCreateMode, isUpdateMode } = useMemo(() => {
-    const currentShipment = order?.currentShipment
-    const shipmentStatus = currentShipment?.status
-    const isCreate = !currentShipment || shipmentStatus === ShipmentStatus.CANCELLED
+    const activeShipment = order?.currentShipment || order?.lastShipment || null
+    const shipmentStatus = activeShipment?.status
+    const isCreate = !activeShipment || shipmentStatus === ShipmentStatus.CANCELLED
     const isUpdate = !isCreate
     return { isCreateMode: isCreate, isUpdateMode: isUpdate }
-  }, [order?.currentShipment])
+  }, [order?.currentShipment, order?.lastShipment])
 
 
 

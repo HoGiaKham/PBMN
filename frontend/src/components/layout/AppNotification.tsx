@@ -21,7 +21,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import SearchInput from "../common/form/SearchInput"
 import { createPortal } from "react-dom"
-import { AnimatePresence, motion } from "framer-motion"
+import { MiniPresence } from "@/components/common/animations/MiniPresence"
 
 type NotificationDropdownProps = {
   showAlert?: boolean
@@ -156,28 +156,34 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
       </button>
       {typeof document !== "undefined" &&
         createPortal(
-          <AnimatePresence>
-            {open && (
-              <>
-                {/* Overlay */}
-                <motion.div
-                  key="overlay"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.4 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="fixed inset-0 bg-black z-[1000] cursor-pointer"
+          <>
+            {/* Overlay - tách riêng để luôn có fade-in */}
+            <MiniPresence isOpen={open}>
+              {({ state, onTransitionEnd }) => (
+                <div
+                  className={clsx("presence-fade motion-item fixed inset-0 bg-black z-[1000] cursor-pointer", {
+                    "presence-fade--enter": state === "enter",
+                    "presence-fade--exit": state === "exit",
+                  })}
+                  style={{ opacity: state === "enter" ? 0.4 : 0 }}
+                  onTransitionEnd={onTransitionEnd}
                   onClick={() => setOpen(false)}
                 />
+              )}
+            </MiniPresence>
 
-                {/* Panel */}
-                <motion.aside
-                  key="panel"
-                  initial={{ x: "100%" }}
-                  animate={{ x: 0 }}
-                  exit={{ x: "100%" }}
-                  transition={{ duration: 0.2 }}
-                  className="fixed top-0 right-0 h-full max-w-[500px] w-full bg-white border-l border-line shadow-xl z-[1001] flex flex-col"
+            {/* Panel */}
+            <MiniPresence isOpen={open} initialOpen={false}>
+              {({ state, onTransitionEnd }) => (
+                <aside
+                  className={clsx(
+                    "presence-slide-right motion-item fixed top-0 right-0 h-full max-w-[500px] w-full bg-white border-l border-line shadow-xl z-[1001] flex flex-col",
+                    {
+                      "presence-slide-right--enter": state === "enter",
+                      "presence-slide-right--exit": state === "exit",
+                    }
+                  )}
+                  onTransitionEnd={onTransitionEnd}
                   role="dialog"
                   aria-modal="true"
                 >
@@ -323,10 +329,10 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
                         </li>
                       ))}
                   </ul>
-                </motion.aside>
-              </>
-            )}
-          </AnimatePresence>,
+                </aside>
+              )}
+            </MiniPresence>
+          </>,
           document.body,
         )}
     </div>

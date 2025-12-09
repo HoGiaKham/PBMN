@@ -17,8 +17,8 @@ import { useMessagesInfiniteQuery } from "@/hooks/queries/useMessagesQuery"
 import { useChatScroll } from "@/hooks/useChatScroll"
 import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
 import { MessageType } from "@/lib/shared/enums/message.enum"
-import { AnimatePresence, motion } from "framer-motion"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { MiniPresence } from "@/components/common/animations"
 import { FiAlertCircle } from "react-icons/fi"
 import { LuArrowDown as ArrowDown, LuLoader as Loader, LuX as X } from "react-icons/lu"
 
@@ -540,37 +540,16 @@ export default function ChatMessage({
         onScroll={handleScroll}
         className="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-2"
       >
-        <AnimatePresence mode="wait" initial={false}>
-          {loading ? (
-            <motion.div
-              key="messages-loading"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
-            >
-              <MessageSkeleton />
-            </motion.div>
-          ) : displayMessages.length === 0 ? (
-            <motion.div
-              key="messages-empty"
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.18, ease: "easeOut" }}
-              className="text-slate-700 text-[1rem] text-center mt-10 font-semibold"
-            >
-              Không tìm thấy tin nhắn
-            </motion.div>
-          ) : (
-            <motion.div
-              key="messages-list"
-              className="space-y-2"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.18 }}
-            >
+        {loading ? (
+          <div className="presence-fade presence-fade--enter">
+            <MessageSkeleton />
+          </div>
+        ) : displayMessages.length === 0 ? (
+          <div className="text-slate-700 text-[1rem] text-center mt-10 font-semibold presence-fade presence-fade--enter">
+            Không tìm thấy tin nhắn
+          </div>
+        ) : (
+          <div className="space-y-2 presence-fade presence-fade--enter">
               {/* Load more trigger - đặt ở đầu để trigger khi scroll lên */}
               {hasNextPage && (
                 <div ref={loadMoreTriggerRef} className="flex items-center justify-center py-3">
@@ -616,9 +595,8 @@ export default function ChatMessage({
                 )
               })}
               <div ref={messagesEndRef} />
-            </motion.div>
-          )}
-        </AnimatePresence>
+          </div>
+        )}
       </div>
 
       {/* Error notification */}
@@ -640,7 +618,7 @@ export default function ChatMessage({
               <button
                 type="button"
                 onClick={() => setShowErrorNotification(false)}
-                className="outline-none rounded p-0.5 transition flex-shrink-0"
+                className="outline-none rounded p-0.5 transition shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>

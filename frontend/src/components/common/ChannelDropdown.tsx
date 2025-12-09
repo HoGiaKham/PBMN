@@ -4,10 +4,10 @@ import SearchInput from "@/components/common/form/SearchInput"
 import { Channel } from "@/features/channel/types"
 import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import clsx from "clsx"
-import { AnimatePresence, motion } from "framer-motion"
 import Image from "next/image"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { LuChevronDown as ChevronDown } from "react-icons/lu"
+import { MiniPresence } from "@/components/common/animations"
 
 interface Props {
   channels: Channel[]
@@ -106,22 +106,21 @@ export default function ChannelDropdown({
 
       {/* Dropdown List */}
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
+      <MiniPresence isOpen={open}>
+        {({ state, onTransitionEnd }) => (
+          <div
             ref={popRef}
+            onTransitionEnd={onTransitionEnd}
             className={clsx(
-              "absolute mt-2 z-[1001] bg-white rounded-md shadow-xl border border-line",
+              "presence-slide-top absolute mt-2 z-[1001] bg-white rounded-md shadow-xl border border-line",
               position === "left" ? "left-0" : "right-0",
+              state === "enter" && "presence-slide-top--enter",
+              state === "exit" && "presence-slide-top--exit"
             )}
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: "easeInOut" }}
           >
             {/* Dropdown Container */}
             {/* Search */}
-            <div className="p-2 border-b border-line flex-shrink-0">
+            <div className="p-2 border-b border-line shrink-0">
               <SearchInput
                 placeholder="Tìm kiếm trang..."
                 className="w-full shadow-none"
@@ -164,9 +163,9 @@ export default function ChannelDropdown({
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </MiniPresence>
     </div>
   )
 }

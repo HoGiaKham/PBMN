@@ -3,8 +3,9 @@
 import { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
 import SearchInput from "@/components/common/form/SearchInput"
 import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
-import { AnimatePresence, motion } from "framer-motion"
 import { useMemo, useState, useRef, useEffect } from "react"
+import { MiniPresence } from "@/components/common/animations"
+import clsx from "clsx"
 
 interface ChannelDropdownProps {
   open: boolean
@@ -57,15 +58,16 @@ export default function GroupChannelChatDropdown({
   }, [query, groupChannelChats])
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
+    <MiniPresence isOpen={open}>
+      {({ state, onTransitionEnd }) => (
+        <div
           ref={dropdownRef}
-          className="absolute left-0 mt-2 ml-2 z-[1001] min-w-[600px] bg-white rounded-md shadow-xl border border-line"
-          initial={{ opacity: 0, y: -8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.2, ease: "easeInOut" }}
+          onTransitionEnd={onTransitionEnd}
+          className={clsx(
+            "presence-slide-top absolute left-0 mt-2 ml-2 z-[1001] min-w-[600px] bg-white rounded-md shadow-xl border border-line",
+            state === "enter" && "presence-slide-top--enter",
+            state === "exit" && "presence-slide-top--exit"
+          )}
         >
           <div className="p-2 border-b border-line">
             <SearchInput
@@ -96,8 +98,8 @@ export default function GroupChannelChatDropdown({
               ))
             )}
           </div>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </MiniPresence>
   )
 }

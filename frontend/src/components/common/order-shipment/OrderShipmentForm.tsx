@@ -29,7 +29,7 @@ import { queryClientParams } from "@/lib/server"
  * - Modular components for each section
  */
 const OrderShipmentForm = memo(({
-  order: initialOrder,
+  orderId,
   configs,
   loadingConfigs,
   onSubmit: onSubmitCallback,
@@ -38,14 +38,12 @@ const OrderShipmentForm = memo(({
   const queryClient = useQueryClient()
 
   // Fetch order detail để có đầy đủ items và currentShipment
-  const { data: fetchedOrder, isLoading: isLoadingOrder } = useQuery({
-    queryKey: ["orders", initialOrder?.id, "detail"],
-    queryFn: () => getOrderById(initialOrder!.id),
-    enabled: !!initialOrder?.id,
+  const { data: order, isLoading: isLoadingOrder } = useQuery({
+    queryKey: ["orders", orderId, "detail"],
+    queryFn: () => getOrderById(orderId),
+    enabled: !!orderId,
     ...queryClientParams,
   })
-
-  const order = useMemo(() => fetchedOrder || initialOrder, [fetchedOrder, initialOrder])
 
   // Tính toán các quyền dựa trên order status và shipment status
   // Nhân viên kho chỉ có thể edit shipment khi order status khác NEW
@@ -86,16 +84,16 @@ const OrderShipmentForm = memo(({
   const wrappedCallback = useCallback(async () => {
     // Invalidate order detail cache - useQuery sẽ tự động refetch
     // Không cần gọi refetchQueries vì invalidateQueries đã trigger refetch tự động
-    if (initialOrder?.id) {
+    if (orderId) {
       await queryClient.invalidateQueries({
-        queryKey: ["orders", initialOrder.id, "detail"],
+        queryKey: ["orders", orderId, "detail"],
       })
     }
 
     // Gọi onSubmitCallback nếu có (parent có thể cần refetch list, nhưng không đóng modal)
     // Parent component sẽ tự quyết định có đóng modal hay không
     await onSubmitCallback()
-  }, [onSubmitCallback, queryClient, initialOrder?.id])
+  }, [onSubmitCallback, queryClient, orderId])
 
   // Main form hook (tổng hợp tất cả logic)
   const {
@@ -117,7 +115,7 @@ const OrderShipmentForm = memo(({
     isCreateMode,
     isUpdateMode,
     isInitializing,
-  } = useOrderShipmentForm(order, configs, wrappedCallback)
+  } = useOrderShipmentForm(order || null, configs, wrappedCallback)
 
   // Handle submit (chỉ update, không gửi vận đơn)
   const onSubmit = useCallback(async () => {
@@ -166,8 +164,16 @@ const OrderShipmentForm = memo(({
     try {
       // Gọi handleFormSubmit với forceSendProvider = true (vừa update vừa gửi vận đơn)
       await form.handleSubmit((data) => handleFormSubmit(data, true))()
-    } catch (error) {
-      console.error("=== SEND SHIPMENT ERROR ===", error)
+    } catch (error: any) {
+      // handleFormSubmit đã show toast rồi, nhưng nếu error không có message thì show generic message
+      if (!error?.message && !error?.response?.data?.message) {
+        showToast({
+          status: "failed",
+          title: "Gửi vận đơn thất bại",
+          content: "Đã có lỗi xảy ra khi gửi vận đơn. Vui lòng thử lại.",
+        })
+      }
+      // Nếu đã có message thì handleFormSubmit đã show toast rồi, không cần show lại
     }
   }, [form, handleFormSubmit])
 
@@ -187,7 +193,7 @@ const OrderShipmentForm = memo(({
 
   // Context value
   const contextValue = useMemo(() => ({
-    order,
+    order: order || null,
     orderItems: order?.items || [],
     configs,
     loadingConfigs,
@@ -279,6 +285,7 @@ const OrderShipmentForm = memo(({
             shipmentPermissions={shipmentPermissions}
             calculatingFee={calculatingFee}
             cancelling={cancelling}
+            submitting={submitting}
             onCalculateFee={onCalculateFee}
             onSendShipment={handleSendShipment}
             onCancelShipment={handleCancelShipment}
@@ -298,12 +305,14 @@ const OrderShipmentForm = memo(({
               </div>
 
               {/* Right Column: Config + Customer Info (with Mapped Address) + Package Summary + Shipment Items + Notes */}
-              <div className="h-full overflow-y-auto custom-scrollbar">
-                <ShippingConfigSection />
-                <CustomerInfoSection />
-                <PackageSummarySection />
-                <OrderShipmentItemsSection />
-                <NotesSection />
+              <div className="h-full overflow-y-scroll custom-scrollbar">
+                <div className="border-r border-line min-h-fit h-full">
+                  <ShippingConfigSection />
+                  <CustomerInfoSection />
+                  <PackageSummarySection />
+                  <OrderShipmentItemsSection />
+                  <NotesSection />
+                </div>
               </div>
             </div>
           </div>

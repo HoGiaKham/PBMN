@@ -60,7 +60,7 @@ export default function QuickReplyTopicList({ topics, onTopicsChange, onCreate, 
               <div key={topic.id} className="flex items-center gap-3 p-2 rounded-lg bg-slate-50">
                 {/* Color */}
                 <div
-                  className="w-8 h-8 rounded-full border-2 border-white shadow-sm flex-shrink-0"
+                  className="w-8 h-8 rounded-full border-2 border-white shadow-sm shrink-0"
                   style={{ backgroundColor: topic.color }}
                 />
 

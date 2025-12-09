@@ -4,8 +4,8 @@ import { Order, OrderStatus } from "@/features/orders"
 import { ORDER_STATUS_CONFIG } from "@/lib/shared/enums/order-status-config"
 import { formatMessageTime, formatViCurrency } from "@/lib/server"
 import clsx from "clsx"
-import { AnimatePresence, motion } from "framer-motion"
 import { memo, useCallback, useEffect, useRef, useState } from "react"
+import { MiniPresence } from "@/components/common/animations"
 import { FaEdit } from "react-icons/fa"
 import {
   LuCheck,
@@ -121,17 +121,20 @@ const OrderItem = memo(
         </div>
 
         {/* Expanded Content - White Background with Animation */}
-        <AnimatePresence initial={false}>
-          {isExpanded && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{
-                height: { duration: 0.3, ease: [0.4, 0, 0.2, 1] },
-                opacity: { duration: 0.2, ease: "easeInOut" },
+        <MiniPresence isOpen={isExpanded}>
+          {({ state, onTransitionEnd }) => (
+            <div
+              onTransitionEnd={onTransitionEnd}
+              className={clsx(
+                "presence-fade overflow-hidden",
+                state === "enter" && "presence-fade--enter",
+                state === "exit" && "presence-fade--exit"
+              )}
+              style={{
+                maxHeight: state === "enter" ? "1000px" : "0",
+                opacity: state === "enter" ? 1 : 0,
+                transition: "max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease-in-out"
               }}
-              className="overflow-hidden"
             >
               {/* Current Status Display & Actions */}
               <div className="flex items-center justify-between bg-slate-50 p-3 border-b border-line">
@@ -284,21 +287,22 @@ const OrderItem = memo(
                   </span>
                 </div>
               </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
+        </MiniPresence>
 
         {/* Status Menu Dropdown - Animated */}
-        <AnimatePresence>
-          {showStatusMenu && isExpanded && (
-            <motion.div
+        <MiniPresence isOpen={showStatusMenu && isExpanded}>
+          {({ state, onTransitionEnd }) => (
+            <div
               ref={statusMenuRef}
-              initial={{ opacity: 0, y: -5, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -5, scale: 0.95 }}
-              transition={{ duration: 0.15, ease: "easeOut" }}
-              className="absolute left-0 top-full z-50 bg-white border border-slate-200 rounded-lg shadow-xl min-w-[220px] overflow-hidden"
+              onTransitionEnd={onTransitionEnd}
               onClick={(e) => e.stopPropagation()}
+              className={clsx(
+                "presence-scale absolute left-0 top-full z-50 bg-white border border-slate-200 rounded-lg shadow-xl min-w-[220px] overflow-hidden",
+                state === "enter" && "presence-scale--enter",
+                state === "exit" && "presence-scale--exit"
+              )}
             >
               <div className="p-2 space-y-1">
                 {Object.entries(ORDER_STATUS_CONFIG).map(([status, config]) => (
@@ -312,15 +316,15 @@ const OrderItem = memo(
                         : "hover:bg-slate-50 text-slate-700",
                     )}
                   >
-                    <span className="flex-shrink-0">{config.icon}</span>
+                    <span className="shrink-0">{config.icon}</span>
                     <span className="flex-1 text-left">{config.label}</span>
                     {order.orderStatus === status && <LuCheck className="w-4 h-4 text-blue-600" />}
                   </button>
                 ))}
               </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
+        </MiniPresence>
       </div>
     )
   },

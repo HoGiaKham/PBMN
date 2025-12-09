@@ -89,12 +89,12 @@ export const ShippingConfigSelector = memo(({
 										<>
 											{providerMappings[config.provider]?.hasMapping ? (
 												<>
-													<LuCircleCheck className="w-3 h-3 text-green-600 flex-shrink-0" />
+													<LuCircleCheck className="w-3 h-3 text-green-600 shrink-0" />
 													<span className="text-[0.6rem] text-green-600 font-semibold">Có địa chỉ</span>
 												</>
 											) : (
 												<>
-													<LuCircleX className="w-3 h-3 text-red-600 flex-shrink-0" />
+													<LuCircleX className="w-3 h-3 text-red-600 shrink-0" />
 													<span className="text-[0.6rem] text-red-600 font-semibold">Không có địa chỉ</span>
 												</>
 											)}

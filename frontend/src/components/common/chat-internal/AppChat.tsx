@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useCallback } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { MiniPresence } from "@/components/common/animations/MiniPresence";
 import clsx from "clsx";
 import { LuMessageSquare as MessageSquare, LuX as Close } from "react-icons/lu";
 import RoomList from "./RoomList";
@@ -300,26 +300,34 @@ function ChatLauncher() {
 
       {mounted &&
         createPortal(
-          <AnimatePresence>
-            {open && (
-              <>
-                <motion.div
-                  key="overlay"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 0.4 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="fixed inset-0 bg-black z-[200] cursor-pointer"
+          <>
+            {/* Overlay - tách riêng để luôn có fade-in */}
+            <MiniPresence isOpen={open}>
+              {({ state, onTransitionEnd }) => (
+                <div
+                  className={clsx("presence-fade motion-item fixed inset-0 bg-black z-[200] cursor-pointer", {
+                    "presence-fade--enter": state === "enter",
+                    "presence-fade--exit": state === "exit",
+                  })}
+                  style={{ opacity: state === "enter" ? 0.4 : 0 }}
+                  onTransitionEnd={onTransitionEnd}
                   onClick={handleClose}
                 />
+              )}
+            </MiniPresence>
 
-                <motion.div
-                  key="chat-panel"
-                  initial={{ x: "100%" }}
-                  animate={{ x: 0 }}
-                  exit={{ x: "100%" }}
-                  transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                  className="fixed top-0 right-0 w-full max-w-[500px] h-full bg-white border-l border-line shadow-xl z-[201] flex flex-col"
+            {/* Panel */}
+            <MiniPresence isOpen={open} initialOpen={false}>
+              {({ state, onTransitionEnd }) => (
+                <div
+                  className={clsx(
+                    "presence-slide-right motion-item fixed top-0 right-0 w-full max-w-[500px] h-full bg-white border-l border-line shadow-xl z-[201] flex flex-col",
+                    {
+                      "presence-slide-right--enter": state === "enter",
+                      "presence-slide-right--exit": state === "exit",
+                    }
+                  )}
+                  onTransitionEnd={onTransitionEnd}
                 >
                   <div className="flex items-center justify-between px-4 py-3 border-b border-line">
                     <div className="flex items-center gap-2">
@@ -470,10 +478,10 @@ function ChatLauncher() {
                       </div>
                     </div>
                   )}
-                </motion.div>
-              </>
-            )}
-          </AnimatePresence>,
+                </div>
+              )}
+            </MiniPresence>
+          </>,
           document.body,
         )}
       <CreateGroupModal

@@ -104,7 +104,7 @@ export const CustomerInfoSection = memo(({
 												selectedCustomerId === customer.id && "bg-primary/5 border-l-2 border-l-primary"
 											)}
 										>
-											<div className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
+											<div className="shrink-0 w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
 												<span className="text-xs font-semibold text-slate-600">{index + 1}</span>
 											</div>
 											<div className="flex-1 min-w-0">
@@ -123,7 +123,7 @@ export const CustomerInfoSection = memo(({
 												)}
 											</div>
 											{selectedCustomerId === customer.id && (
-												<div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+												<div className="shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
 													<div className="w-2 h-2 rounded-full bg-white" />
 												</div>
 											)}
@@ -147,12 +147,12 @@ export const CustomerInfoSection = memo(({
 										: "border-dashed border-line hover:border-primary/50 hover:bg-slate-50"
 							)}
 						>
-							<Plus className="w-3 h-3 text-slate-500 flex-shrink-0" />
+							<Plus className="w-3 h-3 text-slate-500 shrink-0" />
 							<span className="text-xs font-semibold text-slate-600 flex-1">
 								Tạo khách hàng mới
 							</span>
 							{selectedCustomerId === null && (
-								<div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+								<div className="shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
 									<div className="w-2 h-2 rounded-full bg-white" />
 								</div>
 							)}

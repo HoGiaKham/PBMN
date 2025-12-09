@@ -263,7 +263,7 @@ export default function FacebookPageAttachments({
                 className="flex items-center gap-2 p-2 bg-slate-50 rounded border border-line"
               >
                 {file.type.startsWith("image/") && (
-                  <div className="w-10 h-10 rounded overflow-hidden bg-slate-200 flex-shrink-0">
+                  <div className="w-10 h-10 rounded overflow-hidden bg-slate-200 shrink-0">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={URL.createObjectURL(file)}

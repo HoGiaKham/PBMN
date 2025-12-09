@@ -84,7 +84,7 @@ export default function ReceiptTemplate({ attachment, direction }: ReceiptTempla
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-slate-700 truncate leading-6">{item.title}</div>
                 </div>
-                <div className="text-right ml-2 flex-shrink-0">
+                <div className="text-right ml-2 shrink-0">
                   <div className="text-slate-600 leading-6">x{item.quantity}</div>
                   <div className="font-semibold text-slate-700">
                     {formatCurrency(item.price * item.quantity)}

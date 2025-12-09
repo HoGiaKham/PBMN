@@ -155,7 +155,7 @@ export const ConversationListItem = memo(function ConversationListItem({
           {conversation.lastMessageAt && (
             <div
               className={clsx(
-                "text-[0.7rem] leading-none font-medium flex-shrink-0 select-none",
+                "text-[0.7rem] leading-none font-medium shrink-0 select-none",
                 hasUnread ? "text-blue-600" : "text-slate-500",
               )}
             >

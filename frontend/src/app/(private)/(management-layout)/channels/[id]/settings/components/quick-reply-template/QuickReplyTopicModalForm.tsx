@@ -136,7 +136,7 @@ export default function QuickReplyTopicModalForm({
           <label className="block text-sm font-medium text-slate-700 mb-2">Xem trước</label>
           <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-line">
             <div
-              className="w-8 h-8 rounded-full flex-shrink-0"
+              className="w-8 h-8 rounded-full shrink-0"
               style={{ backgroundColor: color }}
             />
             <span className="text-sm font-medium text-slate-800">

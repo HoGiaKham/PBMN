@@ -28,7 +28,7 @@ export default function ChannelSettingsSidebar({
       </div>
 
       {/* Settings Title */}
-      <div className="px-4 py-3 border-b border-line flex-shrink-0">
+      <div className="px-4 py-3 border-b border-line shrink-0">
         <h3 className="text-[0.825rem] font-bold text-slate-600 uppercase tracking-wide">
           Cài đặt trang
         </h3>
@@ -45,7 +45,7 @@ export default function ChannelSettingsSidebar({
               : "text-slate-700 hover:bg-slate-100",
           )}
         >
-          <BsChatSquareText className="w-4.5 h-4.5 flex-shrink-0" />
+          <BsChatSquareText className="w-4.5 h-4.5 shrink-0" />
           <div>
             <div className="font-semibold text-[0.85rem]">Mẫu tin nhắn nhanh</div>
             <div
@@ -66,7 +66,7 @@ export default function ChannelSettingsSidebar({
             activeTab === "tags" ? "bg-primary text-white" : "text-slate-700 hover:bg-slate-100",
           )}
         >
-          <BsTags className="w-4.5 h-4.5 flex-shrink-0" />
+          <BsTags className="w-4.5 h-4.5 shrink-0" />
           <div>
             <div className="font-semibold text-[0.85rem]">Thẻ hội thoại</div>
             <div
@@ -87,7 +87,7 @@ export default function ChannelSettingsSidebar({
             activeTab === "sync" ? "bg-primary text-white" : "text-slate-700 hover:bg-slate-100",
           )}
         >
-          <BsDiagram2 className="w-5.5 h-5.5 flex-shrink-0" />
+          <BsDiagram2 className="w-5.5 h-5.5 shrink-0" />
           <div>
             <div className="font-semibold text-[0.85rem]">Đồng bộ nội dung</div>
             <div

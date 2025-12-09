@@ -107,8 +107,6 @@ const ModalOrder = memo(({ task, isOpen, onClose }: ModalOrderProps) => {
                   lastShipment: updatedOrder.lastShipment || prevOrder.lastShipment,
                   // Đảm bảo orderStatus được update (quan trọng nhất)
                   orderStatus: updatedOrder.orderStatus,
-                  // Đảm bảo statusTimeline được update nếu có
-                  statusTimeline: updatedOrder.statusTimeline || prevOrder.statusTimeline,
                 }
               }
               // Nếu là order mới, trả về updatedOrder

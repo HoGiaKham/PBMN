@@ -47,7 +47,7 @@ export const OrderStatusHeader = memo(({ order, onStatusUpdated }: OrderStatusHe
 
 	return (
 		<div
-			className={clsx("flex-shrink-0 px-4 py-2.5 flex items-center justify-between border-b border-line")}
+			className={clsx("shrink-0 px-4 py-2.5 flex items-center justify-between border-b border-line")}
 		>
 			{/* Bên trái: Trạng thái đơn hàng, vận đơn, mã vận đơn và message */}
 			<div className="flex items-center gap-4 flex-1">

@@ -2,9 +2,9 @@
 
 import SearchInput from "@/components/common/form/SearchInput"
 import clsx from "clsx"
-import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useMemo, useRef, useState } from "react"
 import * as styles from "./dropdownStyles"
+import { MiniPresence } from "@/components/common/animations"
 
 interface Props<T> {
   options: T[]
@@ -137,15 +137,17 @@ export default function LazySelectDropdown<T>({
         </svg>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
+      <MiniPresence isOpen={open}>
+        {({ state, onTransitionEnd }) => (
+          <div
             ref={popRef}
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className={styles.popup}
+            onTransitionEnd={onTransitionEnd}
+            className={clsx(
+              "presence-slide-top",
+              state === "enter" && "presence-slide-top--enter",
+              state === "exit" && "presence-slide-top--exit",
+              styles.popup
+            )}
           >
             {searchable && (
               <div className="p-2 border-b border-line">
@@ -242,9 +244,9 @@ export default function LazySelectDropdown<T>({
                 </div>
               )}
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </MiniPresence>
     </div>
   )
 }

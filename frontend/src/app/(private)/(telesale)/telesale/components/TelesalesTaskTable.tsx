@@ -1,7 +1,6 @@
 "use client"
 
 import React, { useState, useCallback, useMemo, useRef, useEffect } from "react"
-import { motion, AnimatePresence } from "framer-motion"
 import {
   TelesalesTask,
 } from "@/features/telesales/types"
@@ -15,31 +14,14 @@ import { useTelesalesTasks } from "../contexts/TelesalesTasksContext"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
 
-const skeletonVariants = {
-  initial: { opacity: 0 },
-  animate: {
-    opacity: 1,
-    transition: {
-      duration: 0.3
-    }
-  },
-  exit: {
-    opacity: 0,
-    transition: {
-      duration: 0.2
-    }
-  }
-}
-
 function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
   return (
-    <motion.tr
+    <tr
       className="hover:bg-slate-50"
-      variants={skeletonVariants}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      transition={{ delay: index * 0.05 }}
+      style={{ 
+        opacity: 1,
+        transition: `opacity 0.15s ease-out ${index * 0.03}s`
+      }}
     >
       <td className="px-2 py-3 border-r border-b border-line text-center">
         <div className="w-6 h-4 bg-slate-200 rounded animate-pulse mx-auto" />
@@ -89,7 +71,7 @@ function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
       <td className="px-2 py-3 border-b border-line">
         <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
       </td>
-    </motion.tr>
+    </tr>
   )
 }
 
@@ -294,81 +276,63 @@ export default function TelesalesTaskTable({
             </tr>
           </thead>
           <tbody>
-            <AnimatePresence mode="wait">
-              {isLoading ? (
-                <React.Fragment key="loading">
-                  {Array.from({ length: 20 }).map((_, index) => (
-                    <TaskTableSkeletonRow key={`skeleton-${index}`} index={index} />
-                  ))}
-                </React.Fragment>
-              ) : tasks.length === 0 ? (
-                <motion.tr
-                  key="empty"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <td colSpan={totalCols} className="px-3 py-8 text-center text-xs text-gray-500">
-                    Không có dữ liệu
-                  </td>
-                </motion.tr>
-              ) : (
-                <React.Fragment key="tasks">
-                  {tasks.map((task, index) => {
-                    const fromStatusKey = task.statusId ?? "null"
-                    const activityOptions = activityOptionsCache[fromStatusKey] ?? []
-                    const assigneeLoading = !!assigneeLoadingMap[task.id]
-                    const actionUpdating = !!actionUpdatingMap[task.id]
+            {isLoading ? (
+              <>
+                {Array.from({ length: 20 }).map((_, index) => (
+                  <TaskTableSkeletonRow key={`skeleton-${index}`} index={index} />
+                ))}
+              </>
+            ) : tasks.length === 0 ? (
+              <tr>
+                <td colSpan={totalCols} className="px-3 py-8 text-center text-xs text-gray-500">
+                  Không có dữ liệu
+                </td>
+              </tr>
+            ) : (
+              <>
+                {tasks.map((task, index) => {
+                  const fromStatusKey = task.statusId ?? "null"
+                  const activityOptions = activityOptionsCache[fromStatusKey] ?? []
+                  const assigneeLoading = !!assigneeLoadingMap[task.id]
+                  const actionUpdating = !!actionUpdatingMap[task.id]
 
-                    return (
-                      <TaskTableRow
-                        key={task.id}
-                        task={task}
-                        index={index}
-                        isSelected={selectedTaskIds.has(task.id)}
-                        onToggleSelect={handleToggleSelect}
-                        onOpenOrderModal={openOrderModal}
-                        onOpenNotesModal={openNotesModal}
-                        onOpenLogsModal={openLogsModal}
-                        onOpenCustomerLookup={openCustomerLookup}
-                        onAssigneeChange={handleAssigneeChange}
-                        onActionChange={handleActionChange}
-                        onTaskUpdated={(updatedTask) => {
-                          updateTask(updatedTask)
-                          onTaskUpdated?.(updatedTask)
-                        }}
-                        activityOptions={activityOptions}
-                        assigneeLoading={assigneeLoading}
-                        actionUpdating={actionUpdating}
-                        animationProps={{
-                          initial: { opacity: 0.5 },
-                          animate: { opacity: 1 },
-                          exit: { opacity: 0 },
-                          transition: {
-                            opacity: { duration: 0.15, delay: (index - (tasks.length - 20)) * 0.015 }
-                          }
-                        }}
-                      />
-                    )
-                  })}
-                </React.Fragment>
-              )}
-            </AnimatePresence>
+                  return (
+                    <TaskTableRow
+                      key={task.id}
+                      task={task}
+                      index={index}
+                      isSelected={selectedTaskIds.has(task.id)}
+                      onToggleSelect={handleToggleSelect}
+                      onOpenOrderModal={openOrderModal}
+                      onOpenNotesModal={openNotesModal}
+                      onOpenLogsModal={openLogsModal}
+                      onOpenCustomerLookup={openCustomerLookup}
+                      onAssigneeChange={handleAssigneeChange}
+                      onActionChange={handleActionChange}
+                      onTaskUpdated={(updatedTask) => {
+                        updateTask(updatedTask)
+                        onTaskUpdated?.(updatedTask)
+                      }}
+                      activityOptions={activityOptions}
+                      assigneeLoading={assigneeLoading}
+                      actionUpdating={actionUpdating}
+                    />
+                  )
+                })}
+              </>
+            )}
 
             {/* Loading More Skeleton Row */}
-            <AnimatePresence>
-              {isLoadingMore && (
-                <React.Fragment>
-                  {Array.from({ length: 5 }).map((_, index) => (
-                    <TaskTableSkeletonRow
-                      key={`loading-more-${index}`}
-                      index={index}
-                    />
-                  ))}
-                </React.Fragment>
-              )}
-            </AnimatePresence>
+            {isLoadingMore && (
+              <>
+                {Array.from({ length: 5 }).map((_, index) => (
+                  <TaskTableSkeletonRow
+                    key={`loading-more-${index}`}
+                    index={index}
+                  />
+                ))}
+              </>
+            )}
           </tbody>
         </table>
       </div>

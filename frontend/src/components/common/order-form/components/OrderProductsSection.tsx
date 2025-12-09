@@ -41,7 +41,7 @@ export const OrderProductsSection = memo(({
 	return (
 		<div className="flex-1 min-h-0 flex flex-col border-b border-line">
 			<section className="flex-1 min-h-0 flex flex-col">
-				<header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 flex-shrink-0">
+				<header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 shrink-0">
 					<div>
 						<p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
 							Sản phẩm

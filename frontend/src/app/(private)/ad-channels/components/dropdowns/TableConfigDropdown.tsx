@@ -2,9 +2,9 @@
 
 import { type TableConfig } from "@/features/table-config/types"
 import clsx from "clsx"
-import { AnimatePresence, motion } from "framer-motion"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useActiveTableConfig } from "../../provider.active-config"
+import { MiniPresence } from "@/components/common/animations"
 
 type Props = {
   className?: string
@@ -89,15 +89,16 @@ export default function TableConfigDropdown({
         </svg>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
+      <MiniPresence isOpen={open}>
+        {({ state, onTransitionEnd }) => (
+          <div
             ref={popRef}
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute right-0 z-[21] mt-2 w-72 rounded-md border border-line bg-white shadow-lg"
+            onTransitionEnd={onTransitionEnd}
+            className={clsx(
+              "presence-slide-top absolute right-0 z-[21] mt-2 w-72 rounded-md border border-line bg-white shadow-lg",
+              state === "enter" && "presence-slide-top--enter",
+              state === "exit" && "presence-slide-top--exit"
+            )}
             role="listbox"
             aria-label="Chọn cấu hình bảng"
           >
@@ -138,9 +139,9 @@ export default function TableConfigDropdown({
                 )
               })}
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </MiniPresence>
     </div>
   )
 }

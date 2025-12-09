@@ -9,7 +9,6 @@ import {
 import { ActivityByStatus } from "@/features/telesales/types/telesales-user-settings.type"
 import { formatDate, formatViCurrency } from "@/lib/server"
 import clsx from "clsx"
-import { motion } from "framer-motion"
 import React, { useEffect, useMemo, useState } from "react"
 import { FiUserCheck } from "react-icons/fi"
 import { HiOutlineDocumentDuplicate } from "react-icons/hi2"
@@ -34,12 +33,6 @@ interface TaskTableRowProps {
   activityOptions: ActivityByStatus[]
   assigneeLoading: boolean
   actionUpdating: boolean
-  animationProps?: {
-    initial?: any
-    animate?: any
-    exit?: any
-    transition?: any
-  }
 }
 
 export default function TaskTableRow({
@@ -57,7 +50,6 @@ export default function TaskTableRow({
   activityOptions,
   assigneeLoading,
   actionUpdating,
-  animationProps,
 }: TaskTableRowProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const [isEditingAssignee, setIsEditingAssignee] = useState(false)
@@ -198,16 +190,12 @@ export default function TaskTableRow({
   }
 
   return (
-    <motion.tr
+    <tr
       className={clsx(
         "hover:bg-blue-50/30 transition-colors divide-x divide-line",
         "border-b border-line",
         index % 2 === 0 ? "bg-white" : "bg-slate-50/50",
       )}
-      initial={animationProps?.initial}
-      animate={animationProps?.animate}
-      exit={animationProps?.exit}
-      transition={animationProps?.transition}
     >
       <td className="px-2 py-2 border-b border-line text-center align-top">
         <div className="flex items-center justify-center gap-1 text-xs text-slate-500">
@@ -564,7 +552,7 @@ export default function TaskTableRow({
           {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
         </div>
       </td>
-    </motion.tr>
+    </tr>
   )
 }
 

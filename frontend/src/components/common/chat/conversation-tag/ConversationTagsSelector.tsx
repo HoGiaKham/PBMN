@@ -102,7 +102,7 @@ export default function ConversationTagsSelector() {
                         className="sr-only"
                       />
                       <div
-                        className="w-1.5 h-1.5 rounded-full flex-shrink-0"
+                        className="w-1.5 h-1.5 rounded-full shrink-0"
                         style={{
                           backgroundColor: assigned ? "white" : tag.color,
                         }}

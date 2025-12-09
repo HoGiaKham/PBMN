@@ -325,14 +325,14 @@ export default function SyncTab({ channel, allChannels }: Props) {
                         type="checkbox"
                       checked={selectedDestChannelIds.includes(String(ch.id))}
                       onChange={() => handleToggleDestChannel(String(ch.id))}
-                        className="w-4 h-4 accent-primary cursor-pointer flex-shrink-0"
+                        className="w-4 h-4 accent-primary cursor-pointer shrink-0"
                       />
                       <Image
                         src={getFacebookPictureUrl(ch.providerId)}
                         alt={ch.providerName}
                         width={32}
                         height={32}
-                        className="min-w-[32px] min-h-[32px] max-w-[32px] max-h-[32px] rounded object-cover flex-shrink-0"
+                        className="min-w-[32px] min-h-[32px] max-w-[32px] max-h-[32px] rounded object-cover shrink-0"
                       />
                       <div className="flex-1 min-w-0">
                         <h3 className="text-[0.8rem] font-semibold text-slate-800 line-clamp-1">
@@ -477,7 +477,7 @@ export default function SyncTab({ channel, allChannels }: Props) {
         {/* Warning */}
         <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-lg">
           <div className="flex gap-3">
-            <span className="text-2xl flex-shrink-0">⚠️</span>
+            <span className="text-2xl shrink-0">⚠️</span>
             <div>
               <p className="font-semibold text-amber-900 text-sm mb-1">Lưu ý quan trọng</p>
               <ul className="text-sm text-amber-800 space-y-1 list-disc list-inside">

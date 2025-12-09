@@ -60,7 +60,7 @@ export default function ConversationSearch({
         <button
           type="button"
           onClick={handleSearchIconClick}
-          className="p-1 hover:bg-gray-200 rounded transition-colors flex-shrink-0"
+          className="p-1 hover:bg-gray-200 rounded transition-colors shrink-0"
         >
           <Search className="w-4 h-4 text-gray-400" />
         </button>
@@ -78,7 +78,7 @@ export default function ConversationSearch({
         {inputValue && (
           <button
             onClick={handleClear}
-            className="p-1 hover:bg-gray-200 rounded-full transition-colors flex-shrink-0"
+            className="p-1 hover:bg-gray-200 rounded-full transition-colors shrink-0"
             type="button"
           >
             <X className="w-3.5 h-3.5 text-gray-400" />

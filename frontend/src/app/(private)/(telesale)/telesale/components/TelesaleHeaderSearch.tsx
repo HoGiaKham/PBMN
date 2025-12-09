@@ -8,7 +8,7 @@ import { UserInGroup } from "@/features/telesales/types"
 import { useTaskStatisticsQuery } from "@/hooks/queries/useTelesalesDataQuery"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import clsx from "clsx"
-import { AnimatePresence, motion } from "framer-motion"
+import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { LuFilter, LuSearch, LuRotateCcw as RotateCcw, LuRefreshCw } from "react-icons/lu"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
@@ -350,7 +350,7 @@ function HeaderSearchContent({
 
           {/* Main Search Input */}
           <div className="relative flex items-center border border-line rounded-sm pl-2 pr-2 h-[32px] bg-white transition-all duration-300 w-[400px]">
-            <LuSearch className="w-4 h-4 mr-1.5 text-slate-500 flex-shrink-0" />
+            <LuSearch className="w-4 h-4 mr-1.5 text-slate-500 shrink-0" />
             <input
               type="text"
               value={localSearchText}
@@ -405,283 +405,296 @@ function HeaderSearchContent({
       </div>
 
       {/* Dropdown Content */}
-      <AnimatePresence>
-        {isDropdownOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="absolute top-full left-0 mt-2 bg-white border border-line rounded-sm shadow-lg z-50 h-[660px] max-h-[calc(100vh-120px)] overflow-y-auto w-[1200px]"
-          >
-            <div className="p-4 space-y-4">
-              {/* Advanced Search Section - Hiển thị trước */}
-              <div className="bg-white space-y-3">
-                {/* Clear Filters Button */}
-                {hasActiveFilters && (
-                  <div className="flex justify-end">
-                    <button
-                      onClick={handleClearFilters}
-                      className="px-3 py-1.5 rounded border border-line bg-white hover:bg-gray-50 transition-colors text-xs text-gray-600 whitespace-nowrap"
-                    >
-                      Xóa bộ lọc
-                    </button>
-                  </div>
-                )}
-
-                {/* Advanced Filters - Luôn hiển thị */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Số điện thoại
-                    </label>
-                    <SearchInput
-                      placeholder="Nhập số điện thoại..."
-                      defaultValue={localFilters.phone || ""}
-                      onChange={(value) => handleLocalFilterChange("phone", value)}
-                      className="w-full !h-9 !max-h-9"
-                      debounceDelay={0}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Tên khách hàng
-                    </label>
-                    <SearchInput
-                      placeholder="Nhập tên khách hàng..."
-                      defaultValue={localFilters.customerName || ""}
-                      onChange={(value) => handleLocalFilterChange("customerName", value)}
-                      className="w-full !h-9 !max-h-9"
-                      debounceDelay={0}
-                    />
-                  </div>
-
-                  {/* Nguồn dữ liệu (Flow) */}
-                  {flowOptions.length > 0 && (
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Nguồn dữ liệu
-                      </label>
-                      <DefaultSelectDropdown<{ flowId: string; flowName: string }>
-                        options={flowOptions}
-                        value={selectedFlow ? getFlowValue(selectedFlow) : null}
-                        onChange={(flow) => handleLocalFilterChange("flowId", flow ? flow.flowId : null)}
-                        getLabel={getFlowLabel}
-                        getValue={getFlowValue}
-                        placeholder="Chọn flow"
-                        allowClear
-                        buttonClassName="h-9 !py-0 !text-sm"
-                      />
+      <MiniPresence isOpen={isDropdownOpen} initialOpen={false}>
+        {({ state, onTransitionEnd }) => (
+          <div className="absolute top-full left-0 mt-2 z-50 w-[1200px]">
+            {/* Shadow giả - không animate để tránh repaint */}
+            <div
+              className="absolute inset-0 rounded-sm pointer-events-none"
+              style={{
+                boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
+              }}
+              aria-hidden="true"
+            />
+            <div
+              className={clsx(
+                "presence-slide motion-item relative bg-white border border-line rounded-sm h-[660px] max-h-[calc(100vh-120px)] overflow-y-auto",
+                {
+                  "presence-slide--enter": state === "enter",
+                  "presence-slide--exit": state === "exit",
+                }
+              )}
+              onTransitionEnd={onTransitionEnd}
+            >
+              <div className="p-4 space-y-4">
+                {/* Advanced Search Section - Hiển thị trước */}
+                <div className="bg-white space-y-3">
+                  {/* Clear Filters Button */}
+                  {hasActiveFilters && (
+                    <div className="flex justify-end">
+                      <button
+                        onClick={handleClearFilters}
+                        className="px-3 py-1.5 rounded border border-line bg-white hover:bg-gray-50 transition-colors text-xs text-gray-600 whitespace-nowrap"
+                      >
+                        Xóa bộ lọc
+                      </button>
                     </div>
                   )}
 
-                  {/* Nhóm */}
-                  {allGroupOptions.length > 0 && (
+                  {/* Advanced Filters - Luôn hiển thị */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Nhóm
+                        Số điện thoại
                       </label>
-                      <DefaultSelectDropdown
-                        options={groupOptions}
-                        value={selectedGroup ? getGroupValue(selectedGroup) : null}
-                        onChange={(group) => handleLocalFilterChange("groupId", group ? group.groupId : null)}
-                        getLabel={getGroupLabel}
-                        getValue={getGroupValue}
-                        placeholder={localFilters.flowId ? "Chọn nhóm trong flow" : "Chọn nhóm"}
-                        allowClear
-                        buttonClassName="h-9 !py-0 !text-sm"
+                      <SearchInput
+                        placeholder="Nhập số điện thoại..."
+                        defaultValue={localFilters.phone || ""}
+                        onChange={(value) => handleLocalFilterChange("phone", value)}
+                        className="w-full !h-9 !max-h-9"
+                        debounceDelay={0}
                       />
                     </div>
-                  )}
 
-                  {/* Người đảm nhận */}
-                  {filteredUserOptions.length > 0 && (
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Người đảm nhận
+                        Tên khách hàng
                       </label>
-                      <DefaultSelectDropdown<UserInGroup>
-                        options={filteredUserOptions}
-                        value={selectedAssignedUser ? getUserValue(selectedAssignedUser) : null}
-                        onChange={(user) => handleLocalFilterChange("assignedUserId", user ? user.userId : null)}
-                        getLabel={getUserLabel}
-                        getValue={getUserValue}
-                        placeholder={localFilters.groupId ? "Chọn người đảm nhận trong nhóm" : "Chọn người đảm nhận"}
-                        allowClear
-                        buttonClassName="h-9 !py-0 !text-sm"
+                      <SearchInput
+                        placeholder="Nhập tên khách hàng..."
+                        defaultValue={localFilters.customerName || ""}
+                        onChange={(value) => handleLocalFilterChange("customerName", value)}
+                        className="w-full !h-9 !max-h-9"
+                        debounceDelay={0}
                       />
                     </div>
-                  )}
 
-                  {/* Nhân viên marketing */}
-                  {userOptions.length > 0 && (
+                    {/* Nguồn dữ liệu (Flow) */}
+                    {flowOptions.length > 0 && (
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                          Nguồn dữ liệu
+                        </label>
+                        <DefaultSelectDropdown<{ flowId: string; flowName: string }>
+                          options={flowOptions}
+                          value={selectedFlow ? getFlowValue(selectedFlow) : null}
+                          onChange={(flow) => handleLocalFilterChange("flowId", flow ? flow.flowId : null)}
+                          getLabel={getFlowLabel}
+                          getValue={getFlowValue}
+                          placeholder="Chọn flow"
+                          allowClear
+                          buttonClassName="h-9 !py-0 !text-sm"
+                        />
+                      </div>
+                    )}
+
+                    {/* Nhóm */}
+                    {allGroupOptions.length > 0 && (
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                          Nhóm
+                        </label>
+                        <DefaultSelectDropdown
+                          options={groupOptions}
+                          value={selectedGroup ? getGroupValue(selectedGroup) : null}
+                          onChange={(group) => handleLocalFilterChange("groupId", group ? group.groupId : null)}
+                          getLabel={getGroupLabel}
+                          getValue={getGroupValue}
+                          placeholder={localFilters.flowId ? "Chọn nhóm trong flow" : "Chọn nhóm"}
+                          allowClear
+                          buttonClassName="h-9 !py-0 !text-sm"
+                        />
+                      </div>
+                    )}
+
+                    {/* Người đảm nhận */}
+                    {filteredUserOptions.length > 0 && (
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                          Người đảm nhận
+                        </label>
+                        <DefaultSelectDropdown<UserInGroup>
+                          options={filteredUserOptions}
+                          value={selectedAssignedUser ? getUserValue(selectedAssignedUser) : null}
+                          onChange={(user) => handleLocalFilterChange("assignedUserId", user ? user.userId : null)}
+                          getLabel={getUserLabel}
+                          getValue={getUserValue}
+                          placeholder={localFilters.groupId ? "Chọn người đảm nhận trong nhóm" : "Chọn người đảm nhận"}
+                          allowClear
+                          buttonClassName="h-9 !py-0 !text-sm"
+                        />
+                      </div>
+                    )}
+
+                    {/* Nhân viên marketing */}
+                    {userOptions.length > 0 && (
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                          Nhân viên marketing
+                        </label>
+                        <DefaultSelectDropdown<UserInGroup>
+                          options={userOptions}
+                          value={selectedAdsUser ? getUserValue(selectedAdsUser) : null}
+                          onChange={(user) => handleLocalFilterChange("adsUserId", user ? user.userId : null)}
+                          getLabel={getUserLabel}
+                          getValue={getUserValue}
+                          placeholder="Chọn nhân viên marketing"
+                          allowClear
+                          buttonClassName="h-9 !py-0 !text-sm"
+                        />
+                      </div>
+                    )}
+
+                    {/* Có đơn hàng / Không có đơn hàng */}
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Nhân viên marketing
+                        Đơn hàng
                       </label>
-                      <DefaultSelectDropdown<UserInGroup>
-                        options={userOptions}
-                        value={selectedAdsUser ? getUserValue(selectedAdsUser) : null}
-                        onChange={(user) => handleLocalFilterChange("adsUserId", user ? user.userId : null)}
-                        getLabel={getUserLabel}
-                        getValue={getUserValue}
-                        placeholder="Chọn nhân viên marketing"
-                        allowClear
-                        buttonClassName="h-9 !py-0 !text-sm"
-                      />
-                    </div>
-                  )}
-
-                  {/* Có đơn hàng / Không có đơn hàng */}
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Đơn hàng
-                    </label>
-                    <DefaultSelectDropdown<{ label: string; value: boolean }>
-                      options={[
-                        { label: "Có đơn hàng", value: true },
-                        { label: "Không có đơn hàng", value: false },
-                      ]}
-                      value={localFilters.hasOrder !== undefined ? localFilters.hasOrder : null}
-                      onChange={(option) => handleLocalFilterChange("hasOrder", option ? option.value : undefined)}
-                      getLabel={(opt) => opt.label}
-                      getValue={(opt) => opt.value}
-                      placeholder="Chọn trạng thái đơn hàng"
-                      allowClear
-                      buttonClassName="h-9 !py-0 !text-sm"
-                    />
-                  </div>
-
-                  {/* Chưa tương tác / Đã tương tác */}
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Tương tác
-                    </label>
-                    <DefaultSelectDropdown<{ label: string; value: boolean }>
-                      options={[
-                        { label: "Chưa tương tác", value: true },
-                        { label: "Đã tương tác", value: false },
-                      ]}
-                      value={localFilters.isPendingInteraction !== undefined ? localFilters.isPendingInteraction : null}
-                      onChange={(option) => handleLocalFilterChange("isPendingInteraction", option ? option.value : undefined)}
-                      getLabel={(opt) => opt.label}
-                      getValue={(opt) => opt.value}
-                      placeholder="Chọn trạng thái tương tác"
-                      allowClear
-                      buttonClassName="h-9 !py-0 !text-sm"
-                    />
-                  </div>
-
-                  {/* Sắp xếp theo */}
-                  <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
-                      Sắp xếp theo
-                    </label>
-                    <DefaultSelectDropdown<{ label: string; value: TelesalesTaskOrderBy }>
-                      options={[
-                        { label: "Ngày tạo", value: TelesalesTaskOrderBy.CREATED_AT },
-                        { label: "Ngày cập nhật", value: TelesalesTaskOrderBy.UPDATED_AT },
-                      ]}
-                      value={localFilters.orderBy || null}
-                      onChange={(option) => handleLocalFilterChange("orderBy", option ? option.value : undefined)}
-                      getLabel={(opt) => opt.label}
-                      getValue={(opt) => opt.value}
-                      placeholder="Chọn sắp xếp"
-                      allowClear
-                      buttonClassName="h-9 !py-0 !text-sm"
-                    />
-                  </div>
-
-                  {/* Hướng sắp xếp */}
-                  {localFilters.orderBy && (
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Hướng sắp xếp
-                      </label>
-                      <DefaultSelectDropdown<{ label: string; value: TelesalesTaskOrderDirection }>
+                      <DefaultSelectDropdown<{ label: string; value: boolean }>
                         options={[
-                          { label: "Tăng dần", value: TelesalesTaskOrderDirection.ASC },
-                          { label: "Giảm dần", value: TelesalesTaskOrderDirection.DESC },
+                          { label: "Có đơn hàng", value: true },
+                          { label: "Không có đơn hàng", value: false },
                         ]}
-                        value={localFilters.orderDirection || TelesalesTaskOrderDirection.ASC}
-                        onChange={(option) => handleLocalFilterChange("orderDirection", option ? option.value : TelesalesTaskOrderDirection.ASC)}
+                        value={localFilters.hasOrder !== undefined ? localFilters.hasOrder : null}
+                        onChange={(option) => handleLocalFilterChange("hasOrder", option ? option.value : undefined)}
                         getLabel={(opt) => opt.label}
                         getValue={(opt) => opt.value}
-                        placeholder="Chọn hướng sắp xếp"
+                        placeholder="Chọn trạng thái đơn hàng"
+                        allowClear
                         buttonClassName="h-9 !py-0 !text-sm"
                       />
                     </div>
-                  )}
-                </div>
-              </div>
 
-              {/* Statistics Section - Hiển thị sau */}
-              {statistics?.statistics && statistics.statistics.length > 0 && (
-                <div className="border-t border-line pt-4">
-                  <div className="flex flex-wrap gap-2">
-                    {statistics.statistics.map((stat) => {
-                      const isSelected = filters.statusIds?.includes(stat.statusId)
-                      const pending = Number(stat.pendingInteractionCount)
+                    {/* Chưa tương tác / Đã tương tác */}
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Tương tác
+                      </label>
+                      <DefaultSelectDropdown<{ label: string; value: boolean }>
+                        options={[
+                          { label: "Chưa tương tác", value: true },
+                          { label: "Đã tương tác", value: false },
+                        ]}
+                        value={localFilters.isPendingInteraction !== undefined ? localFilters.isPendingInteraction : null}
+                        onChange={(option) => handleLocalFilterChange("isPendingInteraction", option ? option.value : undefined)}
+                        getLabel={(opt) => opt.label}
+                        getValue={(opt) => opt.value}
+                        placeholder="Chọn trạng thái tương tác"
+                        allowClear
+                        buttonClassName="h-9 !py-0 !text-sm"
+                      />
+                    </div>
 
-                      // Format pending number
-                      const formattedPending =
-                        pending >= 10000
-                          ? `${Math.floor(pending / 1000)}k+`
-                          : pending >= 1000
-                            ? `${Math.floor(pending / 1000)}k+`
-                            : pending >= 100
-                              ? "99+"
-                              : pending
+                    {/* Sắp xếp theo */}
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Sắp xếp theo
+                      </label>
+                      <DefaultSelectDropdown<{ label: string; value: TelesalesTaskOrderBy }>
+                        options={[
+                          { label: "Ngày tạo", value: TelesalesTaskOrderBy.CREATED_AT },
+                          { label: "Ngày cập nhật", value: TelesalesTaskOrderBy.UPDATED_AT },
+                        ]}
+                        value={localFilters.orderBy || null}
+                        onChange={(option) => handleLocalFilterChange("orderBy", option ? option.value : undefined)}
+                        getLabel={(opt) => opt.label}
+                        getValue={(opt) => opt.value}
+                        placeholder="Chọn sắp xếp"
+                        allowClear
+                        buttonClassName="h-9 !py-0 !text-sm"
+                      />
+                    </div>
 
-                      return (
-                        <button
-                          key={stat.statusId}
-                          type="button"
-                          tabIndex={-1}
-                          onClick={() => handleStatusBadgeClick(stat.statusId)}
-                          className={clsx(
-                            "group outline-none relative flex items-center rounded-sm border text-[0.775rem] font-medium transition-all",
-                            isSelected
-                              ? "bg-blue-50 border-blue-400 text-blue-700 shadow-sm"
-                              : "bg-white border-gray-200 text-slate-700 hover:bg-gray-50"
-                          )}
-                        >
-                          {/* total count */}
-                          <p className={clsx("font-medium text-[0.775rem] py-1 px-3 select-none")}>
-                            {stat.totalCount}
-                          </p>
-
-                          {/* label */}
-                          <p
-                            className={clsx(
-                              "flex items-center justify-between font-medium pl-2 py-1 border-l transition-all select-none",
-                              pending ? "pr-2" : "pr-4",
-                              isSelected
-                                ? "border-blue-400 text-blue-700"
-                                : "border-gray-200 text-slate-700"
-                            )}
-                          >
-                            <span className="relative top-[0.5px]">
-                              {stat.statusLabel}
-                            </span>
-                          </p>
-                          {/* pending notify badge */}
-                          {pending > 0 && (
-                            <span className="bg-red-400/10 text-red-700 border-l border-l-red-50 text-[0.775rem] py-1 px-3  min-w-[16px] text-center">
-                              {formattedPending}
-                            </span>
-                          )}
-                        </button>
-                      )
-                    })}
+                    {/* Hướng sắp xếp */}
+                    {localFilters.orderBy && (
+                      <div>
+                        <label className="block text-xs font-medium text-gray-700 mb-1">
+                          Hướng sắp xếp
+                        </label>
+                        <DefaultSelectDropdown<{ label: string; value: TelesalesTaskOrderDirection }>
+                          options={[
+                            { label: "Tăng dần", value: TelesalesTaskOrderDirection.ASC },
+                            { label: "Giảm dần", value: TelesalesTaskOrderDirection.DESC },
+                          ]}
+                          value={localFilters.orderDirection || TelesalesTaskOrderDirection.ASC}
+                          onChange={(option) => handleLocalFilterChange("orderDirection", option ? option.value : TelesalesTaskOrderDirection.ASC)}
+                          getLabel={(opt) => opt.label}
+                          getValue={(opt) => opt.value}
+                          placeholder="Chọn hướng sắp xếp"
+                          buttonClassName="h-9 !py-0 !text-sm"
+                        />
+                      </div>
+                    )}
                   </div>
                 </div>
-              )}
+
+                {/* Statistics Section - Hiển thị sau */}
+                {statistics?.statistics && statistics.statistics.length > 0 && (
+                  <div className="border-t border-line pt-4">
+                    <div className="flex flex-wrap gap-2">
+                      {statistics.statistics.map((stat: any) => {
+                        const isSelected = filters.statusIds?.includes(stat.statusId)
+                        const pending = Number(stat.pendingInteractionCount)
+
+                        // Format pending number
+                        const formattedPending =
+                          pending >= 10000
+                            ? `${Math.floor(pending / 1000)}k+`
+                            : pending >= 1000
+                              ? `${Math.floor(pending / 1000)}k+`
+                              : pending >= 100
+                                ? "99+"
+                                : pending
+
+                        return (
+                          <button
+                            key={stat.statusId}
+                            type="button"
+                            tabIndex={-1}
+                            onClick={() => handleStatusBadgeClick(stat.statusId)}
+                            className={clsx(
+                              "group outline-none relative flex items-center rounded-sm border text-[0.775rem] font-medium transition-all",
+                              isSelected
+                                ? "bg-blue-50 border-blue-400 text-blue-700 shadow-sm"
+                                : "bg-white border-gray-200 text-slate-700 hover:bg-gray-50"
+                            )}
+                          >
+                            {/* total count */}
+                            <p className={clsx("font-medium text-[0.775rem] py-1 px-3 select-none")}>
+                              {stat.totalCount}
+                            </p>
+
+                            {/* label */}
+                            <p
+                              className={clsx(
+                                "flex items-center justify-between font-medium pl-2 py-1 border-l transition-all select-none",
+                                pending ? "pr-2" : "pr-4",
+                                isSelected
+                                  ? "border-blue-400 text-blue-700"
+                                  : "border-gray-200 text-slate-700"
+                              )}
+                            >
+                              <span className="relative top-[0.5px]">
+                                {stat.statusLabel}
+                              </span>
+                            </p>
+                            {/* pending notify badge */}
+                            {pending > 0 && (
+                              <span className="bg-red-400/10 text-red-700 border-l border-l-red-50 text-[0.775rem] py-1 px-3  min-w-[16px] text-center">
+                                {formattedPending}
+                              </span>
+                            )}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </MiniPresence>
     </div>
   )
 }

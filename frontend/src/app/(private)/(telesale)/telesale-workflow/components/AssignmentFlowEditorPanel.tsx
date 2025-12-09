@@ -32,6 +32,7 @@ import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { getAllProducts } from "@/features/products/services/product-service"
 import { Product } from "@/features/products/types/product.types"
+import { getFacebookPictureUrl } from "@/lib/constants/facebook"
 
 type AssignmentFlowEditorPanelProps = {
   action: "add" | "edit"
@@ -570,6 +571,14 @@ export default function AssignmentFlowEditorPanel({
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
+    
+    // Đóng tất cả dropdown đang mở trước khi submit để tránh lỗi insertBefore
+    // Dispatch custom event để tất cả dropdown đóng
+    window.dispatchEvent(new CustomEvent("close-all-dropdowns"))
+    
+    // Đợi một chút để dropdown đóng hoàn toàn trước khi submit
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    
     setIsSubmitting(true)
 
     try {
@@ -888,7 +897,7 @@ export default function AssignmentFlowEditorPanel({
         )}
 
         <div className="rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 flex gap-2">
-          <FiAlertTriangle className="mt-[1px] flex-shrink-0" size={14} />
+          <FiAlertTriangle className="mt-[1px] shrink-0" size={14} />
           <p>
             Khi lưu cấu hình, các page đã chọn sẽ chỉ phân phối về những thành viên bên
             dưới. Một page chỉ thuộc một cấu hình.
@@ -1054,9 +1063,7 @@ function ChannelList({
           <div className="divide-y divide-line">
             {channels.map((channel) => {
               const isSelected = selectedChannelIds.includes(channel.channelId)
-              const avatarUrl = channel.providerId
-                ? `https://graph.facebook.com/v19.0/${channel.providerId}/picture?type=large`
-                : null
+              const avatarUrl = channel.providerId ? getFacebookPictureUrl(channel.providerId, "large") : null
               return (
                 <button
                   key={channel.channelId}
@@ -1066,7 +1073,7 @@ function ChannelList({
                     }`}
                 >
                   {avatarUrl && (
-                    <div className="flex-shrink-0">
+                    <div className="shrink-0">
                       <Image
                         src={avatarUrl}
                         alt={channel.providerName || ""}
@@ -1086,7 +1093,7 @@ function ChannelList({
                     )}
                   </div>
                   {isSelected && (
-                    <div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                    <div className="shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                       <div className="w-2 h-2 rounded-full bg-white" />
                     </div>
                   )}
@@ -1186,7 +1193,7 @@ function GroupList({
                   className={`w-full p-3 text-left hover:bg-slate-50 transition-colors flex items-center gap-3 ${isSelected ? "bg-primary/5 border-l-2 border-l-primary" : ""
                     }`}
                 >
-                  <div className="flex-shrink-0 w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
+                  <div className="shrink-0 w-6 h-6 rounded-full bg-slate-100 flex items-center justify-center">
                     <span className="text-xs font-semibold text-slate-600">{index + 1}</span>
                   </div>
                   <div className="flex-1 min-w-0">
@@ -1200,7 +1207,7 @@ function GroupList({
                     </div>
                   </div>
                   {isSelected && (
-                    <div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                    <div className="shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                       <div className="w-2 h-2 rounded-full bg-white" />
                     </div>
                   )}
@@ -1297,7 +1304,7 @@ function UsersByGroupList({
                 </div>
               </div>
               <div className="rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 flex gap-2">
-                <FiAlertTriangle className="mt-[1px] flex-shrink-0" size={14} />
+                <FiAlertTriangle className="mt-[1px] shrink-0" size={14} />
                 <p>
                   Nhóm này không có thành viên nào. Vui lòng thêm thành viên vào nhóm trước khi sử dụng.
                 </p>
@@ -1466,7 +1473,7 @@ function UsersByGroupList({
                       >
                         {showInfoIcon && (
                           <FiAlertTriangle
-                            className="text-amber-600 flex-shrink-0"
+                            className="text-amber-600 shrink-0"
                             size={14}
                           />
                         )}
@@ -1748,7 +1755,7 @@ function ProductList({
                     )}
                   </div>
                   {isSelected && (
-                    <div className="flex-shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                    <div className="shrink-0 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                       <div className="w-2 h-2 rounded-full bg-white" />
                     </div>
                   )}

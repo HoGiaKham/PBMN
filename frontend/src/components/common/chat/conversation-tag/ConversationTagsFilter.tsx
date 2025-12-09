@@ -104,7 +104,7 @@ export default function ConversationTagsFilter({
 
                       {/* Tag Color */}
                       <div
-                        className="w-3 h-3 rounded-full flex-shrink-0"
+                        className="w-3 h-3 rounded-full shrink-0"
                         style={{ backgroundColor: tag.color }}
                       />
 

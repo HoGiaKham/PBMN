@@ -2,7 +2,7 @@
 
 import SearchInput from "@/components/common/form/SearchInput"
 import clsx from "clsx"
-import { AnimatePresence, motion } from "framer-motion"
+import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import * as styles from "./dropdownStyles"
@@ -163,6 +163,26 @@ export default function DefaultSelectDropdown<T>({
     }
   }, [open])
 
+  // Cleanup: Đóng dropdown khi component unmount để tránh lỗi insertBefore
+  useEffect(() => {
+    return () => {
+      setOpen(false)
+    }
+  }, [])
+
+  // Lắng nghe event để đóng dropdown khi form submit hoặc component unmount
+  useEffect(() => {
+    const handleCloseAll = () => {
+      if (open) {
+        setOpen(false)
+      }
+    }
+    window.addEventListener("close-all-dropdowns", handleCloseAll)
+    return () => {
+      window.removeEventListener("close-all-dropdowns", handleCloseAll)
+    }
+  }, [open])
+
   useEffect(() => {
     if (!open) setQuery("")
   }, [open])
@@ -277,15 +297,21 @@ function DropdownContent<T>({
   contentMaxHeight,
 }: DropdownContentProps<T>) {
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
+    <MiniPresence isOpen={open}>
+      {({ state, onTransitionEnd }) => (
+        <div
+          key="dropdown-content"
           ref={popRef}
-          initial={{ opacity: 0, y: -6, scale: 0.98 }}
-          animate={{ opacity: 1, y: usePortal ? 0 : 6, scale: 1 }}
-          exit={{ opacity: 0, y: -6, scale: 0.98 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
-          className={clsx(styles.popup, dropdownClassName)}
+          className={clsx(
+            "presence-slide-top motion-item",
+            styles.popup,
+            dropdownClassName,
+            {
+              "presence-slide-top--enter": state === "enter",
+              "presence-slide-top--exit": state === "exit",
+            }
+          )}
+          onTransitionEnd={onTransitionEnd}
           style={
             usePortal
               ? {
@@ -297,7 +323,7 @@ function DropdownContent<T>({
                 width: `${dropdownPosition.width}px`,
                 zIndex: 9999,
               }
-              : undefined
+              : {}
           }
         >
           {searchable && (
@@ -388,8 +414,8 @@ function DropdownContent<T>({
               })
             )}
           </div>
-        </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </MiniPresence>
   )
 }

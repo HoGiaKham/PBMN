@@ -263,7 +263,7 @@ const OrderForm = memo(({
             {/* Products Section - Top */}
             <div className="flex-1 min-h-0 flex flex-col border-b border-line">
               <section className="h-full overflow-y-hidden flex flex-col">
-                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 flex-shrink-0">
+                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 shrink-0">
                   <div>
                     <p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
                       Sản phẩm
@@ -428,10 +428,10 @@ const OrderForm = memo(({
             </div>
 
             {/* Payment & Summary Section - Bottom Grid */}
-            <div className="grid grid-cols-2 gap-0 flex-shrink-0">
+            <div className="grid grid-cols-2 gap-0 shrink-0">
               {/* Payment Section - Left */}
               <div className="flex flex-col border-r border-line">
-                <header className="border-b border-line px-4 py-3 flex-shrink-0">
+                <header className="border-b border-line px-4 py-3 shrink-0">
                   <p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
                     Thanh toán & vận chuyển
                   </p>
@@ -490,7 +490,7 @@ const OrderForm = memo(({
 
               {/* Summary Section - Right */}
               <div className="flex flex-col">
-                <header className="border-b border-line flex items-center justify-between px-4 py-3 flex-shrink-0">
+                <header className="border-b border-line flex items-center justify-between px-4 py-3 shrink-0">
                   <div>
                     <p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
                       Tổng tiền

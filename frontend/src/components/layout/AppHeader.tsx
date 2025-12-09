@@ -5,7 +5,7 @@ import { useHeader } from "@/context/HeaderContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { useLogout } from "@/hooks/useLogout"
 import clsx from "clsx"
-import { AnimatePresence, motion } from "framer-motion"
+import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import { useRouter } from "next/navigation"
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
@@ -135,7 +135,7 @@ export default function AppHeader() {
             headerContent
           ) : (
             <div className="relative flex items-center border border-line rounded-df pl-2 py-2 h-[38px] max-h-[38px] bg-white transition-all duration-300 w-[400px]">
-              <Search className="w-5 h-5 mr-2 text-slate-500 flex-shrink-0" />
+              <Search className="w-5 h-5 mr-2 text-slate-500 shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
@@ -219,25 +219,27 @@ function UserDropdown() {
         onClick={() => setOpen((v) => !v)}
         className="flex items-center"
       >
-        <div className="w-[38px] h-[38px] rounded-df bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center flex-shrink-0 shadow-md">
+        <div className="w-[38px] h-[38px] rounded-df bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center shrink-0 shadow-md">
           <UserRound size={20} />
         </div>
       </button>
 
-      {open && (
-        <AnimatePresence>
-          <motion.div
-            key="dropdown"
-            initial={{ opacity: 0, scale: 0.95, y: -10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="absolute right-0 mt-2 w-[260px] bg-white border border-line rounded-df shadow-lg z-50"
+      <MiniPresence isOpen={open} initialOpen={false}>
+        {({ state, onTransitionEnd }) => (
+          <div
+            className={clsx(
+              "presence-slide-top motion-item absolute right-0 mt-2 w-[260px] bg-white border border-line rounded-df shadow-lg z-50",
+              {
+                "presence-slide-top--enter": state === "enter",
+                "presence-slide-top--exit": state === "exit",
+              }
+            )}
+            onTransitionEnd={onTransitionEnd}
           >
             {/* User Info */}
             <div className="px-3 py-3 border-b border-line">
               <div className="flex items-center gap-2.5">
-                <div className="w-[40px] h-[40px] rounded-full bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center text-white flex-shrink-0 shadow-sm">
+                <div className="w-[40px] h-[40px] rounded-full bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center text-white shrink-0 shadow-sm">
                   <UserRound size={22} />
                 </div>
                 <div className="flex-1 overflow-hidden">
@@ -258,7 +260,7 @@ function UserDropdown() {
                   {currentUser.roles.map((role) => (
                     <span
                       key={role}
-                      className="text-nowrap cursor-default text-xs font-medium leading-none py-1.5 px-2.5 border border-line rounded bg-gray-50 flex-shrink-0"
+                      className="text-nowrap cursor-default text-xs font-medium leading-none py-1.5 px-2.5 border border-line rounded bg-gray-50 shrink-0"
                     >
                       {role}
                     </span>
@@ -288,9 +290,9 @@ function UserDropdown() {
                 </button>
               </li>
             </ul>
-          </motion.div>
-        </AnimatePresence>
-      )}
+          </div>
+        )}
+      </MiniPresence>
     </div>
   )
 }

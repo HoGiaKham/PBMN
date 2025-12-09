@@ -46,7 +46,7 @@ export interface ShipmentSubmitPayload {
  * Form props
  */
 export interface OrderShipmentFormProps {
-  order: Order | null
+  orderId: string
   configs: IntegrationConfig[]
   loadingConfigs: boolean
   onSubmit: () => Promise<void>  // Callback sau khi submit thành công

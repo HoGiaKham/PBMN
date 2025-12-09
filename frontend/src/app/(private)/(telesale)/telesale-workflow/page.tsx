@@ -53,7 +53,7 @@ function Layout() {
       <div className="mt-[var(--header-section-height)]">
         <div className="w-full flex h-screen-minus-header-section">
           {/* Fixed Sidebar */}
-          <div className="w-[350px] h-screen-minus-header-section relative flex-shrink-0">
+          <div className="w-[350px] h-screen-minus-header-section relative shrink-0">
             <div className="absolute top-0 left-0 w-full h-full">
               <TelesaleSidebar />
             </div>
@@ -61,10 +61,10 @@ function Layout() {
 
           {/* Scrollable Main Content */}
           <div className="h-screen-minus-header-section flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
-            {tab === "task-flow" && <AssignmentFlowTab />}
-            {tab === "task-activity" && <TaskActivityTab />}
-            {tab === "task-status" && <TaskStatusTab />}
-            {tab === "task-action" && <TaskActionTab />}
+            {tab === "task-flow" && <AssignmentFlowTab key="task-flow" />}
+            {tab === "task-activity" && <TaskActivityTab key="task-activity" />}
+            {tab === "task-status" && <TaskStatusTab key="task-status" />}
+            {tab === "task-action" && <TaskActionTab key="task-action" />}
           </div>
         </div>
       </div>

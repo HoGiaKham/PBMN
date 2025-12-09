@@ -75,7 +75,7 @@ function TelesalePageContent() {
       </div>
 
       {/* Footer */}
-      <div className="h-[60px] w-full border-t border-line bg-slate-50 flex-shrink-0">
+      <div className="h-[60px] w-full border-t border-line bg-slate-50 shrink-0">
         <div className="h-full px-4 flex items-center justify-between">
           {/* Left side: Status info */}
           <div className="flex items-center gap-4">

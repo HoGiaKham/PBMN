@@ -30,6 +30,7 @@ import {
 import CustomerModalForm from "./components/CustomerModalForm"
 import clsx from "clsx"
 import StatusBadge from "@/components/common/StatusBadge"
+import Badge from "@/components/common/Badge"
 
 // StatusTabs Component with overflow handling
 interface StatusTabsProps {
@@ -396,14 +397,12 @@ const CustomerTable = React.memo(function CustomerTable({
         render: (_: any, row: Customer) => {
           const config = CUSTOMER_SOURCE_CONFIG[row.source as keyof typeof CUSTOMER_SOURCE_CONFIG]
           return (
-            <span
-              className={clsx(
-                "inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium",
-                config?.color || "bg-gray-50 text-gray-700 ring-1 ring-gray-200",
-              )}
+            <Badge
+              colorClasses={config?.color || "bg-gray-50 text-gray-700 ring-1 ring-gray-200"}
+              className="rounded text-xs" // Override rounded-full và text size
             >
-              <span>{config?.label || row.source}</span>
-            </span>
+              {config?.label || row.source}
+            </Badge>
           )
         },
       },
@@ -414,14 +413,12 @@ const CustomerTable = React.memo(function CustomerTable({
         render: (_: any, row: Customer) => {
           const config = CUSTOMER_TYPE_CONFIG[row.type as keyof typeof CUSTOMER_TYPE_CONFIG]
           return (
-            <span
-              className={clsx(
-                "inline-flex items-center gap-1 px-2 py-1 rounded text-xs font-medium",
-                config?.color || "bg-gray-50 text-gray-700 ring-1 ring-gray-200",
-              )}
+            <Badge
+              colorClasses={config?.color || "bg-gray-50 text-gray-700 ring-1 ring-gray-200"}
+              className="rounded text-xs" // Override rounded-full và text size
             >
-              <span>{config?.label || row.type}</span>
-            </span>
+              {config?.label || row.type}
+            </Badge>
           )
         },
       },

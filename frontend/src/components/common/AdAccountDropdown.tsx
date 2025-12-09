@@ -1,10 +1,10 @@
 "use client"
 import { AccountWithAdChannels } from "@/features/account/types"
 import clsx from "clsx"
-import { AnimatePresence, motion } from "framer-motion"
 import { LuChevronRight as ChevronRight, LuFolderKanban as FolderKanban } from "react-icons/lu"
 import Image from "next/image"
 import { useEffect, useMemo, useRef, useState } from "react"
+import { MiniPresence } from "@/components/common/animations"
 
 type Props = {
   accounts?: AccountWithAdChannels[]
@@ -98,15 +98,16 @@ export default function AdAccountDropdown({
         </svg>
       </button>
 
-      <AnimatePresence>
-        {open && (
-          <motion.div
+      <MiniPresence isOpen={open}>
+        {({ state, onTransitionEnd }) => (
+          <div
             ref={popRef}
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
-            className="absolute z-50 mt-2 w-[900px] max-w-[95vw] rounded-md border border-gray-200 bg-white shadow-lg"
+            onTransitionEnd={onTransitionEnd}
+            className={clsx(
+              "presence-slide-top absolute z-50 mt-2 w-[900px] max-w-[95vw] rounded-md border border-gray-200 bg-white shadow-lg",
+              state === "enter" && "presence-slide-top--enter",
+              state === "exit" && "presence-slide-top--exit"
+            )}
           >
             <div className="p-3 border-b border-gray-200">
               <input
@@ -186,9 +187,9 @@ export default function AdAccountDropdown({
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </MiniPresence>
     </div>
   )
 }

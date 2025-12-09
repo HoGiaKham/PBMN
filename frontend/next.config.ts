@@ -12,7 +12,9 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "**.fbsbx.com", pathname: "/**" },
     ],
   },
-  // Optimize CSS loading to reduce preload warnings
+  // Optimize CSS loading
+  // Note: optimizeCss may cause preload warnings if page has loading states
+  // This is a harmless warning - CSS will be used when component renders
   experimental: {
     optimizeCss: true,
   },

@@ -162,7 +162,7 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                 >
                   <div
                     className={clsx(
-                      "p-2.5 rounded-sm flex-shrink-0",
+                      "p-2.5 rounded-sm shrink-0",
                       direction === "outbound" ? "bg-blue-500" : "bg-slate-500",
                     )}
                   >
@@ -197,7 +197,7 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
                       )}
                     </div>
                   </div>
-                  <div className="flex-shrink-0">
+                  <div className="shrink-0">
                     <Download
                       className={clsx(
                         "w-4 h-4",
