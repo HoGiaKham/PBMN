@@ -186,4 +186,14 @@ export class QuickReplyTemplateRepository
     }
     await this.repository.delete(ids);
   }
+
+  async getMaxOrderByChannelId(channelId: string): Promise<number> {
+    const result = await this.repository
+      .createQueryBuilder("template")
+      .select("MAX(template.order)", "maxOrder")
+      .where("template.channelId = :channelId", { channelId })
+      .getRawOne();
+
+    return result?.maxOrder ?? 0;
+  }
 }

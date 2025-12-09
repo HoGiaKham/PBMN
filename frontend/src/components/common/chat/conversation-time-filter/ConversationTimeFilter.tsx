@@ -158,7 +158,7 @@ export default function ConversationTimeFilter({
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute left-full top-0 ml-2 bg-white border border-line rounded-df shadow-lg z-50 flex">
+        <div className="absolute top-full left-0 mt-2 bg-white border border-line rounded-df shadow-lg z-50 flex">
           {/* Left Panel - Preset Options */}
           <div className="w-[160px] border-r border-line bg-slate-50">
             <div className="px-3 py-3 border-b border-line bg-white">

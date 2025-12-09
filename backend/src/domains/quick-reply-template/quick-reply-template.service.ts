@@ -146,10 +146,17 @@ export class QuickReplyTemplateService {
   ): Promise<QuickReplyTemplateEntity> {
     const { messages, ...templateData } = dto;
 
+    // Nếu không có order được chỉ định, tự động set order = max(order) + 1
+    let order = dto.order;
+    if (order === undefined || order === null) {
+      const maxOrder = await this.templateRepository.getMaxOrderByChannelId(dto.channelId);
+      order = maxOrder + 1;
+    }
+
     const template = await this.templateRepository.create({
       ...templateData,
       isActive: dto.isActive ?? true,
-      order: dto.order ?? 0,
+      order,
       createdBy: userId,
     });
 

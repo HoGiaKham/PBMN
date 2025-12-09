@@ -6,7 +6,7 @@ import { FacebookMessage } from "@/features/conversation/dtos"
 import { MessageType } from "@/lib/shared/enums/message.enum"
 import MessageAttachments from "@/components/common/chat/chat-section/message-render/MessageAttachments"
 import ReceiptTemplate from "@/components/common/chat/chat-section/message-render/ReceiptTemplate"
-import { LuLoader as Loader2 } from "react-icons/lu"
+import { LuLoader as Loader2, LuReply as Reply } from "react-icons/lu"
 import { memo, useMemo } from "react"
 import Image from "next/image"
 import { FiAlertCircle } from "react-icons/fi"
@@ -21,6 +21,7 @@ interface ChatMessageItemProps {
   isFirstInGroup?: boolean
   profilePictureUrl?: string
   accessToken?: string
+  onReplyClick?: () => void
 }
 
 // Memo component để chỉ rerender khi props thay đổi
@@ -34,6 +35,7 @@ const ChatMessageItem = memo(
     isFirstInGroup = true,
     profilePictureUrl,
     accessToken,
+    onReplyClick,
   }: ChatMessageItemProps) {
     // Memoize các giá trị tính toán để tránh tính lại không cần thiết
     const hasText = useMemo(() => Boolean(message.message?.trim()), [message.message])
@@ -193,9 +195,22 @@ const ChatMessageItem = memo(
                     </div>
                   )}
 
-                {/* Timestamp cho inbound - hiển thị absolute bên phải khi hover */}
+                {/* Timestamp và Reply button cho inbound - hiển thị absolute bên phải khi hover */}
                 {message.direction === "inbound" && (
-                  <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity">
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full pl-3 opacity-0 group-hover/message:opacity-100 transition-opacity flex items-center gap-2">
+                    {onReplyClick && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onReplyClick()
+                        }}
+                        className="p-1.5 rounded-md bg-white border border-slate-200 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600 text-slate-600 transition-all shadow-sm"
+                        title="Trả lời tin nhắn"
+                      >
+                        <Reply className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                     <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
                       {formatChatMessageTime(message.sentAt)}
                     </div>
@@ -327,7 +342,8 @@ const ChatMessageItem = memo(
       prevProps.dateSeparatorText === nextProps.dateSeparatorText &&
       prevProps.isFirstInGroup === nextProps.isFirstInGroup &&
       prevProps.profilePictureUrl === nextProps.profilePictureUrl &&
-      prevProps.accessToken === nextProps.accessToken
+      prevProps.accessToken === nextProps.accessToken &&
+      prevProps.onReplyClick === nextProps.onReplyClick
     )
   },
 )

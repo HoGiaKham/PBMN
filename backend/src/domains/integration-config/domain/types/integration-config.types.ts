@@ -33,6 +33,14 @@ export interface ViettelPostConfig extends BaseIntegrationConfig {
 }
 
 /**
+ * SPX (Shopee Express) Config
+ * - token: API token từ Shopee Express
+ */
+export interface SPXConfig extends BaseIntegrationConfig {
+  readonly _brand?: "SPX";
+}
+
+/**
  * MISA Config
  * - token: API key từ MISA
  */
@@ -47,5 +55,6 @@ export type IntegrationConfigData =
   | GHNConfig
   | GHTKConfig
   | ViettelPostConfig
+  | SPXConfig
   | MISAConfig;
 

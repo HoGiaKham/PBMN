@@ -56,4 +56,9 @@ export interface IQuickReplyTemplateRepository
    * Bulk delete templates theo IDs
    */
   bulkDelete(ids: string[]): Promise<void>;
+
+  /**
+   * Lấy order lớn nhất của templates trong một channel
+   */
+  getMaxOrderByChannelId(channelId: string): Promise<number>;
 }

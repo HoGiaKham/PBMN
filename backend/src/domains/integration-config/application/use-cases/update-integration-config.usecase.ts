@@ -5,7 +5,7 @@ import { UpdateIntegrationConfigDto } from "../dto/update-integration-config.dto
 import { IntegrationConfigEntity } from "../../domain/entities/integration-config.entity";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
-import { IntegrationConfigData, GHNConfig, GHTKConfig, ViettelPostConfig, MISAConfig } from "../../domain/types/integration-config.types";
+import { IntegrationConfigData, GHNConfig, GHTKConfig, ViettelPostConfig, SPXConfig, MISAConfig } from "../../domain/types/integration-config.types";
 
 @Injectable()
 export class UpdateIntegrationConfigUseCase {
@@ -89,6 +89,12 @@ export class UpdateIntegrationConfigUseCase {
           token: config.token,
         };
         return vtpConfig;
+      }
+      case IntegrationProvider.SPX: {
+        const spxConfig: SPXConfig = {
+          token: config.token,
+        };
+        return spxConfig;
       }
       case IntegrationProvider.MISA: {
         const misaConfig: MISAConfig = {

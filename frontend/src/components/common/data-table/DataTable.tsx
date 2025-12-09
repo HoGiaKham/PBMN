@@ -31,6 +31,8 @@ interface DataTableProps<T> {
   size?: DataTableSize // Kích thước table: default hoặc compact
   emptyMessage?: string
   getRowClassName?: (row: T, rowIndex: number) => string
+  hidePagination?: boolean // Ẩn phân trang và footer
+  hideIndexColumn?: boolean // Ẩn cột thứ tự (#)
 }
 
 function DataTableInner<T>({
@@ -45,6 +47,8 @@ function DataTableInner<T>({
   size = "default",
   emptyMessage = "Không có dữ liệu",
   getRowClassName,
+  hidePagination = false,
+  hideIndexColumn = false,
 }: DataTableProps<T>) {
   const [showLoading, setShowLoading] = useState(false)
 
@@ -83,15 +87,17 @@ function DataTableInner<T>({
         <table className="min-w-full border-separate border-spacing-0">
           <thead>
             <tr className={clsx("text-left", headerTextClass)}>
-              <th
-                className={clsx(
-                  "border-r border-line border-b sticky top-0 z-10 bg-slate-100 text-center",
-                  headerPaddingClass,
-                  indexWidthClass,
-                )}
-              >
-                #
-              </th>
+              {!hideIndexColumn && (
+                <th
+                  className={clsx(
+                    "border-r border-line border-b sticky top-0 z-10 bg-slate-100 text-center",
+                    headerPaddingClass,
+                    indexWidthClass,
+                  )}
+                >
+                  #
+                </th>
+              )}
               {columns.map((col) => (
                 <th
                   key={String(col.key)}
@@ -111,7 +117,7 @@ function DataTableInner<T>({
             {data.length === 0 ? (
               <tr>
                 <td
-                  colSpan={columns.length + 1}
+                  colSpan={hideIndexColumn ? columns.length : columns.length + 1}
                   className={clsx(
                     "font-semibold text-center text-slate-500",
                     emptyStateTextClass,
@@ -131,15 +137,17 @@ function DataTableInner<T>({
                     getRowClassName?.(row, rowIndex),
                   )}
                 >
-                  <td
-                    className={clsx(
-                      "border-line relative border-r border-b text-center",
-                      bodyPaddingClass,
-                      indexWidthClass,
-                    )}
-                  >
-                    {start + rowIndex}
-                  </td>
+                  {!hideIndexColumn && (
+                    <td
+                      className={clsx(
+                        "border-line relative border-r border-b text-center",
+                        bodyPaddingClass,
+                        indexWidthClass,
+                      )}
+                    >
+                      {hidePagination ? rowIndex + 1 : start + rowIndex}
+                    </td>
+                  )}
                   {columns.map((col) => (
                     <td
                       key={String(col.key)}
@@ -161,32 +169,34 @@ function DataTableInner<T>({
           </tbody>
         </table>
       </div>
-      <div className={clsx("flex justify-between items-center gap-10", footerPaddingClass)}>
-        <div className="min-w-max flex items-center gap-3">
-          <label className={clsx(BASE_LABEL_CLASS, "!font-medium min-w-max", footerTextClass)}>
-            Kết quả mỗi trang:
-          </label>
-          <SelectDropdown<number>
-            options={[10, 20, 50, 100, 200].map((v) => ({ label: v, value: v }))}
-            value={limit}
-            onChange={(v) => setLimit?.(v as number)}
-            buttonClassName={clsx(
-              isCompact ? "!py-0.5 !px-1.5 min-w-[80px] text-[0.75rem]" : "!py-1 !px-2 min-w-[90px]",
-            )}
-            position="top"
-          />
+      {!hidePagination && (
+        <div className={clsx("flex justify-between items-center gap-10", footerPaddingClass)}>
+          <div className="min-w-max flex items-center gap-3">
+            <label className={clsx(BASE_LABEL_CLASS, "!font-medium min-w-max", footerTextClass)}>
+              Kết quả mỗi trang:
+            </label>
+            <SelectDropdown<number>
+              options={[10, 20, 50, 100, 200].map((v) => ({ label: v, value: v }))}
+              value={limit}
+              onChange={(v) => setLimit?.(v as number)}
+              buttonClassName={clsx(
+                isCompact ? "!py-0.5 !px-1.5 min-w-[80px] text-[0.75rem]" : "!py-1 !px-2 min-w-[90px]",
+              )}
+              position="top"
+            />
+          </div>
+          <div className="flex items-center gap-10">
+            <p className={clsx("font-semibold text-slate-700", footerTextClass)}>
+              {start} - {end} trên tổng số {formatNumber(totalItems)}
+            </p>
+            <DataTablePagination
+              pageCount={pageCount}
+              currentPage={page}
+              onPageChange={onPageChange}
+            />
+          </div>
         </div>
-        <div className="flex items-center gap-10">
-          <p className={clsx("font-semibold text-slate-700", footerTextClass)}>
-            {start} - {end} trên tổng số {formatNumber(totalItems)}
-          </p>
-          <DataTablePagination
-            pageCount={pageCount}
-            currentPage={page}
-            onPageChange={onPageChange}
-          />
-        </div>
-      </div>
+      )}
     </div>
   )
 }

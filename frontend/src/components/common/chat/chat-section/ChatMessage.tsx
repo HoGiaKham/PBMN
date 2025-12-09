@@ -18,7 +18,6 @@ import { useChatScroll } from "@/hooks/useChatScroll"
 import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
 import { MessageType } from "@/lib/shared/enums/message.enum"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { MiniPresence } from "@/components/common/animations"
 import { FiAlertCircle } from "react-icons/fi"
 import { LuArrowDown as ArrowDown, LuLoader as Loader, LuX as X } from "react-icons/lu"
 
@@ -42,6 +41,9 @@ export default function ChatMessage({
   // Template messages state - lưu tất cả messages, mỗi message có thể edit được
   const [templateMessages, setTemplateMessages] = useState<TemplateMessage[]>([])
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0)
+
+  // Reply message state - lưu tin nhắn đang được reply
+  const [replyMessage, setReplyMessage] = useState<FacebookMessage | null>(null)
 
   const loadMoreTriggerRef = useRef<HTMLDivElement>(null)
   const lastMessageIdRef = useRef<string | undefined>(undefined)
@@ -170,6 +172,7 @@ export default function ChatMessage({
     setInput("")
     setTemplateMessages([])
     setCurrentMessageIndex(0)
+    setReplyMessage(null)
     setShowErrorNotification(true)
     isFirstLoadRef.current = true
     lastMessageIdRef.current = undefined
@@ -439,6 +442,8 @@ export default function ChatMessage({
       try {
         // Lưu snapshot của templateMessages để tránh index thay đổi khi remove
         const messagesSnapshot = [...templateMessages]
+        // Lưu replyId nếu có
+        const currentReplyId = replyMessage?.id || replyMessage?.messageId
 
         // Gửi từng message và remove ngay khi gửi thành công
         for (let i = 0; i < messagesSnapshot.length; i++) {
@@ -455,6 +460,7 @@ export default function ChatMessage({
                 channelId,
                 message: templateMsg.text?.trim() || undefined,
                 attachments: msgAttachments.length > 0 ? msgAttachments : undefined,
+                replyId: currentReplyId, // Chỉ gửi replyId cho message đầu tiên
               })
 
               // Nếu gửi thành công, remove message khỏi templateMessages ngay lập tức
@@ -482,6 +488,7 @@ export default function ChatMessage({
                     setCurrentMessageIndex(0)
                     setSelectedAttachments([])
                     setInput("")
+                    setReplyMessage(null) // Clear reply khi gửi xong
                   } else {
                     // Nếu currentMessageIndex vượt quá, set về message cuối cùng
                     setCurrentMessageIndex((prevIdx) =>
@@ -516,13 +523,19 @@ export default function ChatMessage({
 
     // Gửi message thông thường (không có template)
     if (!input.trim() && selectedAttachments.length === 0) return
-    await handleSend(input.trim() || undefined, selectedAttachments)
+    
+    // Lưu replyId nếu có
+    const currentReplyId = replyMessage?.id || replyMessage?.messageId
+    
+    await handleSend(input.trim() || undefined, selectedAttachments, currentReplyId)
     setInput("")
     setSelectedAttachments([])
+    setReplyMessage(null) // Clear reply sau khi gửi
   }, [
     input,
     selectedAttachments,
     templateMessages,
+    replyMessage,
     psid,
     conversationId,
     channelId,
@@ -591,6 +604,11 @@ export default function ChatMessage({
                     isFirstInGroup={msg.isFirstInGroup}
                     profilePictureUrl={selectedConversation?.profilePictureUrl}
                     accessToken={accessToken}
+                    onReplyClick={
+                      msg.direction === "inbound" && !msg.tempId
+                        ? () => setReplyMessage(msg)
+                        : undefined
+                    }
                   />
                 )
               })}
@@ -676,6 +694,8 @@ export default function ChatMessage({
           setCurrentMessageIndex((prev) => Math.min(templateMessages.length - 1, prev + 1))
         }
         onTemplatePrev={() => setCurrentMessageIndex((prev) => Math.max(0, prev - 1))}
+        replyMessage={replyMessage}
+        onReplyCancel={() => setReplyMessage(null)}
         channelId={channelId}
         channelMetadata={channelMetadata}
       />

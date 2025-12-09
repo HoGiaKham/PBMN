@@ -26,7 +26,11 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
   const { currentUser } = useAuthStore()
 
   const handleSend = useCallback(
-    async (messageText?: string, attachments?: Array<MessageAttachment>) => {
+    async (
+      messageText?: string,
+      attachments?: Array<MessageAttachment>,
+      replyId?: string,
+    ) => {
       // Validate: phải có message hoặc attachments
       if (
         ((!messageText || !messageText.trim()) && (!attachments || attachments.length === 0)) ||
@@ -69,6 +73,7 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
           channelId,
           message: messageText,
           attachments, // MessageAttachment format = Backend AttachmentInfo format
+          replyId, // Thêm replyId nếu có
         })
 
         if (response.success) {

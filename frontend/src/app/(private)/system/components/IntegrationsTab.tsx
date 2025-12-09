@@ -44,6 +44,15 @@ const integrationOptions: IntegrationOption[] = [
 		provider: IntegrationProvider.VIETTEL_POST,
 	},
 	{
+		id: "spx",
+		name: "Shopee Express",
+		initials: "SPX",
+		logo: "/images/logo-misa.png",
+		description: "Kết nối với Shopee Express để quản lý vận đơn, theo dõi trạng thái giao hàng và in mã vận đơn.",
+		tags: ["Vận chuyển"],
+		provider: IntegrationProvider.SPX,
+	},
+	{
 		id: "misa",
 		name: "MISA",
 		initials: "MS",

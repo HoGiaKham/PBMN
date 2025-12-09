@@ -19,6 +19,7 @@ export enum IntegrationProvider {
   GHN = "ghn", // Giao Hàng Nhanh
   GHTK = "ghtk", // Giao Hàng Tiết Kiệm
   VIETTEL_POST = "viettel_post", // Viettel Post
+  SPX = "spx", // Shopee Express
 
   // Accounting Providers
   MISA = "misa", // MISA Accounting
@@ -32,6 +33,7 @@ export const IntegrationProviderTypeMap: Record<IntegrationProvider, Integration
   [IntegrationProvider.GHN]: IntegrationType.SHIPPING,
   [IntegrationProvider.GHTK]: IntegrationType.SHIPPING,
   [IntegrationProvider.VIETTEL_POST]: IntegrationType.SHIPPING,
+  [IntegrationProvider.SPX]: IntegrationType.SHIPPING,
 
   // Accounting
   [IntegrationProvider.MISA]: IntegrationType.ACCOUNTING,
@@ -51,6 +53,7 @@ const IntegrationProviderNameMap: Record<IntegrationProvider, string> = {
   [IntegrationProvider.GHN]: "Giao Hàng Nhanh",
   [IntegrationProvider.GHTK]: "Giao Hàng Tiết Kiệm",
   [IntegrationProvider.VIETTEL_POST]: "Viettel Post",
+  [IntegrationProvider.SPX]: "Shopee Express",
   [IntegrationProvider.MISA]: "MISA",
 }
 
