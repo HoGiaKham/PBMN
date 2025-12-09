@@ -31,6 +31,8 @@ jobs:
       webhook: ${{ steps.filter.outputs.webhook }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # IMPORTANT — allow diff for paths-filter
 
       - id: filter
         uses: dorny/paths-filter@v3
@@ -42,6 +44,12 @@ jobs:
               - "frontend/**"
             webhook:
               - "webhook-service/**"
+
+      - name: Debug changed services
+        run: |
+          echo "Backend changed: ${{ steps.filter.outputs.backend }}"
+          echo "Frontend changed: ${{ steps.filter.outputs.frontend }}"
+          echo "Webhook changed: ${{ steps.filter.outputs.webhook }}"
 
   # =====================================================
   # 2) Build Backend (NO CACHE)
@@ -88,7 +96,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate timestamp
+      - name: Generate timestamp tag
         id: date
         run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
@@ -122,7 +130,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Generate timestamp
+      - name: Generate timestamp tag
         id: date
         run: echo "timestamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
@@ -146,7 +154,7 @@ jobs:
             ${{ env.NAMESPACE }}/${{ env.WEBHOOK_IMAGE }}:${{ steps.date.outputs.timestamp }}
 
   # =====================================================
-  # 5) Deploy only required services
+  # 5) Deploy only required services (NO unnecessary restart)
   # =====================================================
   deploy:
     needs: [changes, build-backend, build-frontend, build-webhook]
@@ -168,26 +176,32 @@ jobs:
           script: |
             set -e
 
-            echo "Login Docker Hub"
+            echo "Logging into Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
 
-            # ===== Deploy Backend =====
+            # ----- Backend deploy -----
             if [[ "${{ needs.changes.outputs.backend }}" == "true" ]]; then
+              echo "Deploying BACKEND..."
               cd /opt/phanbonmiennam.net/ads
               docker compose pull backend_1 backend_2
               docker compose up -d --no-deps backend_1 backend_2
             fi
 
-            # ===== Deploy Frontend =====
+            # ----- Frontend deploy -----
             if [[ "${{ needs.changes.outputs.frontend }}" == "true" ]]; then
+              echo "Deploying FRONTEND..."
               cd /opt/phanbonmiennam.net/ads
               docker compose pull frontend_1 frontend_2
               docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
             fi
 
-            # ===== Deploy Webhook =====
+            # ----- Webhook deploy -----
             if [[ "${{ needs.changes.outputs.webhook }}" == "true" ]]; then
+              echo "Deploying WEBHOOK..."
               cd /opt/phanbonmiennam.net/webhook-service
               docker compose pull webhook-service
               docker compose up -d --no-deps webhook-service
             fi
+
+            echo "Cleanup old images..."
+            docker image prune -af || true
