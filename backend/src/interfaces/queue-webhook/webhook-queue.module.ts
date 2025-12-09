@@ -7,6 +7,11 @@ import { QueueConfigs } from "./configs/queue.config";
 import { FacebookActionsModule } from "./processors/facebook/facebook-actions/facebook-actions.module";
 import { FacebookWebhookHandler } from "./processors/facebook/facebook-webhook.handler";
 import { FacebookWebhookDispatcherProcessor } from "./processors/webhook-facebook-dispatcher.processor";
+import { ShippingWebhookDispatcherProcessor } from "./processors/webhook-shipping-dispatcher.processor";
+import { GHNWebhookHandler } from "./processors/ghn/ghn-webhook.handler";
+import { GHTKWebhookHandler } from "./processors/ghtk/ghtk-webhook.handler";
+import { SPXWebhookHandler } from "./processors/spx/spx-webhook.handler";
+import { ViettelPostWebhookHandler } from "./processors/viettel-post/viettel-post-webhook.handler";
 import { WebhookProducersModule } from "./producers/webhook-producers.module";
 import { JobWebhookRegistry } from "./registry/job-registry.service";
 
@@ -39,13 +44,26 @@ import { JobWebhookRegistry } from "./registry/job-registry.service";
     JobWebhookRegistry,
     FacebookWebhookHandler,
     FacebookWebhookDispatcherProcessor,
+    ShippingWebhookDispatcherProcessor,
+    GHNWebhookHandler,
+    GHTKWebhookHandler,
+    SPXWebhookHandler,
+    ViettelPostWebhookHandler,
   ],
-})
+}) 
 export class WebhookQueueModule {
   constructor(
     private readonly registry: JobWebhookRegistry,
     facebookWebhookHandler: FacebookWebhookHandler,
+    ghnWebhookHandler: GHNWebhookHandler,
+    ghtkWebhookHandler: GHTKWebhookHandler,
+    spxWebhookHandler: SPXWebhookHandler,
+    viettelPostWebhookHandler: ViettelPostWebhookHandler,
   ) {
     this.registry.register(facebookWebhookHandler);
+    this.registry.register(ghnWebhookHandler);
+    this.registry.register(ghtkWebhookHandler);
+    this.registry.register(spxWebhookHandler);
+    this.registry.register(viettelPostWebhookHandler);
   }
 }

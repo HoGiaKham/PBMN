@@ -4,6 +4,7 @@ import { PrintLabelPayload, PrintLabelResult } from "src/application/shipping/po
 import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
 import { DataSource } from "typeorm";
 import { ViettelPostClient } from "../viettel-post.client";
+import { VIETTEL_POST_API_ENDPOINTS } from "../constants/viettel-post-api.constants";
 
 @Injectable()
 export class PrintLabelUseCase {
@@ -22,7 +23,6 @@ export class PrintLabelUseCase {
     const firstOrder = input.orders[0];
     const configRepo = this.dataSource.getRepository(IntegrationConfigEntity);
     const config = await configRepo.findOne({ where: { id: firstOrder.configId } });
-
     if (!config) {
       throw new Error(`Integration config with id ${firstOrder.configId} not found`);
     }
@@ -31,26 +31,29 @@ export class PrintLabelUseCase {
       throw new Error("ViettelPost token is required in config");
     }
 
-    // ViettelPost API để lấy link in mã vận đơn
-    // Endpoint: /api/v1/order/print
-    // ViettelPost hỗ trợ in nhiều mã vận đơn bằng cách truyền nhiều order_code
-    const orderCodes = input.orders.map(order => order.trackingCode).join(",");
-
-    const response = await this.client.get(
-      `/api/v1/order/print?order_code=${orderCodes}`,
+    // Call ViettelPost printing-code API
+    const orderCodes = input.orders.map(order => order.trackingCode);
+    const expiryTime = Date.now() + (7 * 24 * 60 * 60 * 1000); // 7 days from now
+ 
+    const printResponse = await this.client.post(
+      VIETTEL_POST_API_ENDPOINTS.PRINT_LABEL,
+      {
+        EXPIRY_TIME: expiryTime,
+        ORDER_ARRAY: orderCodes,
+      },
       config.config.token,
     );
-
+     
     // Map response từ ViettelPost sang PrintLabelResult
-    if (response.success && response.url) {
+    if (printResponse.status === 200 && !printResponse.error && printResponse.message) {
       return {
-        labelUrl: response.url,
-        raw: response,
+        labelData: printResponse.message,
+        raw: printResponse,
       };
     }
 
     throw new Error(
-      response.message || "Failed to get print label from ViettelPost",
+      printResponse.message || "Failed to get print label from ViettelPost",
     );
   }
 }

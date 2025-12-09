@@ -35,7 +35,7 @@ export interface ShippingProviderPort {
   cancelShipment(payload: CancelShipmentPayload): Promise<CancelResult>;
 
   /** Cập nhật vận đơn - configId được truyền trong payload */
-  updateShipment(payload: UpdateShipmentPayload): Promise<UpdateShipmentResult>;
+  updateShipment?(payload: UpdateShipmentPayload): Promise<UpdateShipmentResult>;
 
   /** Lấy trạng thái vận đơn - configId được truyền trong payload */
   getTrackingStatus(payload: GetTrackingStatusPayload): Promise<TrackingResult>;

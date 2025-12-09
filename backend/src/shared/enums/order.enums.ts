@@ -84,5 +84,6 @@ export enum ShippingMethod {
 export enum ShippingProvider {
   GHN = "ghn", // Giao Hàng Nhanh
   GHTK = "ghtk", // Giao Hàng Tiết Kiệm
+  SPX = "spx", // Shopee Express
   VIETTEL_POST = "viettel_post", // Viettel Post
 }

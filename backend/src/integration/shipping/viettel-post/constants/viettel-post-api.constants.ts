@@ -34,8 +34,8 @@ export const VIETTEL_POST_API_ENDPOINTS = {
   GET_INVENTORIES: "/v2/user/listInventory",
 
   /**
-   * In mã vận đơn
+   * In mã vận đơn (printing code)
    */
-  PRINT_LABEL: "/v2/order/encryptLinkPrint",
+  PRINT_LABEL: "/v2/order/printing-code",
 } as const;
 

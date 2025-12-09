@@ -11,6 +11,7 @@ import { StorageModule } from "./infrastructure/minio/minio.module";
 import { RedisModule } from "./infrastructure/redis/redis.module";
 import { GHNModule } from "./integration/shipping/ghn/ghn.module";
 import { GHTKModule } from "./integration/shipping/ghtk/ghtk.module";
+import { SPXModule } from "./integration/shipping/spx/spx.module";
 import { ViettelPostModule } from "./integration/shipping/viettel-post/viettel-post.module";
 import { LoggerSelector } from "./interfaces/logger";
 import { MonitoringModule } from "./interfaces/monitoring/monitoring.module";
@@ -42,6 +43,7 @@ import { WebsocketModule } from "./interfaces/websocket/websocket.module";
     ShippingModule, // Phải import trước các shipping provider modules
     GHTKModule, // Shipping provider module - sẽ tự đăng ký vào factory
     GHNModule, // Shipping provider module - sẽ tự đăng ký vào factory
+    SPXModule, // Shipping provider module - sẽ tự đăng ký vào factory
     ViettelPostModule, // Shipping provider module - sẽ tự đăng ký vào factory
     CommonModule,
     DomainsModule,

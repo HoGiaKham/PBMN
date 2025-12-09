@@ -52,6 +52,7 @@ export class ShippingProviderFactory {
     const codeMap: Record<ShippingProvider, string> = {
       [ShippingProvider.GHN]: "ghn",
       [ShippingProvider.GHTK]: "ghtk",
+      [ShippingProvider.SPX]: "spx",
       [ShippingProvider.VIETTEL_POST]: "viettel_post",
     };
 
