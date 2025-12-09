@@ -2,7 +2,7 @@
 
 import AppHeader from "@/components/layout/AppHeader"
 import AppSidebar from "@/components/layout/AppSidebar"
-import { loadRuntimeConfig } from "@/lib/server"
+import { loadRuntimeConfig } from "@/lib/shared/loadRuntimeConfig"
 import { useEffect, useState } from "react"
 import Providers from "./providers"
 import { useTheme } from "@/context/ThemeContext"
