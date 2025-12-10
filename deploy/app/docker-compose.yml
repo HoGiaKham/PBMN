@@ -1,0 +1,86 @@
+name: ads-phanbonmiennam
+
+services:
+  backend_1:
+    image: tthanhnhan1512/socialflow-backend:latest
+    container_name: backend_1
+    env_file: .env
+    environment:
+      INSTANCE_ID: "app-1"
+    cpus: "2.0"               # cấp tương đương 2 core
+    mem_reservation: "2g"
+    mem_limit: "8g"
+    networks: [monitor]
+    ports:
+      - "127.0.0.1:4003:3001"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        tag: "{{.Name}}"
+    restart: always
+
+  backend_2:
+    image: tthanhnhan1512/socialflow-backend:latest
+    container_name: backend_2
+    env_file: .env
+    environment:
+      INSTANCE_ID: "app-2"
+    cpus: "2.0"
+    mem_reservation: "2g"
+    mem_limit: "8g"
+    networks: [monitor]
+    ports:
+      - "127.0.0.1:4004:3001"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        tag: "{{.Name}}"
+    restart: always
+
+  frontend_1:
+    image: tthanhnhan1512/socialflow-frontend:latest
+    container_name: frontend_1
+    volumes:
+      - next_static:/app/.next/static
+    environment:
+      BASE_URL: ${BASE_URL}
+      API_BASE_URL: ${API_BASE_URL}
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID}
+      FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET}
+      FACEBOOK_REDIRECT_URI: ${FACEBOOK_REDIRECT_URI}
+      FACEBOOK_SCOPE: ${FACEBOOK_SCOPE}
+      NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${NEXT_SERVER_ACTIONS_ENCRYPTION_KEY}
+    ports:
+      - "127.0.0.1:4000:3000"
+    restart: unless-stopped
+    networks: [monitor]
+
+  frontend_2:
+    image: tthanhnhan1512/socialflow-frontend:latest
+    container_name: frontend_2
+    volumes:
+      - next_static:/app/.next/static
+    environment:
+      BASE_URL: ${BASE_URL}
+      API_BASE_URL: ${API_BASE_URL}
+      MINIO_PUBLIC_URL: ${MINIO_PUBLIC_URL}
+      JWT_SECRET: ${JWT_SECRET}
+      FACEBOOK_CLIENT_ID: ${FACEBOOK_CLIENT_ID}
+      FACEBOOK_CLIENT_SECRET: ${FACEBOOK_CLIENT_SECRET}
+      FACEBOOK_REDIRECT_URI: ${FACEBOOK_REDIRECT_URI}
+      FACEBOOK_SCOPE: ${FACEBOOK_SCOPE}
+      NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: ${NEXT_SERVER_ACTIONS_ENCRYPTION_KEY}
+    ports:
+      - "127.0.0.1:4001:3000"
+    restart: unless-stopped
+    networks: [monitor]
+
+networks:
+  monitor:
+    external: true
+volumes:
+  next_static:
