@@ -1,7 +1,9 @@
 // src/app/(management)/columns/page.tsx
 "use client"
 
+import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
+import Checkbox from "@/components/common/Checkbox"
 import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
@@ -39,8 +41,6 @@ import {
   LuTrash2 as Trash2
 } from "react-icons/lu"
 import OrderShippingModal from "./components/OrderShippingModal"
-import Badge from "@/components/common/Badge"
-import Checkbox from "@/components/common/Checkbox"
 
 // Shipping Provider Color Config - dùng pattern Badge (bg-{color}-50 text-{color}-700 ring-1 ring-{color}-200)
 const SHIPPING_PROVIDER_COLORS: Record<ShippingProvider, string> = {
@@ -135,60 +135,7 @@ function StatusDropdownCell({ order }: StatusDropdownCellProps) {
   return (
     <Badge colorClasses={getBadgeClasses(statusConfig?.badgeColor)}>
       {statusConfig?.label || order.orderStatus}
-    </Badge>
-    // <>
-    //   <button
-    //     ref={buttonRef}
-    //     type="button"
-    //     onClick={() => setOpen(!open)}
-    //     className={clsx(
-    //       "outline-none flex items-center gap-1.5 justify-between pl-2 pr-1.5 py-1 text-[0.775rem] w-full font-medium text-slate-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-line rounded-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed",
-
-    //     )}
-    //   >
-    //     <span>{currentStatusConfig?.label || order.orderStatus}</span>
-    //     <LuChevronDown size={14} />
-    //   </button>
-
-    //   {typeof window !== "undefined" &&
-    //     createPortal(
-    //       <AnimatePresence>
-    //         {open && (
-    //           <motion.div
-    //             ref={dropdownRef}
-    //             initial={{ opacity: 0, y: -6, scale: 0.98 }}
-    //             animate={{ opacity: 1, y: 0, scale: 1 }}
-    //             exit={{ opacity: 0, y: -6, scale: 0.98 }}
-    //             transition={{ duration: 0.18, ease: "easeOut" }}
-    //             className="fixed z-[9999] py-1 bg-white border border-line rounded-md shadow min-w-fit max-w-fit grid grid-cols-1 gap-2 max-h-[200px] overflow-y-auto custom-scrollbar"
-    //             style={{
-    //               top: `${position.top}px`,
-    //               right: `${position.right}px`,
-    //               minWidth: position.width ? `${position.width}px` : undefined,
-    //             }}
-    //           >
-    //             {allStatuses.map((status) => {
-    //               const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
-    //               return (
-    //                 <button
-    //                   key={status}
-    //                   type="button"
-    //                   onClick={() => handleStatusClick(status)}
-    //                   className={clsx(
-    //                     "w-full text-left px-4 py-1.5 text-[0.8rem] font-medium hover:bg-slate-50 transition-colors whitespace-nowrap",
-    //                     order.orderStatus === status && "bg-slate-50 font-medium",
-    //                   )}
-    //                 >
-    //                   <span className="">{config?.label || status}</span>
-    //                 </button>
-    //               )
-    //             })}
-    //           </motion.div>
-    //         )}
-    //       </AnimatePresence>,
-    //       document.body,
-    //     )}
-    // </>
+    </Badge> 
   )
 }
 
