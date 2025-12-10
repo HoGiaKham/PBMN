@@ -20,19 +20,41 @@ WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0
 RUN apk add --no-cache libc6-compat
 
-# standalone app
+# ================================
+# Copy standalone output
+# ================================
 COPY --from=builder /app/.next/standalone ./
 
-# static files → copy vào /tmp/static
+# ================================
+# Copy static + server build to temporary folder
+# ================================
 COPY --from=builder /app/.next/static /tmp/static
+COPY --from=builder /app/.next/server /tmp/server
 
-# public files
+# public
 COPY --from=builder /app/public ./public
 
-# prepare mount point for shared static
+# ================================
+# Create mount points for shared volumes
+# ================================
 RUN mkdir -p .next/static
+RUN mkdir -p .next/server
 
 EXPOSE 3000
 
-# only one CMD — copy static into mounted volume then start server
-CMD ["sh", "-c", "cp -r /tmp/static/* /app/.next/static 2>/dev/null || true && node server.js"]
+# ================================
+# Final CMD: copy static + server if empty, then start server
+# ================================
+CMD ["sh", "-c", "\
+  # Copy static only when empty\n\
+  if [ -z \"$(ls -A /app/.next/static 2>/dev/null)\" ]; then \
+    cp -r /tmp/static/* /app/.next/static; \
+  fi; \
+  \
+  # Copy server only when empty\n\
+  if [ -z \"$(ls -A /app/.next/server 2>/dev/null)\" ]; then \
+    cp -r /tmp/server/* /app/.next/server; \
+  fi; \
+  \
+  node server.js \
+"]
