@@ -21,7 +21,7 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
         if (!cancelled) setReady(true)
       })
     return () => {
-      cancelled = true
+      cancelled = true 
     }
   }, [])
 
