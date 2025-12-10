@@ -20,13 +20,35 @@ env:
   WEBHOOK_IMAGE: webhook-service
 
 jobs:
-  # ==========================================
-  # 1) Build Backend (NO CACHE) — RUNS IN PARALLEL
-  # ==========================================
-  build-backend:
+  # ==================================================
+  # 1) Detect Folder Changes
+  # ==================================================
+  changes:
     runs-on: ubuntu-latest
-    environment: production
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      webhook: ${{ steps.filter.outputs.webhook }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+            frontend:
+              - 'frontend/**'
+            webhook:
+              - 'webhook-service/**'
 
+  # ==================================================
+  # 2) Build Backend (ONLY when changed)
+  # ==================================================
+  build-backend:
+    needs: changes
+    if: ${{ needs.changes.outputs.backend == 'true' }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -53,13 +75,13 @@ jobs:
             ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}:latest
             ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
-  # ==========================================
-  # 2) Build Frontend (NO CACHE) — RUNS IN PARALLEL
-  # ==========================================
+  # ==================================================
+  # 3) Build Frontend (ONLY when changed)
+  # ==================================================
   build-frontend:
+    needs: changes
+    if: ${{ needs.changes.outputs.frontend == 'true' }}
     runs-on: ubuntu-latest
-    environment: production
-
     steps:
       - uses: actions/checkout@v4
 
@@ -86,13 +108,13 @@ jobs:
             ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:latest
             ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
-  # ==========================================
-  # 3) Build Webhook (NO CACHE) — RUNS IN PARALLEL
-  # ==========================================
+  # ==================================================
+  # 4) Build Webhook (ONLY when changed)
+  # ==================================================
   build-webhook:
+    needs: changes
+    if: ${{ needs.changes.outputs.webhook == 'true' }}
     runs-on: ubuntu-latest
-    environment: production
-
     steps:
       - uses: actions/checkout@v4
 
@@ -119,14 +141,16 @@ jobs:
             ${{ env.NAMESPACE }}/${{ env.WEBHOOK_IMAGE }}:latest
             ${{ env.NAMESPACE }}/${{ env.WEBHOOK_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
-  # ==========================================
-  # 4) Deploy after ALL 3 BUILDS FINISH
-  # ==========================================
+  # ==================================================
+  # 5) Deploy — Only if any service changed
+  # ==================================================
   deploy:
     runs-on: ubuntu-latest
-    environment: production
-    needs: [build-backend, build-frontend, build-webhook]
-
+    needs: [build-backend, build-frontend, build-webhook, changes]
+    if: >
+      needs.changes.outputs.backend == 'true' ||
+      needs.changes.outputs.frontend == 'true' ||
+      needs.changes.outputs.webhook == 'true'
     steps:
       - name: Deploy to VPS
         uses: appleboy/ssh-action@v1.2.0
@@ -142,18 +166,28 @@ jobs:
             echo "Logging into Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
 
-            echo "--- Deploy Backend ---"
             cd /opt/phanbonmiennam.net/ads
-            docker compose pull backend_1 backend_2
-            docker compose up -d --no-deps backend_1 backend_2
 
-            echo "--- Deploy Frontend ---"
-            docker compose pull frontend_1 frontend_2
-            docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
+            # Deploy Backend only when changed
+            if [ "${{ needs.changes.outputs.backend }}" = "true" ]; then
+              echo "--- Deploy Backend ---"
+              docker compose pull backend_1 backend_2
+              docker compose up -d --no-deps backend_1 backend_2
+            fi
 
-            echo "--- Deploy Webhook ---"
-            cd /opt/phanbonmiennam.net/webhook-service
-            docker compose pull webhook-service
-            docker compose up -d --no-deps webhook-service
+            # Deploy Frontend only when changed
+            if [ "${{ needs.changes.outputs.frontend }}" = "true" ]; then
+              echo "--- Deploy Frontend ---"
+              docker compose pull frontend_1 frontend_2
+              docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
+            fi
+
+            # Deploy Webhook only when changed
+            if [ "${{ needs.changes.outputs.webhook }}" = "true" ]; then
+              echo "--- Deploy Webhook ---"
+              cd /opt/phanbonmiennam.net/webhook-service
+              docker compose pull webhook-service
+              docker compose up -d --no-deps webhook-service
+            fi
 
             docker image prune -af || true
