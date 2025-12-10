@@ -25,12 +25,14 @@ jobs:
   # ==================================================
   changes:
     runs-on: ubuntu-latest
+    environment: production
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
       webhook: ${{ steps.filter.outputs.webhook }}
     steps:
       - uses: actions/checkout@v4
+
       - id: filter
         uses: dorny/paths-filter@v3
         with:
@@ -43,7 +45,7 @@ jobs:
               - 'webhook-service/**'
 
   # ==================================================
-  # 2) Build Backend (ONLY when changed)
+  # 2) Build Backend (ONLY when backend changed)
   # ==================================================
   build-backend:
     needs: changes
@@ -57,9 +59,11 @@ jobs:
         id: ts
         run: echo "stamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
-      - uses: docker/setup-buildx-action@v3
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - uses: docker/login-action@v3
+      - name: Login Docker Hub
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -77,7 +81,7 @@ jobs:
             ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
   # ==================================================
-  # 3) Build Frontend (ONLY when changed)
+  # 3) Build Frontend (ONLY when frontend changed)
   # ==================================================
   build-frontend:
     needs: changes
@@ -91,9 +95,11 @@ jobs:
         id: ts
         run: echo "stamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
-      - uses: docker/setup-buildx-action@v3
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - uses: docker/login-action@v3
+      - name: Login Docker Hub
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -111,7 +117,7 @@ jobs:
             ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
   # ==================================================
-  # 4) Build Webhook (ONLY when changed)
+  # 4) Build Webhook (ONLY when webhook changed)
   # ==================================================
   build-webhook:
     needs: changes
@@ -125,9 +131,11 @@ jobs:
         id: ts
         run: echo "stamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
-      - uses: docker/setup-buildx-action@v3
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-      - uses: docker/login-action@v3
+      - name: Login Docker Hub
+        uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
@@ -145,18 +153,15 @@ jobs:
             ${{ env.NAMESPACE }}/${{ env.WEBHOOK_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
   # ==================================================
-  # 5) Deploy — Only if any service changed
+  # 5) Deploy Backend (runs only if build-backend ran & succeeded)
   # ==================================================
-  deploy:
+  deploy-backend:
+    needs: build-backend
+    if: ${{ needs.build-backend.result == 'success' }}
     runs-on: ubuntu-latest
     environment: production
-    needs: [build-backend, build-frontend, build-webhook, changes]
-    if: >
-      needs.changes.outputs.backend == 'true' ||
-      needs.changes.outputs.frontend == 'true' ||
-      needs.changes.outputs.webhook == 'true'
     steps:
-      - name: Deploy to VPS
+      - name: Deploy Backend to VPS
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -166,32 +171,64 @@ jobs:
           script_stop: true
           script: |
             set -e
-            
             echo "Logging into Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
-
             cd /opt/phanbonmiennam.net/ads
+            echo "--- Deploy Backend ---"
+            docker compose pull backend_1 backend_2
+            docker compose up -d --no-deps backend_1 backend_2
+            docker image prune -af || true
 
-            # Deploy Backend only when changed
-            if [ "${{ needs.changes.outputs.backend }}" = "true" ]; then
-              echo "--- Deploy Backend ---"
-              docker compose pull backend_1 backend_2
-              docker compose up -d --no-deps backend_1 backend_2
-            fi
+  # ==================================================
+  # 6) Deploy Frontend (runs only if build-frontend ran & succeeded)
+  # ==================================================
+  deploy-frontend:
+    needs: build-frontend
+    if: ${{ needs.build-frontend.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy Frontend to VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          port: ${{ secrets.VPS_PORT }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script_stop: true
+          script: |
+            set -e
+            echo "Logging into Docker Hub..."
+            echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+            cd /opt/phanbonmiennam.net/ads
+            echo "--- Deploy Frontend ---"
+            docker compose pull frontend_1 frontend_2
+            docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
+            docker image prune -af || true
 
-            # Deploy Frontend only when changed
-            if [ "${{ needs.changes.outputs.frontend }}" = "true" ]; then
-              echo "--- Deploy Frontend ---"
-              docker compose pull frontend_1 frontend_2
-              docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
-            fi
-
-            # Deploy Webhook only when changed
-            if [ "${{ needs.changes.outputs.webhook }}" = "true" ]; then
-              echo "--- Deploy Webhook ---"
-              cd /opt/phanbonmiennam.net/webhook-service
-              docker compose pull webhook-service
-              docker compose up -d --no-deps webhook-service
-            fi
-
+  # ==================================================
+  # 7) Deploy Webhook (runs only if build-webhook ran & succeeded)
+  # ==================================================
+  deploy-webhook:
+    needs: build-webhook
+    if: ${{ needs.build-webhook.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy Webhook to VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          port: ${{ secrets.VPS_PORT }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script_stop: true
+          script: |
+            set -e
+            echo "Logging into Docker Hub..."
+            echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+            cd /opt/phanbonmiennam.net/webhook-service
+            echo "--- Deploy Webhook ---"
+            docker compose pull webhook-service
+            docker compose up -d --no-deps webhook-service
             docker image prune -af || true
