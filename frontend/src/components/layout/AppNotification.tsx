@@ -148,7 +148,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
       >
         <Bell size={21} />
         {(showAlert || hasUnread) && (
-          <span className="absolute -top-[0px] -right-[0px] w-[12px] h-[12px]">
+          <span className="absolute top-0 right-0 w-[12px] h-[12px]">
             <span className="absolute left-1/2 top-1/2 -translate-1/2 inline-flex h-full w-full rounded-full bg-red-500 opacity-75 animate-ping"></span>
             <span className="absolute left-1/2 top-1/2 -translate-1/2 inline-flex rounded-full h-[9px] w-[9px] bg-red-600"></span>
           </span>
