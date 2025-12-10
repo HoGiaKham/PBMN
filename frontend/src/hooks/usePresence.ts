@@ -1,65 +1,85 @@
-import { useEffect, useLayoutEffect, useState, useRef, HTMLAttributes } from "react"
+'use client'
+
+import { HTMLAttributes, useEffect, useRef, useState } from "react"
 
 type PresenceState = "enter" | "exit" | "idle"
 
 export interface UsePresenceOptions {
   initialOpen?: boolean
+  transitionMs?: number
 }
 
 export function usePresence(isOpen: boolean, options?: UsePresenceOptions) {
+  const transitionMs = options?.transitionMs ?? 150 // thời gian transition bạn dùng trong CSS
+
   const [isMounted, setIsMounted] = useState(() => options?.initialOpen ?? isOpen)
-  const [state, setState] = useState<PresenceState>(() => {
-    // Nếu initialOpen = true, bắt đầu với "enter", ngược lại "idle"
-    return options?.initialOpen ?? isOpen ? "enter" : "idle"
-  })
+  const [state, setState] = useState<PresenceState>(() =>
+    options?.initialOpen ?? isOpen ? "enter" : "idle"
+  )
+
   const isOpenRef = useRef(isOpen)
-  const animationTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const raf1 = useRef<number | null>(null)
+  const raf2 = useRef<number | null>(null)
+  const fallbackTimeout = useRef<NodeJS.Timeout | null>(null)
 
+  // 🚀 CLEANUP chung
+  const cleanup = () => {
+    if (raf1.current) cancelAnimationFrame(raf1.current)
+    if (raf2.current) cancelAnimationFrame(raf2.current)
+    if (fallbackTimeout.current) clearTimeout(fallbackTimeout.current)
+  }
+
+  // -----------------------------------------------------
+  // 🚀 HANDLE ENTER
+  // -----------------------------------------------------
   useEffect(() => {
-    // Clear timeout nếu có
-    if (animationTimeoutRef.current) {
-      clearTimeout(animationTimeoutRef.current)
-      animationTimeoutRef.current = null
+    cleanup()
+
+    // Nếu mở overlay
+    if (isOpen) {
+      if (!isMounted) {
+        // mount
+        setIsMounted(true)
+        setState("idle")
+
+        // Double RAF đảm bảo DOM render xong trước khi enter
+        raf1.current = requestAnimationFrame(() => {
+          raf2.current = requestAnimationFrame(() => {
+            if (isOpenRef.current) setState("enter")
+          })
+        })
+      } else {
+        setState("enter")
+      }
     }
 
-    // Khi mở
-    if (isOpen && !isMounted) {
-      setIsMounted(true)
-      // Đảm bảo state là "idle" trước để browser render initial style
-      setState("idle")
-      // Dùng setTimeout với delay để đảm bảo browser đã render initial state
-      // trước khi trigger animation. Delay 20ms đủ để browser render.
-      animationTimeoutRef.current = setTimeout(() => {
-        if (isOpenRef.current) {
-          setState("enter")
-        }
-      }, 20)
-    } else if (isOpen && isMounted && state !== "enter") {
-      // Nếu đã mounted, đảm bảo state là "enter"
-      setState("enter")
-    }
-
-    // Khi đóng
-    if (!isOpen && isMounted && state !== "exit") {
+    // -----------------------------------------------------
+    // 🚀 HANDLE EXIT
+    // -----------------------------------------------------
+    if (!isOpen && isMounted) {
       setState("exit")
+
+      // fallback to avoid stuck overlay
+      fallbackTimeout.current = setTimeout(() => {
+        if (!isOpenRef.current) {
+          setIsMounted(false)
+          setState("idle")
+        }
+      }, transitionMs + 50)
     }
 
     isOpenRef.current = isOpen
 
-    return () => {
-      if (animationTimeoutRef.current) {
-        clearTimeout(animationTimeoutRef.current)
-        animationTimeoutRef.current = null
-      }
-    }
-  }, [isOpen, isMounted, state])
+    return cleanup
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, isMounted])
 
-  const handleTransitionEnd: HTMLAttributes<HTMLElement>["onTransitionEnd"] = (e) => {
-    // Chỉ quan tâm opacity hoặc transform (cả 2 đều có thể trigger)
-    // Nhưng chỉ xử lý một lần khi đang exit
-    if (e.propertyName !== "opacity" && e.propertyName !== "transform") return
-    // Chỉ unmount khi đang ở exit state và isOpen = false
+  // -----------------------------------------------------
+  // 🚀 TransitionEnd handler — optional, improves smoothness
+  // -----------------------------------------------------
+  const handleTransitionEnd: HTMLAttributes<HTMLElement>["onTransitionEnd"] = () => {
     if (!isOpenRef.current && state === "exit") {
+      cleanup()
       setIsMounted(false)
       setState("idle")
     }
@@ -67,4 +87,3 @@ export function usePresence(isOpen: boolean, options?: UsePresenceOptions) {
 
   return { isMounted, state, handleTransitionEnd }
 }
-
