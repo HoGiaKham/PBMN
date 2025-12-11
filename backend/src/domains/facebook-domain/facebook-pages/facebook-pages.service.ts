@@ -494,7 +494,7 @@ export class FacebookPagesService {
         .getRawMany();
 
       const channelsWithOtherConnections = new Set(
-        otherActiveConnections.map((row) => row.ac_channelId),
+        otherActiveConnections.map((row) => row.ac_channel_id),
       );
 
       // 6. Prepare pages for batch webhook unsubscription
