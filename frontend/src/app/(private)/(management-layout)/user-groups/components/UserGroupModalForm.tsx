@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { createUserGroup, updateUserGroup } from "@/features/user-group/services/user-group-service"
 import { UserGroup, UserGroupType } from "@/features/user-group/types"
+import { GROUP_TYPE_OPTIONS } from "@/features/user-group/utils/user-group-type.utils"
 import Button from "@/components/common/button/Button"
 import { BASE_LABEL_CLASS, BaseTextInput, BaseTextarea } from "@/components/common/form"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
@@ -13,18 +14,6 @@ type UserGroupModalFormProps = {
   onClose: () => void
   onSuccess: () => void
 }
-
-const GROUP_TYPE_OPTIONS = [
-  { value: UserGroupType.DIGITAL_MARKETING, label: "Digital Marketing" },
-  { value: UserGroupType.SALE, label: "Bán hàng" },
-  { value: UserGroupType.CUSTOMER_SERVICE, label: "Chăm sóc khách hàng" },
-  { value: UserGroupType.HR, label: "Nhân sự" },
-  { value: UserGroupType.ADMIN, label: "Quản trị" },
-  { value: UserGroupType.SUPPORT, label: "Hỗ trợ" },
-  { value: UserGroupType.FINANCE, label: "Tài chính" },
-  { value: UserGroupType.OPERATIONS, label: "Vận hành" },
-  { value: UserGroupType.OTHER, label: "Khác" },
-]
 
 export default function UserGroupModalForm({
   group,

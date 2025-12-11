@@ -9,7 +9,7 @@ import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-rob
 import { NotificationService } from "src/domains/notifications/notifications.service";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
-import { CustomersService } from "src/domains/customers/customers.service";
+import { FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase } from "src/domains/customers/application/use-cases/find-and-update-customer-by-phones-or-psid-or-conversation-id.usecase";
 import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
 
 interface CreateFollowUpTaskParams {
@@ -28,7 +28,7 @@ export class CreateFollowUpTelesalesTaskUseCase {
 		private readonly resolveUserPool: ResolveUserPoolUseCase,
 		private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
 		private readonly notificationService: NotificationService,
-		private readonly customersService: CustomersService,
+		private readonly findAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase: FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase,
 		@InjectRepository(UserGroupMemberEntity)
 		private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
 	) { }
@@ -51,7 +51,7 @@ export class CreateFollowUpTelesalesTaskUseCase {
 		// ============================================
 		// Không lấy từ sourceTask.customerId, phải check lại từ database
 		const { customer } =
-			await this.customersService.findAndUpdateCustomerByPhonesOrPsidOrConversationId(
+			await this.findAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase.execute(
 				phones,
 				psid || undefined,
 				pageId,

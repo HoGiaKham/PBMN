@@ -1,4 +1,4 @@
-import { CustomerEntity } from "src/domains/customers/entities/customer.entity";
+import { CustomerEntity } from "src/domains/customers/domain/entities/customer.entity";
 import { ProvinceEntity } from "src/domains/address/domain/entities/province.entity";
 import { DistrictEntity } from "src/domains/address/domain/entities/district.entity";
 import { WardEntity } from "src/domains/address/domain/entities/ward.entity";
@@ -12,6 +12,7 @@ import {
 } from "src/shared/enums/order.enums";
 import {
   Column,
+  DeleteDateColumn,
   Entity,
   Index,
   JoinColumn,
@@ -20,6 +21,7 @@ import {
 } from "typeorm";
 import { OrderItemEntity } from "./order-item.entity";
 import { OrderShipmentEntity } from "./order-shipment.entity";
+import { OrderHistoryEntity } from "./order-history.entity";
 
 /**
  * Entity cho Order (Đơn hàng)
@@ -135,6 +137,14 @@ export class OrderEntity extends BaseSnowflakeEntity {
     cascade: true,
   })
   shipments: OrderShipmentEntity[];
+
+  /**
+   * History của order (lịch sử thay đổi)
+   */
+  @OneToMany(() => OrderHistoryEntity, (history) => history.order, {
+    cascade: true,
+  })
+  history: OrderHistoryEntity[];
 
   // ============ PRICING ============
   /**
@@ -309,4 +319,23 @@ export class OrderEntity extends BaseSnowflakeEntity {
    */
   @Column({ type: "boolean", default: false, name: "need_check" })
   needCheck: boolean;
+
+  // ============ SOFT DELETE ============
+  /**
+   * Ngày xóa (soft delete)
+   * null: đơn hàng chưa bị xóa
+   * Date: đơn hàng đã bị xóa vào thời điểm này
+   */
+  @DeleteDateColumn({ type: "timestamptz", nullable: true, name: "deleted_at" })
+  deletedAt?: Date | null;
+
+  /**
+   * ID người dùng xóa đơn hàng (nếu có)
+   */
+  @Column({ type: "uuid", nullable: true, name: "deleted_by" })
+  deletedBy?: string | null;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "deleted_by" })
+  deleter?: User | null;
 }

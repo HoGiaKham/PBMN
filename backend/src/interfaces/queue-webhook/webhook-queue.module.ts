@@ -2,6 +2,7 @@ import { BullModule } from "@nestjs/bullmq";
 import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { WebhookModule } from "src/domains/webhook/webhook.module";
+import { OrdersModule } from "src/domains/orders/orders.module";
 import { PREFIX_QUEUE, WEBHOOK_QUEUE_CONNECTION } from "src/shared/value-objects/queue.constants";
 import { QueueConfigs } from "./configs/queue.config";
 import { FacebookActionsModule } from "./processors/facebook/facebook-actions/facebook-actions.module";
@@ -39,6 +40,7 @@ import { JobWebhookRegistry } from "./registry/job-registry.service";
     FacebookActionsModule,
     WebhookModule,
     WebhookProducersModule,
+    OrdersModule,
   ],
   providers: [
     JobWebhookRegistry,

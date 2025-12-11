@@ -3,7 +3,7 @@ import {
   ensurePhoneNumberVariants,
   getLastPhoneFromVariants,
 } from "src/common/helper/handle-phone-number.helper";
-import { CustomersService } from "src/domains/customers/customers.service";
+import { FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase } from "src/domains/customers/application/use-cases/find-and-update-customer-by-phones-or-psid-or-conversation-id.usecase";
 import { CheckCustomerHasOrderUseCase } from "src/domains/orders/application/use-cases/check-customer-has-order.usecase";
 import { TelesalesTaskRepositoryToken } from "src/shared/tokens/di.tokens";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
@@ -15,7 +15,7 @@ import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
 @Injectable()
 export class PrepareTelesalesTaskDataUseCase {
   constructor(
-    private readonly customersService: CustomersService,
+    private readonly findAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase: FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase,
     @Inject(TelesalesTaskRepositoryToken)
     private readonly taskRepository: ITelesalesTaskRepository,
     private readonly resolveUserPool: ResolveUserPoolUseCase,
@@ -109,7 +109,7 @@ export class PrepareTelesalesTaskDataUseCase {
     // ============================================
     // Tìm customer theo phones, psid, hoặc conversationId
     const { customer } =
-      await this.customersService.findAndUpdateCustomerByPhonesOrPsidOrConversationId(
+      await this.findAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase.execute(
         allPhones,
         psid,
         pageId,

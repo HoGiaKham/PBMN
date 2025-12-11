@@ -82,8 +82,18 @@ export enum ShippingMethod {
  * Nhà cung cấp vận chuyển
  */
 export enum ShippingProvider {
+  INTERNAL = "internal", // Đơn vị vận chuyển nội bộ
   GHN = "ghn", // Giao Hàng Nhanh
   GHTK = "ghtk", // Giao Hàng Tiết Kiệm
   SPX = "spx", // Shopee Express
   VIETTEL_POST = "viettel_post", // Viettel Post
+}
+
+/**
+ * Nguồn thay đổi của shipment history
+ */
+export enum ShipmentHistorySource {
+  INTERNAL = "internal", // Từ user call API
+  SYSTEM = "system", // Hệ thống tự động thay đổi
+  WEBHOOK = "webhook", // Thay đổi từ webhook
 }

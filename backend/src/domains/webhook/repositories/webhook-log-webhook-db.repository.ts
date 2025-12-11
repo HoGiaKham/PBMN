@@ -110,14 +110,16 @@ export class WebhookLogWebhookDbRepository {
 
   /**
    * Lấy danh sách webhook logs với pagination
+   * Không trả về total, frontend sẽ check rows.length < limit để biết đã hết dữ liệu
    */
   async findMany(options: {
     page?: number;
     limit?: number;
     source?: string;
     event?: string;
+    events?: string; // Filter theo event trong metadata.events array
     search?: string;
-  }): Promise<{ rows: WebhookLogRow[]; total: number }> {
+  }): Promise<{ rows: WebhookLogRow[] }> {
     const page = options.page || 1;
     const limit = options.limit || 20;
     const offset = (page - 1) * limit;
@@ -138,6 +140,13 @@ export class WebhookLogWebhookDbRepository {
       paramIndex++;
     }
 
+    // Filter theo events trong metadata.events array
+    if (options.events) {
+      conditions.push(`metadata->'events' @> $${paramIndex}::jsonb`);
+      params.push(JSON.stringify([options.events]));
+      paramIndex++;
+    }
+
     if (options.search) {
       conditions.push(`payload::text ILIKE $${paramIndex}`);
       params.push(`%${options.search}%`);
@@ -146,15 +155,8 @@ export class WebhookLogWebhookDbRepository {
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
-    // Count total
-    const countResult = await this.pool.query<{ count: string }>(
-      `SELECT COUNT(*) as count FROM webhook_log ${whereClause}`,
-      params,
-    );
-    const total = parseInt(countResult.rows[0].count, 10);
-
-    // Get rows
-    const selectParams = [...params, limit, offset];
+    // Get rows (limit + 1 để check xem còn dữ liệu không)
+    const selectParams = [...params, limit + 1, offset];
     const limitParamIndex = paramIndex;
     const offsetParamIndex = paramIndex + 1;
     const result = await this.pool.query<WebhookLogRow>(
@@ -166,13 +168,14 @@ export class WebhookLogWebhookDbRepository {
       selectParams,
     );
 
-    const rows = result.rows.map((row) => ({
+    // Chỉ trả về số lượng rows bằng limit (bỏ row thừa nếu có)
+    const rows = result.rows.slice(0, limit).map((row) => ({
       ...row,
       payload: typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload,
       metadata: row.metadata && typeof row.metadata === "string" ? JSON.parse(row.metadata) : row.metadata,
     }));
 
-    return { rows, total };
+    return { rows };
   }
 }
 

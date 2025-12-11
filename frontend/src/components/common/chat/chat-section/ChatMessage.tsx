@@ -455,12 +455,14 @@ export default function ChatMessage({
             try {
               // Gọi API trực tiếp để có response để check success
               const response = await sendMessage({
+                provider: "facebook",
                 psid,
                 conversationId,
                 channelId,
                 message: templateMsg.text?.trim() || undefined,
                 attachments: msgAttachments.length > 0 ? msgAttachments : undefined,
-                replyId: currentReplyId, // Chỉ gửi replyId cho message đầu tiên
+                replyId: currentReplyId, // Internal message ID
+                replyMessageId: replyMessage?.messageId, // Facebook message ID (mid)
               })
 
               // Nếu gửi thành công, remove message khỏi templateMessages ngay lập tức
@@ -524,10 +526,11 @@ export default function ChatMessage({
     // Gửi message thông thường (không có template)
     if (!input.trim() && selectedAttachments.length === 0) return
     
-    // Lưu replyId nếu có
+    // Lưu replyId và replyMessageId nếu có
     const currentReplyId = replyMessage?.id || replyMessage?.messageId
+    const currentReplyMessageId = replyMessage?.messageId
     
-    await handleSend(input.trim() || undefined, selectedAttachments, currentReplyId)
+    await handleSend(input.trim() || undefined, selectedAttachments, currentReplyId, currentReplyMessageId)
     setInput("")
     setSelectedAttachments([])
     setReplyMessage(null) // Clear reply sau khi gửi

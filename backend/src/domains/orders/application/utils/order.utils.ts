@@ -3,17 +3,7 @@
  * Chứa các hàm xử lý nghiệp vụ chung được sử dụng trong nhiều use cases
  */
 
-
-/**
- * Shipping address type
- */
-export interface ShippingAddress {
-  address?: string;
-  provinceId?: string;
-  districtId?: string;
-  wardId?: string;
-  country?: string;
-}
+import { ShippingAddress, OrderItemDto, OrderTotalsDto } from "../dto/order-shared.dto";
 
 /**
  * Normalized shipping address type
@@ -31,30 +21,13 @@ export interface NormalizedShippingAddress {
 
 /**
  * Order item type (common for create and update)
+ * Internal type cho calculations - chỉ có các field cần thiết cho tính toán
  */
 export interface OrderItem {
   weight?: number | null;
   quantity: number;
   price: number;
   isGift?: boolean;
-}
-
-/**
- * Order item DTO type (for mapping to entity)
- */
-export interface OrderItemDto {
-  title: string;
-  subtitle?: string;
-  quantity: number;
-  price: number;
-  isGift?: boolean;
-  weight?: number | null;
-  length?: number | null;
-  width?: number | null;
-  height?: number | null;
-  imageUrl?: string;
-  sku?: string;
-  productId?: string;
 }
 
 /**
@@ -87,16 +60,8 @@ export interface OrderItemEntityData {
   height: number;
 }
 
-/**
- * Order totals calculation result
- */
-export interface OrderTotals {
-  subtotal: number;
-  discount: number;
-  shippingFee: number;
-  tax: number;
-  totalAmount: number;
-}
+// Re-export OrderTotalsDto as OrderTotals for backward compatibility
+export type OrderTotals = OrderTotalsDto;
 
 /**
  * Calculate total weight - tính tổng trọng lượng của đơn hàng
@@ -244,7 +209,7 @@ export function calculateOrderTotals(
   shippingFee?: number,
   tax?: number,
   freeShipping?: boolean,
-): OrderTotals {
+): OrderTotalsDto {
   const finalDiscount = discount || 0;
   const finalShippingFee = freeShipping ? 0 : shippingFee || 0;
   const finalTax = tax || 0;
@@ -275,7 +240,7 @@ export function calculateOrderTotalsFromItems(
   shippingFee?: number,
   tax?: number,
   freeShipping?: boolean,
-): OrderTotals {
+): OrderTotalsDto {
   const subtotal = calculateSubtotal(items);
   return calculateOrderTotals(subtotal, discount, shippingFee, tax, freeShipping);
 }
@@ -427,8 +392,9 @@ export function validateCustomerInfoForShipment(
 
 /**
  * Check if shipment can be created/updated - kiểm tra điều kiện tạo/cập nhật shipment
+ * INTERNAL provider không cần configId
  * @param shippingProvider - Nhà vận chuyển
- * @param configId - ID cấu hình tích hợp
+ * @param configId - ID cấu hình tích hợp (không bắt buộc cho INTERNAL)
  * @param shippingDestination - Địa chỉ giao hàng đã normalize
  * @param shipmentItems - Danh sách items trong shipment
  * @returns true nếu đủ điều kiện để tạo/cập nhật shipment
@@ -439,12 +405,16 @@ export function canCreateOrUpdateShipment(
   shippingDestination?: NormalizedShippingAddress | null,
   shipmentItems?: unknown[] | null,
 ): boolean {
-  return !!(
-    shippingProvider &&
-    configId &&
-    shippingDestination &&
-    shipmentItems &&
-    shipmentItems.length > 0
-  );
+  if (!shippingProvider || !shippingDestination || !shipmentItems || shipmentItems.length === 0) {
+    return false;
+  }
+
+  // INTERNAL không cần configId
+  if (shippingProvider === "internal") {
+    return true;
+  }
+
+  // Các provider khác cần configId
+  return !!configId;
 }
 

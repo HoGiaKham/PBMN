@@ -10,6 +10,7 @@ import {
   ensurePhoneNumberVariants,
 } from "src/common/helper/handle-phone-number.helper";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
+import { TelesalesTaskLogMessage, formatLogMessage } from "../../constants/telesales-task-log-messages.constants";
 import { DataSource, In } from "typeorm";
 import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/entities/telesales-flow-assignment.entity";
@@ -243,12 +244,17 @@ export class CreateTelesalesTaskUseCase {
       );
 
       // Ghi log tạo task
+      const notePreview = dto.note ? dto.note.substring(0, 100) + (dto.note.length > 100 ? "..." : "") : "";
+      const taskCreatedMessage = dto.note
+        ? formatLogMessage(TelesalesTaskLogMessage.TASK_CREATED_WITH_NOTE, { note: notePreview })
+        : TelesalesTaskLogMessage.TASK_CREATED;
+
       await logRepo.save(
         logRepo.create({
           taskId: task.id,
           activityType: TelesalesActivityType.ASSIGNED,
           userId,
-          description: `Task được tạo${dto.note ? ` với ghi chú: ${dto.note.substring(0, 100)}${dto.note.length > 100 ? "..." : ""}` : ""}`,
+          description: taskCreatedMessage,
           toStatusId: statusId || undefined,
         }),
       );
@@ -260,7 +266,7 @@ export class CreateTelesalesTaskUseCase {
             taskId: task.id,
             activityType: TelesalesActivityType.NOTE_ADDED,
             userId,
-            description: `Thêm note: ${dto.note.substring(0, 100)}${dto.note.length > 100 ? "..." : ""}`,
+            description: formatLogMessage(TelesalesTaskLogMessage.NOTE_ADDED, { note: notePreview }),
           }),
         );
       }

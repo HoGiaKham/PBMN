@@ -10,7 +10,7 @@ import {
 import { IChannelSyncLogRepository } from "src/domains/channels/repositories/channel-sync-log.repository.interface";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { ChannelSyncStatusEnum } from "src/domains/channels/types/enums/channel-sync-status.enum";
-import { FacebookConversationService } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.service";
+import { UpsertManyConversationsUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/upsert-many-conversations.usecase";
 import { FacebookPagesService } from "src/domains/facebook-domain/facebook-pages/facebook-pages.service";
 import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
 import {
@@ -42,12 +42,12 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
 
   constructor(
     private readonly http: HttpService,
-    private readonly facebookConversationService: FacebookConversationService,
     private readonly facebookPagesService: FacebookPagesService,
     private readonly channelService: ChannelsService,
     private readonly producer: FacebookSyncProducer,
     @Inject(ChannelSyncLogRepositoryToken)
     private readonly syncLogRepo: IChannelSyncLogRepository,
+    private readonly upsertManyConversationsUseCase: UpsertManyConversationsUseCase,
   ) {}
 
   async handle(job: Job<SyncPageJob>) {
@@ -297,7 +297,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
       return 0;
     }
 
-    await this.facebookConversationService.upsertMany(mapped as any);
+    await this.upsertManyConversationsUseCase.execute(mapped as any);
 
     return mapped.length;
   }

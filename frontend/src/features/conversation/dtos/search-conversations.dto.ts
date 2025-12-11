@@ -1,8 +1,8 @@
 import { PaginatedQuery } from "@/lib/shared/types"
 
 export interface GetConversationsSearchDto extends PaginatedQuery {
-  channelId?: string
-  channelIds?: string[]
+  id: string
+  type: "channel" | "group"
   search?: string
   tagIds?: string[]
   unread?: boolean

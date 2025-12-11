@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { TelesalesFlowAssignmentController } from "./telesales-flow-assignment.controller";
-import { TelesalesFlowAssignmentService } from "./telesales-flow-assignment.service";
+import { TelesalesFlowAssignmentController } from "./interface/controllers/telesales-flow-assignment.controller";
 import { TelesalesFlowAssignmentEntity } from "./entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentChannelEntity } from "./entities/telesales-flow-assignment-channel.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "./entities/telesales-flow-assignment-group.entity";
@@ -11,7 +10,20 @@ import { Channel } from "../channels/entities/channel.entity";
 import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
 import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
 import { User } from "../users/entities/user.entity";
-import { ProductEntity } from "../products/entities/product.entity";
+import { ProductEntity } from "../products/domain/entities/product.entity";
+import { TelesalesFlowAssignmentRepository } from "./domain/repositories/telesales-flow-assignment.repository";
+import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tokens";
+import { FindAllTelesalesFlowAssignmentsUseCase } from "./application/use-cases/find-all-telesales-flow-assignments.usecase";
+import { FindTelesalesFlowAssignmentUseCase } from "./application/use-cases/find-telesales-flow-assignment.usecase";
+import { CreateTelesalesFlowAssignmentUseCase } from "./application/use-cases/create-telesales-flow-assignment.usecase";
+import { UpdateTelesalesFlowAssignmentUseCase } from "./application/use-cases/update-telesales-flow-assignment.usecase";
+import { DeleteTelesalesFlowAssignmentUseCase } from "./application/use-cases/delete-telesales-flow-assignment.usecase";
+import { ResolveTelesalesFlowUsersUseCase } from "./application/use-cases/resolve-telesales-flow-users.usecase";
+import { FindFlowByChannelIdUseCase } from "./application/use-cases/find-flow-by-channel-id.usecase";
+import { GetAssignableChannelsUseCase } from "./application/use-cases/get-assignable-channels.usecase";
+import { GetChannelsByFlowIdUseCase } from "./application/use-cases/get-channels-by-flow-id.usecase";
+import { GetLeadAssignmentMatrixUseCase } from "./application/use-cases/get-lead-assignment-matrix.usecase";
+import { UpdateFlowUserAssignmentUseCase } from "./application/use-cases/update-flow-user-assignment.usecase";
 
 @Module({
   imports: [
@@ -29,8 +41,27 @@ import { ProductEntity } from "../products/entities/product.entity";
     ]),
   ],
   controllers: [TelesalesFlowAssignmentController],
-  providers: [TelesalesFlowAssignmentService],
-  exports: [TelesalesFlowAssignmentService],
+  providers: [
+    {
+      provide: TelesalesFlowAssignmentRepositoryToken,
+      useClass: TelesalesFlowAssignmentRepository,
+    },
+    FindAllTelesalesFlowAssignmentsUseCase,
+    FindTelesalesFlowAssignmentUseCase,
+    CreateTelesalesFlowAssignmentUseCase,
+    UpdateTelesalesFlowAssignmentUseCase,
+    DeleteTelesalesFlowAssignmentUseCase,
+    ResolveTelesalesFlowUsersUseCase,
+    FindFlowByChannelIdUseCase,
+    GetAssignableChannelsUseCase,
+    GetChannelsByFlowIdUseCase,
+    GetLeadAssignmentMatrixUseCase,
+    UpdateFlowUserAssignmentUseCase,
+  ],
+  exports: [
+    TelesalesFlowAssignmentRepositoryToken,
+    FindFlowByChannelIdUseCase,
+    FindTelesalesFlowAssignmentUseCase,
+  ],
 })
 export class TelesalesFlowAssignmentModule {}
-

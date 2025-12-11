@@ -1,6 +1,6 @@
 "use client"
 
-import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
+import { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import { GetOrderDashboardParams, OrderDashboardResponse } from "@/features/orders"
 import { formatViCurrency } from "@/lib/server"
 import { useMemo, useState, useEffect } from "react"

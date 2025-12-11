@@ -3,14 +3,26 @@ import { TelesalesTaskStatus } from "./telesales-task-status.type"
 import { UserGroupType } from "@/features/user-group/types"
 import { TelesalesTaskAction } from "./telesales-task-action.type"
 
-export interface ScheduledAction {
+export type ScheduledAction =
+  | TimeBasedScheduledAction
+  | OrderStatusBasedScheduledAction
+
+export interface TimeBasedScheduledAction {
+  type: "time"
   id: string
   delayMs: number
   targetStatusId: string
   conditions?: {
     requireStatusUnchanged?: boolean
-    [key: string]: any
   }
+  isActive?: boolean
+}
+
+export interface OrderStatusBasedScheduledAction {
+  type: "order_status"
+  id: string
+  targetStatusId: string
+  orderStatuses: string[]
   isActive?: boolean
 }
 
@@ -45,5 +57,6 @@ export interface GetTelesalesTaskActivityDto {
   page?: number
   limit?: number
   isActive?: boolean
+  fromStatusId?: string | null
 }
 

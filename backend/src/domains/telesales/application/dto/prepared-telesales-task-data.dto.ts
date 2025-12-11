@@ -1,5 +1,5 @@
 import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
-import { CustomerEntity } from "src/domains/customers/entities/customer.entity";
+import { CustomerEntity } from "src/domains/customers/domain/entities/customer.entity";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { ResolvedUserPool } from "../shared/types/assignment.types";
 

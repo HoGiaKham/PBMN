@@ -25,10 +25,11 @@ export function useConversationQuery(
 export function useConversationInfiniteQuery(
   params: GetConversationsSearchDto,
 ): UseInfiniteQueryResult<InfiniteData<PaginatedResult<FacebookConversation>>, Error> {
-  // Xác định query key dựa trên channelId hoặc channelIds
-  const queryKey = params.channelIds?.length
-    ? [FACEBOOK_CONVERSATIONS_BY_GROUPS_KEY, params]
-    : [FACEBOOK_CONVERSATIONS_KEY, params]
+  // Xác định query key dựa trên scope (channel / group)
+  const queryKey =
+    params.type === "group"
+      ? [FACEBOOK_CONVERSATIONS_BY_GROUPS_KEY, params.id, params]
+      : [FACEBOOK_CONVERSATIONS_KEY, params.id, params]
 
   return useInfiniteQuery<
     PaginatedResult<FacebookConversation>,

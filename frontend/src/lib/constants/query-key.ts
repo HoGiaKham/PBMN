@@ -25,6 +25,8 @@ export const TELESALES_TASKS_KEY = "telesales-tasks"
 export const TELESALES_TASK_STATUS_KEY = "telesales-task-status"
 export const TELESALES_TASK_ACTIVITY_KEY = "telesales-task-activity"
 export const TELESALES_TASK_ACTION_KEY = "telesales-task-action"
+export const PRODUCTS_KEY = "products"
+export const PRODUCTS_CONVERSATION_ORDER_KEY = "products:conversation-order"
 
 // FACEBOOK
 export const ALLOWED_CHANNELS_KEY = "channels:allowed"

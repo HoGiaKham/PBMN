@@ -59,6 +59,11 @@ export class CreateTelesalesFlowAssignmentDto {
   @IsUUID7()
   accountId?: string;
 
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  sourceCode?: string;
+
   @IsBoolean()
   @IsOptional()
   isActive?: boolean;

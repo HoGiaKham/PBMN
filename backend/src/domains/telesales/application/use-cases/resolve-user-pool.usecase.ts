@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 import { TelesalesFlowAssignmentUserEntity } from "../../../telesale-flow/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/entities/telesales-flow-assignment.entity";
-import { TelesalesFlowAssignmentService } from "../../../telesale-flow/telesales-flow-assignment.service";
+import { FindFlowByChannelIdUseCase } from "../../../telesale-flow/application/use-cases/find-flow-by-channel-id.usecase";
 import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
 import { ResolveUserPoolDto } from "../dto/resolve-user-pool.dto";
 import { ResolvedUserPool } from "../shared/types/assignment.types";
@@ -12,7 +12,7 @@ import { DetermineInitialStatusUseCase } from "./determine-initial-status.usecas
 @Injectable()
 export class ResolveUserPoolUseCase {
   constructor(
-    private readonly channelAssignmentFlowService: TelesalesFlowAssignmentService,
+    private readonly findFlowByChannelIdUseCase: FindFlowByChannelIdUseCase,
     @InjectRepository(UserGroupMemberEntity)
     private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
     @InjectRepository(TelesalesFlowAssignmentEntity)
@@ -50,7 +50,7 @@ export class ResolveUserPoolUseCase {
       }
     } else if (channelId) {
       // Nếu có channelId, tìm flow qua channelId
-      flow = await this.channelAssignmentFlowService.findFlowByChannelId(channelId);
+      flow = await this.findFlowByChannelIdUseCase.execute(channelId);
     }
 
     // Nếu không có flow, không có user pool để assign

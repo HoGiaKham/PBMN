@@ -7,7 +7,8 @@ import { CancelShipmentPayload } from "src/application/shipping/ports/shipping-p
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment-history.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
-import { OrderStatus, ShipmentStatus } from "src/shared/enums/order.enums";
+import { OrderStatus, ShipmentStatus, ShippingProvider, ShipmentHistorySource } from "src/shared/enums/order.enums";
+import { ShipmentHistoryAction, ShipmentHistoryLogMessage, formatShipmentHistoryMessage } from "../utils/shipment-history-log-messages.utils";
 
 /**
  * Use-case để hủy vận đơn
@@ -61,65 +62,75 @@ export class CancelShipmentUseCase {
         throw new Error(`Shipping provider not found in shipment ${dto.orderShipmentId}`);
       }
 
-      // 6. Get configId from shipment metadata
-      const configId = shipment.metadata?.configId;
-      if (!configId) {
-        throw new Error(`Config ID not found in shipment metadata`);
+      // 6. Xử lý provider khác INTERNAL - chỉ update entity, không gọi API
+      if (provider !== ShippingProvider.INTERNAL) {
+        // 7. Get configId from shipment metadata (chỉ cần cho external providers)
+        const configId = shipment.metadata?.configId;
+        if (!configId) {
+          throw new Error(`Config ID not found in shipment metadata`);
+        }
+
+        if (!shipment.trackingNumber) {
+          throw new Error(`Tracking number not found in shipment`);
+        }
+
+        // 8. Build payload for provider với shopId từ shipment metadata
+        const payload: CancelShipmentPayload = {
+          orderId: order.id,
+          trackingCode: shipment.trackingNumber,
+          configId: configId,
+          metadata: {
+            shopId: shipment.metadata?.shopId,
+          },
+        };
+
+        // 9. Get shipping provider and cancel shipment
+        const shippingProvider = this.shippingFactory.getProviderByEnum(provider);
+        if (!shippingProvider) {
+          throw new Error(`Shipping provider ${provider} is not available`);
+        }
+
+        const cancelResult = await shippingProvider.cancelShipment(payload);
+
+        if (!cancelResult.success) {
+          throw new Error(`Failed to cancel shipment: ${JSON.stringify(cancelResult.raw)}`);
+        }
       }
 
-      if (!shipment.trackingNumber) {
-        throw new Error(`Tracking number not found in shipment`);
-      }
-
-      // 7. Build payload for provider với shopId từ shipment metadata
-      const payload: CancelShipmentPayload = {
-        orderId: order.id,
-        trackingCode: shipment.trackingNumber,
-        configId: configId,
-        metadata: {
-          shopId: shipment.metadata?.shopId,
-        },
-      };
-
-      // 8. Get shipping provider and cancel shipment
-      const shippingProvider = this.shippingFactory.getProviderByEnum(provider);
-      const cancelResult = await shippingProvider.cancelShipment(payload);
-      // const cancelResult = { success: true, raw: { code: 200 } };
-
-      if (!cancelResult.success) {
-        throw new Error(`Failed to cancel shipment: ${JSON.stringify(cancelResult.raw)}`);
-      }
-
-      // 9. Update shipment status
+      // 10. Update shipment status
       await shipmentRepo.update(dto.orderShipmentId, {
         status: ShipmentStatus.CANCELLED,
       });
 
-      // 10. Update order status to CANCELLED and move currentShipment to lastShipment
+      // 11. Update order status to CANCELLED and move currentShipment to lastShipment
       await orderRepo.update(dto.orderId, {
         currentShipmentId: null,
         lastShipmentId: shipment.id,
         orderStatus: OrderStatus.CANCELLED, // Khi confirm thì nhân viên kho có thể vận đơn nếu hủy vận đơn thì chuyển ngược lại thành CONFIRMED
       });
 
-      // 11. Create history entry
+      // 12. Create history entry
       await historyRepo.save(
         historyRepo.create({
           shipmentId: shipment.id,
-          action: "cancelled",
+          action: ShipmentHistoryAction.CANCELLED,
           oldStatus: shipment.status,
           newStatus: ShipmentStatus.CANCELLED,
-          description: `Vận đơn ${shipment.trackingNumber} đã được hủy`,
+          description: formatShipmentHistoryMessage(
+            ShipmentHistoryLogMessage.SHIPMENT_CANCELLED,
+            { trackingNumber: shipment.trackingNumber },
+          ),
           changes: {
             cancelledBy: userId,
             cancelledAt: new Date(),
             orderStatusUpdated: OrderStatus.CANCELLED,
           },
-          source: "api",
+          changedBy: userId,
+          source: ShipmentHistorySource.INTERNAL,
         }),
       );
 
-      // 12. Get updated shipment to return
+      // 13. Get updated shipment to return
       const updatedShipment = await shipmentRepo.findOne({
         where: { id: dto.orderShipmentId },
       });

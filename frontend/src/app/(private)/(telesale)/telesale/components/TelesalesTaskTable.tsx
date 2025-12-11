@@ -132,15 +132,28 @@ export default function TelesalesTaskTable({
 
 
   const handleAssigneeChange = useCallback(
-    async (task: TelesalesTask, newUserId?: string | null) => {
-      if (!newUserId || newUserId === task.assignedUserId) {
+    async (task: TelesalesTask, newUserId?: string | null, newGroupId?: string | null) => {
+      // Kiểm tra xem có thay đổi không
+      const userIdChanged = newUserId !== task.assignedUserId
+      const groupIdChanged = newGroupId !== task.groupUserId
+      
+      if (!userIdChanged && !groupIdChanged) {
         return
       }
+
       setAssigneeLoadingMap((prev) => ({ ...prev, [task.id]: true }))
       try {
-        const updated = await updateTelesalesTask(task.id, {
-          assignedUserId: newUserId,
-        })
+        const updatePayload: { assignedUserId?: string; groupUserId?: string | null } = {}
+        
+        if (userIdChanged) {
+          updatePayload.assignedUserId = newUserId ?? undefined
+        }
+        
+        if (groupIdChanged) {
+          updatePayload.groupUserId = newGroupId ?? undefined
+        }
+
+        const updated = await updateTelesalesTask(task.id, updatePayload)
         showToast({
           type: "SUCCESS",
           status: "success",

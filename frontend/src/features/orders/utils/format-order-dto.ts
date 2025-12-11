@@ -55,7 +55,7 @@ interface CreateParams {
   shipmentData?: {
     shippingProvider: string
     shippingMethod: string
-    configId: string
+    configId?: string
     shopId?: string
     serviceTypeId?: number
     providerProvinceId?: string
@@ -83,7 +83,7 @@ interface UpdateParams {
   shipmentData?: {
     shippingProvider: string
     shippingMethod: string
-    configId: string
+    configId?: string
     shopId?: string
     serviceTypeId?: number
     providerProvinceId?: string
@@ -198,7 +198,7 @@ export function formatCreateOrderDto({
     ...(shipmentData && {
       shippingProvider: shipmentData.shippingProvider as any,
       shippingMethod: shipmentData.shippingMethod as any,
-      configId: shipmentData.configId,
+      ...(shipmentData.configId && { configId: shipmentData.configId }),
       shopId: shipmentData.shopId,
       serviceTypeId: shipmentData.serviceTypeId,
       providerProvinceId: shipmentData.providerProvinceId,
@@ -287,7 +287,7 @@ export function formatUpdateOrderDto({ formData, customerId, shipmentData }: Upd
     ...(shipmentData && {
       shippingProvider: shipmentData.shippingProvider as any,
       shippingMethod: shipmentData.shippingMethod as any,
-      configId: shipmentData.configId,
+      ...(shipmentData.configId && { configId: shipmentData.configId }),
       shopId: shipmentData.shopId,
       serviceTypeId: shipmentData.serviceTypeId,
       providerProvinceId: shipmentData.providerProvinceId,

@@ -104,3 +104,24 @@ export function formatRelativeTime(date: string | Date | null | undefined): stri
   return `${Math.floor(diffDay / 365)} năm trước`
 }
 
+/**
+ * Truncate text to a maximum length with ellipsis
+ * @param text - Text to truncate
+ * @param maxLength - Maximum length (default: 100)
+ * @param suffix - Suffix to append when truncated (default: "...")
+ * @returns Truncated text with suffix if needed
+ */
+export function truncateText(
+  text: string | null | undefined,
+  maxLength: number = 100,
+  suffix: string = "...",
+): string {
+  if (!text) return "";
+  
+  if (text.length <= maxLength) {
+    return text;
+  }
+  
+  return text.substring(0, maxLength) + suffix;
+}
+

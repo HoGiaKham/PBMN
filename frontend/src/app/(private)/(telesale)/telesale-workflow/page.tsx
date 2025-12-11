@@ -1,7 +1,7 @@
 "use client"
 
 import HeaderSectionPage from "@/components/common/HeaderSectionPage"
-import TelesaleSidebar from "@/app/(private)/(telesale)/telesale-workflow/components/TelesaleSidebar"
+import TelesaleSidebar from "./components/shared/TelesaleSidebar"
 import {
   ManagementLayoutProvider,
   useManagementLayoutState,
@@ -11,10 +11,10 @@ import clsx from "clsx"
 import { useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 import { BiHistory } from "react-icons/bi"
-import TaskStatusTab from "./components/TaskStatusTab"
-import TaskActivityTab from "./components/TaskActivityTab"
-import TaskActionTab from "./components/TaskActionTab"
-import AssignmentFlowTab from "./components/AssignmentFlowTab"
+import TaskStatusTab from "./components/task-status/TaskStatusTab"
+import TaskActivityTab from "./components/task-activity/TaskActivityTab"
+import TaskActionTab from "./components/task-action/TaskActionTab"
+import AssignmentFlowTab from "./components/assignment-flow/AssignmentFlowTab"
 
 type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow"
 

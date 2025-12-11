@@ -1,7 +1,7 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
-import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
+import { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import {

@@ -12,6 +12,7 @@ import {
 } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import {
+  OrderStatus,
   OrderType,
   PaymentMethod,
   PaymentStatus,
@@ -160,6 +161,15 @@ export class CreateOrUpdateOrderDto {
   @IsString()
   @IsOptional()
   customerNote?: string;
+
+  // Order status (for update)
+  @IsEnum(OrderStatus)
+  @IsOptional()
+  orderStatus?: OrderStatus;
+
+  @IsString()
+  @IsOptional()
+  cancelReason?: string;
 
   // Order Shipment (Optional - chỉ tạo nếu có các field này)
   @IsEnum(ShippingProvider)

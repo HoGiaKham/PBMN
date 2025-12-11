@@ -38,7 +38,18 @@ export class PrintShipmentLabelUseCase {
       
       const firstOrder = orders[0];
       const provider: ShippingProvider = firstOrder.shippingProvider;
+      
+      // Skip INTERNAL provider - không có API để in label
+      if (provider === ShippingProvider.INTERNAL) {
+        // INTERNAL không có API print label, bỏ qua group này
+        continue;
+      }
+      
       const shippingProvider = this.shippingFactory.getProviderByEnum(provider);
+      if (!shippingProvider) {
+        // Provider không available, bỏ qua
+        continue;
+      }
 
       // Build payload for this configId group
       const payload: PrintLabelPayload = {

@@ -6,10 +6,24 @@ import { TelesalesTaskActionEntity } from "./telesales-task-action.entity";
 
 /**
  * Scheduled Action - Hành động tự động được lên lịch
- * Khi chuyển từ trạng thái này sang trạng thái khác, sau một khoảng thời gian delay,
- * nếu trạng thái không thay đổi thì tự động chuyển sang trạng thái mục tiêu
+ * Hỗ trợ 2 loại trigger:
+ * 1. Time-based: Sau một khoảng thời gian delay
+ * 2. Order-status-based: Khi đơn hàng chuyển sang trạng thái cụ thể
  */
-export interface ScheduledAction {
+export type ScheduledAction =
+  | TimeBasedScheduledAction
+  | OrderStatusBasedScheduledAction;
+
+/**
+ * Time-based Scheduled Action
+ * Chuyển trạng thái sau một khoảng thời gian delay
+ */
+export interface TimeBasedScheduledAction {
+  /**
+   * Loại trigger: "time"
+   */
+  type: "time";
+
   /**
    * ID duy nhất của scheduled action (UUID hoặc string)
    */
@@ -28,7 +42,6 @@ export interface ScheduledAction {
 
   /**
    * Điều kiện bổ sung để thực hiện action
-   * Nếu không có điều kiện, action sẽ được thực hiện sau delay
    */
   conditions?: {
     /**
@@ -36,12 +49,40 @@ export interface ScheduledAction {
      * Mặc định: true (chỉ thực hiện nếu không thay đổi trạng thái trong khoảng delay)
      */
     requireStatusUnchanged?: boolean;
-
-    /**
-     * Các điều kiện khác (có thể mở rộng sau)
-     */
-    [key: string]: any;
   };
+
+  /**
+   * Có kích hoạt action này hay không
+   * Mặc định: true
+   */
+  isActive?: boolean;
+}
+
+/**
+ * Order-status-based Scheduled Action
+ * Chuyển trạng thái khi đơn hàng chuyển sang trạng thái cụ thể
+ */
+export interface OrderStatusBasedScheduledAction {
+  /**
+   * Loại trigger: "order_status"
+   */
+  type: "order_status";
+
+  /**
+   * ID duy nhất của scheduled action (UUID hoặc string)
+   */
+  id: string;
+
+  /**
+   * ID trạng thái mục tiêu để chuyển đến khi điều kiện đơn hàng được thỏa mãn
+   */
+  targetStatusId: string;
+
+  /**
+   * Điều kiện trạng thái đơn hàng
+   * Có thể cấu hình nhiều trạng thái (OR logic): nếu đơn hàng ở bất kỳ trạng thái nào trong danh sách thì trigger
+   */
+  orderStatuses: string[];
 
   /**
    * Có kích hoạt action này hay không

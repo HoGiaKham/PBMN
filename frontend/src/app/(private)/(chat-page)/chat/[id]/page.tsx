@@ -5,7 +5,7 @@ import ChatMessageHeader from "@/components/common/chat/chat-section/ChatMessage
 import ConversationSidebarInfo from "@/components/common/chat/conversation-sidebar-info/ConversationSidebarInfo"
 import { ConversationSidebar } from "@/components/common/chat/conversation-sidebar/ConversationSidebar"
 import ChannelDropdown from "@/components/common/chat/shared/ChannelDropdown"
-import ChatHeaderFilters from "@/components/common/chat/shared/ChatHeaderFilters"
+import ChatHeaderFilters from "@/components/common/chat/conversation-filter/ChatHeaderFilters"
 import ChatPageSkeleton from "@/components/common/chat/shared/ChatPageSkeleton"
 import { useChannels } from "@/context/ChannelContext"
 import { ChannelSettingsProvider } from "@/context/ChannelSettingsContext"
@@ -46,7 +46,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
   return (
     <ChatEventProvider channelIds={channelIds}>
       <ChannelSettingsProvider channelIds={channelIds}>
-        <ConversationsProvider channelIds={channelIds}>
+        <ConversationsProvider id={channel.id} type="channel">
           <MessageProvider>
             <ChatPageContent channel={channel} />
           </MessageProvider>

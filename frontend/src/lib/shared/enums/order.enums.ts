@@ -82,6 +82,7 @@ export enum ShippingMethod {
  * Nhà cung cấp vận chuyển
  */
 export enum ShippingProvider {
+  INTERNAL = "internal", // Đơn vị vận chuyển nội bộ
   GHN = "ghn",
   GHTK = "ghtk",
   SPX = "ShopXpress",
@@ -89,10 +90,23 @@ export enum ShippingProvider {
 }
 
 export const ShippingProviderNameMap: Record<ShippingProvider, string> = {
+  [ShippingProvider.INTERNAL]: "Đơn vị vận chuyển nội bộ",
   [ShippingProvider.GHN]: "Giao Hàng Nhanh",
   [ShippingProvider.GHTK]: "Giao Hàng Tiết Kiệm",
   [ShippingProvider.SPX]: "Shopee Express",
   [ShippingProvider.VIETTEL_POST]: "Viettel Post",
+}
+
+/**
+ * Shipping Provider Color Config - dùng pattern Badge (bg-{color}-50 text-{color}-700 ring-1 ring-{color}-200)
+ * Tập trung tất cả colors ở đây để dễ quản lý khi thêm provider mới
+ */
+export const SHIPPING_PROVIDER_COLORS: Record<ShippingProvider, string> = {
+  [ShippingProvider.INTERNAL]: "bg-slate-50 text-slate-700 ring-1 ring-slate-200",
+  [ShippingProvider.GHN]: "bg-blue-50 text-blue-700 ring-1 ring-blue-200",
+  [ShippingProvider.GHTK]: "bg-green-50 text-green-700 ring-1 ring-green-200",
+  [ShippingProvider.SPX]: "bg-orange-50 text-orange-700 ring-1 ring-orange-200",
+  [ShippingProvider.VIETTEL_POST]: "bg-purple-50 text-purple-700 ring-1 ring-purple-200",
 }
 
 export const SHIPMENT_STATUS_CONFIG = {

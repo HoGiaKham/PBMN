@@ -27,17 +27,19 @@ export class WebhookService {
 
   /**
    * Lấy danh sách webhook log có phân trang, sắp xếp theo createdAt DESC
+   * Không trả về total, frontend sẽ check data.length < limit để biết đã hết dữ liệu
    */
   async getWebhookLogs(
     page = 1,
     limit = 20,
-    filters?: { source?: string; event?: string; search?: string },
+    filters?: { source?: string; event?: string; events?: string; search?: string },
   ): Promise<PaginatedResult<WebhookLog>> {
-    const { rows, total } = await this.webhookDbRepo.findMany({
+    const { rows } = await this.webhookDbRepo.findMany({
       page,
       limit,
       source: filters?.source,
       event: filters?.event,
+      events: filters?.events,
       search: filters?.search,
     });
 
@@ -45,7 +47,7 @@ export class WebhookService {
 
     return {
       data: items,
-      total,
+      total: items.length, // Trả về số lượng items thực tế, frontend sẽ check < limit
       page,
       limit,
     };

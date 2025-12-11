@@ -1,7 +1,7 @@
 "use client"
 
 import TimeFilter from "@/app/(private)/report/order/TimeFilter"
-import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
+import { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { UserInGroup } from "@/features/telesales/types"

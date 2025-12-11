@@ -5,36 +5,30 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
+import { ConversationTagsService } from "../conversation-tags/conversation-tags.service";
+import { FindTemplatesByChannelIdsUseCase } from "../quick-reply-template/application/use-cases/templates/find-templates-by-channel-ids.usecase";
 import { AllowedChannelDto } from "./dto/allowed-channel.dto";
-import { CreateOrUpdateChannelDto } from "./dto/create-or-update-channel.dto";
 import {
-  ChannelSettingsResponseDto,
   ChannelSettingsDto,
+  ChannelSettingsResponseDto,
 } from "./dto/channel-settings-response.dto";
+import { CreateOrUpdateChannelDto } from "./dto/create-or-update-channel.dto";
+import { UpdateAccountChannelRolesDto } from "./dto/update-account-channel-roles.dto";
 import { AccountChannel } from "./entities/account-channel.entity";
 import { Channel } from "./entities/channel.entity";
 import { ChannelProviderEnum } from "./types/channel-provider.type";
 import { ChannelWebhookStatusEnum } from "./types/channel-webhook-status.enum";
-import { ConversationTagsService } from "../conversation-tags/conversation-tags.service";
-import { QuickReplyTemplateService } from "../quick-reply-template/quick-reply-template.service";
-import { UpdateAccountChannelRolesDto } from "./dto/update-account-channel-roles.dto";
 import { AccountChannelRole } from "./types/enums/account-channel-role.enum";
-import { User } from "../users/entities/user.entity";
 
 @Injectable()
 export class ChannelsService {
   constructor(
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
-
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
-
-    @InjectRepository(User)
-    private readonly userRepo: Repository<User>,
-
     private readonly tagsService: ConversationTagsService,
-    private readonly templatesService: QuickReplyTemplateService,
+    private readonly findTemplatesByChannelIdsUseCase: FindTemplatesByChannelIdsUseCase,
   ) { }
 
   async getAll(
@@ -251,7 +245,7 @@ export class ChannelsService {
     // Fetch tags, templates, và users đã kết nối channel song song
     const [tags, templates, connectedUsers] = await Promise.all([
       this.tagsService.getTagsByChannelIds(channelIds),
-      this.templatesService.findByChannelIds(channelIds),
+      this.findTemplatesByChannelIdsUseCase.execute(channelIds),
       // Lấy danh sách user đã kết nối tới các channel (từ account_channel)
       this.accountChannelRepo
         .createQueryBuilder("ac")

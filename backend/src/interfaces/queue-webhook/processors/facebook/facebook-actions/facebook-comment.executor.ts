@@ -9,12 +9,12 @@ import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 import { FacebookActionResult } from "./facebook-action-result.type";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { IConversationRepository } from "src/domains/conversation/repositories/conversation.repository.interface";
-import { IMessageRepository } from "src/domains/message/repositories/message.repository.interface";
+import { IMessageRepository } from "src/domains/message/domain/repositories/message.repository.interface";
 import {
   ConversationRepositoryToken,
   MessageRepositoryToken,
 } from "src/shared/tokens/di.tokens";
-import { MessageEntity } from "src/domains/facebook-domain/facebook-messages/entities/message.entity";
+import { MessageEntity } from "src/domains/message/domain/entities/message.entity";
 
 @Injectable()
 export class FacebookCommentExecutor implements IFacebookActionExecutor {

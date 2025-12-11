@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { MessageEntity } from "src/domains/facebook-domain/facebook-messages/entities/message.entity";
-import { IMessageRepository } from "./repositories/message.repository.interface";
+import { MessageEntity } from "./domain/entities/message.entity";
+import { IMessageRepository } from "./domain/repositories/message.repository.interface";
 import { MessageRepositoryToken } from "src/shared/tokens/di.tokens";
 
 @Injectable()

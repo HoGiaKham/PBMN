@@ -5,6 +5,7 @@ import {
 	FeeResult,
 	CalculateFeePayload,
 } from "src/application/shipping/ports/shipping-provider.port";
+import { ShippingProvider } from "src/shared/enums/order.enums";
 
 /**
  * Use-case để tính phí vận chuyển
@@ -16,11 +17,22 @@ export class CalculateShippingFeeUseCase {
 	constructor(
 		@Inject(ShippingProviderFactory)
 		private readonly shippingFactory: ShippingProviderFactory,
-	) {}
+	) { }
 
 	async execute(dto: CalculateShippingFeeDto): Promise<FeeResult> {
+		// INTERNAL provider không hỗ trợ tính phí từ API
+		if (dto.provider === ShippingProvider.INTERNAL) {
+			return { fee: 0 };
+		}
+
 		// Lấy shipping provider
 		const shippingProvider = this.shippingFactory.getProviderByEnum(dto.provider);
+		if (!shippingProvider) {
+			throw new BadRequestException(
+				`Shipping provider ${dto.provider} is not available`,
+			);
+		}
+
 		if (!shippingProvider.calculateFee) {
 			throw new BadRequestException(
 				`Provider ${dto.provider} does not support calculate fee`,

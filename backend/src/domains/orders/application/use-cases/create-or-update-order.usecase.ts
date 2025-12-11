@@ -1,131 +1,1027 @@
-import { Injectable } from "@nestjs/common";
-import { CreateOrUpdateOrderDto } from "../dto/create-or-update-order.dto";
-import { CreateOrderUseCase } from "./create-order.usecase";
-import { UpdateOrderUseCase } from "./update-order.usecase";
+import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import { InjectDataSource } from "@nestjs/typeorm";
+import { buildPhoneVariantsFromList, formatPhoneToNewObject } from "src/common/helper/handle-phone-number.helper";
+import { CustomerSource, CustomerStatus, CustomerType } from "src/shared/enums/customer.enums";
+import { OrderStatus, OrderType, ShipmentStatus, ShippingMethod, ShippingProvider, ShipmentHistorySource } from "src/shared/enums/order.enums";
+import { TelesalesActivityType, TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
+import { DataSource, EntityManager } from "typeorm";
+import { CustomerEntity, CustomerMetadata, CustomerSourceMetadata } from "../../../customers/domain/entities/customer.entity";
+import { SyncCustomerFromOrderUseCase } from "../../../customers/application/use-cases/sync-customer-from-order.usecase";
+import { TelesalesTaskLogEntity } from "../../../telesales/domain/entities/telesales-task-log.entity";
+import { TelesalesTaskEntity } from "../../../telesales/domain/entities/telesales-task.entity";
+import { OrderItemEntity } from "../../domain/entities/order-item.entity";
+import { OrderShipmentItemEntity } from "../../domain/entities/order-shipment-item.entity";
+import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
-import { CreateOrderDto } from "../dto/create-order.dto";
-import { UpdateOrderDto } from "../dto/update-order.dto";
+import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
+import { CreateOrUpdateOrderDto } from "../dto/create-or-update-order.dto";
+import {
+  calculateOrderTotalsFromItems,
+  calculateTotalWeight,
+  canCreateOrUpdateShipment,
+  mapItemDtoToEntityData,
+  normalizeShippingAddress,
+  validateCustomerInfoForShipment,
+  validateShippingAddressForShipment
+} from "../utils/order.utils";
+import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
+import { OrderHistoryAction, OrderHistoryLogMessage, formatOrderHistoryMessage } from "../utils/order-history-log-messages.utils";
+import { FindOrderByIdUseCase } from "./find-order-by-id.usecase";
 
 /**
  * Use-case để tạo hoặc cập nhật đơn hàng
  * Nếu có orderId thì update, không có thì create
- * Chỉ update Order, không update shipment trực tiếp (trừ status)
+ * Merge logic từ CreateOrderUseCase và UpdateOrderUseCase
  */
 @Injectable()
 export class CreateOrUpdateOrderUseCase {
   constructor(
-    private readonly createOrder: CreateOrderUseCase,
-    private readonly updateOrder: UpdateOrderUseCase,
-  ) { }
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
+    private readonly syncCustomerFromOrderUseCase: SyncCustomerFromOrderUseCase,
+    private readonly findOrderById: FindOrderByIdUseCase,
+  ) {}
 
   async execute(userId: string, dto: CreateOrUpdateOrderDto): Promise<OrderEntity> {
     const isUpdate = !!dto.orderId;
 
     if (isUpdate) {
-      // Update existing order
-      // Convert CreateOrUpdateOrderDto to UpdateOrderDto
-      const updateDto: UpdateOrderDto = {
-        orderId: dto.orderId!,
-        // Thông tin khách hàng
-        customerId: dto.customerId,
-        customerName: dto.customerName,
-        customerPhone: dto.customerPhone,
-        customerEmail: dto.customerEmail,
-        customerNote: dto.customerNote,
-        // Thông tin đơn hàng
-        items: dto.items,
-        discount: dto.discount,
-        shippingFee: dto.shippingFee,
-        tax: dto.tax,
-        freeShipping: dto.freeShipping,
-        paymentStatus: dto.paymentStatus,
-        paymentMethod: dto.paymentMethod,
-        notes: dto.notes,
-        // Shipment data - chỉ tạo/update shipment nếu có các field này
-        shippingProvider: dto.shippingProvider,
-        shippingMethod: dto.shippingMethod,
-        configId: dto.configId,
-        shopId: dto.shopId,
-        // Thông tin kiện hàng
-        shipmentItems: dto.shipmentItems,
-        // Địa chỉ lấy hàng
-        pickName: dto.pickName,
-        pickPhone: dto.pickPhone,
-        pickAddress: dto.pickAddress,
-        pickProvinceId: dto.pickProvinceId,
-        pickDistrictId: dto.pickDistrictId,
-        pickWardId: dto.pickWardId,
-        pickProviderProvinceId: dto.pickProviderProvinceId,
-        pickProviderDistrictId: dto.pickProviderDistrictId,
-        pickProviderWardId: dto.pickProviderWardId,
-        // Địa chỉ giao hàng
-        shippingAddressLine: dto.shippingAddressLine,
-        shippingProvinceId: dto.shippingProvinceId,
-        shippingDistrictId: dto.shippingDistrictId,
-        shippingWardId: dto.shippingWardId,
-        shippingCountry: dto.shippingCountry,
-        providerProvinceId: dto.providerProvinceId,
-        providerDistrictId: dto.providerDistrictId,
-        providerWardId: dto.providerWardId,
-      };
-
-      return this.updateOrder.execute(userId, updateDto);
+      return this.updateOrder(userId, dto);
     } else {
-      // Create new order
-      // Convert CreateOrUpdateOrderDto to CreateOrderDto
-      const createDto: CreateOrderDto = {
-        // Thông tin nguồn
-        orderType: dto.orderType,
-        conversationId: dto.conversationId,
-        sourcePlatformId: dto.sourcePlatformId,
-        taskId: dto.taskId,
-        channelId: dto.channelId,
-        providerId: dto.providerId,
-        // Thông tin khách hàng
-        customerId: dto.customerId,
-        customerName: dto.customerName,
-        customerPhone: dto.customerPhone,
-        customerEmail: dto.customerEmail,
-        customerNote: dto.customerNote,
-        // Thông tin đơn hàng
-        items: dto.items,
-        discount: dto.discount,
-        shippingFee: dto.shippingFee,
-        tax: dto.tax,
-        freeShipping: dto.freeShipping,
-        paymentStatus: dto.paymentStatus,
-        paymentMethod: dto.paymentMethod,
-        notes: dto.notes,
-        // Thông tin vận chuyển
-        shippingProvider: dto.shippingProvider,
-        shippingMethod: dto.shippingMethod,
-        configId: dto.configId,
-        shopId: dto.shopId,
-        // Thông tin kiện hàng
-        shipmentItems: dto.shipmentItems,
-        // Địa chỉ lấy hàng
-        pickName: dto.pickName,
-        pickPhone: dto.pickPhone,
-        pickAddress: dto.pickAddress,
-        pickProvinceId: dto.pickProvinceId,
-        pickDistrictId: dto.pickDistrictId,
-        pickWardId: dto.pickWardId,
-        pickProviderProvinceId: dto.pickProviderProvinceId,
-        pickProviderDistrictId: dto.pickProviderDistrictId,
-        pickProviderWardId: dto.pickProviderWardId,
-        // Địa chỉ giao hàng
-        shippingAddressLine: dto.shippingAddressLine,
-        shippingProvinceId: dto.shippingProvinceId,
-        shippingDistrictId: dto.shippingDistrictId,
-        shippingWardId: dto.shippingWardId,
-        shippingCountry: dto.shippingCountry,
-        providerProvinceId: dto.providerProvinceId,
-        providerDistrictId: dto.providerDistrictId,
-        providerWardId: dto.providerWardId,
-      };
-
-      return this.createOrder.execute(userId, createDto);
+      return this.createOrder(userId, dto);
     }
   }
-}
 
+  /**
+   * Create new order
+   */
+  private async createOrder(userId: string, dto: CreateOrUpdateOrderDto): Promise<OrderEntity> {
+    return this.dataSource.transaction(async (manager) => {
+      const orderRepo = manager.getRepository(OrderEntity);
+      const orderItemRepo = manager.getRepository(OrderItemEntity);
+      const taskRepo = manager.getRepository(TelesalesTaskEntity);
+      const customerRepo = manager.getRepository(CustomerEntity);
+      const logRepo = manager.getRepository(TelesalesTaskLogEntity);
+      const configRepo = manager.getRepository(IntegrationConfigEntity);
+      const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
+
+      // Chỉ tìm config nếu không phải INTERNAL và có configId
+      let config: IntegrationConfigEntity | null = null;
+      if (dto.shippingProvider !== ShippingProvider.INTERNAL && dto.configId) {
+        config = await configRepo.findOne({ where: { id: dto.configId } });
+        if (!config) {
+          throw new NotFoundException(`Integration config with id ${dto.configId} not found`);
+        }
+      }
+
+      let task: TelesalesTaskEntity | null = null;
+      if (dto.taskId) {
+        task = await taskRepo.findOne({
+          where: { id: dto.taskId },
+        });
+      }
+
+      // Normalize shipping address
+      const shippingDestination = normalizeShippingAddress(
+        dto.shippingAddress,
+        dto.shippingAddressLine,
+        dto.shippingProvinceId,
+        dto.shippingDistrictId,
+        dto.shippingWardId,
+        dto.providerProvinceId,
+        dto.providerDistrictId,
+        dto.providerWardId,
+        dto.shippingCountry,
+      );
+
+      // Prepare customer data
+      const { customerId: finalCustomerId, updateData } = await this.prepareCustomerData(
+        manager,
+        dto,
+        task,
+        shippingDestination,
+      );
+
+      // Update customer nếu có updateData
+      if (finalCustomerId && updateData && Object.keys(updateData).length > 0) {
+        await customerRepo.update(finalCustomerId, updateData);
+      }
+
+      const totals = calculateOrderTotalsFromItems(
+        dto.items,
+        dto.discount,
+        dto.shippingFee,
+        dto.tax,
+        dto.freeShipping,
+      );
+
+      const order = await orderRepo.save(
+        orderRepo.create({
+          orderType: dto.orderType || OrderType.INBOX,
+          conversationId: dto.conversationId,
+          sourcePlatformId: dto.sourcePlatformId,
+          channelId: dto.channelId,
+          customerId: finalCustomerId,
+          customerPhone: dto.customerPhone,
+          orderStatus: OrderStatus.NEW,
+          subtotal: totals.subtotal,
+          discount: totals.discount,
+          shippingFee: totals.shippingFee,
+          tax: totals.tax,
+          totalAmount: totals.totalAmount,
+          paymentStatus: dto.paymentStatus,
+          paymentMethod: dto.paymentMethod,
+          shippingAddressLine: shippingDestination?.addressLine,
+          shippingProvinceId: shippingDestination?.provinceId,
+          shippingDistrictId: shippingDestination?.districtId,
+          shippingWardId: shippingDestination?.wardId,
+          shippingCountry: shippingDestination?.country ?? "VN",
+          totalWeight: calculateTotalWeight(dto.items) || 0,
+          notes: dto.notes,
+          customerNote: dto.customerNote,
+          createdBy: userId,
+          needCheck: true,
+        }),
+      );
+
+      const itemsToCreate = dto.items.map((item) => {
+        return orderItemRepo.create(
+          mapItemDtoToEntityData(item, order.id),
+        );
+      });
+
+      await orderItemRepo.save(itemsToCreate);
+
+      // Ghi log tạo đơn hàng
+      const orderWithNumber = await orderRepo.findOne({
+        where: { id: order.id },
+        select: ["id", "orderNumber"],
+      });
+      
+      await orderHistoryRepo.save(
+        orderHistoryRepo.create({
+          orderId: order.id,
+          action: OrderHistoryAction.CREATED,
+          newStatus: order.orderStatus,
+          description: orderWithNumber?.orderNumber
+            ? formatOrderHistoryMessage(OrderHistoryLogMessage.ORDER_CREATED_WITH_NUMBER, {
+                orderNumber: orderWithNumber.orderNumber,
+              })
+            : OrderHistoryLogMessage.ORDER_CREATED,
+          changes: {
+            orderType: order.orderType,
+            customerId: finalCustomerId,
+            itemsCount: dto.items.length,
+            totalAmount: totals.totalAmount,
+            paymentMethod: dto.paymentMethod,
+            paymentStatus: dto.paymentStatus,
+          },
+          changedBy: userId,
+          source: ShipmentHistorySource.INTERNAL,
+        }),
+      );
+
+      // Tạo order-shipment nếu có các field cần thiết
+      if (
+        canCreateOrUpdateShipment(
+          dto.shippingProvider,
+          dto.configId,
+          shippingDestination,
+          dto.shipmentItems,
+        )
+      ) {
+        await this.createShipmentForOrder(
+          manager,
+          order.id,
+          userId,
+          dto,
+          shippingDestination!,
+          config,
+        );
+      }
+
+      if (dto.taskId) {
+        const task = await taskRepo.findOne({ where: { id: dto.taskId } });
+        if (task) {
+          await taskRepo.update(dto.taskId, {
+            orderId: order.id,
+            customerId: finalCustomerId || undefined,
+          });
+
+          const orderWithNumber = await orderRepo.findOne({
+            where: { id: order.id },
+            select: ["id", "orderNumber"],
+          });
+          await logRepo.save(
+            logRepo.create({
+              taskId: dto.taskId,
+              activityType: TelesalesActivityType.UPDATED,
+              userId: userId,
+              description: `Đã tạo đơn hàng${orderWithNumber?.orderNumber ? ` #${orderWithNumber.orderNumber}` : ""}${finalCustomerId ? ` và gán khách hàng` : ""}`,
+              metadata: {
+                orderId: order.id,
+                orderNumber: orderWithNumber?.orderNumber || undefined,
+                customerId: finalCustomerId || undefined,
+              },
+            }),
+          );
+        }
+      }
+
+      const createdOrder = await orderRepo
+        .createQueryBuilder("order")
+        .leftJoinAndSelect("order.customer", "customer")
+        .leftJoinAndSelect("order.items", "items")
+        .leftJoin("order.creator", "creator")
+        .addSelect(["creator.id", "creator.fullName"])
+        .leftJoin("order.updater", "updater")
+        .addSelect(["updater.id", "updater.fullName"])
+        .leftJoinAndSelect("order.currentShipment", "currentShipment")
+        .where("order.id = :id", { id: order.id })
+        .getOne();
+
+      if (!createdOrder) {
+        throw new Error(`Order with id ${order.id} not found after creation`);
+      }
+
+      return createdOrder;
+    });
+  }
+
+  /**
+   * Update existing order
+   */
+  private async updateOrder(userId: string, dto: CreateOrUpdateOrderDto): Promise<OrderEntity> {
+    const orderCheck = await this.findOrderById.execute(dto.orderId!);
+    if (!orderCheck) {
+      throw new NotFoundException(`Order with id ${dto.orderId} not found`);
+    }
+
+    return await this.dataSource.transaction(async (manager) => {
+      const orderRepo = manager.getRepository(OrderEntity);
+      const orderItemRepo = manager.getRepository(OrderItemEntity);
+      const configRepo = manager.getRepository(IntegrationConfigEntity);
+      const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
+
+      // Chỉ tìm config nếu không phải INTERNAL và có configId
+      let config: IntegrationConfigEntity | null = null;
+      if (dto.shippingProvider !== ShippingProvider.INTERNAL && dto.configId) {
+        config = await configRepo.findOne({ where: { id: dto.configId } });
+        if (!config) {
+          throw new NotFoundException(`Integration config with id ${dto.configId} not found`);
+        }
+      }
+
+      const order = await orderRepo
+        .createQueryBuilder("order")
+        .leftJoinAndSelect("order.customer", "customer")
+        .leftJoinAndSelect("order.items", "items")
+        .leftJoin("order.creator", "creator")
+        .addSelect(["creator.id", "creator.fullName"])
+        .leftJoin("order.updater", "updater")
+        .addSelect(["updater.id", "updater.fullName"])
+        .where("order.id = :id", { id: dto.orderId })
+        .getOne();
+
+      if (!order) {
+        throw new NotFoundException(`Order with id ${dto.orderId} not found`);
+      }
+
+      // Normalize shipping address
+      const shippingDestination = normalizeShippingAddress(
+        dto.shippingAddress,
+        dto.shippingAddressLine,
+        dto.shippingProvinceId,
+        dto.shippingDistrictId,
+        dto.shippingWardId,
+        dto.providerProvinceId,
+        dto.providerDistrictId,
+        dto.providerWardId,
+        dto.shippingCountry,
+      );
+
+      const { customerId: updatedCustomerId } =
+        await this.syncCustomerFromOrderUseCase.execute({
+          customerId: dto.customerId || order.customerId,
+          sourcePlatformId: dto.sourcePlatformId,
+          customerName: dto.customerName,
+          customerPhone: dto.customerPhone,
+          customerEmail: dto.customerEmail,
+        });
+
+      const orderUpdates: Partial<OrderEntity> = {
+        updatedBy: userId,
+      };
+
+      // Chỉ tính totals khi có items
+      if (dto.items && dto.items.length > 0) {
+        const totals = calculateOrderTotalsFromItems(
+          dto.items,
+          dto.discount,
+          dto.shippingFee,
+          dto.tax,
+          dto.freeShipping,
+        );
+
+        orderUpdates.subtotal = totals.subtotal;
+        orderUpdates.discount = totals.discount;
+        orderUpdates.shippingFee = totals.shippingFee;
+        orderUpdates.tax = totals.tax;
+        orderUpdates.totalAmount = totals.totalAmount;
+      }
+
+      if (dto.customerPhone !== undefined) {
+        orderUpdates.customerPhone = dto.customerPhone;
+      }
+
+      if (updatedCustomerId !== order.customerId) {
+        orderUpdates.customerId = updatedCustomerId;
+      }
+
+      if (dto.orderStatus !== undefined) {
+        orderUpdates.orderStatus = dto.orderStatus;
+      }
+      if (dto.cancelReason !== undefined) {
+        orderUpdates.cancelReason = dto.cancelReason;
+      }
+      if (dto.channelId !== undefined) orderUpdates.channelId = dto.channelId;
+      if (dto.paymentStatus !== undefined)
+        orderUpdates.paymentStatus = dto.paymentStatus;
+      if (dto.paymentMethod !== undefined)
+        orderUpdates.paymentMethod = dto.paymentMethod;
+      if (dto.shippingAddress !== undefined) {
+        orderUpdates.shippingAddressLine = shippingDestination?.addressLine;
+        orderUpdates.shippingProvinceId = shippingDestination?.provinceId;
+        orderUpdates.shippingDistrictId = shippingDestination?.districtId;
+        orderUpdates.shippingWardId = shippingDestination?.wardId;
+        orderUpdates.shippingCountry = shippingDestination?.country ?? "VN";
+      }
+
+      if (dto.notes !== undefined) orderUpdates.notes = dto.notes;
+      if (dto.customerNote !== undefined)
+        orderUpdates.customerNote = dto.customerNote;
+
+      const totalWeight = calculateTotalWeight(dto.items) || 0;
+      if (totalWeight !== undefined) {
+        orderUpdates.totalWeight = totalWeight
+      }
+
+      await orderRepo.update(dto.orderId!, orderUpdates);
+
+      // Lưu mapping productId -> orderItemId mới để link shipment items
+      const productIdToOrderItemIdMap: Map<string, string> = new Map();
+
+      if (dto.items && dto.items.length > 0) {
+        await orderItemRepo.delete({ orderId: dto.orderId! });
+
+        // Build array của existing items để match theo index
+        const existingItems = order.items && Array.isArray(order.items) ? order.items : [];
+
+        const itemsToCreate = dto.items.map((item, index) => {
+          // Match existing item theo index để preserve wlh nếu không được cung cấp mới
+          const existingItem = existingItems[index] || null;
+
+          return orderItemRepo.create(
+            mapItemDtoToEntityData(item, dto.orderId!, existingItem),
+          );
+        });
+
+        const savedItems = await orderItemRepo.save(itemsToCreate);
+
+        // Tạo map productId -> orderItemId mới để link shipment items
+        savedItems.forEach((savedItem) => {
+          if (savedItem.productId) {
+            productIdToOrderItemIdMap.set(savedItem.productId, savedItem.id);
+          }
+        });
+      }
+
+      // Xử lý order-shipment: update hoặc tạo mới nếu có các field cần thiết
+      if (
+        canCreateOrUpdateShipment(
+          dto.shippingProvider,
+          dto.configId,
+          shippingDestination,
+          dto.shipmentItems,
+        )
+      ) {
+        await this.updateOrCreateShipmentForOrder(
+          manager,
+          dto.orderId!,
+          userId,
+          dto,
+          shippingDestination!,
+          config,
+          productIdToOrderItemIdMap,
+        );
+      }
+
+      const updatedOrder = await this.findOrderById.execute(dto.orderId!);
+      if (!updatedOrder) {
+        throw new NotFoundException(`Order with id ${dto.orderId} not found after update`);
+      }
+
+      // Ghi log cập nhật đơn hàng
+      const orderWithNumber = await orderRepo.findOne({
+        where: { id: dto.orderId },
+        select: ["id", "orderNumber", "orderStatus"],
+      });
+      
+      // Xác định các thay đổi để ghi log chi tiết
+      const changes: Record<string, any> = {};
+      if (dto.items && dto.items.length > 0) {
+        changes.itemsCount = dto.items.length;
+      }
+      if (dto.customerId !== undefined && dto.customerId !== order.customerId) {
+        changes.customerId = dto.customerId;
+      }
+      const finalOrderStatus = dto.orderStatus !== undefined ? dto.orderStatus : order.orderStatus;
+      if (dto.orderStatus !== undefined && dto.orderStatus !== order.orderStatus) {
+        changes.orderStatus = dto.orderStatus;
+      }
+      if (dto.paymentStatus !== undefined && dto.paymentStatus !== order.paymentStatus) {
+        changes.paymentStatus = dto.paymentStatus;
+      }
+      if (dto.paymentMethod !== undefined && dto.paymentMethod !== order.paymentMethod) {
+        changes.paymentMethod = dto.paymentMethod;
+      }
+      
+      await orderHistoryRepo.save(
+        orderHistoryRepo.create({
+          orderId: dto.orderId!,
+          action: OrderHistoryAction.UPDATED,
+          oldStatus: order.orderStatus,
+          newStatus: finalOrderStatus,
+          description: orderWithNumber?.orderNumber
+            ? formatOrderHistoryMessage(OrderHistoryLogMessage.ORDER_UPDATED_WITH_NUMBER, {
+                orderNumber: orderWithNumber.orderNumber,
+              })
+            : OrderHistoryLogMessage.ORDER_UPDATED,
+          changes,
+          changedBy: userId,
+          source: ShipmentHistorySource.INTERNAL,
+        }),
+      );
+
+      return updatedOrder;
+    });
+  }
+
+  /**
+   * Create shipment for order (used in create order)
+   */
+  private async createShipmentForOrder(
+    manager: EntityManager,
+    orderId: string,
+    userId: string,
+    dto: CreateOrUpdateOrderDto,
+    shippingDestination: NonNullable<ReturnType<typeof normalizeShippingAddress>>,
+    config: IntegrationConfigEntity | null,
+  ): Promise<void> {
+    const shipmentRepo = manager.getRepository(OrderShipmentEntity);
+    const shipmentItemRepo = manager.getRepository(OrderShipmentItemEntity);
+    const orderRepo = manager.getRepository(OrderEntity);
+
+    if (!dto.shipmentItems) {
+      throw new BadRequestException("Missing required shipment data");
+    }
+
+    // Validate thông tin khách hàng
+    try {
+      validateCustomerInfoForShipment(
+        dto.customerName,
+        dto.customerPhone,
+        shippingDestination.addressLine,
+      );
+    } catch (error: any) {
+      throw new BadRequestException(
+        `Invalid customer info for shipment: ${error.message}`,
+      );
+    }
+
+    // Validate địa chỉ giao hàng
+    try {
+      validateShippingAddressForShipment(shippingDestination);
+    } catch (error: any) {
+      throw new BadRequestException(
+        `Invalid shipping address for shipment: ${error.message}`,
+      );
+    }
+
+    const createdShipment = await shipmentRepo.save(
+      shipmentRepo.create({
+        orderId: orderId,
+        trackingNumber: undefined,
+        shippingProvider: dto.shippingProvider,
+        shippingMethod: dto.shippingMethod || ShippingMethod.STANDARD,
+        status: ShipmentStatus.DRAFT,
+        customer: {
+          name: dto.customerName,
+          phone: dto.customerPhone,
+          address: shippingDestination.addressLine,
+          provinceId: shippingDestination.provinceId,
+          districtId: shippingDestination.districtId,
+          wardId: shippingDestination.wardId,
+          providerProvinceId: shippingDestination.providerProvinceId,
+          providerDistrictId: shippingDestination.providerDistrictId,
+          providerWardId: shippingDestination.providerWardId,
+        },
+        pick: {
+          name: dto.pickName || "",
+          phone: dto.pickPhone || "",
+          address: dto.pickAddress || "",
+          provinceId: dto.pickProvinceId,
+          districtId: dto.pickDistrictId,
+          wardId: dto.pickWardId,
+          providerProvinceId: dto.pickProviderProvinceId,
+          providerDistrictId: dto.pickProviderDistrictId,
+          providerWardId: dto.pickProviderWardId,
+        },
+        metadata: {
+          configId: config?.id || undefined,
+          configName: config?.name || undefined,
+          shopId: dto.shopId,
+        },
+        createdBy: userId,
+        needCheck: true,
+      }),
+    );
+
+    // Tạo shipment items
+    const shipmentItemsToCreate = dto.shipmentItems.map((item) => {
+      return shipmentItemRepo.create({
+        shipmentId: createdShipment.id,
+        orderItemId: item.orderItemId || null,
+        title: item.title,
+        quantity: item.quantity,
+        price: item.price,
+        weight: item.weight || 0,
+        length: item.length || 0,
+        width: item.width || 0,
+        height: item.height || 0,
+        sku: item.sku,
+        productId: item.productId,
+      });
+    });
+
+    await shipmentItemRepo.save(shipmentItemsToCreate);
+
+    // Link shipment vào order
+    await orderRepo.update(orderId, {
+      currentShipmentId: createdShipment.id,
+      lastShipmentId: createdShipment.id,
+    });
+  }
+
+  /**
+   * Update or create shipment for order (used in update order)
+   */
+  private async updateOrCreateShipmentForOrder(
+    manager: EntityManager,
+    orderId: string,
+    userId: string,
+    dto: CreateOrUpdateOrderDto,
+    shippingDestination: NonNullable<ReturnType<typeof normalizeShippingAddress>>,
+    config: IntegrationConfigEntity | null,
+    productIdToOrderItemIdMap: Map<string, string>,
+  ): Promise<void> {
+    const shipmentRepo = manager.getRepository(OrderShipmentEntity);
+    const shipmentItemRepo = manager.getRepository(OrderShipmentItemEntity);
+    const orderRepo = manager.getRepository(OrderEntity);
+
+    if (!dto.shipmentItems) {
+      throw new BadRequestException("Missing required shipment data");
+    }
+
+    // Validate thông tin khách hàng
+    try {
+      validateCustomerInfoForShipment(
+        dto.customerName,
+        dto.customerPhone,
+        shippingDestination.addressLine,
+      );
+    } catch (error: any) {
+      throw new BadRequestException(
+        `Invalid customer info for shipment: ${error.message}`,
+      );
+    }
+
+    // Validate địa chỉ giao hàng
+    try {
+      validateShippingAddressForShipment(shippingDestination);
+    } catch (error: any) {
+      throw new BadRequestException(
+        `Invalid shipping address for shipment: ${error.message}`,
+      );
+    }
+
+    // Tìm shipment hiện có của order
+    const existingShipment = await shipmentRepo.findOne({
+      where: { orderId: orderId },
+      order: { createdAt: "DESC" },
+    });
+
+    if (existingShipment) {
+      // Update shipment hiện có
+      await shipmentRepo.update(existingShipment.id, {
+        shippingProvider: dto.shippingProvider,
+        shippingMethod: dto.shippingMethod || ShippingMethod.STANDARD,
+        customer: {
+          name: dto.customerName,
+          phone: dto.customerPhone,
+          address: shippingDestination.addressLine,
+          provinceId: shippingDestination.provinceId,
+          districtId: shippingDestination.districtId,
+          wardId: shippingDestination.wardId,
+          providerProvinceId: shippingDestination.providerProvinceId,
+          providerDistrictId: shippingDestination.providerDistrictId,
+          providerWardId: shippingDestination.providerWardId,
+        },
+        pick: {
+          name: dto.pickName,
+          phone: dto.pickPhone,
+          address: dto.pickAddress,
+          provinceId: dto.pickProvinceId,
+          districtId: dto.pickDistrictId,
+          wardId: dto.pickWardId,
+          providerProvinceId: dto.pickProviderProvinceId,
+          providerDistrictId: dto.pickProviderDistrictId,
+          providerWardId: dto.pickProviderWardId,
+        },
+        metadata: {
+          configId: config?.id || undefined,
+          configName: config?.name || undefined,
+          shopId: dto.shopId,
+        },
+        needCheck: true,
+      });
+
+      // Xóa shipment items cũ và tạo mới
+      await shipmentItemRepo.delete({ shipmentId: existingShipment.id });
+
+      const shipmentItemsToCreate = dto.shipmentItems.map((item) => {
+        // Map orderItemId mới từ productId nếu có
+        const newOrderItemId = item.productId
+          ? productIdToOrderItemIdMap.get(item.productId) || null
+          : null;
+
+        return shipmentItemRepo.create({
+          shipmentId: existingShipment.id,
+          orderItemId: newOrderItemId,
+          title: item.title,
+          quantity: item.quantity,
+          price: item.price,
+          weight: item.weight || 0,
+          length: item.length || 0,
+          width: item.width || 0,
+          height: item.height || 0,
+          sku: item.sku,
+          productId: item.productId,
+        });
+      });
+
+      await shipmentItemRepo.save(shipmentItemsToCreate);
+
+      // Link shipment vào order
+      await orderRepo.update(orderId, {
+        currentShipmentId: existingShipment.id,
+        lastShipmentId: existingShipment.id,
+      });
+    } else {
+      // Tạo shipment mới (tương tự create-order)
+      const createdShipment = await shipmentRepo.save(
+        shipmentRepo.create({
+          orderId: orderId,
+          shippingProvider: dto.shippingProvider,
+          shippingMethod: dto.shippingMethod || ShippingMethod.STANDARD,
+          status: ShipmentStatus.DRAFT,
+          customer: {
+            name: dto.customerName,
+            phone: dto.customerPhone,
+            address: shippingDestination.addressLine,
+            provinceId: shippingDestination.provinceId,
+            districtId: shippingDestination.districtId,
+            wardId: shippingDestination.wardId,
+            providerProvinceId: shippingDestination.providerProvinceId,
+            providerDistrictId: shippingDestination.providerDistrictId,
+            providerWardId: shippingDestination.providerWardId,
+          },
+          pick: {
+            name: dto.pickName,
+            phone: dto.pickPhone,
+            address: dto.pickAddress,
+            provinceId: dto.pickProvinceId,
+            districtId: dto.pickDistrictId,
+            wardId: dto.pickWardId,
+            providerProvinceId: dto.pickProviderProvinceId,
+            providerDistrictId: dto.pickProviderDistrictId,
+            providerWardId: dto.pickProviderWardId,
+          },
+          metadata: {
+            configId: config?.id || undefined,
+            configName: config?.name || undefined,
+            shopId: dto.shopId,
+          },
+          createdBy: userId,
+          needCheck: true,
+        }),
+      );
+
+      // Tạo shipment items
+      const shipmentItemsToCreate = dto.shipmentItems.map((item) => {
+        // Map orderItemId mới từ productId nếu có
+        const newOrderItemId = item.productId
+          ? productIdToOrderItemIdMap.get(item.productId) || null
+          : null;
+
+        return shipmentItemRepo.create({
+          shipmentId: createdShipment.id,
+          orderItemId: newOrderItemId,
+          title: item.title,
+          quantity: item.quantity,
+          price: item.price,
+          weight: item.weight || 0,
+          length: item.length || 0,
+          width: item.width || 0,
+          height: item.height || 0,
+          sku: item.sku,
+          productId: item.productId,
+        });
+      });
+
+      await shipmentItemRepo.save(shipmentItemsToCreate);
+
+      // Link shipment vào order
+      await orderRepo.update(orderId, {
+        currentShipmentId: createdShipment.id,
+        lastShipmentId: createdShipment.id,
+      });
+    }
+  }
+
+  /**
+   * Map task source to customer source
+   */
+  private mapTaskSourceToCustomerSource(
+    sourceType?: TelesalesTaskSourceType,
+  ): CustomerSource {
+    if (!sourceType) {
+      return CustomerSource.MANUAL;
+    }
+
+    switch (sourceType) {
+      case TelesalesTaskSourceType.FACEBOOK_PAGE:
+      case TelesalesTaskSourceType.FACEBOOK_ADS:
+      case TelesalesTaskSourceType.FACEBOOK_POST:
+        return CustomerSource.FACEBOOK;
+      case TelesalesTaskSourceType.LADI_PAGE:
+        return CustomerSource.WEBSITE;
+      default:
+        return CustomerSource.MANUAL;
+    }
+  }
+
+  /**
+   * Merge phones
+   */
+  private mergePhones(
+    existingPhones: Array<{ international: string; national: string }> | undefined | null,
+    newPhones: Array<{ international: string; national: string }>,
+  ): Array<{ international: string; national: string }> {
+    const merged = existingPhones ? [...existingPhones] : [];
+
+    newPhones.forEach((newPhone) => {
+      const exists = merged.some(
+        (p) =>
+          p.international === newPhone.international ||
+          p.national === newPhone.national,
+      );
+      if (!exists) {
+        merged.push(newPhone);
+      }
+    });
+
+    return merged;
+  }
+
+  /**
+   * Merge customer metadata
+   */
+  private mergeCustomerMetadata(
+    existingMetadata: CustomerMetadata | undefined | null,
+    sourceMetadata: {
+      providerId?: string;
+      channelId?: string;
+      conversationId?: string;
+      psid?: string;
+      phones?: Array<{ international?: string; national?: string }>;
+    },
+  ): CustomerMetadata {
+    const existingSources = existingMetadata?.sources || [];
+    const newSources: CustomerSourceMetadata[] = [];
+
+    const providerId = sourceMetadata?.providerId;
+    const channelId = sourceMetadata?.channelId;
+    const conversationId = sourceMetadata?.conversationId;
+    const psid = sourceMetadata?.psid;
+
+    if (providerId && conversationId && psid) {
+      const newSource: CustomerSourceMetadata = {
+        providerId: String(providerId),
+        conversationId: String(conversationId),
+        psid: String(psid),
+      };
+
+      if (channelId) {
+        newSource.channelId = String(channelId);
+      }
+
+      if (sourceMetadata.phones) {
+        if (Array.isArray(sourceMetadata.phones)) {
+          newSource.phones = sourceMetadata.phones.map((p: any) => ({
+            international: p.international || p.internationalNumber || "",
+            national: p.national || p.nationalNumber || p.formattedNumber || "",
+          }));
+        }
+      }
+
+      const sourceExists = existingSources.some(
+        (s) => s.providerId === newSource.providerId && s.psid === newSource.psid,
+      );
+
+      if (!sourceExists) {
+        newSources.push(newSource);
+      }
+    }
+
+    return {
+      sources: [...existingSources, ...newSources],
+    };
+  }
+
+  /**
+   * Prepare customer data
+   */
+  private async prepareCustomerData(
+    manager: EntityManager,
+    dto: CreateOrUpdateOrderDto,
+    task: TelesalesTaskEntity | null,
+    shippingDestination: {
+      addressLine?: string;
+      provinceId?: string;
+      districtId?: string;
+      wardId?: string;
+      country: string;
+    } | null,
+  ): Promise<{ customerId: string | null; updateData: Partial<CustomerEntity> | null }> {
+    const customerRepo = manager.getRepository(CustomerEntity);
+    let finalCustomerId: string | null = null;
+    let updateData: Partial<CustomerEntity> | null = null;
+
+    if (dto.customerId) {
+      const existingCustomer = await customerRepo.findOne({
+        where: { id: dto.customerId },
+      });
+
+      if (existingCustomer) {
+        finalCustomerId = dto.customerId;
+        updateData = {};
+
+        if (dto.customerName && dto.customerName !== existingCustomer.name) {
+          updateData.name = dto.customerName;
+        }
+        if (dto.customerEmail && dto.customerEmail !== existingCustomer.email) {
+          updateData.email = dto.customerEmail;
+        }
+        if (dto.customerPhone) {
+          const phoneObject = formatPhoneToNewObject(dto.customerPhone);
+          updateData.phones = this.mergePhones(existingCustomer.phones, [phoneObject]);
+        }
+
+        // Merge customer metadata từ task hoặc từ DTO
+        const sourceMetadata: {
+          providerId?: string;
+          channelId?: string;
+          conversationId?: string;
+          psid?: string;
+          phones?: Array<{ international?: string; national?: string }>;
+        } = {};
+
+        if (task?.metadata) {
+          sourceMetadata.providerId = task.metadata.providerId ?? undefined;
+          sourceMetadata.channelId = task.metadata.channelId ?? dto.channelId ?? undefined;
+          sourceMetadata.conversationId = task.metadata.conversationId ?? undefined;
+          sourceMetadata.psid = task.metadata.psid ?? undefined;
+        } else {
+          sourceMetadata.providerId = dto.providerId;
+          sourceMetadata.channelId = dto.channelId;
+          sourceMetadata.conversationId = dto.conversationId;
+          sourceMetadata.psid = dto.sourcePlatformId;
+        }
+
+        if (sourceMetadata.providerId || sourceMetadata.conversationId || sourceMetadata.psid) {
+          updateData.metadata = this.mergeCustomerMetadata(
+            existingCustomer.metadata,
+            sourceMetadata,
+          );
+        }
+
+        if (task?.phones && Array.isArray(task.phones)) {
+          const taskPhones = task.phones.map((p) => ({
+            international: p.international || "",
+            national: p.national || "",
+          }));
+          updateData.phones = this.mergePhones(
+            updateData.phones || existingCustomer.phones,
+            taskPhones,
+          );
+        }
+      }
+    } else if (!finalCustomerId && dto.customerPhone && dto.customerName) {
+      const phoneVariants = buildPhoneVariantsFromList([dto.customerPhone]);
+      let phones = phoneVariants.map((p) => ({
+        international: p.international,
+        national: p.national,
+      }));
+
+      if (task?.phones && Array.isArray(task.phones)) {
+        const taskPhones = task.phones.map((p) => ({
+          international: p.international || "",
+          national: p.national || "",
+        }));
+        phones = this.mergePhones(phones, taskPhones);
+      }
+
+      // Build customer metadata từ task hoặc từ DTO
+      const sourceMetadata: {
+        providerId?: string;
+        channelId?: string;
+        conversationId?: string;
+        psid?: string;
+        phones?: Array<{ international?: string; national?: string }>;
+      } = {};
+
+      if (task?.metadata) {
+        sourceMetadata.providerId = task.metadata.providerId ?? undefined;
+        sourceMetadata.channelId = task.metadata.channelId ?? dto.channelId ?? undefined;
+        sourceMetadata.conversationId = task.metadata.conversationId ?? undefined;
+        sourceMetadata.psid = task.metadata.psid ?? undefined;
+      } else {
+        sourceMetadata.providerId = dto.providerId;
+        sourceMetadata.channelId = dto.channelId;
+        sourceMetadata.conversationId = dto.conversationId;
+        sourceMetadata.psid = dto.sourcePlatformId;
+      }
+
+      let metadata: CustomerMetadata | undefined = undefined;
+      if (sourceMetadata.providerId || sourceMetadata.conversationId || sourceMetadata.psid) {
+        metadata = this.mergeCustomerMetadata(null, sourceMetadata);
+      }
+
+      const source = task?.sourceType
+        ? this.mapTaskSourceToCustomerSource(task.sourceType)
+        : CustomerSource.MANUAL;
+
+      let addresses:
+        | Array<{
+          address?: string;
+          provinceId?: string;
+          districtId?: string;
+          wardId?: string;
+          country?: string;
+          isDefault?: boolean;
+        }>
+        | undefined = undefined;
+
+      if (shippingDestination) {
+        addresses = [
+          {
+            address: shippingDestination.addressLine,
+            provinceId: shippingDestination.provinceId,
+            districtId: shippingDestination.districtId,
+            wardId: shippingDestination.wardId,
+            country: shippingDestination.country,
+            isDefault: true,
+          },
+        ];
+      }
+
+      const newCustomer = await customerRepo.save(
+        customerRepo.create({
+          name: dto.customerName,
+          email: dto.customerEmail || undefined,
+          phones: phones.length > 0 ? phones : undefined,
+          addresses: addresses,
+          source: source,
+          type: CustomerType.INDIVIDUAL,
+          status: CustomerStatus.ACTIVE,
+          metadata: metadata,
+        }),
+      );
+
+      finalCustomerId = newCustomer.id;
+    }
+
+    return { customerId: finalCustomerId, updateData };
+  }
+}

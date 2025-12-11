@@ -4,6 +4,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Queue } from "bullmq";
 import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
+import { TelesalesTaskLogMessage, formatLogMessage } from "../../constants/telesales-task-log-messages.constants";
 import {
   TelesalesTaskActivityRepositoryToken,
   TelesalesTaskLogRepositoryToken,
@@ -114,31 +115,57 @@ export class UpdateTelesalesTaskStatusUseCase {
     // Chuẩn bị schedulerMetadata cho các scheduled actions mới
     const schedulerMetadata: ScheduledActionMetadata[] = [];
 
+    // Tạo message log
+    const actionLabel = activity.action?.label || "không xác định";
+    const fromStatusLabel = task.status?.label || "chưa có trạng thái";
+    const toStatusLabel = targetStatus.label || "không xác định";
+    
+    const description = dto.description
+      ? formatLogMessage(TelesalesTaskLogMessage.ACTION_EXECUTED_WITH_DESCRIPTION, {
+          actionLabel,
+          description: dto.description,
+        })
+      : formatLogMessage(TelesalesTaskLogMessage.ACTION_EXECUTED, {
+          actionLabel,
+        });
+
     await this.logRepository.create({
       taskId: id,
       activityType: TelesalesActivityType.STATUS_TRANSITION,
       userId,
       fromStatusId: currentStatusId || undefined,
       toStatusId: activity.toStatusId,
-      description:
-        dto.description ||
-        `Thực hiện hành động ${activity.action?.label || "không xác định"
-        } để chuyển trạng thái`,
-      metadata: isSchedule ? {
-        isSchedule: isSchedule,
-      } : undefined,
+      description,
+      metadata: isSchedule
+        ? {
+            isSchedule: isSchedule,
+            fromStatusLabel,
+            toStatusLabel,
+            actionLabel,
+          }
+        : {
+            fromStatusLabel,
+            toStatusLabel,
+            actionLabel,
+          },
     });
 
     // Schedule các actions tự động nếu activity có scheduledActions trong metadata
+    // Chỉ xử lý time-based actions (order-status-based actions được xử lý bởi order status change handler)
     if (activity.metadata?.scheduledActions) {
       const scheduledActions = activity.metadata.scheduledActions.filter(
-        (action: ScheduledAction) => action.isActive !== false,
+        (action: ScheduledAction) => action.isActive !== false && action.type === "time",
       );
 
       if (scheduledActions.length > 0) {
         const currentTime = new Date();
         // Enqueue từng scheduled action với delay tương ứng và lưu vào schedulerMetadata
         for (const scheduledAction of scheduledActions) {
+          // Type guard: chỉ xử lý time-based actions
+          if (scheduledAction.type !== "time") {
+            continue;
+          }
+
           try {
             // Enqueue và lấy job object để lấy jobId
             const job = await this.telesaleProducer.enqueueScheduledAction(

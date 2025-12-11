@@ -46,14 +46,21 @@ export class ShippingProviderFactory {
 
   /**
    * Lấy provider theo enum ShippingProvider
+   * INTERNAL không cần provider implementation, return null
    */
-  getProviderByEnum(provider: ShippingProvider): ShippingProviderPort {
+  getProviderByEnum(provider: ShippingProvider): ShippingProviderPort | null {
+    // INTERNAL không cần provider implementation
+    if (provider === ShippingProvider.INTERNAL) {
+      return null;
+    }
+
     // Map enum value to provider code
     const codeMap: Record<ShippingProvider, string> = {
       [ShippingProvider.GHN]: "ghn",
       [ShippingProvider.GHTK]: "ghtk",
       [ShippingProvider.SPX]: "spx",
       [ShippingProvider.VIETTEL_POST]: "viettel_post",
+      [ShippingProvider.INTERNAL]: "internal",
     };
 
     const code = codeMap[provider];

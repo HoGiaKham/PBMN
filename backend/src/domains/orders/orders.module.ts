@@ -9,7 +9,7 @@ import {
 } from "src/shared/tokens/di.tokens";
 import { AddressModule } from "../address/address.module";
 import { CustomersModule } from "../customers/customers.module";
-import { CustomerEntity } from "../customers/entities/customer.entity";
+import { CustomerEntity } from "../customers/domain/entities/customer.entity";
 import { IntegrationConfigModule } from "../integration-config/integration-config.module";
 import { TelesalesTaskLogEntity } from "../telesales/domain/entities/telesales-task-log.entity";
 import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
@@ -32,11 +32,15 @@ import { GetOrderStatisticsUseCase } from "./application/use-cases/get-order-sta
 import { LookupOrdersUseCase } from "./application/use-cases/lookup-orders.usecase";
 import { UpdateOrderStatusUseCase } from "./application/use-cases/update-order-status.usecase";
 import { UpdateOrderUseCase } from "./application/use-cases/update-order.usecase";
+import { FindShipmentByIdUseCase } from "./application/use-cases/find-shipment-by-id.usecase";
+import { FindShipmentsByOrderIdUseCase } from "./application/use-cases/find-shipments-by-order-id.usecase";
+import { UpdateShipmentStatusUseCase } from "./application/use-cases/update-shipment-status.usecase";
 import { OrderItemEntity } from "./domain/entities/order-item.entity";
 import { OrderShipmentHistoryEntity } from "./domain/entities/order-shipment-history.entity";
 import { OrderShipmentItemEntity } from "./domain/entities/order-shipment-item.entity";
 import { OrderShipmentEntity } from "./domain/entities/order-shipment.entity";
 import { OrderEntity } from "./domain/entities/order.entity";
+import { OrderHistoryEntity } from "./domain/entities/order-history.entity";
 import { OrderItemRepository } from "./domain/repositories/order-item.repository";
 import { OrderShipmentHistoryRepository } from "./domain/repositories/order-shipment-history.repository";
 import { OrderShipmentRepository } from "./domain/repositories/order-shipment.repository";
@@ -52,6 +56,7 @@ import { OrdersController } from "./interface/controllers/orders.controller";
       OrderShipmentEntity,
       OrderShipmentItemEntity,
       OrderShipmentHistoryEntity,
+      OrderHistoryEntity,
       TelesalesTaskEntity,
       TelesalesTaskLogEntity,
       CustomerEntity,
@@ -82,6 +87,7 @@ import { OrdersController } from "./interface/controllers/orders.controller";
       provide: TelesalesTaskLogRepositoryToken,
       useClass: TelesalesTaskLogRepository,
     },
+    CreateOrUpdateOrderUseCase, // Must be before CreateOrderUseCase and UpdateOrderUseCase
     CreateOrderUseCase,
     FindOrdersUseCase,
     FindOrderByIdUseCase,
@@ -97,9 +103,11 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     CalculateMultipleShippingFeeUseCase,
     CancelShipmentUseCase,
     CheckCustomerHasOrderUseCase,
-    CreateOrUpdateOrderUseCase,
     CreateOrUpdateShipmentUseCase,
+    FindShipmentByIdUseCase,
+    FindShipmentsByOrderIdUseCase,
     PrintShipmentLabelUseCase,
+    UpdateShipmentStatusUseCase,
   ],
   exports: [
     OrderRepositoryToken,

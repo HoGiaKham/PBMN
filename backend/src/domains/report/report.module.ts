@@ -5,7 +5,7 @@ import { ReportService } from "./report.service";
 import { ReportController } from "./interface/controllers/report.controller";
 import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
-import { MessageEntity } from "../facebook-domain/facebook-messages/entities/message.entity";
+import { MessageEntity } from "../message/domain/entities/message.entity";
 import { User } from "../users/entities/user.entity";
 import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
 import { UserGroupEntity } from "../user-groups/entities/user-group.entity";

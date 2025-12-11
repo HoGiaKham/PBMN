@@ -26,7 +26,7 @@ import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { ORDERS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
-import { ORDER_STATUS_CONFIG, OrderStatus, SHIPMENT_STATUS_CONFIG, ShipmentStatus, ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums"
+import { ORDER_STATUS_CONFIG, OrderStatus, SHIPMENT_STATUS_CONFIG, ShipmentStatus, ShippingProvider, ShippingProviderNameMap, SHIPPING_PROVIDER_COLORS } from "@/lib/shared/enums"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
@@ -41,14 +41,7 @@ import {
   LuTrash2 as Trash2
 } from "react-icons/lu"
 import OrderShippingModal from "./components/OrderShippingModal"
-
-// Shipping Provider Color Config - dùng pattern Badge (bg-{color}-50 text-{color}-700 ring-1 ring-{color}-200)
-const SHIPPING_PROVIDER_COLORS: Record<ShippingProvider, string> = {
-  [ShippingProvider.GHN]: "bg-blue-50 text-blue-700 ring-1 ring-blue-200",
-  [ShippingProvider.GHTK]: "bg-green-50 text-green-700 ring-1 ring-green-200",
-  [ShippingProvider.SPX]: "bg-orange-50 text-orange-700 ring-1 ring-orange-200",
-  [ShippingProvider.VIETTEL_POST]: "bg-purple-50 text-purple-700 ring-1 ring-purple-200",
-}
+import { LabelLinksPanel } from "@/app/(private)/(management-layout)/orders/components/LabelLinksPanel"
 
 // StatusDropdownCell Component
 interface StatusDropdownCellProps {
@@ -311,7 +304,7 @@ export default function OrdersPage() {
 
   // Selected orders for bulk print
   const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set())
-  const { printing: printingLabels, printLabels } = usePrintShipmentLabel()
+  const { printing: printingLabels, printLabels, labelLinks, clearLabelLinks } = usePrintShipmentLabel()
 
   // Build query params for orders list
   const queryParams: GetAllOrdersParams = useMemo(() => {
@@ -489,8 +482,8 @@ export default function OrdersPage() {
       return
     }
 
-    // Sử dụng hook để xử lý in đơn
-    const result = await printLabels({ orders: validOrders })
+    // Sử dụng hook để xử lý in đơn - không autoOpen để hiển thị list
+    const result = await printLabels({ orders: validOrders }, false)
 
     // Clear selection sau khi in thành công
     if (result.success && result.successCount > 0) {
@@ -583,6 +576,17 @@ export default function OrdersPage() {
         onClose={closeShippingModal}
         onSubmit={handleSubmitShipment}
       />
+
+      {/* Label Links Panel - Fixed bottom right */}
+      {labelLinks.length > 0 && (
+        <LabelLinksPanel
+          links={labelLinks}
+          onClose={clearLabelLinks}
+          onOpenLink={() => {
+            // Link đã được mở trong panel
+          }}
+        />
+      )}
 
       <div className={clsx(
         "z-[103] fixed bottom-0 p-content",

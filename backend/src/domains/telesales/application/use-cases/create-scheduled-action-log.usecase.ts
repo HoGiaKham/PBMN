@@ -1,8 +1,9 @@
-import { Injectable, Inject } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import { TelesalesTaskLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
-import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import { CreateScheduledActionLogMetadataDto } from "../dto/create-scheduled-action-log.dto";
+import { TelesalesTaskLogMessage, formatLogMessage } from "../../constants/telesales-task-log-messages.constants";
 
 @Injectable()
 export class CreateScheduledActionLogUseCase {
@@ -19,13 +20,19 @@ export class CreateScheduledActionLogUseCase {
     userId: string | null | undefined,
     metadata: CreateScheduledActionLogMetadataDto,
   ): Promise<void> {
+    const delaySeconds = Math.round(metadata.delayMs / 1000);
+    const description = formatLogMessage(
+      TelesalesTaskLogMessage.SCHEDULED_ACTION_AUTO_TRANSITION,
+      { delaySeconds },
+    );
+
     await this.logRepository.create({
       taskId,
       activityType: TelesalesActivityType.STATUS_TRANSITION,
       userId: userId || null,
       fromStatusId: metadata.fromStatusId,
       toStatusId: metadata.toStatusId,
-      description: `Tự động chuyển trạng thái sau ${metadata.delayMs / 1000}s (scheduled action)`,
+      description,
       isScheduler: true,
       metadata: {
         scheduledAction: {

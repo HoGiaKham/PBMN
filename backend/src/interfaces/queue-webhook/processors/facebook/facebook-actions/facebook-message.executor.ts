@@ -11,8 +11,14 @@ import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
-import { FacebookConversationService } from "src/domains/facebook-domain/facebook-conversations/facebook-conversation.service";
 import { FacebookMessageService } from "src/domains/facebook-domain/facebook-messages/facebook-message.service";
+import { FormatMessageForDatabaseUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/format-message-for-database.usecase";
+import { SyncConversationMessagesUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/sync-conversation-messages.usecase";
+import { GetConversationByPsidUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/get-conversation-by-psid.usecase";
+import { GetConversationsFromFacebookByPageIdUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/get-conversations-from-facebook-by-page-id.usecase";
+import { CreateOrUpdateConversationUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/create-or-update-conversation.usecase";
+import { UpsertConversationUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/upsert-conversation.usecase";
+import { UpdateConversationBatchUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/update-conversation-batch.usecase";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
@@ -34,8 +40,14 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly notificationGateway: NotificationGateway,
     private readonly channelsService: ChannelsService,
     private readonly facebookMessageService: FacebookMessageService,
-    private readonly facebookConversationService: FacebookConversationService,
     private readonly telesaleProducer: TelesaleProducer,
+    private readonly formatMessageForDatabaseUseCase: FormatMessageForDatabaseUseCase,
+    private readonly syncConversationMessagesUseCase: SyncConversationMessagesUseCase,
+    private readonly getConversationByPsidUseCase: GetConversationByPsidUseCase,
+    private readonly getConversationsFromFacebookByPageIdUseCase: GetConversationsFromFacebookByPageIdUseCase,
+    private readonly createOrUpdateConversationUseCase: CreateOrUpdateConversationUseCase,
+    private readonly upsertConversationUseCase: UpsertConversationUseCase,
+    private readonly updateConversationBatchUseCase: UpdateConversationBatchUseCase,
   ) { }
 
   /**
@@ -237,7 +249,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       normalizedAttachments,
       conversationId,
       conversationName,
-    } = await this.facebookMessageService.formatMessageForDatabase({
+    } = await this.formatMessageForDatabaseUseCase.execute({
       mid,
       psid,
       direction,
@@ -353,7 +365,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
     // Bước 8: Cập nhật conversation với dữ liệu mới (snippet, lastMessageAt, unreadCount)
     const updatedConversation =
-      await this.facebookConversationService.updateConversationBatch(
+      await this.updateConversationBatchUseCase.execute(
         conversation.id,
         {
           ...conversationUpdateData,
@@ -437,7 +449,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     metadata: Record<string, any>,
   ): Promise<{ conversation: any; userName: string | undefined }> {
     // Kiểm tra conversation đã tồn tại trong database chưa
-    let conversation = await this.facebookConversationService.getByPsid(psid);
+    let conversation = await this.getConversationByPsidUseCase.execute(psid);
 
     let userName: string | undefined = undefined;
 
@@ -496,7 +508,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     // Lấy thông tin conversation từ Facebook Graph API với metadata tracking
     // Metadata được set trực tiếp vào object được truyền vào
     const fbConv =
-      await this.facebookConversationService.getConversationsFromFacebookByPageId(
+      await this.getConversationsFromFacebookByPageIdUseCase.execute(
         { accessToken, mid, metadata },
       );
 
@@ -519,7 +531,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
     // Tạo conversation mới trong database với thông tin cơ bản
     const conversation =
-      await this.facebookConversationService.createOrUpdateConversation({
+      await this.createOrUpdateConversationUseCase.execute({
         conversationId: fbConv.id,
         psid: psid,
         userName: userName,
@@ -534,7 +546,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     if (conversation) {
       // Sync toàn bộ message history từ Facebook về database
       const { synced, lastMessage } =
-        await this.facebookMessageService.syncConversationMessagesInternal(
+        await this.syncConversationMessagesUseCase.execute(
           conversation,
           fbConv.id,
           accessToken,
@@ -582,7 +594,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     const inboundCount = synced > 0 ? 1 : 0;
 
     // Cập nhật conversation với thông tin mới từ message cuối cùng đã sync
-    await this.facebookConversationService.upsertConversation({
+    await this.upsertConversationUseCase.execute({
       conversationId: fbConv.id,
       psid: conversation.psid,
       userName: userName,

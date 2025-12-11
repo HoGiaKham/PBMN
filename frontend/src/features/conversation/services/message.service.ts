@@ -4,7 +4,7 @@ import { FacebookMessage, SendMessageDto, SendReceiptTemplateDto } from "../dtos
 import { HttpResult } from "@/lib/shared/types"
 
 export async function syncMessages(conversationId: string): Promise<boolean> {
-  return await httpRequest(`/facebook/messages/sync/${conversationId}`, {
+  return await httpRequest(`/messages/sync/${conversationId}`, {
     method: "POST",
   })
 }
@@ -21,7 +21,7 @@ export async function getMessagesPaginated(
   }
 
   return await httpRequest(
-    `/facebook/conversations/${conversationId}/messages?${params.toString()}`,
+    `/messages/conversations/${conversationId}?${params.toString()}`,
     { method: "GET" },
   )
 }
@@ -65,7 +65,7 @@ export async function uploadAttachments(
 
 export async function sendMessage(payload: SendMessageDto): Promise<HttpResult> {
   return await httpRequest<{ success: boolean; message: string; data?: any }>(
-    "/facebook/messages/send",
+    "/messages/send",
     {
       method: "POST",
       body: payload,
@@ -75,7 +75,7 @@ export async function sendMessage(payload: SendMessageDto): Promise<HttpResult> 
 
 export async function sendReceiptTemplate(payload: SendReceiptTemplateDto): Promise<HttpResult> {
   return await httpRequest<{ success: boolean; message: string; data?: any }>(
-    "/facebook/messages/send-receipt",
+    "/messages/send-receipt",
     {
       method: "POST",
       body: payload,

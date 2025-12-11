@@ -71,4 +71,8 @@ export abstract class BaseRepository<TEntity extends ObjectLiteral>
     const count = await this.repository.count({ where });
     return count > 0;
   }
+
+  async save(entity: TEntity): Promise<TEntity> {
+    return this.repository.save(entity) as unknown as Promise<TEntity>;
+  }
 }
