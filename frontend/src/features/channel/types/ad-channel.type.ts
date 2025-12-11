@@ -3,7 +3,7 @@ import {
   AdChannelStatusEnum,
   ChannelWebhookStatusEnum,
 } from "@/lib/shared/enums"
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 import { AccountAdChannel } from "./account-ad-channel.type"
 
 export interface AdChannel extends IdentifiableEntity, TimestampedEntity {

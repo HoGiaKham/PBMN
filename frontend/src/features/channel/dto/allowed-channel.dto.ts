@@ -1,4 +1,4 @@
-import { AccountChannel, Channel } from "../types"
+import type { AccountChannel, Channel } from "../types"
 
 export type AllowedChannelDto = {
   channel: Channel

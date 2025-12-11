@@ -1,7 +1,7 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { Channel, GetChannelsParams } from "../types"
-import { AllowedChannelDto } from "../dto/allowed-channel.dto"
-import { ChannelSettingsDto } from "../types/channel-settings.type"
+import type { Channel, GetChannelsParams } from "../types"
+import type { AllowedChannelDto } from "../dto/allowed-channel.dto"
+import type { ChannelSettingsDto } from "../types/channel-settings.type"
 
 /**
  * Lấy danh sách kênh theo tài khoản hiện tại

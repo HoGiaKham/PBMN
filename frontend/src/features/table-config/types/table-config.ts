@@ -1,5 +1,5 @@
 import { TableConfigScopeEnum, TableConfigSourceEnum } from "@/lib/shared/enums"
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 export interface TableConfigColumn {
   columnId: string

@@ -12,7 +12,7 @@ export interface MessageAttachment {
   size?: number // Kích thước bytes (optional)
 }
 
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 export interface TemplateMessage extends Partial<IdentifiableEntity>, Partial<TimestampedEntity> {
   text?: string

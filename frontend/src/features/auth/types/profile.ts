@@ -1,4 +1,4 @@
-import { IdentifiableEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity } from "@/lib/shared/types"
 
 export interface AuthenticatedUser extends IdentifiableEntity {
   username: string

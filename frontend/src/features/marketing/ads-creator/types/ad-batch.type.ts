@@ -1,4 +1,4 @@
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 import { AdJob } from "./ad-job.type"
 
 export type AdBatchStatus = "pending" | "running" | "partial_failed" | "failed" | "succeeded"

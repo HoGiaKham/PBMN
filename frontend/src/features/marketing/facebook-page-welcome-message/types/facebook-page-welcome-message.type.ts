@@ -1,4 +1,4 @@
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 export interface PageWelcomeMessage extends IdentifiableEntity, TimestampedEntity {
   userId: string

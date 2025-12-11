@@ -1,6 +1,6 @@
 import { Order } from "@/features/orders"
 import { TelesalesTask } from "@/features/telesales/types"
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 /**
  * Conversation Ad Click - Thông tin về quảng cáo mà user đã click

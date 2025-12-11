@@ -2,7 +2,7 @@
 
 import { create } from "zustand"
 import { createJSONStorage, persist } from "zustand/middleware"
-import { AuthenticatedUser } from "../types"
+import type { AuthenticatedUser } from "../types"
 
 interface AuthState {
   currentUser: AuthenticatedUser | null

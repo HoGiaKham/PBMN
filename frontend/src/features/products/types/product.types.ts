@@ -1,4 +1,4 @@
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 import { ProductCategory } from "./product-category.types"
 
 export interface Product extends IdentifiableEntity, TimestampedEntity {

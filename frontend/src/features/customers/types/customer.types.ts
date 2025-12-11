@@ -1,5 +1,5 @@
 import { CustomerSource, CustomerType, CustomerStatus } from "@/lib/shared/enums/customer.enums"
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 export interface Address {
   address?: string

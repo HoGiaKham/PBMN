@@ -9,7 +9,7 @@ import {
   ShippingMethod,
   ShippingProvider,
 } from "@/lib/shared/enums/order.enums"
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 export interface OrderItem extends IdentifiableEntity, TimestampedEntity {
   orderId: string

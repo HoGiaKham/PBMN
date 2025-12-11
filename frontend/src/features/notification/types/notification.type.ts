@@ -1,6 +1,6 @@
 import { NotificationStatus } from "./notification-status.type"
 import { NotificationType } from "./notification-type.type"
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 export interface Notification extends IdentifiableEntity, TimestampedEntity {
   userId: string | null
