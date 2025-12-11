@@ -1,7 +1,10 @@
 "use client"
 
 import VoiceMessage from "@/components/common/chat/chat-section/message-render/VoiceMessage"
-import { NormalizedAttachment, NormalizedAttachmentContainer } from "@/features/conversation/dtos"
+import type {
+  NormalizedAttachment,
+  NormalizedAttachmentContainer,
+} from "@/features/conversation/dtos"
 import { formatFileSize } from "@/lib/server"
 import clsx from "clsx"
 import { LuDownload as Download, LuFileText as FileText } from "react-icons/lu"

@@ -2,7 +2,7 @@
 
 import { useMemo } from "react"
 import { useWorkflow } from "../../WorkflowProvider"
-import { MyNodeData, MyNodeDataTypeEnum } from "@/features/workflow/types"
+import { MyNodeDataTypeEnum, type MyNodeData } from "@/features/workflow/types"
 import { ActionNodeSidebar } from "./node-sidebars/ActionNodeSidebar"
 import { ConditionNodeSidebar } from "./node-sidebars/ConditionNodeSidebar"
 

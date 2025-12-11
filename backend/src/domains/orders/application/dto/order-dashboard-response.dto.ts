@@ -43,4 +43,3 @@ export interface OrderDashboardResponse {
   summary: OrderDashboardData;
   trend: OrderDashboardTrendData[]; // Dữ liệu theo ngày trong khoảng thời gian
 }
-

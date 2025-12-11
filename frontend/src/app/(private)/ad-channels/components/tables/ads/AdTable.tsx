@@ -6,7 +6,7 @@ import BodyVirtual from "../BodyVirtual"
 import Header from "../Header"
 import { makeColumnsForAd } from "../generate-columns/generate-columns"
 import { useDragHorizontalScroll } from "../useDragHorizontalScroll"
-import { FacebookAd } from "@/features/facebook/types"
+import type { FacebookAd } from "@/features/facebook/types"
 import InfiniteFooter from "@/components/common/InfiniteFooter"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 

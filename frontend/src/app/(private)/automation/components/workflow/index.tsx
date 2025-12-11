@@ -1,18 +1,18 @@
 "use client"
 
 import {
-  MyEdgeData,
   MyEdgeDataTypeEnum,
-  MyNodeData,
   MyNodeDataTypeEnum,
+  type MyEdgeData,
+  type MyNodeData,
 } from "@/features/workflow/types"
-import { MouseEvent, useCallback, useEffect, useMemo } from "react"
+import { type MouseEvent, useCallback, useEffect, useMemo } from "react"
 import ReactFlow, {
   addEdge,
   Background,
   Controls,
-  Edge,
-  Node,
+  type Edge,
+  type Node,
   useEdgesState,
   useNodesState,
 } from "reactflow"

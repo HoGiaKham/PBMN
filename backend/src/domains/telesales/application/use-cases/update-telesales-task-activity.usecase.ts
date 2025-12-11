@@ -104,7 +104,9 @@ export class UpdateTelesalesTaskActivityUseCase {
 
     if (metadata.scheduledActions?.length) {
       const sanitized = metadata.scheduledActions
-        .filter((action) => Boolean(action.id) && Boolean(action.targetStatusId))
+        .filter(
+          (action) => Boolean(action.id) && Boolean(action.targetStatusId),
+        )
         .map((action: any) => {
           if (action.type === "time") {
             return {
@@ -131,7 +133,9 @@ export class UpdateTelesalesTaskActivityUseCase {
           if (action.type === "time") {
             return Boolean(action.delayMs && action.targetStatusId);
           } else if (action.type === "order_status") {
-            return Boolean(action.targetStatusId && action.orderStatuses?.length > 0);
+            return Boolean(
+              action.targetStatusId && action.orderStatuses?.length > 0,
+            );
           }
           return false;
         });

@@ -27,4 +27,3 @@ export interface TelesalesTaskLog {
     code?: string | null
   } | null
 }
-

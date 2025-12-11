@@ -210,4 +210,4 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     CreateFollowUpTelesalesTaskUseCase,
   ],
 })
-export class TelesalesModule { }
+export class TelesalesModule {}

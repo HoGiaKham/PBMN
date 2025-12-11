@@ -1,6 +1,6 @@
 "use client"
 
-import { HeaderSectionPageProps } from "@/components/common/HeaderSectionPage"
+import { type  HeaderSectionPageProps } from "@/components/common/HeaderSectionPage"
 import { createContext, useContext, useState } from "react"
 
 type ManagementLayoutState = {

@@ -1,4 +1,4 @@
-import { TelesalesTaskMessageMetadata } from "@/features/telesales/types"
+import type { TelesalesTaskMessageMetadata } from "@/features/telesales/types"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
 
 interface SourceCellProps {
@@ -36,19 +36,19 @@ export default function SourceCell({ sourceType, metadata, flow }: SourceCellPro
               </div>
             )} */}
             {providerName && (
-              <span className="text-[0.75rem] tracking-tight font-semibold text-slate-800 line-clamp-1" title={providerName}>
+              <span
+                className="text-[0.75rem] tracking-tight font-semibold text-slate-800 line-clamp-1"
+                title={providerName}
+              >
                 {providerName}
               </span>
             )}
           </div>
         )}
         {flow?.name && (
-          <p className="text-[0.75rem] text-slate-500 line-clamp-1 italic">
-            Nguồn: {flow.name}
-          </p>
+          <p className="text-[0.75rem] text-slate-500 line-clamp-1 italic">Nguồn: {flow.name}</p>
         )}
       </div>
     </div>
   )
 }
-

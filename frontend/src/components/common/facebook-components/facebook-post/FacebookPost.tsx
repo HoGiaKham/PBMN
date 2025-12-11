@@ -2,9 +2,9 @@
 
 import IconButton from "@/components/common/button/IconButton"
 import FacebookPostModal from "@/components/common/facebook-components/facebook-post-modal"
-import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
-import { FacebookPagePost } from "@/features/facebook/types"
-import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
+import type { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
+import type { FacebookPagePost } from "@/features/facebook/types"
+import type { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { useFacebookPostDetailQuery } from "@/hooks/queries/usePostsQuery"
 import { LuFileText as FileText } from "react-icons/lu"
 import Image from "next/image"

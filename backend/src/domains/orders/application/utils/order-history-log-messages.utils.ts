@@ -27,13 +27,13 @@ export enum OrderHistoryLogMessage {
   // ============================================
   /** Đơn hàng được tạo */
   ORDER_CREATED = "Đơn hàng được tạo",
-  
+
   /** Đơn hàng được tạo với số đơn hàng */
   ORDER_CREATED_WITH_NUMBER = "Đơn hàng #{orderNumber} được tạo",
-  
+
   /** Đơn hàng được cập nhật */
   ORDER_UPDATED = "Đơn hàng được cập nhật",
-  
+
   /** Đơn hàng được cập nhật với số đơn hàng */
   ORDER_UPDATED_WITH_NUMBER = "Đơn hàng #{orderNumber} được cập nhật",
 
@@ -48,13 +48,13 @@ export enum OrderHistoryLogMessage {
   // ============================================
   /** Danh sách sản phẩm được cập nhật */
   ITEMS_UPDATED = "Danh sách sản phẩm được cập nhật ({itemsCount} sản phẩm)",
-  
+
   /** Thông tin khách hàng được cập nhật */
   CUSTOMER_UPDATED = "Thông tin khách hàng được cập nhật",
-  
+
   /** Địa chỉ giao hàng được cập nhật */
   ADDRESS_UPDATED = "Địa chỉ giao hàng được cập nhật",
-  
+
   /** Thông tin thanh toán được cập nhật */
   PAYMENT_UPDATED = "Thông tin thanh toán được cập nhật từ {oldPaymentStatus} sang {newPaymentStatus}",
 
@@ -63,7 +63,7 @@ export enum OrderHistoryLogMessage {
   // ============================================
   /** Đơn hàng đã được hủy */
   ORDER_CANCELLED = "Đơn hàng #{orderNumber} đã được hủy",
-  
+
   /** Đơn hàng đã được xóa */
   ORDER_DELETED = "Đơn hàng #{orderNumber} đã được xóa",
 }
@@ -87,4 +87,3 @@ export function formatOrderHistoryMessage(
 
   return formattedMessage;
 }
-

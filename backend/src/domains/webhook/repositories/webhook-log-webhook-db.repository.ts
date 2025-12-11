@@ -43,7 +43,12 @@ export class WebhookLogWebhookDbRepository {
       `INSERT INTO webhook_log (source, event, payload, metadata, created_at, updated_at)
        VALUES ($1, $2, $3, $4, NOW(), NOW())
        RETURNING id`,
-      [dto.source, dto.event || null, JSON.stringify(dto.payload), dto.metadata ? JSON.stringify(dto.metadata) : null],
+      [
+        dto.source,
+        dto.event || null,
+        JSON.stringify(dto.payload),
+        dto.metadata ? JSON.stringify(dto.metadata) : null,
+      ],
     );
 
     return result.rows[0].id;
@@ -103,8 +108,12 @@ export class WebhookLogWebhookDbRepository {
     const row = result.rows[0];
     return {
       ...row,
-      payload: typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload,
-      metadata: row.metadata && typeof row.metadata === "string" ? JSON.parse(row.metadata) : row.metadata,
+      payload:
+        typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload,
+      metadata:
+        row.metadata && typeof row.metadata === "string"
+          ? JSON.parse(row.metadata)
+          : row.metadata,
     };
   }
 
@@ -153,7 +162,8 @@ export class WebhookLogWebhookDbRepository {
       paramIndex++;
     }
 
-    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    const whereClause =
+      conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
     // Get rows (limit + 1 để check xem còn dữ liệu không)
     const selectParams = [...params, limit + 1, offset];
@@ -171,11 +181,14 @@ export class WebhookLogWebhookDbRepository {
     // Chỉ trả về số lượng rows bằng limit (bỏ row thừa nếu có)
     const rows = result.rows.slice(0, limit).map((row) => ({
       ...row,
-      payload: typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload,
-      metadata: row.metadata && typeof row.metadata === "string" ? JSON.parse(row.metadata) : row.metadata,
+      payload:
+        typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload,
+      metadata:
+        row.metadata && typeof row.metadata === "string"
+          ? JSON.parse(row.metadata)
+          : row.metadata,
     }));
 
     return { rows };
   }
 }
-

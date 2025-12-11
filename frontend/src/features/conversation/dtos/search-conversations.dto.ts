@@ -12,5 +12,3 @@ export interface GetConversationsSearchDto extends PaginatedQuery {
   toDate?: Date
   adIds?: string[]
 }
-
-

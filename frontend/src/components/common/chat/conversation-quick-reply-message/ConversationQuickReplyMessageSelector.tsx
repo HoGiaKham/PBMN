@@ -2,7 +2,7 @@
 
 import { useConversationsContext } from "@/context/ConversationsContext"
 import { useChannelSettingsContext } from "@/context/ChannelSettingsContext"
-import {
+import type {
   QuickReplyTemplate,
   TemplateMessage,
 } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"

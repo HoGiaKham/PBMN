@@ -166,4 +166,3 @@ export function SparklineOrderChart({
 
   return <Line data={chartData} options={chartOptions} />
 }
-

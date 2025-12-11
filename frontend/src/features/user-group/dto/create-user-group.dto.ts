@@ -7,4 +7,3 @@ export interface CreateUserGroupDto {
   isActive?: boolean
   config?: Record<string, any>
 }
-

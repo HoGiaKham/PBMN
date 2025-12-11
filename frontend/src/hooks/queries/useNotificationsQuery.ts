@@ -1,9 +1,9 @@
-import { GetNotificationsDto } from "@/features/notification/dto/get-notifications.dto"
+import type { GetNotificationsDto } from "@/features/notification/dto/get-notifications.dto"
 import { getNotifications } from "@/features/notification/services/notification-service"
-import { Notification } from "@/features/notification/types/notification.type"
+import type { Notification } from "@/features/notification/types/notification.type"
 import { NOTIFICATIONS_KEY } from "@/lib/constants"
-import { PaginatedResult } from "@/lib/shared/types"
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import type { PaginatedResult } from "@/lib/shared/types"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 export function useNotificationsQuery(
   params: Partial<GetNotificationsDto>,

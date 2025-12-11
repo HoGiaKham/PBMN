@@ -9,4 +9,3 @@ export class CreateProvinceDto {
   @MinLength(1)
   code: string;
 }
-

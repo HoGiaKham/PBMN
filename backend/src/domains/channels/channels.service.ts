@@ -29,7 +29,7 @@ export class ChannelsService {
     private readonly accountChannelRepo: Repository<AccountChannel>,
     private readonly tagsService: ConversationTagsService,
     private readonly findTemplatesByChannelIdsUseCase: FindTemplatesByChannelIdsUseCase,
-  ) { }
+  ) {}
 
   async getAll(
     userId: string,
@@ -363,7 +363,8 @@ export class ChannelsService {
         if (duplicated) {
           // Lấy thông tin channel và user từ duplicated entity
           const channelName =
-            duplicated.channel?.providerName || `channel ${duplicated.channelId}`;
+            duplicated.channel?.providerName ||
+            `channel ${duplicated.channelId}`;
           const userName =
             duplicated.user?.fullName ||
             duplicated.user?.username ||

@@ -45,4 +45,3 @@ const tabs: { key: TabKey; label: string }[] = [
   { key: "config", label: "Cấu hình hệ thống" },
   { key: "links", label: "Liên kết hệ thống" },
 ]
-

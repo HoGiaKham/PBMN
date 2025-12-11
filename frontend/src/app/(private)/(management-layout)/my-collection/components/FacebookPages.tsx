@@ -1,8 +1,8 @@
 "use client"
 
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { LightboxFile } from "@/components/common/modal/MediaLightbox"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import { useChannelsQuery } from "@/hooks/queries/useChannelsQuery"
 import { useUrlState } from "@/hooks/useUrlState"
 import FacebookImagesTab from "./FacebookImagesTab"

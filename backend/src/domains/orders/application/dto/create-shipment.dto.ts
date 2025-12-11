@@ -1,13 +1,13 @@
-import { 
-  IsEnum, 
-  IsString, 
-  IsObject, 
-  IsOptional, 
-  ValidateNested, 
-  IsArray, 
+import {
+  IsEnum,
+  IsString,
+  IsObject,
+  IsOptional,
+  ValidateNested,
+  IsArray,
   IsNumber,
   IsBoolean,
-  ArrayMinSize
+  ArrayMinSize,
 } from "class-validator";
 import { Type } from "class-transformer";
 import { ShippingProvider, ShippingMethod } from "src/shared/enums/order.enums";

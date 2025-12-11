@@ -1,7 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { AddressMappingEntity, AddressType } from "../entities/address-mapping.entity";
+import {
+  AddressMappingEntity,
+  AddressType,
+} from "../entities/address-mapping.entity";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
 import { IAddressMappingRepository } from "./address-mapping.repository.interface";
 
@@ -42,7 +45,9 @@ export class AddressMappingRepository implements IAddressMappingRepository {
     });
   }
 
-  async findByProvider(provider: IntegrationProvider): Promise<AddressMappingEntity[]> {
+  async findByProvider(
+    provider: IntegrationProvider,
+  ): Promise<AddressMappingEntity[]> {
     return this.repository.find({
       where: { provider },
       order: { addressType: "ASC", createdAt: "ASC" },
@@ -77,12 +82,17 @@ export class AddressMappingRepository implements IAddressMappingRepository {
     return this.repository.createQueryBuilder(alias);
   }
 
-  async create(entity: Partial<AddressMappingEntity>): Promise<AddressMappingEntity> {
+  async create(
+    entity: Partial<AddressMappingEntity>,
+  ): Promise<AddressMappingEntity> {
     const newEntity = this.repository.create(entity);
     return this.repository.save(newEntity);
   }
 
-  async update(id: string, entity: Partial<AddressMappingEntity>): Promise<void> {
+  async update(
+    id: string,
+    entity: Partial<AddressMappingEntity>,
+  ): Promise<void> {
     await this.repository.update(id, entity);
   }
 
@@ -105,4 +115,3 @@ export class AddressMappingRepository implements IAddressMappingRepository {
     await this.repository.delete(where);
   }
 }
-

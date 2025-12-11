@@ -1,4 +1,5 @@
-import { CustomerActionValue, defaultCustomerActionValue, PageWelcomeMessageMode } from "./type"
+import type { CustomerActionValue } from "./type"
+import { defaultCustomerActionValue, PageWelcomeMessageMode } from "./type"
 
 export function parseWelcomeMessageToState(json?: string) {
   if (!json) return null

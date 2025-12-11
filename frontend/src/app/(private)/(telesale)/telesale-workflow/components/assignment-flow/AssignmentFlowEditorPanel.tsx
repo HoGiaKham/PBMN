@@ -7,7 +7,7 @@ import {
   deleteTelesalesFlowAssignment,
 } from "@/features/telesales/services/telesales-flow-assignment.service"
 import { showToast } from "@/components/common/ToastMessage"
-import {
+import type {
   AssignmentFlowChannelOption,
   AssignmentFlowUserDto,
   FlowInitialStatusConfig,
@@ -19,8 +19,8 @@ import {
   useTelesalesFlowAssignmentQuery,
 } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
 import { getUserGroups } from "@/features/user-group/services/user-group-service"
-import { PaginatedResult } from "@/lib/shared/types"
-import { UserGroup, UserGroupType } from "@/features/user-group/types"
+import type { PaginatedResult } from "@/lib/shared/types"
+import { UserGroupType, type UserGroup } from "@/features/user-group/types"
 import { useQuery } from "@tanstack/react-query"
 import { FiAlertTriangle, FiLoader } from "react-icons/fi"
 import { LuTrash2 } from "react-icons/lu"
@@ -28,7 +28,7 @@ import { queryClientParams } from "@/lib/server"
 import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
 import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
 import { getAllProducts } from "@/features/products/services/product-service"
-import { Product } from "@/features/products/types/product.types"
+import type { Product } from "@/features/products/types/product.types"
 import SnapshotTile from "./components/SnapshotTile"
 import ChannelList from "./components/ChannelList"
 import GroupList from "./components/GroupList"
@@ -86,10 +86,7 @@ export default function AssignmentFlowEditorPanel({
   const [isDeleting, setIsDeleting] = useState(false)
 
   const { data: channelOptions, isLoading: loadingChannels } = useAssignableChannelsQuery()
-  const {
-    data: flowDetail,
-    isFetching: loadingDetail,
-  } = useTelesalesFlowAssignmentQuery(flowId)
+  const { data: flowDetail, isFetching: loadingDetail } = useTelesalesFlowAssignmentQuery(flowId)
   const groupQuery = useQuery<PaginatedResult<UserGroup>, Error>({
     queryKey: ["user-groups", "all"],
     queryFn: () => getUserGroups({ page: 1, limit: 200, isActive: true }),
@@ -122,9 +119,7 @@ export default function AssignmentFlowEditorPanel({
 
   const availableChannelOptions = useMemo(() => {
     if (!channelOptions) return []
-    return channelOptions.filter(
-      (opt) => !opt.assignedFlowId || opt.assignedFlowId === flowId,
-    )
+    return channelOptions.filter((opt) => !opt.assignedFlowId || opt.assignedFlowId === flowId)
   }, [channelOptions, flowId])
 
   const filteredChannelOptions = useMemo(() => {
@@ -227,7 +222,7 @@ export default function AssignmentFlowEditorPanel({
       .filter(([, resp]) => resp.canReceiveTasks || resp.canManageTasks)
       .map(([userId]) => userId)
 
-    // Debug: Log để kiểm tra 
+    // Debug: Log để kiểm tra
     const channelIds = flowDetail.channels?.map((item) => item.channelId) ?? []
 
     setFormState({
@@ -246,7 +241,10 @@ export default function AssignmentFlowEditorPanel({
   // Debug: Log formState.channelIds khi render
   useEffect(() => {
     console.log("Render - formState.channelIds:", formState.channelIds)
-    console.log("Render - filteredChannelOptions channelIds:", filteredChannelOptions.map(c => c.channelId))
+    console.log(
+      "Render - filteredChannelOptions channelIds:",
+      filteredChannelOptions.map((c) => c.channelId),
+    )
   }, [formState.channelIds, filteredChannelOptions])
 
   useEffect(() => {
@@ -278,7 +276,6 @@ export default function AssignmentFlowEditorPanel({
       }
     })
   }, [resolvedUsers])
-
 
   const handleToggleGroup = (group: UserGroup) => {
     const isSelected = formState.groupIds.includes(group.id)
@@ -437,7 +434,6 @@ export default function AssignmentFlowEditorPanel({
     })
   }
 
-
   const handleSelectAllChannels = () => {
     const allChannelIds = filteredChannelOptions.map((ch) => ch.channelId)
     setFormState((prev) => ({
@@ -501,9 +497,9 @@ export default function AssignmentFlowEditorPanel({
       const currentConfig = prev.initialStatusConfig || {}
       const newItem: FlowInitialStatusItem | null = statusId
         ? {
-          statusId,
-          groupTypes: groupTypes && groupTypes.length > 0 ? groupTypes : undefined,
-        }
+            statusId,
+            groupTypes: groupTypes && groupTypes.length > 0 ? groupTypes : undefined,
+          }
         : null
 
       return {
@@ -574,14 +570,14 @@ export default function AssignmentFlowEditorPanel({
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
-    
+
     // Đóng tất cả dropdown đang mở trước khi submit để tránh lỗi insertBefore
     // Dispatch custom event để tất cả dropdown đóng
     window.dispatchEvent(new CustomEvent("close-all-dropdowns"))
-    
+
     // Đợi một chút để dropdown đóng hoàn toàn trước khi submit
     await new Promise((resolve) => setTimeout(resolve, 100))
-    
+
     setIsSubmitting(true)
 
     try {
@@ -607,7 +603,7 @@ export default function AssignmentFlowEditorPanel({
       }
       // Kiểm tra có ít nhất một user được enable (canReceiveTasks = true hoặc canManageTasks = true)
       const enabledUserCount = Array.from(formState.userResponsibilities.values()).filter(
-        (r) => r.canReceiveTasks || r.canManageTasks
+        (r) => r.canReceiveTasks || r.canManageTasks,
       ).length
       if (enabledUserCount === 0) {
         showToast({
@@ -627,12 +623,14 @@ export default function AssignmentFlowEditorPanel({
       }
 
       // Chuyển userResponsibilities từ Map sang array
-      const userResponsibilities = Array.from(formState.userResponsibilities.entries()).map(([userId, resp]) => ({
-        userId,
-        canReceiveTasks: resp.canReceiveTasks,
-        canManageTasks: resp.canManageTasks,
-        isEnabled: resp.isEnabled ?? true, // Giữ nguyên giá trị isEnabled
-      }))
+      const userResponsibilities = Array.from(formState.userResponsibilities.entries()).map(
+        ([userId, resp]) => ({
+          userId,
+          canReceiveTasks: resp.canReceiveTasks,
+          canManageTasks: resp.canManageTasks,
+          isEnabled: resp.isEnabled ?? true, // Giữ nguyên giá trị isEnabled
+        }),
+      )
 
       // Tính lại assignedUserIds dựa trên canReceiveTasks hoặc canManageTasks
       const enabledUserIds = userResponsibilities
@@ -708,11 +706,10 @@ export default function AssignmentFlowEditorPanel({
     }
   }
 
-
   return (
     <div className="bg-white border border-line rounded-md overflow-hidden">
       <form className="p-3 space-y-4" onSubmit={handleSubmit}>
-        {(loadingDetail && isEditMode) ? (
+        {loadingDetail && isEditMode ? (
           <div className="flex items-center gap-2 text-sm text-slate-500">
             <FiLoader className="animate-spin" />
             Đang tải dữ liệu cấu hình...
@@ -725,9 +722,7 @@ export default function AssignmentFlowEditorPanel({
                 <input
                   type="text"
                   value={formState.name}
-                  onChange={(e) =>
-                    setFormState((prev) => ({ ...prev, name: e.target.value }))
-                  }
+                  onChange={(e) => setFormState((prev) => ({ ...prev, name: e.target.value }))}
                   className="mt-1 w-full border border-line rounded px-3 py-1.5 text-sm focus:border-primary focus:outline-none"
                   placeholder="VD: Luồng phân phối page miền Tây"
                   required
@@ -776,7 +771,8 @@ export default function AssignmentFlowEditorPanel({
                 <div>
                   <p className="text-sm font-semibold text-slate-700">Trạng thái khởi tạo</p>
                   <p className="text-xs text-slate-500">
-                    Quy định trạng thái mặc định khi phân phối dữ liệu mới và cách xử lý khách hàng cũ. Có thể giới hạn phân phối theo loại nhóm.
+                    Quy định trạng thái mặc định khi phân phối dữ liệu mới và cách xử lý khách hàng
+                    cũ. Có thể giới hạn phân phối theo loại nhóm.
                   </p>
                 </div>
                 <div className="grid grid-cols-3 gap-3">
@@ -787,8 +783,16 @@ export default function AssignmentFlowEditorPanel({
                     groupTypes={formState.initialStatusConfig.default?.groupTypes ?? []}
                     statusOptions={statusSelectOptions}
                     groupTypeOptions={Object.values(UserGroupType)}
-                    onStatusChange={(statusId) => handleInitialStatusChange("default", statusId, formState.initialStatusConfig.default?.groupTypes)}
-                    onGroupTypesChange={(groupTypes) => handleInitialStatusGroupTypesChange("default", groupTypes)}
+                    onStatusChange={(statusId) =>
+                      handleInitialStatusChange(
+                        "default",
+                        statusId,
+                        formState.initialStatusConfig.default?.groupTypes,
+                      )
+                    }
+                    onGroupTypesChange={(groupTypes) =>
+                      handleInitialStatusGroupTypesChange("default", groupTypes)
+                    }
                   />
                   <InitialStatusConfigItem
                     label="Khách hàng mới"
@@ -797,8 +801,16 @@ export default function AssignmentFlowEditorPanel({
                     groupTypes={formState.initialStatusConfig.newCustomer?.groupTypes ?? []}
                     statusOptions={statusSelectOptions}
                     groupTypeOptions={Object.values(UserGroupType)}
-                    onStatusChange={(statusId) => handleInitialStatusChange("newCustomer", statusId, formState.initialStatusConfig.newCustomer?.groupTypes)}
-                    onGroupTypesChange={(groupTypes) => handleInitialStatusGroupTypesChange("newCustomer", groupTypes)}
+                    onStatusChange={(statusId) =>
+                      handleInitialStatusChange(
+                        "newCustomer",
+                        statusId,
+                        formState.initialStatusConfig.newCustomer?.groupTypes,
+                      )
+                    }
+                    onGroupTypesChange={(groupTypes) =>
+                      handleInitialStatusGroupTypesChange("newCustomer", groupTypes)
+                    }
                   />
                   <InitialStatusConfigItem
                     label="Khách hàng cũ"
@@ -807,8 +819,16 @@ export default function AssignmentFlowEditorPanel({
                     groupTypes={formState.initialStatusConfig.existingCustomer?.groupTypes ?? []}
                     statusOptions={statusSelectOptions}
                     groupTypeOptions={Object.values(UserGroupType)}
-                    onStatusChange={(statusId) => handleInitialStatusChange("existingCustomer", statusId, formState.initialStatusConfig.existingCustomer?.groupTypes)}
-                    onGroupTypesChange={(groupTypes) => handleInitialStatusGroupTypesChange("existingCustomer", groupTypes)}
+                    onStatusChange={(statusId) =>
+                      handleInitialStatusChange(
+                        "existingCustomer",
+                        statusId,
+                        formState.initialStatusConfig.existingCustomer?.groupTypes,
+                      )
+                    }
+                    onGroupTypesChange={(groupTypes) =>
+                      handleInitialStatusGroupTypesChange("existingCustomer", groupTypes)
+                    }
                   />
                 </div>
               </section>
@@ -899,8 +919,8 @@ export default function AssignmentFlowEditorPanel({
         <div className="rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 flex gap-2">
           <FiAlertTriangle className="mt-0.5 shrink-0" size={14} />
           <p>
-            Khi lưu cấu hình, các page đã chọn sẽ chỉ phân phối về những thành viên bên
-            dưới. Một page chỉ thuộc một cấu hình.
+            Khi lưu cấu hình, các page đã chọn sẽ chỉ phân phối về những thành viên bên dưới. Một
+            page chỉ thuộc một cấu hình.
           </p>
         </div>
 
@@ -913,11 +933,7 @@ export default function AssignmentFlowEditorPanel({
                 disabled={isDeleting || isSubmitting}
                 className="px-3 py-2 text-sm rounded border border-red-300 text-red-600 hover:bg-red-50 disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2"
               >
-                {isDeleting ? (
-                  <FiLoader className="animate-spin" />
-                ) : (
-                  <LuTrash2 size={16} />
-                )}
+                {isDeleting ? <FiLoader className="animate-spin" /> : <LuTrash2 size={16} />}
                 Xóa
               </button>
             )}
@@ -942,4 +958,3 @@ export default function AssignmentFlowEditorPanel({
     </div>
   )
 }
-

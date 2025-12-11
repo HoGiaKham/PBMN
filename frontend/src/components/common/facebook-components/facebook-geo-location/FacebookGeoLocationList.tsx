@@ -1,6 +1,6 @@
 "use client"
 
-import { FacebookLocation } from "@/features/facebook/types"
+import type { FacebookLocation } from "@/features/facebook/types"
 import clsx from "clsx"
 import {
   LuMapPinCheckInside as MapPinCheckInside,

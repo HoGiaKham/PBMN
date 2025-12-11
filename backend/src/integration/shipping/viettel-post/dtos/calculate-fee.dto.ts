@@ -9,4 +9,3 @@ export interface CalculateFeeDto {
   codAmount?: number;
   token?: string;
 }
-

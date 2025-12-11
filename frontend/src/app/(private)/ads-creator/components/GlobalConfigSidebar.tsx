@@ -14,19 +14,19 @@ import DateTimePicker from "@/components/common/form/DateTimePicker"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import Modal from "@/components/common/modal/Modal"
-import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
+import { type AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
 import {
   DEVICE_PLATFORM_OPTIONS,
-  DevicePlatform,
-  FacebookLocation,
+  type DevicePlatform,
+  type FacebookLocation,
 } from "@/features/facebook/types"
-import { AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
-import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
-import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
+import { type AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
+import type { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
+import type { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import { geoToLocations } from "@/lib/server/mapFacebookGeoLocation"
 import clsx from "clsx"
 import { useEffect, useState } from "react"
-import { TempTemplateCampaign } from "../page"
+import { type TempTemplateCampaign } from "../page"
 
 interface GlobalConfigSidebarProps {
   batches: string[]

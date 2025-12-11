@@ -1,4 +1,4 @@
-import { AdsetStatus, FacebookAdset } from "@/features/facebook/types"
+import { AdsetStatus, type FacebookAdset } from "@/features/facebook/types"
 import { updateAdsetStatus } from "@/features/marketing/facebook-adset/services/facebook-adset.service"
 import { DataSourceEnum, TableConfigSourceEnum } from "@/features/table-config/types"
 import { useAdsetsInfiniteQuery } from "@/hooks/queries/infinite/useAdsetsQuery"

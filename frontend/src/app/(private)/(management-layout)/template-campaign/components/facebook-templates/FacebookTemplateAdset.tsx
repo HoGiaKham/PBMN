@@ -6,7 +6,7 @@ import FacebookBudgetScheduleSection from "@/components/common/facebook-componen
 import FacebookConversionSection from "@/components/common/facebook-components/facebook-conversion/FacebookConversionSection"
 import FacebookTargetingSection from "@/components/common/facebook-components/facebook-target/FacebookTargetSection"
 import { useTemplateCampaign } from "@/components/common/facebook-components/facebook-template-campaign/template-campaign.context"
-import { AdsetStatus, PlacementPayload } from "@/features/facebook/types"
+import { AdsetStatus, type PlacementPayload } from "@/features/facebook/types"
 import { useMemo } from "react"
 
 export default function FacebookTemplateAdset() {

@@ -42,4 +42,4 @@ import { UpdateConversationBatchUseCase } from "./application/use-cases/update-c
     UpdateConversationBatchUseCase,
   ],
 })
-export class FacebookConversationModule { }
+export class FacebookConversationModule {}

@@ -3,4 +3,3 @@ export interface TrackingDto {
   token?: string;
   shopId?: string;
 }
-

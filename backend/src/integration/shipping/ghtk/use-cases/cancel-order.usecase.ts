@@ -1,6 +1,9 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { GHTKClient } from "../ghtk.client";
-import { CancelResult, CancelShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
+import {
+  CancelResult,
+  CancelShipmentPayload,
+} from "src/application/shipping/ports/shipping-provider.port";
 import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 import { GHTK_API_ENDPOINTS } from "../constants/ghtk-api.constants";
@@ -16,9 +19,13 @@ export class CancelOrderUseCase {
 
   async execute(payload: CancelShipmentPayload): Promise<CancelResult> {
     // 1. Get config using configId
-    const integrationConfig = await this.configRepository.findById(payload.configId);
+    const integrationConfig = await this.configRepository.findById(
+      payload.configId,
+    );
     if (!integrationConfig) {
-      throw new Error(`Integration config with id ${payload.configId} not found`);
+      throw new Error(
+        `Integration config with id ${payload.configId} not found`,
+      );
     }
 
     // 2. Extract token from config

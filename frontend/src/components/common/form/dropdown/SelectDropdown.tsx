@@ -81,7 +81,7 @@ export default function SelectDropdown<T>({
               state === "enter" && "presence-slide-top--enter",
               state === "exit" && "presence-slide-top--exit",
               styles.popup,
-              position === "top" ? "mb-2 bottom-full" : "mt-2"
+              position === "top" ? "mb-2 bottom-full" : "mt-2",
             )}
           >
             <div className="max-h-72 overflow-auto custom-scrollbar p-1">

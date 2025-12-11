@@ -1,9 +1,9 @@
 import { httpRequest } from "@/lib/server"
-import {
+import type {
   CreateQuickReplyTemplateDto,
   UpdateQuickReplyTemplateDto,
 } from "../dto/quick-reply-template.dto"
-import { QuickReplyTemplate } from "../types/quick-reply-template.type"
+import type { QuickReplyTemplate } from "../types/quick-reply-template.type"
 
 /**
  * Lấy templates theo channelId

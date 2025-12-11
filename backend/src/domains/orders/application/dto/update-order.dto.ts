@@ -5,7 +5,7 @@ import { OrderStatus } from "src/shared/enums/order.enums";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 
 export class UpdateOrderDto extends PartialType(CreateOrderDto) {
-  @IsString() 
+  @IsString()
   @IsUUID7()
   orderId: string;
 

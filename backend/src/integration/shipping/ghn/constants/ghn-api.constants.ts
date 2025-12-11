@@ -62,4 +62,3 @@ export const GHN_API_ENDPOINTS = {
   PRINT_LABEL_80: "/a5/public-api/print80x80",
   PRINT_LABEL_52: "/a5/public-api/print52x70",
 } as const;
-

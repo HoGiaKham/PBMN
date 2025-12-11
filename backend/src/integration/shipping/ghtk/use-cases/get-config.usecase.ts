@@ -26,7 +26,7 @@ export class GetConfigUseCase {
   async execute(dto: { token: string }): Promise<ConfigResult> {
     // Cache key based on first 10 chars of token
     const cacheKey = `ghtk:config:${dto.token.substring(0, 10)}`;
-    
+
     // Try to get from cache
     const cached = await this.cacheManager.get<ConfigResult>(cacheKey);
     if (cached) {
@@ -34,12 +34,12 @@ export class GetConfigUseCase {
     }
 
     try {
-      const response = await this.client.request({
+      const response = (await this.client.request({
         url: GHTK_API_ENDPOINTS.GET_PICK_ADDRESSES,
         method: "GET",
         metadata: { token: dto.token },
-      }) as GHTKPickAddressesResponse;
- 
+      })) as GHTKPickAddressesResponse;
+
       if (response.success && response.data) {
         const result: ConfigResult = {
           shops: response.data.map((addr) => ({
@@ -51,7 +51,7 @@ export class GetConfigUseCase {
             districtId: "", // GHTK không có district riêng, dùng full address
             provinceId: "", // GHTK không có province riêng, dùng full address
             status: 1,
-          }))
+          })),
         };
 
         // Cache for 10 minutes
@@ -70,4 +70,3 @@ export class GetConfigUseCase {
     }
   }
 }
-

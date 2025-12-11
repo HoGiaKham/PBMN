@@ -3,7 +3,7 @@
 import FacebookPageWelcomeMessages from "@/components/common/facebook-components/facebook-page-welcome-messages"
 import { BASE_LABEL_CLASS } from "@/components/common/form"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
-import { FacebookCallToAction } from "@/features/facebook/types"
+import type { FacebookCallToAction } from "@/features/facebook/types"
 import clsx from "clsx"
 import {
   LuCirclePlus as CirclePlus,
@@ -16,7 +16,7 @@ import Image from "next/image"
 import { useEffect, useState } from "react"
 import { EmojiTextarea } from "../../form/EmojiTextarea"
 import UploadFileModal from "../../upload-file-modal/UploadFileModal"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import FacebookCTASection from "../facebook-cta/FacebookCTASection"
 import IconButton from "../../button/IconButton"
 

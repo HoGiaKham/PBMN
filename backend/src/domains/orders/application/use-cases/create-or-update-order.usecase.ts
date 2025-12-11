@@ -1,11 +1,36 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { buildPhoneVariantsFromList, formatPhoneToNewObject } from "src/common/helper/handle-phone-number.helper";
-import { CustomerSource, CustomerStatus, CustomerType } from "src/shared/enums/customer.enums";
-import { OrderStatus, OrderType, ShipmentStatus, ShippingMethod, ShippingProvider, ShipmentHistorySource } from "src/shared/enums/order.enums";
-import { TelesalesActivityType, TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
+import {
+  buildPhoneVariantsFromList,
+  formatPhoneToNewObject,
+} from "src/common/helper/handle-phone-number.helper";
+import {
+  CustomerSource,
+  CustomerStatus,
+  CustomerType,
+} from "src/shared/enums/customer.enums";
+import {
+  OrderStatus,
+  OrderType,
+  ShipmentStatus,
+  ShippingMethod,
+  ShippingProvider,
+  ShipmentHistorySource,
+} from "src/shared/enums/order.enums";
+import {
+  TelesalesActivityType,
+  TelesalesTaskSourceType,
+} from "src/shared/enums/telesales.enums";
 import { DataSource, EntityManager } from "typeorm";
-import { CustomerEntity, CustomerMetadata, CustomerSourceMetadata } from "../../../customers/domain/entities/customer.entity";
+import {
+  CustomerEntity,
+  CustomerMetadata,
+  CustomerSourceMetadata,
+} from "../../../customers/domain/entities/customer.entity";
 import { SyncCustomerFromOrderUseCase } from "../../../customers/application/use-cases/sync-customer-from-order.usecase";
 import { TelesalesTaskLogEntity } from "../../../telesales/domain/entities/telesales-task-log.entity";
 import { TelesalesTaskEntity } from "../../../telesales/domain/entities/telesales-task.entity";
@@ -22,10 +47,14 @@ import {
   mapItemDtoToEntityData,
   normalizeShippingAddress,
   validateCustomerInfoForShipment,
-  validateShippingAddressForShipment
+  validateShippingAddressForShipment,
 } from "../utils/order.utils";
 import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
-import { OrderHistoryAction, OrderHistoryLogMessage, formatOrderHistoryMessage } from "../utils/order-history-log-messages.utils";
+import {
+  OrderHistoryAction,
+  OrderHistoryLogMessage,
+  formatOrderHistoryMessage,
+} from "../utils/order-history-log-messages.utils";
 import { FindOrderByIdUseCase } from "./find-order-by-id.usecase";
 
 /**
@@ -42,7 +71,10 @@ export class CreateOrUpdateOrderUseCase {
     private readonly findOrderById: FindOrderByIdUseCase,
   ) {}
 
-  async execute(userId: string, dto: CreateOrUpdateOrderDto): Promise<OrderEntity> {
+  async execute(
+    userId: string,
+    dto: CreateOrUpdateOrderDto,
+  ): Promise<OrderEntity> {
     const isUpdate = !!dto.orderId;
 
     if (isUpdate) {
@@ -55,7 +87,10 @@ export class CreateOrUpdateOrderUseCase {
   /**
    * Create new order
    */
-  private async createOrder(userId: string, dto: CreateOrUpdateOrderDto): Promise<OrderEntity> {
+  private async createOrder(
+    userId: string,
+    dto: CreateOrUpdateOrderDto,
+  ): Promise<OrderEntity> {
     return this.dataSource.transaction(async (manager) => {
       const orderRepo = manager.getRepository(OrderEntity);
       const orderItemRepo = manager.getRepository(OrderItemEntity);
@@ -70,7 +105,9 @@ export class CreateOrUpdateOrderUseCase {
       if (dto.shippingProvider !== ShippingProvider.INTERNAL && dto.configId) {
         config = await configRepo.findOne({ where: { id: dto.configId } });
         if (!config) {
-          throw new NotFoundException(`Integration config with id ${dto.configId} not found`);
+          throw new NotFoundException(
+            `Integration config with id ${dto.configId} not found`,
+          );
         }
       }
 
@@ -95,12 +132,8 @@ export class CreateOrUpdateOrderUseCase {
       );
 
       // Prepare customer data
-      const { customerId: finalCustomerId, updateData } = await this.prepareCustomerData(
-        manager,
-        dto,
-        task,
-        shippingDestination,
-      );
+      const { customerId: finalCustomerId, updateData } =
+        await this.prepareCustomerData(manager, dto, task, shippingDestination);
 
       // Update customer nếu có updateData
       if (finalCustomerId && updateData && Object.keys(updateData).length > 0) {
@@ -145,9 +178,7 @@ export class CreateOrUpdateOrderUseCase {
       );
 
       const itemsToCreate = dto.items.map((item) => {
-        return orderItemRepo.create(
-          mapItemDtoToEntityData(item, order.id),
-        );
+        return orderItemRepo.create(mapItemDtoToEntityData(item, order.id));
       });
 
       await orderItemRepo.save(itemsToCreate);
@@ -157,16 +188,19 @@ export class CreateOrUpdateOrderUseCase {
         where: { id: order.id },
         select: ["id", "orderNumber"],
       });
-      
+
       await orderHistoryRepo.save(
         orderHistoryRepo.create({
           orderId: order.id,
           action: OrderHistoryAction.CREATED,
           newStatus: order.orderStatus,
           description: orderWithNumber?.orderNumber
-            ? formatOrderHistoryMessage(OrderHistoryLogMessage.ORDER_CREATED_WITH_NUMBER, {
-                orderNumber: orderWithNumber.orderNumber,
-              })
+            ? formatOrderHistoryMessage(
+                OrderHistoryLogMessage.ORDER_CREATED_WITH_NUMBER,
+                {
+                  orderNumber: orderWithNumber.orderNumber,
+                },
+              )
             : OrderHistoryLogMessage.ORDER_CREATED,
           changes: {
             orderType: order.orderType,
@@ -251,7 +285,10 @@ export class CreateOrUpdateOrderUseCase {
   /**
    * Update existing order
    */
-  private async updateOrder(userId: string, dto: CreateOrUpdateOrderDto): Promise<OrderEntity> {
+  private async updateOrder(
+    userId: string,
+    dto: CreateOrUpdateOrderDto,
+  ): Promise<OrderEntity> {
     const orderCheck = await this.findOrderById.execute(dto.orderId!);
     if (!orderCheck) {
       throw new NotFoundException(`Order with id ${dto.orderId} not found`);
@@ -268,7 +305,9 @@ export class CreateOrUpdateOrderUseCase {
       if (dto.shippingProvider !== ShippingProvider.INTERNAL && dto.configId) {
         config = await configRepo.findOne({ where: { id: dto.configId } });
         if (!config) {
-          throw new NotFoundException(`Integration config with id ${dto.configId} not found`);
+          throw new NotFoundException(
+            `Integration config with id ${dto.configId} not found`,
+          );
         }
       }
 
@@ -363,7 +402,7 @@ export class CreateOrUpdateOrderUseCase {
 
       const totalWeight = calculateTotalWeight(dto.items) || 0;
       if (totalWeight !== undefined) {
-        orderUpdates.totalWeight = totalWeight
+        orderUpdates.totalWeight = totalWeight;
       }
 
       await orderRepo.update(dto.orderId!, orderUpdates);
@@ -375,7 +414,8 @@ export class CreateOrUpdateOrderUseCase {
         await orderItemRepo.delete({ orderId: dto.orderId! });
 
         // Build array của existing items để match theo index
-        const existingItems = order.items && Array.isArray(order.items) ? order.items : [];
+        const existingItems =
+          order.items && Array.isArray(order.items) ? order.items : [];
 
         const itemsToCreate = dto.items.map((item, index) => {
           // Match existing item theo index để preserve wlh nếu không được cung cấp mới
@@ -418,7 +458,9 @@ export class CreateOrUpdateOrderUseCase {
 
       const updatedOrder = await this.findOrderById.execute(dto.orderId!);
       if (!updatedOrder) {
-        throw new NotFoundException(`Order with id ${dto.orderId} not found after update`);
+        throw new NotFoundException(
+          `Order with id ${dto.orderId} not found after update`,
+        );
       }
 
       // Ghi log cập nhật đơn hàng
@@ -426,7 +468,7 @@ export class CreateOrUpdateOrderUseCase {
         where: { id: dto.orderId },
         select: ["id", "orderNumber", "orderStatus"],
       });
-      
+
       // Xác định các thay đổi để ghi log chi tiết
       const changes: Record<string, any> = {};
       if (dto.items && dto.items.length > 0) {
@@ -435,17 +477,27 @@ export class CreateOrUpdateOrderUseCase {
       if (dto.customerId !== undefined && dto.customerId !== order.customerId) {
         changes.customerId = dto.customerId;
       }
-      const finalOrderStatus = dto.orderStatus !== undefined ? dto.orderStatus : order.orderStatus;
-      if (dto.orderStatus !== undefined && dto.orderStatus !== order.orderStatus) {
+      const finalOrderStatus =
+        dto.orderStatus !== undefined ? dto.orderStatus : order.orderStatus;
+      if (
+        dto.orderStatus !== undefined &&
+        dto.orderStatus !== order.orderStatus
+      ) {
         changes.orderStatus = dto.orderStatus;
       }
-      if (dto.paymentStatus !== undefined && dto.paymentStatus !== order.paymentStatus) {
+      if (
+        dto.paymentStatus !== undefined &&
+        dto.paymentStatus !== order.paymentStatus
+      ) {
         changes.paymentStatus = dto.paymentStatus;
       }
-      if (dto.paymentMethod !== undefined && dto.paymentMethod !== order.paymentMethod) {
+      if (
+        dto.paymentMethod !== undefined &&
+        dto.paymentMethod !== order.paymentMethod
+      ) {
         changes.paymentMethod = dto.paymentMethod;
       }
-      
+
       await orderHistoryRepo.save(
         orderHistoryRepo.create({
           orderId: dto.orderId!,
@@ -453,9 +505,12 @@ export class CreateOrUpdateOrderUseCase {
           oldStatus: order.orderStatus,
           newStatus: finalOrderStatus,
           description: orderWithNumber?.orderNumber
-            ? formatOrderHistoryMessage(OrderHistoryLogMessage.ORDER_UPDATED_WITH_NUMBER, {
-                orderNumber: orderWithNumber.orderNumber,
-              })
+            ? formatOrderHistoryMessage(
+                OrderHistoryLogMessage.ORDER_UPDATED_WITH_NUMBER,
+                {
+                  orderNumber: orderWithNumber.orderNumber,
+                },
+              )
             : OrderHistoryLogMessage.ORDER_UPDATED,
           changes,
           changedBy: userId,
@@ -475,7 +530,9 @@ export class CreateOrUpdateOrderUseCase {
     orderId: string,
     userId: string,
     dto: CreateOrUpdateOrderDto,
-    shippingDestination: NonNullable<ReturnType<typeof normalizeShippingAddress>>,
+    shippingDestination: NonNullable<
+      ReturnType<typeof normalizeShippingAddress>
+    >,
     config: IntegrationConfigEntity | null,
   ): Promise<void> {
     const shipmentRepo = manager.getRepository(OrderShipmentEntity);
@@ -581,7 +638,9 @@ export class CreateOrUpdateOrderUseCase {
     orderId: string,
     userId: string,
     dto: CreateOrUpdateOrderDto,
-    shippingDestination: NonNullable<ReturnType<typeof normalizeShippingAddress>>,
+    shippingDestination: NonNullable<
+      ReturnType<typeof normalizeShippingAddress>
+    >,
     config: IntegrationConfigEntity | null,
     productIdToOrderItemIdMap: Map<string, string>,
   ): Promise<void> {
@@ -785,7 +844,10 @@ export class CreateOrUpdateOrderUseCase {
    * Merge phones
    */
   private mergePhones(
-    existingPhones: Array<{ international: string; national: string }> | undefined | null,
+    existingPhones:
+      | Array<{ international: string; national: string }>
+      | undefined
+      | null,
     newPhones: Array<{ international: string; national: string }>,
   ): Array<{ international: string; national: string }> {
     const merged = existingPhones ? [...existingPhones] : [];
@@ -846,7 +908,8 @@ export class CreateOrUpdateOrderUseCase {
       }
 
       const sourceExists = existingSources.some(
-        (s) => s.providerId === newSource.providerId && s.psid === newSource.psid,
+        (s) =>
+          s.providerId === newSource.providerId && s.psid === newSource.psid,
       );
 
       if (!sourceExists) {
@@ -873,7 +936,10 @@ export class CreateOrUpdateOrderUseCase {
       wardId?: string;
       country: string;
     } | null,
-  ): Promise<{ customerId: string | null; updateData: Partial<CustomerEntity> | null }> {
+  ): Promise<{
+    customerId: string | null;
+    updateData: Partial<CustomerEntity> | null;
+  }> {
     const customerRepo = manager.getRepository(CustomerEntity);
     let finalCustomerId: string | null = null;
     let updateData: Partial<CustomerEntity> | null = null;
@@ -895,7 +961,9 @@ export class CreateOrUpdateOrderUseCase {
         }
         if (dto.customerPhone) {
           const phoneObject = formatPhoneToNewObject(dto.customerPhone);
-          updateData.phones = this.mergePhones(existingCustomer.phones, [phoneObject]);
+          updateData.phones = this.mergePhones(existingCustomer.phones, [
+            phoneObject,
+          ]);
         }
 
         // Merge customer metadata từ task hoặc từ DTO
@@ -909,8 +977,10 @@ export class CreateOrUpdateOrderUseCase {
 
         if (task?.metadata) {
           sourceMetadata.providerId = task.metadata.providerId ?? undefined;
-          sourceMetadata.channelId = task.metadata.channelId ?? dto.channelId ?? undefined;
-          sourceMetadata.conversationId = task.metadata.conversationId ?? undefined;
+          sourceMetadata.channelId =
+            task.metadata.channelId ?? dto.channelId ?? undefined;
+          sourceMetadata.conversationId =
+            task.metadata.conversationId ?? undefined;
           sourceMetadata.psid = task.metadata.psid ?? undefined;
         } else {
           sourceMetadata.providerId = dto.providerId;
@@ -919,7 +989,11 @@ export class CreateOrUpdateOrderUseCase {
           sourceMetadata.psid = dto.sourcePlatformId;
         }
 
-        if (sourceMetadata.providerId || sourceMetadata.conversationId || sourceMetadata.psid) {
+        if (
+          sourceMetadata.providerId ||
+          sourceMetadata.conversationId ||
+          sourceMetadata.psid
+        ) {
           updateData.metadata = this.mergeCustomerMetadata(
             existingCustomer.metadata,
             sourceMetadata,
@@ -963,8 +1037,10 @@ export class CreateOrUpdateOrderUseCase {
 
       if (task?.metadata) {
         sourceMetadata.providerId = task.metadata.providerId ?? undefined;
-        sourceMetadata.channelId = task.metadata.channelId ?? dto.channelId ?? undefined;
-        sourceMetadata.conversationId = task.metadata.conversationId ?? undefined;
+        sourceMetadata.channelId =
+          task.metadata.channelId ?? dto.channelId ?? undefined;
+        sourceMetadata.conversationId =
+          task.metadata.conversationId ?? undefined;
         sourceMetadata.psid = task.metadata.psid ?? undefined;
       } else {
         sourceMetadata.providerId = dto.providerId;
@@ -974,7 +1050,11 @@ export class CreateOrUpdateOrderUseCase {
       }
 
       let metadata: CustomerMetadata | undefined = undefined;
-      if (sourceMetadata.providerId || sourceMetadata.conversationId || sourceMetadata.psid) {
+      if (
+        sourceMetadata.providerId ||
+        sourceMetadata.conversationId ||
+        sourceMetadata.psid
+      ) {
         metadata = this.mergeCustomerMetadata(null, sourceMetadata);
       }
 
@@ -984,13 +1064,13 @@ export class CreateOrUpdateOrderUseCase {
 
       let addresses:
         | Array<{
-          address?: string;
-          provinceId?: string;
-          districtId?: string;
-          wardId?: string;
-          country?: string;
-          isDefault?: boolean;
-        }>
+            address?: string;
+            provinceId?: string;
+            districtId?: string;
+            wardId?: string;
+            country?: string;
+            isDefault?: boolean;
+          }>
         | undefined = undefined;
 
       if (shippingDestination) {

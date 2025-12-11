@@ -8,4 +8,3 @@ export interface TaskStatisticsByStatus {
 export interface TaskStatistics {
   statistics: TaskStatisticsByStatus[]
 }
-

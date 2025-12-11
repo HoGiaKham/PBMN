@@ -1,7 +1,7 @@
 "use client"
 
 import React from "react"
-import { flexRender, HeaderGroup } from "@tanstack/react-table"
+import { flexRender, type HeaderGroup } from "@tanstack/react-table"
 import clsx from "clsx"
 
 type Props<T extends object> = {

@@ -1,9 +1,9 @@
 "use client"
 
 import {
-  PlacementPayload,
   PUBLISHER_PLATFORMS_LABELS,
   PublisherPlatform,
+  type PlacementPayload,
 } from "@/features/facebook/types"
 import { useEffect, useRef } from "react"
 import clsx from "clsx"

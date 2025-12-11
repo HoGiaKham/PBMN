@@ -1,5 +1,9 @@
 import { Injectable } from "@nestjs/common";
-import { IntegrationProvider, IntegrationType, getIntegrationType } from "src/shared/enums/integration.enums";
+import {
+  IntegrationProvider,
+  IntegrationType,
+  getIntegrationType,
+} from "src/shared/enums/integration.enums";
 import { ShippingProvider } from "src/shared/enums/order.enums";
 import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
 import { FetchProviderConfigDto } from "../dto/fetch-provider-config.dto";
@@ -7,9 +11,7 @@ import { ProviderConfigGateway } from "../../domain/types/provider-response.type
 
 @Injectable()
 export class FetchProviderConfigUseCase {
-  constructor(
-    private readonly shippingFactory: ShippingProviderFactory,
-  ) { }
+  constructor(private readonly shippingFactory: ShippingProviderFactory) {}
 
   async execute(dto: FetchProviderConfigDto): Promise<ProviderConfigGateway> {
     const integrationType = getIntegrationType(dto.provider);
@@ -38,27 +40,32 @@ export class FetchProviderConfigUseCase {
     };
 
     const shippingProviderEnum = shippingProviderMap[dto.provider];
-    
+
     // Xử lý INTERNAL provider - không cần cấu hình
     // Nếu không tìm thấy trong map và provider là "internal", trả về message ngay
     if (!shippingProviderEnum && (dto.provider as string) === "internal") {
       return { message: "INTERNAL không cần cấu hình thêm" };
     }
-    
+
     if (!shippingProviderEnum) {
       throw new Error(`No shipping provider mapping for: ${dto.provider}`);
     }
 
     // Get provider from factory
-    const provider = this.shippingFactory.getProviderByEnum(shippingProviderEnum);
-    
+    const provider =
+      this.shippingFactory.getProviderByEnum(shippingProviderEnum);
+
     if (!provider) {
-      return { message: `${dto.provider.toUpperCase()} không cần cấu hình thêm` };
+      return {
+        message: `${dto.provider.toUpperCase()} không cần cấu hình thêm`,
+      };
     }
 
     // Check if provider has getConfig method
     if (!provider.getConfig) {
-      return { message: `${dto.provider.toUpperCase()} không cần cấu hình thêm` };
+      return {
+        message: `${dto.provider.toUpperCase()} không cần cấu hình thêm`,
+      };
     }
 
     // Call getConfig with temporary configId (token will be used directly)
@@ -86,4 +93,3 @@ export class FetchProviderConfigUseCase {
     }
   }
 }
-

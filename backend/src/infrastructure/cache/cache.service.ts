@@ -17,7 +17,7 @@ export class CacheService {
   private readonly prefix = "cache";
   private readonly tagPrefix = "cache_keys";
 
-  constructor(@Inject(REDIS_CACHE) private readonly redis: RedisClient) { }
+  constructor(@Inject(REDIS_CACHE) private readonly redis: RedisClient) {}
 
   private k(key: string) {
     return `${this.prefix}:${key}`;

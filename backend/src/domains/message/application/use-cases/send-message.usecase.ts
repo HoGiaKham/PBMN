@@ -37,13 +37,17 @@ export class SendMessageUseCase {
     private readonly conversationRepo: Repository<ConversationEntity>,
   ) {}
 
-  async execute(
-    user: User,
-    dto: SendMessageDto,
-  ): Promise<HttpResult> {
+  async execute(user: User, dto: SendMessageDto): Promise<HttpResult> {
     try {
       const { id: userId } = user;
-      const { psid, message, conversationId, channelId, attachments, replyMessageId } = dto;
+      const {
+        psid,
+        message,
+        conversationId,
+        channelId,
+        attachments,
+        replyMessageId,
+      } = dto;
 
       // 1. Xác thực user có quyền truy cập channel
       const channel: Channel = await this.channelsService.getById(
@@ -184,4 +188,3 @@ export class SendMessageUseCase {
     }
   }
 }
-

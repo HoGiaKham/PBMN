@@ -2,7 +2,7 @@
 
 import clsx from "clsx"
 import { LuArrowLeft as ArrowLeft, LuArrowRight as ArrowRight } from "react-icons/lu"
-import ReactPaginate, { ReactPaginateProps } from "react-paginate"
+import ReactPaginate, { type ReactPaginateProps } from "react-paginate"
 
 export type DataTablePaginationProps = {
   pageCount: number // tổng số trang

@@ -1,7 +1,7 @@
-import { FacebookRequestDto } from "@/features/facebook/dto"
-import { FacebookResponse, FacebookVideo } from "@/features/facebook/types"
+import type { FacebookRequestDto } from "@/features/facebook/dto"
+import type { FacebookResponse, FacebookVideo } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { FacebookUploadAssetDto } from "../dto"
+import type { FacebookUploadAssetDto } from "../dto"
 
 /**
  * Lấy danh sách videos đã upload vào ad account (/{ad_account_id}/advideos)

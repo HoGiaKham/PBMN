@@ -16,4 +16,3 @@ export class UpdateDistrictDto {
   @IsUUID7()
   provinceId?: string;
 }
-

@@ -9,4 +9,3 @@ export interface PrintLabelResult {
   raw?: any; // vendor raw response (optional)
   provider?: ShippingProvider; // Provider trả về result này
 }
-

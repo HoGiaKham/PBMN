@@ -1,13 +1,13 @@
 "use client"
 
 import { getWebhookLogs } from "@/features/webhook/services/webhook.service"
-import { WebhookLog } from "@/features/webhook/types/webhook-logs.type"
+import type { WebhookLog } from "@/features/webhook/types/webhook-logs.type"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { WEBHOOK_LOGS_KEY } from "@/lib/constants"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import clsx from "clsx"
-import { useEffect, useRef, useState, FormEvent } from "react"
+import { useEffect, useRef, useState, type FormEvent } from "react"
 import { TbCopy, TbCheck } from "react-icons/tb"
 import { LuSearch, LuRefreshCw } from "react-icons/lu"
 import { showToast } from "@/components/common/ToastMessage"
@@ -27,17 +27,26 @@ export default function WebhookLogsTab() {
   const [source, setSource] = useState("")
   const [events, setEvents] = useState("")
 
-  const { data, isLoading, isFetching, isRefetching, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
-    useInfiniteQuery({
-      ...queryClientParams,
-      queryKey: [WEBHOOK_LOGS_KEY, { limit: 200, search, event, source, events }],
-      initialPageParam: 1,
-      queryFn: ({ pageParam }) => getWebhookLogs({ page: pageParam, limit: 200, search, event, source, events }),
-      getNextPageParam: (lastPage) => {
-        // Nếu số lượng items < limit thì đã hết dữ liệu
-        return lastPage.data.length < lastPage.limit ? undefined : lastPage.page + 1
-      },
-    })
+  const {
+    data,
+    isLoading,
+    isFetching,
+    isRefetching,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    refetch,
+  } = useInfiniteQuery({
+    ...queryClientParams,
+    queryKey: [WEBHOOK_LOGS_KEY, { limit: 200, search, event, source, events }],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      getWebhookLogs({ page: pageParam, limit: 200, search, event, source, events }),
+    getNextPageParam: (lastPage) => {
+      // Nếu số lượng items < limit thì đã hết dữ liệu
+      return lastPage.data.length < lastPage.limit ? undefined : lastPage.page + 1
+    },
+  })
 
   // State để lưu logs hiện tại
   const [logs, setLogs] = useState<WebhookLog[]>([])
@@ -234,7 +243,6 @@ export default function WebhookLogsTab() {
     }
   }
 
-
   return (
     <div className="flex">
       {/* 🧭 Cột trái */}
@@ -250,7 +258,9 @@ export default function WebhookLogsTab() {
                 disabled={isFetching || isRefetching}
                 className={clsx(
                   "h-[32px] w-[36px] rounded-sm relative",
-                  isFetching || isRefetching ? "bg-gray-300 cursor-not-allowed" : "bg-gray-50 hover:bg-gray-200",
+                  isFetching || isRefetching
+                    ? "bg-gray-300 cursor-not-allowed"
+                    : "bg-gray-50 hover:bg-gray-200",
                   "text-slate-700 font-semibold flex items-center justify-center gap-2",
                   "transition-colors",
                 )}
@@ -265,13 +275,18 @@ export default function WebhookLogsTab() {
                 disabled={isFetching || isRefetching}
                 className={clsx(
                   "h-[32px] w-[36px] rounded-sm relative",
-                  isFetching || isRefetching ? "bg-gray-300 cursor-not-allowed" : "bg-gray-50 hover:bg-gray-200",
+                  isFetching || isRefetching
+                    ? "bg-gray-300 cursor-not-allowed"
+                    : "bg-gray-50 hover:bg-gray-200",
                   "text-slate-700 font-semibold flex items-center justify-center gap-2",
                   "transition-colors",
                 )}
                 title="Reload lại dữ liệu từ đầu"
               >
-                <LuRefreshCw size={18} className={clsx((isFetching || isRefetching) ? "animate-spin" : "")} />
+                <LuRefreshCw
+                  size={18}
+                  className={clsx(isFetching || isRefetching ? "animate-spin" : "")}
+                />
               </button>
             </div>
           </div>
@@ -366,8 +381,9 @@ export default function WebhookLogsTab() {
                   <tr
                     key={log.id}
                     onClick={() => setSelectedLog(log)}
-                    className={`cursor-pointer transition-colors ${selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
-                      }`}
+                    className={`cursor-pointer transition-colors ${
+                      selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
+                    }`}
                   >
                     <td className="px-3 py-1.5 text-[#cccccc]">
                       {formatDate(log.createdAt, "HH:mm:ss dd/MM/yyyy")}
@@ -477,7 +493,7 @@ export default function WebhookLogsTab() {
                         "flex items-center gap-1 px-2 py-1 text-xs rounded transition-colors",
                         copiedMetadata
                           ? "text-green-400 bg-green-500/20 hover:bg-green-500/30"
-                          : "text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e]"
+                          : "text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e]",
                       )}
                       title="Copy metadata"
                     >
@@ -503,7 +519,7 @@ export default function WebhookLogsTab() {
                       "flex items-center gap-1 px-2 py-1 text-xs rounded transition-colors",
                       copiedPayload
                         ? "text-green-400 bg-green-500/20 hover:bg-green-500/30"
-                        : "text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e]"
+                        : "text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e]",
                     )}
                     title="Copy payload"
                   >

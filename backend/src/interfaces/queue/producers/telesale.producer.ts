@@ -2,7 +2,10 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { Injectable, Logger } from "@nestjs/common";
 import { Queue } from "bullmq";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
-import { TelesaleTaskJob, TelesaleScheduledActionJob } from "../interfaces/telesale-jobs";
+import {
+  TelesaleTaskJob,
+  TelesaleScheduledActionJob,
+} from "../interfaces/telesale-jobs";
 
 @Injectable()
 export class TelesaleProducer {
@@ -14,7 +17,6 @@ export class TelesaleProducer {
    * Enqueue job để tạo telesale task từ số điện thoại mới
    */
   async enqueueTelesaleTask(payload: TelesaleTaskJob) {
-   
     // Tạo job ID unique dựa trên mid và phone numbers
     const jobId = `telesale_task:${payload.metadata.messageId}`;
 

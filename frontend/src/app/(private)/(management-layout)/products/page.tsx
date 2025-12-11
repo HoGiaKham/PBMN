@@ -2,19 +2,14 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable from "@/components/common/data-table/DataTable"
+import type { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import {
-  getAllProducts,
-  GetAllProductsParams,
-  Product,
-  deleteProduct,
-  getAllProductCategories,
-  ProductCategory,
-} from "@/features/products"
+import { getAllProducts, deleteProduct, getAllProductCategories } from "@/features/products"
+import type { GetAllProductsParams, Product, ProductCategory } from "@/features/products"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import React, { useCallback, useEffect, useMemo, useState, useRef } from "react"
@@ -22,7 +17,7 @@ import {
   LuPackage as Package,
   LuPencilLine as PencilLine,
   LuRotateCcw as RotateCcw,
-  LuTrash2 as Trash2,
+  LuTrash2,
   LuChevronDown,
   LuCirclePlus as CirclePlus,
 } from "react-icons/lu"
@@ -343,10 +338,10 @@ export default function ProductsPage() {
           modalMode === "create"
             ? "Tạo sản phẩm mới"
             : modalMode === "edit"
-            ? `Chỉnh sửa sản phẩm: ${selected?.name || ""}`
-            : selected
-            ? `Chi tiết sản phẩm: ${selected.name}`
-            : "Chi tiết sản phẩm"
+              ? `Chỉnh sửa sản phẩm: ${selected?.name || ""}`
+              : selected
+                ? `Chi tiết sản phẩm: ${selected.name}`
+                : "Chi tiết sản phẩm"
         }
       >
         <ProductModal
@@ -403,7 +398,7 @@ const ProductTable = React.memo(function ProductTable({
               onClick={() => onDelete(row)}
               title="Xoá"
               variant="danger"
-              icon={<Trash2 size={16} />}
+              icon={<LuTrash2 size={16} />}
             />
           </div>
         ),
@@ -418,17 +413,13 @@ const ProductTable = React.memo(function ProductTable({
         key: "category",
         label: "Danh mục",
         className: "w-[120px] min-w-[120px] max-w-[120px]",
-        render: (_: any, row: Product) => (
-          <div>{row.category?.name || "-"}</div>
-        ),
+        render: (_: any, row: Product) => <div>{row.category?.name || "-"}</div>,
       },
       {
         key: "quantity",
         label: "Số lượng",
         className: "w-[120px] min-w-[120px] max-w-[120px] text-center",
-        render: (_: any, row: Product) => (
-          <div className="text-center">{row.quantity}</div>
-        ),
+        render: (_: any, row: Product) => <div className="text-center">{row.quantity}</div>,
       },
       {
         key: "price",
@@ -460,7 +451,7 @@ const ProductTable = React.memo(function ProductTable({
         label: "Trạng thái",
         className: "w-[120px] min-w-[120px] max-w-[120px]",
         render: (_: any, row: Product) => (
-          <StatusBadge 
+          <StatusBadge
             variant={row.isActive ? "active" : "inactive"}
             label={row.isActive ? "Hoạt động" : "Tạm dừng"}
           />
@@ -499,4 +490,3 @@ const ProductTable = React.memo(function ProductTable({
     />
   )
 })
-

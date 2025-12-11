@@ -1,6 +1,6 @@
 "use client"
 
-import { type TableConfig } from "@/features/table-config/types"
+import type { TableConfig } from "@/features/table-config/types"
 import clsx from "clsx"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useActiveTableConfig } from "../../provider.active-config"
@@ -97,7 +97,7 @@ export default function TableConfigDropdown({
             className={clsx(
               "presence-slide-top absolute right-0 z-[21] mt-2 w-72 rounded-md border border-line bg-white shadow-lg",
               state === "enter" && "presence-slide-top--enter",
-              state === "exit" && "presence-slide-top--exit"
+              state === "exit" && "presence-slide-top--exit",
             )}
             role="listbox"
             aria-label="Chọn cấu hình bảng"

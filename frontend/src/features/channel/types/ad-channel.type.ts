@@ -1,4 +1,8 @@
-import { AdChannelProviderEnum, AdChannelStatusEnum, ChannelWebhookStatusEnum } from "@/lib/shared/enums"
+import {
+  AdChannelProviderEnum,
+  AdChannelStatusEnum,
+  ChannelWebhookStatusEnum,
+} from "@/lib/shared/enums"
 import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 import { AccountAdChannel } from "./account-ad-channel.type"
 

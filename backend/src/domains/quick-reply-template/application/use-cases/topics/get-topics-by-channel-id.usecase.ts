@@ -17,4 +17,3 @@ export class GetTopicsByChannelIdUseCase {
     return this.topicRepository.findByChannelId(channelId);
   }
 }
-

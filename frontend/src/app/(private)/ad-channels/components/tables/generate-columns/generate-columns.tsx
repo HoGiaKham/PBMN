@@ -1,6 +1,6 @@
-import { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
+import type { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
 import type { TableConfigWithColumnMetas } from "@/features/table-config/types"
-import { ColumnDef as ColumnDefType, ColumnFormatEnum } from "@/features/table-config/types"
+import { ColumnFormatEnum, type ColumnDef as ColumnDefType } from "@/features/table-config/types"
 import { formatDate, formatMoney, formatNumber } from "@/lib/server"
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
 import { INSIGHT_COLUMN_BUILDERS } from "./custom-columns/generate-insight-columns"

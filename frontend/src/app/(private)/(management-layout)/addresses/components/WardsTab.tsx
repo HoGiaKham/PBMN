@@ -1,11 +1,12 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
-import { AddressMapping, deleteWard, getWards, Ward } from "@/features/address"
+import { deleteWard, getWards } from "@/features/address"
+import type { AddressMapping, Ward } from "@/features/address"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { getProviderName } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
@@ -47,7 +48,11 @@ export default function WardsTab({
 
   // Combine search terms - backend will need to support districtSearch and provinceSearch separately
   // For now, we'll use search for ward name only
-  const { data: wardsPaginated, isLoading, refetch } = useQuery({
+  const {
+    data: wardsPaginated,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["addresses", "wards", "paginated", page, search, districtSearch, provinceSearch],
     queryFn: () => {
       // TODO: Backend needs to support districtSearch and provinceSearch parameters
@@ -121,7 +126,6 @@ export default function WardsTab({
     setSelected(item)
     setIsMappingModalOpen(true)
   }, [])
-
 
   const columns: DataColumn<Ward>[] = useMemo(
     () => [
@@ -292,4 +296,3 @@ export default function WardsTab({
     </>
   )
 }
-

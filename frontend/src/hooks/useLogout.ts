@@ -1,6 +1,7 @@
 "use client"
 
 import { useRouter } from "next/navigation"
+import type { Route } from "next"
 import { mutate as swrMutate } from "swr"
 import { useQueryClient } from "@tanstack/react-query"
 import { logout as apiLogout } from "@/features/auth/services/auth-service"
@@ -77,7 +78,7 @@ export function useLogout(options: UseLogoutOptions = {}) {
 
     // 6) Điều hướng & refresh RSC cache
     try {
-      router.replace(redirectTo)
+      router.replace(redirectTo as Route)
       // refresh để buộc RSC refetch (xoá cache dữ liệu server)
       router.refresh()
     } catch {}

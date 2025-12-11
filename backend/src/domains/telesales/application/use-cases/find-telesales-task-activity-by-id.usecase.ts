@@ -10,9 +10,9 @@ export class FindTelesalesTaskActivityByIdUseCase {
     private readonly activityRepository: ITelesalesTaskActivityRepository,
   ) {}
 
-  async execute(activityId: string): Promise<TelesalesTaskActivityEntity | null> {
+  async execute(
+    activityId: string,
+  ): Promise<TelesalesTaskActivityEntity | null> {
     return this.activityRepository.findById(activityId);
   }
 }
-
-

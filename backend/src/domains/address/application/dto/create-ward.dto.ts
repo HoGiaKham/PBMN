@@ -13,4 +13,3 @@ export class CreateWardDto {
   @IsUUID7()
   districtId: string;
 }
-

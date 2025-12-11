@@ -34,7 +34,9 @@ export class GetLeadAssignmentMatrixUseCase {
       return [];
     }
 
-    const leadGroupIds = leadMemberships.map((membership) => membership.groupId);
+    const leadGroupIds = leadMemberships.map(
+      (membership) => membership.groupId,
+    );
     const groupInfoMap = new Map<string, UserGroupEntity>();
     leadMemberships.forEach((membership) => {
       if (membership.group) {
@@ -59,10 +61,13 @@ export class GetLeadAssignmentMatrixUseCase {
       where: { groupId: In(leadGroupIds) },
     });
 
-    const flowIds = Array.from(new Set(flowGroupLinks.map((link) => link.flowId)));
+    const flowIds = Array.from(
+      new Set(flowGroupLinks.map((link) => link.flowId)),
+    );
     // Get all flows and filter by flowIds
-    const allFlows = flowIds.length > 0 ? await this.flowRepository.findAll() : [];
-    const flows = allFlows.filter(f => flowIds.includes(f.id));
+    const allFlows =
+      flowIds.length > 0 ? await this.flowRepository.findAll() : [];
+    const flows = allFlows.filter((f) => flowIds.includes(f.id));
 
     // Load assignedUserIds và user overrides từ TelesalesFlowAssignmentUserEntity
     const flowUserRecords = flowIds.length
@@ -73,7 +78,10 @@ export class GetLeadAssignmentMatrixUseCase {
       : [];
 
     const enabledUsersByFlowId = new Map<string, string[]>();
-    const userOverridesByFlowId = new Map<string, Map<string, { isEnabled: boolean; updatedAt?: Date }>>();
+    const userOverridesByFlowId = new Map<
+      string,
+      Map<string, { isEnabled: boolean; updatedAt?: Date }>
+    >();
 
     flowUserRecords.forEach((record) => {
       if (record.isEnabled) {
@@ -106,11 +114,11 @@ export class GetLeadAssignmentMatrixUseCase {
 
       const flowsForGroup = linksForGroup
         .map((link) => flowMap.get(link.flowId))
-        .filter(
-          (flow): flow is TelesalesFlowAssignmentEntity => Boolean(flow),
-        );
+        .filter((flow): flow is TelesalesFlowAssignmentEntity => Boolean(flow));
 
-      const groupMemberIds = new Set(groupMembersList.map((member) => member.userId));
+      const groupMemberIds = new Set(
+        groupMembersList.map((member) => member.userId),
+      );
       const totalUserCount = groupMembersList.length;
 
       const flowDtos = flowsForGroup.map((flow) => {
@@ -140,7 +148,8 @@ export class GetLeadAssignmentMatrixUseCase {
           const overrideMap = userOverridesByFlowId.get(flowDto.flowId);
           const override = overrideMap?.get(member.userId);
 
-          const isAssigned = flow?.assignedUserIds?.includes(member.userId) ?? false;
+          const isAssigned =
+            flow?.assignedUserIds?.includes(member.userId) ?? false;
           const included = isAssigned;
           const enabled = override?.isEnabled === true;
 
@@ -169,4 +178,3 @@ export class GetLeadAssignmentMatrixUseCase {
     });
   }
 }
-

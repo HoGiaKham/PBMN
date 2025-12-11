@@ -7,14 +7,18 @@ import { FindTelesalesTaskByIdUseCase } from "src/domains/telesales/application/
 import { DeleteScheduledActionFromMetadataUseCase } from "src/domains/telesales/application/use-cases/delete-scheduled-action-from-metadata.usecase";
 import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "src/domains/telesales/application/use-cases/update-telesales-task-status-by-scheduler.usecase";
 import { CreateScheduledActionLogUseCase } from "src/domains/telesales/application/use-cases/create-scheduled-action-log.usecase";
-import { ScheduledAction, TimeBasedScheduledAction } from "src/domains/telesales/domain/entities/telesales-task-activity.entity";
+import {
+  ScheduledAction,
+  TimeBasedScheduledAction,
+} from "src/domains/telesales/domain/entities/telesales-task-activity.entity";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { CreateFollowUpTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-follow-up-telesales-task.usecase";
 import { FindTelesalesTaskActivityByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-activity-by-id.usecase";
 
 @Injectable()
 export class TelesaleScheduledActionHandler
-  implements IJobHandler<TelesaleScheduledActionJob> {
+  implements IJobHandler<TelesaleScheduledActionJob>
+{
   private readonly logger = new Logger(TelesaleScheduledActionHandler.name);
 
   readonly key = JOBS.TELESALE_SCHEDULED_ACTION;
@@ -26,7 +30,7 @@ export class TelesaleScheduledActionHandler
     private readonly createScheduledActionLogUseCase: CreateScheduledActionLogUseCase,
     private readonly findActivityByIdUseCase: FindTelesalesTaskActivityByIdUseCase,
     private readonly createFollowUpTaskUseCase: CreateFollowUpTelesalesTaskUseCase,
-  ) { }
+  ) {}
 
   /**
    * Handler xử lý scheduled action
@@ -34,8 +38,14 @@ export class TelesaleScheduledActionHandler
    */
   async handle(job: Job<TelesaleScheduledActionJob>) {
     try {
-      const { taskId, activityId, actionId, fromStatusId, targetStatusId, userId } =
-        job.data;
+      const {
+        taskId,
+        activityId,
+        actionId,
+        fromStatusId,
+        targetStatusId,
+        userId,
+      } = job.data;
       this.logger.log(`Scheduled action job data: ${JSON.stringify(job.data)}`);
       // 1. Lấy task hiện tại để kiểm tra trạng thái
       let task: TelesalesTaskEntity | undefined;
@@ -69,7 +79,8 @@ export class TelesaleScheduledActionHandler
         (action: ScheduledAction) => action.id === actionId,
       );
 
-      const allowFollowUpCreation = activity.metadata?.isCompleteAction === true;
+      const allowFollowUpCreation =
+        activity.metadata?.isCompleteAction === true;
 
       // Kiểm tra tất cả điều kiện cùng lúc: actionId, targetStatusId, fromStatusId, isActive
       if (
@@ -85,7 +96,6 @@ export class TelesaleScheduledActionHandler
           error: "Activity does not satisfy scheduled action conditions",
         };
       }
-
 
       // 3. Kiểm tra điều kiện requireStatusUnchanged (chỉ áp dụng cho time-based actions)
       if (scheduledAction.type === "time") {
@@ -116,7 +126,11 @@ export class TelesaleScheduledActionHandler
 
       // 5. Xóa scheduled action khỏi schedulerMetadata trước khi chuyển trạng thái
       // (vì sau khi chuyển trạng thái, schedulerMetadata sẽ được reset nếu có scheduled actions mới)
-      if (jobId && task.schedulerMetadata && task.schedulerMetadata.length > 0) {
+      if (
+        jobId &&
+        task.schedulerMetadata &&
+        task.schedulerMetadata.length > 0
+      ) {
         try {
           await this.deleteScheduledActionUseCase.execute(
             taskId,
@@ -152,18 +166,15 @@ export class TelesaleScheduledActionHandler
 
       // 7. Ghi log về việc scheduled action đã được thực hiện
       try {
-        await this.createScheduledActionLogUseCase.execute(
-          taskId,
-          userId,
-          {
-            actionId,
-            activityId,
-            fromStatusId,
-            toStatusId: targetStatusId,
-            delayMs: scheduledAction.type === "time" ? scheduledAction.delayMs : 0,
-            executedAt: new Date().toISOString(),
-          },
-        );
+        await this.createScheduledActionLogUseCase.execute(taskId, userId, {
+          actionId,
+          activityId,
+          fromStatusId,
+          toStatusId: targetStatusId,
+          delayMs:
+            scheduledAction.type === "time" ? scheduledAction.delayMs : 0,
+          executedAt: new Date().toISOString(),
+        });
       } catch (error: any) {
         // Log error nhưng không throw để không ảnh hưởng đến việc chuyển trạng thái
         this.logger.error(
@@ -199,4 +210,3 @@ export class TelesaleScheduledActionHandler
     }
   }
 }
-

@@ -1,6 +1,6 @@
 "use client"
 
-import { Tag } from "@/features/conversation-tags/types/tag.types"
+import type { Tag } from "@/features/conversation-tags/types/tag.types"
 import { LuFilter as Filter } from "react-icons/lu"
 import { useState, useRef, useEffect } from "react"
 

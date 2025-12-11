@@ -2,14 +2,15 @@
 
 import IconButton from "@/components/common/button/IconButton"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable from "@/components/common/data-table/DataTable"
+import type { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import {
-  QuickReplyTemplate,
   deleteQuickReplyTemplate,
   updateQuickReplyTemplate,
 } from "@/features/conversation-quick-reply-template"
+import type { QuickReplyTemplate } from "@/features/conversation-quick-reply-template"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { IoAdd } from "react-icons/io5"
 import {
@@ -279,7 +280,7 @@ export default function TemplateList({ templates, loading, onRefresh, onEdit, on
           />
         </div>
         <div className="flex items-center gap-2">
-        <IconButton
+          <IconButton
             tabIndex={-1}
             type="button"
             variant="primary"

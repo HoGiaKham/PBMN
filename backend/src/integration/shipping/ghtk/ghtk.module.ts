@@ -14,7 +14,12 @@ import { AddressModule } from "src/domains/address/address.module";
 import { IntegrationConfigModule } from "src/domains/integration-config/integration-config.module";
 
 @Module({
-  imports: [HttpModule, CacheModule.register(), AddressModule, IntegrationConfigModule],
+  imports: [
+    HttpModule,
+    CacheModule.register(),
+    AddressModule,
+    IntegrationConfigModule,
+  ],
   providers: [
     GHTKClient,
     CreateOrderUseCase,

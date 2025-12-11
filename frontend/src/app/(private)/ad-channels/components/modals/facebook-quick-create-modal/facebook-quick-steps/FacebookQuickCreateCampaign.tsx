@@ -12,7 +12,7 @@ import { useCampaignDetailQuery } from "@/hooks/queries/useCampaignDetailQuery"
 import clsx from "clsx"
 import { useEffect, useMemo } from "react"
 import { useQuickAds } from "../quick-ads.context"
-import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
+import type { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 
 export default function FacebookQuickCreateCampaign() {
   const { form } = useQuickAds()

@@ -19,7 +19,13 @@ export class WardEntity extends BaseSnowflakeEntity {
    * Mã phường/xã
    * Cho phép nullable để có thể bổ sung sau
    */
-  @Column({ type: "varchar", length: 10, name: "code", unique: true, nullable: true })
+  @Column({
+    type: "varchar",
+    length: 10,
+    name: "code",
+    unique: true,
+    nullable: true,
+  })
   code: string | null;
 
   /**
@@ -36,4 +42,3 @@ export class WardEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "district_id" })
   district?: DistrictEntity;
 }
-

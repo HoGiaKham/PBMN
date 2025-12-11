@@ -47,7 +47,7 @@ export class ReportAdSpend {
     name: "purchase",
   })
   purchase: number;
-  
+
   @UpdateDateColumn({ type: "timestamptz", name: "updated_at" })
   updatedAt: Date;
 }

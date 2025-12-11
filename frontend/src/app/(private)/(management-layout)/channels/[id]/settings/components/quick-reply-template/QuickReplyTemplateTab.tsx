@@ -1,12 +1,14 @@
 "use client"
 
 import Modal from "@/components/common/modal/Modal"
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import {
-  QuickReplyTemplate,
-  QuickReplyTemplateTopic,
   getQuickReplyTemplatesByChannelId,
   getTopicsByChannelId,
+} from "@/features/conversation-quick-reply-template"
+import type {
+  QuickReplyTemplate,
+  QuickReplyTemplateTopic,
 } from "@/features/conversation-quick-reply-template"
 import { useQuery } from "@tanstack/react-query"
 import { useCallback, useState } from "react"

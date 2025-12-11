@@ -5,11 +5,7 @@ import { FacebookWebhookProducer } from "./facebook-webhook.producer";
 
 @Module({
   imports: [BullModule.registerQueue(...QueueConfigs)],
-  providers: [ 
-    FacebookWebhookProducer,
-  ],
-  exports: [
-    FacebookWebhookProducer,
-  ],
+  providers: [FacebookWebhookProducer],
+  exports: [FacebookWebhookProducer],
 })
 export class WebhookProducersModule {}

@@ -1,4 +1,11 @@
-import { IsOptional, IsEnum, IsString, IsNumber, Min, IsBoolean } from "class-validator";
+import {
+  IsOptional,
+  IsEnum,
+  IsString,
+  IsNumber,
+  Min,
+  IsBoolean,
+} from "class-validator";
 import { Type } from "class-transformer";
 import {
   CustomerSource,

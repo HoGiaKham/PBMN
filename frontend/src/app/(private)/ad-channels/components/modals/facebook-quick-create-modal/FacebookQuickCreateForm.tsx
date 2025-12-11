@@ -12,7 +12,12 @@ import { useMemo, useState } from "react"
 import FacebookQuickCreateAd from "./facebook-quick-steps/FacebookQuickCreateAd"
 import FacebookQuickCreateAdset from "./facebook-quick-steps/FacebookQuickCreateAdset"
 import FacebookQuickCreateCampaign from "./facebook-quick-steps/FacebookQuickCreateCampaign"
-import { NotificationProvider, Status, StepKey, useNotification } from "./notification.context"
+import {
+  NotificationProvider,
+  type Status,
+  type StepKey,
+  useNotification,
+} from "./notification.context"
 import { QuickAdsProvider, useQuickAds } from "./quick-ads.context"
 
 const STATUS_LABELS: Record<Status, { text: string; className: string }> = {

@@ -45,4 +45,3 @@ export interface OrderTotalsDto {
   tax: number;
   totalAmount: number;
 }
-

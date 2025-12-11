@@ -4,4 +4,3 @@ export interface ResolveUserPoolDto {
   isExistingCustomer?: boolean;
   existingGroupUserId?: string | null;
 }
-

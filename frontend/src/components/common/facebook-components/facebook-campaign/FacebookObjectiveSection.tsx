@@ -1,6 +1,6 @@
 "use client"
 
-import { CampaignObjective, OBJECTIVE_OPTIONS } from "@/features/facebook/types"
+import { OBJECTIVE_OPTIONS, type CampaignObjective } from "@/features/facebook/types"
 import clsx from "clsx"
 import {
   LuBriefcase,

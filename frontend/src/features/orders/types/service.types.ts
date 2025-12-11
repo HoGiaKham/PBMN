@@ -18,4 +18,3 @@ export interface OrderStatisticsResponse {
   statistics: OrderStatisticsItem[]
   total: number
 }
-

@@ -1,20 +1,20 @@
 "use client"
 
 import { getColumnGroupsWithColumns } from "@/features/table-config/services/table-config-service"
-import { ColumnGroup } from "@/features/table-config/types"
+import type { ColumnGroup } from "@/features/table-config/types"
 import { getWorkflows } from "@/features/workflow/services/workflow.service"
-import { MyEdgeData, MyNodeData, Workflow } from "@/features/workflow/types"
+import type { MyEdgeData, MyNodeData, Workflow } from "@/features/workflow/types"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   createContext,
-  Dispatch,
-  ReactNode,
-  SetStateAction,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
   useContext,
   useEffect,
   useState,
 } from "react"
-import { Edge, Node } from "reactflow"
+import type { Edge, Node } from "reactflow"
 
 type WorkflowContextType = {
   groups: ColumnGroup[]

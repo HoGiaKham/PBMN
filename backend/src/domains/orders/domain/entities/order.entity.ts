@@ -115,7 +115,10 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", nullable: true, name: "current_shipment_id" })
   currentShipmentId?: string | null;
 
-  @ManyToOne(() => OrderShipmentEntity, { nullable: true, onDelete: "SET NULL" })
+  @ManyToOne(() => OrderShipmentEntity, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
   @JoinColumn({ name: "current_shipment_id" })
   currentShipment?: OrderShipmentEntity | null;
 
@@ -126,7 +129,10 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", nullable: true, name: "last_shipment_id" })
   lastShipmentId?: string | null;
 
-  @ManyToOne(() => OrderShipmentEntity, { nullable: true, onDelete: "SET NULL" })
+  @ManyToOne(() => OrderShipmentEntity, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
   @JoinColumn({ name: "last_shipment_id" })
   lastShipment?: OrderShipmentEntity | null;
 
@@ -240,7 +246,12 @@ export class OrderEntity extends BaseSnowflakeEntity {
   paidAt?: Date;
 
   // ============ SHIPPING INFORMATION ============
-  @Column({ type: "varchar", length: 500, nullable: true, name: "shipping_address_line" })
+  @Column({
+    type: "varchar",
+    length: 500,
+    nullable: true,
+    name: "shipping_address_line",
+  })
   shippingAddressLine?: string;
 
   @Column({ type: "uuid", nullable: true, name: "shipping_province_id" })
@@ -272,7 +283,13 @@ export class OrderEntity extends BaseSnowflakeEntity {
   })
   shippingCountry: string;
 
-  @Column({ type: "decimal", precision: 12, scale: 2, default: 0, name: "total_weight" })
+  @Column({
+    type: "decimal",
+    precision: 12,
+    scale: 2,
+    default: 0,
+    name: "total_weight",
+  })
   totalWeight: number;
 
   // ============ NOTES ============

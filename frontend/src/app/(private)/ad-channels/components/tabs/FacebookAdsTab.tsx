@@ -1,4 +1,4 @@
-import { AdStatus, FacebookAd } from "@/features/facebook/types"
+import { AdStatus, type FacebookAd } from "@/features/facebook/types"
 import { updateAdStatus } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
 import { DataSourceEnum, TableConfigSourceEnum } from "@/features/table-config/types"
 import { useAdsInfiniteQuery } from "@/hooks/queries/infinite/useAdsQuery"

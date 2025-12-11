@@ -23,4 +23,3 @@ export interface GetTelesalesTaskStatusDto {
   limit?: number
   isActive?: boolean
 }
-

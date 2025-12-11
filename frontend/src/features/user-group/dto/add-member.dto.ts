@@ -4,4 +4,3 @@ export interface AddMemberDto {
   userId: string
   role?: UserGroupRole
 }
-

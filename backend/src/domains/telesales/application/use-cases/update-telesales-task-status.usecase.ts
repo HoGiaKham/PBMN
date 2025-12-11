@@ -1,10 +1,19 @@
 import { InjectQueue } from "@nestjs/bullmq";
-import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Queue } from "bullmq";
 import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
-import { TelesalesTaskLogMessage, formatLogMessage } from "../../constants/telesales-task-log-messages.constants";
+import {
+  TelesalesTaskLogMessage,
+  formatLogMessage,
+} from "../../constants/telesales-task-log-messages.constants";
 import {
   TelesalesTaskActivityRepositoryToken,
   TelesalesTaskLogRepositoryToken,
@@ -14,7 +23,10 @@ import { QUEUES } from "src/shared/value-objects/queue.constants";
 import { Repository } from "typeorm";
 import { ScheduledAction } from "../../domain/entities/telesales-task-activity.entity";
 import { TelesalesTaskStatusEntity } from "../../domain/entities/telesales-task-status.entity";
-import { ScheduledActionMetadata, TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
+import {
+  ScheduledActionMetadata,
+  TelesalesTaskEntity,
+} from "../../domain/entities/telesales-task.entity";
 import { ITelesalesTaskActivityRepository } from "../../domain/repositories/telesales-task-activity.repository.interface";
 import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
 import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
@@ -36,7 +48,7 @@ export class UpdateTelesalesTaskStatusUseCase {
     private readonly telesaleProducer: TelesaleProducer,
     @InjectQueue(QUEUES.TELESALE)
     private readonly telesaleQueue: Queue,
-  ) { }
+  ) {}
 
   /**
    * Execute use case: Cập nhật trạng thái task (workflow)
@@ -119,12 +131,15 @@ export class UpdateTelesalesTaskStatusUseCase {
     const actionLabel = activity.action?.label || "không xác định";
     const fromStatusLabel = task.status?.label || "chưa có trạng thái";
     const toStatusLabel = targetStatus.label || "không xác định";
-    
+
     const description = dto.description
-      ? formatLogMessage(TelesalesTaskLogMessage.ACTION_EXECUTED_WITH_DESCRIPTION, {
-          actionLabel,
-          description: dto.description,
-        })
+      ? formatLogMessage(
+          TelesalesTaskLogMessage.ACTION_EXECUTED_WITH_DESCRIPTION,
+          {
+            actionLabel,
+            description: dto.description,
+          },
+        )
       : formatLogMessage(TelesalesTaskLogMessage.ACTION_EXECUTED, {
           actionLabel,
         });
@@ -154,7 +169,8 @@ export class UpdateTelesalesTaskStatusUseCase {
     // Chỉ xử lý time-based actions (order-status-based actions được xử lý bởi order status change handler)
     if (activity.metadata?.scheduledActions) {
       const scheduledActions = activity.metadata.scheduledActions.filter(
-        (action: ScheduledAction) => action.isActive !== false && action.type === "time",
+        (action: ScheduledAction) =>
+          action.isActive !== false && action.type === "time",
       );
 
       if (scheduledActions.length > 0) {
@@ -181,7 +197,9 @@ export class UpdateTelesalesTaskStatusUseCase {
             );
 
             // Lấy jobId từ job object
-            const jobId = job.id?.toString() || `telesale_scheduled_action:${id}:${activity.id}:${scheduledAction.id}`;
+            const jobId =
+              job.id?.toString() ||
+              `telesale_scheduled_action:${id}:${activity.id}:${scheduledAction.id}`;
 
             // Tính toán thời gian sẽ thực hiện (current time + delayMs)
             const scheduledTime = new Date(
@@ -206,7 +224,6 @@ export class UpdateTelesalesTaskStatusUseCase {
             );
           }
         }
-
       }
     }
 
@@ -234,7 +251,9 @@ export class UpdateTelesalesTaskStatusUseCase {
         await job.remove();
         this.logger.debug(`Cancelled scheduled action job: ${jobId}`);
       } else {
-        this.logger.warn(`Job ${jobId} not found, may have already been executed or removed`);
+        this.logger.warn(
+          `Job ${jobId} not found, may have already been executed or removed`,
+        );
       }
     } catch (error: any) {
       this.logger.error(

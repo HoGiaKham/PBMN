@@ -8,9 +8,15 @@ export class CreateOrderMapper {
    */
   static toGHTK(input: CreateShipmentPayload) {
     // Tính tổng giá trị đơn hàng từ items (value = sum of price * quantity)
-    const orderValue = input.items.reduce((sum, item) => sum + (item.price || 0) * item.quantity, 0);
-    const totalWeight = input.items.reduce((sum, item) => sum + (item.weight || 0) * item.quantity, 0);
-    const payload = totalWeight >= 20 * 1000 ? { '3pl': 1 } : {}; // 20kg thì thêm field
+    const orderValue = input.items.reduce(
+      (sum, item) => sum + (item.price || 0) * item.quantity,
+      0,
+    );
+    const totalWeight = input.items.reduce(
+      (sum, item) => sum + (item.weight || 0) * item.quantity,
+      0,
+    );
+    const payload = totalWeight >= 20 * 1000 ? { "3pl": 1 } : {}; // 20kg thì thêm field
 
     return {
       products: input.items.map((item) => ({
@@ -28,16 +34,18 @@ export class CreateOrderMapper {
         pick_district: input.pick.providerDistrictId,
         // pick_ward: input.pick.providerWardId,
         pick_tel: input.pick.phone,
-        weight_option: 'gram',
+        weight_option: "gram",
         name: input.customer.name,
         tel: input.customer.phone,
         address: input.customer.address,
         province: input.customer.providerProvinceId,
         district: input.customer.providerDistrictId,
         ward: input.customer.providerWardId,
-        hamlet: (input.customer.hamlet && input.customer.hamlet !== '') ?
-          input.customer.hamlet : "Khác",
-        transport: input.transport || 'road', // 'road' | 'fly'
+        hamlet:
+          input.customer.hamlet && input.customer.hamlet !== ""
+            ? input.customer.hamlet
+            : "Khác",
+        transport: input.transport || "road", // 'road' | 'fly'
         is_freeship: input.isFreeShip ? "1" : "0",
         pick_money: input.codAmount ?? 0,
         value: orderValue,

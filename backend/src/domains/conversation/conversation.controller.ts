@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Patch, Post, Query, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
@@ -61,7 +70,11 @@ export class ConversationController {
     @Query("psid") psid?: string,
     @Query("conversationId") conversationId?: string,
   ): Promise<ConversationMetadataResponseDto> {
-    return this.getConversationMetadataUseCase.execute(id, psid, conversationId);
+    return this.getConversationMetadataUseCase.execute(
+      id,
+      psid,
+      conversationId,
+    );
   }
 
   /**

@@ -2,11 +2,8 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import { showToast } from "@/components/common/ToastMessage"
 import { ORDER_STATUS_CONFIG } from "@/features/orders"
 import { executeScheduledActionImmediately } from "@/features/telesales/services/telesales-task.service"
-import {
-  TelesalesTask,
-  TelesalesTaskMessageMetadata,
-} from "@/features/telesales/types"
-import { ActivityByStatus } from "@/features/telesales/types/telesales-user-settings.type"
+import type { TelesalesTask, TelesalesTaskMessageMetadata } from "@/features/telesales/types"
+import type { ActivityByStatus } from "@/features/telesales/types/telesales-user-settings.type"
 import { formatDate, formatViCurrency } from "@/lib/server"
 import clsx from "clsx"
 import React, { useEffect, useMemo, useState } from "react"
@@ -28,7 +25,11 @@ interface TaskTableRowProps {
   onOpenNotesModal: (taskId: string) => void
   onOpenLogsModal: (taskId: string) => void
   onOpenCustomerLookup?: (task: TelesalesTask) => void
-  onAssigneeChange: (task: TelesalesTask, newUserId?: string | null, newGroupId?: string | null) => void
+  onAssigneeChange: (
+    task: TelesalesTask,
+    newUserId?: string | null,
+    newGroupId?: string | null,
+  ) => void
   onActionChange: (task: TelesalesTask, activityId?: string | null) => void
   onTaskUpdated?: (task: TelesalesTask) => void
   activityOptions: ActivityByStatus[]
@@ -67,7 +68,9 @@ export default function TaskTableRow({
   const orderCode = orderNumber ? `#${orderNumber}` : undefined
 
   const assigneeValue = isEditingAssignee
-    ? (tempAssigneeValue !== null ? tempAssigneeValue : task.assignedUserId ?? null)
+    ? tempAssigneeValue !== null
+      ? tempAssigneeValue
+      : (task.assignedUserId ?? null)
     : (task.assignedUserId ?? null)
   const actionPlaceholder = task.action?.label || "Chọn hành động"
 
@@ -102,7 +105,9 @@ export default function TaskTableRow({
 
   // Lấy group hiện tại đang chọn (temp hoặc task group)
   const selectedGroupId = isEditingAssignee
-    ? (tempGroupValue !== null ? tempGroupValue : taskGroupId)
+    ? tempGroupValue !== null
+      ? tempGroupValue
+      : taskGroupId
     : taskGroupId
 
   // Lấy users từ group đã chọn
@@ -151,11 +156,7 @@ export default function TaskTableRow({
 
   const handleConfirmAssignee = () => {
     // Gọi API khi click check
-    onAssigneeChange(
-      task,
-      tempAssigneeValue ?? undefined,
-      tempGroupValue ?? undefined
-    )
+    onAssigneeChange(task, tempAssigneeValue ?? undefined, tempGroupValue ?? undefined)
     setIsEditingAssignee(false)
     setTempAssigneeValue(null)
     setTempGroupValue(null)
@@ -194,14 +195,15 @@ export default function TaskTableRow({
   }, [isEditingAssignee])
 
   // Format scheduler metadata để hiển thị
-  const schedulerInfo = task.schedulerMetadata && task.schedulerMetadata.length > 0
-    ? task.schedulerMetadata.map((scheduler) => ({
-      jobId: scheduler.jobId,
-      time: scheduler.time,
-      targetStatusLabel: getStatusLabel(scheduler.targetStatusId),
-      targetStatusId: scheduler.targetStatusId,
-    }))
-    : []
+  const schedulerInfo =
+    task.schedulerMetadata && task.schedulerMetadata.length > 0
+      ? task.schedulerMetadata.map((scheduler) => ({
+          jobId: scheduler.jobId,
+          time: scheduler.time,
+          targetStatusLabel: getStatusLabel(scheduler.targetStatusId),
+          targetStatusId: scheduler.targetStatusId,
+        }))
+      : []
 
   const handleExecuteScheduledAction = async (jobId: string) => {
     if (executingSchedulerId) return // Đang xử lý một action khác
@@ -286,7 +288,9 @@ export default function TaskTableRow({
       </td>
       {/* Khách hàng */}
       <td className="px-2 py-2 border-b border-line align-top relative">
-        {((task.isOldCustomer && task.customerId) || task.metadata?.duplicatePhoneSameChannel || task.metadata?.duplicatePhoneDifferentChannel) && (
+        {((task.isOldCustomer && task.customerId) ||
+          task.metadata?.duplicatePhoneSameChannel ||
+          task.metadata?.duplicatePhoneDifferentChannel) && (
           <div className="flex absolute bottom-1 right-1 gap-1 z-10">
             {task.isOldCustomer && task.customerId && (
               <p
@@ -308,16 +312,17 @@ export default function TaskTableRow({
               </p>
             )}
 
-            {task.metadata?.duplicatePhoneDifferentChannel && task.metadata?.duplicatePhoneSameFlow && (
-              <p
-                className={clsx(
-                  "outline-none flex items-center justify-center transition-colors p-0.5 text-blue-800",
-                )}
-                title="Số điện thoại trùng với trang khác trong cùng nguồn"
-              >
-                <HiOutlineDocumentDuplicate size={15} />
-              </p>
-            )}
+            {task.metadata?.duplicatePhoneDifferentChannel &&
+              task.metadata?.duplicatePhoneSameFlow && (
+                <p
+                  className={clsx(
+                    "outline-none flex items-center justify-center transition-colors p-0.5 text-blue-800",
+                  )}
+                  title="Số điện thoại trùng với trang khác trong cùng nguồn"
+                >
+                  <HiOutlineDocumentDuplicate size={15} />
+                </p>
+              )}
           </div>
         )}
 
@@ -334,7 +339,10 @@ export default function TaskTableRow({
         )}
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-1.5">
-            <div className="text-[0.85rem] text-slate-800 font-semibold truncate flex-1" title={task.customerName || undefined}>
+            <div
+              className="text-[0.85rem] text-slate-800 font-semibold truncate flex-1"
+              title={task.customerName || undefined}
+            >
               {task.customerName || "-"}
             </div>
           </div>
@@ -349,7 +357,9 @@ export default function TaskTableRow({
               <MdContentCopy size={13} className={phoneCopied ? "text-green-800" : ""} />
             </button>
             {phoneCopied && (
-              <span className="text-[0.7rem] text-green-800 font-semibold animate-fade-in">Đã sao chép</span>
+              <span className="text-[0.7rem] text-green-800 font-semibold animate-fade-in">
+                Đã sao chép
+              </span>
             )}
           </div>
         </div>
@@ -448,14 +458,14 @@ export default function TaskTableRow({
                   "text-[0.775rem] text-slate-700",
                   !assigneeLoading && canEditAssignee
                     ? "cursor-pointer hover:text-primary transition-colors"
-                    : "cursor-default"
+                    : "cursor-default",
                 )}
                 title={
                   !assigneeLoading && canEditAssignee
                     ? "Chỉnh sửa người đảm nhận"
                     : canEditAssignee === false
-                    ? "Flow này chỉ có 1 nhóm, không thể chỉnh sửa"
-                    : undefined
+                      ? "Flow này chỉ có 1 nhóm, không thể chỉnh sửa"
+                      : undefined
                 }
               >
                 {task.assignedUser?.fullName ||
@@ -478,9 +488,7 @@ export default function TaskTableRow({
               )}
             </div>
             {currentGroupName && (
-              <span className="text-[0.7rem] text-slate-500 italic">
-                {currentGroupName}
-              </span>
+              <span className="text-[0.7rem] text-slate-500 italic">{currentGroupName}</span>
             )}
           </div>
         )}
@@ -488,9 +496,12 @@ export default function TaskTableRow({
       {/* Trạng thái */}
       <td className="px-2 py-2 border-b border-line align-top relative">
         <div className="flex flex-col gap-1">
-          <span className={clsx("font-semibold text-[0.825rem]",
-            task.isPendingInteraction ? "text-red-700" : "text-slate-700"
-          )}>
+          <span
+            className={clsx(
+              "font-semibold text-[0.825rem]",
+              task.isPendingInteraction ? "text-red-700" : "text-slate-700",
+            )}
+          >
             {task.status?.label || "-"}
           </span>
           {task.isPendingInteraction && (
@@ -523,9 +534,7 @@ export default function TaskTableRow({
           getLabel={(opt) => opt.action?.label ?? ""}
           getValue={(opt) => opt.id}
           onChange={(opt) => onActionChange(task, opt?.id)}
-          placeholder={
-            activityOptions.length === 0 ? "Không có hành động" : actionPlaceholder
-          }
+          placeholder={activityOptions.length === 0 ? "Không có hành động" : actionPlaceholder}
           searchable={false}
           disabled={actionUpdating || activityOptions.length === 0}
           buttonClassName="!py-1 !px-2 !min-h-[28px] !h-auto"
@@ -551,7 +560,7 @@ export default function TaskTableRow({
                     "flex items-center gap-2 text-[0.7rem] text-slate-700 bg-blue-50 border border-blue-200 rounded px-2 py-1",
                     "hover:bg-blue-100 hover:border-blue-300 transition-colors",
                     "disabled:opacity-50 disabled:cursor-not-allowed",
-                    "cursor-pointer outline-none"
+                    "cursor-pointer outline-none",
                   )}
                   title={`Click để thực thi ngay: Chuyển sang "${info.targetStatusLabel}" (Dự kiến: ${formatDate(info.time, "HH:mm dd/MM/yyyy")})`}
                 >
@@ -559,9 +568,7 @@ export default function TaskTableRow({
                     {isExecuting ? "Đang xử lý..." : formatDate(info.time, "HH:mm dd/MM")}
                   </div>
                   <MdChevronRight size={16} className="inline-flex text-blue-900" />
-                  <div className="text-blue-800 truncate">
-                    {info.targetStatusLabel}
-                  </div>
+                  <div className="text-blue-800 truncate">{info.targetStatusLabel}</div>
                 </button>
               )
             })}
@@ -575,10 +582,12 @@ export default function TaskTableRow({
       </td>
       {/* Trạng thái đơn hàng */}
       <td className="px-2 py-2 border-b border-line align-top">
-
         {task.order?.orderStatus ? (
           <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-medium text-slate-700">
-            {ORDER_STATUS_CONFIG[task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG]?.label}
+            {
+              ORDER_STATUS_CONFIG[task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG]
+                ?.label
+            }
           </span>
         ) : (
           <span className="text-xs text-slate-400">-</span>
@@ -594,22 +603,29 @@ export default function TaskTableRow({
                 const isLastRow = index === itemsLength - 1
                 return (
                   <React.Fragment key={item.id}>
-                    <div className={clsx(
-                      "text-slate-800 truncate px-2 py-1.5 border-r border-b border-slate-300",
-                      isLastRow && "border-b-0"
-                    )} title={item.title}>
+                    <div
+                      className={clsx(
+                        "text-slate-800 truncate px-2 py-1.5 border-r border-b border-slate-300",
+                        isLastRow && "border-b-0",
+                      )}
+                      title={item.title}
+                    >
                       {item.title}
                     </div>
-                    <div className={clsx(
-                      "text-slate-700 text-center px-1 py-1.5 border-r border-b border-slate-300",
-                      isLastRow && "border-b-0"
-                    )}>
+                    <div
+                      className={clsx(
+                        "text-slate-700 text-center px-1 py-1.5 border-r border-b border-slate-300",
+                        isLastRow && "border-b-0",
+                      )}
+                    >
                       {item.quantity}
                     </div>
-                    <div className={clsx(
-                      "text-slate-800 font-semibold text-right px-2 py-1.5 border-b border-slate-300",
-                      isLastRow && "border-b-0"
-                    )}>
+                    <div
+                      className={clsx(
+                        "text-slate-800 font-semibold text-right px-2 py-1.5 border-b border-slate-300",
+                        isLastRow && "border-b-0",
+                      )}
+                    >
                       {formatViCurrency(item.total ?? 0)}
                     </div>
                   </React.Fragment>
@@ -637,4 +653,3 @@ export default function TaskTableRow({
     </tr>
   )
 }
-

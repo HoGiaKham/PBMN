@@ -1,7 +1,10 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
 import { PrintShipmentLabelDto } from "../dto/print-shipment-label.dto";
-import { PrintLabelPayload, PrintLabelResult } from "src/application/shipping/ports/shipping-provider.port";
+import {
+  PrintLabelPayload,
+  PrintLabelResult,
+} from "src/application/shipping/ports/shipping-provider.port";
 import { ShippingProvider } from "src/shared/enums/order.enums";
 
 /**
@@ -14,7 +17,7 @@ export class PrintShipmentLabelUseCase {
   constructor(
     @Inject(ShippingProviderFactory)
     private readonly shippingFactory: ShippingProviderFactory,
-  ) { }
+  ) {}
 
   async execute(dto: PrintShipmentLabelDto): Promise<PrintLabelResult[]> {
     // 1. Group orders by configId
@@ -35,16 +38,16 @@ export class PrintShipmentLabelUseCase {
     for (const [, orders] of ordersByConfigId.entries()) {
       // Lấy provider từ order đầu tiên trong group (vì configId giống nhau thì provider giống nhau)
       if (orders.length === 0) continue;
-      
+
       const firstOrder = orders[0];
       const provider: ShippingProvider = firstOrder.shippingProvider;
-      
+
       // Skip INTERNAL provider - không có API để in label
       if (provider === ShippingProvider.INTERNAL) {
         // INTERNAL không có API print label, bỏ qua group này
         continue;
       }
-      
+
       const shippingProvider = this.shippingFactory.getProviderByEnum(provider);
       if (!shippingProvider) {
         // Provider không available, bỏ qua
@@ -53,7 +56,7 @@ export class PrintShipmentLabelUseCase {
 
       // Build payload for this configId group
       const payload: PrintLabelPayload = {
-        orders: orders.map(order => ({
+        orders: orders.map((order) => ({
           shipmentId: order.shipmentId,
           orderId: order.orderId,
           trackingCode: order.trackingCode,
@@ -63,20 +66,19 @@ export class PrintShipmentLabelUseCase {
 
       // Call provider to get print label
       const result = await shippingProvider.printLabel(payload);
-      
+
       // Đảm bảo result có provider field
       if (!result.provider) {
         result.provider = provider;
       }
-      
+
       results.push(result);
     }
- 
+
     if (results.length === 0) {
       throw new Error("No orders to print");
     }
-    
+
     return results;
   }
 }
-

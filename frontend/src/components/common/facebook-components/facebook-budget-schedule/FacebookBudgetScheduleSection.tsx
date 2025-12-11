@@ -1,12 +1,12 @@
 "use client"
 
 import DateTimePicker from "@/components/common/form/DateTimePicker"
-import { Option } from "@/components/common/form/dropdown/SelectDropdown"
+import type { Option } from "@/components/common/form/dropdown/SelectDropdown"
 import { CurrencyInputVi } from "@/components/common/form/NumberInput"
 import {
   BID_STRATEGY_LABELS,
-  BILLING_EVENT_LABELS,
   BidStrategy,
+  BILLING_EVENT_LABELS,
   BillingEvent,
 } from "@/features/facebook/types"
 import { useMemo } from "react"

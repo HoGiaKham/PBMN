@@ -1,7 +1,7 @@
 "use client"
 
 import { sendReceiptTemplate } from "@/features/conversation/services"
-import { SendReceiptTemplateDto } from "@/features/conversation/dtos"
+import type { SendReceiptTemplateDto } from "@/features/conversation/dtos"
 import { useCallback } from "react"
 import { useMessageContext } from "@/context/MessageContext"
 import { MessageType } from "@/lib/shared/enums/message.enum"

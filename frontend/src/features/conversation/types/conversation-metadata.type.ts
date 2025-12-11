@@ -36,4 +36,3 @@ export interface ConversationMetadata {
    */
   orders: Order[]
 }
-

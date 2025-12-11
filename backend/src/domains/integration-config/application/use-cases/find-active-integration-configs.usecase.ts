@@ -13,11 +13,14 @@ export class FindActiveIntegrationConfigsUseCase {
     private readonly cacheService: CacheService,
   ) {}
 
-  async execute(provider: IntegrationProvider): Promise<IntegrationConfigEntity[]> {
+  async execute(
+    provider: IntegrationProvider,
+  ): Promise<IntegrationConfigEntity[]> {
     const cacheKey = `integration_config:active:${provider}`;
-    
+
     // Try to get from cache first
-    const cached = await this.cacheService.get<IntegrationConfigEntity[]>(cacheKey);
+    const cached =
+      await this.cacheService.get<IntegrationConfigEntity[]>(cacheKey);
     if (cached) {
       return cached;
     }
@@ -34,4 +37,3 @@ export class FindActiveIntegrationConfigsUseCase {
     return configs;
   }
 }
-

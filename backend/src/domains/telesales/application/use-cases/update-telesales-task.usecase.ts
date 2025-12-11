@@ -18,7 +18,7 @@ export class UpdateTelesalesTaskUseCase {
     private readonly taskRepository: ITelesalesTaskRepository,
     @Inject(TelesalesTaskLogRepositoryToken)
     private readonly logRepository: ITelesalesTaskLogRepository,
-  ) { }
+  ) {}
 
   /**
    * Execute use case: Cập nhật task
@@ -46,18 +46,32 @@ export class UpdateTelesalesTaskUseCase {
     if (userId) {
       // Xác định loại cập nhật để ghi log chi tiết
       const logDescriptions: string[] = [];
-      
-      if (dto.assignedUserId !== undefined && dto.assignedUserId !== task.assignedUserId) {
-        if (dto.groupUserId !== undefined && dto.groupUserId !== task.groupUserId) {
-          logDescriptions.push(TelesalesTaskLogMessage.ASSIGNEE_AND_GROUP_UPDATED);
+
+      if (
+        dto.assignedUserId !== undefined &&
+        dto.assignedUserId !== task.assignedUserId
+      ) {
+        if (
+          dto.groupUserId !== undefined &&
+          dto.groupUserId !== task.groupUserId
+        ) {
+          logDescriptions.push(
+            TelesalesTaskLogMessage.ASSIGNEE_AND_GROUP_UPDATED,
+          );
         } else {
           logDescriptions.push(TelesalesTaskLogMessage.ASSIGNEE_UPDATED);
         }
-      } else if (dto.groupUserId !== undefined && dto.groupUserId !== task.groupUserId) {
+      } else if (
+        dto.groupUserId !== undefined &&
+        dto.groupUserId !== task.groupUserId
+      ) {
         logDescriptions.push(TelesalesTaskLogMessage.GROUP_UPDATED);
       }
 
-      if (dto.customerName !== undefined && dto.customerName !== task.customerName) {
+      if (
+        dto.customerName !== undefined &&
+        dto.customerName !== task.customerName
+      ) {
         logDescriptions.push(TelesalesTaskLogMessage.CUSTOMER_INFO_UPDATED);
       }
 
@@ -70,9 +84,10 @@ export class UpdateTelesalesTaskUseCase {
       }
 
       // Nếu không có thay đổi cụ thể nào, ghi log tổng quát
-      const description = logDescriptions.length > 0
-        ? logDescriptions.join(", ")
-        : TelesalesTaskLogMessage.TASK_UPDATED;
+      const description =
+        logDescriptions.length > 0
+          ? logDescriptions.join(", ")
+          : TelesalesTaskLogMessage.TASK_UPDATED;
 
       await this.logRepository.create({
         taskId: id,
@@ -86,4 +101,3 @@ export class UpdateTelesalesTaskUseCase {
     return updatedTask;
   }
 }
-

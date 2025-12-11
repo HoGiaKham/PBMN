@@ -1,6 +1,6 @@
 "use client"
 
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import Image from "next/image"
 import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import Link from "next/link"
@@ -32,8 +32,9 @@ export default function ChannelItem({
   return (
     <div
       onClick={handleToggle}
-      className={`relative group cursor-pointer block bg-white rounded-df p-2 border ${isSelected ? "border-primary" : "border-line hover:border-primary"
-        }`}
+      className={`relative group cursor-pointer block bg-white rounded-df p-2 border ${
+        isSelected ? "border-primary" : "border-line hover:border-primary"
+      }`}
     >
       <div className="flex gap-3 pl-1 items-center">
         {showCheckbox && (

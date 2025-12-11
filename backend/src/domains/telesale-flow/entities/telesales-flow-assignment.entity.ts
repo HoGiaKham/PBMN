@@ -1,8 +1,4 @@
-import {
-  Column,
-  Entity,
-  OneToMany,
-} from "typeorm";
+import { Column, Entity, OneToMany } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { TelesalesFlowAssignmentChannelEntity } from "./telesales-flow-assignment-channel.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "./telesales-flow-assignment-group.entity";
@@ -71,11 +67,9 @@ export class TelesalesFlowAssignmentEntity extends BaseSnowflakeEntity {
   )
   channels: TelesalesFlowAssignmentChannelEntity[];
 
-  @OneToMany(
-    () => TelesalesFlowAssignmentGroupEntity,
-    (group) => group.flow,
-    { cascade: true },
-  )
+  @OneToMany(() => TelesalesFlowAssignmentGroupEntity, (group) => group.flow, {
+    cascade: true,
+  })
   groups: TelesalesFlowAssignmentGroupEntity[];
 
   @OneToMany(
@@ -91,4 +85,3 @@ export class TelesalesFlowAssignmentEntity extends BaseSnowflakeEntity {
   )
   products: TelesalesFlowAssignmentProductEntity[];
 }
-

@@ -7,4 +7,3 @@ export async function loadRuntimeConfig() {
   ;(window as any).__RUNTIME_CONFIG__ = cfg
   return cfg
 }
-

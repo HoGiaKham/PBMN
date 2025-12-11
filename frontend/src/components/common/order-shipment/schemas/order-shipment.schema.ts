@@ -23,57 +23,89 @@ export const shipmentItemSchema = z.object({
 export const orderShipmentSchema = z.object({
   // Shipping Config
   configId: z.string().min(1, "Vui lòng chọn cấu hình vận chuyển").default(""),
-  
+
   // COD amounts - top level fields
   codAmount: z.number().min(0, "Số tiền COD phải lớn hơn hoặc bằng 0").default(0),
-  codFailedAmount: z.number().min(0, "Số tiền COD thất bại phải lớn hơn hoặc bằng 0").default(50000),
+  codFailedAmount: z
+    .number()
+    .min(0, "Số tiền COD thất bại phải lớn hơn hoặc bằng 0")
+    .default(50000),
 
   // Items
   items: z.array(shipmentItemSchema).min(1, "Vui lòng thêm ít nhất một sản phẩm").default([]),
 
   // Customer - Thông tin người nhận (khớp với CustomerDto)
-  customer: z.object({
-    name: z.string().min(1, "Vui lòng nhập tên người nhận").default(""),
-    phone: z.string()
-      .min(1, "Vui lòng nhập số điện thoại")
-      .refine(
-        (phone) => isValidVietnamesePhone(phone),
-        { message: "Số điện thoại không đúng định dạng. Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số bắt đầu bằng 0, hoặc 9 số bắt đầu bằng 3-9)" }
-      )
-      .default(""),
-    address: z.string().min(1, "Vui lòng nhập địa chỉ chi tiết").default(""),
-    provinceId: z.string().min(1, "Vui lòng chọn tỉnh/thành phố").default(""), // internalId (UUID nội bộ)
-    districtId: z.string().min(1, "Vui lòng chọn quận/huyện").default(""), // internalId (UUID nội bộ)
-    wardId: z.string().min(1, "Vui lòng chọn phường/xã").default(""), // internalId (UUID nội bộ)
-    hamlet: z.string().optional().default(""),
-    providerProvinceId: z.string().optional().default(""), // providerAddressId từ address-mapping
-    providerDistrictId: z.string().optional().default(""), // providerAddressId từ address-mapping
-    providerWardId: z.string().optional().default(""), // providerAddressId từ address-mapping
-  }).default({ name: "", phone: "", address: "", provinceId: "", districtId: "", wardId: "", hamlet: "", providerProvinceId: "", providerDistrictId: "", providerWardId: "" }),
+  customer: z
+    .object({
+      name: z.string().min(1, "Vui lòng nhập tên người nhận").default(""),
+      phone: z
+        .string()
+        .min(1, "Vui lòng nhập số điện thoại")
+        .refine((phone) => isValidVietnamesePhone(phone), {
+          message:
+            "Số điện thoại không đúng định dạng. Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số bắt đầu bằng 0, hoặc 9 số bắt đầu bằng 3-9)",
+        })
+        .default(""),
+      address: z.string().min(1, "Vui lòng nhập địa chỉ chi tiết").default(""),
+      provinceId: z.string().min(1, "Vui lòng chọn tỉnh/thành phố").default(""), // internalId (UUID nội bộ)
+      districtId: z.string().min(1, "Vui lòng chọn quận/huyện").default(""), // internalId (UUID nội bộ)
+      wardId: z.string().min(1, "Vui lòng chọn phường/xã").default(""), // internalId (UUID nội bộ)
+      hamlet: z.string().optional().default(""),
+      providerProvinceId: z.string().optional().default(""), // providerAddressId từ address-mapping
+      providerDistrictId: z.string().optional().default(""), // providerAddressId từ address-mapping
+      providerWardId: z.string().optional().default(""), // providerAddressId từ address-mapping
+    })
+    .default({
+      name: "",
+      phone: "",
+      address: "",
+      provinceId: "",
+      districtId: "",
+      wardId: "",
+      hamlet: "",
+      providerProvinceId: "",
+      providerDistrictId: "",
+      providerWardId: "",
+    }),
 
   // Pick - Thông tin lấy hàng (khớp với PickDto)
-  pick: z.object({
-    name: z.string().default(""),
-    phone: z.string()
-      .refine(
-        (phone) => !phone || phone.trim() === "" || isValidVietnamesePhone(phone),
-        { message: "Số điện thoại không đúng định dạng. Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số bắt đầu bằng 0, hoặc 9 số bắt đầu bằng 3-9)" }
-      )
-      .default(""),
-    address: z.string().default(""),
-    // New fields (structured IDs)
-    provinceId: z.string().optional().default(""), // internalId (UUID nội bộ)
-    districtId: z.string().optional().default(""), // internalId (UUID nội bộ)
-    wardId: z.string().optional().default(""), // internalId (UUID nội bộ)
-    providerProvinceId: z.string().optional().default(""), // providerAddressId từ address-mapping
-    providerDistrictId: z.string().optional().default(""), // providerAddressId từ address-mapping
-    providerWardId: z.string().optional().default(""), // providerAddressId từ address-mapping
-  }).default({ name: "", phone: "", address: "", provinceId: "", districtId: "", wardId: "", providerProvinceId: "", providerDistrictId: "", providerWardId: "" }),
+  pick: z
+    .object({
+      name: z.string().default(""),
+      phone: z
+        .string()
+        .refine((phone) => !phone || phone.trim() === "" || isValidVietnamesePhone(phone), {
+          message:
+            "Số điện thoại không đúng định dạng. Vui lòng nhập số điện thoại Việt Nam hợp lệ (10 số bắt đầu bằng 0, hoặc 9 số bắt đầu bằng 3-9)",
+        })
+        .default(""),
+      address: z.string().default(""),
+      // New fields (structured IDs)
+      provinceId: z.string().optional().default(""), // internalId (UUID nội bộ)
+      districtId: z.string().optional().default(""), // internalId (UUID nội bộ)
+      wardId: z.string().optional().default(""), // internalId (UUID nội bộ)
+      providerProvinceId: z.string().optional().default(""), // providerAddressId từ address-mapping
+      providerDistrictId: z.string().optional().default(""), // providerAddressId từ address-mapping
+      providerWardId: z.string().optional().default(""), // providerAddressId từ address-mapping
+    })
+    .default({
+      name: "",
+      phone: "",
+      address: "",
+      provinceId: "",
+      districtId: "",
+      wardId: "",
+      providerProvinceId: "",
+      providerDistrictId: "",
+      providerWardId: "",
+    }),
 
   // Provider Config - Metadata riêng từng provider
-  providerConfig: z.object({
-    shopId: z.string().default(""),
-  }).default({ shopId: "" }),
+  providerConfig: z
+    .object({
+      shopId: z.string().default(""),
+    })
+    .default({ shopId: "" }),
 
   // Notes
   note: z.string().optional().default(""),
@@ -81,4 +113,3 @@ export const orderShipmentSchema = z.object({
 
 export type OrderShipmentFormData = z.infer<typeof orderShipmentSchema>
 export type ShipmentItemFormData = z.infer<typeof shipmentItemSchema>
-

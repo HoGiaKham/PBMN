@@ -1,5 +1,5 @@
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
-import { BaseRow } from "../generate-columns"
+import type { BaseRow } from "../generate-columns"
 
 function mapEffectiveToUi(eff?: string) {
   switch (eff) {

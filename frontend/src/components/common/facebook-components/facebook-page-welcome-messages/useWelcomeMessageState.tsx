@@ -1,15 +1,14 @@
-import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
+import type { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import { useCallback, useMemo, useState } from "react"
 import { parseWelcomeMessageToState } from "./parseWelcomeMessageToState"
+import type { CustomerActionValue, SelectedImage } from "./type"
 import {
   buildPageWelcomeMessage,
-  CustomerActionValue,
   defaultCustomerActionValue,
   mapBtn,
   mapIce,
   mapQR,
   PageWelcomeMessageMode,
-  SelectedImage,
 } from "./type"
 
 export function useWelcomeMessageState({

@@ -21,4 +21,3 @@ export interface IProductCategoryRepository {
 
   delete(id: string): Promise<void>;
 }
-

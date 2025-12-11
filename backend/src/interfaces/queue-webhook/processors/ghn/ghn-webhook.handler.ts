@@ -5,7 +5,10 @@ import { DataSource, EntityManager } from "typeorm";
 import { GHNWebhookJob } from "src/interfaces/queue-webhook/interfaces/shipping-webhook";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { JOBS } from "src/shared/value-objects/queue.constants";
-import { ShipmentStatus, ShipmentHistorySource } from "src/shared/enums/order.enums";
+import {
+  ShipmentStatus,
+  ShipmentHistorySource,
+} from "src/shared/enums/order.enums";
 import { OrderShipmentEntity } from "src/domains/orders/domain/entities/order-shipment.entity";
 import { OrderShipmentHistoryEntity } from "src/domains/orders/domain/entities/order-shipment-history.entity";
 import { OrderHistoryEntity } from "src/domains/orders/domain/entities/order-history.entity";
@@ -18,7 +21,9 @@ import { OrderHistoryAction } from "src/domains/orders/application/utils/order-h
  * Mapping từ GHN status sang ShipmentStatus nội bộ
  * Nếu status không có trong mapping, trả về null (không update)
  */
-function mapGHNStatusToShipmentStatus(ghnStatus: string): ShipmentStatus | null {
+function mapGHNStatusToShipmentStatus(
+  ghnStatus: string,
+): ShipmentStatus | null {
   const statusMap: Record<string, ShipmentStatus> = {
     // GHN status -> Internal status
     ready_to_pick: ShipmentStatus.PENDING,
@@ -62,17 +67,23 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
     try {
       const { payload, webhookLogId } = job.data;
 
-      this.logger.log(`Processing GHN webhook - OrderCode: ${payload.OrderCode}, Status: ${payload.Status}`);
+      this.logger.log(
+        `Processing GHN webhook - OrderCode: ${payload.OrderCode}, Status: ${payload.Status}`,
+      );
 
       if (webhookLogId) {
         this.logger.log(`Webhook Log ID: ${webhookLogId}`);
       }
 
       // Tìm shipment theo tracking number (OrderCode)
-      const shipment = await this.shipmentRepository.findByTrackingNumber(payload.OrderCode);
+      const shipment = await this.shipmentRepository.findByTrackingNumber(
+        payload.OrderCode,
+      );
 
       if (!shipment) {
-        this.logger.warn(`Shipment not found for tracking number: ${payload.OrderCode}`);
+        this.logger.warn(
+          `Shipment not found for tracking number: ${payload.OrderCode}`,
+        );
         return {
           ok: false,
           error: `Shipment not found for tracking number: ${payload.OrderCode}`,
@@ -103,9 +114,16 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
 
       // Kiểm tra nếu status không thay đổi
       if (shipment.status === mappedStatus) {
-        this.logger.log(`Shipment status is already ${mappedStatus}, skipping update`);
+        this.logger.log(
+          `Shipment status is already ${mappedStatus}, skipping update`,
+        );
         // Vẫn ghi log để track webhook
-        await this.createHistoryLogs(shipment, payload, mappedStatus, webhookLogId);
+        await this.createHistoryLogs(
+          shipment,
+          payload,
+          mappedStatus,
+          webhookLogId,
+        );
         return {
           ok: true,
           success: true,
@@ -118,40 +136,45 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
       }
 
       // Update shipment status và ghi log trong transaction
-      return await this.dataSource.transaction(async (manager: EntityManager) => {
-        const oldStatus = shipment.status;
+      return await this.dataSource.transaction(
+        async (manager: EntityManager) => {
+          const oldStatus = shipment.status;
 
-        // Update shipment status
-        await manager.update(OrderShipmentEntity, shipment.id, {
-          status: mappedStatus,
-        });
+          // Update shipment status
+          await manager.update(OrderShipmentEntity, shipment.id, {
+            status: mappedStatus,
+          });
 
-        // Ghi log
-        await this.createHistoryLogsInTransaction(
-          manager,
-          shipment,
-          payload,
-          oldStatus,
-          mappedStatus,
-          webhookLogId,
-        );
+          // Ghi log
+          await this.createHistoryLogsInTransaction(
+            manager,
+            shipment,
+            payload,
+            oldStatus,
+            mappedStatus,
+            webhookLogId,
+          );
 
-        this.logger.log(
-          `Successfully updated shipment ${shipment.id} status from ${oldStatus} to ${mappedStatus}`,
-        );
+          this.logger.log(
+            `Successfully updated shipment ${shipment.id} status from ${oldStatus} to ${mappedStatus}`,
+          );
 
-        return {
-          ok: true,
-          success: true,
-          provider: "ghn",
-          orderCode: payload.OrderCode,
-          status: payload.Status,
-          mappedStatus: mappedStatus,
-          shipmentId: shipment.id,
-        };
-      });
+          return {
+            ok: true,
+            success: true,
+            provider: "ghn",
+            orderCode: payload.OrderCode,
+            status: payload.Status,
+            mappedStatus: mappedStatus,
+            shipmentId: shipment.id,
+          };
+        },
+      );
     } catch (error) {
-      this.logger.error(`Failed to process GHN webhook: ${error.message}`, error.stack);
+      this.logger.error(
+        `Failed to process GHN webhook: ${error.message}`,
+        error.stack,
+      );
       return { ok: false, error: error.message };
     }
   }
@@ -188,7 +211,9 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
     newStatus: ShipmentStatus | null,
     webhookLogId?: string,
   ): Promise<void> {
-    const shipmentHistoryRepo = manager.getRepository(OrderShipmentHistoryEntity);
+    const shipmentHistoryRepo = manager.getRepository(
+      OrderShipmentHistoryEntity,
+    );
     const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
 
     // 1. Ghi shipment history
@@ -199,7 +224,9 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
     await shipmentHistoryRepo.save(
       shipmentHistoryRepo.create({
         shipmentId: shipment.id,
-        action: newStatus ? ShipmentHistoryAction.STATUS_CHANGED : ShipmentHistoryAction.UPDATED,
+        action: newStatus
+          ? ShipmentHistoryAction.STATUS_CHANGED
+          : ShipmentHistoryAction.UPDATED,
         oldStatus: newStatus ? oldStatus : undefined,
         newStatus: newStatus || undefined,
         description: shipmentHistoryDescription,
@@ -227,7 +254,9 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
       await orderHistoryRepo.save(
         orderHistoryRepo.create({
           orderId: shipment.orderId,
-          action: newStatus ? OrderHistoryAction.STATUS_CHANGED : OrderHistoryAction.UPDATED,
+          action: newStatus
+            ? OrderHistoryAction.STATUS_CHANGED
+            : OrderHistoryAction.UPDATED,
           oldStatus: newStatus ? oldStatus : undefined,
           newStatus: newStatus || undefined,
           description: `Nhận thông báo từ đơn vị vận chuyển GHN cho vận đơn ${payload.OrderCode}: ${shipmentHistoryDescription}`,
@@ -245,4 +274,3 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
     }
   }
 }
-

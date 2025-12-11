@@ -1,7 +1,14 @@
 "use client"
 
-import React, { createContext, useContext, useState, useCallback, useMemo, ReactNode } from "react"
-import { TelesalesTask } from "@/features/telesales/types"
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useMemo,
+  type ReactNode,
+} from "react"
+import type { TelesalesTask } from "@/features/telesales/types"
 
 interface TelesalesModalsContextValue {
   // Order Modal
@@ -38,10 +45,10 @@ interface TelesalesModalsContextValue {
 
 const TelesalesModalsContext = createContext<TelesalesModalsContextValue | undefined>(undefined)
 
-export function TelesalesModalsProvider({ 
+export function TelesalesModalsProvider({
   children,
-  tasks 
-}: { 
+  tasks,
+}: {
   children: ReactNode
   tasks: TelesalesTask[]
 }) {
@@ -65,12 +72,12 @@ export function TelesalesModalsProvider({
 
   // Find active tasks for modals
   const activeNotesTask = useMemo(
-    () => (notesModalTaskId ? tasks.find((t) => t.id === notesModalTaskId) ?? null : null),
+    () => (notesModalTaskId ? (tasks.find((t) => t.id === notesModalTaskId) ?? null) : null),
     [tasks, notesModalTaskId],
   )
 
   const activeLogsTask = useMemo(
-    () => (logsModalTaskId ? tasks.find((t) => t.id === logsModalTaskId) ?? null : null),
+    () => (logsModalTaskId ? (tasks.find((t) => t.id === logsModalTaskId) ?? null) : null),
     [tasks, logsModalTaskId],
   )
 
@@ -174,14 +181,10 @@ export function TelesalesModalsProvider({
       closeCreateTaskModal,
       noteSubmittingMap,
       setNoteSubmitting,
-    ]
+    ],
   )
 
-  return (
-    <TelesalesModalsContext.Provider value={value}>
-      {children}
-    </TelesalesModalsContext.Provider>
-  )
+  return <TelesalesModalsContext.Provider value={value}>{children}</TelesalesModalsContext.Provider>
 }
 
 export function useTelesalesModals() {
@@ -191,4 +194,3 @@ export function useTelesalesModals() {
   }
   return context
 }
-

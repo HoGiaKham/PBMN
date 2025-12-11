@@ -1,4 +1,3 @@
-
 /**
  * GHN Direct API Service
  * Các service gọi trực tiếp GHN API từ frontend
@@ -35,7 +34,7 @@ export async function fetchGHNShops(token: string): Promise<GHNShop[]> {
   const response = await fetch(`${GHN_BASE_URL}/shiip/public-api/v2/shop/all`, {
     method: "GET",
     headers: {
-      "token": token,
+      token: token,
       "Content-Type": "application/json",
     },
   })
@@ -59,18 +58,21 @@ export async function fetchGHNServices(params: {
   fromDistrict: number
   toDistrict: number
 }): Promise<GHNServiceType[]> {
-  const response = await fetch(`${GHN_BASE_URL}/shiip/public-api/v2/shipping-order/available-services`, {
-    method: "POST",
-    headers: {
-      "token": params.token,
-      "Content-Type": "application/json",
+  const response = await fetch(
+    `${GHN_BASE_URL}/shiip/public-api/v2/shipping-order/available-services`,
+    {
+      method: "POST",
+      headers: {
+        token: params.token,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        shop_id: params.shopId,
+        from_district: params.fromDistrict,
+        to_district: params.toDistrict,
+      }),
     },
-    body: JSON.stringify({
-      shop_id: params.shopId,
-      from_district: params.fromDistrict,
-      to_district: params.toDistrict,
-    }),
-  })
+  )
 
   const data = await response.json()
 
@@ -80,4 +82,3 @@ export async function fetchGHNServices(params: {
 
   throw new Error(data.message || "Failed to fetch GHN services")
 }
-

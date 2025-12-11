@@ -1,11 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Post,
-  UseGuards
-} from "@nestjs/common";
+import { Body, Controller, Get, Param, Post, UseGuards } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CalculateMultipleShippingFeeDto } from "../../application/dto/calculate-multiple-shipping-fee.dto";
@@ -39,7 +32,7 @@ export class OrderShipmentsController {
     private readonly findShipmentsByOrderId: FindShipmentsByOrderIdUseCase,
     private readonly printShipmentLabel: PrintShipmentLabelUseCase,
     private readonly updateShipmentStatus: UpdateShipmentStatusUseCase,
-  ) { }
+  ) {}
 
   /**
    * Tạo mới hoặc cập nhật vận đơn
@@ -49,7 +42,10 @@ export class OrderShipmentsController {
    * @returns Vận đơn đã được tạo hoặc cập nhật
    */
   @Post()
-  async createOrUpdate(@CurrentUserId() userId: string, @Body() dto: CreateOrUpdateShipmentDto) {
+  async createOrUpdate(
+    @CurrentUserId() userId: string,
+    @Body() dto: CreateOrUpdateShipmentDto,
+  ) {
     return this.createOrUpdateShipment.execute(userId, dto);
   }
 
@@ -106,7 +102,10 @@ export class OrderShipmentsController {
    * @returns Vận đơn đã được hủy
    */
   @Post("cancel")
-  async cancel(@CurrentUserId() userId: string, @Body() dto: CancelShipmentDto) {
+  async cancel(
+    @CurrentUserId() userId: string,
+    @Body() dto: CancelShipmentDto,
+  ) {
     return this.cancelShipment.execute(userId, dto);
   }
 
@@ -130,8 +129,11 @@ export class OrderShipmentsController {
    * @returns Vận đơn đã được cập nhật trạng thái
    */
   @Post(":id/status")
-  async updateStatus(@CurrentUserId() userId: string, @Param("id") id: string, @Body() dto: UpdateShipmentStatusDto) {
+  async updateStatus(
+    @CurrentUserId() userId: string,
+    @Param("id") id: string,
+    @Body() dto: UpdateShipmentStatusDto,
+  ) {
     return this.updateShipmentStatus.execute(id, userId, dto);
   }
 }
-

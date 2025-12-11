@@ -35,13 +35,13 @@ export function useProviderConfig(config: IntegrationConfig | null) {
     queryKey: ["provider-config", config?.id, config?.provider],
     queryFn: async () => {
       if (!config) return null
-      
+
       const result = await fetchProviderConfig({
         provider: config.provider,
         configId: config.id,
         token: config.config?.token || "",
       })
-      
+
       return result
     },
     enabled: !!config,
@@ -60,4 +60,3 @@ export function useProviderConfig(config: IntegrationConfig | null) {
     message: data?.message,
   }
 }
-

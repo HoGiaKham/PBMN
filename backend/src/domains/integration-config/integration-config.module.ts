@@ -14,10 +14,7 @@ import { FetchProviderConfigUseCase } from "./application/use-cases/fetch-provid
 import { ToggleProviderIntegrationsUseCase } from "./application/use-cases/toggle-provider-integrations.usecase";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([IntegrationConfigEntity]),
-    HttpModule,
-  ],
+  imports: [TypeOrmModule.forFeature([IntegrationConfigEntity]), HttpModule],
   controllers: [IntegrationConfigController],
   providers: [
     {
@@ -38,4 +35,3 @@ import { ToggleProviderIntegrationsUseCase } from "./application/use-cases/toggl
   ],
 })
 export class IntegrationConfigModule {}
-

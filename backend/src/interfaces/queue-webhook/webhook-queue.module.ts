@@ -3,7 +3,10 @@ import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { WebhookModule } from "src/domains/webhook/webhook.module";
 import { OrdersModule } from "src/domains/orders/orders.module";
-import { PREFIX_QUEUE, WEBHOOK_QUEUE_CONNECTION } from "src/shared/value-objects/queue.constants";
+import {
+  PREFIX_QUEUE,
+  WEBHOOK_QUEUE_CONNECTION,
+} from "src/shared/value-objects/queue.constants";
 import { QueueConfigs } from "./configs/queue.config";
 import { FacebookActionsModule } from "./processors/facebook/facebook-actions/facebook-actions.module";
 import { FacebookWebhookHandler } from "./processors/facebook/facebook-webhook.handler";
@@ -21,7 +24,7 @@ import { JobWebhookRegistry } from "./registry/job-registry.service";
     BullModule.forRootAsync(WEBHOOK_QUEUE_CONNECTION, {
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
-        return ({
+        return {
           connection: {
             host: config.get("REDIS_WEBHOOK_HOST"),
             port: config.get<number>("REDIS_WEBHOOK_PORT"),
@@ -33,7 +36,7 @@ import { JobWebhookRegistry } from "./registry/job-registry.service";
             },
           },
           prefix: PREFIX_QUEUE,
-        })
+        };
       },
     }),
     BullModule.registerQueue(...QueueConfigs),
@@ -52,7 +55,7 @@ import { JobWebhookRegistry } from "./registry/job-registry.service";
     SPXWebhookHandler,
     ViettelPostWebhookHandler,
   ],
-}) 
+})
 export class WebhookQueueModule {
   constructor(
     private readonly registry: JobWebhookRegistry,

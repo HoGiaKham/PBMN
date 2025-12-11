@@ -2,15 +2,16 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable from "@/components/common/data-table/DataTable"
+import type { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import {
   getAllProductCategories,
-  GetAllProductCategoriesParams,
-  ProductCategory,
+  type GetAllProductCategoriesParams,
+  type ProductCategory,
   deleteProductCategory,
 } from "@/features/products"
 import { formatDate, queryClientParams } from "@/lib/server"
@@ -158,9 +159,7 @@ export default function ProductCategoriesPage() {
         isOpen={isModalOpen}
         onClose={handleClose}
         title={
-          selected
-            ? `Chi tiết danh mục sản phẩm: ${selected.name}`
-            : "Chi tiết danh mục sản phẩm"
+          selected ? `Chi tiết danh mục sản phẩm: ${selected.name}` : "Chi tiết danh mục sản phẩm"
         }
       >
         <ProductCategoryModalForm
@@ -241,9 +240,7 @@ const ProductCategoryTable = React.memo(function ProductCategoryTable({
         key: "description",
         label: "Mô tả",
         className: "w-[300px] min-w-[300px] max-w-[300px] truncate",
-        render: (_: any, row: ProductCategory) => (
-          <div>{row.description || "-"}</div>
-        ),
+        render: (_: any, row: ProductCategory) => <div>{row.description || "-"}</div>,
       },
       {
         key: "createdAt",
@@ -275,4 +272,3 @@ const ProductCategoryTable = React.memo(function ProductCategoryTable({
     />
   )
 })
-

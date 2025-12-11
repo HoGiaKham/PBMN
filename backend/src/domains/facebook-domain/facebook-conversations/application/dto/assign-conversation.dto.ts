@@ -9,4 +9,3 @@ export class AssignConversationDto {
   @IsNotEmpty()
   userId: string;
 }
-

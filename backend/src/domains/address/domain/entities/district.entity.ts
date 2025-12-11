@@ -1,4 +1,11 @@
-import { Column, Entity, Index, ManyToOne, OneToMany, JoinColumn } from "typeorm";
+import {
+  Column,
+  Entity,
+  Index,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+} from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { ProvinceEntity } from "./province.entity";
 import { WardEntity } from "./ward.entity";
@@ -20,7 +27,13 @@ export class DistrictEntity extends BaseSnowflakeEntity {
    * Mã quận/huyện
    * Cho phép nullable để có thể bổ sung sau
    */
-  @Column({ type: "varchar", length: 10, name: "code", unique: true, nullable: true })
+  @Column({
+    type: "varchar",
+    length: 10,
+    name: "code",
+    unique: true,
+    nullable: true,
+  })
   code: string | null;
 
   /**
@@ -43,4 +56,3 @@ export class DistrictEntity extends BaseSnowflakeEntity {
   @OneToMany(() => WardEntity, (ward) => ward.district)
   wards?: WardEntity[];
 }
-

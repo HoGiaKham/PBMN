@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
-import { AddressCacheService, MappingCacheData } from "../../domain/services/address-cache.service";
+import {
+  AddressCacheService,
+  MappingCacheData,
+} from "../../domain/services/address-cache.service";
 import { CheckAddressMappingsDto } from "../dto/check-address-mappings.dto";
 
 export interface ProviderMappingResult {
@@ -19,7 +22,9 @@ export interface ProviderMappingResult {
 export class CheckAddressMappingsUseCase {
   constructor(private readonly cacheService: AddressCacheService) {}
 
-  async execute(dto: CheckAddressMappingsDto): Promise<Record<string, ProviderMappingResult>> {
+  async execute(
+    dto: CheckAddressMappingsDto,
+  ): Promise<Record<string, ProviderMappingResult>> {
     const { provinceId, districtId, wardId, providers } = dto;
 
     const result: Record<string, ProviderMappingResult> = {};
@@ -27,14 +32,16 @@ export class CheckAddressMappingsUseCase {
     // Kiểm tra mappings cho từng provider
     for (const provider of providers) {
       // Lấy province mapping
-      const provinceMappings = await this.cacheService.getProvinceMappings(provider);
+      const provinceMappings =
+        await this.cacheService.getProvinceMappings(provider);
       const provinceMapping = provinceMappings[provinceId];
 
       // Lấy district mapping
-      const districtMappings = await this.cacheService.getDistrictMappingsForProvince(
-        provider,
-        provinceId,
-      );
+      const districtMappings =
+        await this.cacheService.getDistrictMappingsForProvince(
+          provider,
+          provinceId,
+        );
       const districtMapping = districtMappings[districtId];
 
       // Lấy ward mapping
@@ -59,4 +66,3 @@ export class CheckAddressMappingsUseCase {
     return result;
   }
 }
-

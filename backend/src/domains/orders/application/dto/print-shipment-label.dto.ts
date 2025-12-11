@@ -32,4 +32,3 @@ export class PrintShipmentLabelDto {
   @Type(() => PrintLabelOrderItemDto)
   orders: PrintLabelOrderItemDto[];
 }
-

@@ -13,9 +13,10 @@ export interface IDistrictRepository {
   findByCode(code: string): Promise<DistrictEntity | null>;
   findByProvinceId(provinceId: string): Promise<DistrictEntity[]>;
   findAll(): Promise<DistrictEntity[]>;
-  findAllPaginated(options: FindAllDistrictsOptions): Promise<PaginatedResult<DistrictEntity>>;
+  findAllPaginated(
+    options: FindAllDistrictsOptions,
+  ): Promise<PaginatedResult<DistrictEntity>>;
   create(entity: Partial<DistrictEntity>): Promise<DistrictEntity>;
   update(id: string, entity: Partial<DistrictEntity>): Promise<void>;
   delete(id: string): Promise<void>;
 }
-

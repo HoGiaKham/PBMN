@@ -10,4 +10,3 @@ export class GetOrderStatisticsDto {
   @IsString()
   search?: string;
 }
-

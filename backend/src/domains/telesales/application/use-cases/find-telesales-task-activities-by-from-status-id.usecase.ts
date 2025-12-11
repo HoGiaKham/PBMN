@@ -19,4 +19,3 @@ export class FindTelesalesTaskActivitiesByFromStatusIdUseCase {
     return this.activityRepository.findByFromStatusId(fromStatusId);
   }
 }
-

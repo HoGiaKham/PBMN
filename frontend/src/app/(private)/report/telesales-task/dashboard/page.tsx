@@ -11,12 +11,8 @@ export default function TelesalesTaskDashboardPage() {
             <GrLineChart className="h-5 w-5" />
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-gray-900">
-              Báo cáo tác nghiệp
-            </h1>
-            <p className="text-sm text-gray-500">
-              Dashboard báo cáo tác nghiệp
-            </p>
+            <h1 className="text-lg font-semibold text-gray-900">Báo cáo tác nghiệp</h1>
+            <p className="text-sm text-gray-500">Dashboard báo cáo tác nghiệp</p>
           </div>
         </div>
       </div>
@@ -31,4 +27,3 @@ export default function TelesalesTaskDashboardPage() {
     </div>
   )
 }
-

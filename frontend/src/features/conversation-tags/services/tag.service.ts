@@ -1,5 +1,5 @@
 import { httpRequest } from "@/lib/server"
-import { Tag, CreateTagDto, UpdateTagDto, AssignTagDto } from "../types/tag.types"
+import type { Tag, CreateTagDto, UpdateTagDto, AssignTagDto } from "../types/tag.types"
 
 /**
  * Lấy tags theo channelId

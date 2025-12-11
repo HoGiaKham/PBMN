@@ -6,7 +6,11 @@ import { IOrderRepository } from "../../domain/repositories/order.repository.int
 import { OrderEntity } from "../../domain/entities/order.entity";
 import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 import { ShipmentHistorySource } from "src/shared/enums/order.enums";
-import { OrderHistoryAction, OrderHistoryLogMessage, formatOrderHistoryMessage } from "../utils/order-history-log-messages.utils";
+import {
+  OrderHistoryAction,
+  OrderHistoryLogMessage,
+  formatOrderHistoryMessage,
+} from "../utils/order-history-log-messages.utils";
 
 @Injectable()
 export class DeleteOrderUseCase {
@@ -21,7 +25,7 @@ export class DeleteOrderUseCase {
     return this.dataSource.transaction(async (manager) => {
       const orderRepo = manager.getRepository(OrderEntity);
       const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
-      
+
       // Lấy thông tin order trước khi xóa để ghi log
       // Sử dụng withDeleted() để có thể tìm cả order đã bị soft delete
       const order = await orderRepo.findOne({
@@ -29,14 +33,16 @@ export class DeleteOrderUseCase {
         select: ["id", "orderNumber", "deletedAt"],
         withDeleted: true, // Cho phép tìm cả order đã bị soft delete
       });
-      
+
       if (!order) {
         throw new NotFoundException(`Order with id ${id} not found`);
       }
 
       // Kiểm tra nếu order đã bị xóa rồi
       if (order.deletedAt) {
-        throw new NotFoundException(`Order with id ${id} has already been deleted`);
+        throw new NotFoundException(
+          `Order with id ${id} has already been deleted`,
+        );
       }
 
       // Ghi log xóa đơn hàng (trước khi soft delete)
@@ -47,9 +53,12 @@ export class DeleteOrderUseCase {
             action: OrderHistoryAction.DELETED,
             oldStatus: undefined,
             newStatus: undefined,
-            description: formatOrderHistoryMessage(OrderHistoryLogMessage.ORDER_DELETED, {
-              orderNumber: order.orderNumber,
-            }),
+            description: formatOrderHistoryMessage(
+              OrderHistoryLogMessage.ORDER_DELETED,
+              {
+                orderNumber: order.orderNumber,
+              },
+            ),
             changes: {
               orderNumber: order.orderNumber,
               deletedAt: new Date(),
@@ -64,10 +73,9 @@ export class DeleteOrderUseCase {
       await orderRepo.update(id, {
         deletedBy: userId || null,
       });
-      
+
       // TypeORM sẽ tự động set deletedAt khi sử dụng softRemove
       await orderRepo.softRemove(order);
     });
   }
 }
-

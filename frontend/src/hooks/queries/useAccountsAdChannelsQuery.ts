@@ -1,8 +1,8 @@
 import { getAllAccountsWithAdChannels } from "@/features/account/services/account-service"
-import { AccountWithAdChannels } from "@/features/account/types"
+import type { AccountWithAdChannels } from "@/features/account/types"
 import { ACCOUNTS_AD_CHANNELS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 export function useAccountsWithAdChannelsQuery({
   isActive,

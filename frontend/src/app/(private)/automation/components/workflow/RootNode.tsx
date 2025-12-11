@@ -3,9 +3,9 @@
 import clsx from "clsx"
 import { LuPlus as Plus } from "react-icons/lu"
 import { memo } from "react"
-import { Handle, Node, Position } from "reactflow"
+import { Handle, type Node, Position } from "reactflow"
 import { useWorkflow } from "../../WorkflowProvider"
-import { MyNodeData, nodeTypeConfig } from "@/features/workflow/types"
+import { nodeTypeConfig, type MyNodeData } from "@/features/workflow/types"
 
 type Props = {
   id: string

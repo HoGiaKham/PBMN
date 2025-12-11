@@ -1,10 +1,11 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable from "@/components/common/data-table/DataTable"
+import type { DataColumn } from "@/components/common/data-table/DataTable"
 import Modal from "@/components/common/modal/Modal"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
+import type { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
 import { useAdActionLogsQuery } from "@/hooks/queries/useAdActionLogsQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"

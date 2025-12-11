@@ -102,4 +102,3 @@ export default function ChatPageSkeleton() {
     </div>
   )
 }
-

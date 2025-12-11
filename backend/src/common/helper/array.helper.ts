@@ -8,6 +8,5 @@
  * @returns true nếu array tồn tại và có phần tử, false nếu không
  */
 export function hasItems<T>(array: T[] | null | undefined): array is T[] {
-	return Array.isArray(array) && array.length > 0;
+  return Array.isArray(array) && array.length > 0;
 }
-

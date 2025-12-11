@@ -12,7 +12,7 @@ export class FacebookWebhookProducer {
 
   constructor(
     @InjectQueue(QUEUES.FACEBOOK_WEBHOOK) private readonly queue: Queue,
-  ) { }
+  ) {}
 
   async enqueueWebhook(
     payload: FacebookWebhookJob,
@@ -29,5 +29,3 @@ export class FacebookWebhookProducer {
     });
   }
 }
-
-

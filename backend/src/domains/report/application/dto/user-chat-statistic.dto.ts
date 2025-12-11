@@ -33,4 +33,3 @@ export class UserChatStatisticResponseDto {
   };
   groups: UserChatStatisticGroupDto[];
 }
-

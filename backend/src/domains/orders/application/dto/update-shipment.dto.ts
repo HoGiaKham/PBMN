@@ -7,7 +7,7 @@ import {
   IsArray,
   IsNumber,
   IsBoolean,
-  ArrayMinSize
+  ArrayMinSize,
 } from "class-validator";
 import { Type } from "class-transformer";
 import { ShippingProvider, ShippingMethod } from "src/shared/enums/order.enums";
@@ -172,4 +172,3 @@ export class UpdateShipmentDto {
   @IsObject()
   providerMetadata?: Record<string, any>; // Metadata riêng của từng provider (token, shopId, serviceTypeId, v.v.)
 }
-

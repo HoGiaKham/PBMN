@@ -3,4 +3,3 @@ export enum AddressType {
   DISTRICT = "district",
   WARD = "ward",
 }
-

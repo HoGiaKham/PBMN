@@ -35,4 +35,3 @@ export interface PreparedTelesalesTaskData {
   duplicatePhoneDifferentFlow: boolean;
   hasOrder: boolean;
 }
-

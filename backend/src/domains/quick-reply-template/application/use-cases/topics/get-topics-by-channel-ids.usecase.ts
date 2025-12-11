@@ -13,8 +13,9 @@ export class GetTopicsByChannelIdsUseCase {
     private readonly topicRepository: IQuickReplyTemplateTopicRepository,
   ) {}
 
-  async execute(channelIds: string[]): Promise<QuickReplyTemplateTopicEntity[]> {
+  async execute(
+    channelIds: string[],
+  ): Promise<QuickReplyTemplateTopicEntity[]> {
     return this.topicRepository.findByChannelIds(channelIds);
   }
 }
-

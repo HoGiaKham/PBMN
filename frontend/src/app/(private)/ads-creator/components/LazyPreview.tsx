@@ -2,7 +2,7 @@
 
 import Image from "next/image"
 import { memo, useEffect, useRef, useState } from "react"
-import { AdBatchItemImage, AdBatchItemMedia } from "@/features/marketing/ads-creator/dto"
+import type { AdBatchItemImage, AdBatchItemMedia } from "@/features/marketing/ads-creator/dto"
 
 interface BasePreviewProps {
   file?: AdBatchItemImage

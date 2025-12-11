@@ -26,7 +26,10 @@ export default function ToggleSwitch({
     <div className={clsx("inline-flex items-center gap-2", className)}>
       <label
         htmlFor={id}
-        className={clsx("relative inline-flex items-center", disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer")}
+        className={clsx(
+          "relative inline-flex items-center",
+          disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer",
+        )}
       >
         <input
           id={id}

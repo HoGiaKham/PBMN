@@ -47,4 +47,3 @@ export interface OrderDashboardResponse {
   summary: OrderDashboardData
   trend: OrderDashboardTrendData[]
 }
-

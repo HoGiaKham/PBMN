@@ -1,7 +1,7 @@
 "use client"
 
 import { memo } from "react"
-import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
+import type { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import {
   LuImage,
   LuVideo,

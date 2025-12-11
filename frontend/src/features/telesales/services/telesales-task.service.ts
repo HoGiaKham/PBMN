@@ -1,13 +1,13 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types"
-import {
+import type { PaginatedResult } from "@/lib/shared/types"
+import type {
   SearchTelesalesTaskDto,
   TaskStatistics,
   TelesalesTask,
   TelesalesTaskLog,
-  TelesalesUserSettings
+  TelesalesUserSettings,
 } from "../types"
-import { Order } from "@/features/orders/types/order.types"
+import type { Order } from "@/features/orders/types/order.types"
 
 /**
  * Search tasks với các filter
@@ -69,10 +69,7 @@ export async function updateTaskStatus(
 /**
  * Thêm ghi chú mới cho task
  */
-export async function addTelesalesTaskNote(
-  id: string,
-  content: string,
-): Promise<TelesalesTask> {
+export async function addTelesalesTaskNote(id: string, content: string): Promise<TelesalesTask> {
   return httpRequest(`/telesales/${id}/note`, {
     method: "PUT",
     body: { content },
@@ -89,21 +86,19 @@ export async function getTaskLogs(taskId: string): Promise<TelesalesTaskLog[]> {
 /**
  * Tạo task mới
  */
-export async function createTelesalesTask(
-  payload: {
-    phone: string
-    customerName?: string
-    assignedUserId?: string
-    assignedByUserId?: string
-    groupUserId?: string
-    flowId?: string
-    sourceType?: string
-    note?: string
-    channelId?: string
-    providerId?: string
-    providerName?: string
-  },
-): Promise<TelesalesTask> {
+export async function createTelesalesTask(payload: {
+  phone: string
+  customerName?: string
+  assignedUserId?: string
+  assignedByUserId?: string
+  groupUserId?: string
+  flowId?: string
+  sourceType?: string
+  note?: string
+  channelId?: string
+  providerId?: string
+  providerName?: string
+}): Promise<TelesalesTask> {
   return httpRequest("/telesales", {
     method: "POST",
     body: payload,
@@ -113,7 +108,9 @@ export async function createTelesalesTask(
 /**
  * Lấy danh sách channels theo flowId
  */
-export async function getChannelsByFlowId(flowId: string): Promise<Array<{ channelId: string; providerId: string; providerName: string }>> {
+export async function getChannelsByFlowId(
+  flowId: string,
+): Promise<Array<{ channelId: string; providerId: string; providerName: string }>> {
   return httpRequest(`/telesales-flow-assignments/${flowId}/channels`, {
     method: "GET",
   })
@@ -151,4 +148,3 @@ export async function executeScheduledActionImmediately(
     body: { jobId },
   })
 }
-

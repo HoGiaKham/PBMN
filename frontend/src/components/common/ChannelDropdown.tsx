@@ -1,7 +1,7 @@
 "use client"
 
 import SearchInput from "@/components/common/form/SearchInput"
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import clsx from "clsx"
 import Image from "next/image"
@@ -115,7 +115,7 @@ export default function ChannelDropdown({
               "presence-slide-top absolute mt-2 z-[1001] bg-white rounded-md shadow-xl border border-line",
               position === "left" ? "left-0" : "right-0",
               state === "enter" && "presence-slide-top--enter",
-              state === "exit" && "presence-slide-top--exit"
+              state === "exit" && "presence-slide-top--exit",
             )}
           >
             {/* Dropdown Container */}

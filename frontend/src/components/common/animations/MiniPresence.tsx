@@ -1,6 +1,6 @@
 "use client"
 
-import { ReactNode } from "react"
+import { type ReactNode } from "react"
 import { usePresence } from "@/hooks/usePresence"
 
 interface MiniPresenceProps {
@@ -19,4 +19,3 @@ export function MiniPresence({ isOpen, children, initialOpen }: MiniPresenceProp
 
   return <>{children({ state, onTransitionEnd: handleTransitionEnd })}</>
 }
-

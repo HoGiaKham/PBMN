@@ -2,7 +2,7 @@
 
 import clsx from "clsx"
 import { formatChatMessageTime, isSystemMessage, extractSystemMessageLink } from "./messageUtils"
-import { FacebookMessage } from "@/features/conversation/dtos"
+import { type FacebookMessage } from "@/features/conversation/dtos"
 import { MessageType } from "@/lib/shared/enums/message.enum"
 import MessageAttachments from "@/components/common/chat/chat-section/message-render/MessageAttachments"
 import ReceiptTemplate from "@/components/common/chat/chat-section/message-render/ReceiptTemplate"

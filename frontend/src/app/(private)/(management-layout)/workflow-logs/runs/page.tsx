@@ -1,10 +1,10 @@
 "use client"
 
 import LinkButton from "@/components/common/button/LinkButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import StatusBadge from "@/components/common/StatusBadge"
-import { WorkflowRun } from "@/features/workflow-logs/types"
+import type { WorkflowRun } from "@/features/workflow-logs/types"
 import { useWorkflowRunsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { formatDate } from "@/lib/server"
 import { useSearchParams } from "next/navigation"

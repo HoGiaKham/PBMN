@@ -5,7 +5,14 @@ import { UpdateIntegrationConfigDto } from "../dto/update-integration-config.dto
 import { IntegrationConfigEntity } from "../../domain/entities/integration-config.entity";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
-import { IntegrationConfigData, GHNConfig, GHTKConfig, ViettelPostConfig, SPXConfig, MISAConfig } from "../../domain/types/integration-config.types";
+import {
+  IntegrationConfigData,
+  GHNConfig,
+  GHTKConfig,
+  ViettelPostConfig,
+  SPXConfig,
+  MISAConfig,
+} from "../../domain/types/integration-config.types";
 
 @Injectable()
 export class UpdateIntegrationConfigUseCase {
@@ -13,7 +20,7 @@ export class UpdateIntegrationConfigUseCase {
     @Inject(IntegrationConfigRepositoryToken)
     private readonly repository: IIntegrationConfigRepository,
     private readonly cacheService: CacheService,
-  ) { }
+  ) {}
 
   async execute(
     id: string,
@@ -38,16 +45,18 @@ export class UpdateIntegrationConfigUseCase {
       updateData.priority = dto.priority;
     }
     if (dto.config) {
-      updateData.config = this.validateAndCastConfig(
-        existing.provider,
-        { ...existing.config, ...dto.config },
-      );
+      updateData.config = this.validateAndCastConfig(existing.provider, {
+        ...existing.config,
+        ...dto.config,
+      });
     }
 
     await this.repository.update(id, updateData);
 
     // Invalidate cache for this provider
-    await this.cacheService.deleteKeysByTag(`integration_config:${existing.provider}`);
+    await this.cacheService.deleteKeysByTag(
+      `integration_config:${existing.provider}`,
+    );
 
     // Return updated entity
     const updated = await this.repository.findById(id);
@@ -107,4 +116,3 @@ export class UpdateIntegrationConfigUseCase {
     }
   }
 }
-

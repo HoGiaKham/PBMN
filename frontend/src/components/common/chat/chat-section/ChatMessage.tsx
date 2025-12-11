@@ -6,16 +6,16 @@ import { groupMessagesByTime } from "@/components/common/chat/chat-section/messa
 import MessageSkeleton from "@/components/common/chat/chat-section/MessageSkeleton"
 import { useConversationsContext } from "@/context/ConversationsContext"
 import { useMessageContext } from "@/context/MessageContext"
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import { sendMessage } from "@/features/conversation"
-import {
+import type {
   MessageAttachment,
   TemplateMessage,
 } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
-import { FacebookMessage } from "@/features/conversation/dtos"
+import type { FacebookMessage } from "@/features/conversation/dtos"
 import { useMessagesInfiniteQuery } from "@/hooks/queries/useMessagesQuery"
 import { useChatScroll } from "@/hooks/useChatScroll"
-import { MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
+import { type MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
 import { MessageType } from "@/lib/shared/enums/message.enum"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { FiAlertCircle } from "react-icons/fi"
@@ -525,12 +525,17 @@ export default function ChatMessage({
 
     // Gửi message thông thường (không có template)
     if (!input.trim() && selectedAttachments.length === 0) return
-    
+
     // Lưu replyId và replyMessageId nếu có
     const currentReplyId = replyMessage?.id || replyMessage?.messageId
     const currentReplyMessageId = replyMessage?.messageId
-    
-    await handleSend(input.trim() || undefined, selectedAttachments, currentReplyId, currentReplyMessageId)
+
+    await handleSend(
+      input.trim() || undefined,
+      selectedAttachments,
+      currentReplyId,
+      currentReplyMessageId,
+    )
     setInput("")
     setSelectedAttachments([])
     setReplyMessage(null) // Clear reply sau khi gửi
@@ -566,56 +571,56 @@ export default function ChatMessage({
           </div>
         ) : (
           <div className="space-y-2 presence-fade presence-fade--enter">
-              {/* Load more trigger - đặt ở đầu để trigger khi scroll lên */}
-              {hasNextPage && (
-                <div ref={loadMoreTriggerRef} className="flex items-center justify-center py-3">
-                  {isFetchingNextPage ? (
-                    <div className="flex items-center">
-                      <Loader className="w-4 h-4 animate-spin text-slate-500" />
-                      <span className="ml-2 text-xs text-slate-500">Đang tải thêm tin nhắn...</span>
-                    </div>
-                  ) : (
-                    <div className="text-xs text-slate-400">Scroll lên để tải tin nhắn cũ hơn</div>
-                  )}
-                </div>
-              )}
+            {/* Load more trigger - đặt ở đầu để trigger khi scroll lên */}
+            {hasNextPage && (
+              <div ref={loadMoreTriggerRef} className="flex items-center justify-center py-3">
+                {isFetchingNextPage ? (
+                  <div className="flex items-center">
+                    <Loader className="w-4 h-4 animate-spin text-slate-500" />
+                    <span className="ml-2 text-xs text-slate-500">Đang tải thêm tin nhắn...</span>
+                  </div>
+                ) : (
+                  <div className="text-xs text-slate-400">Scroll lên để tải tin nhắn cũ hơn</div>
+                )}
+              </div>
+            )}
 
-              {groupedMessages.map((msg, index) => {
-                // Unique key strategy:
-                // 1. Optimistic messages: use tempId
-                // 2. Real messages: use ID
-                // 3. Fallback: use index (không nên xảy ra)
-                const uniqueKey = msg.tempId
-                  ? `temp-${msg.tempId}`
-                  : msg.id
-                    ? `msg-${msg.id}`
-                    : `fallback-${index}`
+            {groupedMessages.map((msg, index) => {
+              // Unique key strategy:
+              // 1. Optimistic messages: use tempId
+              // 2. Real messages: use ID
+              // 3. Fallback: use index (không nên xảy ra)
+              const uniqueKey = msg.tempId
+                ? `temp-${msg.tempId}`
+                : msg.id
+                  ? `msg-${msg.id}`
+                  : `fallback-${index}`
 
-                // Lấy accessToken từ channelMetadata
-                const currentChannel =
-                  channelId && channelMetadata ? channelMetadata[channelId] : undefined
-                const accessToken = currentChannel?.accountChannels?.[0]?.accessToken
+              // Lấy accessToken từ channelMetadata
+              const currentChannel =
+                channelId && channelMetadata ? channelMetadata[channelId] : undefined
+              const accessToken = currentChannel?.accountChannels?.[0]?.accessToken
 
-                return (
-                  <ChatMessageItem
-                    key={uniqueKey}
-                    message={msg}
-                    status={msg.status}
-                    errorMessage={msg.errorMessage}
-                    showDateSeparator={msg.showDateSeparator}
-                    dateSeparatorText={msg.dateSeparatorText}
-                    isFirstInGroup={msg.isFirstInGroup}
-                    profilePictureUrl={selectedConversation?.profilePictureUrl}
-                    accessToken={accessToken}
-                    onReplyClick={
-                      msg.direction === "inbound" && !msg.tempId
-                        ? () => setReplyMessage(msg)
-                        : undefined
-                    }
-                  />
-                )
-              })}
-              <div ref={messagesEndRef} />
+              return (
+                <ChatMessageItem
+                  key={uniqueKey}
+                  message={msg}
+                  status={msg.status}
+                  errorMessage={msg.errorMessage}
+                  showDateSeparator={msg.showDateSeparator}
+                  dateSeparatorText={msg.dateSeparatorText}
+                  isFirstInGroup={msg.isFirstInGroup}
+                  profilePictureUrl={selectedConversation?.profilePictureUrl}
+                  accessToken={accessToken}
+                  onReplyClick={
+                    msg.direction === "inbound" && !msg.tempId
+                      ? () => setReplyMessage(msg)
+                      : undefined
+                  }
+                />
+              )
+            })}
+            <div ref={messagesEndRef} />
           </div>
         )}
       </div>

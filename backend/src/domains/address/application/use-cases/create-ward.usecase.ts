@@ -1,5 +1,13 @@
-import { Injectable, Inject, ConflictException, NotFoundException } from "@nestjs/common";
-import { WardRepositoryToken, DistrictRepositoryToken } from "src/shared/tokens/di.tokens";
+import {
+  Injectable,
+  Inject,
+  ConflictException,
+  NotFoundException,
+} from "@nestjs/common";
+import {
+  WardRepositoryToken,
+  DistrictRepositoryToken,
+} from "src/shared/tokens/di.tokens";
 import { IWardRepository } from "../../domain/repositories/ward.repository.interface";
 import { IDistrictRepository } from "../../domain/repositories/district.repository.interface";
 import { CreateWardDto } from "../dto/create-ward.dto";
@@ -20,7 +28,9 @@ export class CreateWardUseCase {
     // Check if district exists
     const district = await this.districtRepository.findById(dto.districtId);
     if (!district) {
-      throw new NotFoundException(`District with id ${dto.districtId} not found`);
+      throw new NotFoundException(
+        `District with id ${dto.districtId} not found`,
+      );
     }
 
     // Check if code already exists
@@ -37,4 +47,3 @@ export class CreateWardUseCase {
     return ward;
   }
 }
-

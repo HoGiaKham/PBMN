@@ -1,7 +1,7 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import Checkbox from "@/components/common/form/Checkbox"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import Modal from "@/components/common/modal/Modal"
@@ -14,9 +14,17 @@ import {
   updateTelesalesTaskActivity,
 } from "@/features/telesales/services/telesales-task-activity.service"
 import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
-import { TelesalesTaskAction, TelesalesTaskActivityMetadata, TelesalesTaskStatus } from "@/features/telesales/types"
+import type {
+  TelesalesTaskAction,
+  TelesalesTaskActivityMetadata,
+  TelesalesTaskStatus,
+} from "@/features/telesales/types"
 import { useTablePagination } from "@/hooks/useTablePagination"
-import { TELESALES_TASK_ACTION_KEY, TELESALES_TASK_ACTIVITY_KEY, TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
+import {
+  TELESALES_TASK_ACTION_KEY,
+  TELESALES_TASK_ACTIVITY_KEY,
+  TELESALES_TASK_STATUS_KEY,
+} from "@/lib/constants/query-key"
 import { queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -77,7 +85,6 @@ const formatMinutesToReadable = (minutes: number): string => {
 
   return parts.join(" ") || "0 phút"
 }
-
 
 const normalizeMetadata = (
   metadata?: TelesalesTaskActivityMetadata,
@@ -149,7 +156,9 @@ export default function TaskActivityTab() {
   const [savingActivityIds, setSavingActivityIds] = useState<Set<string>>(new Set())
   const [deletingActivityIds, setDeletingActivityIds] = useState<Set<string>>(new Set())
   const [configActivityId, setConfigActivityId] = useState<string | null>(null)
-  const [selectedFromStatusId, setSelectedFromStatusId] = useState<string | null>(ALL_STATUS_OPTION.id)
+  const [selectedFromStatusId, setSelectedFromStatusId] = useState<string | null>(
+    ALL_STATUS_OPTION.id,
+  )
   const configActivity = useMemo(
     () => localActivities.find((activity) => activity.id === configActivityId) ?? null,
     [configActivityId, localActivities],
@@ -163,23 +172,20 @@ export default function TaskActivityTab() {
     setConfigActivityId(null)
   }, [])
 
-  const activityQueryParams = useMemo(
-    () => {
-      const params: any = {
-        page,
-        limit,
-      }
-      if (selectedFromStatusId === "__all__" || selectedFromStatusId === null) {
-        // Không thêm fromStatusId vào query để lấy tất cả
-      } else if (selectedFromStatusId === "__none__") {
-        params.fromStatusId = "__none__"
-      } else {
-        params.fromStatusId = selectedFromStatusId
-      }
-      return params
-    },
-    [page, limit, selectedFromStatusId],
-  )
+  const activityQueryParams = useMemo(() => {
+    const params: any = {
+      page,
+      limit,
+    }
+    if (selectedFromStatusId === "__all__" || selectedFromStatusId === null) {
+      // Không thêm fromStatusId vào query để lấy tất cả
+    } else if (selectedFromStatusId === "__none__") {
+      params.fromStatusId = "__none__"
+    } else {
+      params.fromStatusId = selectedFromStatusId
+    }
+    return params
+  }, [page, limit, selectedFromStatusId])
 
   // Load activities
   const {
@@ -228,10 +234,7 @@ export default function TaskActivityTab() {
     ...queryClientParams,
   })
 
-  const actions = useMemo(
-    () => actionResponse?.data ?? [],
-    [actionResponse?.data],
-  )
+  const actions = useMemo(() => actionResponse?.data ?? [], [actionResponse?.data])
 
   const actionOptions: ActionDropdownOption[] = useMemo(
     () =>
@@ -255,9 +258,7 @@ export default function TaskActivityTab() {
       const newRows = prev.filter((item) => item.id.startsWith("new-"))
       const dirtyMap = new Map(
         prev
-          .filter(
-            (item) => dirtyActivityIds.has(item.id) && !item.id.startsWith("new-"),
-          )
+          .filter((item) => dirtyActivityIds.has(item.id) && !item.id.startsWith("new-"))
           .map((item) => [item.id, item]),
       )
 
@@ -327,8 +328,7 @@ export default function TaskActivityTab() {
       setLocalActivities((prev) =>
         prev.map((item) => {
           if (item.id === id) {
-            const nextValue =
-              field === "metadata" ? normalizeMetadata(value) : value
+            const nextValue = field === "metadata" ? normalizeMetadata(value) : value
             return { ...item, [field]: nextValue }
           }
           return item
@@ -358,7 +358,7 @@ export default function TaskActivityTab() {
         <div className="space-y-1.5">
           {activity.metadata.scheduledActions.map((action) => {
             const targetStatus = statusOptions.find((status) => status.id === action.targetStatusId)
-            
+
             if (action.type === "time") {
               const minutes = Math.floor((action.delayMs ?? 0) / 60000)
               const delayText = formatMinutesToReadable(minutes)
@@ -545,11 +545,7 @@ export default function TaskActivityTab() {
   const isLoading = activityLoading || loadingStatuses || loadingActions
 
   const handleRefresh = useCallback(async () => {
-    await Promise.all([
-      refetchActivities(),
-      refetchStatuses(),
-      refetchActions(),
-    ])
+    await Promise.all([refetchActivities(), refetchStatuses(), refetchActions()])
     showToast({
       title: "Làm mới",
       content: "Dữ liệu đã được tải lại thành công.",
@@ -820,4 +816,3 @@ export default function TaskActivityTab() {
     </div>
   )
 }
-

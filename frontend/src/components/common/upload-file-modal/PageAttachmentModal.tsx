@@ -4,7 +4,7 @@ import Modal from "@/components/common/modal/Modal"
 import { memo, useCallback, useState } from "react"
 import Button from "../button/Button"
 import FacebookPageAttachments from "./components/FacebookPageAttachments"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 export interface PageAttachmentModalProps {
   multiple?: boolean

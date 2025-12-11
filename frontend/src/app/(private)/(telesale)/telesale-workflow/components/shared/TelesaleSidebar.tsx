@@ -84,9 +84,7 @@ export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
               className={clsx(
                 "w-full flex items-center gap-4 px-4 py-2 rounded-df text-left",
                 "transition-[background-color,color] duration-200 ease-in-out",
-                active
-                  ? "bg-primary text-white"
-                  : "text-slate-700 hover:bg-slate-100",
+                active ? "bg-primary text-white" : "text-slate-700 hover:bg-slate-100",
               )}
             >
               <span className="shrink-0 transition-colors duration-200 ease-in-out">
@@ -112,4 +110,3 @@ export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
     </div>
   )
 }
-

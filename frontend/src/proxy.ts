@@ -1,6 +1,6 @@
+import { NextRequest, NextResponse } from "next/server"
 import { jwtVerify, decodeJwt } from "jose"
 import { JOSEError } from "jose/errors"
-import { NextRequest, NextResponse } from "next/server"
 import { getPermissionsFromToken } from "@/lib/shared/jwt-utils"
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET)
@@ -16,9 +16,9 @@ const publicPaths = [
   "/assets",
   "/images",
 ]
+
 const isPublic = (p: string) => publicPaths.some((x) => p.startsWith(x))
 
-// Map routes to required permissions (from AppSidebarMenu menuItems)
 const routePermissionMap: Record<string, string> = {
   "/home": "main.dashboard",
   "/notification": "main.notification",
@@ -52,145 +52,80 @@ const routePermissionMap: Record<string, string> = {
   "/report/user-chat-statistic": "main.report.user-chat-statistic",
 }
 
-/**
- * Get required permission for a route path
- * Returns null if route doesn't require permission check
- */
 function getRequiredPermission(pathname: string): string | null {
-  // Check exact match first
-  if (routePermissionMap[pathname]) {
-    return routePermissionMap[pathname]
+  if (routePermissionMap[pathname]) return routePermissionMap[pathname]
+  for (const [route, perm] of Object.entries(routePermissionMap)) {
+    if (pathname.startsWith(route)) return perm
   }
-
-  // Check prefix matches (for nested routes like /report/orders)
-  for (const [route, permission] of Object.entries(routePermissionMap)) {
-    if (pathname.startsWith(route)) {
-      return permission
-    }
-  }
-
   return null
 }
 
-/**
- * Fetch permissions from internal API route
- * This is a fallback when permissions are not in JWT token
- * API route will call backend /auth/me to get permissions
- */
-async function fetchPermissionsFromAPI(request: NextRequest): Promise<string[]> {
-  try {
-    const url = new URL("/api/auth/permissions", request.url)
-    const response = await fetch(url, {
-      method: "GET",
-      headers: {
-        Cookie: request.headers.get("cookie") || "",
-      },
-      // Cache for 5 minutes to reduce DB calls
-      next: { revalidate: 300 },
-    })
-
-    if (!response.ok) return []
-
-    const data = await response.json()
-    return Array.isArray(data.permissions) ? data.permissions : []
-  } catch {
-    return []
-  }
-}
-
-/**
- * Trích xuất username từ JWT token
- * Trả về username hoặc null nếu không có token hoặc decode thất bại
- */
-function extractUsername(token: string | undefined): string | null {
-  if (!token) {
-    return null
-  }
+function extractUsername(token?: string): string | null {
+  if (!token) return null
   try {
     const decoded = decodeJwt(token)
     return (decoded.username as string) || (decoded.sub as string) || null
-  } catch (error) {
+  } catch {
     return null
   }
 }
 
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl
+  const pathname = request.nextUrl.pathname
   const token = request.cookies.get("auth_token")?.value
 
-  // Trích xuất username từ token và log theo format: path - username
   const username = extractUsername(token)
-  const timestamp = new Date().toISOString()
-  console.log(`[Proxy] ${timestamp} - ${pathname} - ${username ?? "null"}`)
+  console.log(`[Proxy] ${pathname} - ${username ?? "null"}`)
 
-  // Route công khai
+  /** PUBLIC ROUTES */
   if (isPublic(pathname)) {
-    // Nếu đang ở /login mà đã có token -> cố verify
     if (pathname.startsWith("/login") && token) {
       try {
-        await jwtVerify(token, secret /*, verifyOpts */)
+        await jwtVerify(token, secret)
         return NextResponse.redirect(new URL("/home", request.url))
       } catch {
-        // Token hỏng -> xóa cookie và cho vào trang login
-        const res = NextResponse.next()
-        res.cookies.delete("auth_token")
-        return res
+        return NextResponse.rewrite(new URL(pathname, request.url))
       }
     }
     return NextResponse.next()
   }
 
-  // Route cần bảo vệ
-  if (!token) {
-    return NextResponse.redirect(new URL("/login", request.url))
-  }
+  /** PROTECTED ROUTE (no token) */
+  if (!token) return NextResponse.redirect(new URL("/login", request.url))
 
   try {
-    // Verify token
-    await jwtVerify(token, secret /*, verifyOpts */)
+    await jwtVerify(token, secret)
 
-
-    // Check permission if route requires it
-    const requiredPermission = getRequiredPermission(pathname)
-    if (requiredPermission) {
-      // Try to get permissions from JWT token first (fastest)
+    const requiredPerm = getRequiredPermission(pathname)
+    if (requiredPerm) {
       let userPermissions = getPermissionsFromToken(token)
 
-      // If no permissions in token, fetch from API (fallback)
-      // This handles cases where token was issued before permissions were added to payload
       if (userPermissions.length === 0) {
-        console.log(`No permissions in token, fetching from API for route "${pathname}"`)
-        userPermissions = await fetchPermissionsFromAPI(request)
+        const url = new URL("/api/auth/permissions", request.url)
+        const resp = await fetch(url, {
+          headers: { Cookie: request.headers.get("cookie") ?? "" },
+          cache: "no-store",
+        })
+        if (resp.ok) {
+          const data = await resp.json()
+          userPermissions = Array.isArray(data.permissions) ? data.permissions : []
+        }
       }
 
-      // If still no permissions after fetching, deny access for security
-      // Don't allow access and rely on backend - this is a security risk
-      if (userPermissions.length === 0) {
-        console.warn(`No permissions found for route "${pathname}", denying access`)
-        return NextResponse.redirect(new URL("/home", request.url))
-      }
-
-      // Check if user has required permission
-      if (!userPermissions.includes(requiredPermission)) {
-        console.warn(`Access denied: User missing permission "${requiredPermission}" for route "${pathname}"`)
-        // Redirect to home or show access denied page
+      if (!userPermissions.includes(requiredPerm)) {
+        console.warn(`Permission denied: ${requiredPerm}`)
         return NextResponse.redirect(new URL("/home", request.url))
       }
     }
 
     return NextResponse.next()
   } catch (err) {
-    const joseErr = err as JOSEError
-    console.warn("JWT verification failed:", joseErr.message)
-
-    // Xóa cookie rồi redirect về /login
-    const res = NextResponse.redirect(new URL("/login", request.url))
-    res.cookies.delete("auth_token")
-    return res
+    const e = err as JOSEError
+    console.warn("JWT failed:", e.message)
+    return NextResponse.redirect(new URL("/login", request.url))
   }
 }
 
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|static|images|api/public).*)"],
 }
-

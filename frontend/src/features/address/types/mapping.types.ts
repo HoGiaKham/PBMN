@@ -1,4 +1,4 @@
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
 import { AddressType } from "./address-type.enum"
 
@@ -57,4 +57,3 @@ export interface MapAddressDto {
   wardId: string
   provider: IntegrationProvider
 }
-

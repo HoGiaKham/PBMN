@@ -1,4 +1,4 @@
-import { RedisOptions } from 'ioredis';
+import { RedisOptions } from "ioredis";
 
 export const baseRedisOptions: RedisOptions = {
   enableOfflineQueue: true,

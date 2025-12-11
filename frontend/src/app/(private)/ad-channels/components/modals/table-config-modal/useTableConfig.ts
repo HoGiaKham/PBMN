@@ -4,11 +4,11 @@ import {
   getColumnGroupsWithColumns,
 } from "@/features/table-config/services/table-config-service"
 import {
-  ColumnDef,
-  ColumnGroup,
   DataSourceEnum,
-  TableConfig,
   TableConfigSourceEnum,
+  type ColumnDef,
+  type ColumnGroup,
+  type TableConfig,
 } from "@/features/table-config/types"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useAdChannels } from "../../../provider.ad-channels"

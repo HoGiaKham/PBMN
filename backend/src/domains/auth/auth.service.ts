@@ -8,7 +8,7 @@ export class AuthService {
   constructor(
     private usersService: UsersService,
     private jwtService: JwtService,
-  ) { }
+  ) {}
 
   /**
    * Validates user credentials and returns a JWT token if successful.
@@ -18,16 +18,16 @@ export class AuthService {
    */
   async login(loginDto: LoginDto) {
     const user = await this.usersService.findByUsername(loginDto.username);
-    
+
     if (!user || !user.isActive) {
       throw new UnauthorizedException("Invalid credentials");
     }
-    
+
     const passwordValid = await this.usersService.validatePassword(
       loginDto.password,
       user.password,
     );
-    
+
     if (!passwordValid) {
       throw new UnauthorizedException("Invalid credentials");
     }

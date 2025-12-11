@@ -1,4 +1,11 @@
-import { IsString, IsNumber, IsPositive, Min, IsArray, ValidateNested } from "class-validator";
+import {
+  IsString,
+  IsNumber,
+  IsPositive,
+  Min,
+  IsArray,
+  ValidateNested,
+} from "class-validator";
 import { Type } from "class-transformer";
 
 /**
@@ -24,4 +31,3 @@ export class DeductProductsQuantityDto {
   @Type(() => DeductProductQuantityItemDto)
   items: DeductProductQuantityItemDto[];
 }
-

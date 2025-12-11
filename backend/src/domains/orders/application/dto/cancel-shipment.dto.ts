@@ -12,4 +12,3 @@ export class CancelShipmentDto {
   @IsString()
   orderShipmentId: string;
 }
-

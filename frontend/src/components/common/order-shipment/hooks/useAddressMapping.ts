@@ -2,15 +2,19 @@
 
 import { useState, useEffect } from "react"
 import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
-import { getMappedProvinces, getMappedDistricts, getMappedWards, MappedAddressCache } from "@/features/address"
-
+import { getMappedProvinces, getMappedDistricts, getMappedWards } from "@/features/address"
+import type { MappedAddressCache } from "@/features/address"
 
 interface UseAddressMappingOptions {
   provider: IntegrationProvider | null
   orderProvinceId: string | null
   orderDistrictId: string | null
   orderWardId: string | null
-  onAutoSelect?: (field: "provinceId" | "districtId" | "wardId", internalId: string, providerAddressId: string) => void
+  onAutoSelect?: (
+    field: "provinceId" | "districtId" | "wardId",
+    internalId: string,
+    providerAddressId: string,
+  ) => void
 }
 
 /**
@@ -49,7 +53,11 @@ export function useAddressMapping({
         if (orderProvinceId && mappedProvs.length > 0) {
           const matchedProvince = provinceMappingsMap[orderProvinceId]
           if (matchedProvince) {
-            onAutoSelect?.("provinceId", matchedProvince.internalId, matchedProvince.providerAddressId)
+            onAutoSelect?.(
+              "provinceId",
+              matchedProvince.internalId,
+              matchedProvince.providerAddressId,
+            )
 
             const districtMappingsMap = await getMappedDistricts(provider, orderProvinceId)
             const mappedDists = Object.values(districtMappingsMap)
@@ -59,7 +67,11 @@ export function useAddressMapping({
             if (orderDistrictId && mappedDists.length > 0) {
               const matchedDistrict = mappedDists.find((d) => d.internalId === orderDistrictId)
               if (matchedDistrict) {
-                onAutoSelect?.("districtId", matchedDistrict.internalId, matchedDistrict.providerAddressId)
+                onAutoSelect?.(
+                  "districtId",
+                  matchedDistrict.internalId,
+                  matchedDistrict.providerAddressId,
+                )
 
                 const wardMappingsMap = await getMappedWards(provider, orderDistrictId)
                 const mappedWds = Object.values(wardMappingsMap)
@@ -129,4 +141,3 @@ export function useAddressMapping({
     loadWardsForDistrict,
   }
 }
-

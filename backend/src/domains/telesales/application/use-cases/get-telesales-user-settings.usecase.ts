@@ -28,16 +28,14 @@ export class GetTelesalesUserSettingsUseCase {
     @InjectRepository(TelesalesTaskActivityEntity)
     private readonly activityEntityRepository: Repository<TelesalesTaskActivityEntity>,
     private readonly cacheService: CacheService,
-  ) { }
+  ) {}
 
   /**
    * Execute use case: Lấy settings cho user hiện tại
    * Lấy settings cho user hiện tại
    * Bao gồm: groups, flows, users trong groups (nếu user là lead), và activity mapping
    */
-  async execute(
-    userId: string,
-  ): Promise<TelesalesUserSettingsResponseDto> {
+  async execute(userId: string): Promise<TelesalesUserSettingsResponseDto> {
     const cacheKey = `telesales:user-settings:${userId}`;
 
     return this.cacheService.getOrSet(
@@ -55,14 +53,16 @@ export class GetTelesalesUserSettingsUseCase {
           order: { createdAt: "ASC" },
         });
 
-        const statusesDtoForEarlyReturn = allStatusesForEarlyReturn.map((status) => ({
-          id: status.id,
-          code: status.code,
-          label: status.label,
-          description: status.description,
-          isActive: status.isActive,
-          metadata: status.metadata,
-        }));
+        const statusesDtoForEarlyReturn = allStatusesForEarlyReturn.map(
+          (status) => ({
+            id: status.id,
+            code: status.code,
+            label: status.label,
+            description: status.description,
+            isActive: status.isActive,
+            metadata: status.metadata,
+          }),
+        );
 
         if (userMemberships.length === 0) {
           return {
@@ -80,7 +80,8 @@ export class GetTelesalesUserSettingsUseCase {
 
         // 2. Lấy các groups mà user là lead để lấy users trong group đó
         const leadMemberships = userMemberships.filter(
-          (m) => m.role === UserGroupRole.LEAD || m.role === UserGroupRole.MANAGER,
+          (m) =>
+            m.role === UserGroupRole.LEAD || m.role === UserGroupRole.MANAGER,
         );
         const leadGroupIds = leadMemberships.map((m) => m.groupId);
 
@@ -88,9 +89,9 @@ export class GetTelesalesUserSettingsUseCase {
         const leadGroupMembers =
           leadGroupIds.length > 0
             ? await this.groupMemberRepository.find({
-              where: { groupId: In(leadGroupIds) },
-              relations: ["user"],
-            })
+                where: { groupId: In(leadGroupIds) },
+                relations: ["user"],
+              })
             : [];
 
         // Group users by groupId
@@ -152,12 +153,13 @@ export class GetTelesalesUserSettingsUseCase {
 
         // 6. Lấy products cho tất cả flows
         const flowIds = Array.from(flowsMap.keys());
-        const flowProducts = flowIds.length > 0
-          ? await this.flowProductRepository.find({
-            where: { flowId: In(flowIds) },
-            relations: ["product", "product.category"],
-          })
-          : [];
+        const flowProducts =
+          flowIds.length > 0
+            ? await this.flowProductRepository.find({
+                where: { flowId: In(flowIds) },
+                relations: ["product", "product.category"],
+              })
+            : [];
 
         // Group products by flowId
         const productsByFlowId = new Map<string, typeof flowProducts>();
@@ -178,9 +180,7 @@ export class GetTelesalesUserSettingsUseCase {
               groupId: group.id,
               groupName: group.name,
               groupType: group.type,
-              users: isLeadGroup
-                ? usersByGroupId.get(group.id) || []
-                : [],
+              users: isLeadGroup ? usersByGroupId.get(group.id) || [] : [],
             };
           });
 
@@ -208,7 +208,10 @@ export class GetTelesalesUserSettingsUseCase {
           relations: ["toStatus", "action"],
         });
 
-        const activitiesByStatus: Record<string, TelesalesUserSettingsResponseDto["activitiesByStatus"][string]> = {};
+        const activitiesByStatus: Record<
+          string,
+          TelesalesUserSettingsResponseDto["activitiesByStatus"][string]
+        > = {};
 
         allActivities.forEach((activity) => {
           // Chỉ lấy activities có đầy đủ toStatus và action
@@ -264,6 +267,4 @@ export class GetTelesalesUserSettingsUseCase {
       },
     );
   }
-
 }
-

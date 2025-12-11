@@ -227,10 +227,7 @@ export class OrderRepository implements IOrderRepository {
     return query.getRawMany<{ status: string; count: string }>();
   }
 
-  async getDashboardStats(params: {
-    start: Date;
-    end: Date;
-  }): Promise<{
+  async getDashboardStats(params: { start: Date; end: Date }): Promise<{
     orderCount: string;
     totalAmount: string;
     productCount: string;
@@ -251,11 +248,13 @@ export class OrderRepository implements IOrderRepository {
         productCount: string;
       }>();
 
-    return result || {
-      orderCount: "0",
-      totalAmount: "0",
-      productCount: "0",
-    };
+    return (
+      result || {
+        orderCount: "0",
+        totalAmount: "0",
+        productCount: "0",
+      }
+    );
   }
 
   async hasOrderByPhonesOrConversationId(
@@ -273,20 +272,20 @@ export class OrderRepository implements IOrderRepository {
     // Điều kiện 1: Tìm theo customerPhone (international, national, hoặc raw)
     if (phones && phones.length > 0) {
       const phoneConditions: string[] = [];
-      
+
       phones.forEach((phone, index) => {
         const conditions: string[] = [];
-        
+
         if (phone.international) {
           conditions.push(`order.customerPhone = :phoneInt${index}`);
           queryBuilder.setParameter(`phoneInt${index}`, phone.international);
         }
-        
+
         if (phone.national) {
           conditions.push(`order.customerPhone = :phoneNat${index}`);
           queryBuilder.setParameter(`phoneNat${index}`, phone.national);
         }
-        
+
         if (phone.raw) {
           conditions.push(`order.customerPhone = :phoneRaw${index}`);
           queryBuilder.setParameter(`phoneRaw${index}`, phone.raw);
@@ -329,4 +328,3 @@ export class OrderRepository implements IOrderRepository {
     return !!result;
   }
 }
-

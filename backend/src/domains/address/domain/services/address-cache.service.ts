@@ -1,7 +1,10 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
-import { AddressType, AddressMappingEntity } from "../entities/address-mapping.entity";
+import {
+  AddressType,
+  AddressMappingEntity,
+} from "../entities/address-mapping.entity";
 import { ProvinceEntity } from "../entities/province.entity";
 import { DistrictEntity } from "../entities/district.entity";
 import { WardEntity } from "../entities/ward.entity";
@@ -19,24 +22,24 @@ export interface MappingCacheData {
 
 /**
  * Unified Cache Service cho Address Data và Mappings
- * 
+ *
  * Cache Structure (using CacheService):
- * 
+ *
  * 1. Address Data:
  *    - address:provinces:list -> ProvinceEntity[] (danh sách render UI)
  *    - address:districts:by-province -> Record<provinceId, DistrictEntity[]>
  *    - address:wards:by-district -> Record<districtId, WardEntity[]>
- * 
+ *
  * 2. Address Mappings (by provider) - Nested structure for easy UI rendering:
- *    - address:mappings:{provider}:provinces 
+ *    - address:mappings:{provider}:provinces
  *      -> Record<internalId, MappingData>
- *    
- *    - address:mappings:{provider}:districts 
+ *
+ *    - address:mappings:{provider}:districts
  *      -> Record<provinceId, Record<districtInternalId, MappingData>>
- *    
- *    - address:mappings:{provider}:wards 
+ *
+ *    - address:mappings:{provider}:wards
  *      -> Record<districtId, Record<wardInternalId, MappingData>>
- * 
+ *
  *    MappingData: { internalId, providerAddressId, providerAddressName, addressType, provider }
  *    Note: metadata is NOT cached
  */
@@ -55,11 +58,13 @@ export class AddressCacheService {
    */
   async getProvincesList(): Promise<ProvinceEntity[]> {
     try {
-      const key = `${this.prefix}:provinces:list`; 
+      const key = `${this.prefix}:provinces:list`;
       const provinces = await this.cacheService.get<ProvinceEntity[]>(key);
       return provinces || [];
     } catch (err) {
-      this.logger.error(`Failed to get provinces list from cache: ${String(err)}`);
+      this.logger.error(
+        `Failed to get provinces list from cache: ${String(err)}`,
+      );
       return [];
     }
   }
@@ -70,10 +75,13 @@ export class AddressCacheService {
   async getProvincesMap(): Promise<Record<string, ProvinceEntity>> {
     try {
       const key = `${this.prefix}:provinces:map`;
-      const provinces = await this.cacheService.get<Record<string, ProvinceEntity>>(key);
+      const provinces =
+        await this.cacheService.get<Record<string, ProvinceEntity>>(key);
       return provinces || {};
     } catch (err) {
-      this.logger.error(`Failed to get provinces map from cache: ${String(err)}`);
+      this.logger.error(
+        `Failed to get provinces map from cache: ${String(err)}`,
+      );
       return {};
     }
   }
@@ -86,7 +94,9 @@ export class AddressCacheService {
       const provincesMap = await this.getProvincesMap();
       return provincesMap[id] || null;
     } catch (err) {
-      this.logger.error(`Failed to get province ${id} from cache: ${String(err)}`);
+      this.logger.error(
+        `Failed to get province ${id} from cache: ${String(err)}`,
+      );
       return null;
     }
   }
@@ -126,10 +136,13 @@ export class AddressCacheService {
   async getDistrictsMap(): Promise<Record<string, DistrictEntity>> {
     try {
       const key = `${this.prefix}:districts:map`;
-      const districts = await this.cacheService.get<Record<string, DistrictEntity>>(key);
+      const districts =
+        await this.cacheService.get<Record<string, DistrictEntity>>(key);
       return districts || {};
     } catch (err) {
-      this.logger.error(`Failed to get districts map from cache: ${String(err)}`);
+      this.logger.error(
+        `Failed to get districts map from cache: ${String(err)}`,
+      );
       return {};
     }
   }
@@ -142,7 +155,9 @@ export class AddressCacheService {
       const districtsMap = await this.getDistrictsMap();
       return districtsMap[id] || null;
     } catch (err) {
-      this.logger.error(`Failed to get district ${id} from cache: ${String(err)}`);
+      this.logger.error(
+        `Failed to get district ${id} from cache: ${String(err)}`,
+      );
       return null;
     }
   }
@@ -153,10 +168,13 @@ export class AddressCacheService {
   async getDistrictsByProvince(): Promise<Record<string, DistrictEntity[]>> {
     try {
       const key = `${this.prefix}:districts:by-province`;
-      const grouped = await this.cacheService.get<Record<string, DistrictEntity[]>>(key);
+      const grouped =
+        await this.cacheService.get<Record<string, DistrictEntity[]>>(key);
       return grouped || {};
     } catch (err) {
-      this.logger.error(`Failed to get districts by province from cache: ${String(err)}`);
+      this.logger.error(
+        `Failed to get districts by province from cache: ${String(err)}`,
+      );
       return {};
     }
   }
@@ -164,12 +182,16 @@ export class AddressCacheService {
   /**
    * Lấy districts của một province cụ thể (O(1) lookup) - Returns array
    */
-  async getDistrictsByProvinceId(provinceId: string): Promise<DistrictEntity[]> {
+  async getDistrictsByProvinceId(
+    provinceId: string,
+  ): Promise<DistrictEntity[]> {
     try {
       const grouped = await this.getDistrictsByProvince();
       return grouped[provinceId] || [];
     } catch (err) {
-      this.logger.error(`Failed to get districts for provinceId ${provinceId} from cache: ${String(err)}`);
+      this.logger.error(
+        `Failed to get districts for provinceId ${provinceId} from cache: ${String(err)}`,
+      );
       return [];
     }
   }
@@ -177,7 +199,9 @@ export class AddressCacheService {
   /**
    * Lấy districts của một province cụ thể (O(1) lookup) - Returns Record (backward compatible)
    */
-  async getDistrictsByProvinceIdAsMap(provinceId: string): Promise<Record<string, DistrictEntity>> {
+  async getDistrictsByProvinceIdAsMap(
+    provinceId: string,
+  ): Promise<Record<string, DistrictEntity>> {
     try {
       const districts = await this.getDistrictsByProvinceId(provinceId);
       const result: Record<string, DistrictEntity> = {};
@@ -186,7 +210,9 @@ export class AddressCacheService {
       });
       return result;
     } catch (err) {
-      this.logger.error(`Failed to get districts map for provinceId ${provinceId} from cache: ${String(err)}`);
+      this.logger.error(
+        `Failed to get districts map for provinceId ${provinceId} from cache: ${String(err)}`,
+      );
       return {};
     }
   }
@@ -235,7 +261,8 @@ export class AddressCacheService {
   async getWardsMap(): Promise<Record<string, WardEntity>> {
     try {
       const key = `${this.prefix}:wards:map`;
-      const wards = await this.cacheService.get<Record<string, WardEntity>>(key);
+      const wards =
+        await this.cacheService.get<Record<string, WardEntity>>(key);
       return wards || {};
     } catch (err) {
       this.logger.error(`Failed to get wards map from cache: ${String(err)}`);
@@ -262,10 +289,13 @@ export class AddressCacheService {
   async getWardsByDistrict(): Promise<Record<string, WardEntity[]>> {
     try {
       const key = `${this.prefix}:wards:by-district`;
-      const grouped = await this.cacheService.get<Record<string, WardEntity[]>>(key);
+      const grouped =
+        await this.cacheService.get<Record<string, WardEntity[]>>(key);
       return grouped || {};
     } catch (err) {
-      this.logger.error(`Failed to get wards by district from cache: ${String(err)}`);
+      this.logger.error(
+        `Failed to get wards by district from cache: ${String(err)}`,
+      );
       return {};
     }
   }
@@ -278,7 +308,9 @@ export class AddressCacheService {
       const grouped = await this.getWardsByDistrict();
       return grouped[districtId] || [];
     } catch (err) {
-      this.logger.error(`Failed to get wards for districtId ${districtId} from cache: ${String(err)}`);
+      this.logger.error(
+        `Failed to get wards for districtId ${districtId} from cache: ${String(err)}`,
+      );
       return [];
     }
   }
@@ -286,7 +318,9 @@ export class AddressCacheService {
   /**
    * Lấy wards của một district cụ thể (O(1) lookup) - Returns Record (backward compatible)
    */
-  async getWardsByDistrictIdAsMap(districtId: string): Promise<Record<string, WardEntity>> {
+  async getWardsByDistrictIdAsMap(
+    districtId: string,
+  ): Promise<Record<string, WardEntity>> {
     try {
       const wards = await this.getWardsByDistrictId(districtId);
       const result: Record<string, WardEntity> = {};
@@ -295,7 +329,9 @@ export class AddressCacheService {
       });
       return result;
     } catch (err) {
-      this.logger.error(`Failed to get wards map for districtId ${districtId} from cache: ${String(err)}`);
+      this.logger.error(
+        `Failed to get wards map for districtId ${districtId} from cache: ${String(err)}`,
+      );
       return {};
     }
   }
@@ -386,7 +422,10 @@ export class AddressCacheService {
    * Cache key format: address:mappings:{provider}:{addressType}
    * addressType: 'provinces' | 'districts' | 'wards'
    */
-  private getMappingKey(provider: IntegrationProvider, addressType: AddressType): string {
+  private getMappingKey(
+    provider: IntegrationProvider,
+    addressType: AddressType,
+  ): string {
     // Convert AddressType enum to plural form for consistent naming
     const typeKey = `${addressType}s`; // province -> provinces, district -> districts, ward -> wards
     return `${this.prefix}:mappings:${provider}:${typeKey}`;
@@ -407,7 +446,8 @@ export class AddressCacheService {
   ): Promise<Record<string, MappingCacheData>> {
     try {
       const key = this.getMappingKey(provider, AddressType.PROVINCE);
-      const mappings = await this.cacheService.get<Record<string, MappingCacheData>>(key);
+      const mappings =
+        await this.cacheService.get<Record<string, MappingCacheData>>(key);
       return mappings || {};
     } catch (err) {
       this.logger.error(`Failed to get province mappings for ${provider}`, err);
@@ -457,7 +497,10 @@ export class AddressCacheService {
   ): Promise<Record<string, Record<string, MappingCacheData>>> {
     try {
       const key = this.getMappingKey(provider, AddressType.DISTRICT);
-      const mappings = await this.cacheService.get<Record<string, Record<string, MappingCacheData>>>(key);
+      const mappings =
+        await this.cacheService.get<
+          Record<string, Record<string, MappingCacheData>>
+        >(key);
       return mappings || {};
     } catch (err) {
       this.logger.error(`Failed to get district mappings for ${provider}`, err);
@@ -477,7 +520,10 @@ export class AddressCacheService {
       const allMappings = await this.getDistrictMappingsByProvince(provider);
       return allMappings[provinceId] || {};
     } catch (err) {
-      this.logger.error(`Failed to get district mappings for province ${provinceId}`, err);
+      this.logger.error(
+        `Failed to get district mappings for province ${provinceId}`,
+        err,
+      );
       return {};
     }
   }
@@ -543,7 +589,10 @@ export class AddressCacheService {
   ): Promise<Record<string, Record<string, MappingCacheData>>> {
     try {
       const key = this.getMappingKey(provider, AddressType.WARD);
-      const mappings = await this.cacheService.get<Record<string, Record<string, MappingCacheData>>>(key);
+      const mappings =
+        await this.cacheService.get<
+          Record<string, Record<string, MappingCacheData>>
+        >(key);
       return mappings || {};
     } catch (err) {
       this.logger.error(`Failed to get ward mappings for ${provider}`, err);
@@ -563,7 +612,10 @@ export class AddressCacheService {
       const allMappings = await this.getWardMappingsByDistrict(provider);
       return allMappings[districtId] || {};
     } catch (err) {
-      this.logger.error(`Failed to get ward mappings for district ${districtId}`, err);
+      this.logger.error(
+        `Failed to get ward mappings for district ${districtId}`,
+        err,
+      );
       return {};
     }
   }
@@ -620,7 +672,6 @@ export class AddressCacheService {
 
   // ==================== LEGACY/BACKWARD COMPATIBLE METHODS ====================
 
-
   /**
    * Lấy tất cả mappings của một provider và address type (flatten)
    * Returns: Record<internalId, MappingCacheData>
@@ -666,9 +717,7 @@ export class AddressCacheService {
   /**
    * Lấy tất cả mappings của một provider (new structure with nesting)
    */
-  async getAllMappingsByProvider(
-    provider: IntegrationProvider,
-  ): Promise<{
+  async getAllMappingsByProvider(provider: IntegrationProvider): Promise<{
     provinces: Record<string, MappingCacheData>;
     districts: Record<string, Record<string, MappingCacheData>>;
     wards: Record<string, Record<string, MappingCacheData>>;
@@ -681,7 +730,10 @@ export class AddressCacheService {
       ]);
       return { provinces, districts, wards };
     } catch (err) {
-      this.logger.error(`Failed to get all mappings for provider ${provider}`, err);
+      this.logger.error(
+        `Failed to get all mappings for provider ${provider}`,
+        err,
+      );
       return { provinces: {}, districts: {}, wards: {} };
     }
   }
@@ -699,10 +751,12 @@ export class AddressCacheService {
     try {
       const key = this.getMappingKey(provider, addressType);
       const tag = this.getMappingTag(provider);
-      
+
       // Lấy existing mappings
-      const existingMappings = await this.cacheService.get<Record<string, MappingCacheData>>(key) || {};
-      
+      const existingMappings =
+        (await this.cacheService.get<Record<string, MappingCacheData>>(key)) ||
+        {};
+
       // Update mapping (không cache metadata)
       existingMappings[internalId] = {
         internalId,
@@ -743,7 +797,9 @@ export class AddressCacheService {
       const tag = this.getMappingTag(provider);
 
       // Lấy existing mappings
-      const existingMappings = await this.cacheService.get<Record<string, MappingCacheData>>(key) || {};
+      const existingMappings =
+        (await this.cacheService.get<Record<string, MappingCacheData>>(key)) ||
+        {};
 
       // Merge new mappings (không cache metadata)
       mappings.forEach((mapping) => {
@@ -798,9 +854,10 @@ export class AddressCacheService {
     try {
       const key = this.getMappingKey(provider, addressType);
       const tag = this.getMappingTag(provider);
-      
-      const existingMappings = await this.cacheService.get<Record<string, MappingCacheData>>(key);
-      
+
+      const existingMappings =
+        await this.cacheService.get<Record<string, MappingCacheData>>(key);
+
       if (!existingMappings || !existingMappings[internalId]) {
         return;
       }

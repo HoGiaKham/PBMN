@@ -3,7 +3,8 @@
 import React, { useState, useRef, useEffect } from "react"
 import { LuSmile as Smile } from "react-icons/lu"
 import { EmojiPicker } from "frimousse"
-import { BaseTextInput, BaseTextInputProps } from "./BaseTextInput"
+import { BaseTextInput } from "./BaseTextInput"
+import type { BaseTextInputProps } from "./BaseTextInput"
 
 export type EmojiTextInputProps = BaseTextInputProps & {}
 

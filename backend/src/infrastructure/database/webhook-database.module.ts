@@ -16,4 +16,3 @@ import {
   exports: [WEBHOOK_DATABASE_POOL],
 })
 export class WebhookDatabaseModule {}
-

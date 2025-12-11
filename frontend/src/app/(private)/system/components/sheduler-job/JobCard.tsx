@@ -1,7 +1,7 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import { Workflow, SchedulerJobInfo } from "@/features/workflow/types"
+import type { Workflow, SchedulerJobInfo } from "@/features/workflow/types"
 import clsx from "clsx"
 import { LuTrash2 as Trash2 } from "react-icons/lu"
 

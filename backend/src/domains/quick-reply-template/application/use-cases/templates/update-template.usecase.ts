@@ -65,4 +65,3 @@ export class UpdateTemplateUseCase {
     return updated;
   }
 }
-

@@ -4,12 +4,9 @@ import { SPXClient } from "../spx.client";
 
 @Injectable()
 export class GetConfigUseCase {
-  constructor(
-    private client: SPXClient,
-  ) {}
+  constructor(private client: SPXClient) {}
 
   async execute(input: { token: string }): Promise<ConfigResult> {
     throw new Error("SPX getConfig not yet implemented");
   }
 }
-

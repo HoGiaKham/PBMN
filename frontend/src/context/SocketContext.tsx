@@ -3,7 +3,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react"
 import { io, Socket } from "socket.io-client"
-import { AuthenticatedUser } from "@/features/auth/types"
+import { type AuthenticatedUser } from "@/features/auth/types"
 import { useSocketNotification } from "@/hooks/useSocketNotification"
 import { getRuntimeConfig } from "@/lib/server"
 

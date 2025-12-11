@@ -36,4 +36,3 @@ export class CreateProductUseCase {
     return this.productRepository.create(dto);
   }
 }
-

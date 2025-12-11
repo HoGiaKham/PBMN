@@ -22,17 +22,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!payload || !payload.sub) {
       throw new UnauthorizedException("Invalid token payload");
     }
-    
+
     // JWT payload contains: sub, username, fullName, roles, permissions
     const { sub, username, fullName, roles, permissions, exp, iat } = payload;
-    return { 
-      id: sub, 
-      username, 
+    return {
+      id: sub,
+      username,
       fullName,
       roles: roles || [],
       permissions: permissions || [],
-      exp, 
-      iat 
+      exp,
+      iat,
     };
   }
 }

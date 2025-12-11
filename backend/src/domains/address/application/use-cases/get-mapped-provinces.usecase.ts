@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
-import { AddressCacheService, MappingCacheData } from "../../domain/services/address-cache.service";
+import {
+  AddressCacheService,
+  MappingCacheData,
+} from "../../domain/services/address-cache.service";
 
 /**
  * Get all mapped provinces for a provider from cache
@@ -11,7 +14,9 @@ import { AddressCacheService, MappingCacheData } from "../../domain/services/add
 export class GetMappedProvincesUseCase {
   constructor(private readonly cacheService: AddressCacheService) {}
 
-  async execute(provider: IntegrationProvider): Promise<Record<string, MappingCacheData>> {
+  async execute(
+    provider: IntegrationProvider,
+  ): Promise<Record<string, MappingCacheData>> {
     // Lấy tất cả provinces từ cache (core system)
     const coreProvinces = await this.cacheService.getProvincesMap();
 
@@ -30,4 +35,3 @@ export class GetMappedProvincesUseCase {
     return result;
   }
 }
-

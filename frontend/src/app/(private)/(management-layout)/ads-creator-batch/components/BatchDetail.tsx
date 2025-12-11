@@ -2,7 +2,7 @@
 
 import Button from "@/components/common/button/Button"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import {
+import type {
   AdBatch,
   AdJob,
   AdJobLog,
@@ -10,7 +10,7 @@ import {
   LogStatus,
 } from "@/features/marketing/ads-creator/types"
 import { formatDate } from "@/lib/server"
-import { QueryObserverResult, RefetchOptions } from "@tanstack/react-query"
+import type { QueryObserverResult, RefetchOptions } from "@tanstack/react-query"
 import clsx from "clsx"
 import {
   LuBriefcase,

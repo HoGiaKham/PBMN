@@ -2,12 +2,12 @@
 
 import Button from "@/components/common/button/Button"
 import {
-  Customer,
   CUSTOMER_SOURCE_CONFIG,
   CUSTOMER_TYPE_CONFIG,
   CUSTOMER_STATUS_CONFIG,
 } from "@/features/customers"
-import { getOrdersByCustomerId, Order, ORDER_STATUS_CONFIG } from "@/features/orders"
+import type { Customer } from "@/features/customers"
+import { getOrdersByCustomerId, type Order, ORDER_STATUS_CONFIG } from "@/features/orders"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
@@ -18,10 +18,7 @@ type CustomerModalFormProps = {
   onClose: () => void
 }
 
-export default function CustomerModalForm({
-  customer,
-  onClose,
-}: CustomerModalFormProps) {
+export default function CustomerModalForm({ customer, onClose }: CustomerModalFormProps) {
   const { data: orders, isLoading: ordersLoading } = useQuery({
     queryKey: ["orders", "customer", customer?.id],
     queryFn: () => (customer?.id ? getOrdersByCustomerId(customer.id) : []),
@@ -95,9 +92,7 @@ export default function CustomerModalForm({
               </div>
             )}
             {customer.phones && customer.phones.length > 1 && (
-              <div className="text-xs text-slate-500">
-                +{customer.phones.length - 1} số khác
-              </div>
+              <div className="text-xs text-slate-500">+{customer.phones.length - 1} số khác</div>
             )}
           </div>
         </div>
@@ -190,9 +185,7 @@ export default function CustomerModalForm({
                   <div className="space-y-0.5">
                     {address.address && <div className="font-medium">{address.address}</div>}
                     <div className="text-slate-600">
-                      {[address.city, address.state, address.postalCode]
-                        .filter(Boolean)
-                        .join(", ")}
+                      {[address.city, address.state, address.postalCode].filter(Boolean).join(", ")}
                     </div>
                     {address.country && <div className="text-slate-600">{address.country}</div>}
                     {address.isDefault && (

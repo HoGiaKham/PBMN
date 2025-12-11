@@ -2,7 +2,7 @@
 "use client"
 
 import { useMemo } from "react"
-import { PageWelcomeMessagePayload } from "./type"
+import type { PageWelcomeMessagePayload } from "./type"
 
 type Props = {
   pageWelcomeMessage: any

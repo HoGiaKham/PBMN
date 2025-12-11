@@ -1,4 +1,4 @@
-import { SchedulerJobInfo, Workflow } from "@/features/workflow/types"
+import type { SchedulerJobInfo, Workflow } from "@/features/workflow/types"
 
 interface Props {
   workflows: Workflow[]

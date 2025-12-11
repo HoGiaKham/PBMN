@@ -89,7 +89,10 @@ export interface ScheduledActionMetadata {
 @Index("idx_telesales_task_created_at", ["createdAt"]) // Order/filter theo ngày tạo
 @Index("idx_telesales_task_updated_at", ["updatedAt"]) // Order/filter theo ngày cập nhật
 @Index("idx_telesales_task_group_user_id", ["groupUserId"]) // Filter theo group nhanh hơn
-@Index("idx_telesales_task_pending_updated", ["isPendingInteraction", "updatedAt"]) // Ưu tiên order mặc định
+@Index("idx_telesales_task_pending_updated", [
+  "isPendingInteraction",
+  "updatedAt",
+]) // Ưu tiên order mặc định
 @Index(["statusId", "assignedUserId"]) // Composite index cho query theo status và user
 @Index(["phone", "statusId"]) // Composite index cho query theo phone và status
 export class TelesalesTaskEntity extends BaseSnowflakeEntity {
@@ -149,7 +152,10 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", nullable: true, name: "flow_id" })
   flowId?: string | null; // Flow assignment ID mà task này thuộc về
 
-  @ManyToOne(() => TelesalesFlowAssignmentEntity, { nullable: true, onDelete: "SET NULL" })
+  @ManyToOne(() => TelesalesFlowAssignmentEntity, {
+    nullable: true,
+    onDelete: "SET NULL",
+  })
   @JoinColumn({ name: "flow_id" })
   flow?: TelesalesFlowAssignmentEntity | null; // Flow assignment mà task này thuộc về
 
@@ -224,7 +230,6 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
    * Mỗi note có: content, createdAt, createdBy, fullName (optional), username (optional)
    */
   @Column({ type: "jsonb", nullable: true, default: "[]", name: "notes" })
-
   notes?: Array<{
     content: string;
     createdAt: string;

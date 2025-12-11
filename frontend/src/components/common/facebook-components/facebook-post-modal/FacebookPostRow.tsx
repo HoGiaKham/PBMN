@@ -1,6 +1,6 @@
 "use client"
 
-import { FacebookPagePost } from "@/features/facebook/types"
+import type { FacebookPagePost } from "@/features/facebook/types"
 import { formatDate } from "@/lib/server"
 import React from "react"
 import { EligibilityStatus } from "./EligibilityStatus"

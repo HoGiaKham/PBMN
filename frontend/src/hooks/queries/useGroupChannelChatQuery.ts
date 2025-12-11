@@ -1,8 +1,8 @@
 import { getAllGroups } from "@/features/group-channel-chat/services/group-channel-chat.service"
-import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
+import type { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { GROUP_CHANNEL_CHAT_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 /**
  * ✅ Lấy danh sách tất cả group channel chat

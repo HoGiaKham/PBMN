@@ -1,4 +1,4 @@
-import { TableConfigColumn } from "@/features/table-config/types"
+import type { TableConfigColumn } from "@/features/table-config/types"
 
 /* so sánh dirty (giữ nguyên) */
 export function simplify(arr: TableConfigColumn[]) {

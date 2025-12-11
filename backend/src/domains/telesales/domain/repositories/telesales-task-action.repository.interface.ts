@@ -27,4 +27,3 @@ export interface ITelesalesTaskActionRepository {
 
   delete(id: string): Promise<void>;
 }
-

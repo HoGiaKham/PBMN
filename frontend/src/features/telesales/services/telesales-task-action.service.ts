@@ -1,6 +1,6 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types"
-import {
+import type { PaginatedResult } from "@/lib/shared/types"
+import type {
   CreateTelesalesTaskActionDto,
   GetTelesalesTaskActionDto,
   TelesalesTaskAction,
@@ -46,4 +46,3 @@ export async function updateTelesalesTaskAction(
 export async function deleteTelesalesTaskAction(id: string): Promise<void> {
   await httpRequest(`/telesales-task-action/${id}`, { method: "DELETE" })
 }
-

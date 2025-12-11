@@ -1,10 +1,19 @@
 import { httpRequest } from "@/lib/server"
-import { HttpResult } from "@/lib/shared/types"
-import { AdSpendChannelReportResponse, AdSpendDashboardData, AdSpendReportRequest, AdSpendReportResponse } from "../types/AdSpend.type"
-import { UserChatStatisticRequest, UserChatStatisticResponse } from "../types/UserChatStatistic.type"
+import type { HttpResult } from "@/lib/shared/types"
+import {
+  type AdSpendChannelReportResponse,
+  type AdSpendDashboardData,
+  type AdSpendReportRequest,
+  type AdSpendReportResponse,
+} from "../types/AdSpend.type"
+import {
+  type UserChatStatisticRequest,
+  type UserChatStatisticResponse,
+} from "../types/UserChatStatistic.type"
 
-
-export async function getAdSpendDashboard(payload: AdSpendReportRequest): Promise<AdSpendDashboardData> {
+export async function getAdSpendDashboard(
+  payload: AdSpendReportRequest,
+): Promise<AdSpendDashboardData> {
   return httpRequest("/report/ad-spend/dashboard", {
     method: "POST",
     body: payload,

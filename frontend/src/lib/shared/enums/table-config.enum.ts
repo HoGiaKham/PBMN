@@ -45,4 +45,3 @@ export enum TableConfigScopeEnum {
   USER = "user",
   GLOBAL = "global",
 }
-

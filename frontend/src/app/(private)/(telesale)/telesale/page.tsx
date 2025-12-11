@@ -1,7 +1,7 @@
 "use client"
 
 import { EmptyState } from "@/components/common/CommonStates"
-import { TelesalesTask } from "@/features/telesales/types"
+import type { TelesalesTask } from "@/features/telesales/types"
 import { useCallback, useState } from "react"
 import { LuLoader } from "react-icons/lu"
 import { MdAdd } from "react-icons/md"
@@ -14,10 +14,24 @@ import TelesaleHeaderSearch from "./components/TelesaleHeaderSearch"
 import TelesalesTaskTable from "./components/TelesalesTaskTable"
 import { TelesalesModalsProvider, useTelesalesModals } from "./contexts/TelesalesModalsContext"
 import { TelesalesTasksProvider, useTelesalesTasks } from "./contexts/TelesalesTasksContext"
-import { TelesalesUserSettingsProvider, useTelesalesUserSettings } from "./contexts/TelesalesUserSettingsContext"
+import {
+  TelesalesUserSettingsProvider,
+  useTelesalesUserSettings,
+} from "./contexts/TelesalesUserSettingsContext"
 
 function TelesalePageContent() {
-  const { tasks, isLoading, refresh, reloadData, updateTask, filters, setFilters, hasMore, isLoadingMore, loadMore } = useTelesalesTasks()
+  const {
+    tasks,
+    isLoading,
+    refresh,
+    reloadData,
+    updateTask,
+    filters,
+    setFilters,
+    hasMore,
+    isLoadingMore,
+    loadMore,
+  } = useTelesalesTasks()
   const { userSettings, isLoading: isLoadingSettings } = useTelesalesUserSettings()
   const {
     orderTask,
@@ -36,9 +50,12 @@ function TelesalePageContent() {
     refresh()
   }, [refresh])
 
-  const handleTaskUpdated = useCallback((updatedTask: TelesalesTask) => {
-    updateTask(updatedTask)
-  }, [updateTask])
+  const handleTaskUpdated = useCallback(
+    (updatedTask: TelesalesTask) => {
+      updateTask(updatedTask)
+    },
+    [updateTask],
+  )
 
   // Kiểm tra nếu user không tham gia flow nào
   const hasNoFlows = !isLoadingSettings && (!userSettings?.flows || userSettings.flows.length === 0)
@@ -112,8 +129,6 @@ function TelesalePageContent() {
 
           {/* Right side: Actions */}
           <div className="flex items-center gap-3">
-
-
             {/* Create Task Button */}
             <button
               type="button"
@@ -144,11 +159,7 @@ function TelesalePageContent() {
       />
 
       {/* Order Modal */}
-      <ModalOrder
-        task={orderTask}
-        isOpen={!!orderTask}
-        onClose={closeOrderModal}
-      />
+      <ModalOrder task={orderTask} isOpen={!!orderTask} onClose={closeOrderModal} />
 
       {/* Customer Lookup Modal */}
       <ModalCustomer
@@ -181,9 +192,5 @@ export default function TelesalePage() {
 // Wrapper component để lấy tasks từ context và pass vào ModalsProvider
 function TelesalesModalsProviderWrapper({ children }: { children: React.ReactNode }) {
   const { tasks } = useTelesalesTasks()
-  return (
-    <TelesalesModalsProvider tasks={tasks}>
-      {children}
-    </TelesalesModalsProvider>
-  )
+  return <TelesalesModalsProvider tasks={tasks}>{children}</TelesalesModalsProvider>
 }

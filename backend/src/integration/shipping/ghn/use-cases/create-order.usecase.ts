@@ -7,26 +7,28 @@ import { CreateOrderMapper } from "../mappers/create-order.mapper";
 
 @Injectable()
 export class CreateOrderUseCase {
-  constructor(
-    private client: GHNClient,
-  ) { }
+  constructor(private client: GHNClient) {}
 
   async execute(input: CreateOrderDto): Promise<ShipmentResult> {
     // Validate required metadata
     if (!input.providerMetadata?.token) {
       throw new Error("GHN token is required in providerMetadata");
     }
-    
+
     if (!input.providerMetadata?.shopId) {
       throw new Error("GHN shopId is required in providerMetadata");
     }
 
     const payload = CreateOrderMapper.toGHN(input);
 
-    const response = await this.client.post(GHN_API_ENDPOINTS.CREATE_ORDER, payload, input.providerMetadata);
+    const response = await this.client.post(
+      GHN_API_ENDPOINTS.CREATE_ORDER,
+      payload,
+      input.providerMetadata,
+    );
 
     console.log("response", response);
-    
+
     // Map response từ GHN sang ShipmentResult
     if (response.code === 200 && response.data?.order_code) {
       return {
@@ -37,8 +39,9 @@ export class CreateOrderUseCase {
     }
 
     throw new Error(
-      response.message || response.code_message || "Failed to create shipment in GHN",
+      response.message ||
+        response.code_message ||
+        "Failed to create shipment in GHN",
     );
   }
 }
-

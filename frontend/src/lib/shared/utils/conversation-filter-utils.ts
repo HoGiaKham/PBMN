@@ -77,8 +77,7 @@ export function doesConversationMatchFilters(
 
   // Check readByMe filter
   if (filterReadByMe && currentUserId) {
-    const readByMe =
-      conversation.seenBy?.some((seen) => seen.userId === currentUserId) || false
+    const readByMe = conversation.seenBy?.some((seen) => seen.userId === currentUserId) || false
     if (!readByMe) {
       return false // Không match readByMe
     }

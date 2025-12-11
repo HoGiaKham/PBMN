@@ -25,4 +25,3 @@ export interface UserChatStatisticResponse {
   }
   groups: UserChatStatisticGroup[]
 }
-

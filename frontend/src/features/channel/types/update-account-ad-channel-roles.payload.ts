@@ -5,4 +5,3 @@ export interface UpdateAccountAdChannelRolesPayload {
   role: AccountAdChannelRole
   assign: boolean
 }
-

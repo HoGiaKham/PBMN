@@ -19,7 +19,9 @@ export class SPXWebhookHandler implements IJobHandler<SPXWebhookJob> {
     try {
       const { webhookLogId } = job.data;
 
-      this.logger.log(`Processing SPX webhook - Log ID: ${webhookLogId || "N/A"}`);
+      this.logger.log(
+        `Processing SPX webhook - Log ID: ${webhookLogId || "N/A"}`,
+      );
 
       return {
         ok: true,
@@ -32,4 +34,3 @@ export class SPXWebhookHandler implements IJobHandler<SPXWebhookJob> {
     }
   }
 }
-

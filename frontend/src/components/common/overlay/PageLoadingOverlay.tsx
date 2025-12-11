@@ -19,10 +19,13 @@ export default function PageLoadingOverlay({ show }: { show: boolean }) {
     <MiniPresence isOpen={show}>
       {({ state, onTransitionEnd }) => (
         <div
-          className={clsx("presence-fade motion-item fixed inset-0 z-[9999] bg-white backdrop-blur-sm flex items-center justify-center", {
-            "presence-fade--enter": state === "enter",
-            "presence-fade--exit": state === "exit",
-          })}
+          className={clsx(
+            "presence-fade motion-item fixed inset-0 z-[9999] bg-white backdrop-blur-sm flex items-center justify-center",
+            {
+              "presence-fade--enter": state === "enter",
+              "presence-fade--exit": state === "exit",
+            },
+          )}
           onTransitionEnd={onTransitionEnd}
         >
           <Loader2 className="h-12 w-12 animate-spin text-primary" />

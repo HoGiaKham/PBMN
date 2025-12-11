@@ -1,13 +1,13 @@
-import { 
-  IsEnum, 
-  IsString, 
-  IsObject, 
-  IsOptional, 
-  ValidateNested, 
-  IsArray, 
+import {
+  IsEnum,
+  IsString,
+  IsObject,
+  IsOptional,
+  ValidateNested,
+  IsArray,
   IsNumber,
   IsBoolean,
-  ArrayMinSize
+  ArrayMinSize,
 } from "class-validator";
 import { Type } from "class-transformer";
 import { ShippingProvider, ShippingMethod } from "src/shared/enums/order.enums";
@@ -95,7 +95,7 @@ class PickDto {
 
   @IsString()
   address: string;
- 
+
   @IsOptional()
   @IsString()
   provinceId?: string; // ID nội bộ (UUID)
@@ -193,4 +193,3 @@ export class CreateOrUpdateShipmentDto {
   @IsBoolean()
   isSendProvider?: boolean; // Flag để gửi sang provider ngay
 }
-

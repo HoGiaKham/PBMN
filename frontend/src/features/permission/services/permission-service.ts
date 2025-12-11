@@ -1,5 +1,5 @@
 import { httpRequest } from "@/lib/server"
-import { Permission } from "../types"
+import type { Permission } from "../types"
 
 /**
  * Lấy toàn bộ permission

@@ -4,7 +4,7 @@ import { BASE_LABEL_CLASS, QuantityInputVi } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import TimePicker from "@/components/common/form/TimePicker"
-import { ScheduleOptions, ScheduleType, Workflow } from "@/features/workflow/types"
+import { ScheduleOptions, ScheduleType, type Workflow } from "@/features/workflow/types"
 import clsx from "clsx"
 import { useEffect, useState, useCallback } from "react"
 

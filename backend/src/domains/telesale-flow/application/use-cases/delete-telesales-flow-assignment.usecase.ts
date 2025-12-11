@@ -19,4 +19,3 @@ export class DeleteTelesalesFlowAssignmentUseCase {
     await this.flowRepository.delete(id);
   }
 }
-

@@ -50,10 +50,12 @@ export async function updateShipment(dto: any) {
  * Nếu dto có shipmentId thì update, không có thì create
  * Nếu isSendProvider = true thì gửi sang provider ngay
  */
-export async function createOrUpdateShipment(dto: CreateShipmentDto & { 
-  shipmentId?: string
-  isSendProvider?: boolean 
-}) {
+export async function createOrUpdateShipment(
+  dto: CreateShipmentDto & {
+    shipmentId?: string
+    isSendProvider?: boolean
+  },
+) {
   return httpRequest(`/orders/shipments`, {
     method: "POST",
     body: dto,
@@ -98,4 +100,3 @@ export async function printShipmentLabel(dto: PrintShipmentLabelDto): Promise<Pr
     body: dto,
   })
 }
-

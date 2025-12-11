@@ -1,6 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { OrderRepositoryToken } from "src/shared/tokens/di.tokens";
-import { OrderDashboardResponse, OrderDashboardData } from "../dto/order-dashboard-response.dto";
+import {
+  OrderDashboardResponse,
+  OrderDashboardData,
+} from "../dto/order-dashboard-response.dto";
 import { GetOrderDashboardDto } from "../dto/get-order-dashboard.dto";
 import { IOrderRepository } from "../../domain/repositories/order.repository.interface";
 
@@ -11,10 +14,28 @@ export class GetOrderDashboardUseCase {
     private readonly orderRepository: IOrderRepository,
   ) {}
 
-  async execute(payload: GetOrderDashboardDto): Promise<OrderDashboardResponse> {
+  async execute(
+    payload: GetOrderDashboardDto,
+  ): Promise<OrderDashboardResponse> {
     const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-    const todayEnd = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
+    const todayStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      0,
+      0,
+      0,
+      0,
+    );
+    const todayEnd = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate(),
+      23,
+      59,
+      59,
+      999,
+    );
 
     const yesterdayStart = new Date(todayStart);
     yesterdayStart.setDate(yesterdayStart.getDate() - 1);
@@ -23,7 +44,15 @@ export class GetOrderDashboardUseCase {
 
     const currentDay = now.getDay();
     const diff = currentDay === 0 ? -6 : 1 - currentDay;
-    const thisWeekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff, 0, 0, 0, 0);
+    const thisWeekStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() + diff,
+      0,
+      0,
+      0,
+      0,
+    );
     const thisWeekEnd = new Date(now);
 
     const previousWeekStart = new Date(thisWeekStart);
@@ -32,14 +61,41 @@ export class GetOrderDashboardUseCase {
     previousWeekEnd.setDate(previousWeekEnd.getDate() - 1);
     previousWeekEnd.setHours(23, 59, 59, 999);
 
-    const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0);
+    const thisMonthStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      1,
+      0,
+      0,
+      0,
+      0,
+    );
     const thisMonthEnd = new Date(now);
 
-    const previousMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0, 0);
-    const previousMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999);
+    const previousMonthStart = new Date(
+      now.getFullYear(),
+      now.getMonth() - 1,
+      1,
+      0,
+      0,
+      0,
+      0,
+    );
+    const previousMonthEnd = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      0,
+      23,
+      59,
+      59,
+      999,
+    );
 
     const getStatsForRange = async (start: Date, end: Date) => {
-      const result = await this.orderRepository.getDashboardStats({ start, end });
+      const result = await this.orderRepository.getDashboardStats({
+        start,
+        end,
+      });
       return {
         orderCount: parseInt(result.orderCount || "0", 10),
         totalAmount: parseFloat(result.totalAmount || "0"),
@@ -47,14 +103,15 @@ export class GetOrderDashboardUseCase {
       };
     };
 
-    const [today, yesterday, thisWeek, previousWeek, thisMonth, previousMonth] = await Promise.all([
-      getStatsForRange(todayStart, todayEnd),
-      getStatsForRange(yesterdayStart, yesterdayEnd),
-      getStatsForRange(thisWeekStart, thisWeekEnd),
-      getStatsForRange(previousWeekStart, previousWeekEnd),
-      getStatsForRange(thisMonthStart, thisMonthEnd),
-      getStatsForRange(previousMonthStart, previousMonthEnd),
-    ]);
+    const [today, yesterday, thisWeek, previousWeek, thisMonth, previousMonth] =
+      await Promise.all([
+        getStatsForRange(todayStart, todayEnd),
+        getStatsForRange(yesterdayStart, yesterdayEnd),
+        getStatsForRange(thisWeekStart, thisWeekEnd),
+        getStatsForRange(previousWeekStart, previousWeekEnd),
+        getStatsForRange(thisMonthStart, thisMonthEnd),
+        getStatsForRange(previousMonthStart, previousMonthEnd),
+      ]);
 
     const summary: OrderDashboardData = {
       today,
@@ -65,7 +122,9 @@ export class GetOrderDashboardUseCase {
       previousMonth,
     };
 
-    const trendStart = payload.fromDate ? new Date(payload.fromDate) : thisWeekStart;
+    const trendStart = payload.fromDate
+      ? new Date(payload.fromDate)
+      : thisWeekStart;
     const trendEnd = payload.toDate ? new Date(payload.toDate) : thisWeekEnd;
 
     const trendDates: Date[] = [];
@@ -107,4 +166,3 @@ export class GetOrderDashboardUseCase {
     return { summary, trend };
   }
 }
-

@@ -23,4 +23,3 @@ export class DeleteTelesalesTaskActivityUseCase {
     await this.activityRepository.delete(id);
   }
 }
-

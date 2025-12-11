@@ -1,11 +1,9 @@
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
-import { TelesalesTaskStatus } from "./telesales-task-status.type"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { TelesalesTaskStatus } from "./telesales-task-status.type"
 import { UserGroupType } from "@/features/user-group/types"
-import { TelesalesTaskAction } from "./telesales-task-action.type"
+import type { TelesalesTaskAction } from "./telesales-task-action.type"
 
-export type ScheduledAction =
-  | TimeBasedScheduledAction
-  | OrderStatusBasedScheduledAction
+export type ScheduledAction = TimeBasedScheduledAction | OrderStatusBasedScheduledAction
 
 export interface TimeBasedScheduledAction {
   type: "time"
@@ -59,4 +57,3 @@ export interface GetTelesalesTaskActivityDto {
   isActive?: boolean
   fromStatusId?: string | null
 }
-

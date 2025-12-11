@@ -1,8 +1,10 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
-import { AddressMapping, AddressType } from "@/features/address"
+import DataTable from "@/components/common/data-table/DataTable"
+import type { DataColumn } from "@/components/common/data-table/DataTable"
+import { AddressType } from "@/features/address"
+import type { AddressMapping } from "@/features/address"
 import { formatDate } from "@/lib/server"
 import { getProviderName } from "@/lib/shared/enums/integration.enums"
 import { useMemo } from "react"
@@ -83,13 +85,17 @@ export default function ProviderMappingsTab({
         key: "internalAddressName",
         label: "Tên địa chỉ",
         className: "w-[250px] min-w-[250px] max-w-[250px] truncate",
-        render: (_: any, row) => <div className="font-medium">{row.internalAddressName || "-"}</div>,
+        render: (_: any, row) => (
+          <div className="font-medium">{row.internalAddressName || "-"}</div>
+        ),
       },
       {
         key: "internalAddressCode",
         label: "Mã địa chỉ",
         className: "w-[120px] min-w-[120px] max-w-[120px]",
-        render: (_: any, row) => <div className="font-mono text-sm">{row.internalAddressCode || "-"}</div>,
+        render: (_: any, row) => (
+          <div className="font-mono text-sm">{row.internalAddressCode || "-"}</div>
+        ),
       },
       {
         key: "providerAddressId",
@@ -132,4 +138,3 @@ export default function ProviderMappingsTab({
     />
   )
 }
-

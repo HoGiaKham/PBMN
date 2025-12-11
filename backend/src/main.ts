@@ -8,7 +8,7 @@ import { LoggingLocalInterceptor } from "./common/interceptors/logging-local.int
 import { RedisIoAdapter } from "./infrastructure/redis/redis-io.adapter";
 
 async function bootstrap() {
-  const isProd = process.env.NODE_ENV === 'production'
+  const isProd = process.env.NODE_ENV === "production";
 
   const origins = (process.env.CORS_ORIGINS ?? "http://localhost:3000")
     .split(",")
@@ -33,15 +33,13 @@ async function bootstrap() {
     },
   });
 
-   if (isProd) { 
+  if (isProd) {
     // app.useLogger(app.get(WINSTON_MODULE_NEST_PROVIDER));
     // app.useGlobalInterceptors(new LoggingInterceptor(app.get(WINSTON_MODULE_NEST_PROVIDER)));
     app.useGlobalInterceptors(new LoggingLocalInterceptor());
-
   } else {
     app.useGlobalInterceptors(new LoggingLocalInterceptor());
   }
-
 
   const redisIoAdapter = new RedisIoAdapter(app);
   await redisIoAdapter.connectToRedis();

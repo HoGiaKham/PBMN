@@ -1,9 +1,9 @@
-import { Injectable } from "@nestjs/common"
-import { InjectRepository } from "@nestjs/typeorm"
-import { Repository } from "typeorm"
-import { AccountChannel } from "../../entities/account-channel.entity"
-import { User } from "src/domains/users/entities/user.entity"
-import { AccountChannelRole } from "../../types/enums/account-channel-role.enum"
+import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
+import { AccountChannel } from "../../entities/account-channel.entity";
+import { User } from "src/domains/users/entities/user.entity";
+import { AccountChannelRole } from "../../types/enums/account-channel-role.enum";
 
 @Injectable()
 export class FindUserOwnerChannelUseCase {
@@ -27,17 +27,16 @@ export class FindUserOwnerChannelUseCase {
       .leftJoinAndSelect("ac.user", "user")
       .where("ac.channelId = :channelId", { channelId })
       .andWhere("ac.isActive = :isActive", { isActive: true })
-      .andWhere("ac.roles::jsonb @> :roleArray::jsonb", { 
-        roleArray: JSON.stringify([AccountChannelRole.AD_OWNER])
+      .andWhere("ac.roles::jsonb @> :roleArray::jsonb", {
+        roleArray: JSON.stringify([AccountChannelRole.AD_OWNER]),
       })
-      .getOne()
-      
+      .getOne();
+
     // Nếu không có account channel hoặc không có user thì return null
     if (!accountChannel || !accountChannel.user) {
-      return null
+      return null;
     }
 
-    return accountChannel.user
+    return accountChannel.user;
   }
 }
-

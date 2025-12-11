@@ -1,12 +1,16 @@
 "use client"
 
 import { useMemo, useState } from "react"
-import { IntegrationOption } from "./types" 
+import type { IntegrationOption } from "./types"
 import Modal from "@/components/common/modal/Modal"
 import { IntegrationProvider, getIntegrationType } from "@/lib/shared/enums/integration.enums"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import { LuTrash2, LuCopy } from "react-icons/lu"
-import { CreateIntegrationConfigDto, IntegrationConfig, UpdateIntegrationConfigDto } from "@/features/integration-config"
+import type {
+  CreateIntegrationConfigDto,
+  IntegrationConfig,
+  UpdateIntegrationConfigDto,
+} from "@/features/integration-config"
 
 interface IntegrationConfigPanelProps {
   integration: IntegrationOption
@@ -219,7 +223,8 @@ export default function IntegrationConfigPanel({
       <header className="space-y-1">
         <p className="text-base font-semibold text-slate-900">Thiết lập {integration.name}</p>
         <p className="text-sm text-slate-500">
-          Điền token để kích hoạt kết nối. Bạn có thể thêm nhiều tài khoản cho cùng một nhà cung cấp.
+          Điền token để kích hoạt kết nối. Bạn có thể thêm nhiều tài khoản cho cùng một nhà cung
+          cấp.
         </p>
       </header>
 
@@ -263,7 +268,9 @@ export default function IntegrationConfigPanel({
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-slate-500">Token *</label>
+            <label className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              Token *
+            </label>
             <input
               value={formValues.token}
               onChange={(event) => updateFormValues({ token: event.target.value })}
@@ -273,7 +280,6 @@ export default function IntegrationConfigPanel({
           </div>
 
           {renderProviderSpecificFields()}
-
         </div>
         <div className="flex gap-2 p-4 border-t border-line">
           <button
@@ -296,4 +302,3 @@ export default function IntegrationConfigPanel({
     </div>
   )
 }
-

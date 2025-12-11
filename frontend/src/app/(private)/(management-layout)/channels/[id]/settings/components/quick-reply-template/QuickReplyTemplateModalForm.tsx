@@ -5,16 +5,16 @@ import { BaseTextarea } from "@/components/common/form"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { showToast } from "@/components/common/ToastMessage"
 import PageAttachmentModal from "@/components/common/upload-file-modal/PageAttachmentModal"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import {
   createQuickReplyTemplate,
-  CreateQuickReplyTemplateDto,
-  MessageAttachmentDto,
-  QuickReplyTemplate,
-  QuickReplyTemplateTopic,
-  TemplateMessage,
+  type CreateQuickReplyTemplateDto,
+  type MessageAttachmentDto,
+  type QuickReplyTemplate,
+  type QuickReplyTemplateTopic,
+  type TemplateMessage,
   updateQuickReplyTemplate,
-  UpdateQuickReplyTemplateDto,
+  type UpdateQuickReplyTemplateDto,
 } from "@/features/conversation-quick-reply-template"
 import { getChannelById } from "@/features/channel/services/channel-service"
 import { useQuery } from "@tanstack/react-query"

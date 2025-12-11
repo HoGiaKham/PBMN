@@ -7,7 +7,7 @@ import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 import {
   SyncAccountJob,
   SyncAdAccountJob,
-  SyncPageJob
+  SyncPageJob,
 } from "../interfaces/facebook-sync-jobs";
 
 /**

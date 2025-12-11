@@ -1,9 +1,9 @@
 import { getBatch, getBatches } from "@/features/marketing/ads-creator/services/ads-creator.service"
-import { AdBatch } from "@/features/marketing/ads-creator/types"
+import type { AdBatch } from "@/features/marketing/ads-creator/types"
 import { AD_BATCHES_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types"
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import type { PaginatedResult } from "@/lib/shared/types"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 /**
  * Hook lấy chi tiết 1 batch theo id

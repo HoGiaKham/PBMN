@@ -1,9 +1,7 @@
 "use client"
 
 import React, { useState, useCallback, useMemo, useRef, useEffect } from "react"
-import {
-  TelesalesTask,
-} from "@/features/telesales/types"
+import type { TelesalesTask } from "@/features/telesales/types"
 import {
   updateTelesalesTask,
   updateTaskStatus,
@@ -18,9 +16,9 @@ function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
   return (
     <tr
       className="hover:bg-slate-50"
-      style={{ 
+      style={{
         opacity: 1,
-        transition: `opacity 0.15s ease-out ${index * 0.03}s`
+        transition: `opacity 0.15s ease-out ${index * 0.03}s`,
       }}
     >
       <td className="px-2 py-3 border-r border-b border-line text-center">
@@ -103,20 +101,17 @@ export default function TelesalesTaskTable({
     onSelectedTasksChange?.(Array.from(selectedTaskIds))
   }, [selectedTaskIds, onSelectedTasksChange])
 
-  const handleToggleSelect = useCallback(
-    (taskId: string) => {
-      setSelectedTaskIds((prev) => {
-        const newSet = new Set(prev)
-        if (newSet.has(taskId)) {
-          newSet.delete(taskId)
-        } else {
-          newSet.add(taskId)
-        }
-        return newSet
-      })
-    },
-    []
-  )
+  const handleToggleSelect = useCallback((taskId: string) => {
+    setSelectedTaskIds((prev) => {
+      const newSet = new Set(prev)
+      if (newSet.has(taskId)) {
+        newSet.delete(taskId)
+      } else {
+        newSet.add(taskId)
+      }
+      return newSet
+    })
+  }, [])
 
   const handleSelectAll = useCallback(
     (checked: boolean) => {
@@ -127,16 +122,15 @@ export default function TelesalesTaskTable({
         setSelectedTaskIds(new Set())
       }
     },
-    [tasks]
+    [tasks],
   )
-
 
   const handleAssigneeChange = useCallback(
     async (task: TelesalesTask, newUserId?: string | null, newGroupId?: string | null) => {
       // Kiểm tra xem có thay đổi không
       const userIdChanged = newUserId !== task.assignedUserId
       const groupIdChanged = newGroupId !== task.groupUserId
-      
+
       if (!userIdChanged && !groupIdChanged) {
         return
       }
@@ -144,11 +138,11 @@ export default function TelesalesTaskTable({
       setAssigneeLoadingMap((prev) => ({ ...prev, [task.id]: true }))
       try {
         const updatePayload: { assignedUserId?: string; groupUserId?: string | null } = {}
-        
+
         if (userIdChanged) {
           updatePayload.assignedUserId = newUserId ?? undefined
         }
-        
+
         if (groupIdChanged) {
           updatePayload.groupUserId = newGroupId ?? undefined
         }
@@ -217,7 +211,10 @@ export default function TelesalesTaskTable({
 
   return (
     <div className="w-full bg-white overflow-hidden h-full">
-      <div ref={scrollContainerRef} className="overflow-x-auto overflow-y-auto custom-scrollbar h-full">
+      <div
+        ref={scrollContainerRef}
+        className="overflow-x-auto overflow-y-auto custom-scrollbar h-full"
+      >
         <table className="w-full border-separate table-fixed border-spacing-0">
           <colgroup>
             <col style={{ width: "48px" }} />
@@ -247,45 +244,29 @@ export default function TelesalesTaskTable({
                   className="cursor-pointer accent-white"
                 />
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Đơn hàng
-              </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Khách hàng
-              </th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Đơn hàng</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Khách hàng</th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Tin nhắn khách hàng
               </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Người đảm nhận
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Trạng thái
-              </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Hành động
-              </th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Trạng thái</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Hành động</th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Lịch chuyển trạng thái
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Ghi chú
-              </th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Ghi chú</th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Trạng thái đơn hàng
               </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Sản phẩm trong đơn
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Nguồn
-              </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Ngày tạo
-              </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Ngày cập nhật
-              </th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Nguồn</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Ngày tạo</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Ngày cập nhật</th>
             </tr>
           </thead>
           <tbody>
@@ -339,10 +320,7 @@ export default function TelesalesTaskTable({
             {isLoadingMore && (
               <>
                 {Array.from({ length: 5 }).map((_, index) => (
-                  <TaskTableSkeletonRow
-                    key={`loading-more-${index}`}
-                    index={index}
-                  />
+                  <TaskTableSkeletonRow key={`loading-more-${index}`} index={index} />
                 ))}
               </>
             )}

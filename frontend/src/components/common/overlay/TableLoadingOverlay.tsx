@@ -25,7 +25,7 @@ export default function TableLoadingOverlay({
             {
               "presence-fade--enter": state === "enter",
               "presence-fade--exit": state === "exit",
-            }
+            },
           )}
           onTransitionEnd={onTransitionEnd}
         >

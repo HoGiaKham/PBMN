@@ -3,7 +3,11 @@ import {
   ICustomerRepository,
   CUSTOMER_REPOSITORY_TOKEN,
 } from "../../domain/repositories/customer.repository.interface";
-import { CustomerEntity, CustomerMetadata, CustomerSourceMetadata } from "../../domain/entities/customer.entity";
+import {
+  CustomerEntity,
+  CustomerMetadata,
+  CustomerSourceMetadata,
+} from "../../domain/entities/customer.entity";
 import { FindCustomerByIdUseCase } from "./find-customer-by-id.usecase";
 import { UpdateCustomerUseCase } from "./update-customer.usecase";
 
@@ -25,14 +29,17 @@ export class UpdateCustomerMetadataWithSourceUseCase {
     sourceMetadata: CustomerSourceMetadata,
   ): Promise<CustomerEntity> {
     const customer = await this.findCustomerByIdUseCase.execute(customerId);
-    const currentMetadata: CustomerMetadata = customer.metadata || { sources: [] };
+    const currentMetadata: CustomerMetadata = customer.metadata || {
+      sources: [],
+    };
 
     // Kiểm tra xem source này đã tồn tại chưa (theo conversationId hoặc psid)
     const existingSources = currentMetadata.sources || [];
     const sourceExists = existingSources.some(
       (s) =>
         s.conversationId === sourceMetadata.conversationId ||
-        (s.psid === sourceMetadata.psid && s.providerId === sourceMetadata.providerId),
+        (s.psid === sourceMetadata.psid &&
+          s.providerId === sourceMetadata.providerId),
     );
 
     if (!sourceExists) {
@@ -42,10 +49,11 @@ export class UpdateCustomerMetadataWithSourceUseCase {
         sources: [...existingSources, sourceMetadata],
       };
 
-      return await this.updateCustomerUseCase.execute(customerId, { metadata: updatedMetadata });
+      return await this.updateCustomerUseCase.execute(customerId, {
+        metadata: updatedMetadata,
+      });
     }
 
     return customer;
   }
 }
-

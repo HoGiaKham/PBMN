@@ -7,8 +7,17 @@ import { CancelShipmentPayload } from "src/application/shipping/ports/shipping-p
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment-history.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
-import { OrderStatus, ShipmentStatus, ShippingProvider, ShipmentHistorySource } from "src/shared/enums/order.enums";
-import { ShipmentHistoryAction, ShipmentHistoryLogMessage, formatShipmentHistoryMessage } from "../utils/shipment-history-log-messages.utils";
+import {
+  OrderStatus,
+  ShipmentStatus,
+  ShippingProvider,
+  ShipmentHistorySource,
+} from "src/shared/enums/order.enums";
+import {
+  ShipmentHistoryAction,
+  ShipmentHistoryLogMessage,
+  formatShipmentHistoryMessage,
+} from "../utils/shipment-history-log-messages.utils";
 
 /**
  * Use-case để hủy vận đơn
@@ -22,9 +31,12 @@ export class CancelShipmentUseCase {
     private readonly shippingFactory: ShippingProviderFactory,
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
-  async execute(userId: string, dto: CancelShipmentDto): Promise<OrderShipmentEntity> {
+  async execute(
+    userId: string,
+    dto: CancelShipmentDto,
+  ): Promise<OrderShipmentEntity> {
     return this.dataSource.transaction(async (manager) => {
       const orderRepo = manager.getRepository(OrderEntity);
       const shipmentRepo = manager.getRepository(OrderShipmentEntity);
@@ -48,7 +60,9 @@ export class CancelShipmentUseCase {
 
       // 3. Verify shipment belongs to order
       if (shipment.orderId !== dto.orderId) {
-        throw new Error(`Shipment ${dto.orderShipmentId} does not belong to order ${dto.orderId}`);
+        throw new Error(
+          `Shipment ${dto.orderShipmentId} does not belong to order ${dto.orderId}`,
+        );
       }
 
       // 4. Check if shipment is already cancelled
@@ -59,7 +73,9 @@ export class CancelShipmentUseCase {
       // 5. Verify shipping provider is set
       const provider = shipment.shippingProvider;
       if (!provider) {
-        throw new Error(`Shipping provider not found in shipment ${dto.orderShipmentId}`);
+        throw new Error(
+          `Shipping provider not found in shipment ${dto.orderShipmentId}`,
+        );
       }
 
       // 6. Xử lý provider khác INTERNAL - chỉ update entity, không gọi API
@@ -85,7 +101,8 @@ export class CancelShipmentUseCase {
         };
 
         // 9. Get shipping provider and cancel shipment
-        const shippingProvider = this.shippingFactory.getProviderByEnum(provider);
+        const shippingProvider =
+          this.shippingFactory.getProviderByEnum(provider);
         if (!shippingProvider) {
           throw new Error(`Shipping provider ${provider} is not available`);
         }
@@ -93,7 +110,9 @@ export class CancelShipmentUseCase {
         const cancelResult = await shippingProvider.cancelShipment(payload);
 
         if (!cancelResult.success) {
-          throw new Error(`Failed to cancel shipment: ${JSON.stringify(cancelResult.raw)}`);
+          throw new Error(
+            `Failed to cancel shipment: ${JSON.stringify(cancelResult.raw)}`,
+          );
         }
       }
 
@@ -136,11 +155,12 @@ export class CancelShipmentUseCase {
       });
 
       if (!updatedShipment) {
-        throw new Error(`Shipment ${dto.orderShipmentId} not found after update`);
+        throw new Error(
+          `Shipment ${dto.orderShipmentId} not found after update`,
+        );
       }
 
       return updatedShipment;
     });
   }
 }
-

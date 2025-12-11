@@ -1,13 +1,14 @@
 "use client"
 
-import { AdChannel } from "@/features/channel/types"
+import type { AdChannel } from "@/features/channel/types"
 import { useWorkflowsForAdChannelQuery } from "@/hooks/queries/useWorkflowsForAdChannelQuery"
 import { useWorkflowsQuery } from "@/hooks/queries/useWorkflowsQuery"
 import {
   addWorkflowToAdChannel,
   removeWorkflowFromAdChannel,
 } from "@/features/channel/services/ad-channel-workflow.service"
-import { ScheduleConfig, Workflow } from "@/features/workflow/types"
+import type { Workflow } from "@/features/workflow/types"
+import { ScheduleConfig } from "@/features/workflow/types"
 import { ADCHANNEL_WORKFLOWS_KEY } from "@/lib/constants"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import clsx from "clsx"

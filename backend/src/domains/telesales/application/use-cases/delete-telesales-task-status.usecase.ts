@@ -6,9 +6,7 @@ import {
 } from "@nestjs/common";
 import { ITelesalesTaskStatusRepository } from "../../domain/repositories/telesales-task-status.repository.interface";
 import { TelesalesTaskStatusRepositoryToken } from "src/shared/tokens/di.tokens";
-import {
-  TelesalesTaskActivityRepositoryToken,
-} from "src/shared/tokens/di.tokens";
+import { TelesalesTaskActivityRepositoryToken } from "src/shared/tokens/di.tokens";
 import { ITelesalesTaskActivityRepository } from "../../domain/repositories/telesales-task-activity.repository.interface";
 
 @Injectable()
@@ -42,4 +40,3 @@ export class DeleteTelesalesTaskStatusUseCase {
     await this.statusRepository.delete(id);
   }
 }
-

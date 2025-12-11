@@ -42,25 +42,53 @@ export class ProductEntity extends BaseSnowflakeEntity {
   /**
    * Khối lượng sản phẩm (gram)
    */
-  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, nullable: true, name: "weight" })
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    nullable: true,
+    name: "weight",
+  })
   weight?: number | null;
 
   /**
    * Chiều dài sản phẩm (cm)
    */
-  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, nullable: true, name: "length" })
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    nullable: true,
+    name: "length",
+  })
   length?: number | null;
 
   /**
    * Chiều rộng sản phẩm (cm)
    */
-  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, nullable: true, name: "width" })
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    nullable: true,
+    name: "width",
+  })
   width?: number | null;
 
   /**
    * Chiều cao sản phẩm (cm)
    */
-  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, nullable: true, name: "height" })
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    nullable: true,
+    name: "height",
+  })
   height?: number | null;
 
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
@@ -73,4 +101,3 @@ export class ProductEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "category_id" })
   category?: ProductCategoryEntity | null;
 }
-

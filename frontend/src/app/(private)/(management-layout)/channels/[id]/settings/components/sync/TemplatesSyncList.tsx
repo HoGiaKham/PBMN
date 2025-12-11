@@ -1,6 +1,6 @@
 "use client"
 
-import { QuickReplyTemplate } from "@/features/conversation-quick-reply-template"
+import type { QuickReplyTemplate } from "@/features/conversation-quick-reply-template"
 import clsx from "clsx"
 
 interface Props {

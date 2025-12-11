@@ -1,10 +1,4 @@
-import {
-  Column,
-  Entity,
-  Index,
-  JoinColumn,
-  ManyToOne,
-} from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { TelesalesFlowAssignmentEntity } from "./telesales-flow-assignment.entity";
 import { UserGroupEntity } from "src/domains/user-groups/entities/user-group.entity";
@@ -20,11 +14,9 @@ export class TelesalesFlowAssignmentGroupEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "group_id" })
   groupId: string;
 
-  @ManyToOne(
-    () => TelesalesFlowAssignmentEntity,
-    (flow) => flow.groups,
-    { onDelete: "CASCADE" },
-  )
+  @ManyToOne(() => TelesalesFlowAssignmentEntity, (flow) => flow.groups, {
+    onDelete: "CASCADE",
+  })
   @JoinColumn({ name: "flow_id" })
   flow: TelesalesFlowAssignmentEntity;
 
@@ -32,4 +24,3 @@ export class TelesalesFlowAssignmentGroupEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "group_id" })
   group: UserGroupEntity;
 }
-

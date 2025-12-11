@@ -4,4 +4,3 @@ import { CreateTelesalesTaskActionDto } from "./create-telesales-task-action.dto
 export class UpdateTelesalesTaskActionDto extends PartialType(
   CreateTelesalesTaskActionDto,
 ) {}
-

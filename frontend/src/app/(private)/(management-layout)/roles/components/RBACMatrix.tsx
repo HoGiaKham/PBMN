@@ -2,8 +2,8 @@
 
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 import SearchInput from "@/components/common/form/SearchInput"
-import { Permission } from "@/features/permission/types"
-import { Role } from "@/features/role/types"
+import type { Permission } from "@/features/permission/types"
+import type { Role } from "@/features/role/types"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import {
   LuEllipsisVertical as EllipsisVertical,
@@ -11,7 +11,7 @@ import {
   LuTrash as Trash,
 } from "react-icons/lu"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { ChangePermission } from "../page"
+import { type ChangePermission } from "../page"
 
 type NestedGroupedPermission = {
   item: Permission
@@ -190,7 +190,7 @@ export default function RBACMatrix({
     const getAllParents = (action: string): Permission[] => {
       const parents: Permission[] = []
       let currentAction = action
-      
+
       while (currentAction.includes(".")) {
         const lastDotIndex = currentAction.lastIndexOf(".")
         const parentAction = currentAction.slice(0, lastDotIndex)
@@ -202,7 +202,7 @@ export default function RBACMatrix({
           break
         }
       }
-      
+
       return parents
     }
 
@@ -233,7 +233,7 @@ export default function RBACMatrix({
         }
 
         const updatedPermissions = prevRole.permissions?.filter((p) => p.id !== permission.id) || []
-        
+
         // Kiểm tra xem có sibling nào còn lại không
         const lastDotIndex = permission.action.lastIndexOf(".")
         const parentName = permission.action.slice(0, lastDotIndex)
@@ -452,12 +452,12 @@ function buildNestedGroupedPermissions(permissions: Permission[]): NestedGrouped
 
     // Tìm parent action
     const parentAction = parts.slice(0, -1).join(".")
-    
+
     if (actionMap.has(parentAction)) {
       // Có parent, thêm vào children của parent
       const currentNode = nodeMap.get(perm.action)!
       const parentNode = nodeMap.get(parentAction)!
-      
+
       // Kiểm tra xem node đã được thêm vào parent chưa
       if (!parentNode.children.some((child) => child.item.id === currentNode.item.id)) {
         parentNode.children.push(currentNode)

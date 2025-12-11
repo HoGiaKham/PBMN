@@ -18,4 +18,3 @@ export class FindShipmentByIdUseCase {
     return shipment;
   }
 }
-

@@ -1,7 +1,7 @@
 import { httpRequest } from "@/lib/server"
 import { getRuntimeConfig } from "@/lib/server/getRuntimeConfig"
-import { FacebookMessage, SendMessageDto, SendReceiptTemplateDto } from "../dtos"
-import { HttpResult } from "@/lib/shared/types"
+import type { FacebookMessage, SendMessageDto, SendReceiptTemplateDto } from "../dtos"
+import type { HttpResult } from "@/lib/shared/types"
 
 export async function syncMessages(conversationId: string): Promise<boolean> {
   return await httpRequest(`/messages/sync/${conversationId}`, {
@@ -20,10 +20,9 @@ export async function getMessagesPaginated(
     params.append("cursor", cursor.toISOString())
   }
 
-  return await httpRequest(
-    `/messages/conversations/${conversationId}?${params.toString()}`,
-    { method: "GET" },
-  )
+  return await httpRequest(`/messages/conversations/${conversationId}?${params.toString()}`, {
+    method: "GET",
+  })
 }
 
 export async function uploadAttachments(
@@ -64,13 +63,10 @@ export async function uploadAttachments(
 }
 
 export async function sendMessage(payload: SendMessageDto): Promise<HttpResult> {
-  return await httpRequest<{ success: boolean; message: string; data?: any }>(
-    "/messages/send",
-    {
-      method: "POST",
-      body: payload,
-    },
-  )
+  return await httpRequest<{ success: boolean; message: string; data?: any }>("/messages/send", {
+    method: "POST",
+    body: payload,
+  })
 }
 
 export async function sendReceiptTemplate(payload: SendReceiptTemplateDto): Promise<HttpResult> {
@@ -82,5 +78,3 @@ export async function sendReceiptTemplate(payload: SendReceiptTemplateDto): Prom
     },
   )
 }
-
-

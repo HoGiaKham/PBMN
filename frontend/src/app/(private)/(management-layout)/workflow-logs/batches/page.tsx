@@ -1,10 +1,10 @@
 "use client"
 
 import LinkButton from "@/components/common/button/LinkButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import { BaseTextInput } from "@/components/common/form"
 import SearchInput from "@/components/common/form/SearchInput"
-import { WorkflowBatch } from "@/features/workflow-logs/types"
+import type { WorkflowBatch } from "@/features/workflow-logs/types"
 import { useWorkflowBatchesQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { formatDate } from "@/lib/server"
 import { useMemo, useState } from "react"

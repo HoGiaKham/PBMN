@@ -2,9 +2,7 @@ import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import FormData from "form-data";
 import { firstValueFrom } from "rxjs";
-import {
-  FacebookAttachmentUploadFailedException,
-} from "src/common/exceptions";
+import { FacebookAttachmentUploadFailedException } from "src/common/exceptions";
 import { AttachmentType } from "src/shared/enums/attachment.enums";
 import { FACEBOOK_MESSAGE_ATTACHMENTS_ENDPOINT } from "src/shared/value-objects/facebook.constants";
 
@@ -79,4 +77,3 @@ export class UploadAttachmentToFacebookUseCase {
     }
   }
 }
-

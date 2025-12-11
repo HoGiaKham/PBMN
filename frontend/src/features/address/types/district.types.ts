@@ -1,5 +1,5 @@
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
-import { AddressMapping } from "./mapping.types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { AddressMapping } from "./mapping.types"
 
 export interface District extends IdentifiableEntity, TimestampedEntity {
   name: string
@@ -30,4 +30,3 @@ export interface UpdateDistrictDto {
   code?: string
   provinceId?: string
 }
-

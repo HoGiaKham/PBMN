@@ -1,5 +1,5 @@
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
-import {
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
+import type {
   TelesalesFlowAssignment,
   TelesalesFlowAssignmentDetail,
   AssignmentFlowChannelOption,
@@ -40,10 +40,7 @@ export function useTelesalesFlowAssignmentQuery(
   })
 }
 
-export function useAssignableChannelsQuery(): UseQueryResult<
-  AssignmentFlowChannelOption[],
-  Error
-> {
+export function useAssignableChannelsQuery(): UseQueryResult<AssignmentFlowChannelOption[], Error> {
   return useQuery<AssignmentFlowChannelOption[], Error>({
     queryKey: [ASSIGNMENT_FLOW_KEY, "available-channels"],
     queryFn: () => getAssignableChannels(),
@@ -56,22 +53,16 @@ export function useResolveTelesalesFlowUsersQuery(
 ): UseQueryResult<AssignmentFlowUserDto[], Error> {
   return useQuery<AssignmentFlowUserDto[], Error>({
     queryKey: [ASSIGNMENT_FLOW_KEY, "resolve-users", input],
-    queryFn: () => resolveTelesalesFlowUsers(
-      input as ResolveTelesalesFlowUsersPayload,
-    ),
+    queryFn: () => resolveTelesalesFlowUsers(input as ResolveTelesalesFlowUsersPayload),
     enabled: !!input && input.groupIds.length > 0,
     ...queryClientParams,
   })
 }
 
-export function useLeadFlowAssignmentMatrixQuery(): UseQueryResult<
-  FlowUserMatrixGroup[],
-  Error
-> {
+export function useLeadFlowAssignmentMatrixQuery(): UseQueryResult<FlowUserMatrixGroup[], Error> {
   return useQuery<FlowUserMatrixGroup[], Error>({
     queryKey: [ASSIGNMENT_FLOW_KEY, "lead-matrix"],
     queryFn: () => getLeadFlowUserMatrix(),
     ...queryClientParams,
   })
 }
-

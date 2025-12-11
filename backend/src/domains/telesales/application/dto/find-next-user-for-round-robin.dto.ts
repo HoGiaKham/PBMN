@@ -18,4 +18,3 @@ export class FindNextUserForRoundRobinDto {
   @IsString({ each: true })
   userIds?: string[];
 }
-

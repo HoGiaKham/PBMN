@@ -1,6 +1,7 @@
 "use client"
 
 import { useSearchParams, useRouter, usePathname } from "next/navigation"
+import type { Route } from "next"
 import { useCallback, useMemo } from "react"
 
 export function useUrlState(
@@ -24,7 +25,7 @@ export function useUrlState(
       } else {
         params.set(key, newValue)
       }
-      router.replace(`${pathname}?${params.toString()}`)
+      router.replace(`${pathname}?${params.toString()}` as Route)
     },
     [searchParams, key, router, pathname, options?.resetOthers],
   )

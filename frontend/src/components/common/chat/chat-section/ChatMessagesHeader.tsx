@@ -1,6 +1,6 @@
 "use client"
 
-import { FacebookConversation } from "@/features/conversation/types"
+import type { FacebookConversation } from "@/features/conversation/types"
 import { formatDate } from "@/lib/server"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import clsx from "clsx"
@@ -74,9 +74,7 @@ export default function ChatMessageHeader({
                   {conversation.seenBy[conversation.seenBy.length - 1].fullName} xem lúc{" "}
                   {formatDate(conversation.seenBy[conversation.seenBy.length - 1].seenAt)}
                   {conversation.seenBy.length > 1 && (
-                    <span className="ml-1 text-slate-400">
-                      (+{conversation.seenBy.length - 1})
-                    </span>
+                    <span className="ml-1 text-slate-400">(+{conversation.seenBy.length - 1})</span>
                   )}
                 </div>
 
@@ -127,13 +125,9 @@ export default function ChatMessageHeader({
             onClick={onToggleSidebarInfo}
             disabled={!onToggleSidebarInfo}
             className={clsx(
-              "p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95"
+              "p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95",
             )}
-            title={
-              isSidebarInfoOpen
-                ? "Ẩn thông tin hội thoại"
-                : "Hiện thông tin hội thoại"
-            }
+            title={isSidebarInfoOpen ? "Ẩn thông tin hội thoại" : "Hiện thông tin hội thoại"}
           >
             <RiExpandLeftLine
               size={20}

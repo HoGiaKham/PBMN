@@ -9,4 +9,3 @@ export interface NormalizedAttachment {
   attachmentId?: string | null; // Facebook attachment_id (nếu có)
   templateData?: any; // Dữ liệu template (generic_template, button_template, etc)
 }
-

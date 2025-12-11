@@ -1,17 +1,22 @@
 // src/app/(management)/columns/page.tsx
 "use client"
 
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
-import { Option } from "@/components/common/form"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
+import { type Option } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { FilterColumnRequestDto } from "@/features/table-config/dto/filter-column-request.dto"
+import { type FilterColumnRequestDto } from "@/features/table-config/dto/filter-column-request.dto"
 import { deleteColumn, getColumnGroups } from "@/features/table-config/services/column-service"
-import { ColumnDef, ColumnFormatEnum, ColumnGroup, DataSourceEnum } from "@/features/table-config/types"
+import {
+  ColumnFormatEnum,
+  DataSourceEnum,
+  type ColumnDef,
+  type ColumnGroup,
+} from "@/features/table-config/types"
 import { COLUMN_FORMAT_LABELS } from "@/lib/shared/options"
 import { useColumnsQuery } from "@/hooks/queries/useColumnsQuery"
 import { formatDate } from "@/lib/server"
@@ -184,10 +189,7 @@ export default function ColumnConfigPage() {
           </div>
           <div className="w-[200px]">
             <AdvancedSelectDropdown<ColumnFormatEnum | null>
-              options={[
-                { value: null, label: "Tất cả" },
-                ...formatOptions,
-              ]}
+              options={[{ value: null, label: "Tất cả" }, ...formatOptions]}
               value={filter.format ?? null}
               onChange={(val) => {
                 setFilter((prev) => ({
@@ -202,10 +204,7 @@ export default function ColumnConfigPage() {
           </div>
           <div className="w-[200px]">
             <AdvancedSelectDropdown<DataSourceEnum | null>
-              options={[
-                { value: null, label: "Tất cả" },
-                ...sourceOptions,
-              ]}
+              options={[{ value: null, label: "Tất cả" }, ...sourceOptions]}
               value={filter.source ?? null}
               onChange={(val) =>
                 setFilter((prev) => ({

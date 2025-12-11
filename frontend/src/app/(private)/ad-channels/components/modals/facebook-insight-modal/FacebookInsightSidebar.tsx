@@ -1,7 +1,7 @@
 "use client"
 
-import { FacebookAd } from "@/features/facebook/types"
-import { CampaignChildrenResult } from "@/features/marketing/facebook-campaign/dto/get-campaign-children.dto"
+import type { FacebookAd } from "@/features/facebook/types"
+import { type CampaignChildrenResult } from "@/features/marketing/facebook-campaign/dto/get-campaign-children.dto"
 import { useCampaignChildrenQuery } from "@/hooks/queries/infinite/useCampaignsQuery"
 import { LuFile as File, LuFolder as Folder, LuFolderOpen as FolderOpen } from "react-icons/lu"
 import { useMemo, useState } from "react"

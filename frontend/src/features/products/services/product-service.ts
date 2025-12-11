@@ -46,4 +46,3 @@ export async function updateProduct(id: string, dto: UpdateProductDto): Promise<
 export async function deleteProduct(id: string): Promise<void> {
   return httpRequest(`/products/${id}`, { method: "DELETE" })
 }
-

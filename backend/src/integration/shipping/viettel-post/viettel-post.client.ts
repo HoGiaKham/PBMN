@@ -14,7 +14,9 @@ export class ViettelPostClient {
   ) {
     const baseUrl = this.configService.get<string>("VIETTEL_POST_BASE_URL");
     if (!baseUrl) {
-      throw new Error("VIETTEL_POST_BASE_URL is required in environment variables");
+      throw new Error(
+        "VIETTEL_POST_BASE_URL is required in environment variables",
+      );
     }
     this.baseUrl = baseUrl;
   }
@@ -44,4 +46,3 @@ export class ViettelPostClient {
     return res.data;
   }
 }
-

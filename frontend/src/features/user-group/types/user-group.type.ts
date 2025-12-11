@@ -1,5 +1,5 @@
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
-import { User } from "@/features/user/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { User } from "@/features/user/types"
 
 export enum UserGroupType {
   DIGITAL_MARKETING = "digital_marketing",
@@ -39,4 +39,3 @@ export interface UserGroupMember extends IdentifiableEntity, TimestampedEntity {
   addedBy?: string | null
   addedByUser?: User | null
 }
-

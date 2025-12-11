@@ -31,8 +31,9 @@ const vietnamesePhoneSchema = z
       return patterns.some((pattern) => pattern.test(sanitized))
     },
     {
-      message: "Số điện thoại không hợp lệ. Vui lòng nhập số điện thoại Việt Nam (ví dụ: 0988888888, +84988888888)",
-    }
+      message:
+        "Số điện thoại không hợp lệ. Vui lòng nhập số điện thoại Việt Nam (ví dụ: 0988888888, +84988888888)",
+    },
   )
 
 /**
@@ -77,7 +78,8 @@ export const orderFormSchema = z.object({
     .array(orderItemSchema)
     .min(1, "Vui lòng thêm ít nhất 1 sản phẩm")
     .refine(
-      (items) => items.some((item) => item.productId && item.title && item.quantity > 0 && item.price >= 0),
+      (items) =>
+        items.some((item) => item.productId && item.title && item.quantity > 0 && item.price >= 0),
       "Vui lòng thêm ít nhất 1 sản phẩm hợp lệ",
     ),
 
@@ -89,10 +91,13 @@ export const orderFormSchema = z.object({
 
   // Shipping Config (optional - chỉ dùng khi tạo đơn từ telesales)
   shippingConfigId: z.string().optional().default(""),
-  providerConfig: z.object({
-    shopId: z.string().optional().default(""),
-    serviceTypeId: z.number().optional(),
-  }).optional().default({ shopId: "" }),
+  providerConfig: z
+    .object({
+      shopId: z.string().optional().default(""),
+      serviceTypeId: z.number().optional(),
+    })
+    .optional()
+    .default({ shopId: "" }),
 
   // Pick address fields (optional - chỉ dùng khi tạo shipment)
   pickName: z.string().optional().default(""),
@@ -111,4 +116,3 @@ export const orderFormSchema = z.object({
 })
 
 export type OrderFormSchema = z.infer<typeof orderFormSchema>
-

@@ -5,7 +5,7 @@ import FacebookCustomerActionButtons from "./FacebookCustomerActionButtons"
 import FacebookCustomerActionFAQ from "./FacebookCustomerActionFAQ"
 import FacebookCustomerActionQuickReplies from "./FacebookCustomerActionQuickReplies"
 import { CustomerAction } from "./type"
-import { WelcomeMessageState } from "./useWelcomeMessageState"
+import type { WelcomeMessageState } from "./useWelcomeMessageState"
 
 type Props = {
   state: WelcomeMessageState

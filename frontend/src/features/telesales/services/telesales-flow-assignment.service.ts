@@ -1,5 +1,5 @@
 import { httpRequest } from "@/lib/server"
-import {
+import type {
   AssignmentFlowChannelOption,
   TelesalesFlowAssignment,
   TelesalesFlowAssignmentDetail,
@@ -73,4 +73,3 @@ export async function updateFlowUserAssignment(
     body: { enabled, ...(canReceiveTasks !== undefined && { canReceiveTasks }) },
   })
 }
-

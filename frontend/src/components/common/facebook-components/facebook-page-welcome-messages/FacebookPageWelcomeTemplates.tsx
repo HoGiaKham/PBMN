@@ -4,7 +4,7 @@ import {
   deletePageWelcomeMessage,
   getPageWelcomeMessages,
 } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
-import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
+import type { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import { useEffect, useState } from "react"
 import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
 

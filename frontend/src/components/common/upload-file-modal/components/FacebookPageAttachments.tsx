@@ -1,14 +1,11 @@
 "use client"
 
-import {
-  getPageAttachments,
-  uploadFacebookMessageAttachments,
-  UploadFileMetadata,
-} from "@/features/facebook/services/facebook-attachments.service"
+import { getPageAttachments, uploadFacebookMessageAttachments } from "@/features/facebook/services/facebook-attachments.service"
+import type { UploadFileMetadata } from "@/features/facebook/services/facebook-attachments.service"
 import { PAGE_ATTACHMENTS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
 import { getPublicUrl, getRelativePath } from "@/lib/server/getPublicUrl"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import { useQuery } from "@tanstack/react-query"
 import Image from "next/image"
 import { useCallback, useRef, useState } from "react"

@@ -4,17 +4,17 @@ import SearchInput from "@/components/common/form/SearchInput"
 import InfiniteFooter from "@/components/common/InfiniteFooter"
 import { showToast } from "@/components/common/ToastMessage"
 import { useSocket } from "@/context/SocketContext"
-import { Account } from "@/features/account/types"
+import type { Account } from "@/features/account/types"
 import { updateAccountChannelRoles } from "@/features/channel/services/channel-service"
-import { FacebookPageWithStatus } from "@/features/channel/types"
+import type { FacebookPageWithStatus } from "@/features/channel/types"
 import { connectFacebookPages } from "@/features/facebook/services/facebook-service"
 import { useFacebookPagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookPagesQuery"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
-import {
+import type {
   FacebookSyncStatusUpdate,
   FacebookWebhookStatusUpdate,
-  useFacebookSyncStatus,
 } from "@/hooks/useFacebookSyncStatus"
+import { useFacebookSyncStatus } from "@/hooks/useFacebookSyncStatus"
 import { AccountChannelRole } from "@/lib/shared/enums"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import ConnectionActionButtons from "../ConnectionActionButtons"
@@ -65,9 +65,11 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
 
   // Đơn giản: Map<pageId, boolean> - true = connect, false = disconnect
   const [pendingChanges, setPendingChanges] = useState<Map<string, boolean>>(new Map())
-  
+
   // Ad Owner role pending changes: Map<accountChannelId, boolean>
-  const [adOwnerPendingChanges, setAdOwnerPendingChanges] = useState<Map<string, boolean>>(new Map())
+  const [adOwnerPendingChanges, setAdOwnerPendingChanges] = useState<Map<string, boolean>>(
+    new Map(),
+  )
   const [adOwnerApplying, setAdOwnerApplying] = useState(false)
 
   // Track search query
@@ -412,9 +414,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
     const removeIds: string[] = []
 
     for (const [accountChannelId, selected] of entries) {
-      const page = filteredPages.find(
-        (item) => item.accountChannelId === accountChannelId,
-      )
+      const page = filteredPages.find((item) => item.accountChannelId === accountChannelId)
       if (!page) continue
       const roles = Array.isArray(page.roles) ? page.roles : []
       const original = roles.includes(AccountChannelRole.AD_OWNER)
@@ -778,7 +778,7 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                       : undefined
                   const adOwnerSelected =
                     accountChannelId !== undefined
-                      ? pendingAdOwnerValue ?? originalAdOwnerApplied
+                      ? (pendingAdOwnerValue ?? originalAdOwnerApplied)
                       : false
                   const adOwnerHasChanges =
                     accountChannelId !== undefined && pendingAdOwnerValue !== undefined
@@ -806,7 +806,8 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                                 showToast({
                                   status: "default",
                                   title: "Vui lòng áp dụng kết nối trước",
-                                  content: "Vui lòng áp dụng kết nối trang trước khi chọn quyền quảng cáo.",
+                                  content:
+                                    "Vui lòng áp dụng kết nối trang trước khi chọn quyền quảng cáo.",
                                 })
                                 return
                               }

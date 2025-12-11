@@ -146,7 +146,7 @@ export default function LazySelectDropdown<T>({
               "presence-slide-top",
               state === "enter" && "presence-slide-top--enter",
               state === "exit" && "presence-slide-top--exit",
-              styles.popup
+              styles.popup,
             )}
           >
             {searchable && (

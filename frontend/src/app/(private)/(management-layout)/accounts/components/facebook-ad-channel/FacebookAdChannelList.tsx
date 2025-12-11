@@ -4,11 +4,11 @@ import InfiniteFooter from "@/components/common/InfiniteFooter"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
 import { showToast } from "@/components/common/ToastMessage"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
-import { Account } from "@/features/account/types"
-import { AdChannel } from "@/features/channel/types"
+import type { Account } from "@/features/account/types"
+import type { AdChannel } from "@/features/channel/types"
 import { connectFacebookAdAccounts } from "@/features/facebook/services/facebook-service"
 import { updateAccountAdChannelRoles } from "@/features/channel/services/ad-channel-service"
-import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
+import type { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import { useFacebookAdAccountsInfiniteQuery } from "@/hooks/queries/infinite/useFacebookAdAccountQuery"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import FacebookAdChannelItem from "./FacebookAdChannelItem"
@@ -32,19 +32,12 @@ export default function FacebookAdChannelList({ account }: Props) {
   const accountId = account?.id
   const accessToken = account?.accountUsers?.[0]?.accessToken
 
-  const {
-    data,
-    refetch,
-    hasNextPage,
-    fetchNextPage,
-    isFetchingNextPage,
-    isLoading,
-    isFetching,
-  } = useFacebookAdAccountsInfiniteQuery({
-    internalAccountId: accountId,
-    accessToken,
-    limit: 100,
-  })
+  const { data, refetch, hasNextPage, fetchNextPage, isFetchingNextPage, isLoading, isFetching } =
+    useFacebookAdAccountsInfiniteQuery({
+      internalAccountId: accountId,
+      accessToken,
+      limit: 100,
+    })
 
   const [openModalWorkflow, setOpenModalWorkflow] = useState<boolean>(false)
   const [selectedAdChannel, setSelectedAdChannel] = useState<AdChannel | null>(null)
@@ -126,7 +119,10 @@ export default function FacebookAdChannelList({ account }: Props) {
   }, [])
 
   const hasCostSelectableItems = useMemo(
-    () => filteredAdAccounts.some((accountItem) => accountItem.adChannel && accountItem.initialConnected),
+    () =>
+      filteredAdAccounts.some(
+        (accountItem) => accountItem.adChannel && accountItem.initialConnected,
+      ),
     [filteredAdAccounts],
   )
 
@@ -690,9 +686,7 @@ export default function FacebookAdChannelList({ account }: Props) {
             </thead>
             <tbody>
               {visibleLoading && filteredAdAccounts.length === 0 ? (
-                <FacebookAdChannelSkeletonRows
-                  taskKeys={Object.keys(AD_ACCOUNT_TASK_INFO)}
-                />
+                <FacebookAdChannelSkeletonRows taskKeys={Object.keys(AD_ACCOUNT_TASK_INFO)} />
               ) : (
                 filteredAdAccounts.map((acc) => {
                   const accountAdChannelId = acc.adChannel?.accountAdChannelId
@@ -705,7 +699,7 @@ export default function FacebookAdChannelList({ account }: Props) {
                       : undefined
                   const costSelected =
                     accountAdChannelId !== undefined
-                      ? pendingCostValue ?? originalCostApplied
+                      ? (pendingCostValue ?? originalCostApplied)
                       : false
                   const costHasChanges =
                     accountAdChannelId !== undefined && pendingCostValue !== undefined
@@ -727,11 +721,11 @@ export default function FacebookAdChannelList({ account }: Props) {
                       onCostSelectionChange={
                         costSelectionEnabled && accountAdChannelId !== undefined
                           ? (next) =>
-                            handleCostSelectionChange(
-                              accountAdChannelId,
-                              next,
-                              originalCostApplied,
-                            )
+                              handleCostSelectionChange(
+                                accountAdChannelId,
+                                next,
+                                originalCostApplied,
+                              )
                           : undefined
                       }
                     />

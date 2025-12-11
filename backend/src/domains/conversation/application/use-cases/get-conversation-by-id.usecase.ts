@@ -40,4 +40,3 @@ export class GetConversationByIdUseCase {
     return conversationWithClicks;
   }
 }
-

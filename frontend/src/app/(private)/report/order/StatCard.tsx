@@ -1,6 +1,6 @@
 "use client"
 
-import { IconType } from "react-icons"
+import type { IconType } from "react-icons"
 import clsx from "clsx"
 import { IoCaretDown, IoCaretUp } from "react-icons/io5"
 
@@ -16,7 +16,10 @@ interface StatCardProps {
   className?: string
 }
 
-const colorStyles: Record<NonNullable<StatCardProps["color"]>, { card: string; icon: string; accent: string }> = {
+const colorStyles: Record<
+  NonNullable<StatCardProps["color"]>,
+  { card: string; icon: string; accent: string }
+> = {
   blue: {
     card: "bg-gradient-to-br from-blue-600 via-blue-500 to-blue-600 text-white",
     icon: "bg-white/15 text-white",
@@ -64,7 +67,9 @@ export default function StatCard({
           <p className="text-xs font-semibold uppercase tracking-wide text-white/90">{title}</p>
           <h2 className="text-3xl font-bold tracking-tight">{value}</h2>
         </div>
-        <div className={clsx("flex h-12 w-12 items-center justify-center rounded-full", colors.icon)}>
+        <div
+          className={clsx("flex h-12 w-12 items-center justify-center rounded-full", colors.icon)}
+        >
           <Icon size={26} />
         </div>
       </div>
@@ -79,7 +84,9 @@ export default function StatCard({
           )}
           {secondaryLabel && (
             <div className="flex items-center justify-between rounded-md border border-white/10 bg-white/5 px-3 py-2">
-              <span className="uppercase tracking-wide text-xs text-white/90">{secondaryLabel}</span>
+              <span className="uppercase tracking-wide text-xs text-white/90">
+                {secondaryLabel}
+              </span>
               <span className="font-medium text-white/90 flex gap-1 items-center">
                 {secondaryValue?.isPositive ? <IoCaretUp /> : <IoCaretDown />}
                 {secondaryValue?.value.toFixed(1)}%
@@ -93,4 +100,3 @@ export default function StatCard({
     </div>
   )
 }
-

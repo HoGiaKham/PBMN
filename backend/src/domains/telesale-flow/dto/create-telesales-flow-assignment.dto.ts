@@ -103,4 +103,3 @@ export class CreateTelesalesFlowAssignmentDto {
   @Type(() => UserResponsibilityDto)
   userResponsibilities?: UserResponsibilityDto[];
 }
-

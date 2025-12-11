@@ -26,7 +26,12 @@ export class ResolveUserPoolUseCase {
    * Execute use case: Resolve user pool từ flowId hoặc channelId
    */
   async execute(dto: ResolveUserPoolDto): Promise<ResolvedUserPool> {
-    const { flowId, channelId, isExistingCustomer = false, existingGroupUserId } = dto;
+    const {
+      flowId,
+      channelId,
+      isExistingCustomer = false,
+      existingGroupUserId,
+    } = dto;
 
     // ============================================
     // 1. TÌM FLOW TỪ FLOWID HOẶC CHANNELID
@@ -79,7 +84,10 @@ export class ResolveUserPoolUseCase {
     let eligibleGroupIds: string[] = [];
 
     // Nếu có groupTypes trong config, filter users theo groupTypes
-    if (initialStatusResult?.groupTypes && initialStatusResult.groupTypes.length > 0) {
+    if (
+      initialStatusResult?.groupTypes &&
+      initialStatusResult.groupTypes.length > 0
+    ) {
       const allowedGroupTypes = new Set(initialStatusResult.groupTypes);
 
       // Filter groups theo groupType
@@ -160,4 +168,3 @@ export class ResolveUserPoolUseCase {
     };
   }
 }
-

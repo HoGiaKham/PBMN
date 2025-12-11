@@ -67,8 +67,8 @@ export class CreateOrUpdateConversationUseCase {
           unreadCount: data.unreadCount ?? 0,
           lastMessageAt:
             data.lastMessageAt &&
-              existing.lastMessageAt &&
-              existing.lastMessageAt < data.lastMessageAt
+            existing.lastMessageAt &&
+            existing.lastMessageAt < data.lastMessageAt
               ? data.lastMessageAt
               : existing.lastMessageAt,
           userName: data.userName,
@@ -94,7 +94,9 @@ export class CreateOrUpdateConversationUseCase {
           direction: data.direction || "inbound",
         });
 
-        const result = await this.getConversationByIdUseCase.execute(insertResult.identifiers[0].id);
+        const result = await this.getConversationByIdUseCase.execute(
+          insertResult.identifiers[0].id,
+        );
         if (!result) throw new Error("Failed to retrieve created conversation");
         return result;
       } catch (error: any) {
@@ -131,8 +133,8 @@ export class CreateOrUpdateConversationUseCase {
                 unreadCount: data.unreadCount ?? 0,
                 lastMessageAt:
                   data.lastMessageAt &&
-                    existingConversation.lastMessageAt &&
-                    existingConversation.lastMessageAt < data.lastMessageAt
+                  existingConversation.lastMessageAt &&
+                  existingConversation.lastMessageAt < data.lastMessageAt
                     ? data.lastMessageAt
                     : existingConversation.lastMessageAt,
                 userName: data.userName,
@@ -140,7 +142,9 @@ export class CreateOrUpdateConversationUseCase {
                 isRead: (data.unreadCount ?? 0) > 0 ? false : true,
               },
             );
-            const result = await this.getConversationByIdUseCase.execute(existingConversation.id);
+            const result = await this.getConversationByIdUseCase.execute(
+              existingConversation.id,
+            );
             if (!result)
               throw new Error("Failed to retrieve updated conversation");
             return result;
@@ -158,4 +162,3 @@ export class CreateOrUpdateConversationUseCase {
     }
   }
 }
-

@@ -2,7 +2,7 @@
 
 import { FiLoader, FiSearch } from "react-icons/fi"
 import Image from "next/image"
-import { AssignmentFlowChannelOption } from "@/features/telesales/types"
+import type { AssignmentFlowChannelOption } from "@/features/telesales/types"
 import { getFacebookPictureUrl } from "@/lib/constants/facebook"
 
 type ChannelListProps = {
@@ -82,7 +82,9 @@ export default function ChannelList({
           <div className="divide-y divide-line">
             {channels.map((channel) => {
               const isSelected = selectedChannelIds.includes(channel.channelId)
-              const avatarUrl = channel.providerId ? getFacebookPictureUrl(channel.providerId, "large") : null
+              const avatarUrl = channel.providerId
+                ? getFacebookPictureUrl(channel.providerId, "large")
+                : null
               return (
                 <button
                   key={channel.channelId}
@@ -126,4 +128,3 @@ export default function ChannelList({
     </div>
   )
 }
-

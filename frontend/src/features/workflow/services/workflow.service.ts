@@ -1,7 +1,7 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { Workflow } from "../types"
-import { HttpResult } from "@/lib/shared/types"
-import { SchedulerJobInfo } from "../types/scheduler-job-info.type"
+import type { Workflow } from "../types"
+import type { HttpResult } from "@/lib/shared/types"
+import type { SchedulerJobInfo } from "../types/scheduler-job-info.type"
 
 /**
  * Lấy toàn bộ schedulers đang chạy

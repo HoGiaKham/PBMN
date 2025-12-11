@@ -1,4 +1,9 @@
-import { Inject, Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import {
+  Inject,
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource, EntityManager } from "typeorm";
 import { ProductEntity } from "../../domain/entities/product.entity";
@@ -21,7 +26,9 @@ export class DeductProductsQuantityUseCase {
     totalDeducted: number;
   }> {
     if (!dto.items || dto.items.length === 0) {
-      throw new BadRequestException("Danh sách sản phẩm cần trừ số lượng không được rỗng");
+      throw new BadRequestException(
+        "Danh sách sản phẩm cần trừ số lượng không được rỗng",
+      );
     }
 
     return this.dataSource.transaction(async (manager: EntityManager) => {
@@ -67,7 +74,7 @@ export class DeductProductsQuantityUseCase {
       // Bước 2: Nếu tất cả đều hợp lệ, thực hiện trừ số lượng
       for (const { product, item } of productChecks) {
         const newQuantity = (product.quantity || 0) - item.quantity;
-        
+
         await productRepo.update(item.productId, {
           quantity: newQuantity,
         });
@@ -96,4 +103,3 @@ export class DeductProductsQuantityUseCase {
     });
   }
 }
-

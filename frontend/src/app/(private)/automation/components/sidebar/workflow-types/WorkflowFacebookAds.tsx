@@ -6,7 +6,7 @@ import { BASE_LABEL_CLASS, CurrencyInputVi, QuantityInputVi } from "@/components
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import TimePicker from "@/components/common/form/TimePicker"
 import { DEVICE_PLATFORM_OPTIONS } from "@/features/facebook/types"
-import { FacebookAdsConfig, Workflow } from "@/features/workflow/types"
+import type { FacebookAdsConfig, Workflow } from "@/features/workflow/types"
 import { geoToLocations, locationsToGeo } from "@/lib/server/mapFacebookGeoLocation"
 import clsx from "clsx"
 import { useEffect, useState } from "react"

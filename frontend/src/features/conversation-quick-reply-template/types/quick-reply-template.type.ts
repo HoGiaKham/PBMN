@@ -14,9 +14,7 @@ export interface MessageAttachment {
 
 import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
-export interface TemplateMessage
-  extends Partial<IdentifiableEntity>,
-    Partial<TimestampedEntity> {
+export interface TemplateMessage extends Partial<IdentifiableEntity>, Partial<TimestampedEntity> {
   text?: string
   attachments?: MessageAttachment[]
   order: number

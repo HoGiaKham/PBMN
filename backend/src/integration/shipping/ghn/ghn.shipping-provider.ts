@@ -40,13 +40,17 @@ export class GHNShippingProvider implements ShippingProviderPort {
     private readonly printLabelUC: PrintLabelUseCase,
     @Inject(IntegrationConfigRepositoryToken)
     private readonly configRepository: IIntegrationConfigRepository,
-  ) { }
+  ) {}
 
-  async createShipment(payload: CreateShipmentPayload<GHNProviderMetadata>): Promise<ShipmentResult> {
+  async createShipment(
+    payload: CreateShipmentPayload<GHNProviderMetadata>,
+  ): Promise<ShipmentResult> {
     return this.createOrderUC.execute(payload);
   }
 
-  async getTrackingStatus(payload: GetTrackingStatusPayload): Promise<TrackingResult> {
+  async getTrackingStatus(
+    payload: GetTrackingStatusPayload,
+  ): Promise<TrackingResult> {
     const metadata = (payload as any).providerMetadata as GHNProviderMetadata;
 
     if (!metadata?.token) {
@@ -64,9 +68,7 @@ export class GHNShippingProvider implements ShippingProviderPort {
     return this.cancelOrderUC.execute(payload);
   }
 
-  async calculateFee(
-    payload: CalculateFeePayload,
-  ): Promise<FeeResult> {
+  async calculateFee(payload: CalculateFeePayload): Promise<FeeResult> {
     // Map payload từ DTO chung sang format GHN
     let fromDistrictId: number | undefined;
     let fromWardCode: string | undefined;
@@ -80,9 +82,10 @@ export class GHNShippingProvider implements ShippingProviderPort {
       fromWardCode = payload.fromWardId;
     } else if (payload.fromDistrictIdProvider && payload.fromWardCodeProvider) {
       // Fallback: Sử dụng GHN IDs trực tiếp nếu có
-      fromDistrictId = typeof payload.fromDistrictIdProvider === "number"
-        ? payload.fromDistrictIdProvider
-        : parseInt(String(payload.fromDistrictIdProvider)) || undefined;
+      fromDistrictId =
+        typeof payload.fromDistrictIdProvider === "number"
+          ? payload.fromDistrictIdProvider
+          : parseInt(String(payload.fromDistrictIdProvider)) || undefined;
       fromWardCode = payload.fromWardCodeProvider;
     }
 
@@ -93,9 +96,10 @@ export class GHNShippingProvider implements ShippingProviderPort {
       toWardCode = payload.toWardId;
     } else if (payload.toDistrictIdProvider && payload.toWardCodeProvider) {
       // Fallback: Sử dụng GHN IDs trực tiếp nếu có
-      toDistrictId = typeof payload.toDistrictIdProvider === "number"
-        ? payload.toDistrictIdProvider
-        : parseInt(String(payload.toDistrictIdProvider)) || undefined;
+      toDistrictId =
+        typeof payload.toDistrictIdProvider === "number"
+          ? payload.toDistrictIdProvider
+          : parseInt(String(payload.toDistrictIdProvider)) || undefined;
       toWardCode = payload.toWardCodeProvider;
     }
 
@@ -138,13 +142,13 @@ export class GHNShippingProvider implements ShippingProviderPort {
       width: payload.width || 20,
       items: hasItems(payload.items)
         ? payload.items.map((item) => ({
-          title: item.name, // CalculateFeePayload uses name, convert to title for CalculateFeeDto
-          quantity: item.quantity,
-          height: item.height || 20,
-          weight: item.weight || 0,
-          length: item.length || 20,
-          width: item.width || 20,
-        }))
+            title: item.name, // CalculateFeePayload uses name, convert to title for CalculateFeeDto
+            quantity: item.quantity,
+            height: item.height || 20,
+            weight: item.weight || 0,
+            length: item.length || 20,
+            width: item.width || 20,
+          }))
         : [],
       token: metadata.token,
       shopId: metadata.shopId,
@@ -168,4 +172,3 @@ export class GHNShippingProvider implements ShippingProviderPort {
     return this.printLabelUC.execute(payload);
   }
 }
-

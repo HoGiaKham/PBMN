@@ -37,9 +37,11 @@ export class ViettelPostShippingProvider implements ShippingProviderPort {
     private readonly printLabelUC: PrintLabelUseCase,
     @Inject(ConfigService)
     private readonly configService: ConfigService,
-  ) { } 
+  ) {}
 
-  async createShipment(payload: CreateShipmentPayload<VTPProviderMetadata>): Promise<ShipmentResult> {
+  async createShipment(
+    payload: CreateShipmentPayload<VTPProviderMetadata>,
+  ): Promise<ShipmentResult> {
     return this.createOrderUC.execute(payload);
   }
 
@@ -47,8 +49,13 @@ export class ViettelPostShippingProvider implements ShippingProviderPort {
     payload: GetTrackingStatusPayload,
   ): Promise<TrackingResult> {
     // Lấy token từ metadata hoặc env
-    const metadata = (payload as any).providerMetadata as VTPProviderMetadata | undefined;
-    const token = metadata?.token || this.configService.get<string>("VIETTEL_POST_TOKEN") || "";
+    const metadata = (payload as any).providerMetadata as
+      | VTPProviderMetadata
+      | undefined;
+    const token =
+      metadata?.token ||
+      this.configService.get<string>("VIETTEL_POST_TOKEN") ||
+      "";
 
     return this.trackingUC.execute({
       orderCode: payload.trackingCode,
@@ -60,9 +67,7 @@ export class ViettelPostShippingProvider implements ShippingProviderPort {
     return this.cancelOrderUC.execute(payload);
   }
 
-  async calculateFee(
-    payload: CalculateFeePayload,
-  ): Promise<FeeResult> {
+  async calculateFee(payload: CalculateFeePayload): Promise<FeeResult> {
     // Note: calculateFeeUC sẽ cần được cập nhật để handle CalculateFeePayload
     // Tạm thời giữ nguyên implementation hiện tại
     return this.calculateFeeUC.execute(payload as any);
@@ -73,7 +78,10 @@ export class ViettelPostShippingProvider implements ShippingProviderPort {
     throw new Error("ViettelPost updateShipment not implemented yet");
   }
 
-  async getConfig(payload: { configId: string; token: string }): Promise<ConfigResult> {
+  async getConfig(payload: {
+    configId: string;
+    token: string;
+  }): Promise<ConfigResult> {
     if (!payload.token) {
       throw new Error("ViettelPost token is required");
     }
@@ -84,4 +92,3 @@ export class ViettelPostShippingProvider implements ShippingProviderPort {
     return this.printLabelUC.execute(payload);
   }
 }
-

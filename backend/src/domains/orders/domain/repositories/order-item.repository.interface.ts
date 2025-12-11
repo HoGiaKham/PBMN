@@ -11,4 +11,3 @@ export interface IOrderItemRepository {
 
   deleteByOrderId(orderId: string): Promise<void>;
 }
-

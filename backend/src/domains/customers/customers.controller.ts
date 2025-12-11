@@ -39,7 +39,7 @@ export class CustomersController {
 
   /**
    * Lấy danh sách customers với phân trang và filter
-   * 
+   *
    * @route GET /customers
    * @query GetCustomerDto - Các tham số filter và phân trang
    * @query source - Nguồn khách hàng (FACEBOOK, WEBSITE, MANUAL, etc.)
@@ -50,7 +50,7 @@ export class CustomersController {
    * @query page - Số trang (mặc định: 1)
    * @query limit - Số lượng items mỗi trang (mặc định: 20)
    * @returns Danh sách customers với phân trang
-   * 
+   *
    * @example
    * GET /customers?source=FACEBOOK&status=ACTIVE&page=1&limit=20
    * GET /customers?search=Nguyễn Văn A&hasMultiplePhones=true
@@ -62,11 +62,11 @@ export class CustomersController {
 
   /**
    * Lấy thông tin chi tiết customer theo ID
-   * 
+   *
    * @route GET /customers/:id
    * @param id - ID của customer (UUID)
    * @returns Customer với đầy đủ thông tin
-   * 
+   *
    * @example
    * GET /customers/uuid-123
    */
@@ -77,11 +77,11 @@ export class CustomersController {
 
   /**
    * Tạo customer mới
-   * 
+   *
    * @route POST /customers
    * @body CreateCustomerDto - Thông tin customer cần tạo
    * @returns Customer vừa được tạo
-   * 
+   *
    * @example
    * POST /customers
    * Body: {
@@ -102,12 +102,12 @@ export class CustomersController {
 
   /**
    * Cập nhật thông tin customer
-   * 
+   *
    * @route PUT /customers/:id
    * @param id - ID của customer cần cập nhật
    * @body UpdateCustomerDto - Thông tin customer cần cập nhật
    * @returns Customer đã được cập nhật
-   * 
+   *
    * @example
    * PUT /customers/uuid-123
    * Body: {
@@ -123,11 +123,11 @@ export class CustomersController {
 
   /**
    * Xóa customer
-   * 
+   *
    * @route DELETE /customers/:id
    * @param id - ID của customer cần xóa
    * @returns Kết quả xóa (success: boolean)
-   * 
+   *
    * @example
    * DELETE /customers/uuid-123
    */
@@ -139,19 +139,19 @@ export class CustomersController {
 
   /**
    * Tìm kiếm customers theo số điện thoại (fuzzy search)
-   * 
+   *
    * @route POST /customers/lookup
    * @body LookupCustomerDto - Số điện thoại cần tìm
    * @returns Danh sách customers có số điện thoại gần giống
-   * 
+   *
    * @description
    * Tìm kiếm các customer có số điện thoại gần giống với số được cung cấp.
    * Hỗ trợ tìm kiếm theo các biến thể của số điện thoại (international, national, raw format).
-   * 
+   *
    * @example
    * POST /customers/lookup
    * Body: { "phone": "0901234567" }
-   * 
+   *
    * Response: [
    *   {
    *     "id": "uuid-1",

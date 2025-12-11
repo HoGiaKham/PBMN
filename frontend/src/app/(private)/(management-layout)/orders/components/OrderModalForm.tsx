@@ -15,7 +15,12 @@ type OrderModalFormProps = {
   onSuccess?: (order: Order) => void
 }
 
-export default function OrderModalForm({ orderId, isOpen, onClose, onSuccess }: OrderModalFormProps) {
+export default function OrderModalForm({
+  orderId,
+  isOpen,
+  onClose,
+  onSuccess,
+}: OrderModalFormProps) {
   // Fetch all products for the order form
   const { data: productsData } = useQuery({
     queryKey: ["products", "all-for-order"],
@@ -40,11 +45,7 @@ export default function OrderModalForm({ orderId, isOpen, onClose, onSuccess }: 
   }, [productsData])
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Chi tiết đơn hàng"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="Chi tiết đơn hàng">
       <OrderForm
         orderId={orderId}
         availableProducts={availableProducts}

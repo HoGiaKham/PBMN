@@ -31,4 +31,3 @@ export interface FeeResult {
   fee: number;
   raw?: any;
 }
-

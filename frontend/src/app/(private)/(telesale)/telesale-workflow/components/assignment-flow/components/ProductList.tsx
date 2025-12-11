@@ -1,7 +1,7 @@
 "use client"
 
 import { FiLoader, FiSearch } from "react-icons/fi"
-import { Product } from "@/features/products/types/product.types"
+import type { Product } from "@/features/products/types/product.types"
 
 type ProductListProps = {
   products: Product[]
@@ -97,9 +97,7 @@ export default function ProductList({
                   }`}
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-slate-900 truncate">
-                      {product.name}
-                    </p>
+                    <p className="text-sm font-medium text-slate-900 truncate">{product.name}</p>
                     <div className="flex items-center gap-2 mt-1">
                       {product.price !== undefined && (
                         <p className="text-xs text-slate-600 font-medium">
@@ -109,9 +107,7 @@ export default function ProductList({
                       {product.category && (
                         <>
                           <span className="text-xs text-slate-400">•</span>
-                          <p className="text-xs text-slate-500 truncate">
-                            {product.category.name}
-                          </p>
+                          <p className="text-xs text-slate-500 truncate">{product.category.name}</p>
                         </>
                       )}
                       {product.unit && (
@@ -141,4 +137,3 @@ export default function ProductList({
     </div>
   )
 }
-

@@ -147,7 +147,9 @@ export function formatCreateOrderDto({
   } = formData
 
   // Filter valid products
-  const validProducts = products.filter((p) => p.productId && p.title && p.quantity > 0 && p.price >= 0)
+  const validProducts = products.filter(
+    (p) => p.productId && p.title && p.quantity > 0 && p.price >= 0,
+  )
 
   return {
     orderType,
@@ -213,7 +215,11 @@ export function formatCreateOrderDto({
  * Format form data thành UpdateOrderDto
  * Đảm bảo tất cả types đúng
  */
-export function formatUpdateOrderDto({ formData, customerId, shipmentData }: UpdateParams): UpdateOrderDto {
+export function formatUpdateOrderDto({
+  formData,
+  customerId,
+  shipmentData,
+}: UpdateParams): UpdateOrderDto {
   const {
     name,
     phone,
@@ -242,7 +248,9 @@ export function formatUpdateOrderDto({ formData, customerId, shipmentData }: Upd
   } = formData
 
   // Filter valid products
-  const validProducts = products.filter((p) => p.productId && p.title && p.quantity > 0 && p.price >= 0)
+  const validProducts = products.filter(
+    (p) => p.productId && p.title && p.quantity > 0 && p.price >= 0,
+  )
 
   return {
     ...(customerId && { customerId }),
@@ -293,7 +301,7 @@ export function formatUpdateOrderDto({ formData, customerId, shipmentData }: Upd
       providerProvinceId: shipmentData.providerProvinceId,
       providerDistrictId: shipmentData.providerDistrictId,
       providerWardId: shipmentData.providerWardId,
-      shipmentItems: shipmentData.shipmentItems.map(item => ({
+      shipmentItems: shipmentData.shipmentItems.map((item) => ({
         title: item.title,
         quantity: Number(item.quantity),
         price: Number(item.price),

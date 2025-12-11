@@ -7,4 +7,3 @@ export interface UpdateShipmentResult {
   message?: string;
   raw?: any; // vendor raw response (optional)
 }
-

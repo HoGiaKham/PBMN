@@ -1,4 +1,3 @@
-
 /**
  * User info trong group
  */
@@ -95,4 +94,3 @@ export class TelesalesUserSettingsResponseDto {
    */
   statuses: StatusDto[];
 }
-

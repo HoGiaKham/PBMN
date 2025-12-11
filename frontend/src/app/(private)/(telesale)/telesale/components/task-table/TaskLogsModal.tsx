@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react"
 import { getTaskLogs } from "@/features/telesales/services/telesales-task.service"
-import { TelesalesTaskLog } from "@/features/telesales/types"
+import type { TelesalesTaskLog } from "@/features/telesales/types"
 import { formatDate } from "@/lib/server"
 import { LuLoader } from "react-icons/lu"
 import clsx from "clsx"
@@ -59,7 +59,6 @@ export default function TaskLogsModal() {
       title={`Lịch sử xử lý - ${activeLogsTask.customerName || activeLogsTask.phone || ""}`}
     >
       <div className="w-[60vw] h-[50vh] p-4 overflow-y-auto custom-scrollbar">
-
         {/* Loading */}
         {loading ? (
           <div className="flex items-center justify-center py-10">
@@ -67,7 +66,6 @@ export default function TaskLogsModal() {
             <span className="ml-2 text-sm text-gray-600">Đang tải...</span>
           </div>
         ) : error ? (
-
           // Error
           <div className="text-center py-10">
             <p className="text-red-600 text-sm">{error}</p>
@@ -78,7 +76,6 @@ export default function TaskLogsModal() {
               Thử lại
             </button>
           </div>
-
         ) : logs.length === 0 ? (
           // Empty
           <div className="text-center py-10">
@@ -93,7 +90,9 @@ export default function TaskLogsModal() {
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">Thời gian</th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">Hoạt động</th>
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">Mô tả</th>
-                  <th className="px-3 py-2 text-left font-semibold text-gray-700">Người thực hiện</th>
+                  <th className="px-3 py-2 text-left font-semibold text-gray-700">
+                    Người thực hiện
+                  </th>
                   <th className="px-3 py-2 text-center font-semibold text-gray-700">Loại</th>
                 </tr>
               </thead>
@@ -104,18 +103,18 @@ export default function TaskLogsModal() {
                       {formatDate(log.createdAt, "HH:mm dd/MM/yyyy")}
                     </td>
                     <td className="px-3 py-2">
-                      <span className={clsx(
-                        "text-sm",
-                        log.isScheduler ? "text-blue-700 font-medium" : "text-gray-800"
-                      )}>
+                      <span
+                        className={clsx(
+                          "text-sm",
+                          log.isScheduler ? "text-blue-700 font-medium" : "text-gray-800",
+                        )}
+                      >
                         {getActivityLabel(log)}
                       </span>
                     </td>
+                    <td className="px-3 py-2 text-gray-600">{log.description || "-"}</td>
                     <td className="px-3 py-2 text-gray-600">
-                      {log.description || "-"}
-                    </td>
-                    <td className="px-3 py-2 text-gray-600">
-                      {log.user ? (log.user.fullName || log.user.username || "N/A") : "-"}
+                      {log.user ? log.user.fullName || log.user.username || "N/A" : "-"}
                     </td>
                     <td className="px-3 py-2 text-center">
                       {log.isScheduler ? (

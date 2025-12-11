@@ -80,7 +80,8 @@ export class SyncCustomerFromOrderUseCase {
         await this.updateCustomerUseCase.execute(customerId, updateData);
       }
 
-      const updatedCustomer = await this.findCustomerByIdUseCase.execute(customerId);
+      const updatedCustomer =
+        await this.findCustomerByIdUseCase.execute(customerId);
       return { customerId, customer: updatedCustomer };
     }
 
@@ -114,7 +115,9 @@ export class SyncCustomerFromOrderUseCase {
 
       if (Object.keys(updateData).length > 0) {
         await this.updateCustomerUseCase.execute(customer.id, updateData);
-        const updatedCustomer = await this.findCustomerByIdUseCase.execute(customer.id);
+        const updatedCustomer = await this.findCustomerByIdUseCase.execute(
+          customer.id,
+        );
         return { customerId: updatedCustomer.id, customer: updatedCustomer };
       }
 
@@ -125,4 +128,3 @@ export class SyncCustomerFromOrderUseCase {
     return { customerId: null, customer: null };
   }
 }
-

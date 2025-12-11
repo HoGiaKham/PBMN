@@ -1,9 +1,6 @@
 "use client"
 
-import {
-  getPaymentMethodLabel,
-  getPaymentStatusLabel
-} from "@/lib/shared/enums/order.enums"
+import { getPaymentMethodLabel, getPaymentStatusLabel } from "@/lib/shared/enums/order.enums"
 import { formatCurrency } from "@/lib/shared/utils/format"
 import { memo } from "react"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
@@ -18,11 +15,9 @@ const OrderSummarySection = memo(() => {
 
   return (
     <section className="p-4">
-      <h6 className="mb-3 text-sm font-semibold text-slate-900">
-        Thông tin đơn hàng
-      </h6>
-      
-      <div className="space-y-3"> 
+      <h6 className="mb-3 text-sm font-semibold text-slate-900">Thông tin đơn hàng</h6>
+
+      <div className="space-y-3">
         {/* Financial Info */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
@@ -56,7 +51,6 @@ const OrderSummarySection = memo(() => {
             <span className="text-primary text-base">{formatCurrency(order.totalAmount)}</span>
           </div>
         </div>
- 
 
         {/* Payment Info */}
         {order.paymentStatus && (
@@ -79,27 +73,27 @@ const OrderSummarySection = memo(() => {
             <span className="text-green-600 font-semibold">{formatCurrency(order.paidAmount)}</span>
           </div>
         )}
- 
+
         {/* Notes */}
         {(order.notes || order.customerNote) && (
           <>
             <div className="border-t border-slate-200 my-2" />
-            
+
             {order.notes && (
               <div className="flex items-start gap-2">
-                <span className="text-[0.75rem] font-semibold text-slate-600 shrink-0 min-w-[140px]">Ghi chú nội bộ:</span>
-                <p className="text-[0.75rem] text-slate-900">
-                  {order.notes}
-                </p>
+                <span className="text-[0.75rem] font-semibold text-slate-600 shrink-0 min-w-[140px]">
+                  Ghi chú nội bộ:
+                </span>
+                <p className="text-[0.75rem] text-slate-900">{order.notes}</p>
               </div>
             )}
 
             {order.customerNote && (
               <div className="flex items-start gap-2">
-                <span className="text-[0.75rem] font-semibold text-slate-600 shrink-0 min-w-[140px]">Ghi chú khách hàng:</span>
-                <p className="text-[0.75rem] text-slate-900">
-                  {order.customerNote}
-                </p>
+                <span className="text-[0.75rem] font-semibold text-slate-600 shrink-0 min-w-[140px]">
+                  Ghi chú khách hàng:
+                </span>
+                <p className="text-[0.75rem] text-slate-900">{order.customerNote}</p>
               </div>
             )}
           </>
@@ -125,4 +119,3 @@ const OrderSummarySection = memo(() => {
 OrderSummarySection.displayName = "OrderSummarySection"
 
 export default OrderSummarySection
-

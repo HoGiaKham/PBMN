@@ -6,7 +6,7 @@ import { GHTK_API_ENDPOINTS } from "../constants/ghtk-api.constants";
 
 @Injectable()
 export class TrackingUseCase {
-  constructor(private client: GHTKClient) { }
+  constructor(private client: GHTKClient) {}
 
   async execute(input: TrackingDto): Promise<TrackingResult> {
     const response = await this.client.request({

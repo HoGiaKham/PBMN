@@ -1,14 +1,14 @@
 "use client"
 
-import { UploadFile } from "@/features/file-upload/types/upload-file"
+import type { UploadFile } from "@/features/file-upload/types/upload-file"
 import { useFilesQuery } from "@/hooks/queries/useFilesQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { getRuntimeConfig } from "@/lib/server"
 import { LuPlay as Play } from "react-icons/lu"
 import Image from "next/image"
 import { useEffect, useState } from "react"
-import { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { LightboxFile } from "@/components/common/modal/MediaLightbox"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 type Props = {
   onPreviewFile: (file: LightboxFile) => void

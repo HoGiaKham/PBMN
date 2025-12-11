@@ -3,7 +3,7 @@
 import { BASE_LABEL_CLASS } from "@/components/common/form"
 import Modal from "@/components/common/modal/Modal"
 import { createOrUpdatePageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
-import { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
+import type { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
 import clsx from "clsx"
 import { LuPencil as Pencil } from "react-icons/lu"
 import { useState } from "react"

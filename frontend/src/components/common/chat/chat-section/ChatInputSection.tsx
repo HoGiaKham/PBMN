@@ -4,15 +4,20 @@ import { ChatTextarea } from "@/components/common/chat/chat-section/ChatTextarea
 import { EmojiPickerButton } from "@/components/common/chat/chat-section/EmojiPickerButton"
 import { ConversationQuickReplyMessageSelector } from "@/components/common/chat/conversation-quick-reply-message"
 import ConversationTagsSelector from "@/components/common/chat/conversation-tag/ConversationTagsSelector"
-import { Channel } from "@/features/channel/types"
-import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
+import type { Channel } from "@/features/channel/types"
+import type { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import { getFacebookPictureUrl } from "@/lib/constants/facebook"
-import { FacebookMessage } from "@/features/conversation/dtos"
+import { type FacebookMessage } from "@/features/conversation/dtos"
 import { formatChatMessageTime } from "@/components/common/chat/chat-section/message-render/messageUtils"
 import Image from "next/image"
 import { memo, useMemo } from "react"
 import { IoIosArrowRoundBack, IoIosArrowRoundForward } from "react-icons/io"
-import { LuLoader as Loader2, LuReply as Reply, LuSendHorizontal as SendHorizontal, LuX as X } from "react-icons/lu"
+import {
+  LuLoader as Loader2,
+  LuReply as Reply,
+  LuSendHorizontal as SendHorizontal,
+  LuX as X,
+} from "react-icons/lu"
 import AttachmentItem from "./AttachmentItem"
 import ChatFileSelector from "./ChatFileSelector"
 
@@ -41,11 +46,11 @@ interface ChatInputSectionProps {
   onTemplateClear: () => void
   onTemplateNext: () => void
   onTemplatePrev: () => void
-  
+
   // Reply message
   replyMessage?: FacebookMessage | null
   onReplyCancel?: () => void
-  
+
   channelId?: string
   channelMetadata?: Record<string, Channel>
 }
@@ -147,7 +152,7 @@ export const ChatInputSection = memo(function ChatInputSection({
             </button>
           </div>
         )}
-        
+
         {/* Reply Message Preview - Absolute positioned */}
         {replyMessage && (
           <div className="absolute -top-10 left-0 right-0 flex items-start gap-2 z-10 bg-slate-50 border border-slate-200 rounded-t-lg px-3 py-2">
@@ -179,7 +184,7 @@ export const ChatInputSection = memo(function ChatInputSection({
             )}
           </div>
         )}
-        
+
         <div className="flex flex-col">
           {/* Textarea */}
           <div className="px-3 pt-3">

@@ -1,6 +1,6 @@
 "use client"
 
-import { TelesalesTask } from "@/features/telesales/types"
+import type { TelesalesTask } from "@/features/telesales/types"
 import { formatDate } from "@/lib/server"
 import { memo } from "react"
 import { LuPackage, LuPhone, LuUser } from "react-icons/lu"
@@ -13,7 +13,8 @@ interface ConversationTasksListProps {
 const TaskItem = memo(({ task }: { task: TelesalesTask }) => {
   const statusLabel = task.status?.label || "Chưa có trạng thái"
   const actionLabel = task.action?.label || "Chưa có hành động"
-  const assignedUserName = task.assignedUser?.fullName || task.assignedUser?.username || "Chưa phân công"
+  const assignedUserName =
+    task.assignedUser?.fullName || task.assignedUser?.username || "Chưa phân công"
 
   return (
     <div className="border-b border-line last:border-b-0">
@@ -91,7 +92,8 @@ const TaskItem = memo(({ task }: { task: TelesalesTask }) => {
               )}
               {task.metadata.channelId && (
                 <div>
-                  <span className="font-medium">Channel:</span> {task.metadata.channelId.slice(0, 8)}...
+                  <span className="font-medium">Channel:</span>{" "}
+                  {task.metadata.channelId.slice(0, 8)}...
                 </div>
               )}
             </div>
@@ -144,4 +146,3 @@ const ConversationTasksList = memo(({ tasks, loading }: ConversationTasksListPro
 ConversationTasksList.displayName = "ConversationTasksList"
 
 export default ConversationTasksList
-

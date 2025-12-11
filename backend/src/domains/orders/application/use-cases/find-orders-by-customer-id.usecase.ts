@@ -14,4 +14,3 @@ export class FindOrdersByCustomerIdUseCase {
     return this.orderRepository.findByCustomerId(customerId);
   }
 }
-

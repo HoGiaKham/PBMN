@@ -62,4 +62,3 @@ export interface IQuickReplyTemplateRepository
    */
   getMaxOrderByChannelId(channelId: string): Promise<number>;
 }
-

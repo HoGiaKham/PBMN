@@ -3,7 +3,7 @@
 import SearchInput from "@/components/common/form/SearchInput"
 import clsx from "clsx"
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Option } from "./SelectDropdown"
+import type { Option } from "./SelectDropdown"
 import * as styles from "./dropdownStyles"
 import { MiniPresence } from "@/components/common/animations"
 
@@ -98,7 +98,7 @@ export default function AdvancedSelectDropdown<T>({
               "presence-slide-top",
               state === "enter" && "presence-slide-top--enter",
               state === "exit" && "presence-slide-top--exit",
-              styles.popup
+              styles.popup,
             )}
           >
             {searchable && (

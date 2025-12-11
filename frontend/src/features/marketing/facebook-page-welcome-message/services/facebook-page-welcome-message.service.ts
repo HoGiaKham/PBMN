@@ -1,7 +1,7 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { PageWelcomeMessage } from "../types"
-import { CreateOrUpdatePageWelcomeMessageDto } from "../dto"
-import { PaginatedResult } from "@/lib/shared/types"
+import type { PageWelcomeMessage } from "../types"
+import type { CreateOrUpdatePageWelcomeMessageDto } from "../dto"
+import type { PaginatedResult } from "@/lib/shared/types"
 
 // [GET] /page-welcome-message
 export async function getPageWelcomeMessages(

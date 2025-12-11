@@ -1,7 +1,7 @@
 "use client"
 
 import { FiLoader, FiSearch } from "react-icons/fi"
-import { UserGroup } from "@/features/user-group/types"
+import type { UserGroup } from "@/features/user-group/types"
 import { getGroupTypeLabel, getTypeColorClasses } from "../utils/group-utils"
 
 type GroupListProps = {
@@ -96,10 +96,10 @@ export default function GroupList({
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-medium text-slate-900 truncate">
-                        {group.name}
-                      </p>
-                      <span className={`px-2 py-0.5 text-[0.75rem] font-semibold rounded-full whitespace-nowrap ${typeColors.bg}`}>
+                      <p className="text-sm font-medium text-slate-900 truncate">{group.name}</p>
+                      <span
+                        className={`px-2 py-0.5 text-[0.75rem] font-semibold rounded-full whitespace-nowrap ${typeColors.bg}`}
+                      >
                         {getGroupTypeLabel(group.type)}
                       </span>
                     </div>
@@ -118,4 +118,3 @@ export default function GroupList({
     </div>
   )
 }
-

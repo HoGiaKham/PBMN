@@ -13,9 +13,10 @@ export interface IWardRepository {
   findByCode(code: string): Promise<WardEntity | null>;
   findByDistrictId(districtId: string): Promise<WardEntity[]>;
   findAll(): Promise<WardEntity[]>;
-  findAllPaginated(options: FindAllWardsOptions): Promise<PaginatedResult<WardEntity>>;
+  findAllPaginated(
+    options: FindAllWardsOptions,
+  ): Promise<PaginatedResult<WardEntity>>;
   create(entity: Partial<WardEntity>): Promise<WardEntity>;
   update(id: string, entity: Partial<WardEntity>): Promise<void>;
   delete(id: string): Promise<void>;
 }
-

@@ -17,7 +17,7 @@ const PackageSummarySection = memo(() => {
 
   // Tổng trọng lượng (gram)
   const totalWeight = items.reduce((sum, item) => {
-    return sum + (item.weight * item.quantity)
+    return sum + item.weight * item.quantity
   }, 0)
 
   // Convert to kg for display
@@ -40,9 +40,7 @@ const PackageSummarySection = memo(() => {
         <div className="flex flex-col">
           <span className="text-xs font-semibold text-slate-600 mb-1">Tổng trọng lượng</span>
           <div className="flex items-baseline gap-1">
-            <span className="text-2xl font-bold text-primary">
-              {totalWeightKg.toFixed(2)}
-            </span>
+            <span className="text-2xl font-bold text-primary">{totalWeightKg.toFixed(2)}</span>
             <span className="text-sm text-slate-500">kg</span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -57,4 +55,3 @@ const PackageSummarySection = memo(() => {
 PackageSummarySection.displayName = "PackageSummarySection"
 
 export default PackageSummarySection
-

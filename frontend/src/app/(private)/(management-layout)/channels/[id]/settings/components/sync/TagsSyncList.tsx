@@ -1,6 +1,6 @@
 "use client"
 
-import { Tag } from "@/features/conversation-tags"
+import { type Tag } from "@/features/conversation-tags"
 import clsx from "clsx"
 
 interface Props {
@@ -18,7 +18,8 @@ export default function TagsSyncList({
   onSelectAll,
   loading = false,
 }: Props) {
-  const allSelected = tags.length > 0 && tags.every((tag) => selectedTagIds.includes(String(tag.id)))
+  const allSelected =
+    tags.length > 0 && tags.every((tag) => selectedTagIds.includes(String(tag.id)))
 
   if (loading) {
     return (
@@ -62,7 +63,7 @@ export default function TagsSyncList({
             key={tag.id}
             className={clsx(
               "grid grid-cols-[60px_80px_1fr_200px] gap-4 px-4 py-3 cursor-pointer transition-colors hover:bg-slate-50",
-              selectedTagIds.includes(String(tag.id)) && "bg-primary-bg/30"
+              selectedTagIds.includes(String(tag.id)) && "bg-primary-bg/30",
             )}
           >
             <div className="flex items-center justify-center">

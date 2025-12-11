@@ -1,4 +1,4 @@
-import { Injectable, Logger } from "@nestjs/common"; 
+import { Injectable, Logger } from "@nestjs/common";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 
 @Injectable()
@@ -22,7 +22,7 @@ export class JobWebhookRegistry {
     }
   }
 
-  get(key: string) { 
+  get(key: string) {
     return this.map.get(key);
   }
 

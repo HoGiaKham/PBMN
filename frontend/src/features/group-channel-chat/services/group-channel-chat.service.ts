@@ -1,7 +1,7 @@
 import { httpRequest } from "@/lib/server"
-import { CreateGroupChannelChatDto } from "../dto/create-group-channel-chat.dto"
-import { GroupChannelChat } from "../types/group-channel-chat.type"
-import { HttpResult } from "@/lib/shared/types"
+import type { CreateGroupChannelChatDto } from "../dto/create-group-channel-chat.dto"
+import type { GroupChannelChat } from "../types/group-channel-chat.type"
+import type { HttpResult } from "@/lib/shared/types"
 
 /**
  * ✅ Lấy danh sách tất cả group channel chat của user hiện tại

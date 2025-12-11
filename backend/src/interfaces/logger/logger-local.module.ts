@@ -1,5 +1,5 @@
-import { Module } from '@nestjs/common';
-import { Logger } from '@nestjs/common';
+import { Module } from "@nestjs/common";
+import { Logger } from "@nestjs/common";
 
 @Module({
   providers: [Logger],

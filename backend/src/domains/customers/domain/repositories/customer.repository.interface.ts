@@ -56,5 +56,8 @@ export interface ICustomerRepository {
     phones: Array<{ international: string; national: string }>,
     psid?: string,
     conversationId?: string,
-  ): Promise<{ customer: CustomerEntity | null; foundBy: 'phone' | 'psid' | 'conversationId' | null }>;
+  ): Promise<{
+    customer: CustomerEntity | null;
+    foundBy: "phone" | "psid" | "conversationId" | null;
+  }>;
 }

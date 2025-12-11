@@ -20,10 +20,7 @@ export class UpdateProductUseCase {
     private readonly productCategoryRepository: IProductCategoryRepository,
   ) {}
 
-  async execute(
-    id: string,
-    dto: UpdateProductDto,
-  ): Promise<ProductEntity> {
+  async execute(id: string, dto: UpdateProductDto): Promise<ProductEntity> {
     const product = await this.productRepository.findById(id);
     if (!product) {
       throw new NotFoundException(`Product with id ${id} not found`);
@@ -44,4 +41,3 @@ export class UpdateProductUseCase {
     return this.productRepository.update(id, dto);
   }
 }
-

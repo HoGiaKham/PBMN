@@ -1,9 +1,9 @@
 "use client"
 
 import React from "react"
-import { flexRender, Row, Table } from "@tanstack/react-table"
+import { flexRender, type Row, type Table } from "@tanstack/react-table"
 import clsx from "clsx"
-import { ColMeta } from "./generate-columns/generate-columns"
+import type { ColMeta } from "./generate-columns/generate-columns"
 
 type VirtualItem = {
   key: string | number

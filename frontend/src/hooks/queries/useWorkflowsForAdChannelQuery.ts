@@ -1,8 +1,8 @@
 import { getWorkflowsForAdChannel } from "@/features/channel/services/ad-channel-workflow.service"
-import { Workflow } from "@/features/workflow/types"
+import { type Workflow } from "@/features/workflow/types"
 import { ADCHANNEL_WORKFLOWS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 // Constant query key
 

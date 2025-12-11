@@ -12,4 +12,3 @@ export interface CancelShipmentPayload {
     [key: string]: any;
   };
 }
-

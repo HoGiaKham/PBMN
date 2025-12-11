@@ -1,12 +1,11 @@
 "use client"
 
 import { useEffect, useState, useMemo } from "react"
-import {
-  createAddressMapping,
+import { createAddressMapping, AddressType } from "@/features/address"
+import type {
   Province,
   District,
   Ward,
-  AddressType,
   AddressMapping,
   CreateAddressMappingDto,
 } from "@/features/address"
@@ -16,7 +15,13 @@ import { BaseTextInput } from "@/components/common/form"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { showToast } from "@/components/common/ToastMessage"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import { LuTrash2 as Trash2, LuCirclePlus as CirclePlus, LuCheck as Check, LuX as X, LuPencilLine as PencilLine } from "react-icons/lu"
+import {
+  LuTrash2 as Trash2,
+  LuCirclePlus as CirclePlus,
+  LuCheck as Check,
+  LuX as X,
+  LuPencilLine as PencilLine,
+} from "react-icons/lu"
 
 type AddressMappingModalProps = {
   item?: Province | District | Ward
@@ -34,7 +39,11 @@ type EditableMappingRow = {
   originalMapping?: AddressMapping // For existing mappings
 }
 
-export default function AddressMappingModal({ item, onClose: _onClose, onSuccess }: AddressMappingModalProps) {
+export default function AddressMappingModal({
+  item,
+  onClose: _onClose,
+  onSuccess,
+}: AddressMappingModalProps) {
   void _onClose // Suppress unused parameter warning
   const [loading, setLoading] = useState(false)
   const [rows, setRows] = useState<EditableMappingRow[]>([])
@@ -242,8 +251,12 @@ export default function AddressMappingModal({ item, onClose: _onClose, onSuccess
                 <tr>
                   <th className="px-4 py-3 text-left font-semibold w-[100px]">Hành động</th>
                   <th className="px-4 py-3 text-left font-semibold w-[150px]">Provider</th>
-                  <th className="px-4 py-3 text-left font-semibold w-[200px]">Provider Address ID</th>
-                  <th className="px-4 py-3 text-left font-semibold w-[250px]">Provider Address Name</th>
+                  <th className="px-4 py-3 text-left font-semibold w-[200px]">
+                    Provider Address ID
+                  </th>
+                  <th className="px-4 py-3 text-left font-semibold w-[250px]">
+                    Provider Address Name
+                  </th>
                   <th className="px-4 py-3 text-left font-semibold w-[100px]">Xóa</th>
                 </tr>
               </thead>
@@ -287,7 +300,9 @@ export default function AddressMappingModal({ item, onClose: _onClose, onSuccess
                         <DefaultSelectDropdown
                           options={providers}
                           value={row.provider || null}
-                          onChange={(option) => handleUpdateRow(row.id, "provider", option ? option.value : null)}
+                          onChange={(option) =>
+                            handleUpdateRow(row.id, "provider", option ? option.value : null)
+                          }
                           getLabel={(option) => option.label}
                           getValue={(option) => option.value}
                           placeholder="Chọn provider..."

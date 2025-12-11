@@ -1,30 +1,30 @@
-"use client";
+"use client"
 
-import { FormEvent, useState } from "react";
-import { LuSend } from "react-icons/lu";
-import { useChatInternal } from "./ChatInternalContext";
+import { type FormEvent, useState } from "react"
+import { LuSend } from "react-icons/lu"
+import { useChatInternal } from "./ChatInternalContext"
 
 interface MessageInputProps {
-  roomId: string;
+  roomId: string
 }
 
 export default function MessageInput({ roomId }: MessageInputProps) {
-  const { sendMessage } = useChatInternal();
-  const [message, setMessage] = useState("");
-  const [isSending, setIsSending] = useState(false);
+  const { sendMessage } = useChatInternal()
+  const [message, setMessage] = useState("")
+  const [isSending, setIsSending] = useState(false)
 
   const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    if (!message.trim()) return;
+    event.preventDefault()
+    if (!message.trim()) return
 
-    setIsSending(true);
+    setIsSending(true)
     try {
-      await sendMessage(roomId, { content: message.trim() });
-      setMessage("");
+      await sendMessage(roomId, { content: message.trim() })
+      setMessage("")
     } finally {
-      setIsSending(false);
+      setIsSending(false)
     }
-  };
+  }
 
   return (
     <form onSubmit={handleSubmit} className="border-t border-line p-3 flex items-center gap-2">
@@ -44,6 +44,5 @@ export default function MessageInput({ roomId }: MessageInputProps) {
         <LuSend size={18} />
       </button>
     </form>
-  );
+  )
 }
-

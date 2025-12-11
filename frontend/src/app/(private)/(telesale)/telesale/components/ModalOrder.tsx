@@ -5,7 +5,7 @@ import Modal from "@/components/common/modal/Modal"
 import { TelesaleOrderForm } from "@/components/common/order-telesale"
 import type { Order } from "@/features/orders"
 import { getOrderById } from "@/features/orders"
-import { TelesalesTask } from "@/features/telesales/types"
+import type { TelesalesTask } from "@/features/telesales/types"
 import { memo, useCallback, useEffect, useMemo, useState } from "react"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 

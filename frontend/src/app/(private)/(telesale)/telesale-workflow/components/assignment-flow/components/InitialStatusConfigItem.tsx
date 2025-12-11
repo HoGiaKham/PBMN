@@ -1,7 +1,7 @@
 "use client"
 
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { UserGroupType } from "@/features/user-group/types"
+import type { UserGroupType } from "@/features/user-group/types"
 import { getGroupTypeLabel, getTypeColorClasses } from "../utils/group-utils"
 
 type InitialStatusConfigItemProps = {
@@ -79,4 +79,3 @@ export default function InitialStatusConfigItem({
     </div>
   )
 }
-

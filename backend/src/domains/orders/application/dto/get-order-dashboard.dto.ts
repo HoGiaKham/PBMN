@@ -13,4 +13,3 @@ export class GetOrderDashboardDto {
   @IsDateString()
   toDate?: string;
 }
-

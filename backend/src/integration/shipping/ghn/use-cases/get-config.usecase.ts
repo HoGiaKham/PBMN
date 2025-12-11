@@ -27,20 +27,23 @@ export class GetConfigUseCase {
   constructor(
     private readonly client: GHNClient,
     @Inject(CACHE_MANAGER) private cacheManager: Cache,
-  ) { }
+  ) {}
 
   async execute(dto: { token: string }): Promise<ConfigResult> {
     // Cache key based on first 10 chars of token
     const cacheKey = `ghn:config:${dto.token.substring(0, 10)}`;
-    
+
     // Try to get from cache
     const cached = await this.cacheManager.get<ConfigResult>(cacheKey);
-    if (cached) { 
+    if (cached) {
       return cached;
     }
 
     try {
-      const response = (await this.client.get(GHN_API_ENDPOINTS.GET_SHOPS, { token: dto.token, shopId: "" })) as GHNShopsResponse;
+      const response = (await this.client.get(GHN_API_ENDPOINTS.GET_SHOPS, {
+        token: dto.token,
+        shopId: "",
+      })) as GHNShopsResponse;
 
       if (response.code === 200 && response.data) {
         const result: ConfigResult = {
@@ -54,11 +57,11 @@ export class GetConfigUseCase {
               wardId: String(shop.ward_code),
               districtId: String(shop.district_id),
               status: shop.status,
-            }))
+            })),
         };
 
         // Cache for 10 minutes
-        await this.cacheManager.set(cacheKey, result, 1000 * 60 * 10); 
+        await this.cacheManager.set(cacheKey, result, 1000 * 60 * 10);
         return result;
       }
 
@@ -73,4 +76,3 @@ export class GetConfigUseCase {
     }
   }
 }
-

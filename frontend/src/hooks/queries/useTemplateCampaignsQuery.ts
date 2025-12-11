@@ -1,10 +1,10 @@
-import { FilterTemplateCampaignDto } from "@/features/marketing/template-campaign/dto"
+import type { FilterTemplateCampaignDto } from "@/features/marketing/template-campaign/dto"
 import { getTemplateCampaigns } from "@/features/marketing/template-campaign/services/template-campaign.service"
-import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
+import type { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import { TEMPLATE_CAMPAIGN_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types"
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import type { PaginatedResult } from "@/lib/shared/types"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 /**
  * Hook lấy danh sách template campaign (có phân trang & filter).

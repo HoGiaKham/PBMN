@@ -34,4 +34,3 @@ export const CHANNEL_WEBHOOK_STATUS_LABELS: Record<ChannelWebhookStatusEnum, str
   [ChannelWebhookStatusEnum.ERROR]: "Lỗi kết nối",
   [ChannelWebhookStatusEnum.UNKNOWN]: "Không xác định",
 }
-

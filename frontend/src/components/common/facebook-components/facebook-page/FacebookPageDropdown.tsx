@@ -1,4 +1,4 @@
-import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
+import type { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
 import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
 
 type Props = {

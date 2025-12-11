@@ -14,4 +14,3 @@ export class FindOrdersByConversationIdUseCase {
     return this.orderRepository.findByConversationId(conversationId);
   }
 }
-

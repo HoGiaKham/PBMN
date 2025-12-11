@@ -3,7 +3,7 @@
 import SearchInput from "@/components/common/form/SearchInput"
 import SidePanel from "@/components/common/modal/SidePanel"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import { Account } from "@/features/account/types"
+import type { Account } from "@/features/account/types"
 import { useAccountsQuery } from "@/hooks/queries/useAccountsQuery"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import {

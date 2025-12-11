@@ -29,4 +29,3 @@ export class FindMappingsQueryDto extends PaginatedQuery {
   @IsString()
   search?: string;
 }
-

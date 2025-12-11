@@ -1,7 +1,7 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import { Tag } from "@/features/conversation-tags"
+import type { Tag } from "@/features/conversation-tags"
 import clsx from "clsx"
 import { useEffect, useRef } from "react"
 import { LuTrash2 as Trash2 } from "react-icons/lu"

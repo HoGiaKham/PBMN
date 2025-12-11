@@ -1,7 +1,10 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { GHNProviderMetadata } from "src/application/shipping";
-import { PrintLabelPayload, PrintLabelResult } from "src/application/shipping/ports/shipping-provider.port";
+import {
+  PrintLabelPayload,
+  PrintLabelResult,
+} from "src/application/shipping/ports/shipping-provider.port";
 import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
 import { DataSource } from "typeorm";
 import { ShippingProvider } from "src/shared/enums/order.enums";
@@ -14,7 +17,7 @@ export class PrintLabelUseCase {
     private client: GHNClient,
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
   async execute(input: PrintLabelPayload): Promise<PrintLabelResult> {
     if (!input.orders || input.orders.length === 0) {
@@ -24,10 +27,14 @@ export class PrintLabelUseCase {
     // Lấy config từ order đầu tiên (tất cả orders phải cùng config)
     const firstOrder = input.orders[0];
     const configRepo = this.dataSource.getRepository(IntegrationConfigEntity);
-    const config = await configRepo.findOne({ where: { id: firstOrder.configId } });
+    const config = await configRepo.findOne({
+      where: { id: firstOrder.configId },
+    });
 
     if (!config) {
-      throw new Error(`Integration config with id ${firstOrder.configId} not found`);
+      throw new Error(
+        `Integration config with id ${firstOrder.configId} not found`,
+      );
     }
 
     if (!config.config?.token) {
@@ -37,7 +44,7 @@ export class PrintLabelUseCase {
     // GHN API để lấy link in mã vận đơn
     // Endpoint: /shiip/public-api/v2/printA4
     // Nhận mảng order_codes để in nhiều mã vận đơn cùng lúc
-    const orderCodes = input.orders.map(order => order.trackingCode);
+    const orderCodes = input.orders.map((order) => order.trackingCode);
 
     // Lấy token để in mã vận đơn
     const genToken = await this.client.post(
@@ -58,4 +65,3 @@ export class PrintLabelUseCase {
     };
   }
 }
-

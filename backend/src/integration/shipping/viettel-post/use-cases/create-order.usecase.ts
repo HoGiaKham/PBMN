@@ -32,7 +32,7 @@ export interface VTPCreateOrderResponse {
 
 @Injectable()
 export class CreateOrderUseCase {
-  constructor(private client: ViettelPostClient) { }
+  constructor(private client: ViettelPostClient) {}
 
   async execute(input: CreateOrderDto): Promise<ShipmentResult> {
     if (!input.providerMetadata?.token) {
@@ -40,8 +40,14 @@ export class CreateOrderUseCase {
     }
 
     // Validate pick address provider IDs (required for ViettelPost)
-    if (!input.pick.providerProvinceId || !input.pick.providerDistrictId || !input.pick.providerWardId) {
-      throw new Error("Pick address provider IDs (providerProvinceId, providerDistrictId, providerWardId) are required for ViettelPost");
+    if (
+      !input.pick.providerProvinceId ||
+      !input.pick.providerDistrictId ||
+      !input.pick.providerWardId
+    ) {
+      throw new Error(
+        "Pick address provider IDs (providerProvinceId, providerDistrictId, providerWardId) are required for ViettelPost",
+      );
     }
 
     const payload = CreateOrderMapper.toViettelPost(input);
@@ -49,16 +55,20 @@ export class CreateOrderUseCase {
     // Extract token from providerMetadata
     const token = input.providerMetadata?.token || "";
 
-    const response = await this.client.post(
+    const response = (await this.client.post(
       VIETTEL_POST_API_ENDPOINTS.CREATE_ORDER,
       payload,
       token,
-    ) as VTPCreateOrderResponse;
-    
+    )) as VTPCreateOrderResponse;
+
     console.log("response", response);
 
     // Check response success
-    if (response.status === 200 && !response.error && response.data?.ORDER_NUMBER) {
+    if (
+      response.status === 200 &&
+      !response.error &&
+      response.data?.ORDER_NUMBER
+    ) {
       return {
         trackingCode: response.data.ORDER_NUMBER,
         fee: response.data.MONEY_TOTAL_FEE,
@@ -68,7 +78,8 @@ export class CreateOrderUseCase {
     }
 
     // Handle error response
-    throw new Error(response.message || "Failed to create order with ViettelPost");
+    throw new Error(
+      response.message || "Failed to create order with ViettelPost",
+    );
   }
 }
-

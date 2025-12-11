@@ -30,4 +30,3 @@ export class UpdateTelesalesTaskStatusBySchedulerUseCase {
     return updatedTask;
   }
 }
-

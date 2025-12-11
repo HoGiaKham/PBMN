@@ -10,4 +10,3 @@ export class ExecuteScheduledActionImmediatelyDto {
    */
   jobId: string;
 }
-

@@ -1,5 +1,5 @@
-import { Role } from "@/features/role/types"
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { Role } from "@/features/role/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 export interface UserGroup {
   id: string

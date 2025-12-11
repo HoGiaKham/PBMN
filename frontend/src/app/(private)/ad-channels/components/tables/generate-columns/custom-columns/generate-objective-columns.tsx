@@ -1,7 +1,7 @@
-import { CampaignObjective, OUTCOME_LABELS } from "@/features/facebook/types"
-import { ColumnDef } from "@/features/table-config/types"
+import { OUTCOME_LABELS, type CampaignObjective } from "@/features/facebook/types"
+import type { ColumnDef } from "@/features/table-config/types"
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
-import { WithInsights } from "../generate-columns"
+import type { WithInsights } from "../generate-columns"
 
 // Render cột mục tiêu
 export const makeObjectiveColumn = <T extends WithInsights>(meta: ColumnDef): TColumnDef<T> => {

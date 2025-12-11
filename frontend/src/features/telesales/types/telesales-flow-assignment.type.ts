@@ -1,119 +1,117 @@
-import { UserGroupRole, UserGroupType } from "@/features/user-group/types/user-group.type";
+import { UserGroupRole, UserGroupType } from "@/features/user-group/types/user-group.type"
 
 export interface FlowInitialStatusItem {
-  statusId: string;
-  groupTypes?: UserGroupType[];
+  statusId: string
+  groupTypes?: UserGroupType[]
 }
 
 export interface FlowInitialStatusConfig {
-  default?: FlowInitialStatusItem | null;
-  existingCustomer?: FlowInitialStatusItem | null;
-  newCustomer?: FlowInitialStatusItem | null;
+  default?: FlowInitialStatusItem | null
+  existingCustomer?: FlowInitialStatusItem | null
+  newCustomer?: FlowInitialStatusItem | null
 }
 
 export interface TelesalesFlowAssignment {
-  id: string;
-  name: string;
-  description?: string;
-  isActive: boolean;
-  channelCount: number;
-  groupCount: number;
-  userCount: number;
-  assignedUserIds: string[];
+  id: string
+  name: string
+  description?: string
+  isActive: boolean
+  channelCount: number
+  groupCount: number
+  userCount: number
+  assignedUserIds: string[]
   channels: Array<{
-    channelId: string;
-    providerName?: string;
-    providerId?: string;
-  }>;
+    channelId: string
+    providerName?: string
+    providerId?: string
+  }>
   groups: Array<{
-    groupId: string;
-    groupName?: string;
-  }>;
+    groupId: string
+    groupName?: string
+  }>
   products: Array<{
-    productId: string;
-    productName?: string;
-    price?: number;
-  }>;
-  initialStatusConfig?: FlowInitialStatusConfig | null;
-  createdAt: string;
-  updatedAt: string;
+    productId: string
+    productName?: string
+    price?: number
+  }>
+  initialStatusConfig?: FlowInitialStatusConfig | null
+  createdAt: string
+  updatedAt: string
 }
 
 export interface TelesalesFlowAssignmentDetail extends TelesalesFlowAssignment {
-  userResponsibilities?: UserResponsibility[];
+  userResponsibilities?: UserResponsibility[]
 }
 
 export interface AssignmentFlowChannelOption {
-  channelId: string;
-  providerName: string;
-  providerId?: string;
-  assignedFlowId?: string;
-  assignedFlowName?: string;
+  channelId: string
+  providerName: string
+  providerId?: string
+  assignedFlowId?: string
+  assignedFlowName?: string
 }
 
 export interface UserResponsibility {
-  userId: string;
-  canReceiveTasks?: boolean;
-  canManageTasks?: boolean;
-  isEnabled?: boolean;
+  userId: string
+  canReceiveTasks?: boolean
+  canManageTasks?: boolean
+  isEnabled?: boolean
 }
 
 export interface CreateTelesalesFlowAssignmentPayload {
-  name: string;
-  description?: string;
-  accountId?: string;
-  isActive?: boolean;
-  channelIds: string[];
-  groupIds: string[];
-  productIds?: string[];
-  assignedUserIds?: string[];
-  initialStatusConfig?: FlowInitialStatusConfig;
-  userResponsibilities?: UserResponsibility[];
+  name: string
+  description?: string
+  accountId?: string
+  isActive?: boolean
+  channelIds: string[]
+  groupIds: string[]
+  productIds?: string[]
+  assignedUserIds?: string[]
+  initialStatusConfig?: FlowInitialStatusConfig
+  userResponsibilities?: UserResponsibility[]
 }
 
-export type UpdateTelesalesFlowAssignmentPayload =
-  Partial<CreateTelesalesFlowAssignmentPayload>;
+export type UpdateTelesalesFlowAssignmentPayload = Partial<CreateTelesalesFlowAssignmentPayload>
 
 export interface ResolveTelesalesFlowUsersPayload {
-  groupIds: string[];
+  groupIds: string[]
 }
 
 export interface AssignmentFlowUserDto {
-  userId: string;
-  fullName?: string | null;
-  username?: string | null;
+  userId: string
+  fullName?: string | null
+  username?: string | null
   groups: Array<{
-    groupId: string;
-    role: UserGroupRole;
-  }>;
+    groupId: string
+    role: UserGroupRole
+  }>
 }
 
 export interface FlowUserMatrixFlow {
-  flowId: string;
-  flowName: string;
-  channelCount: number;
-  activeUserCount: number;
-  totalUserCount: number;
+  flowId: string
+  flowName: string
+  channelCount: number
+  activeUserCount: number
+  totalUserCount: number
 }
 
 export interface FlowUserMatrixCell {
-  flowId: string;
-  included: boolean;
-  enabled: boolean;
-  updatedAt?: string;
+  flowId: string
+  included: boolean
+  enabled: boolean
+  updatedAt?: string
 }
 
 export interface FlowUserMatrixUser {
-  userId: string;
-  fullName?: string | null;
-  username?: string | null;
-  cells: FlowUserMatrixCell[];
+  userId: string
+  fullName?: string | null
+  username?: string | null
+  cells: FlowUserMatrixCell[]
 }
 
 export interface FlowUserMatrixGroup {
-  groupId: string;
-  groupName: string;
-  flows: FlowUserMatrixFlow[];
-  users: FlowUserMatrixUser[];
+  groupId: string
+  groupName: string
+  flows: FlowUserMatrixFlow[]
+  users: FlowUserMatrixUser[]
 }
-

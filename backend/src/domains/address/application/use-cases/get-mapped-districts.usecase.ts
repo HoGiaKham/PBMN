@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
-import { AddressCacheService, MappingCacheData } from "../../domain/services/address-cache.service";
+import {
+  AddressCacheService,
+  MappingCacheData,
+} from "../../domain/services/address-cache.service";
 
 /**
  * Get all mapped districts for a provider and province from cache
@@ -38,4 +41,3 @@ export class GetMappedDistrictsUseCase {
     return result;
   }
 }
-

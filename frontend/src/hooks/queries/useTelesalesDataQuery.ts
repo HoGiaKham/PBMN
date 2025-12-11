@@ -1,7 +1,10 @@
-import { getTaskStatistics, getTelesalesUserSettings } from "@/features/telesales/services/telesales-task.service"
-import { TaskStatistics, TelesalesUserSettings } from "@/features/telesales/types"
+import {
+  getTaskStatistics,
+  getTelesalesUserSettings,
+} from "@/features/telesales/services/telesales-task.service"
+import type { TaskStatistics, TelesalesUserSettings } from "@/features/telesales/types"
 import { queryClientParams } from "@/lib/server"
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 const TELESALES_USER_SETTINGS_KEY = "telesales-user-settings"
 const TELESALES_STATISTICS_KEY = "telesales-statistics"
@@ -30,4 +33,3 @@ export function useTaskStatisticsQuery(): UseQueryResult<TaskStatistics, Error> 
     ...queryClientParams,
   })
 }
-

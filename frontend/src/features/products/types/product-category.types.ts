@@ -11,4 +11,3 @@ export interface CreateProductCategoryDto {
 }
 
 export type UpdateProductCategoryDto = Partial<CreateProductCategoryDto>
-

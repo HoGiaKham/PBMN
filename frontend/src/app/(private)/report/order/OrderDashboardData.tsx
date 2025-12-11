@@ -1,7 +1,7 @@
 "use client"
 
-import { TimePreset } from "@/components/common/chat/conversation-filter/types"
-import { GetOrderDashboardParams, OrderDashboardResponse } from "@/features/orders"
+import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { GetOrderDashboardParams, OrderDashboardResponse } from "@/features/orders"
 import { formatViCurrency } from "@/lib/server"
 import { useMemo, useState, useEffect } from "react"
 import TimeFilter from "./TimeFilter"
@@ -235,9 +235,7 @@ export default function OrderDashboardData({
           {/* Chart 1: Số đơn hàng */}
           <div className="overflow-hidden rounded-lg border border-line bg-white">
             <div className="p-5">
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                Biểu đồ số đơn hàng
-              </h3>
+              <h3 className="text-lg font-semibold text-gray-800 mb-4">Biểu đồ số đơn hàng</h3>
               {isLoadingDashboard ? (
                 <div className="h-[400px] flex items-center justify-center">
                   <div className="text-gray-500">Đang tải dữ liệu...</div>
@@ -257,9 +255,7 @@ export default function OrderDashboardData({
           {/* Chart 2: Tổng giá trị */}
           <div className="overflow-hidden rounded-lg border border-line bg-white">
             <div className="p-5">
-              <h3 className="text-lg font-semibold text-gray-800 mb-4">
-                Biểu đồ tổng giá trị
-              </h3>
+              <h3 className="text-lg font-semibold text-gray-800 mb-4">Biểu đồ tổng giá trị</h3>
               {isLoadingDashboard ? (
                 <div className="h-[400px] flex items-center justify-center">
                   <div className="text-gray-500">Đang tải dữ liệu...</div>
@@ -280,4 +276,3 @@ export default function OrderDashboardData({
     </div>
   )
 }
-

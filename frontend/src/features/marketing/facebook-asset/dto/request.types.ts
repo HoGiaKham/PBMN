@@ -1,4 +1,4 @@
-import { FacebookRequestDto } from "@/features/facebook/dto"
+import type { FacebookRequestDto } from "@/features/facebook/dto"
 
 export interface ListFacebookPostsDto extends FacebookRequestDto {
   source?: "posts" | "published_posts" | "promotable_posts" | "scheduled_posts"

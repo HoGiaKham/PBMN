@@ -20,16 +20,18 @@ import {
  * Adapter để wrap provider và inject config từ database
  * Không phải Injectable vì được tạo động bởi factory
  */
-export class ConfigurableShippingProviderAdapter implements ShippingProviderPort {
+export class ConfigurableShippingProviderAdapter
+  implements ShippingProviderPort
+{
   readonly code: string;
 
-  constructor(
-    private readonly baseProvider: ShippingProviderPort,
-  ) {
+  constructor(private readonly baseProvider: ShippingProviderPort) {
     this.code = baseProvider.code;
   }
 
-  async createShipment(payload: CreateShipmentPayload): Promise<ShipmentResult> {
+  async createShipment(
+    payload: CreateShipmentPayload,
+  ): Promise<ShipmentResult> {
     console.warn(`[${this.code}] createShipment`);
     if (!this.baseProvider.createShipment) {
       throw new Error(`Provider ${this.code} does not support createShipment`);
@@ -38,7 +40,9 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
     return this.baseProvider.createShipment(payload);
   }
 
-  async updateShipment(payload: UpdateShipmentPayload): Promise<UpdateShipmentResult> {
+  async updateShipment(
+    payload: UpdateShipmentPayload,
+  ): Promise<UpdateShipmentResult> {
     console.warn(`[${this.code}] updateShipment`);
     if (!this.baseProvider.updateShipment) {
       throw new Error(`Provider ${this.code} does not support updateShipment`);
@@ -46,10 +50,14 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
     return this.baseProvider.updateShipment(payload);
   }
 
-  async getTrackingStatus(payload: GetTrackingStatusPayload): Promise<TrackingResult> {
+  async getTrackingStatus(
+    payload: GetTrackingStatusPayload,
+  ): Promise<TrackingResult> {
     console.warn(`[${this.code}] getTrackingStatus`);
     if (!this.baseProvider.getTrackingStatus) {
-      throw new Error(`Provider ${this.code} does not support getTrackingStatus`);
+      throw new Error(
+        `Provider ${this.code} does not support getTrackingStatus`,
+      );
     }
     return this.baseProvider.getTrackingStatus(payload);
   }
@@ -86,4 +94,3 @@ export class ConfigurableShippingProviderAdapter implements ShippingProviderPort
     return this.baseProvider.printLabel(payload);
   }
 }
-

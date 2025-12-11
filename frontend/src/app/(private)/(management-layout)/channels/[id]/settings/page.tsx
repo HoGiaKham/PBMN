@@ -2,7 +2,7 @@
 
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { getChannelById } from "@/features/channel/services/channel-service"
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import { useChannelsQuery } from "@/hooks/queries/useChannelsQuery"
 import { useRouter, useSearchParams } from "next/navigation"
 import { use, useEffect, useState } from "react"

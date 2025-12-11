@@ -9,10 +9,10 @@ import {
   type ConversationComment,
 } from "@/features/conversation-comments"
 import { getConversationMetadata } from "@/features/conversation/services/conversation.service"
-import { FacebookConversation } from "@/features/conversation/types"
-import { ConversationMetadata } from "@/features/conversation/types/conversation-metadata.type"
-import { Order } from "@/features/orders"
-import { TelesalesTask } from "@/features/telesales/types"
+import type { FacebookConversation } from "@/features/conversation/types"
+import type { ConversationMetadata } from "@/features/conversation/types/conversation-metadata.type"
+import type { Order } from "@/features/orders"
+import type { TelesalesTask } from "@/features/telesales/types"
 import { useSendReceiptTemplate } from "@/hooks/useSendReceiptTemplate"
 import clsx from "clsx"
 import { useCallback, useEffect, useMemo, useState } from "react"
@@ -76,33 +76,36 @@ export default function ConversationSidebarInfo({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation?.id])
 
-  const loadMetadata = useCallback(async (isReload = false) => {
-    if (!conversation?.id) return
-    if (isReload) {
-      setReloadingMetadata(true)
-    } else {
-      setLoadingOrders(true)
-      setLoadingTasks(true)
-    }
-    try {
-      const metadataData = await getConversationMetadata(conversation.id.toString(), {
-        psid: conversation.psid,
-        conversationId: conversation.conversationId,
-      })
-      setMetadata(metadataData)
-      // Load orders từ metadata
-      setOrders(metadataData.orders || [])
-      // Load tasks từ metadata
-      setTasks(metadataData.tasks || [])
-    } catch (error) {
-      setOrders([])
-      setTasks([])
-    } finally {
-      setLoadingOrders(false)
-      setLoadingTasks(false)
-      setReloadingMetadata(false)
-    }
-  }, [conversation?.id, conversation?.psid, conversation?.conversationId])
+  const loadMetadata = useCallback(
+    async (isReload = false) => {
+      if (!conversation?.id) return
+      if (isReload) {
+        setReloadingMetadata(true)
+      } else {
+        setLoadingOrders(true)
+        setLoadingTasks(true)
+      }
+      try {
+        const metadataData = await getConversationMetadata(conversation.id.toString(), {
+          psid: conversation.psid,
+          conversationId: conversation.conversationId,
+        })
+        setMetadata(metadataData)
+        // Load orders từ metadata
+        setOrders(metadataData.orders || [])
+        // Load tasks từ metadata
+        setTasks(metadataData.tasks || [])
+      } catch (error) {
+        setOrders([])
+        setTasks([])
+      } finally {
+        setLoadingOrders(false)
+        setLoadingTasks(false)
+        setReloadingMetadata(false)
+      }
+    },
+    [conversation?.id, conversation?.psid, conversation?.conversationId],
+  )
 
   const handleReloadMetadata = useCallback(() => {
     loadMetadata(true)
@@ -200,10 +203,8 @@ export default function ConversationSidebarInfo({
     [handleSendReceipt],
   )
 
-
   const containerClass = useMemo(() => {
-    const baseClass =
-      "bg-white flex flex-col transition-all duration-300 ease-in-out shrink-0"
+    const baseClass = "bg-white flex flex-col transition-all duration-300 ease-in-out shrink-0"
 
     const sizingClass = isOverlay
       ? "fixed top-[var(--header-height)] bottom-0 right-0 z-[9999] w-full max-w-[500px] shadow-2xl border-l border-line"
@@ -221,10 +222,7 @@ export default function ConversationSidebarInfo({
   }, [isOpen, isOverlay])
 
   return (
-    <aside
-      className={containerClass}
-      data-state={isOpen ? "open" : "closed"}
-    >
+    <aside className={containerClass} data-state={isOpen ? "open" : "closed"}>
       {isOverlay && (
         <button
           type="button"
@@ -233,7 +231,7 @@ export default function ConversationSidebarInfo({
             "absolute top-1/2 right-full mr-2 -translate-y-1/2 z-10 flex items-center justify-center w-8 h-8",
             "rounded-full bg-white/80 backdrop-blur-sm shadow-md border border-slate-200",
             "text-slate-600 hover:text-primary hover:bg-white hover:shadow-lg transition-all duration-200",
-            !isOpen && "pointer-events-none opacity-0"
+            !isOpen && "pointer-events-none opacity-0",
           )}
           aria-label="Đóng thông tin hội thoại"
         >
@@ -316,10 +314,7 @@ export default function ConversationSidebarInfo({
                       onDeleteComment={handleDeleteComment}
                     />
                   </div>
-                  <ReferralSection
-                    conversation={conversation}
-                    metadataAds={metadata?.ads}
-                  />
+                  <ReferralSection conversation={conversation} metadataAds={metadata?.ads} />
                 </div>
               )}
 

@@ -12,7 +12,11 @@ import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
  * Chọn inventory (kho/bưu cục) và COD fields
  */
 const VTPConfigSection = memo(() => {
-  const { watch, setValue, formState: { errors } } = useFormContext<OrderShipmentFormData>()
+  const {
+    watch,
+    setValue,
+    formState: { errors },
+  } = useFormContext<OrderShipmentFormData>()
   const { selectedConfig } = useOrderShipmentContext()
 
   // Fetch inventories từ backend qua hook
@@ -28,7 +32,7 @@ const VTPConfigSection = memo(() => {
   // Auto-fill pick address khi inventory thay đổi (chỉ khi ShopId thay đổi, không phải do setValue)
   useEffect(() => {
     if (shopId && shops.length > 0 && shopId !== processedShopIdRef.current) {
-      const selected = shops.find(inv => inv.id === shopId)
+      const selected = shops.find((inv) => inv.id === shopId)
       setValue("pick.name", selected?.name || "")
       setValue("pick.phone", selected?.phone || "")
       setValue("pick.address", selected?.address || "")
@@ -74,9 +78,7 @@ const VTPConfigSection = memo(() => {
             className="input-normal"
             min="0"
           />
-          {errors.codAmount && (
-            <p className="text-xs text-red-600">{errors.codAmount.message}</p>
-          )}
+          {errors.codAmount && <p className="text-xs text-red-600">{errors.codAmount.message}</p>}
         </div>
 
         {/* COD Failed Amount */}
@@ -102,4 +104,3 @@ const VTPConfigSection = memo(() => {
 VTPConfigSection.displayName = "VTPConfigSection"
 
 export default VTPConfigSection
-

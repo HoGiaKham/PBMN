@@ -2,7 +2,7 @@
 
 import FacebookTemplateCampaignForm from "@/app/(private)/(management-layout)/template-campaign/components/TemplateCampaignForm"
 import SidePanel from "@/components/common/modal/SidePanel"
-import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
+import type { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import { LuHandCoins as HandCoins, LuX as X } from "react-icons/lu"
 import { useMemo } from "react"
 

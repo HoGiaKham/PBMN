@@ -6,4 +6,3 @@ export interface CreateScheduledActionLogMetadataDto {
   delayMs: number;
   executedAt: string;
 }
-

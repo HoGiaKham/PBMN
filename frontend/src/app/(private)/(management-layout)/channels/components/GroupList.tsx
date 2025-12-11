@@ -1,5 +1,6 @@
 "use client"
 
+import type { Route } from "next"
 import AvatarGroupChannelChat from "@/components/common/AvatarGroupList"
 import Button from "@/components/common/button/Button"
 import LinkButton from "@/components/common/button/LinkButton"
@@ -12,7 +13,7 @@ import {
   removeChannelsFromGroup,
   addChannelsToGroup,
 } from "@/features/group-channel-chat/services/group-channel-chat.service"
-import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
+import type { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import {
   LuPencilLine as PencilLine,
   LuTrash2 as Trash2,
@@ -212,7 +213,7 @@ export default function GroupList({
                 onClick={(e) => {
                   e.stopPropagation()
                 }}
-                href={`/multi-chat/${group.id}`}
+                href={`/multi-chat/${group.id}` as Route}
                 variant="primary"
                 size="sm"
               >

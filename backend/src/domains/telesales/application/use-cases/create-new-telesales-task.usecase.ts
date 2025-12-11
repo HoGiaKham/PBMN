@@ -19,7 +19,7 @@ export class CreateNewTelesalesTaskUseCase {
     private readonly notificationService: NotificationService,
     @InjectRepository(UserGroupMemberEntity)
     private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
-  ) { }
+  ) {}
 
   /**
    * Execute use case: Tạo task mới
@@ -36,7 +36,13 @@ export class CreateNewTelesalesTaskUseCase {
       userPool,
       preferredAssignedUserId,
     } = dto;
-    const { targetUserIds, roundRobinKey, eligibleGroupIds, flow, initialStatusResult } = userPool;
+    const {
+      targetUserIds,
+      roundRobinKey,
+      eligibleGroupIds,
+      flow,
+      initialStatusResult,
+    } = userPool;
 
     // ============================================
     // 1. KHỞI TẠO CÁC GIÁ TRỊ MẶC ĐỊNH
@@ -56,7 +62,9 @@ export class CreateNewTelesalesTaskUseCase {
     // 2. ASSIGN USER THEO ROUND ROBIN
     // ============================================
     // Nếu có user pool (targetUserIds và roundRobinKey), thực hiện round robin assignment
-    const eligibleTargetUserIds = Array.isArray(targetUserIds) ? targetUserIds : [];
+    const eligibleTargetUserIds = Array.isArray(targetUserIds)
+      ? targetUserIds
+      : [];
     const hasEligibleUserPool = eligibleTargetUserIds.length > 0;
 
     if (
@@ -86,7 +94,10 @@ export class CreateNewTelesalesTaskUseCase {
 
         // Tìm group của user được chọn từ các groups trong flow
         if (eligibleGroupIds && eligibleGroupIds.length > 0) {
-          groupUserId = await this.findUserGroupInFlow(user.id, eligibleGroupIds);
+          groupUserId = await this.findUserGroupInFlow(
+            user.id,
+            eligibleGroupIds,
+          );
         }
       }
     }
@@ -101,7 +112,9 @@ export class CreateNewTelesalesTaskUseCase {
     };
 
     if (!assignedUserId) {
-      this.logger.error("Không có user được assign, userPool: " + JSON.stringify(userPool));
+      this.logger.error(
+        "Không có user được assign, userPool: " + JSON.stringify(userPool),
+      );
       return null;
     }
 
@@ -177,4 +190,3 @@ export class CreateNewTelesalesTaskUseCase {
     return userMembership?.groupId || null;
   }
 }
-

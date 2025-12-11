@@ -51,7 +51,15 @@ export class GHTKClient {
    * Nếu không truyền headers thì cần metadata để tự động build headers mặc định
    */
   async request(config: GHTKRequestConfig) {
-    const { url, method = "GET", headers, params, body, metadata, responseType = "json" } = config;
+    const {
+      url,
+      method = "GET",
+      headers,
+      params,
+      body,
+      metadata,
+      responseType = "json",
+    } = config;
 
     // Build headers
     let requestHeaders: Record<string, string> = {};
@@ -61,16 +69,16 @@ export class GHTKClient {
       requestHeaders = {
         ...headers,
       };
-    } 
+    }
     // Nếu không có headers, build từ metadata
     else if (metadata) {
       requestHeaders = {
-        token: metadata.token, 
+        token: metadata.token,
       };
 
       // Thêm partnerCode vào header nếu có
       if (metadata.partnerCode) {
-        requestHeaders['X-Client-Source'] = metadata.partnerCode;
+        requestHeaders["X-Client-Source"] = metadata.partnerCode;
       }
     } else {
       // Nếu không có cả headers và metadata, throw error
@@ -88,7 +96,7 @@ export class GHTKClient {
     };
 
     const res = await firstValueFrom(this.http.request(axiosConfig));
-    
+
     // Nếu là binary response, trả về cả data và headers để có thể lấy content-type, filename, etc.
     if (responseType === "arraybuffer" || responseType === "blob") {
       return {
@@ -98,7 +106,7 @@ export class GHTKClient {
         statusText: res.statusText,
       };
     }
-    
+
     return res.data;
   }
 

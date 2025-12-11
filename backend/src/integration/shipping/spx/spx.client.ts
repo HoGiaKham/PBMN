@@ -31,4 +31,3 @@ export class SPXClient {
     return this.baseUrl;
   }
 }
-

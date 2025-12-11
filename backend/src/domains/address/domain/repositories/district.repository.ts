@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { DistrictEntity } from "../entities/district.entity";
-import { IDistrictRepository, FindAllDistrictsOptions } from "./district.repository.interface";
+import {
+  IDistrictRepository,
+  FindAllDistrictsOptions,
+} from "./district.repository.interface";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 
 @Injectable()
@@ -17,7 +20,10 @@ export class DistrictRepository implements IDistrictRepository {
   }
 
   async findByCode(code: string): Promise<DistrictEntity | null> {
-    return this.repository.findOne({ where: { code }, relations: ["province"] });
+    return this.repository.findOne({
+      where: { code },
+      relations: ["province"],
+    });
   }
 
   async findByProvinceId(provinceId: string): Promise<DistrictEntity[]> {
@@ -28,18 +34,26 @@ export class DistrictRepository implements IDistrictRepository {
   }
 
   async findAll(): Promise<DistrictEntity[]> {
-    return this.repository.find({ order: { name: "ASC" }, relations: ["province"] });
+    return this.repository.find({
+      order: { name: "ASC" },
+      relations: ["province"],
+    });
   }
 
-  async findAllPaginated(options: FindAllDistrictsOptions): Promise<PaginatedResult<DistrictEntity>> {
+  async findAllPaginated(
+    options: FindAllDistrictsOptions,
+  ): Promise<PaginatedResult<DistrictEntity>> {
     const { provinceId, search, page = 1, limit = 20 } = options;
     const skip = (page - 1) * limit;
 
-    const queryBuilder = this.repository.createQueryBuilder("district")
+    const queryBuilder = this.repository
+      .createQueryBuilder("district")
       .leftJoinAndSelect("district.province", "province");
 
     if (provinceId) {
-      queryBuilder.andWhere("district.province_id = :provinceId", { provinceId });
+      queryBuilder.andWhere("district.province_id = :provinceId", {
+        provinceId,
+      });
     }
 
     if (search) {
@@ -73,4 +87,3 @@ export class DistrictRepository implements IDistrictRepository {
     await this.repository.delete(id);
   }
 }
-

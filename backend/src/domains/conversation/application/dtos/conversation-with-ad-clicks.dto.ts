@@ -4,4 +4,3 @@ import { ConversationAdClickEntity } from "src/domains/conversation-ad-clicks/en
 export interface ConversationWithAdClicks extends ConversationEntity {
   adClicks?: ConversationAdClickEntity[];
 }
-

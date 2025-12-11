@@ -1,11 +1,11 @@
 "use client"
 
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
-import { AdEventResult, AdEventType, WorkflowAdEvent } from "@/features/workflow-logs/types"
+import type { AdEventResult, AdEventType, WorkflowAdEvent } from "@/features/workflow-logs/types"
 import { useAdEventsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { formatDate } from "@/lib/server"
 import { useSearchParams } from "next/navigation"
@@ -42,7 +42,8 @@ const STATUS_MAP: Record<string, { label: string; variant: "active" | "failed" }
 export default function AdEventsPage() {
   const searchParams = useSearchParams()
   const accountRunIdStr = searchParams.get("accountRunId")
-  const accountRunId = accountRunIdStr && accountRunIdStr.trim() !== "" ? accountRunIdStr.trim() : undefined
+  const accountRunId =
+    accountRunIdStr && accountRunIdStr.trim() !== "" ? accountRunIdStr.trim() : undefined
 
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(50)

@@ -203,4 +203,3 @@ export class QuickReplyTemplateRepository
     return this.repository.save(entity);
   }
 }
-

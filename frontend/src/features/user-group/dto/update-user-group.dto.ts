@@ -7,4 +7,3 @@ export interface UpdateUserGroupDto {
   isActive?: boolean
   config?: Record<string, any>
 }
-

@@ -54,7 +54,11 @@ export class FindFlowByChannelIdUseCase {
 
     // Load assignedUserIds từ TelesalesFlowAssignmentUserEntity
     const enabledUsers = await this.flowUserRepository.find({
-      where: { flowId: flowChannel.flow.id, isEnabled: true, canReceiveTasks: true },
+      where: {
+        flowId: flowChannel.flow.id,
+        isEnabled: true,
+        canReceiveTasks: true,
+      },
       select: ["userId"],
     });
 
@@ -63,4 +67,3 @@ export class FindFlowByChannelIdUseCase {
     return flowChannel.flow;
   }
 }
-

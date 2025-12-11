@@ -1,5 +1,5 @@
 import { httpRequest } from "@/lib/server"
-import { QuickReplyTemplateTopic } from "../types/quick-reply-template.type"
+import type { QuickReplyTemplateTopic } from "../types/quick-reply-template.type"
 
 export interface CreateTopicDto {
   name: string

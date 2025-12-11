@@ -1,11 +1,12 @@
 import { Injectable, Inject } from "@nestjs/common";
-import {
-  AddressMappingRepositoryToken,
-} from "src/shared/tokens/di.tokens";
+import { AddressMappingRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IAddressMappingRepository } from "../repositories/address-mapping.repository.interface";
 import { AddressCacheService, MappingCacheData } from "./address-cache.service";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
-import { AddressType, AddressMappingEntity } from "../entities/address-mapping.entity";
+import {
+  AddressType,
+  AddressMappingEntity,
+} from "../entities/address-mapping.entity";
 import { ProvinceEntity } from "../entities/province.entity";
 import { DistrictEntity } from "../entities/district.entity";
 import { WardEntity } from "../entities/ward.entity";
@@ -31,10 +32,11 @@ export class AddressMappingLoaderService {
     if (provinces.length === 0) return;
 
     const provinceIds = provinces.map((p) => p.id);
-    const allMappings = await this.addressMappingRepository.findByInternalIdsAndType(
-      AddressType.PROVINCE,
-      provinceIds,
-    );
+    const allMappings =
+      await this.addressMappingRepository.findByInternalIdsAndType(
+        AddressType.PROVINCE,
+        provinceIds,
+      );
 
     const mappingsMap = this.groupMappingsByInternalId(allMappings);
     this.assignMappingsToEntities(provinces, mappingsMap);
@@ -47,10 +49,11 @@ export class AddressMappingLoaderService {
     if (districts.length === 0) return;
 
     const districtIds = districts.map((d) => d.id);
-    const allMappings = await this.addressMappingRepository.findByInternalIdsAndType(
-      AddressType.DISTRICT,
-      districtIds,
-    );
+    const allMappings =
+      await this.addressMappingRepository.findByInternalIdsAndType(
+        AddressType.DISTRICT,
+        districtIds,
+      );
 
     const mappingsMap = this.groupMappingsByInternalId(allMappings);
     this.assignMappingsToEntities(districts, mappingsMap);
@@ -63,10 +66,11 @@ export class AddressMappingLoaderService {
     if (wards.length === 0) return;
 
     const wardIds = wards.map((w) => w.id);
-    const allMappings = await this.addressMappingRepository.findByInternalIdsAndType(
-      AddressType.WARD,
-      wardIds,
-    );
+    const allMappings =
+      await this.addressMappingRepository.findByInternalIdsAndType(
+        AddressType.WARD,
+        wardIds,
+      );
 
     const mappingsMap = this.groupMappingsByInternalId(allMappings);
     this.assignMappingsToEntities(wards, mappingsMap);
@@ -120,7 +124,8 @@ export class AddressMappingLoaderService {
     provider: IntegrationProvider,
     provinceIds?: string[],
   ): Promise<Record<string, MappingCacheData[]>> {
-    const nested = await this.cacheService.getDistrictMappingsByProvince(provider);
+    const nested =
+      await this.cacheService.getDistrictMappingsByProvince(provider);
     const result: Record<string, MappingCacheData[]> = {};
 
     // If provinceIds specified, filter; otherwise return all

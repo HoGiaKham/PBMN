@@ -1,4 +1,9 @@
-import { Injectable, Inject, NotFoundException, ConflictException } from "@nestjs/common";
+import {
+  Injectable,
+  Inject,
+  NotFoundException,
+  ConflictException,
+} from "@nestjs/common";
 import { ProvinceRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IProvinceRepository } from "../../domain/repositories/province.repository.interface";
 import { UpdateProvinceDto } from "../dto/update-province.dto";
@@ -22,7 +27,9 @@ export class UpdateProvinceUseCase {
     if (dto.code && dto.code !== province.code) {
       const existing = await this.repository.findByCode(dto.code);
       if (existing) {
-        throw new ConflictException(`Province with code ${dto.code} already exists`);
+        throw new ConflictException(
+          `Province with code ${dto.code} already exists`,
+        );
       }
     }
 
@@ -32,4 +39,3 @@ export class UpdateProvinceUseCase {
     await this.cacheService.clearProvincesCache();
   }
 }
-

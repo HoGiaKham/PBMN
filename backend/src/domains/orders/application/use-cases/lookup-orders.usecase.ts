@@ -1,4 +1,3 @@
-
 import { Inject, Injectable } from "@nestjs/common";
 import { OrderRepositoryToken } from "src/shared/tokens/di.tokens";
 import { OrderEntity } from "../../domain/entities/order.entity";
@@ -20,4 +19,3 @@ export class LookupOrdersUseCase {
     });
   }
 }
-

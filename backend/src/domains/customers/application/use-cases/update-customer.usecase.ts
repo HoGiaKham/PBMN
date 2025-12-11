@@ -24,4 +24,3 @@ export class UpdateCustomerUseCase {
     return this.customerRepository.update(id, dto);
   }
 }
-

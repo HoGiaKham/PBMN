@@ -16,9 +16,8 @@ export class UnassignConversationUseCase {
   ) {}
 
   async execute(conversationId: string): Promise<ConversationEntity> {
-    const conversation = await this.conversationRepository.findByIdWithRelations(
-      conversationId,
-    );
+    const conversation =
+      await this.conversationRepository.findByIdWithRelations(conversationId);
     if (!conversation) {
       throw new NotFoundException("Conversation", conversationId);
     }
@@ -28,10 +27,9 @@ export class UnassignConversationUseCase {
 
     // Remove all assignment info
     await this.conversationRepository.unassign(conversationId);
-    
-    const updated = await this.conversationRepository.findByIdWithRelations(
-      conversationId,
-    );
+
+    const updated =
+      await this.conversationRepository.findByIdWithRelations(conversationId);
     if (!updated) {
       throw new NotFoundException("Conversation", conversationId);
     }
@@ -55,4 +53,3 @@ export class UnassignConversationUseCase {
     return updated;
   }
 }
-

@@ -58,4 +58,3 @@ export interface AssignmentFlowUserDto {
     role: string; // UserGroupRole: lead, manager, member
   }>;
 }
-

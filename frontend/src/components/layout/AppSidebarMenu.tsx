@@ -4,8 +4,10 @@ import { useTheme } from "@/context/ThemeContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import clsx from "clsx"
 import Link from "next/link"
+import type { Route } from "next"
 import { usePathname } from "next/navigation"
-import { ReactNode, useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import type { ReactNode } from "react"
 import { GrLineChart } from "react-icons/gr"
 import {
   LuBell as Bell,
@@ -37,7 +39,7 @@ const sizeIcon = 15
 
 export type MenuItem = {
   label: string
-  href?: string
+  href?: Route
   icon?: ReactNode
   permission?: string
   children?: MenuItem[]
@@ -89,13 +91,13 @@ export const menuItems: MenuItem[] = [
         href: "/report/telesales-task/marketing",
         icon: <GrLineChart size={sizeIcon} />,
         permission: "main.report.telesales-task-marketing",
-      }, 
+      },
       {
         label: "Báo cáo tin nhắn",
         href: "/report/user-chat-statistic",
         icon: <GrLineChart size={sizeIcon} />,
         permission: "main.report.user-chat-statistic",
-      }, 
+      },
     ],
   },
   {
@@ -251,7 +253,7 @@ export const menuItems: MenuItem[] = [
         href: "/customers",
         icon: <History size={sizeIcon} />,
         permission: "main.customer.list",
-      }, 
+      },
     ],
   },
   {
@@ -406,7 +408,7 @@ function CollapsedMenuDropdown({ item, pathname }: { item: MenuItem; pathname: s
                   <div key={itemKey(child)}>
                     {child.href ? (
                       <Link
-                        href={child.href}
+                        href={child.href as Route}
                         className={clsx(
                           "flex items-center gap-3 px-3 py-3 text-[0.8rem] font-semibold tracking-tight transition-colors duration-200",
                           childActive

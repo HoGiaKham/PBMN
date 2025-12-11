@@ -12,9 +12,9 @@ import clsx from "clsx"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
 import { IntegrationProvider, getProviderName } from "@/lib/shared/enums/integration.enums"
-import { AddressType, FindMappingsParams } from "@/features/address"
+import { AddressType, getAddressMappingsPaginated } from "@/features/address"
+import type { FindMappingsParams } from "@/features/address"
 import { useQuery } from "@tanstack/react-query"
-import { getAddressMappingsPaginated } from "@/features/address"
 import { queryClientParams } from "@/lib/server"
 import ProviderMappingsTab from "./components/ProviderMappingsTab"
 import ProvincesTab from "./components/ProvincesTab"
@@ -91,7 +91,13 @@ export default function AddressesPage() {
 
   const handleNavigateToDistrictsWithName = useCallback(
     (provinceName: string) => {
-      updateParams({ tab: "districts", provinceSearch: provinceName, page: 1, search: null, districtSearch: null })
+      updateParams({
+        tab: "districts",
+        provinceSearch: provinceName,
+        page: 1,
+        search: null,
+        districtSearch: null,
+      })
     },
     [updateParams],
   )
@@ -113,8 +119,20 @@ export default function AddressesPage() {
   )
 
   // Fetch mappings for mappings tab
-  const { data: mappingsPaginated, isLoading: isMappingsLoading, refetch: refetchMappings } = useQuery({
-    queryKey: ["addresses", "mappings", "paginated", mappingPage, mappingSearch, provider, addressType],
+  const {
+    data: mappingsPaginated,
+    isLoading: isMappingsLoading,
+    refetch: refetchMappings,
+  } = useQuery({
+    queryKey: [
+      "addresses",
+      "mappings",
+      "paginated",
+      mappingPage,
+      mappingSearch,
+      provider,
+      addressType,
+    ],
     queryFn: () => {
       const params: FindMappingsParams = {
         page: mappingPage,
@@ -244,7 +262,9 @@ export default function AddressesPage() {
             provinceSearch={provinceSearch}
             onPageChange={handlePageChange}
             onSearchChange={(value) => updateParams({ search: value || null, page: 1 })}
-            onProvinceSearchChange={(value) => updateParams({ provinceSearch: value || null, page: 1 })}
+            onProvinceSearchChange={(value) =>
+              updateParams({ provinceSearch: value || null, page: 1 })
+            }
             onNavigateToWards={handleNavigateToWards}
             createTrigger={activeTab === "districts" ? createTrigger : 0}
           />
@@ -257,8 +277,12 @@ export default function AddressesPage() {
             districtSearch={districtSearch}
             onPageChange={handlePageChange}
             onSearchChange={(value) => updateParams({ search: value || null, page: 1 })}
-            onProvinceSearchChange={(value) => updateParams({ provinceSearch: value || null, page: 1 })}
-            onDistrictSearchChange={(value) => updateParams({ districtSearch: value || null, page: 1 })}
+            onProvinceSearchChange={(value) =>
+              updateParams({ provinceSearch: value || null, page: 1 })
+            }
+            onDistrictSearchChange={(value) =>
+              updateParams({ districtSearch: value || null, page: 1 })
+            }
             createTrigger={activeTab === "wards" ? createTrigger : 0}
           />
         )}
@@ -268,10 +292,22 @@ export default function AddressesPage() {
               <DefaultSelectDropdown
                 label="Provider"
                 options={[
-                  { value: IntegrationProvider.GHN, label: getProviderName(IntegrationProvider.GHN) },
-                  { value: IntegrationProvider.GHTK, label: getProviderName(IntegrationProvider.GHTK) },
-                  { value: IntegrationProvider.VIETTEL_POST, label: getProviderName(IntegrationProvider.VIETTEL_POST) },
-                  { value: IntegrationProvider.MISA, label: getProviderName(IntegrationProvider.MISA) },
+                  {
+                    value: IntegrationProvider.GHN,
+                    label: getProviderName(IntegrationProvider.GHN),
+                  },
+                  {
+                    value: IntegrationProvider.GHTK,
+                    label: getProviderName(IntegrationProvider.GHTK),
+                  },
+                  {
+                    value: IntegrationProvider.VIETTEL_POST,
+                    label: getProviderName(IntegrationProvider.VIETTEL_POST),
+                  },
+                  {
+                    value: IntegrationProvider.MISA,
+                    label: getProviderName(IntegrationProvider.MISA),
+                  },
                 ]}
                 value={provider || null}
                 onChange={(opt) => {

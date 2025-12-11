@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { FiAlertTriangle } from "react-icons/fi"
-import { AssignmentFlowUserDto } from "@/features/telesales/types"
-import { UserGroup, UserGroupRole, UserGroupType } from "@/features/user-group/types"
+import type { AssignmentFlowUserDto } from "@/features/telesales/types"
+import { UserGroupRole, UserGroupType, type UserGroup } from "@/features/user-group/types"
 import { getGroupTypeLabel, getTypeColorClasses } from "../utils/group-utils"
 import UserButton from "./UserButton"
 
@@ -39,11 +39,7 @@ export default function UsersByGroupList({
   onUpdateUserEnabled,
 }: UsersByGroupListProps) {
   if (selectedGroupIds.length === 0) {
-    return (
-      <p className="text-xs text-slate-500">
-        Vui lòng chọn nhóm để xem danh sách thành viên.
-      </p>
-    )
+    return <p className="text-xs text-slate-500">Vui lòng chọn nhóm để xem danh sách thành viên.</p>
   }
 
   const handleSelectAllInGroup = (groupId: string) => {
@@ -85,7 +81,9 @@ export default function UsersByGroupList({
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <span className={`px-2 py-0.5 text-xs rounded whitespace-nowrap ${typeColors.bg}`}>
+                  <span
+                    className={`px-2 py-0.5 text-xs rounded whitespace-nowrap ${typeColors.bg}`}
+                  >
                     {getGroupTypeLabel(group?.type || UserGroupType.OTHER)}
                   </span>
                   <p className="text-xs font-semibold text-slate-700">{group?.name || "Nhóm"}</p>
@@ -95,7 +93,8 @@ export default function UsersByGroupList({
               <div className="rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 flex gap-2">
                 <FiAlertTriangle className="mt-0.5 shrink-0" size={14} />
                 <p>
-                  Nhóm này không có thành viên nào. Vui lòng thêm thành viên vào nhóm trước khi sử dụng.
+                  Nhóm này không có thành viên nào. Vui lòng thêm thành viên vào nhóm trước khi sử
+                  dụng.
                 </p>
               </div>
             </div>
@@ -109,17 +108,20 @@ export default function UsersByGroupList({
         const leadOrManagerUsers = users.filter((user) => {
           const userGroup = user.groups?.find((g) => g.groupId === groupId)
           const role = userGroup?.role
-          return role === UserGroupRole.LEAD || role === "manager"
+          return role === UserGroupRole.LEAD || role === UserGroupRole.MANAGER
         })
 
         const memberUsers = users.filter((user) => {
           const userGroup = user.groups?.find((g) => g.groupId === groupId)
           const role = userGroup?.role
-          return role !== UserGroupRole.LEAD && role !== "manager"
+          return role !== UserGroupRole.LEAD && role !== UserGroupRole.MANAGER
         })
 
         return (
-          <div key={groupId} className="p-3 py-6 border-b border-line border-dashed last:border-b-0 last:pb-0">
+          <div
+            key={groupId}
+            className="p-3 py-6 border-b border-line border-dashed last:border-b-0 last:pb-0"
+          >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <span className={`px-2 py-0.5 text-xs rounded whitespace-nowrap ${typeColors.bg}`}>
@@ -233,4 +235,3 @@ export default function UsersByGroupList({
     </div>
   )
 }
-

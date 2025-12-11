@@ -4,5 +4,3 @@ export interface IFacebookActionExecutor {
   readonly type: string;
   execute(payload: any): Promise<FacebookActionResult>;
 }
-
-

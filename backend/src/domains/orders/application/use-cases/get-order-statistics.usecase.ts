@@ -1,6 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { OrderRepositoryToken } from "src/shared/tokens/di.tokens";
-import { OrderStatisticsResponse, OrderStatisticsItem } from "../dto/order-statistics-response.dto";
+import {
+  OrderStatisticsResponse,
+  OrderStatisticsItem,
+} from "../dto/order-statistics-response.dto";
 import { GetOrderStatisticsDto } from "../dto/get-order-statistics.dto";
 import { IOrderRepository } from "../../domain/repositories/order.repository.interface";
 
@@ -11,7 +14,9 @@ export class GetOrderStatisticsUseCase {
     private readonly orderRepository: IOrderRepository,
   ) {}
 
-  async execute(payload: GetOrderStatisticsDto): Promise<OrderStatisticsResponse> {
+  async execute(
+    payload: GetOrderStatisticsDto,
+  ): Promise<OrderStatisticsResponse> {
     const results = await this.orderRepository.getStatistics({
       search: payload.search,
     });
@@ -26,4 +31,3 @@ export class GetOrderStatisticsUseCase {
     return { statistics, total };
   }
 }
-

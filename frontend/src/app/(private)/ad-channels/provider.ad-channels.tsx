@@ -1,9 +1,10 @@
 "use client"
 
-import { AccountWithAdChannels } from "@/features/account/types"
+import type { AccountWithAdChannels } from "@/features/account/types"
 import { TableConfigSourceEnum } from "@/features/table-config/types"
 import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import type { Route } from "next"
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 type Ctx = {
@@ -40,8 +41,7 @@ const AdChannelsContext = createContext<Ctx | undefined>(undefined)
 
 // accountId là snowflake string, channelId hiện còn number
 const parseAccountId = (v: string | null): string | null => (!v || !/^\d+$/.test(v) ? null : v)
-const parseChannelId = (v: string | null): string | null =>
-  !v || !/^\d+$/.test(v) ? null : v
+const parseChannelId = (v: string | null): string | null => (!v || !/^\d+$/.test(v) ? null : v)
 // campaignId/adsetId là string (không validate pattern ở đây để linh hoạt)
 const parseStrId = (v: string | null): string | null => (v && v.trim().length ? v : null)
 const parseTab = (v: string | null): TableConfigSourceEnum =>
@@ -110,7 +110,7 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
       // tab
       if (next.tab !== undefined && next.tab !== null) params.set("tab", next.tab)
 
-      const url = `${pathname}?${params.toString()}`
+      const url = `${pathname}?${params.toString()}` as Route
       router.replace(url, { scroll: false })
     },
     [router, pathname, searchParams],

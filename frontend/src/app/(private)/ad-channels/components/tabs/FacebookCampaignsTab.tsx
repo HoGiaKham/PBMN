@@ -1,4 +1,4 @@
-import { FacebookCampaign, CampaignStatus } from "@/features/facebook/types"
+import { type FacebookCampaign, CampaignStatus } from "@/features/facebook/types"
 import { DataSourceEnum, TableConfigSourceEnum } from "@/features/table-config/types"
 import { useCampaignsInfiniteQuery } from "@/hooks/queries/infinite/useCampaignsQuery"
 import { buildFacebookFieldsFromActiveConfig } from "@/lib/server/buildFacebookFieldsFromMetas"

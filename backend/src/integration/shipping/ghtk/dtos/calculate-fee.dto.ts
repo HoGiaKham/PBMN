@@ -10,4 +10,3 @@ export interface CalculateFeeDto {
   transport?: string;
   token?: string;
 }
-

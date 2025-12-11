@@ -1,16 +1,16 @@
 "use client"
 
-import { AdChannel } from "@/features/channel/types"
+import type { AdChannel } from "@/features/channel/types"
 import clsx from "clsx"
-import {
-  LuWebhook as Webhook,
-  LuFolderGit2 as FolderGit2,
-} from "react-icons/lu"
+import { LuWebhook as Webhook, LuFolderGit2 as FolderGit2 } from "react-icons/lu"
 import { useState, useMemo } from "react"
 import Modal from "@/components/common/modal/Modal"
 import FacebookAdChannelWorkflowTab from "./FacebookAdChannelWorkflowTab"
 import FacebookAdChannelWebhookTab from "./FacebookAdChannelWebhookTab"
-import { getFacebookPictureUrl, getFacebookPictureUrlWithToken } from "@/lib/server/getFacebookPublic"
+import {
+  getFacebookPictureUrl,
+  getFacebookPictureUrlWithToken,
+} from "@/lib/server/getFacebookPublic"
 import Image from "next/image"
 
 type TabType = "workflows" | "webhook"
@@ -112,9 +112,7 @@ export default function FacebookAdChannelSettings({
             </div>
           ) : (
             <>
-              {activeTab === "workflows" && (
-                <FacebookAdChannelWorkflowTab adChannel={adChannel} />
-              )}
+              {activeTab === "workflows" && <FacebookAdChannelWorkflowTab adChannel={adChannel} />}
               {activeTab === "webhook" && (
                 <FacebookAdChannelWebhookTab
                   adChannel={adChannel}

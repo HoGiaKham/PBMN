@@ -12,7 +12,11 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
  * Có pick address selection và COD fields
  */
 const GHTKConfigSection = memo(() => {
-  const { watch, setValue, formState: { errors } } = useFormContext<OrderShipmentFormData>()
+  const {
+    watch,
+    setValue,
+    formState: { errors },
+  } = useFormContext<OrderShipmentFormData>()
   const { selectedConfig } = useOrderShipmentContext()
   const { shops } = useProviderConfig(selectedConfig)
 
@@ -26,7 +30,7 @@ const GHTKConfigSection = memo(() => {
   // Auto-fill pick address khi chọn (chỉ khi pickAddressId thay đổi, không phải do setValue)
   useEffect(() => {
     if (shopId && shops.length > 0 && shopId !== processedShopIdRef.current) {
-      const selected = shops.find(inv => inv.id === shopId)
+      const selected = shops.find((inv) => inv.id === shopId)
       setValue("pick.name", selected?.name || "")
       setValue("pick.phone", selected?.phone || "")
       setValue("pick.address", selected?.address || "")
@@ -72,9 +76,7 @@ const GHTKConfigSection = memo(() => {
             className="input-normal"
             min="0"
           />
-          {errors.codAmount && (
-            <p className="text-xs text-red-600">{errors.codAmount.message}</p>
-          )}
+          {errors.codAmount && <p className="text-xs text-red-600">{errors.codAmount.message}</p>}
         </div>
 
         {/* COD Failed Amount */}
@@ -100,4 +102,3 @@ const GHTKConfigSection = memo(() => {
 GHTKConfigSection.displayName = "GHTKConfigSection"
 
 export default GHTKConfigSection
-

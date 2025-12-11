@@ -1,29 +1,29 @@
-"use client";
+"use client"
 
-import { useCallback, useMemo } from "react";
-import { useChatInternal } from "./ChatInternalContext";
-import { useAuthStore } from "@/features/auth/stores/useAuthStore";
+import { useCallback, useMemo } from "react"
+import { useChatInternal } from "./ChatInternalContext"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 
 interface MessageListProps {
-  roomId: string;
-  onBack: () => void;
+  roomId: string
+  onBack: () => void
 }
 
 export default function MessageList({ roomId, onBack }: MessageListProps) {
-  const { messagesByRoom } = useChatInternal();
-  const { currentUser } = useAuthStore();
+  const { messagesByRoom } = useChatInternal()
+  const { currentUser } = useAuthStore()
 
-  const messages = useMemo(() => messagesByRoom[roomId] ?? [], [messagesByRoom, roomId]);
-  const currentUserId = currentUser?.id;
+  const messages = useMemo(() => messagesByRoom[roomId] ?? [], [messagesByRoom, roomId])
+  const currentUserId = currentUser?.id
 
   const formatViewerName = useCallback(
     (receiptUserId: string, fullName: string | null | undefined, username: string) => {
-      if (fullName) return fullName;
-      if (username) return username;
-      return `ID ${receiptUserId}`;
+      if (fullName) return fullName
+      if (username) return username
+      return `ID ${receiptUserId}`
     },
     [],
-  );
+  )
 
   return (
     <div className="flex-1 overflow-y-auto p-4 space-y-3 custom-scrollbar">
@@ -39,14 +39,12 @@ export default function MessageList({ roomId, onBack }: MessageListProps) {
         <p className="text-sm text-gray-400 text-center mt-8">Chưa có tin nhắn nào</p>
       )}
       {messages.map((message) => {
-        const mine = currentUserId ? message.senderId === currentUserId : false;
-        const readByOthers = message.readBy.filter(
-          (receipt) => receipt.userId !== message.senderId,
-        );
+        const mine = currentUserId ? message.senderId === currentUserId : false
+        const readByOthers = message.readBy.filter((receipt) => receipt.userId !== message.senderId)
         const viewerHasSeen = currentUserId
           ? message.readBy.some((receipt) => receipt.userId === currentUserId)
-          : false;
-        const unreadByViewer = !mine && currentUserId != null && !viewerHasSeen;
+          : false
+        const unreadByViewer = !mine && currentUserId != null && !viewerHasSeen
         const readSummary = mine
           ? readByOthers.length
             ? `Đã xem bởi ${readByOthers
@@ -58,7 +56,7 @@ export default function MessageList({ roomId, onBack }: MessageListProps) {
             : undefined
           : viewerHasSeen
             ? "Đã xem"
-            : undefined;
+            : undefined
 
         return (
           <div key={message.id} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
@@ -82,9 +80,8 @@ export default function MessageList({ roomId, onBack }: MessageListProps) {
               )}
             </div>
           </div>
-        );
+        )
       })}
     </div>
-  );
+  )
 }
-

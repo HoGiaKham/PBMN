@@ -20,4 +20,3 @@ export class CreateCustomerUseCase {
     return this.customerRepository.create(dto);
   }
 }
-

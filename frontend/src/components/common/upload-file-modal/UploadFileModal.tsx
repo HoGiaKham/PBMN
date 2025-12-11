@@ -7,7 +7,7 @@ import FacebookAccounts from "./components/FacebookAccounts"
 import SystemFiles from "./components/SystemFile"
 import Button from "../button/Button"
 import { UploadFileModalProvider, useUploadFileModal } from "./components/UploadFileModal.context"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 type TabKey = "system" | "facebook"
 export interface UploadFileModalProps {

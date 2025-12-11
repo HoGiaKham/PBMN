@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from "react"
 import { useReactFlow } from "reactflow"
 import { useWorkflow } from "../../../WorkflowProvider"
 import {
-  Condition,
-  ConditionGroup,
-  MyNodeData,
   MyNodeDataTypeEnum,
   nodeTypeConfig,
+  type Condition,
+  type ConditionGroup,
+  type MyNodeData,
 } from "@/features/workflow/types"
 import ConditionBuilder from "../condition-builder/ConditionBuilder"
 import { BaseTextarea } from "@/components/common/form"

@@ -1,5 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { AdChannel, GetChannelsParams, UpdateAccountAdChannelRolesPayload } from "../types"
+import type { AdChannel, GetChannelsParams, UpdateAccountAdChannelRolesPayload } from "../types"
 
 /**
  * Lấy danh sách tài khoản quảng cáo theo tài khoản hiện tại

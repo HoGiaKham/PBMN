@@ -14,9 +14,7 @@ export class CreateCategoryUseCase {
     private readonly productCategoryRepository: IProductCategoryRepository,
   ) {}
 
-  async execute(
-    dto: CreateProductCategoryDto,
-  ): Promise<ProductCategoryEntity> {
+  async execute(dto: CreateProductCategoryDto): Promise<ProductCategoryEntity> {
     // Check if category name already exists
     const existingCategory = await this.productCategoryRepository.findByName(
       dto.name,
@@ -30,4 +28,3 @@ export class CreateCategoryUseCase {
     return this.productCategoryRepository.create(dto);
   }
 }
-

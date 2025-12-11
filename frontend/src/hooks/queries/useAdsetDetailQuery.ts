@@ -1,9 +1,9 @@
-import { FacebookRequestDto } from "@/features/facebook/dto"
-import { FacebookAdset } from "@/features/facebook/types"
+import type { FacebookRequestDto } from "@/features/facebook/dto"
+import type { FacebookAdset } from "@/features/facebook/types"
 import { getAdsetDetail } from "@/features/marketing/facebook-adset/services/facebook-adset.service"
 import { FACEBOOK_ADSET_DETAIL_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 export function useAdsetDetailQuery(
   adsetId?: string,

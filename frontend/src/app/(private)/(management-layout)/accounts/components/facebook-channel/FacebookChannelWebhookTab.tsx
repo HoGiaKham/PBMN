@@ -1,6 +1,6 @@
 "use client"
 
-import { FacebookWebhookStatus } from "@/features/facebook/types"
+import type { FacebookWebhookStatus } from "@/features/facebook/types"
 import {
   checkPageWebhookStatus,
   subscribePageWebhookWithDefaults,

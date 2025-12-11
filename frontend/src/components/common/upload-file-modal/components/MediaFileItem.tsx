@@ -1,10 +1,10 @@
 "use client"
 
-import { LightboxFile } from "@/components/common/modal/MediaLightbox"
+import type { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import clsx from "clsx"
 import { LuPlay as Play } from "react-icons/lu"
 import Image from "next/image"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 type Props = {
   file: UnifiedMediaFile

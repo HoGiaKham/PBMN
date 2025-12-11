@@ -1,5 +1,5 @@
 import { ToastMessage } from "@/components/common/ToastMessage"
-import { NotificationPayload } from "@/features/notification/types"
+import type { NotificationPayload } from "@/features/notification/types"
 import { useEffect } from "react"
 import { toast } from "sonner"
 

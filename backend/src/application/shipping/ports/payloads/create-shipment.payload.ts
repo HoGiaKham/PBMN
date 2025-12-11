@@ -1,10 +1,11 @@
 import { BaseProviderMetadata } from "./provider-metadata.payload";
 
-
 /**
  * Payload để tạo vận đơn (Generic với provider metadata)
  */
-export interface CreateShipmentPayload<TMetadata extends BaseProviderMetadata = BaseProviderMetadata> {
+export interface CreateShipmentPayload<
+  TMetadata extends BaseProviderMetadata = BaseProviderMetadata,
+> {
   orderId: string;
   items: Array<{
     title: string;
@@ -60,4 +61,3 @@ export interface CreateShipmentPayload<TMetadata extends BaseProviderMetadata = 
   // Integration config ID (uuidv7) - chỉ để truyền từ use case tổng xuống
   configId?: string;
 }
-

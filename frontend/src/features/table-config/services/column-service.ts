@@ -1,8 +1,8 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult, PaginatedResult } from "@/lib/shared/types"
-import { FilterColumnRequestDto } from "../dto/filter-column-request.dto"
-import { UpsertColumnDto } from "../dto/upsert-column.dto"
-import { ColumnDef, ColumnGroup } from "../types"
+import type { HttpResult, PaginatedResult } from "@/lib/shared/types"
+import type { FilterColumnRequestDto } from "../dto/filter-column-request.dto"
+import type { UpsertColumnDto } from "../dto/upsert-column.dto"
+import type { ColumnDef, ColumnGroup } from "../types"
 
 /* =========================================================
  * COLUMN GROUPS (GET only)

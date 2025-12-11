@@ -49,7 +49,6 @@ export interface OrderShipmentFormProps {
   orderId: string
   configs: IntegrationConfig[]
   loadingConfigs: boolean
-  onSubmit: () => Promise<void>  // Callback sau khi submit thành công
+  onSubmit: () => Promise<void> // Callback sau khi submit thành công
   onCancel: () => void
 }
-

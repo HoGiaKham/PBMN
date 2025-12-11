@@ -1,7 +1,8 @@
 import clsx from "clsx"
 import { LuChevronRight as ChevronRight } from "react-icons/lu"
 import { useRouter } from "next/navigation"
-import { JSX, memo, ReactNode } from "react"
+import type { Route } from "next"
+import { type JSX, memo, type ReactNode } from "react"
 import Button from "./button/Button"
 import LinkButton from "./button/LinkButton"
 
@@ -10,7 +11,7 @@ export interface HeaderAction {
   label?: string
   onClick?: () => void | Promise<void>
   icon?: ReactNode
-  href?: string
+  href?: Route
   variant?: "primary" | "secondary" | "danger" | "success" | "outline"
   disabled?: boolean
   type?: "button" | "submit" | "reset"
@@ -87,7 +88,7 @@ const HeaderActions = memo(({ actions }: { actions?: HeaderAction[] }) => {
         action.href ? (
           <LinkButton
             key={index}
-            href={action.href}
+            href={action.href as Route}
             variant={action.variant || "primary"}
             type={action.type || "button"}
             className={clsx(action?.icon ? "btn-icon" : "")}

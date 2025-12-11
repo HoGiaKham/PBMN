@@ -19,7 +19,9 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
     try {
       const { webhookLogId } = job.data;
 
-      this.logger.log(`Processing GHTK webhook - Log ID: ${webhookLogId || "N/A"}`);
+      this.logger.log(
+        `Processing GHTK webhook - Log ID: ${webhookLogId || "N/A"}`,
+      );
 
       return {
         ok: true,
@@ -32,4 +34,3 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
     }
   }
 }
-

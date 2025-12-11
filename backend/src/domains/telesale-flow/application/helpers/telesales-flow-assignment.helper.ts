@@ -1,6 +1,9 @@
 import { BadRequestException } from "@nestjs/common";
 import { UserGroupType } from "src/shared/enums/user-group.enums";
-import { TelesalesFlowAssignmentEntity, FlowInitialStatusConfig } from "../../entities/telesales-flow-assignment.entity";
+import {
+  TelesalesFlowAssignmentEntity,
+  FlowInitialStatusConfig,
+} from "../../entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentSummaryDto } from "../../dto/telesales-flow-assignment-response.dto";
 import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
 
@@ -70,7 +73,10 @@ export class TelesalesFlowAssignmentHelper {
     const selectedGroupTypes = new Set(groups.map((g) => g.type));
 
     const checkConfig = (
-      item: { statusId: string; groupTypes?: UserGroupType[] } | null | undefined,
+      item:
+        | { statusId: string; groupTypes?: UserGroupType[] }
+        | null
+        | undefined,
       label: string,
     ) => {
       if (item?.groupTypes && item.groupTypes.length > 0) {
@@ -91,4 +97,3 @@ export class TelesalesFlowAssignmentHelper {
     checkConfig(config.existingCustomer, "Khách hàng cũ");
   }
 }
-

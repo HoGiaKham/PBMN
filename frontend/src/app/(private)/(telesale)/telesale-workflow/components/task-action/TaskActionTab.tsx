@@ -1,6 +1,6 @@
 "use client"
 
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import StatusBadge from "@/components/common/StatusBadge"
@@ -11,7 +11,7 @@ import {
   getTelesalesTaskActions,
   updateTelesalesTaskAction,
 } from "@/features/telesales/services/telesales-task-action.service"
-import {
+import type {
   CreateTelesalesTaskActionDto,
   TelesalesTaskAction,
   UpdateTelesalesTaskActionDto,
@@ -353,7 +353,7 @@ export default function TaskActionTab() {
           <SearchInput
             className="w-[500px]"
             placeholder="Tìm kiếm hành động..."
-            onChange={() => { }}
+            onChange={() => {}}
             onSubmit={() => {
               refetch()
             }}
@@ -387,4 +387,3 @@ export default function TaskActionTab() {
     </div>
   )
 }
-

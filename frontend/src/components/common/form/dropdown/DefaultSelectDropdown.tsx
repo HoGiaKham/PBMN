@@ -78,7 +78,13 @@ export default function DefaultSelectDropdown<T>({
 }: Props<T>) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
-  const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0, bottom: 0, right: 0, width: 0, })
+  const [dropdownPosition, setDropdownPosition] = useState({
+    top: 0,
+    left: 0,
+    bottom: 0,
+    right: 0,
+    width: 0,
+  })
   const btnRef = useRef<HTMLButtonElement | null>(null)
   const popRef = useRef<HTMLDivElement | null>(null)
   const [mounted, setMounted] = useState(false)
@@ -242,9 +248,7 @@ export default function DefaultSelectDropdown<T>({
         </svg>
       </button>
 
-      {usePortal && mounted
-        ? createPortal(dropdownContent, document.body)
-        : dropdownContent}
+      {usePortal && mounted ? createPortal(dropdownContent, document.body) : dropdownContent}
     </div>
   )
 }
@@ -253,7 +257,7 @@ interface DropdownContentProps<T> {
   open: boolean
   popRef: React.RefObject<HTMLDivElement | null>
   usePortal: boolean
-  dropdownPosition: { top: number; left: number; bottom: number; right: number; width: number; }
+  dropdownPosition: { top: number; left: number; bottom: number; right: number; width: number }
   searchable: boolean
   searchPlaceholder: string
   filteredOptions: T[]
@@ -302,27 +306,22 @@ function DropdownContent<T>({
         <div
           key="dropdown-content"
           ref={popRef}
-          className={clsx(
-            "presence-slide-top motion-item",
-            styles.popup,
-            dropdownClassName,
-            {
-              "presence-slide-top--enter": state === "enter",
-              "presence-slide-top--exit": state === "exit",
-            }
-          )}
+          className={clsx("presence-slide-top motion-item", styles.popup, dropdownClassName, {
+            "presence-slide-top--enter": state === "enter",
+            "presence-slide-top--exit": state === "exit",
+          })}
           onTransitionEnd={onTransitionEnd}
           style={
             usePortal
               ? {
-                position: "fixed",
-                ...(dropdownPosition.top > 0 && { top: `${dropdownPosition.top}px` }),
-                ...(dropdownPosition.left > 0 && { left: `${dropdownPosition.left}px` }),
-                ...(dropdownPosition.bottom > 0 && { bottom: `${dropdownPosition.bottom}px` }),
-                ...(dropdownPosition.right > 0 && { right: `${dropdownPosition.right}px` }),
-                width: `${dropdownPosition.width}px`,
-                zIndex: 9999,
-              }
+                  position: "fixed",
+                  ...(dropdownPosition.top > 0 && { top: `${dropdownPosition.top}px` }),
+                  ...(dropdownPosition.left > 0 && { left: `${dropdownPosition.left}px` }),
+                  ...(dropdownPosition.bottom > 0 && { bottom: `${dropdownPosition.bottom}px` }),
+                  ...(dropdownPosition.right > 0 && { right: `${dropdownPosition.right}px` }),
+                  width: `${dropdownPosition.width}px`,
+                  zIndex: 9999,
+                }
               : {}
           }
         >
@@ -342,7 +341,7 @@ function DropdownContent<T>({
             </div>
           )}
 
-          <div 
+          <div
             className={clsx("overflow-auto custom-scrollbar p-1", !contentMaxHeight && "max-h-60")}
             style={contentMaxHeight ? { maxHeight: contentMaxHeight } : undefined}
           >
@@ -361,7 +360,7 @@ function DropdownContent<T>({
                   className="h-4 w-4 cursor-pointer"
                   checked={value == null}
                   onChange={() => {
-                    ; (onChange as (data: T | null) => void)(null)
+                    ;(onChange as (data: T | null) => void)(null)
                     if (closeAfterSelect) setOpen(false)
                   }}
                 />

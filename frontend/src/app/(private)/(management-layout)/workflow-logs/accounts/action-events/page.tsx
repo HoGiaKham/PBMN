@@ -1,10 +1,10 @@
 "use client"
 
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
 import StatusBadge from "@/components/common/StatusBadge"
-import { ActionEventResult, WorkflowActionEvent } from "@/features/workflow-logs/types"
+import type { ActionEventResult, WorkflowActionEvent } from "@/features/workflow-logs/types"
 import { useActionEventsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { formatDate } from "@/lib/server"
 import { useSearchParams } from "next/navigation"

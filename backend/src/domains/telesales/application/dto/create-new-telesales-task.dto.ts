@@ -14,4 +14,3 @@ export interface CreateNewTaskDto {
   userPool: ResolvedUserPool;
   preferredAssignedUserId?: string | null;
 }
-

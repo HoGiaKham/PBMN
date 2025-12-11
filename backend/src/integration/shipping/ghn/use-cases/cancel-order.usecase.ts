@@ -1,6 +1,9 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { GHNClient } from "../ghn.client";
-import { CancelResult, CancelShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
+import {
+  CancelResult,
+  CancelShipmentPayload,
+} from "src/application/shipping/ports/shipping-provider.port";
 import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 import { GHN_API_ENDPOINTS } from "../constants/ghn-api.constants";
@@ -11,13 +14,15 @@ export class CancelOrderUseCase {
     private client: GHNClient,
     @Inject(IntegrationConfigRepositoryToken)
     private configRepository: IIntegrationConfigRepository,
-  ) { }
+  ) {}
 
   async execute(payload: CancelShipmentPayload): Promise<CancelResult> {
     // 1. Get config using configId
     const config = await this.configRepository.findById(payload.configId);
     if (!config) {
-      throw new Error(`Integration config with id ${payload.configId} not found`);
+      throw new Error(
+        `Integration config with id ${payload.configId} not found`,
+      );
     }
 
     // 2. Extract token from config
@@ -29,7 +34,9 @@ export class CancelOrderUseCase {
     // 3. Extract and validate shopId from metadata
     const shopId = payload.metadata?.shopId;
     if (!shopId) {
-      throw new Error("Shop ID is required in shipment metadata for GHN cancellation");
+      throw new Error(
+        "Shop ID is required in shipment metadata for GHN cancellation",
+      );
     }
 
     // 4. Call GHN API with tracking code

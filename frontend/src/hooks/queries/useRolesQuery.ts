@@ -1,5 +1,5 @@
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
-import { Role } from "@/features/role/types"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
+import type { Role } from "@/features/role/types"
 import { ROLES_KEY } from "@/lib/constants/query-key"
 import { getRoles } from "@/features/role/services/role-service"
 import { queryClientParams } from "@/lib/server"
@@ -14,4 +14,3 @@ export function useRolesQuery(): UseQueryResult<Role[], Error> {
     ...queryClientParams,
   })
 }
-

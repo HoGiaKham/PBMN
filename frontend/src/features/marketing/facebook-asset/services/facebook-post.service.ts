@@ -1,7 +1,7 @@
-import { FacebookPagePost, FacebookResponse } from "@/features/facebook/types"
+import type { FacebookPagePost, FacebookResponse } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { ListFacebookPostsDto } from "../dto"
-import { FacebookRequestDto } from "@/features/facebook/dto"
+import type { ListFacebookPostsDto } from "../dto"
+import type { FacebookRequestDto } from "@/features/facebook/dto"
 
 /**
  * Lấy danh sách Page posts phục vụ quảng cáo

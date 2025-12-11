@@ -1,6 +1,7 @@
 "use client"
 
-import { FacebookCallToAction, FacebookCallToActionType } from "@/features/facebook/types"
+import type { FacebookCallToAction } from "@/features/facebook/types"
+import { FacebookCallToActionType } from "@/features/facebook/types"
 import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
 import clsx from "clsx"
 import { BASE_LABEL_CLASS } from "../../form"

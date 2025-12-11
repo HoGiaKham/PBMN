@@ -10,7 +10,11 @@ import { OrderEntity } from "./order.entity";
 import { OrderShipmentHistoryEntity } from "./order-shipment-history.entity";
 import { OrderShipmentItemEntity } from "./order-shipment-item.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
-import { ShippingProvider, ShippingMethod, ShipmentStatus } from "src/shared/enums/order.enums";
+import {
+  ShippingProvider,
+  ShippingMethod,
+  ShipmentStatus,
+} from "src/shared/enums/order.enums";
 import { User } from "src/domains/users/entities/user.entity";
 
 /**

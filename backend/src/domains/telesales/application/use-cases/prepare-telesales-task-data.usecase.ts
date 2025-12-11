@@ -20,7 +20,7 @@ export class PrepareTelesalesTaskDataUseCase {
     private readonly taskRepository: ITelesalesTaskRepository,
     private readonly resolveUserPool: ResolveUserPoolUseCase,
     private readonly checkCustomerHasOrder: CheckCustomerHasOrderUseCase,
-  ) { }
+  ) {}
 
   /**
    * Helper function để so sánh xem hai ngày có cùng ngày hay không (chỉ so sánh năm, tháng, ngày, không so sánh giờ)
@@ -32,16 +32,8 @@ export class PrepareTelesalesTaskDataUseCase {
     const d1 = new Date(date1);
     const d2 = new Date(date2);
 
-    const date1Only = new Date(
-      d1.getFullYear(),
-      d1.getMonth(),
-      d1.getDate()
-    );
-    const date2Only = new Date(
-      d2.getFullYear(),
-      d2.getMonth(),
-      d2.getDate()
-    );
+    const date1Only = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate());
+    const date2Only = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate());
 
     return date1Only.getTime() === date2Only.getTime();
   }
@@ -54,7 +46,7 @@ export class PrepareTelesalesTaskDataUseCase {
    */
   private checkPhoneMatch(
     phones1: any[] | undefined | null,
-    phones2: any[] | undefined | null
+    phones2: any[] | undefined | null,
   ): boolean {
     if (!phones1 || !phones2 || phones1.length === 0 || phones2.length === 0) {
       return false;
@@ -65,8 +57,12 @@ export class PrepareTelesalesTaskDataUseCase {
       for (const phone2 of phones2) {
         // So sánh theo thứ tự ưu tiên: national, international, raw
         if (
-          (phone1.national && phone2.national && phone1.national === phone2.national) ||
-          (phone1.international && phone2.international && phone1.international === phone2.international) ||
+          (phone1.national &&
+            phone2.national &&
+            phone1.national === phone2.national) ||
+          (phone1.international &&
+            phone2.international &&
+            phone1.international === phone2.international) ||
           (phone1.raw && phone2.raw && phone1.raw === phone2.raw)
         ) {
           return true;
@@ -80,7 +76,9 @@ export class PrepareTelesalesTaskDataUseCase {
   /**
    * Execute use case: Chuẩn bị và validate tất cả dữ liệu cần thiết cho việc xử lý task
    */
-  async execute(dto: PrepareTelesalesTaskDataDto): Promise<PreparedTelesalesTaskData> {
+  async execute(
+    dto: PrepareTelesalesTaskDataDto,
+  ): Promise<PreparedTelesalesTaskData> {
     // ============================================
     // 1. CHUẨN BỊ DỮ LIỆU PHONE VÀ METADATA
     // ============================================
@@ -153,12 +151,12 @@ export class PrepareTelesalesTaskDataUseCase {
     // 1. Với trường hợp conversation (Nếu trùng conversationId thì có nghĩa là trùng cả psid và channelId)
     // 1.1. Trùng conversationId thì ta chỉ update task với các field mới ví dụ: phones
     // 1.2. Trùng conversationId nhưng task cũ đã được đánh dấu complete thì tạo task mới
-    // 1.3. 
+    // 1.3.
     // 2. Với trường hợp tìm được phones thì sẽ xét xem có trùng channelId không
     // 2.1. Trùng phones khác page thì tạo 1 tác nghiệp mới
     // 2.2. Trùng số khác page thì sẽ có preferredAssignedUserId về cùng 1 người trong trường hợp người đó không có trong targetUserIds thì sẽ roundRobinAssign
     // 2.3. Khác số khác page thì tạo 1 tác nghiệp mới không liên quan (trong trường hợp không có cả conversationId)
-    // 2.4. 
+    // 2.4.
     let existingTask: TelesalesTaskEntity | null = null;
 
     // Cần check 3 thứ: trùng số 1 page, trùng số khác page, trùng số khác flow
@@ -173,7 +171,7 @@ export class PrepareTelesalesTaskDataUseCase {
     // Check conversation và phones đồng thời
     const [existingTaskConversation, existingTaskPhones] = await Promise.all([
       this.taskRepository.findByConversationIdIncludeComplete(conversationId),
-      this.taskRepository.findByPhonesIncludeComplete(phoneArray)
+      this.taskRepository.findByPhonesIncludeComplete(phoneArray),
     ]);
 
     // Ưu tiên check theo conversation trước vì nó chung 1 page
@@ -182,7 +180,10 @@ export class PrepareTelesalesTaskDataUseCase {
 
       // Nếu có conversation, check xem có trùng số phone không
       // Conversation luôn cùng channel nên nếu có trùng số thì đánh duplicatePhoneSameChannel
-      const hasPhoneMatch = this.checkPhoneMatch(existingTaskConversation.phones, phoneArray);
+      const hasPhoneMatch = this.checkPhoneMatch(
+        existingTaskConversation.phones,
+        phoneArray,
+      );
 
       if (hasPhoneMatch) {
         metadata.duplicatePhoneSameChannel = true;
@@ -203,18 +204,21 @@ export class PrepareTelesalesTaskDataUseCase {
     // Chỉ set true nếu chưa true (dùng OR để giữ giá trị true đã có)
     if (existingTaskPhones) {
       if (existingTaskPhones.metadata?.channelId === channelId) {
-        metadata.duplicatePhoneSameChannel = metadata.duplicatePhoneSameChannel || true;
+        metadata.duplicatePhoneSameChannel =
+          metadata.duplicatePhoneSameChannel || true;
       } else {
-        metadata.duplicatePhoneDifferentChannel = metadata.duplicatePhoneDifferentChannel || true;
+        metadata.duplicatePhoneDifferentChannel =
+          metadata.duplicatePhoneDifferentChannel || true;
       }
 
       if (existingTaskPhones.flowId === userPool.flow?.id) {
-        metadata.duplicatePhoneSameFlow = metadata.duplicatePhoneSameFlow || true;
+        metadata.duplicatePhoneSameFlow =
+          metadata.duplicatePhoneSameFlow || true;
       } else {
-        metadata.duplicatePhoneDifferentFlow = metadata.duplicatePhoneDifferentFlow || true;
+        metadata.duplicatePhoneDifferentFlow =
+          metadata.duplicatePhoneDifferentFlow || true;
       }
     }
-
 
     let preferredAssignedUserId: string | null = null;
 
@@ -230,7 +234,8 @@ export class PrepareTelesalesTaskDataUseCase {
       // Kiểm tra xem existingTask có trùng page không => Nếu không thì sẽ tạo task mới nhưng assign cho người cũ
       const hasIdentityMismatch =
         normalize(existingMetadata.psid) !== normalize(psid) ||
-        normalize(existingMetadata.conversationId) !== normalize(conversationId) ||
+        normalize(existingMetadata.conversationId) !==
+          normalize(conversationId) ||
         normalize(existingMetadata.channelId) !== normalize(channelId) ||
         normalize(existingMetadata.providerId) !== normalize(providerId);
 
@@ -240,12 +245,20 @@ export class PrepareTelesalesTaskDataUseCase {
       }
 
       // Validate: Nếu khác statusId thì tạo task mới
-      if (existingTask && existingTask.statusId !== userPool.initialStatusResult?.statusId) {
+      if (
+        existingTask &&
+        existingTask.statusId !== userPool.initialStatusResult?.statusId
+      ) {
         existingTask = null; // Coi như không có task, sẽ tạo mới
       }
 
       // Validate: Nếu existingTask có customerId khác với customer tìm được, coi như không có task
-      if (existingTask && customer && existingTask.customerId && existingTask.customerId !== customer.id) {
+      if (
+        existingTask &&
+        customer &&
+        existingTask.customerId &&
+        existingTask.customerId !== customer.id
+      ) {
         existingTask = null; // Coi như không có task, sẽ tạo mới
       }
 
@@ -265,7 +278,10 @@ export class PrepareTelesalesTaskDataUseCase {
       }
 
       // Validate: Nếu existingTask có ngày tạo khác với ngày hôm nay thì tạo task mới
-      if (existingTask && !this.isSameDate(existingTask.createdAt, new Date())) {
+      if (
+        existingTask &&
+        !this.isSameDate(existingTask.createdAt, new Date())
+      ) {
         existingTask = null; // Coi như không có task, sẽ tạo mới
       }
     }
@@ -293,8 +309,7 @@ export class PrepareTelesalesTaskDataUseCase {
       userPool,
       preferredAssignedUserId,
       hasOrder,
-      ...metadata
+      ...metadata,
     };
   }
 }
-

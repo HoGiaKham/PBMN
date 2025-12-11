@@ -1,7 +1,7 @@
 // src/services/workflow-logs.ts
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types"
-import {
+import type { PaginatedResult } from "@/lib/shared/types"
+import type {
   ActionEventsFilterParams,
   AdEventsFilterParams,
   BatchFilterParams,

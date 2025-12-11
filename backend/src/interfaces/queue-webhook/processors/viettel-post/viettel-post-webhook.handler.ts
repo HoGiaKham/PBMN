@@ -5,7 +5,10 @@ import { DataSource, EntityManager } from "typeorm";
 import { ViettelPostWebhookJob } from "src/interfaces/queue-webhook/interfaces/shipping-webhook";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { JOBS } from "src/shared/value-objects/queue.constants";
-import { ShipmentStatus, ShipmentHistorySource } from "src/shared/enums/order.enums";
+import {
+  ShipmentStatus,
+  ShipmentHistorySource,
+} from "src/shared/enums/order.enums";
 import { OrderShipmentEntity } from "src/domains/orders/domain/entities/order-shipment.entity";
 import { OrderShipmentHistoryEntity } from "src/domains/orders/domain/entities/order-shipment-history.entity";
 import { OrderHistoryEntity } from "src/domains/orders/domain/entities/order-history.entity";
@@ -15,21 +18,25 @@ import { ShipmentHistoryAction } from "src/domains/orders/application/utils/ship
 import { OrderHistoryAction } from "src/domains/orders/application/utils/order-history-log-messages.utils";
 
 // Mapping Viettel Post ORDER_STATUS -> ShipmentStatus
-function mapViettelPostStatusToShipmentStatus(status: number): ShipmentStatus | null {
+function mapViettelPostStatusToShipmentStatus(
+  status: number,
+): ShipmentStatus | null {
   const statusMap: Record<number, ShipmentStatus> = {
     101: ShipmentStatus.CANCELLED, // ViettelPost hủy đơn hàng
     107: ShipmentStatus.CANCELLED, // Đối tác yêu cầu hủy
     201: ShipmentStatus.CANCELLED, // Hủy nhập phiếu gửi
     501: ShipmentStatus.DELIVERED, // Phát thành công
     503: ShipmentStatus.CANCELLED, // Hủy/Hoàn theo yêu cầu KH
-    504: ShipmentStatus.RETURNED,  // Chuyển trả người gửi
+    504: ShipmentStatus.RETURNED, // Chuyển trả người gửi
   };
 
   return statusMap[status] || null;
 }
 
 @Injectable()
-export class ViettelPostWebhookHandler implements IJobHandler<ViettelPostWebhookJob> {
+export class ViettelPostWebhookHandler
+  implements IJobHandler<ViettelPostWebhookJob>
+{
   private readonly logger = new Logger(ViettelPostWebhookHandler.name);
 
   readonly key = JOBS.SHIPPING_WEBHOOK_VIETTEL_POST;
@@ -53,13 +60,19 @@ export class ViettelPostWebhookHandler implements IJobHandler<ViettelPostWebhook
       const { payload, webhookLogId } = job.data;
       const data = payload.DATA;
 
-      this.logger.log(`Processing Viettel Post webhook - OrderNumber: ${data.ORDER_NUMBER}, Status: ${data.ORDER_STATUS}`);
+      this.logger.log(
+        `Processing Viettel Post webhook - OrderNumber: ${data.ORDER_NUMBER}, Status: ${data.ORDER_STATUS}`,
+      );
 
       // Tìm shipment theo ORDER_NUMBER (tracking number)
-      const shipment = await this.shipmentRepository.findByTrackingNumber(data.ORDER_NUMBER);
+      const shipment = await this.shipmentRepository.findByTrackingNumber(
+        data.ORDER_NUMBER,
+      );
 
       if (!shipment) {
-        this.logger.warn(`Shipment not found for tracking number: ${data.ORDER_NUMBER}`);
+        this.logger.warn(
+          `Shipment not found for tracking number: ${data.ORDER_NUMBER}`,
+        );
         return {
           ok: false,
           error: `Shipment not found for tracking number: ${data.ORDER_NUMBER}`,
@@ -69,10 +82,14 @@ export class ViettelPostWebhookHandler implements IJobHandler<ViettelPostWebhook
         };
       }
 
-      const mappedStatus = mapViettelPostStatusToShipmentStatus(data.ORDER_STATUS);
+      const mappedStatus = mapViettelPostStatusToShipmentStatus(
+        data.ORDER_STATUS,
+      );
 
       if (!mappedStatus) {
-        this.logger.warn(`No mapping found for Viettel Post status: ${data.ORDER_STATUS}. Shipment status not updated.`);
+        this.logger.warn(
+          `No mapping found for Viettel Post status: ${data.ORDER_STATUS}. Shipment status not updated.`,
+        );
         await this.createHistoryLogs(shipment, payload, null, webhookLogId);
         return {
           ok: true,
@@ -86,8 +103,15 @@ export class ViettelPostWebhookHandler implements IJobHandler<ViettelPostWebhook
 
       // Không thay đổi trạng thái
       if (shipment.status === mappedStatus) {
-        this.logger.log(`Shipment status is already ${mappedStatus}, skipping update`);
-        await this.createHistoryLogs(shipment, payload, mappedStatus, webhookLogId);
+        this.logger.log(
+          `Shipment status is already ${mappedStatus}, skipping update`,
+        );
+        await this.createHistoryLogs(
+          shipment,
+          payload,
+          mappedStatus,
+          webhookLogId,
+        );
         return {
           ok: true,
           success: true,
@@ -100,38 +124,43 @@ export class ViettelPostWebhookHandler implements IJobHandler<ViettelPostWebhook
       }
 
       // Update trong transaction
-      return await this.dataSource.transaction(async (manager: EntityManager) => {
-        const oldStatus = shipment.status;
+      return await this.dataSource.transaction(
+        async (manager: EntityManager) => {
+          const oldStatus = shipment.status;
 
-        await manager.update(OrderShipmentEntity, shipment.id, {
-          status: mappedStatus,
-        });
+          await manager.update(OrderShipmentEntity, shipment.id, {
+            status: mappedStatus,
+          });
 
-        await this.createHistoryLogsInTransaction(
-          manager,
-          shipment,
-          payload,
-          oldStatus,
-          mappedStatus,
-          webhookLogId,
-        );
+          await this.createHistoryLogsInTransaction(
+            manager,
+            shipment,
+            payload,
+            oldStatus,
+            mappedStatus,
+            webhookLogId,
+          );
 
-        this.logger.log(
-          `Updated shipment ${shipment.id} status from ${oldStatus} to ${mappedStatus} (Viettel Post)`,
-        );
+          this.logger.log(
+            `Updated shipment ${shipment.id} status from ${oldStatus} to ${mappedStatus} (Viettel Post)`,
+          );
 
-        return {
-          ok: true,
-          success: true,
-          provider: "viettel_post",
-          orderNumber: data.ORDER_NUMBER,
-          status: data.ORDER_STATUS,
-          mappedStatus,
-          shipmentId: shipment.id,
-        };
-      });
+          return {
+            ok: true,
+            success: true,
+            provider: "viettel_post",
+            orderNumber: data.ORDER_NUMBER,
+            status: data.ORDER_STATUS,
+            mappedStatus,
+            shipmentId: shipment.id,
+          };
+        },
+      );
     } catch (error) {
-      this.logger.error(`Failed to process Viettel Post webhook: ${error.message}`, error.stack);
+      this.logger.error(
+        `Failed to process Viettel Post webhook: ${error.message}`,
+        error.stack,
+      );
       return { ok: false, error: error.message };
     }
   }
@@ -163,7 +192,9 @@ export class ViettelPostWebhookHandler implements IJobHandler<ViettelPostWebhook
     webhookLogId?: string,
   ): Promise<void> {
     const data = payload.DATA;
-    const shipmentHistoryRepo = manager.getRepository(OrderShipmentHistoryEntity);
+    const shipmentHistoryRepo = manager.getRepository(
+      OrderShipmentHistoryEntity,
+    );
     const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
 
     const description = newStatus
@@ -173,7 +204,9 @@ export class ViettelPostWebhookHandler implements IJobHandler<ViettelPostWebhook
     await shipmentHistoryRepo.save(
       shipmentHistoryRepo.create({
         shipmentId: shipment.id,
-        action: newStatus ? ShipmentHistoryAction.STATUS_CHANGED : ShipmentHistoryAction.UPDATED,
+        action: newStatus
+          ? ShipmentHistoryAction.STATUS_CHANGED
+          : ShipmentHistoryAction.UPDATED,
         oldStatus: newStatus ? oldStatus : undefined,
         newStatus: newStatus || undefined,
         description,
@@ -204,7 +237,9 @@ export class ViettelPostWebhookHandler implements IJobHandler<ViettelPostWebhook
       await orderHistoryRepo.save(
         orderHistoryRepo.create({
           orderId: shipment.orderId,
-          action: newStatus ? OrderHistoryAction.STATUS_CHANGED : OrderHistoryAction.UPDATED,
+          action: newStatus
+            ? OrderHistoryAction.STATUS_CHANGED
+            : OrderHistoryAction.UPDATED,
           oldStatus: newStatus ? oldStatus : undefined,
           newStatus: newStatus || undefined,
           description: `Viettel Post cập nhật vận đơn ${data.ORDER_NUMBER}: ${description}`,
@@ -221,4 +256,3 @@ export class ViettelPostWebhookHandler implements IJobHandler<ViettelPostWebhook
     }
   }
 }
-

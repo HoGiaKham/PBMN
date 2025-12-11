@@ -11,7 +11,6 @@ import {
 } from "@/lib/shared/enums/order.enums"
 import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
-
 export interface OrderItem extends IdentifiableEntity, TimestampedEntity {
   orderId: string
   title: string
@@ -48,7 +47,6 @@ export interface ShippingAddress {
   postalCode?: string
   country?: string
 }
-
 
 export interface OrderShipment extends IdentifiableEntity, TimestampedEntity {
   orderId: string
@@ -122,7 +120,7 @@ export interface OrderShipmentItem extends IdentifiableEntity, TimestampedEntity
 
 export interface Phone {
   national: string // Số điện thoại quốc tế (ví dụ: "+84")
-  international: string // Số điện thoại đã format (ví dụ: "098888...") 
+  international: string // Số điện thoại đã format (ví dụ: "098888...")
 }
 
 export interface Customer extends IdentifiableEntity, TimestampedEntity {

@@ -4,7 +4,9 @@ import { BaseProviderMetadata } from "./provider-metadata.payload";
  * Payload để cập nhật vận đơn (Generic với provider metadata)
  * Giống với CreateShipmentPayload nhưng có thêm trackingCode/orderCode để identify shipment
  */
-export interface UpdateShipmentPayload<TMetadata extends BaseProviderMetadata = BaseProviderMetadata> {
+export interface UpdateShipmentPayload<
+  TMetadata extends BaseProviderMetadata = BaseProviderMetadata,
+> {
   // Tracking code hoặc order code của shipment cần update
   trackingCode: string; // GHN order_code, GHTK label_id, VTP tracking_code
 

@@ -153,16 +153,14 @@ export class UsersService {
             .createQueryBuilder("member")
             .leftJoinAndSelect("member.group", "group")
             .where("member.userId IN (:...userIds)", { userIds })
-            .select([
-              "member.userId",
-              "group.id",
-              "group.name",
-              "group.type",
-            ])
+            .select(["member.userId", "group.id", "group.name", "group.type"])
             .getMany();
 
           // Map groups vào users
-          const groupMap = new Map<string, Array<{ id: string; name: string; type: string }>>();
+          const groupMap = new Map<
+            string,
+            Array<{ id: string; name: string; type: string }>
+          >();
           membersWithGroups.forEach((member) => {
             if (member.group) {
               const userId = member.userId;

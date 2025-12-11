@@ -76,4 +76,3 @@ export interface ProviderConfigGateway {
   serviceTypes?: ServiceType[];
   message?: string;
 }
-

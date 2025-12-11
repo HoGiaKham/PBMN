@@ -2,7 +2,8 @@
 
 import clsx from "clsx"
 import { LuSearch as Search, LuLoader as Loader } from "react-icons/lu"
-import { useState, ChangeEvent, KeyboardEvent, FocusEvent } from "react"
+import { useState } from "react"
+import type { ChangeEvent, KeyboardEvent, FocusEvent } from "react"
 import { useDebouncedCallback } from "use-debounce"
 import { BASE_INPUT_CLASS } from "./inputStyles"
 

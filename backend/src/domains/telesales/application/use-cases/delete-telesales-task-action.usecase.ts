@@ -6,9 +6,7 @@ import {
 } from "@nestjs/common";
 import { ITelesalesTaskActionRepository } from "../../domain/repositories/telesales-task-action.repository.interface";
 import { TelesalesTaskActionRepositoryToken } from "src/shared/tokens/di.tokens";
-import {
-  TelesalesTaskActivityRepositoryToken,
-} from "src/shared/tokens/di.tokens";
+import { TelesalesTaskActivityRepositoryToken } from "src/shared/tokens/di.tokens";
 import { ITelesalesTaskActivityRepository } from "../../domain/repositories/telesales-task-activity.repository.interface";
 
 @Injectable()
@@ -40,9 +38,10 @@ export class DeleteTelesalesTaskActionUseCase {
   private async ensureActionExists(id: string) {
     const action = await this.actionRepository.findById(id);
     if (!action) {
-      throw new NotFoundException(`TelesalesTaskAction with id ${id} not found`);
+      throw new NotFoundException(
+        `TelesalesTaskAction with id ${id} not found`,
+      );
     }
     return action;
   }
 }
-

@@ -63,4 +63,3 @@ export class SPXGateway {
     return this.provider.getConfig(payload);
   }
 }
-

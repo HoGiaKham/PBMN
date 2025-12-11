@@ -8,5 +8,3 @@ export class UpdateFlowAssignmentUserDto {
   @IsBoolean()
   canReceiveTasks?: boolean;
 }
-
-

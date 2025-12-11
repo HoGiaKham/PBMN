@@ -4,4 +4,3 @@ export class ToggleProviderIntegrationsDto {
   @IsBoolean()
   isActive: boolean;
 }
-

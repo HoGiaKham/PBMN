@@ -45,9 +45,15 @@ export class UpdateTelesalesFlowAssignmentUseCase {
   ): Promise<TelesalesFlowAssignmentDetailDto> {
     return this.dataSource.transaction(async (manager) => {
       const flowRepo = manager.getRepository(TelesalesFlowAssignmentEntity);
-      const flowChannelRepo = manager.getRepository(TelesalesFlowAssignmentChannelEntity);
-      const flowGroupRepo = manager.getRepository(TelesalesFlowAssignmentGroupEntity);
-      const flowProductRepo = manager.getRepository(TelesalesFlowAssignmentProductEntity);
+      const flowChannelRepo = manager.getRepository(
+        TelesalesFlowAssignmentChannelEntity,
+      );
+      const flowGroupRepo = manager.getRepository(
+        TelesalesFlowAssignmentGroupEntity,
+      );
+      const flowProductRepo = manager.getRepository(
+        TelesalesFlowAssignmentProductEntity,
+      );
       const productRepo = manager.getRepository(ProductEntity);
       const groupMemberRepo = manager.getRepository(UserGroupMemberEntity);
       const groupRepo = manager.getRepository(UserGroupEntity);
@@ -64,18 +70,22 @@ export class UpdateTelesalesFlowAssignmentUseCase {
         );
       }
 
-      const nextChannelIds = dto.channelIds ?? existingFlow.channels.map(
-        (item) => item.channelId,
-      );
-      const nextGroupIds = dto.groupIds ?? existingFlow.groups.map(
-        (item) => item.groupId,
-      );
-      const nextProductIds = dto.productIds ?? existingFlow.products?.map(
-        (item) => item.productId,
-      ) ?? [];
+      const nextChannelIds =
+        dto.channelIds ?? existingFlow.channels.map((item) => item.channelId);
+      const nextGroupIds =
+        dto.groupIds ?? existingFlow.groups.map((item) => item.groupId);
+      const nextProductIds =
+        dto.productIds ??
+        existingFlow.products?.map((item) => item.productId) ??
+        [];
 
       // Validate channels availability
-      await this.assertChannelsAvailability(nextChannelIds, id, channelRepo, flowChannelRepo);
+      await this.assertChannelsAvailability(
+        nextChannelIds,
+        id,
+        channelRepo,
+        flowChannelRepo,
+      );
 
       // Validate products nếu có
       if (nextProductIds.length > 0) {
@@ -109,20 +119,27 @@ export class UpdateTelesalesFlowAssignmentUseCase {
       const finalInitialStatusConfig =
         dto.initialStatusConfig !== undefined
           ? dto.initialStatusConfig
-          : existingFlow.initialStatusConfig ?? null;
-      TelesalesFlowAssignmentHelper.validateGroupTypesInConfig(finalInitialStatusConfig, groups);
+          : (existingFlow.initialStatusConfig ?? null);
+      TelesalesFlowAssignmentHelper.validateGroupTypesInConfig(
+        finalInitialStatusConfig,
+        groups,
+      );
 
-      const availableUserIds = await this.getAvailableUserIds(nextGroupIds, groupMemberRepo);
+      const availableUserIds = await this.getAvailableUserIds(
+        nextGroupIds,
+        groupMemberRepo,
+      );
       if (availableUserIds.length === 0) {
         throw new BadRequestException(
           "Các nhóm đã chọn không có thành viên nào để phân phối công việc",
         );
       }
 
-      const finalAssignedUserIds = TelesalesFlowAssignmentHelper.pickAssignedUsers(
-        dto.assignedUserIds ?? existingFlow.assignedUserIds,
-        availableUserIds,
-      );
+      const finalAssignedUserIds =
+        TelesalesFlowAssignmentHelper.pickAssignedUsers(
+          dto.assignedUserIds ?? existingFlow.assignedUserIds,
+          availableUserIds,
+        );
 
       const nextMetadata: Record<string, any> = {
         ...(existingFlow.metadata ?? {}),
@@ -143,7 +160,7 @@ export class UpdateTelesalesFlowAssignmentUseCase {
         initialStatusConfig:
           dto.initialStatusConfig !== undefined
             ? dto.initialStatusConfig
-            : existingFlow.initialStatusConfig ?? null,
+            : (existingFlow.initialStatusConfig ?? null),
       });
 
       if (dto.channelIds) {
@@ -183,7 +200,9 @@ export class UpdateTelesalesFlowAssignmentUseCase {
       }
 
       // Sync TelesalesFlowAssignmentUserEntity
-      const flowUserRepo = manager.getRepository(TelesalesFlowAssignmentUserEntity);
+      const flowUserRepo = manager.getRepository(
+        TelesalesFlowAssignmentUserEntity,
+      );
 
       // Lấy danh sách user hiện tại trong flow
       const existingUserRecords = await flowUserRepo.find({
@@ -200,7 +219,10 @@ export class UpdateTelesalesFlowAssignmentUseCase {
       }
 
       // Map responsibilities từ DTO
-      const responsibilityMap = new Map<string, { canReceiveTasks?: boolean; canManageTasks?: boolean }>();
+      const responsibilityMap = new Map<
+        string,
+        { canReceiveTasks?: boolean; canManageTasks?: boolean }
+      >();
       if (dto.userResponsibilities) {
         dto.userResponsibilities.forEach((resp) => {
           responsibilityMap.set(resp.userId, {
@@ -213,19 +235,26 @@ export class UpdateTelesalesFlowAssignmentUseCase {
       // Thêm các user mới hoặc cập nhật cho user đã có
       const activeUserIds: string[] = [];
       for (const userId of finalAssignedUserIds) {
-        const existingRecord = existingUserRecords.find((r) => r.userId === userId);
+        const existingRecord = existingUserRecords.find(
+          (r) => r.userId === userId,
+        );
         const resp = responsibilityMap.get(userId);
 
         if (existingRecord) {
           // Cập nhật record hiện có
           existingRecord.isEnabled = true;
           if (resp !== undefined) {
-            existingRecord.canReceiveTasks = resp.canReceiveTasks ?? existingRecord.canReceiveTasks;
-            existingRecord.canManageTasks = resp.canManageTasks ?? existingRecord.canManageTasks;
+            existingRecord.canReceiveTasks =
+              resp.canReceiveTasks ?? existingRecord.canReceiveTasks;
+            existingRecord.canManageTasks =
+              resp.canManageTasks ?? existingRecord.canManageTasks;
           }
           existingRecord.updatedBy = userId;
           await flowUserRepo.save(existingRecord);
-          if (existingRecord.isEnabled === true && existingRecord.canReceiveTasks === true) {
+          if (
+            existingRecord.isEnabled === true &&
+            existingRecord.canReceiveTasks === true
+          ) {
             activeUserIds.push(userId);
           }
         } else {
@@ -239,7 +268,10 @@ export class UpdateTelesalesFlowAssignmentUseCase {
             updatedBy: userId,
           });
           await flowUserRepo.save(newRecord);
-          if (newRecord.isEnabled === true && newRecord.canReceiveTasks === true) {
+          if (
+            newRecord.isEnabled === true &&
+            newRecord.canReceiveTasks === true
+          ) {
             activeUserIds.push(userId);
           }
         }
@@ -253,12 +285,7 @@ export class UpdateTelesalesFlowAssignmentUseCase {
       // Reload entity với relations
       const flowWithRelations = await flowRepo.findOne({
         where: { id },
-        relations: [
-          "channels",
-          "channels.channel",
-          "groups",
-          "groups.group",
-        ],
+        relations: ["channels", "channels.channel", "groups", "groups.group"],
         select: {
           id: true,
           name: true,
@@ -312,11 +339,13 @@ export class UpdateTelesalesFlowAssignmentUseCase {
       Object.assign(flowWithRelations, {
         products: flowProducts.map((fp) => ({
           productId: fp.productId,
-          product: fp.product ? {
-            id: fp.product.id,
-            name: fp.product.name,
-            price: fp.product.price,
-          } : null,
+          product: fp.product
+            ? {
+                id: fp.product.id,
+                name: fp.product.name,
+                price: fp.product.price,
+              }
+            : null,
         })),
       });
 
@@ -326,7 +355,8 @@ export class UpdateTelesalesFlowAssignmentUseCase {
         select: ["userId", "isEnabled", "canReceiveTasks", "canManageTasks"],
       });
 
-      const summary = TelesalesFlowAssignmentHelper.mapFlowToSummary(flowWithRelations);
+      const summary =
+        TelesalesFlowAssignmentHelper.mapFlowToSummary(flowWithRelations);
       const userResponsibilities = flowUsers.map((u) => ({
         userId: u.userId,
         canReceiveTasks: u.canReceiveTasks,
@@ -401,4 +431,3 @@ export class UpdateTelesalesFlowAssignmentUseCase {
     return Array.from(userIds);
   }
 }
-

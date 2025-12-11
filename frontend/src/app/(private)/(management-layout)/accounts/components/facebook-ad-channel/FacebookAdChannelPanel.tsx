@@ -1,6 +1,6 @@
 "use client"
 
-import { Account } from "@/features/account/types"
+import type { Account } from "@/features/account/types"
 import FacebookAdChannelList from "./FacebookAdChannelList"
 
 interface AdAccountsPanelProps {

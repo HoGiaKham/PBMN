@@ -33,8 +33,8 @@
  * ```
  */
 
-import { FacebookMessage } from "@/features/conversation/dtos"
-import { FacebookConversation } from "@/features/conversation/types"
+import type { FacebookMessage } from "@/features/conversation/dtos"
+import type { FacebookConversation } from "@/features/conversation/types"
 import React, { createContext, useCallback, useContext, useEffect, useRef } from "react"
 import { useSocket } from "./SocketContext"
 

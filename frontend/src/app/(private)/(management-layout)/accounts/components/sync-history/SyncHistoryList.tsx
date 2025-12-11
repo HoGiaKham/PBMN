@@ -1,8 +1,8 @@
 "use client"
 
-import { Account } from "@/features/account/types"
+import type { Account } from "@/features/account/types"
 import {
-  ChannelSyncLog,
+  type ChannelSyncLog,
   getSyncLogsByAccountId,
   getSyncStatistics,
 } from "@/features/channel/services/channel-sync-log.service"
@@ -209,7 +209,11 @@ function LogRow({ log }: { log: ChannelSyncLog }) {
         </td>
       </tr>
 
-      {(showMessages || log.errorMessage || log.httpStatusCode || log.failedUrl || log.responseData) && (
+      {(showMessages ||
+        log.errorMessage ||
+        log.httpStatusCode ||
+        log.failedUrl ||
+        log.responseData) && (
         <tr className="bg-slate-50">
           <td colSpan={6} className="px-4 py-4">
             <div className="space-y-3 text-[0.8rem]">

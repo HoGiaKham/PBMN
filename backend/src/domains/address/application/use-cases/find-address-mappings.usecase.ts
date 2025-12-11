@@ -1,7 +1,10 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { AddressMappingRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IAddressMappingRepository } from "../../domain/repositories/address-mapping.repository.interface";
-import { AddressMappingEntity, AddressType } from "../../domain/entities/address-mapping.entity";
+import {
+  AddressMappingEntity,
+  AddressType,
+} from "../../domain/entities/address-mapping.entity";
 import { FindMappingsQueryDto } from "../dto/find-mappings-query.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 
@@ -12,8 +15,19 @@ export class FindAddressMappingsUseCase {
     private readonly repository: IAddressMappingRepository,
   ) {}
 
-  async execute(dto: FindMappingsQueryDto): Promise<PaginatedResult<AddressMappingEntity>> {
-    const { provider, addressType, provinceId, districtId, wardId, search, page = 1, limit = 20 } = dto;
+  async execute(
+    dto: FindMappingsQueryDto,
+  ): Promise<PaginatedResult<AddressMappingEntity>> {
+    const {
+      provider,
+      addressType,
+      provinceId,
+      districtId,
+      wardId,
+      search,
+      page = 1,
+      limit = 20,
+    } = dto;
     const skip = (page - 1) * limit;
 
     // Build base query với select rõ ràng
@@ -25,18 +39,30 @@ export class FindAddressMappingsUseCase {
     }
 
     if (addressType) {
-      queryBuilder.andWhere("mapping.address_type = :addressType", { addressType });
+      queryBuilder.andWhere("mapping.address_type = :addressType", {
+        addressType,
+      });
     }
 
     // Filter by specific address IDs
     if (provinceId) {
-      queryBuilder.andWhere("mapping.address_type = :provinceType", { provinceType: AddressType.PROVINCE });
-      queryBuilder.andWhere("mapping.internal_id = :provinceId", { provinceId });
+      queryBuilder.andWhere("mapping.address_type = :provinceType", {
+        provinceType: AddressType.PROVINCE,
+      });
+      queryBuilder.andWhere("mapping.internal_id = :provinceId", {
+        provinceId,
+      });
     } else if (districtId) {
-      queryBuilder.andWhere("mapping.address_type = :districtType", { districtType: AddressType.DISTRICT });
-      queryBuilder.andWhere("mapping.internal_id = :districtId", { districtId });
+      queryBuilder.andWhere("mapping.address_type = :districtType", {
+        districtType: AddressType.DISTRICT,
+      });
+      queryBuilder.andWhere("mapping.internal_id = :districtId", {
+        districtId,
+      });
     } else if (wardId) {
-      queryBuilder.andWhere("mapping.address_type = :wardType", { wardType: AddressType.WARD });
+      queryBuilder.andWhere("mapping.address_type = :wardType", {
+        wardType: AddressType.WARD,
+      });
       queryBuilder.andWhere("mapping.internal_id = :wardId", { wardId });
     }
 
@@ -80,7 +106,10 @@ export class FindAddressMappingsUseCase {
       .addSelect("mapping.internal_id", "mapping_internal_id")
       .addSelect("mapping.provider", "mapping_provider")
       .addSelect("mapping.provider_address_id", "mapping_provider_address_id")
-      .addSelect("mapping.provider_address_name", "mapping_provider_address_name")
+      .addSelect(
+        "mapping.provider_address_name",
+        "mapping_provider_address_name",
+      )
       .addSelect("mapping.metadata", "mapping_metadata")
       .addSelect("mapping.created_at", "mapping_created_at")
       .addSelect("mapping.updated_at", "mapping_updated_at")
@@ -109,16 +138,28 @@ export class FindAddressMappingsUseCase {
       countQueryBuilder.andWhere("mapping.provider = :provider", { provider });
     }
     if (addressType) {
-      countQueryBuilder.andWhere("mapping.address_type = :addressType", { addressType });
+      countQueryBuilder.andWhere("mapping.address_type = :addressType", {
+        addressType,
+      });
     }
     if (provinceId) {
-      countQueryBuilder.andWhere("mapping.address_type = :provinceType", { provinceType: AddressType.PROVINCE });
-      countQueryBuilder.andWhere("mapping.internal_id = :provinceId", { provinceId });
+      countQueryBuilder.andWhere("mapping.address_type = :provinceType", {
+        provinceType: AddressType.PROVINCE,
+      });
+      countQueryBuilder.andWhere("mapping.internal_id = :provinceId", {
+        provinceId,
+      });
     } else if (districtId) {
-      countQueryBuilder.andWhere("mapping.address_type = :districtType", { districtType: AddressType.DISTRICT });
-      countQueryBuilder.andWhere("mapping.internal_id = :districtId", { districtId });
+      countQueryBuilder.andWhere("mapping.address_type = :districtType", {
+        districtType: AddressType.DISTRICT,
+      });
+      countQueryBuilder.andWhere("mapping.internal_id = :districtId", {
+        districtId,
+      });
     } else if (wardId) {
-      countQueryBuilder.andWhere("mapping.address_type = :wardType", { wardType: AddressType.WARD });
+      countQueryBuilder.andWhere("mapping.address_type = :wardType", {
+        wardType: AddressType.WARD,
+      });
       countQueryBuilder.andWhere("mapping.internal_id = :wardId", { wardId });
     }
     if (search) {
@@ -139,7 +180,7 @@ export class FindAddressMappingsUseCase {
           "ward_count",
           `mapping.address_type = '${AddressType.WARD}' AND mapping.internal_id = ward_count.id`,
         );
-      
+
       countQueryBuilder.andWhere(
         `(mapping.provider_address_name ILIKE :search 
           OR mapping.provider_address_id ILIKE :search
@@ -170,11 +211,15 @@ export class FindAddressMappingsUseCase {
       entity.internalId = row.mapping_internal_id;
       entity.provider = row.mapping_provider;
       entity.providerAddressId = row.mapping_provider_address_id;
-      entity.providerAddressName = row.mapping_provider_address_name || undefined;
+      entity.providerAddressName =
+        row.mapping_provider_address_name || undefined;
       // Parse metadata nếu là string (JSON)
-      entity.metadata = typeof row.mapping_metadata === "string" 
-        ? (row.mapping_metadata ? JSON.parse(row.mapping_metadata) : undefined)
-        : (row.mapping_metadata || undefined);
+      entity.metadata =
+        typeof row.mapping_metadata === "string"
+          ? row.mapping_metadata
+            ? JSON.parse(row.mapping_metadata)
+            : undefined
+          : row.mapping_metadata || undefined;
       entity.createdAt = row.mapping_created_at;
       entity.updatedAt = row.mapping_updated_at;
 
@@ -188,4 +233,3 @@ export class FindAddressMappingsUseCase {
     return new PaginatedResult(data, total, page, limit);
   }
 }
-

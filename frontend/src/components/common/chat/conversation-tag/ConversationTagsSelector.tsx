@@ -1,6 +1,6 @@
 "use client"
 
-import { Tag } from "@/features/conversation-tags"
+import type { Tag } from "@/features/conversation-tags"
 import { useConversationsContext } from "@/context/ConversationsContext"
 import clsx from "clsx"
 import { useState, useMemo } from "react"

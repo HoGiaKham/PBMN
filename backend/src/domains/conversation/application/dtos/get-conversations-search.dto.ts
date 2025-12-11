@@ -16,11 +16,15 @@ import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
  * Note: tagIds chứa globalKeys (string[]) thay vì tag IDs (number[])
  */
 export class GetConversationsSearchDto extends PaginatedQuery {
-  @Transform(({ value }) => (value === undefined || value === null ? undefined : value.toString()))
+  @Transform(({ value }) =>
+    value === undefined || value === null ? undefined : value.toString(),
+  )
   @IsString()
   id: string;
 
-  @Transform(({ value }) => (value === undefined || value === null ? undefined : value.toString()))
+  @Transform(({ value }) =>
+    value === undefined || value === null ? undefined : value.toString(),
+  )
   @IsString()
   @IsIn(["channel", "group"])
   type: "channel" | "group";
@@ -65,7 +69,9 @@ export class GetConversationsSearchDto extends PaginatedQuery {
       return undefined;
     }
     if (Array.isArray(value)) {
-      return value.map((item) => item.toString().trim()).filter((item) => item.length > 0);
+      return value
+        .map((item) => item.toString().trim())
+        .filter((item) => item.length > 0);
     }
     if (typeof value === "string") {
       return value
@@ -79,4 +85,3 @@ export class GetConversationsSearchDto extends PaginatedQuery {
   @IsString({ each: true })
   adIds?: string[];
 }
-

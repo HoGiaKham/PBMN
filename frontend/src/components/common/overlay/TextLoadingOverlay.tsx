@@ -24,7 +24,7 @@ export default function TextLoadingOverlay({
             {
               "presence-fade--enter": state === "enter",
               "presence-fade--exit": state === "exit",
-            }
+            },
           )}
           onTransitionEnd={onTransitionEnd}
         >

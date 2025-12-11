@@ -30,7 +30,11 @@ import { UsersModule } from "src/domains/users/users.module";
 import { WebhookModule } from "src/domains/webhook/webhook.module";
 import { WorkflowLogsModule } from "src/domains/workflow-logs/workflow-logs.module";
 import { WorkflowModule } from "src/domains/workflow/workflow.module";
-import { MAIN_QUEUE_CONNECTION, PREFIX_QUEUE, QUEUES } from "src/shared/value-objects/queue.constants";
+import {
+  MAIN_QUEUE_CONNECTION,
+  PREFIX_QUEUE,
+  QUEUES,
+} from "src/shared/value-objects/queue.constants";
 import { WorkflowScheduler } from "../scheduler/workflow.scheduler";
 import { WebsocketModule } from "../websocket/websocket.module";
 import { QueueConfigs } from "./configs/queue.config";
@@ -71,15 +75,15 @@ import { JobRegistry } from "./registry/job-registry.service";
     BullModule.forRootAsync(MAIN_QUEUE_CONNECTION, {
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
-        return ({
+        return {
           connection: {
-            host: config.get('REDIS_QUEUE_MAIN_HOST'),
-            port: config.get<number>('REDIS_QUEUE_MAIN_PORT'),
-            password: config.get('REDIS_QUEUE_MAIN_PASSWORD'),
+            host: config.get("REDIS_QUEUE_MAIN_HOST"),
+            port: config.get<number>("REDIS_QUEUE_MAIN_PORT"),
+            password: config.get("REDIS_QUEUE_MAIN_PASSWORD"),
             configKey: MAIN_QUEUE_CONNECTION,
           },
           prefix: PREFIX_QUEUE,
-        })
+        };
       },
     }),
     BullModule.registerQueue(...QueueConfigs),

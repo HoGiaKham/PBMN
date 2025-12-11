@@ -3,11 +3,16 @@
 import Button from "@/components/common/button/Button"
 import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
 import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSelectDropdown"
-import { Option } from "@/components/common/form/dropdown/SelectDropdown"
+import { type Option } from "@/components/common/form/dropdown/SelectDropdown"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
-import { UpsertColumnDto } from "@/features/table-config/dto/upsert-column.dto"
+import { type UpsertColumnDto } from "@/features/table-config/dto/upsert-column.dto"
 import { createColumn, updateColumn } from "@/features/table-config/services/column-service"
-import { ColumnDef, ColumnGroup, ColumnFormatEnum, DataSourceEnum } from "@/features/table-config/types"
+import {
+  type ColumnDef,
+  ColumnFormatEnum,
+  type ColumnGroup,
+  DataSourceEnum,
+} from "@/features/table-config/types"
 import { COLUMN_FORMAT_LABELS, DATA_SOURCE_OPTIONS } from "@/lib/shared/options"
 import clsx from "clsx"
 import { useEffect, useState } from "react"
@@ -32,9 +37,7 @@ export default function ColumnModalForm({
     column?.sources || [DataSourceEnum.INSIGHTS],
   )
   const [description, setDescription] = useState(column?.description || "")
-  const [format, setFormat] = useState<ColumnFormatEnum>(
-    column?.format || ColumnFormatEnum.TEXT,
-  )
+  const [format, setFormat] = useState<ColumnFormatEnum>(column?.format || ColumnFormatEnum.TEXT)
   const [groupId, setGroupId] = useState<string>(column?.group?.id ?? groups[0]?.id ?? "")
   const [defaultWidth, setDefaultWidth] = useState(column?.defaultWidth || 120)
   const [enable, setEnable] = useState<boolean>(!!column?.enable)

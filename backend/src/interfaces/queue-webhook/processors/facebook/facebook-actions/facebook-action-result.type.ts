@@ -22,5 +22,3 @@ export type FacebookActionResult =
       description?: string;
       metadata?: Record<string, any>;
     };
-
-

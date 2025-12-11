@@ -133,4 +133,3 @@ export class SyncConversationMessagesUseCase {
     return { synced, lastMessage };
   }
 }
-

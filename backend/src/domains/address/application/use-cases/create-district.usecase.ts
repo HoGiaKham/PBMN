@@ -1,5 +1,13 @@
-import { Injectable, Inject, ConflictException, NotFoundException } from "@nestjs/common";
-import { DistrictRepositoryToken, ProvinceRepositoryToken } from "src/shared/tokens/di.tokens";
+import {
+  Injectable,
+  Inject,
+  ConflictException,
+  NotFoundException,
+} from "@nestjs/common";
+import {
+  DistrictRepositoryToken,
+  ProvinceRepositoryToken,
+} from "src/shared/tokens/di.tokens";
 import { IDistrictRepository } from "../../domain/repositories/district.repository.interface";
 import { IProvinceRepository } from "../../domain/repositories/province.repository.interface";
 import { CreateDistrictDto } from "../dto/create-district.dto";
@@ -20,13 +28,17 @@ export class CreateDistrictUseCase {
     // Check if province exists
     const province = await this.provinceRepository.findById(dto.provinceId);
     if (!province) {
-      throw new NotFoundException(`Province with id ${dto.provinceId} not found`);
+      throw new NotFoundException(
+        `Province with id ${dto.provinceId} not found`,
+      );
     }
 
     // Check if code already exists
     const existing = await this.repository.findByCode(dto.code);
     if (existing) {
-      throw new ConflictException(`District with code ${dto.code} already exists`);
+      throw new ConflictException(
+        `District with code ${dto.code} already exists`,
+      );
     }
 
     const district = await this.repository.create(dto);
@@ -37,4 +49,3 @@ export class CreateDistrictUseCase {
     return district;
   }
 }
-

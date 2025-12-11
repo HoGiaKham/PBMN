@@ -148,4 +148,3 @@ export class CheckAndReassignUserUseCase {
     return userMembership?.groupId || null;
   }
 }
-

@@ -1,7 +1,7 @@
 "use client"
 
-import { FacebookConversation } from "@/features/conversation/types"
-import { ConversationAdClick } from "@/features/conversation/types/conversation-metadata.type"
+import type { FacebookConversation } from "@/features/conversation/types"
+import type { ConversationAdClick } from "@/features/conversation/types/conversation-metadata.type"
 import { ImFacebook2 } from "react-icons/im"
 import { useMemo, useState } from "react"
 
@@ -55,7 +55,7 @@ export default function ReferralSection({ conversation, metadataAds = [] }: Prop
 
     // Remove duplicates based on adId
     const uniqueReferrals = referrals.filter(
-      (ref, index, self) => index === self.findIndex((r) => r.adId === ref.adId)
+      (ref, index, self) => index === self.findIndex((r) => r.adId === ref.adId),
     )
 
     return uniqueReferrals
@@ -68,14 +68,17 @@ export default function ReferralSection({ conversation, metadataAds = [] }: Prop
   const hasMore = mergedReferrals.length > 1
   const firstReferral = mergedReferrals[0]
 
-  const handleCopyReferralAdId = async (adId: string, event: React.MouseEvent<HTMLButtonElement>) => {
+  const handleCopyReferralAdId = async (
+    adId: string,
+    event: React.MouseEvent<HTMLButtonElement>,
+  ) => {
     try {
       await navigator.clipboard.writeText(adId)
-      
+
       // Lấy vị trí click - sử dụng clientX/clientY từ event hoặc getBoundingClientRect
       let x = event.clientX
       let y = event.clientY
-      
+
       // Nếu có currentTarget, sử dụng vị trí của element để hiển thị toast ở giữa button
       if (event.currentTarget) {
         try {
@@ -87,10 +90,10 @@ export default function ReferralSection({ conversation, metadataAds = [] }: Prop
           console.warn("Failed to get bounding rect, using clientX/clientY", e)
         }
       }
-      
+
       setCopyPosition({ x, y })
       setCopiedAdId(adId)
-      
+
       // Ẩn thông báo sau 2 giây
       setTimeout(() => {
         setCopiedAdId(null)
@@ -156,4 +159,3 @@ export default function ReferralSection({ conversation, metadataAds = [] }: Prop
     </>
   )
 }
-

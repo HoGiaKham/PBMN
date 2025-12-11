@@ -39,4 +39,3 @@ export class ViettelPostModule implements OnModuleInit {
     this.factory.register(this.vtpProvider);
   }
 }
-

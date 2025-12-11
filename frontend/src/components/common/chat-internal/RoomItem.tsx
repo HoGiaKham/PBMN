@@ -1,34 +1,39 @@
-"use client";
-import clsx from "clsx";
-import { ConversationListItem } from "@/features/chat-internal/types/chat-internal.types";
-import { useAuthStore } from "@/features/auth/stores/useAuthStore";
-import { LuUser, LuUsers } from "react-icons/lu";
+"use client"
+import clsx from "clsx"
+import type { ConversationListItem } from "@/features/chat-internal/types/chat-internal.types"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { LuUser, LuUsers } from "react-icons/lu"
 
 export default function RoomItem({
   conversation,
   onClick,
   active,
 }: {
-  conversation: ConversationListItem;
-  onClick: () => void;
-  active?: boolean;
+  conversation: ConversationListItem
+  onClick: () => void
+  active?: boolean
 }) {
-  const { currentUser } = useAuthStore();
-  const currentUserId = currentUser?.id;
+  const { currentUser } = useAuthStore()
+  const currentUserId = currentUser?.id
 
-  const { room, lastMessage } = conversation;
-  const participants = room.participants.filter((participant) => participant.userId !== currentUserId);
+  const { room, lastMessage } = conversation
+  const participants = room.participants.filter(
+    (participant) => participant.userId !== currentUserId,
+  )
 
   const displayName =
     room.name ||
     participants
-      .map((participant) => participant.user?.fullName || participant.user?.username || `#${participant.userId}`)
+      .map(
+        (participant) =>
+          participant.user?.fullName || participant.user?.username || `#${participant.userId}`,
+      )
       .join(", ") ||
-    "Cuộc trò chuyện";
+    "Cuộc trò chuyện"
 
-  const unreadCount = conversation.unreadCount ?? 0;
-  const isGroup = room.type === "GROUP" || participants.length > 1;
-  const Icon = isGroup ? LuUsers : LuUser;
+  const unreadCount = conversation.unreadCount ?? 0
+  const isGroup = room.type === "GROUP" || participants.length > 1
+  const Icon = isGroup ? LuUsers : LuUser
 
   return (
     <button
@@ -60,5 +65,5 @@ export default function RoomItem({
         )}
       </div>
     </button>
-  );
+  )
 }

@@ -1,8 +1,8 @@
 import { httpRequest } from "@/lib/server"
-import { FacebookConversation } from "../types"
-import { ConversationMetadata } from "../types/conversation-metadata.type"
-import { HttpResult, PaginatedResult } from "@/lib/shared/types"
-import { GetConversationsSearchDto } from "../dtos"
+import type { FacebookConversation } from "../types"
+import type { ConversationMetadata } from "../types/conversation-metadata.type"
+import type { HttpResult, PaginatedResult } from "@/lib/shared/types"
+import type { GetConversationsSearchDto } from "../dtos"
 
 export async function searchConversations(
   params: GetConversationsSearchDto,
@@ -13,19 +13,26 @@ export async function searchConversations(
   })
 }
 
-export async function markConversationAsRead(conversationId: string): Promise<FacebookConversation> {
+export async function markConversationAsRead(
+  conversationId: string,
+): Promise<FacebookConversation> {
   return await httpRequest(`/conversations/${conversationId}/mark-as-read`, {
     method: "POST",
   })
 }
 
-export async function markConversationAsUnread(conversationId: string): Promise<FacebookConversation> {
+export async function markConversationAsUnread(
+  conversationId: string,
+): Promise<FacebookConversation> {
   return await httpRequest(`/conversations/${conversationId}/mark-as-unread`, {
     method: "PATCH",
   })
 }
 
-export async function addAssign(conversationId: string, assigneeUserId: string): Promise<HttpResult> {
+export async function addAssign(
+  conversationId: string,
+  assigneeUserId: string,
+): Promise<HttpResult> {
   return await httpRequest(`/conversations/${conversationId}/assign`, {
     method: "POST",
     body: { userId: assigneeUserId },
@@ -45,7 +52,7 @@ import { buildQueryParams } from "@/lib/server"
  */
 export async function getConversationMetadata(
   conversationId: string,
-  params: { psid?: string; conversationId?: string } = {}
+  params: { psid?: string; conversationId?: string } = {},
 ): Promise<ConversationMetadata> {
   const query = buildQueryParams({
     psid: params.psid,
@@ -57,5 +64,3 @@ export async function getConversationMetadata(
     query,
   })
 }
-
-

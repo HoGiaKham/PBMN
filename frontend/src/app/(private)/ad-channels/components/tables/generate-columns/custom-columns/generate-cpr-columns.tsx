@@ -1,7 +1,7 @@
-import { ColumnDef } from "@/features/table-config/types"
+import type { ColumnDef } from "@/features/table-config/types"
 import { formatMoney } from "@/lib/server"
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
-import { WithInsights } from "../generate-columns"
+import type { WithInsights } from "../generate-columns"
 
 /** cột NAME mặc định (luôn có) */
 export const makeCostPerResultColumn = <T extends WithInsights>(meta: ColumnDef): TColumnDef<T> => {

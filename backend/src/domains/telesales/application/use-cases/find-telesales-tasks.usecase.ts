@@ -2,9 +2,7 @@ import { Injectable, Inject } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
-import {
-  TelesalesTaskRepositoryToken,
-} from "src/shared/tokens/di.tokens";
+import { TelesalesTaskRepositoryToken } from "src/shared/tokens/di.tokens";
 import { SearchTelesalesTaskDto } from "../dto/search-telesales-task.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
@@ -20,7 +18,7 @@ export class FindTelesalesTasksUseCase {
     private readonly flowAssignmentUserRepository: Repository<TelesalesFlowAssignmentUserEntity>,
     @InjectRepository(TelesalesFlowAssignmentGroupEntity)
     private readonly flowAssignmentGroupRepository: Repository<TelesalesFlowAssignmentGroupEntity>,
-  ) { }
+  ) {}
 
   /**
    * Execute use case: Find tasks với các filter
@@ -38,7 +36,9 @@ export class FindTelesalesTasksUseCase {
     });
 
     if (flowAssignmentUsers.length > 0) {
-      const flowIds = flowAssignmentUsers.map((assignment) => assignment.flowId);
+      const flowIds = flowAssignmentUsers.map(
+        (assignment) => assignment.flowId,
+      );
       const flowGroups = await this.flowAssignmentGroupRepository.find({
         where: { flowId: In(flowIds) },
         select: ["flowId", "groupId"],
@@ -88,7 +88,7 @@ export class FindTelesalesTasksUseCase {
         total: 0,
         page: 1,
         limit: 20,
-      }
+      };
     }
 
     // Nếu có group memberships, sử dụng logic mới với group filtering
@@ -131,4 +131,3 @@ export class FindTelesalesTasksUseCase {
     };
   }
 }
-

@@ -1,11 +1,11 @@
 "use client"
 
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import FacebookTemplateCampaignModal from "@/app/(private)/(management-layout)/template-campaign/components/TemplateCampaignModal"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { deleteTemplateCampaign } from "@/features/marketing/template-campaign/services/template-campaign.service"
-import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
+import type { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import { useTemplateCampaignsQuery } from "@/hooks/queries/useTemplateCampaignsQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"

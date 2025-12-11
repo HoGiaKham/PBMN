@@ -189,7 +189,15 @@ export class GetStatisticUserChatUseCase {
     allowedUserIds: string[],
     start: Date,
     end: Date,
-  ): Promise<{ totalMessages: number; users: Array<{ userId: string; fullName: string; messageCount: number; percentage: number }> }> {
+  ): Promise<{
+    totalMessages: number;
+    users: Array<{
+      userId: string;
+      fullName: string;
+      messageCount: number;
+      percentage: number;
+    }>;
+  }> {
     // Query để đếm số tin nhắn theo internal_user_id, chỉ lấy của các user trong danh sách allowed
     const qb = this.messageRepo
       .createQueryBuilder("message")
@@ -265,4 +273,3 @@ export class GetStatisticUserChatUseCase {
     };
   }
 }
-

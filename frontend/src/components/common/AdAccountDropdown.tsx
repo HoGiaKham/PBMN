@@ -1,5 +1,5 @@
 "use client"
-import { AccountWithAdChannels } from "@/features/account/types"
+import type { AccountWithAdChannels } from "@/features/account/types"
 import clsx from "clsx"
 import { LuChevronRight as ChevronRight, LuFolderKanban as FolderKanban } from "react-icons/lu"
 import Image from "next/image"
@@ -106,7 +106,7 @@ export default function AdAccountDropdown({
             className={clsx(
               "presence-slide-top absolute z-50 mt-2 w-[900px] max-w-[95vw] rounded-md border border-gray-200 bg-white shadow-lg",
               state === "enter" && "presence-slide-top--enter",
-              state === "exit" && "presence-slide-top--exit"
+              state === "exit" && "presence-slide-top--exit",
             )}
           >
             <div className="p-3 border-b border-gray-200">

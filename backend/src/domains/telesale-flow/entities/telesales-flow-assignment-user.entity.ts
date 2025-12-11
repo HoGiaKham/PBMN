@@ -53,4 +53,3 @@ export class TelesalesFlowAssignmentUserEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "updated_by" })
   updatedByUser?: User | null;
 }
-

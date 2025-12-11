@@ -17,4 +17,3 @@ export class GetConversationByPsidUseCase {
     return this.conversationRepo.findOne({ where: { psid } });
   }
 }
-

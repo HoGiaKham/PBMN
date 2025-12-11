@@ -32,7 +32,7 @@ export class AuthController {
       maxAge: expiresInMs,
     });
 
-    return { 
+    return {
       message: "Login successfully",
       expiresInMs: expiresInMs,
     };

@@ -10,7 +10,10 @@ import { IUserRepository } from "../../../users/repositories/user.repository.int
 import { AddTaskNoteDto } from "../dto/add-task-note.dto";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
-import { TelesalesTaskLogMessage, formatLogMessage } from "../../constants/telesales-task-log-messages.constants";
+import {
+  TelesalesTaskLogMessage,
+  formatLogMessage,
+} from "../../constants/telesales-task-log-messages.constants";
 
 @Injectable()
 export class CreateTelesalesTaskNoteUseCase {
@@ -56,15 +59,17 @@ export class CreateTelesalesTaskNoteUseCase {
     });
 
     // Ghi log thêm note
-    const notePreview = dto.content.substring(0, 100) + (dto.content.length > 100 ? "..." : "");
+    const notePreview =
+      dto.content.substring(0, 100) + (dto.content.length > 100 ? "..." : "");
     await this.logRepository.create({
       taskId: id,
       activityType: TelesalesActivityType.NOTE_ADDED,
       userId,
-      description: formatLogMessage(TelesalesTaskLogMessage.NOTE_ADDED, { note: notePreview }),
+      description: formatLogMessage(TelesalesTaskLogMessage.NOTE_ADDED, {
+        note: notePreview,
+      }),
     });
 
     return updatedTask;
   }
 }
-

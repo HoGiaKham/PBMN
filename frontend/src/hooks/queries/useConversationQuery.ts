@@ -1,15 +1,15 @@
-import { GetConversationsSearchDto } from "@/features/conversation/dtos"
+import type { GetConversationsSearchDto } from "@/features/conversation/dtos"
 import { searchConversations } from "@/features/conversation/services"
-import { FacebookConversation } from "@/features/conversation/types"
+import type { FacebookConversation } from "@/features/conversation/types"
 import { FACEBOOK_CONVERSATIONS_BY_GROUPS_KEY, FACEBOOK_CONVERSATIONS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types"
+import type { PaginatedResult } from "@/lib/shared/types"
 import {
-  InfiniteData,
+  type InfiniteData,
   useInfiniteQuery,
   useQuery,
-  UseQueryResult,
-  UseInfiniteQueryResult,
+  type UseQueryResult,
+  type UseInfiniteQueryResult,
 } from "@tanstack/react-query"
 
 export function useConversationQuery(

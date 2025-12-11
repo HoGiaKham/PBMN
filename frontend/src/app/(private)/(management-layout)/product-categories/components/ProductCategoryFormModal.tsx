@@ -2,7 +2,10 @@
 
 import { useState } from "react"
 import { createProductCategory, updateProductCategory } from "@/features/products"
-import { ProductCategory, CreateProductCategoryDto } from "@/features/products/types/product-category.types"
+import type {
+  ProductCategory,
+  CreateProductCategoryDto,
+} from "@/features/products/types/product-category.types"
 import Button from "@/components/common/button/Button"
 import { BaseTextInput } from "@/components/common/form"
 import { showToast } from "@/components/common/ToastMessage"
@@ -82,7 +85,13 @@ export default function ProductCategoryFormModal({
         </div>
 
         <div className="flex justify-end gap-3 border-t border-line p-4">
-          <Button type="button" variant="secondary" className="px-6" onClick={onClose} disabled={loading}>
+          <Button
+            type="button"
+            variant="secondary"
+            className="px-6"
+            onClick={onClose}
+            disabled={loading}
+          >
             Hủy
           </Button>
           <Button type="submit" className="px-6" disabled={loading}>
@@ -93,4 +102,3 @@ export default function ProductCategoryFormModal({
     </div>
   )
 }
-

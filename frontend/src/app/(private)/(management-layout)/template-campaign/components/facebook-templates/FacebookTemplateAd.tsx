@@ -5,9 +5,9 @@ import FacebookCTASection from "@/components/common/facebook-components/facebook
 import { useTemplateCampaign } from "@/components/common/facebook-components/facebook-template-campaign/template-campaign.context"
 import {
   AdStatus,
-  FacebookAd,
-  FacebookCallToAction,
   FacebookCallToActionType,
+  type FacebookAd,
+  type FacebookCallToAction,
 } from "@/features/facebook/types"
 import { useMemo, useState } from "react"
 

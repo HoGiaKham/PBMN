@@ -1,4 +1,11 @@
-import { IsString, IsObject, IsOptional, IsBoolean, IsNumber, MinLength } from "class-validator";
+import {
+  IsString,
+  IsObject,
+  IsOptional,
+  IsBoolean,
+  IsNumber,
+  MinLength,
+} from "class-validator";
 
 export class UpdateIntegrationConfigDto {
   @IsOptional()
@@ -18,4 +25,3 @@ export class UpdateIntegrationConfigDto {
   @IsNumber()
   priority?: number;
 }
-

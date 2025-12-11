@@ -4,9 +4,9 @@ import Modal from "@/components/common/modal/Modal"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { getAllPermissions } from "@/features/permission/services/permission-service"
-import { Permission } from "@/features/permission/types"
+import type { Permission } from "@/features/permission/types"
 import { deleteRole, getRoles, updateRolePermissions } from "@/features/role/services/role-service"
-import { Role, RolePermissionChange } from "@/features/role/types"
+import type { Role, RolePermissionChange } from "@/features/role/types"
 import {
   LuCircleFadingPlus as CircleFadingPlus,
   LuRotateCcw as RotateCcw,

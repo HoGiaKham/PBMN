@@ -1,6 +1,9 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { ViettelPostClient } from "../viettel-post.client";
-import { CancelResult, CancelShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
+import {
+  CancelResult,
+  CancelShipmentPayload,
+} from "src/application/shipping/ports/shipping-provider.port";
 import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 import { VIETTEL_POST_API_ENDPOINTS } from "../constants/viettel-post-api.constants";
@@ -11,7 +14,7 @@ export class CancelOrderUseCase {
     private client: ViettelPostClient,
     @Inject(IntegrationConfigRepositoryToken)
     private configRepository: IIntegrationConfigRepository,
-  ) { }
+  ) {}
 
   // 1. Confirm order
   // 2. Confirm return shipping
@@ -38,14 +41,18 @@ export class CancelOrderUseCase {
     }
 
     const payload = {
-      "TYPE": 4,
-      "ORDER_NUMBER": input.trackingCode,
-      "NOTE": "Ghi chú"
-    }
+      TYPE: 4,
+      ORDER_NUMBER: input.trackingCode,
+      NOTE: "Ghi chú",
+    };
 
     // 3. Call ViettelPost API with tracking code
     // TODO: Implement ViettelPost cancel order API
-    const response = await this.client.post(VIETTEL_POST_API_ENDPOINTS.CANCEL_ORDER, payload, token);
+    const response = await this.client.post(
+      VIETTEL_POST_API_ENDPOINTS.CANCEL_ORDER,
+      payload,
+      token,
+    );
 
     return {
       success: response.status === 200 && response.error === false,
@@ -53,4 +60,3 @@ export class CancelOrderUseCase {
     };
   }
 }
-

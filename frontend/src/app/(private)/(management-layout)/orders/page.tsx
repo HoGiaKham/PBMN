@@ -4,29 +4,36 @@
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 import Checkbox from "@/components/common/Checkbox"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable from "@/components/common/data-table/DataTable"
+import type { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useTheme } from "@/context/ThemeContext"
-import { IntegrationConfig } from "@/features/integration-config"
-import {
-  getIntegrationConfigs,
-} from "@/features/integration-config/services/integration-config.service"
+import { type IntegrationConfig } from "@/features/integration-config"
+import { getIntegrationConfigs } from "@/features/integration-config/services/integration-config.service"
 import {
   getAllOrders,
-  GetAllOrdersParams,
+  type GetAllOrdersParams,
   getOrderStatistics,
-  GetOrderStatisticsParams,
-  Order,
-  OrderStatisticsItem,
-  PrintShipmentLabelDto,
+  type GetOrderStatisticsParams,
+  type Order,
+  type OrderStatisticsItem,
+  type PrintShipmentLabelDto,
 } from "@/features/orders"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { ORDERS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
-import { ORDER_STATUS_CONFIG, OrderStatus, SHIPMENT_STATUS_CONFIG, ShipmentStatus, ShippingProvider, ShippingProviderNameMap, SHIPPING_PROVIDER_COLORS } from "@/lib/shared/enums"
+import {
+  ORDER_STATUS_CONFIG,
+  OrderStatus,
+  SHIPMENT_STATUS_CONFIG,
+  ShipmentStatus,
+  ShippingProvider,
+  ShippingProviderNameMap,
+  SHIPPING_PROVIDER_COLORS,
+} from "@/lib/shared/enums"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
@@ -38,7 +45,7 @@ import {
   LuLoader,
   LuTruck,
   LuRotateCcw as RotateCcw,
-  LuTrash2 as Trash2
+  LuTrash2 as Trash2,
 } from "react-icons/lu"
 import OrderShippingModal from "./components/OrderShippingModal"
 import { LabelLinksPanel } from "@/app/(private)/(management-layout)/orders/components/LabelLinksPanel"
@@ -116,11 +123,11 @@ function StatusDropdownCell({ order }: StatusDropdownCellProps) {
   // Map badgeColor từ bg-{color}-100 text-{color}-700 sang pattern Badge
   const getBadgeClasses = (badgeColor?: string) => {
     if (!badgeColor) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
-    
+
     // Extract color từ badgeColor (ví dụ: "bg-blue-100 text-blue-700" -> "blue")
     const colorMatch = badgeColor.match(/bg-(\w+)-100/)
     if (!colorMatch) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
-    
+
     const color = colorMatch[1]
     return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
   }
@@ -128,7 +135,7 @@ function StatusDropdownCell({ order }: StatusDropdownCellProps) {
   return (
     <Badge colorClasses={getBadgeClasses(statusConfig?.badgeColor)}>
       {statusConfig?.label || order.orderStatus}
-    </Badge> 
+    </Badge>
   )
 }
 
@@ -304,7 +311,12 @@ export default function OrdersPage() {
 
   // Selected orders for bulk print
   const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set())
-  const { printing: printingLabels, printLabels, labelLinks, clearLabelLinks } = usePrintShipmentLabel()
+  const {
+    printing: printingLabels,
+    printLabels,
+    labelLinks,
+    clearLabelLinks,
+  } = usePrintShipmentLabel()
 
   // Build query params for orders list
   const queryParams: GetAllOrdersParams = useMemo(() => {
@@ -327,10 +339,7 @@ export default function OrdersPage() {
     ...queryClientParams,
   })
 
-  const {
-    data: statisticsData,
-    refetch: refetchStatistics,
-  } = useQuery({
+  const { data: statisticsData, refetch: refetchStatistics } = useQuery({
     queryKey: [`${ORDERS_KEY}-statistics`, statisticsParams],
     queryFn: () => getOrderStatistics(statisticsParams),
     ...queryClientParams,
@@ -403,41 +412,35 @@ export default function OrdersPage() {
     })
   }, [setHeaderSectionPage, refetch, refetchStatistics])
 
-  const openShippingModal = useCallback(
-    async (order: Order) => {
-      setShippingOrderId(order.id)
-      setIsShippingModalOpen(true)
-      setShippingConfigsLoading(true)
-      try {
-        const data = await getIntegrationConfigs({ type: IntegrationType.SHIPPING })
-        setShippingConfigs(data.filter((item) => item.isActive))
-      } catch (error) {
-        console.error("Failed to load integration configs", error)
-        showToast({
-          status: "failed",
-          title: "Không thể tải danh sách cấu hình vận chuyển",
-        })
-      } finally {
-        setShippingConfigsLoading(false)
-      }
-    },
-    [],
-  )
+  const openShippingModal = useCallback(async (order: Order) => {
+    setShippingOrderId(order.id)
+    setIsShippingModalOpen(true)
+    setShippingConfigsLoading(true)
+    try {
+      const data = await getIntegrationConfigs({ type: IntegrationType.SHIPPING })
+      setShippingConfigs(data.filter((item) => item.isActive))
+    } catch (error) {
+      console.error("Failed to load integration configs", error)
+      showToast({
+        status: "failed",
+        title: "Không thể tải danh sách cấu hình vận chuyển",
+      })
+    } finally {
+      setShippingConfigsLoading(false)
+    }
+  }, [])
 
   const closeShippingModal = useCallback(() => {
     setIsShippingModalOpen(false)
     setShippingOrderId(null)
   }, [])
 
-  const handleSubmitShipment = useCallback(
-    async () => {
-      // Form đã handle submit và show toast
-      // Chỉ refetch data để update UI, KHÔNG đóng modal
-      // Modal sẽ tự động update với data mới từ query
-      refetch()
-    },
-    [refetch],
-  )
+  const handleSubmitShipment = useCallback(async () => {
+    // Form đã handle submit và show toast
+    // Chỉ refetch data để update UI, KHÔNG đóng modal
+    // Modal sẽ tự động update với data mới từ query
+    refetch()
+  }, [refetch])
 
   // Handle print labels for selected orders
   const handlePrintLabels = useCallback(async () => {
@@ -588,10 +591,14 @@ export default function OrdersPage() {
         />
       )}
 
-      <div className={clsx(
-        "z-[103] fixed bottom-0 p-content",
-        sidebarCollapsed ? "left-[var(--sidebar-width-collapsed)]" : "left-[var(--sidebar-width)]",
-      )}>
+      <div
+        className={clsx(
+          "z-[103] fixed bottom-0 p-content",
+          sidebarCollapsed
+            ? "left-[var(--sidebar-width-collapsed)]"
+            : "left-[var(--sidebar-width)]",
+        )}
+      >
         {/* Fixed Print Label Button - Icon Circle with Tooltip */}
         <div className="relative group">
           <button
@@ -665,13 +672,7 @@ const OrderTable = React.memo(function OrderTable({
     () => [
       {
         key: "select",
-        label: (
-          <Checkbox
-            checked={allSelected}
-            onChange={onToggleSelectAll}
-            title="Chọn tất cả"
-          />
-        ),
+        label: <Checkbox checked={allSelected} onChange={onToggleSelectAll} title="Chọn tất cả" />,
         className: "w-[50px] min-w-[50px] max-w-[50px] text-center",
         render: (_: any, row: Order) => (
           <div className="flex items-center justify-center">
@@ -721,11 +722,7 @@ const OrderTable = React.memo(function OrderTable({
         field: "orderNumber",
         label: "Mã đơn hàng",
         className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
-        render: (_: any, row: Order) => (
-          <div className="text-[0.72rem]">
-            #{row.orderNumber}
-          </div>
-        ),
+        render: (_: any, row: Order) => <div className="text-[0.72rem]">#{row.orderNumber}</div>,
       },
       {
         key: "orderStatus",
@@ -745,11 +742,7 @@ const OrderTable = React.memo(function OrderTable({
           if (!shipment?.trackingNumber) {
             return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
-          return (
-            <div className="text-[0.72rem] tracking-normal">
-              {shipment.trackingNumber}
-            </div>
-          )
+          return <div className="text-[0.72rem] tracking-normal">{shipment.trackingNumber}</div>
         },
       },
       {
@@ -766,17 +759,17 @@ const OrderTable = React.memo(function OrderTable({
           if (!statusConfig) {
             return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
-          
+
           // Map bgColor từ bg-{color}-100 sang pattern Badge (bg-{color}-50 + ring)
           const getShipmentBadgeClasses = (bgColor: string) => {
             // Extract color từ bgColor (ví dụ: "bg-gray-100" -> "gray")
             const colorMatch = bgColor.match(/bg-(\w+)-100/)
             if (!colorMatch) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
-            
+
             const color = colorMatch[1]
             return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
           }
-          
+
           return (
             <Badge colorClasses={getShipmentBadgeClasses(statusConfig.bgColor)}>
               {statusConfig.label}
@@ -796,13 +789,10 @@ const OrderTable = React.memo(function OrderTable({
           }
 
           const provider = shipment.shippingProvider as ShippingProvider
-          const colorClasses = SHIPPING_PROVIDER_COLORS[provider] || "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
+          const colorClasses =
+            SHIPPING_PROVIDER_COLORS[provider] || "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
 
-          return (
-            <Badge colorClasses={colorClasses}>
-              {ShippingProviderNameMap[provider]}
-            </Badge>
-          )
+          return <Badge colorClasses={colorClasses}>{ShippingProviderNameMap[provider]}</Badge>
         },
       },
       {
@@ -854,21 +844,33 @@ const OrderTable = React.memo(function OrderTable({
         label: "Tổng tiền",
         className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
         render: (_: any, row: Order) => {
-          return <div className="text-[0.72rem] tracking-normal">{formatViCurrency(row.totalAmount)}</div>
+          return (
+            <div className="text-[0.72rem] tracking-normal">
+              {formatViCurrency(row.totalAmount)}
+            </div>
+          )
         },
       },
       {
         key: "createdAt",
         label: "Ngày tạo",
         className: "w-[130px] min-w-[130px] max-w-[130px]",
-        render: (_: any, row: Order) => <div className="text-[0.72rem] tracking-normal">{formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}</div>,
+        render: (_: any, row: Order) => (
+          <div className="text-[0.72rem] tracking-normal">
+            {formatDate(row.createdAt, "HH:mm dd/MM/yyyy")}
+          </div>
+        ),
       },
 
       {
         key: "updatedAt",
         label: "Cập nhật lần cuối",
         className: "w-[130px] min-w-[130px] max-w-[130px]",
-        render: (_: any, row: Order) => <div className="text-[0.72rem] tracking-normal">{formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}</div>,
+        render: (_: any, row: Order) => (
+          <div className="text-[0.72rem] tracking-normal">
+            {formatDate(row.updatedAt, "HH:mm dd/MM/yyyy")}
+          </div>
+        ),
       },
     ],
     [onDelete, onShip, selectedOrders, onToggleSelect, allSelected, onToggleSelectAll],

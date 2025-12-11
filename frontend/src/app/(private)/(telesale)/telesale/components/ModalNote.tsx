@@ -10,7 +10,8 @@ import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
 import { useTelesalesTasks } from "../contexts/TelesalesTasksContext"
 
 export default function ModalNote() {
-  const { activeNotesTask, closeNotesModal, noteSubmittingMap, setNoteSubmitting } = useTelesalesModals()
+  const { activeNotesTask, closeNotesModal, noteSubmittingMap, setNoteSubmitting } =
+    useTelesalesModals()
   const { updateTask } = useTelesalesTasks()
 
   const task = activeNotesTask
@@ -62,7 +63,7 @@ export default function ModalNote() {
     <Modal
       isOpen={!!task}
       onClose={closeNotesModal}
-      title={`Ghi chú - ${task.customerName || task.phone || 'Khách hàng'}`}
+      title={`Ghi chú - ${task.customerName || task.phone || "Khách hàng"}`}
     >
       <div className="w-[45vw] max-h-[70vh] flex flex-col bg-white">
         <div className="flex-1 overflow-y-auto custom-scrollbar p-4 space-y-2">
@@ -77,9 +78,7 @@ export default function ModalNote() {
                     <p className="text-[0.65rem] text-gray-500">
                       {formatDate(note.createdAt, "HH:mm dd/MM/yyyy")}
                     </p>
-                    <p className="text-[0.65rem] font-medium text-gray-700">
-                      {authorName}
-                    </p>
+                    <p className="text-[0.65rem] font-medium text-gray-700">{authorName}</p>
                   </div>
                   <p className="text-sm text-gray-700 whitespace-pre-wrap">{note.content}</p>
                 </div>
@@ -132,4 +131,3 @@ export default function ModalNote() {
     </Modal>
   )
 }
-

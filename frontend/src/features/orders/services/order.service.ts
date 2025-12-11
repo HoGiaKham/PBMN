@@ -7,10 +7,7 @@ import type {
   GetOrderStatisticsParams,
   OrderStatisticsResponse,
 } from "../types/service.types"
-import type {
-  GetOrderDashboardParams,
-  OrderDashboardResponse,
-} from "../types/dashboard.types"
+import type { GetOrderDashboardParams, OrderDashboardResponse } from "../types/dashboard.types"
 
 /**
  * Order Service
@@ -76,7 +73,9 @@ export async function updateOrder(id: string, dto: UpdateOrderDto): Promise<Orde
  * Tạo hoặc cập nhật đơn hàng
  * Nếu dto có orderId thì update, không có thì create
  */
-export async function createOrUpdateOrder(dto: CreateOrderDto & { orderId?: string }): Promise<Order> {
+export async function createOrUpdateOrder(
+  dto: CreateOrderDto & { orderId?: string },
+): Promise<Order> {
   return httpRequest("/orders", { method: "POST", body: dto })
 }
 
@@ -113,4 +112,3 @@ export async function getOrderDashboard(
   const query = params ? buildQueryParams(params) : undefined
   return httpRequest("/orders/dashboard", { method: "GET", query })
 }
-

@@ -26,5 +26,3 @@ export interface FlowUserMatrixGroupDto {
   flows: FlowUserMatrixFlowDto[];
   users: FlowUserMatrixUserDto[];
 }
-
-

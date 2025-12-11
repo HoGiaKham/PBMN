@@ -23,7 +23,7 @@ export function useOrderShipmentForm(
 ) {
   const [submitting, setSubmitting] = useState(false)
   const [cancelling, setCancelling] = useState(false)
-  
+
   // Track initialized orderId để tránh reset lại khi order không đổi
   const initializedOrderIdRef = useRef<string | null>(null)
   const [isInitialized, setIsInitialized] = useState(false)
@@ -91,9 +91,9 @@ export function useOrderShipmentForm(
 
     // Lấy items theo thứ tự ưu tiên: currentShipment.items → lastShipment.items → order.items
     const itemsToSet = (
-      order.currentShipment?.items || 
-      order.lastShipment?.items || 
-      order.items || 
+      order.currentShipment?.items ||
+      order.lastShipment?.items ||
+      order.items ||
       []
     ).map((item) => {
       const shipmentItem = item as OrderShipmentItem | typeof item
@@ -107,9 +107,10 @@ export function useOrderShipmentForm(
         length: Math.floor(Number(item.length) || 10),
         width: Math.floor(Number(item.width) || 10),
         height: Math.floor(Number(item.height) || 10),
-        orderItemId: "orderItemId" in shipmentItem && shipmentItem.orderItemId !== null 
-          ? shipmentItem.orderItemId 
-          : undefined,
+        orderItemId:
+          "orderItemId" in shipmentItem && shipmentItem.orderItemId !== null
+            ? shipmentItem.orderItemId
+            : undefined,
       }
     })
 
@@ -210,26 +211,32 @@ export function useOrderShipmentForm(
     const activeShipment = order?.currentShipment || order?.lastShipment || null
     return activeShipment?.customer?.provinceId || order?.shippingProvinceId || null
   }, [order?.currentShipment, order?.lastShipment, order?.shippingProvinceId])
-  
+
   const orderDistrictId = useMemo(() => {
     const activeShipment = order?.currentShipment || order?.lastShipment || null
     return activeShipment?.customer?.districtId || order?.shippingDistrictId || null
   }, [order?.currentShipment, order?.lastShipment, order?.shippingDistrictId])
-  
+
   const orderWardId = useMemo(() => {
     const activeShipment = order?.currentShipment || order?.lastShipment || null
     return activeShipment?.customer?.wardId || order?.shippingWardId || null
   }, [order?.currentShipment, order?.lastShipment, order?.shippingWardId])
 
   // Callback để auto-select address sau khi mapping load - Set cả internalId và providerAddressId
-  const handleAutoSelectAddress = useCallback((
-    field: "provinceId" | "districtId" | "wardId",
-    internalId: string,
-    providerAddressId: string
-  ) => {
-    setValue(`customer.${field}`, internalId)
-    setValue(`customer.provider${field.charAt(0).toUpperCase() + field.slice(1)}` as any, providerAddressId)
-  }, [setValue])
+  const handleAutoSelectAddress = useCallback(
+    (
+      field: "provinceId" | "districtId" | "wardId",
+      internalId: string,
+      providerAddressId: string,
+    ) => {
+      setValue(`customer.${field}`, internalId)
+      setValue(
+        `customer.provider${field.charAt(0).toUpperCase() + field.slice(1)}` as any,
+        providerAddressId,
+      )
+    },
+    [setValue],
+  )
 
   // Address mapping hook - chỉ chạy sau khi form đã được initialize
   const {
@@ -247,7 +254,6 @@ export function useOrderShipmentForm(
     onAutoSelect: handleAutoSelectAddress,
   })
 
-
   // Fee calculation hook
   const { calculatingFee, feeResult, calculateFee, resetFeeResult } = useFeeCalculation()
 
@@ -263,8 +269,6 @@ export function useOrderShipmentForm(
     return { isCreateMode: isCreate, isUpdateMode: isUpdate }
   }, [order?.currentShipment, order?.lastShipment])
 
-
-
   /**
    * Handle calculate fee
    */
@@ -277,7 +281,11 @@ export function useOrderShipmentForm(
       return { success: false, error: "Vui lòng thêm ít nhất một sản phẩm" }
     }
 
-    if (!formData.customer.provinceId || !formData.customer.districtId || !formData.customer.wardId) {
+    if (
+      !formData.customer.provinceId ||
+      !formData.customer.districtId ||
+      !formData.customer.wardId
+    ) {
       return { success: false, error: "Vui lòng chọn đầy đủ địa chỉ" }
     }
 
@@ -294,18 +302,21 @@ export function useOrderShipmentForm(
   /**
    * Validate provider-specific config
    */
-  const validateProviderConfig = useCallback((data: OrderShipmentFormData): string | null => {
-    if (!selectedConfig) return "Vui lòng chọn cấu hình vận chuyển"
+  const validateProviderConfig = useCallback(
+    (data: OrderShipmentFormData): string | null => {
+      if (!selectedConfig) return "Vui lòng chọn cấu hình vận chuyển"
 
-    // GHN requires shopId
-    if (selectedConfig.provider === IntegrationProvider.GHN) {
-      if (!data.providerConfig?.shopId) {
-        return "Vui lòng chọn shop GHN"
+      // GHN requires shopId
+      if (selectedConfig.provider === IntegrationProvider.GHN) {
+        if (!data.providerConfig?.shopId) {
+          return "Vui lòng chọn shop GHN"
+        }
       }
-    }
 
-    return null
-  }, [selectedConfig])
+      return null
+    },
+    [selectedConfig],
+  )
 
   /**
    * Handle cancel shipment
@@ -317,7 +328,7 @@ export function useOrderShipmentForm(
     }
 
     const confirmed = window.confirm(
-      `Bạn có chắc chắn muốn hủy vận đơn ${order.currentShipment.trackingNumber}?`
+      `Bạn có chắc chắn muốn hủy vận đơn ${order.currentShipment.trackingNumber}?`,
     )
 
     if (!confirmed) return
@@ -354,115 +365,125 @@ export function useOrderShipmentForm(
    * @param data Form data
    * @param forceSendProvider Force send to provider (for send button)
    */
-  const handleFormSubmit = useCallback(async (data: OrderShipmentFormData, forceSendProvider?: boolean) => {
-    if (!order || !selectedConfig) {
-      console.error("Missing order or config")
-      return
-    }
-
-    // Validate provider config
-    const validationError = validateProviderConfig(data)
-    if (validationError) {
-      console.error("Provider config validation failed:", validationError)
-      throw new Error(validationError)
-    }
-
-    setSubmitting(true)
-    try {
-      // Build provider metadata
-      const providerMetadata: Record<string, any> = {}
-
-      // Get token from config (required for all providers)
-      if (selectedConfig.config?.token) {
-        providerMetadata.token = selectedConfig.config.token
+  const handleFormSubmit = useCallback(
+    async (data: OrderShipmentFormData, forceSendProvider?: boolean) => {
+      if (!order || !selectedConfig) {
+        console.error("Missing order or config")
+        return
       }
 
-      // Add provider-specific fields from config
-      if (selectedConfig.config?.partnerCode) {
-        providerMetadata.partnerCode = selectedConfig.config.partnerCode
+      // Validate provider config
+      const validationError = validateProviderConfig(data)
+      if (validationError) {
+        console.error("Provider config validation failed:", validationError)
+        throw new Error(validationError)
       }
 
-      // Add provider-specific config from form
-      if (data.providerConfig?.shopId) {
-        providerMetadata.shopId = data.providerConfig.shopId
+      setSubmitting(true)
+      try {
+        // Build provider metadata
+        const providerMetadata: Record<string, any> = {}
+
+        // Get token from config (required for all providers)
+        if (selectedConfig.config?.token) {
+          providerMetadata.token = selectedConfig.config.token
+        }
+
+        // Add provider-specific fields from config
+        if (selectedConfig.config?.partnerCode) {
+          providerMetadata.partnerCode = selectedConfig.config.partnerCode
+        }
+
+        // Add provider-specific config from form
+        if (data.providerConfig?.shopId) {
+          providerMetadata.shopId = data.providerConfig.shopId
+        }
+
+        // Build API DTO - trực tiếp từ form data, không cần build lại
+        const dto = {
+          orderId: order.id,
+          provider: selectedConfig.provider,
+          configId: data.configId,
+          codAmount: data.codAmount,
+          codFailedAmount: data.codFailedAmount,
+          items: data.items.map((item) => ({
+            ...(item.id ? { id: item.id } : {}),
+            title: item.title,
+            quantity: item.quantity,
+            price: item.price,
+            total: item.price * item.quantity,
+            weight: item.weight,
+            length: item.length,
+            width: item.width,
+            height: item.height,
+            sku: item.sku,
+          })),
+          customer: data.customer,
+          pick: data.pick,
+          note: data.note,
+          providerMetadata: Object.keys(providerMetadata).length > 0 ? providerMetadata : undefined,
+        }
+
+        // Check if this is update or create
+        const isUpdate = !!order.currentShipment
+
+        // Xác định có gửi sang provider hay không
+        // - Nếu forceSendProvider = true → gửi (nút "Gửi vận đơn")
+        // - Nếu forceSendProvider = false → chỉ update, không gửi (nút "Cập nhật vận đơn")
+        // Logic cũ (tự động gửi) đã bị loại bỏ để user có quyền kiểm soát hoàn toàn
+        const isSendProvider = forceSendProvider === true
+
+        // Build DTO với shipmentId nếu update
+        const finalDto = {
+          ...(isUpdate && order.currentShipment ? { shipmentId: order.currentShipment.id } : {}),
+          ...dto,
+          isSendProvider,
+        }
+
+        const result = await createOrUpdateShipment(finalDto)
+
+        showToast({
+          status: "success",
+          title: isSendProvider
+            ? isUpdate
+              ? "Cập nhật và gửi vận đơn thành công"
+              : "Tạo và gửi vận đơn thành công"
+            : isUpdate
+              ? "Cập nhật vận đơn thành công"
+              : "Tạo vận đơn thành công",
+          content: isSendProvider
+            ? `Đơn #${order.orderNumber} đã được gửi sang nhà vận chuyển với mã ${result.trackingNumber || ""}`
+            : `Đơn #${order.orderNumber} đã được lưu ở trạng thái DRAFT.`,
+        })
+
+        // Call callback for parent to handle success (refetch, close modal, etc)
+        await onSubmitCallback()
+      } catch (error: any) {
+        console.error("=== API ERROR ===", error)
+        const isUpdate = !!order.currentShipment
+        showToast({
+          status: "failed",
+          title: isUpdate ? "Cập nhật vận đơn thất bại" : "Tạo vận đơn thất bại",
+          content: error.message || "Đã có lỗi xảy ra",
+        })
+        throw error
+      } finally {
+        setSubmitting(false)
       }
-
-      // Build API DTO - trực tiếp từ form data, không cần build lại
-      const dto = {
-        orderId: order.id,
-        provider: selectedConfig.provider,
-        configId: data.configId,
-        codAmount: data.codAmount,
-        codFailedAmount: data.codFailedAmount,
-        items: data.items.map(item => ({
-          ...(item.id ? { id: item.id } : {}),
-          title: item.title,
-          quantity: item.quantity,
-          price: item.price,
-          total: item.price * item.quantity,
-          weight: item.weight,
-          length: item.length,
-          width: item.width,
-          height: item.height,
-          sku: item.sku,
-        })),
-        customer: data.customer,
-        pick: data.pick,
-        note: data.note,
-        providerMetadata: Object.keys(providerMetadata).length > 0 ? providerMetadata : undefined,
-      }
-
-      // Check if this is update or create
-      const isUpdate = !!order.currentShipment
-
-      // Xác định có gửi sang provider hay không
-      // - Nếu forceSendProvider = true → gửi (nút "Gửi vận đơn")
-      // - Nếu forceSendProvider = false → chỉ update, không gửi (nút "Cập nhật vận đơn")
-      // Logic cũ (tự động gửi) đã bị loại bỏ để user có quyền kiểm soát hoàn toàn
-      const isSendProvider = forceSendProvider === true
-
-      // Build DTO với shipmentId nếu update
-      const finalDto = {
-        ...(isUpdate && order.currentShipment ? { shipmentId: order.currentShipment.id } : {}),
-        ...dto,
-        isSendProvider,
-      }
-
-      const result = await createOrUpdateShipment(finalDto)
-
-      showToast({
-        status: "success",
-        title: isSendProvider
-          ? (isUpdate ? "Cập nhật và gửi vận đơn thành công" : "Tạo và gửi vận đơn thành công")
-          : (isUpdate ? "Cập nhật vận đơn thành công" : "Tạo vận đơn thành công"),
-        content: isSendProvider
-          ? `Đơn #${order.orderNumber} đã được gửi sang nhà vận chuyển với mã ${result.trackingNumber || ""}`
-          : `Đơn #${order.orderNumber} đã được lưu ở trạng thái DRAFT.`,
-      })
-
-      // Call callback for parent to handle success (refetch, close modal, etc)
-      await onSubmitCallback()
-    } catch (error: any) {
-      console.error("=== API ERROR ===", error)
-      const isUpdate = !!order.currentShipment
-      showToast({
-        status: "failed",
-        title: isUpdate ? "Cập nhật vận đơn thất bại" : "Tạo vận đơn thất bại",
-        content: error.message || "Đã có lỗi xảy ra",
-      })
-      throw error
-    } finally {
-      setSubmitting(false)
-    }
-  }, [order, selectedConfig, validateProviderConfig, onSubmitCallback])
+    },
+    [order, selectedConfig, validateProviderConfig, onSubmitCallback],
+  )
 
   /**
    * Handle send shipment to provider
    * Gọi handleFormSubmit với forceSendProvider = true
    */
-  const handleSendShipment = useCallback(async (data: OrderShipmentFormData) => {
-    await handleFormSubmit(data, true)
-  }, [handleFormSubmit])
+  const handleSendShipment = useCallback(
+    async (data: OrderShipmentFormData) => {
+      await handleFormSubmit(data, true)
+    },
+    [handleFormSubmit],
+  )
 
   return {
     form,
@@ -487,4 +508,3 @@ export function useOrderShipmentForm(
     isInitializing,
   }
 }
-

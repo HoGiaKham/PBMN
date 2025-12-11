@@ -38,23 +38,24 @@ export class FindAllTelesalesFlowAssignmentsUseCase {
     });
 
     // Load products cho tất cả flows trong một query để tránh N+1
-    const flowProducts = flowIds.length > 0
-      ? await this.flowProductRepository.find({
-        where: { flowId: In(flowIds) },
-        relations: {
-          product: true,
-        },
-        select: {
-          flowId: true,
-          productId: true,
-          product: {
-            id: true,
-            name: true,
-            price: true,
-          },
-        },
-      })
-      : [];
+    const flowProducts =
+      flowIds.length > 0
+        ? await this.flowProductRepository.find({
+            where: { flowId: In(flowIds) },
+            relations: {
+              product: true,
+            },
+            select: {
+              flowId: true,
+              productId: true,
+              product: {
+                id: true,
+                name: true,
+                price: true,
+              },
+            },
+          })
+        : [];
 
     // Group products by flowId
     const productsByFlowId = new Map<string, typeof flowProducts>();
@@ -74,11 +75,13 @@ export class FindAllTelesalesFlowAssignmentsUseCase {
       Object.assign(flow, {
         products: flowProductsList.map((fp) => ({
           productId: fp.productId,
-          product: fp.product ? {
-            id: fp.product.id,
-            name: fp.product.name,
-            price: fp.product.price,
-          } : null,
+          product: fp.product
+            ? {
+                id: fp.product.id,
+                name: fp.product.name,
+                price: fp.product.price,
+              }
+            : null,
         })),
       });
 
@@ -86,4 +89,3 @@ export class FindAllTelesalesFlowAssignmentsUseCase {
     });
   }
 }
-

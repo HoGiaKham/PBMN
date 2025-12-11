@@ -15,4 +15,3 @@ export class CheckAddressMappingsDto {
   @IsEnum(IntegrationProvider, { each: true })
   providers: IntegrationProvider[];
 }
-

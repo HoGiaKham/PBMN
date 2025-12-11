@@ -1,7 +1,7 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult, PaginatedResult } from "@/lib/shared/types"
-import { CreateUserGroupDto, UpdateUserGroupDto, GetUserGroupDto, AddMemberDto } from "../dto"
-import { UserGroup, UserGroupMember } from "../types"
+import type { HttpResult, PaginatedResult } from "@/lib/shared/types"
+import type { CreateUserGroupDto, UpdateUserGroupDto, GetUserGroupDto, AddMemberDto } from "../dto"
+import type { UserGroup, UserGroupMember } from "../types"
 
 /**
  * Gọi API danh sách user groups với phân trang
@@ -49,14 +49,20 @@ export async function getGroupMembers(groupId: string): Promise<UserGroupMember[
 /**
  * Thêm member vào group
  */
-export async function addMemberToGroup(groupId: string, data: AddMemberDto): Promise<UserGroupMember> {
+export async function addMemberToGroup(
+  groupId: string,
+  data: AddMemberDto,
+): Promise<UserGroupMember> {
   return httpRequest(`/user-groups/${groupId}/members`, { method: "POST", body: data })
 }
 
 /**
  * Xóa member khỏi group
  */
-export async function removeMemberFromGroup(groupId: string, memberUserId: string): Promise<HttpResult> {
+export async function removeMemberFromGroup(
+  groupId: string,
+  memberUserId: string,
+): Promise<HttpResult> {
   return httpRequest(`/user-groups/${groupId}/members/${memberUserId}`, { method: "DELETE" })
 }
 
@@ -73,4 +79,3 @@ export async function updateMemberRole(
     body: { role },
   })
 }
-

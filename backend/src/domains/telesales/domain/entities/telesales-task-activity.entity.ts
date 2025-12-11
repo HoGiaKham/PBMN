@@ -128,7 +128,11 @@ export interface TelesalesTaskActivityMetadata {
 @Index("idx_telesales_task_activity_action_id", ["actionId"]) // Index cho query theo action
 @Index("idx_telesales_task_activity_to_status_id", ["toStatusId"]) // Index cho query theo toStatus
 @Index("idx_telesales_task_activity_is_active", ["isActive"]) // Index cho filter isActive
-@Index("idx_telesales_task_activity_from_action_to", ["fromStatusId", "actionId", "toStatusId"]) // Composite index cho order và query phức tạp
+@Index("idx_telesales_task_activity_from_action_to", [
+  "fromStatusId",
+  "actionId",
+  "toStatusId",
+]) // Composite index cho order và query phức tạp
 // LƯU Ý: GIN index cho metadata JSONB cần tạo bằng migration riêng:
 // CREATE INDEX idx_telesales_task_activity_metadata_gin ON telesales_task_activity USING gin (metadata);
 // Index này giúp query nhanh scheduledActions[].targetStatusId trong JSONB

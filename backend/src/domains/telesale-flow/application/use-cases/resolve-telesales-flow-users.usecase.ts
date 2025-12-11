@@ -72,4 +72,3 @@ export class ResolveTelesalesFlowUsersUseCase {
     return Array.from(userMap.values());
   }
 }
-

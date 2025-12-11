@@ -2,7 +2,8 @@
 
 import IconButton from "@/components/common/button/IconButton"
 import { showToast } from "@/components/common/ToastMessage"
-import { QuickReplyTemplateTopic, deleteTopic } from "@/features/conversation-quick-reply-template"
+import { deleteTopic } from "@/features/conversation-quick-reply-template"
+import type { QuickReplyTemplateTopic } from "@/features/conversation-quick-reply-template"
 import { LuPencilLine as PencilLine, LuPlus as Plus, LuTrash2 as Trash2 } from "react-icons/lu"
 
 interface Props {

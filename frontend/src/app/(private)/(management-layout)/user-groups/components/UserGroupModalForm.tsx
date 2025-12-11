@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { createUserGroup, updateUserGroup } from "@/features/user-group/services/user-group-service"
-import { UserGroup, UserGroupType } from "@/features/user-group/types"
+import type { UserGroup } from "@/features/user-group/types"
+import { UserGroupType } from "@/features/user-group/types"
 import { GROUP_TYPE_OPTIONS } from "@/features/user-group/utils/user-group-type.utils"
 import Button from "@/components/common/button/Button"
 import { BASE_LABEL_CLASS, BaseTextInput, BaseTextarea } from "@/components/common/form"
@@ -15,11 +16,7 @@ type UserGroupModalFormProps = {
   onSuccess: () => void
 }
 
-export default function UserGroupModalForm({
-  group,
-  onClose,
-  onSuccess,
-}: UserGroupModalFormProps) {
+export default function UserGroupModalForm({ group, onClose, onSuccess }: UserGroupModalFormProps) {
   const [name, setName] = useState(group?.name || "")
   const [description, setDescription] = useState(group?.description || "")
   const [type, setType] = useState<UserGroupType>(group?.type || UserGroupType.OTHER)
@@ -108,4 +105,3 @@ export default function UserGroupModalForm({
     </div>
   )
 }
-

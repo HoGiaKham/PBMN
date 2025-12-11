@@ -16,4 +16,3 @@ export {
   deleteProductCategory,
 } from "./services/product-category-service"
 export type { GetAllProductCategoriesParams } from "./services/product-category-service"
-

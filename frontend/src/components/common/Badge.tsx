@@ -24,4 +24,3 @@ export default function Badge({ children, colorClasses, className }: BadgeProps)
     </span>
   )
 }
-

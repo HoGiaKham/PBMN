@@ -1,7 +1,7 @@
-import { GetWebhookLogsDto } from "@/features/webhook/dto/get-webhook-logs.dto"
+import type { GetWebhookLogsDto } from "@/features/webhook/dto/get-webhook-logs.dto"
 import { httpRequest } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types"
-import { WebhookLog } from "../types/webhook-logs.type"
+import type { PaginatedResult } from "@/lib/shared/types"
+import type { WebhookLog } from "../types/webhook-logs.type"
 
 /**
  * Lấy danh sách webhook logs (có phân trang, lọc theo source, event)

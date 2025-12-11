@@ -28,4 +28,3 @@ export class CreateTelesalesTaskActionDto {
   @IsObject()
   metadata?: Record<string, any>;
 }
-

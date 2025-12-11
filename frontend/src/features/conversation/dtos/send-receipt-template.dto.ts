@@ -27,5 +27,3 @@ export interface SendReceiptTemplateDto {
     country?: string
   }
 }
-
-

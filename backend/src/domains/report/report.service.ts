@@ -638,9 +638,7 @@ export class ReportService {
    * Lấy dữ liệu daily revenue theo khoảng thời gian
    * Tổng hợp theo ngày với các field: spend, messaging, initiateCheckout, purchase
    */
-  async getDailyRevenueReport(
-    payload: AdSpendReportRequestDto,
-  ): Promise<{
+  async getDailyRevenueReport(payload: AdSpendReportRequestDto): Promise<{
     range: AdSpendReportRangeDto;
     data: Array<{
       date: string;
@@ -677,7 +675,9 @@ export class ReportService {
     // Filter adChannelIds nếu có trong payload
     const adChannelIds =
       payload.adChannelIds && payload.adChannelIds.length > 0
-        ? payload.adChannelIds.filter((id) => effectiveAdChannelIds.includes(id))
+        ? payload.adChannelIds.filter((id) =>
+            effectiveAdChannelIds.includes(id),
+          )
         : effectiveAdChannelIds;
 
     if (adChannelIds.length === 0) {
@@ -699,9 +699,14 @@ export class ReportService {
       .select("DATE(report.dateStart)", "date")
       .addSelect("COALESCE(SUM(report.spend), 0)", "spend")
       .addSelect("COALESCE(SUM(report.messaging), 0)", "messaging")
-      .addSelect("COALESCE(SUM(report.initiateCheckout), 0)", "initiateCheckout")
+      .addSelect(
+        "COALESCE(SUM(report.initiateCheckout), 0)",
+        "initiateCheckout",
+      )
       .addSelect("COALESCE(SUM(report.purchase), 0)", "purchase")
-      .where("DATE(report.dateStart) >= :fromDate", { fromDate: range.fromDate })
+      .where("DATE(report.dateStart) >= :fromDate", {
+        fromDate: range.fromDate,
+      })
       .andWhere("DATE(report.dateStart) <= :toDate", { toDate: range.toDate })
       .andWhere("report.adChannelId IN (:...adChannelIds)", { adChannelIds })
       .groupBy("DATE(report.dateStart)")
@@ -715,7 +720,15 @@ export class ReportService {
       }>();
 
     // Tạo map từ kết quả query
-    const dataMap = new Map<string, { spend: number; messaging: number; initiateCheckout: number; purchase: number }>();
+    const dataMap = new Map<
+      string,
+      {
+        spend: number;
+        messaging: number;
+        initiateCheckout: number;
+        purchase: number;
+      }
+    >();
     results.forEach((row) => {
       const normalizedDate = this.normalizeDateValue(row.date) || row.date;
       dataMap.set(normalizedDate, {

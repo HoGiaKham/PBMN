@@ -7,4 +7,3 @@ export * from "./repositories/district.repository.interface";
 export * from "./repositories/ward.repository.interface";
 export * from "./repositories/address-mapping.repository.interface";
 export * from "./services/address-mapper.service";
-

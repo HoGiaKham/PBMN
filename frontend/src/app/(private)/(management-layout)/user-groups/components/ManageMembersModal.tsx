@@ -6,10 +6,11 @@ import {
   removeMemberFromGroup,
   updateMemberRole,
 } from "@/features/user-group/services/user-group-service"
-import { UserGroup, UserGroupMember, UserGroupRole } from "@/features/user-group/types"
+import type { UserGroup, UserGroupMember } from "@/features/user-group/types"
+import { UserGroupRole } from "@/features/user-group/types"
 import { useGroupMembersQuery } from "@/hooks/queries/useGroupMembersQuery"
 import { useUsersQuery } from "@/hooks/queries/useUsersQuery"
-import { User } from "@/features/user/types"
+import type { User } from "@/features/user/types"
 import Button from "@/components/common/button/Button"
 import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
@@ -39,25 +40,25 @@ const ROLE_OPTIONS = [
 const getRoleColorClasses = (role: UserGroupRole) => {
   const option = ROLE_OPTIONS.find((opt) => opt.value === role)
   const color = option?.color || "gray"
-  
+
   const colorMap: Record<string, { bg: string; text: string }> = {
     purple: { bg: "bg-purple-100", text: "text-purple-700" },
     blue: { bg: "bg-blue-100", text: "text-blue-700" },
     green: { bg: "bg-green-100", text: "text-green-700" },
     gray: { bg: "bg-gray-100", text: "text-gray-700" },
   }
-  
+
   return colorMap[color] || colorMap.gray
 }
 
-export default function ManageMembersModal({
-  group,
-  onClose,
-  onSuccess,
-}: ManageMembersModalProps) {
+export default function ManageMembersModal({ group, onClose, onSuccess }: ManageMembersModalProps) {
   const queryClient = useQueryClient()
   const { setMessage } = useMessageToastStore()
-  const { data: members, isLoading: isLoadingMembers, refetch: refetchMembers } = useGroupMembersQuery(group.id)
+  const {
+    data: members,
+    isLoading: isLoadingMembers,
+    refetch: refetchMembers,
+  } = useGroupMembersQuery(group.id)
   const { data: usersData, isLoading: isLoadingUsers } = useUsersQuery({ page: 1, limit: 1000 })
 
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
@@ -107,7 +108,9 @@ export default function ManageMembersModal({
 
   const handleRemoveMember = useCallback(
     async (member: UserGroupMember) => {
-      if (!confirm(`Bạn có chắc chắn muốn xóa ${member.user?.fullName || member.userId} khỏi nhóm?`)) {
+      if (
+        !confirm(`Bạn có chắc chắn muốn xóa ${member.user?.fullName || member.userId} khỏi nhóm?`)
+      ) {
         return
       }
 
@@ -212,7 +215,9 @@ export default function ManageMembersModal({
       </div>
 
       <div className="flex-1 overflow-y-auto custom-scrollbar p-3">
-        <h3 className="text-[0.95rem] font-semibold mb-3">Danh sách thành viên ({members?.length || 0})</h3>
+        <h3 className="text-[0.95rem] font-semibold mb-3">
+          Danh sách thành viên ({members?.length || 0})
+        </h3>
 
         {isLoadingMembers ? (
           <div className="text-center py-8 text-slate-500">Đang tải...</div>
@@ -225,9 +230,7 @@ export default function ManageMembersModal({
               >
                 <div className="flex-1 flex items-center gap-3">
                   <div className="flex-1 flex items-center gap-5">
-                    <div className="text-slate-600 font-medium text-[0.8rem]">
-                      {index + 1}
-                    </div>
+                    <div className="text-slate-600 font-medium text-[0.8rem]">{index + 1}</div>
                     <div className="flex-1 space-y-1">
                       <div className="font-medium text-[0.85rem]">
                         {member.user?.fullName || member.userId}
@@ -246,11 +249,7 @@ export default function ManageMembersModal({
                         options={ROLE_OPTIONS}
                         className="w-[180px]"
                       />
-                      <Button
-                        size="sm"
-                        onClick={() => handleSaveRole(member)}
-                        className="px-3"
-                      >
+                      <Button size="sm" onClick={() => handleSaveRole(member)} className="px-3">
                         Lưu
                       </Button>
                       <Button
@@ -303,4 +302,3 @@ export default function ManageMembersModal({
     </div>
   )
 }
-

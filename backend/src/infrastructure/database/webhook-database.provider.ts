@@ -39,4 +39,3 @@ export const webhookDatabasePoolProvider: Provider = {
     return pool;
   },
 };
-

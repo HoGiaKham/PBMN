@@ -3,8 +3,8 @@
 import { ConversationList } from "@/components/common/chat/conversation-sidebar/ConversationList"
 import ConversationSearch from "@/components/common/chat/conversation-sidebar/ConversationSearch"
 import { useConversationsContext } from "@/context/ConversationsContext"
-import { Channel } from "@/features/channel/types"
-import { ReactNode, memo, useCallback, useRef, useState } from "react"
+import type { Channel } from "@/features/channel/types"
+import { type ReactNode, memo, useCallback, useRef, useState } from "react"
 import { LuChevronsUpDown } from "react-icons/lu"
 
 interface ConversationSidebarProps {

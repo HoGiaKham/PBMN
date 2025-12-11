@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { TelesalesTask } from "@/features/telesales/types"
+import type { TelesalesTask } from "@/features/telesales/types"
 
 interface NotesPreviewProps {
   task: TelesalesTask
@@ -40,4 +40,3 @@ export default function NotesPreview({ task, onOpen }: NotesPreviewProps) {
     </div>
   )
 }
-

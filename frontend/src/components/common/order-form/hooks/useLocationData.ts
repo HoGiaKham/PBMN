@@ -1,11 +1,7 @@
 "use client"
 
-import { AddressDistrict, AddressProvince, AddressWard } from "@/features/address"
-import {
-  getDistricts,
-  getProvinces,
-  getWards,
-} from "@/features/address/services/address.service"
+import type { AddressDistrict, AddressProvince, AddressWard } from "@/features/address"
+import { getDistricts, getProvinces, getWards } from "@/features/address/services/address.service"
 import { queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import { useEffect } from "react"
@@ -36,10 +32,7 @@ export function useLocationData({
   onDistrictChange,
 }: UseLocationDataOptions = {}) {
   // Fetch provinces
-  const {
-    data: provincesData,
-    isLoading: isProvincesLoading,
-  } = useQuery({
+  const { data: provincesData, isLoading: isProvincesLoading } = useQuery({
     queryKey: ["addresses", "provinces", "all"],
     queryFn: async () => {
       const result = await getProvinces({ limit: 1000 })
@@ -51,10 +44,7 @@ export function useLocationData({
   })
 
   // Fetch districts when provinceId is available
-  const {
-    data: districtsData,
-    isLoading: isDistrictsLoading,
-  } = useQuery({
+  const { data: districtsData, isLoading: isDistrictsLoading } = useQuery({
     queryKey: ["addresses", "districts", "all", provinceId],
     queryFn: async () => {
       if (!provinceId) return []
@@ -67,10 +57,7 @@ export function useLocationData({
   })
 
   // Fetch wards when districtId is available
-  const {
-    data: wardsData,
-    isLoading: isWardsLoading,
-  } = useQuery({
+  const { data: wardsData, isLoading: isWardsLoading } = useQuery({
     queryKey: ["addresses", "wards", "all", districtId],
     queryFn: async () => {
       if (!districtId) return []
@@ -104,4 +91,3 @@ export function useLocationData({
     isWardsLoading,
   }
 }
-

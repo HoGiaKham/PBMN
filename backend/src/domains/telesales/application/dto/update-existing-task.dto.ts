@@ -1,5 +1,8 @@
 import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
-import { TelesalesTaskEntity, TelesalesTaskMetadata } from "../../domain/entities/telesales-task.entity";
+import {
+  TelesalesTaskEntity,
+  TelesalesTaskMetadata,
+} from "../../domain/entities/telesales-task.entity";
 
 export interface UpdateExistingTaskDto {
   existingTask: TelesalesTaskEntity;
@@ -13,4 +16,3 @@ export interface UpdateExistingTaskDto {
   psid?: string;
   flowId?: string | null;
 }
-

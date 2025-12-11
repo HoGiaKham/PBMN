@@ -2,7 +2,6 @@ export const WEBHOOK_QUEUE_CONNECTION = "webhook_queue";
 export const MAIN_QUEUE_CONNECTION = "main_queue";
 export const PREFIX_QUEUE = "bull_queue";
 
-
 // Danh sách Queue
 export const QUEUES = {
   REPORT: "report",

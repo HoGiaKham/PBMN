@@ -8,4 +8,3 @@ export class CheckProductsStockDto {
   @IsString({ each: true })
   productIds: string[];
 }
-

@@ -23,4 +23,3 @@ export class FindCustomerByIdUseCase {
     return customer;
   }
 }
-

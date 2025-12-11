@@ -10,6 +10,8 @@ import {
   updateWard,
   getAllProvinces,
   getAllDistricts,
+} from "@/features/address"
+import type {
   Province,
   District,
   Ward,
@@ -96,7 +98,9 @@ export default function AddressFormModal({
     if (type === "wards" && !item && provinceId) {
       // If no item, reset districtId when province changes
       // But keep it if it's still valid
-      const validDistrict = districts.find((d) => d.id === districtId && d.provinceId === provinceId)
+      const validDistrict = districts.find(
+        (d) => d.id === districtId && d.provinceId === provinceId,
+      )
       if (!validDistrict) {
         setDistrictId(null)
       }
@@ -283,7 +287,13 @@ export default function AddressFormModal({
         </div>
 
         <div className="flex justify-end gap-3 border-t border-line p-4">
-          <Button type="button" variant="secondary" className="px-6" onClick={onClose} disabled={loading}>
+          <Button
+            type="button"
+            variant="secondary"
+            className="px-6"
+            onClick={onClose}
+            disabled={loading}
+          >
             Hủy
           </Button>
           <Button type="submit" className="px-6" disabled={loading}>
@@ -294,4 +304,3 @@ export default function AddressFormModal({
     </div>
   )
 }
-

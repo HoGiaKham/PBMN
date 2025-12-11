@@ -27,8 +27,9 @@ export class CalculateFeeUseCase {
     }
 
     throw new Error(
-      response.message || response.code_message || "Failed to calculate fee from GHN",
+      response.message ||
+        response.code_message ||
+        "Failed to calculate fee from GHN",
     );
   }
 }
-

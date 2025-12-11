@@ -1,6 +1,6 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult, PaginatedResult } from "@/lib/shared/types"
-import {
+import type { HttpResult, PaginatedResult } from "@/lib/shared/types"
+import type {
   CreateTelesalesTaskActivityDto,
   TelesalesTaskActivity,
   UpdateTelesalesTaskActivityDto,
@@ -32,9 +32,7 @@ export async function createTelesalesTaskActivity(
  * Xóa activity
  * DELETE /telesales-task-activity/:id
  */
-export async function deleteTelesalesTaskActivity(
-  id: string,
-): Promise<HttpResult> {
+export async function deleteTelesalesTaskActivity(id: string): Promise<HttpResult> {
   return httpRequest(`/telesales-task-activity/${id}`, { method: "DELETE" })
 }
 

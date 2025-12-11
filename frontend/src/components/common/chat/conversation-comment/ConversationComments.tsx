@@ -1,6 +1,6 @@
 "use client"
 
-import { ConversationComment } from "@/features/conversation-comments"
+import type { ConversationComment } from "@/features/conversation-comments"
 import { formatMessageTime } from "@/lib/server"
 import { LuCheck as Check, LuX as X } from "react-icons/lu"
 import { useState } from "react"

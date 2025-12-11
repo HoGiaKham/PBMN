@@ -166,4 +166,3 @@ export class QuickReplyTemplateTopicRepository
     return this.repository.save(entity);
   }
 }
-

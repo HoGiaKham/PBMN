@@ -35,5 +35,3 @@ export interface FacebookMessage {
   internalUser?: InternalUser | null
   messageType?: MessageType
 }
-
-

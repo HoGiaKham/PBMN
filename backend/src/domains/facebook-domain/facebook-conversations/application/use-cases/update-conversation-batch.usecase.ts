@@ -1,8 +1,8 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import {
-	ensurePhoneNumberVariants,
-	PhoneNumberVariants,
+  ensurePhoneNumberVariants,
+  PhoneNumberVariants,
 } from "src/common/helper/handle-phone-number.helper";
 import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
 import { Repository } from "typeorm";
@@ -52,12 +52,14 @@ export class UpdateConversationBatchUseCase {
     if (updateData.direction !== undefined)
       updateFields.direction = updateData.direction;
     if (updateData.phoneNumbers !== undefined)
-      updateFields.phoneNumbers = ensurePhoneNumberVariants(updateData.phoneNumbers);
+      updateFields.phoneNumbers = ensurePhoneNumberVariants(
+        updateData.phoneNumbers,
+      );
     if (updateData.referral !== undefined)
       updateFields.referral = updateData.referral;
     if (updateData.lastInboundMessageAt !== undefined)
       updateFields.lastInboundMessageAt = updateData.lastInboundMessageAt;
-    // Tin nhắn echo không cập nhật unreadCount và isRead 
+    // Tin nhắn echo không cập nhật unreadCount và isRead
     // Echo từ app mình thì bỏ qua từ trước
     // Echo từ app khác không ảnh hưởng app mình
     if (updateData.unreadCount !== undefined && updateData.isEcho !== true)
@@ -76,7 +78,8 @@ export class UpdateConversationBatchUseCase {
       await this.conversationRepo.update({ id: conversationId }, updateFields);
 
       // Return updated conversation
-      const result = await this.getConversationByIdUseCase.execute(conversationId);
+      const result =
+        await this.getConversationByIdUseCase.execute(conversationId);
       if (!result) throw new Error("Failed to retrieve updated conversation");
       return result;
     } catch (error: any) {
@@ -97,7 +100,8 @@ export class UpdateConversationBatchUseCase {
         );
 
         // Lấy conversation hiện tại để lấy channelId
-        const currentConversation = await this.getConversationByIdUseCase.execute(conversationId);
+        const currentConversation =
+          await this.getConversationByIdUseCase.execute(conversationId);
         if (!currentConversation) {
           throw new Error(`Conversation not found: ${conversationId}`);
         }
@@ -118,7 +122,9 @@ export class UpdateConversationBatchUseCase {
             { id: existingConversation.id },
             updateFieldsWithoutConversationId,
           );
-          const result = await this.getConversationByIdUseCase.execute(existingConversation.id);
+          const result = await this.getConversationByIdUseCase.execute(
+            existingConversation.id,
+          );
           if (!result)
             throw new Error("Failed to retrieve updated conversation");
           return result;
@@ -135,4 +141,3 @@ export class UpdateConversationBatchUseCase {
     }
   }
 }
-

@@ -1,8 +1,9 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { createProduct, updateProduct, getAllProductCategories, ProductCategory } from "@/features/products"
-import { Product, CreateProductDto } from "@/features/products/types/product.types"
+import { createProduct, updateProduct, getAllProductCategories } from "@/features/products"
+import type { ProductCategory } from "@/features/products"
+import type { Product, CreateProductDto } from "@/features/products/types/product.types"
 import Button from "@/components/common/button/Button"
 import { BaseTextInput } from "@/components/common/form"
 import { QuantityInputVi } from "@/components/common/form/NumberInput"
@@ -21,10 +22,10 @@ type ProductModalProps = {
   onModeChange?: (mode: "view" | "edit" | "create") => void
 }
 
-export default function ProductModal({ 
-  product, 
+export default function ProductModal({
+  product,
   mode = product ? "view" : "create",
-  onClose, 
+  onClose,
   onSuccess,
   onModeChange,
 }: ProductModalProps) {
@@ -171,9 +172,7 @@ export default function ProductModal({
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <span className="text-slate-500">Danh mục:</span>
-                <span className="ml-2 font-medium">
-                  {product.category?.name || "-"}
-                </span>
+                <span className="ml-2 font-medium">{product.category?.name || "-"}</span>
               </div>
               <div>
                 <span className="text-slate-500">Số lượng:</span>
@@ -212,7 +211,9 @@ export default function ProductModal({
           {/* Dimensions Section */}
           {(product.weight || product.length || product.width || product.height) && (
             <div className="p-6 border-b border-line">
-              <h5 className="text-sm font-semibold text-slate-700 mb-3">Kích thước và khối lượng</h5>
+              <h5 className="text-sm font-semibold text-slate-700 mb-3">
+                Kích thước và khối lượng
+              </h5>
               <div className="grid grid-cols-2 gap-4 text-sm">
                 {product.weight && (
                   <div>
@@ -397,17 +398,17 @@ export default function ProductModal({
         </div>
 
         <div className="flex justify-end gap-3 border-t border-line p-4">
-          <Button 
-            type="button" 
-            variant="secondary" 
-            className="px-6" 
+          <Button
+            type="button"
+            variant="secondary"
+            className="px-6"
             onClick={() => {
               if (product) {
                 handleModeChange("view")
               } else {
                 onClose()
               }
-            }} 
+            }}
             disabled={loading}
           >
             {product ? "Hủy" : "Đóng"}
@@ -420,4 +421,3 @@ export default function ProductModal({
     </div>
   )
 }
-

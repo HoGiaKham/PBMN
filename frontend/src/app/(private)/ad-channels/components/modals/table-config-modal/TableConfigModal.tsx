@@ -3,27 +3,27 @@
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import { UpsertTableConfigDto } from "@/features/table-config/dto/upsert-table-config.dto"
+import { type UpsertTableConfigDto } from "@/features/table-config/dto/upsert-table-config.dto"
 import {
   createTableConfig,
   deleteTableConfig,
   updateTableConfig,
 } from "@/features/table-config/services/table-config-service"
 import {
-  ColumnDef,
-  TableConfig,
-  TableConfigColumn,
   TableConfigScopeEnum,
+  type ColumnDef,
+  type TableConfig,
+  type TableConfigColumn,
 } from "@/features/table-config/types"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import {
   closestCenter,
   DndContext,
-  DragEndEvent,
-  DragStartEvent,
+  type DragEndEvent,
+  type DragStartEvent,
   KeyboardSensor,
   PointerSensor,
-  UniqueIdentifier,
+  type UniqueIdentifier,
   useSensor,
   useSensors,
 } from "@dnd-kit/core"
@@ -346,7 +346,9 @@ export default function TableConfigModal() {
                                   "text-xs text-slate-600 hover:text-slate-900 transition-colors",
                                   "disabled:opacity-0 disabled:pointer-events-none",
                                 )}
-                                disabled={busyId === c.id || c.scope === TableConfigScopeEnum.GLOBAL}
+                                disabled={
+                                  busyId === c.id || c.scope === TableConfigScopeEnum.GLOBAL
+                                }
                                 aria-label="Đổi tên"
                               >
                                 <PenLine size={15} />
@@ -359,7 +361,9 @@ export default function TableConfigModal() {
                                   "text-xs text-red-600 hover:text-red-700 transition-colors",
                                   "disabled:opacity-0 disabled:pointer-events-none",
                                 )}
-                                disabled={busyId === c.id || c.scope === TableConfigScopeEnum.GLOBAL}
+                                disabled={
+                                  busyId === c.id || c.scope === TableConfigScopeEnum.GLOBAL
+                                }
                                 aria-label="Xoá"
                               >
                                 <Trash2 size={15} />

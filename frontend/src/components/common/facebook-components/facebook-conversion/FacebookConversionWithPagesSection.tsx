@@ -1,16 +1,16 @@
 "use client"
 
 import { BASE_LABEL_CLASS } from "@/components/common/form"
-import { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
+import type { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
 import { getFacebookPictureUrl } from "@/lib/constants/facebook"
 import {
-  CampaignObjective,
-  DestinationOptimization,
-  DestinationType,
-  OptimizationGoal,
   OUTCOME_DESTINATION_OPTIMIZATION,
   OUTCOME_DESTINATION_OPTIONS,
   OUTCOME_LABELS,
+  type CampaignObjective,
+  type DestinationOptimization,
+  type DestinationType,
+  type OptimizationGoal,
 } from "@/features/facebook/types"
 import clsx from "clsx"
 import Image from "next/image"

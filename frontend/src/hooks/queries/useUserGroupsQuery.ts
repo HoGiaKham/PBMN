@@ -1,9 +1,9 @@
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
-import { UserGroup } from "@/features/user-group/types"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
+import { type UserGroup } from "@/features/user-group/types"
 import { USER_GROUPS_KEY } from "@/lib/constants"
 import { getUserGroups, getUserGroupById } from "@/features/user-group/services/user-group-service"
-import { PaginatedResult } from "@/lib/shared/types"
-import { GetUserGroupDto } from "@/features/user-group/dto"
+import { type PaginatedResult } from "@/lib/shared/types"
+import { type GetUserGroupDto } from "@/features/user-group/dto"
 import { queryClientParams } from "@/lib/server"
 
 /**
@@ -22,9 +22,7 @@ export function useUserGroupsQuery(
 /**
  * Hook lấy chi tiết user group theo ID
  */
-export function useUserGroupQuery(
-  id?: string,
-): UseQueryResult<UserGroup, Error> {
+export function useUserGroupQuery(id?: string): UseQueryResult<UserGroup, Error> {
   return useQuery<UserGroup, Error>({
     queryKey: [USER_GROUPS_KEY, id],
     queryFn: () => getUserGroupById(id as string),
@@ -32,4 +30,3 @@ export function useUserGroupQuery(
     ...queryClientParams,
   })
 }
-

@@ -1,6 +1,6 @@
-import { FacebookLocation, FacebookResponse } from "@/features/facebook/types"
+import type { FacebookLocation, FacebookResponse } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { SearchFacebookLocationDto } from "../dto"
+import type { SearchFacebookLocationDto } from "../dto"
 
 /**
  * Search location (city/region/country/zip) qua Facebook Graph API.

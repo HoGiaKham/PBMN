@@ -1,9 +1,9 @@
 "use client"
 
 import { sendMessage } from "@/features/conversation/services"
-import { FacebookMessage } from "@/features/conversation/dtos"
+import type { FacebookMessage } from "@/features/conversation/dtos"
 import { MessageType } from "@/lib/shared/enums/message.enum"
-import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
+import type { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import { useCallback } from "react"
 import { useMessageContext } from "@/context/MessageContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"

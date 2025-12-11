@@ -1,10 +1,9 @@
-import {
-  Column,
-  Entity,
-  Index,
-} from "typeorm";
+import { Column, Entity, Index } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
-import { IntegrationProvider, IntegrationType } from "src/shared/enums/integration.enums";
+import {
+  IntegrationProvider,
+  IntegrationType,
+} from "src/shared/enums/integration.enums";
 import { IntegrationConfigData } from "../types/integration-config.types";
 
 /**
@@ -73,4 +72,3 @@ export class IntegrationConfigEntity extends BaseSnowflakeEntity {
   })
   priority: number;
 }
-

@@ -25,7 +25,10 @@ export enum IntegrationProvider {
 /**
  * Map IntegrationProvider sang IntegrationType
  */
-export const IntegrationProviderTypeMap: Record<IntegrationProvider, IntegrationType> = {
+export const IntegrationProviderTypeMap: Record<
+  IntegrationProvider,
+  IntegrationType
+> = {
   // Shipping
   [IntegrationProvider.GHN]: IntegrationType.SHIPPING,
   [IntegrationProvider.GHTK]: IntegrationType.SHIPPING,
@@ -39,7 +42,8 @@ export const IntegrationProviderTypeMap: Record<IntegrationProvider, Integration
 /**
  * Helper để lấy IntegrationType từ IntegrationProvider
  */
-export function getIntegrationType(provider: IntegrationProvider): IntegrationType {
+export function getIntegrationType(
+  provider: IntegrationProvider,
+): IntegrationType {
   return IntegrationProviderTypeMap[provider];
 }
-

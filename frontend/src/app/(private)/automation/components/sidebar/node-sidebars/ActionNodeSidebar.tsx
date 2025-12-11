@@ -7,10 +7,10 @@ import { useReactFlow } from "reactflow"
 import { useWorkflow } from "../../../WorkflowProvider"
 import {
   actionOptions,
-  ActionWorkflowEnum,
-  MyNodeData,
   MyNodeDataTypeEnum,
   nodeTypeConfig,
+  type ActionWorkflowEnum,
+  type MyNodeData,
 } from "@/features/workflow/types"
 import { useEffect, useState } from "react"
 

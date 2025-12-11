@@ -1,7 +1,5 @@
 "use client"
 
-import Link from "next/link"
-
 interface SystemLink {
   name: string
   url: string
@@ -89,16 +87,17 @@ export default function SystemLinks() {
           <h2 className="text-base font-semibold mb-2 ml-0.5">{group.title}</h2>
           <div className="grid grid-cols-3 gap-2.5">
             {group.links.map((link) => (
-              <Link
+              <a
                 key={link.name}
                 href={link.url}
                 target="_blank"
+                rel="noopener noreferrer"
                 className="p-3 py-2.5 border border-line rounded-df hover:border-primary bg-white transition"
               >
                 <h3 className="text-[0.9rem] font-extrabold text-primary">{link.name}</h3>
                 <p className="text-[0.8rem] text-slate-700 mt-1.5">{link.description}</p>
                 <p className="text-[0.8rem] text-slate-700 mt-1.5">{link.url}</p>
-              </Link>
+              </a>
             ))}
           </div>
         </div>

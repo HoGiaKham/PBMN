@@ -32,7 +32,9 @@ export class CheckCustomerHasOrderUseCase {
       return false;
     }
 
-    return this.orderRepository.hasOrderByPhonesOrConversationId(phones, conversationId);
+    return this.orderRepository.hasOrderByPhonesOrConversationId(
+      phones,
+      conversationId,
+    );
   }
 }
-

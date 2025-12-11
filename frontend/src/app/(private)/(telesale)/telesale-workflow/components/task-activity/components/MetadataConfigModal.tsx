@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import Modal from "@/components/common/modal/Modal"
 import Checkbox from "@/components/common/form/Checkbox"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import {
+import type {
   TelesalesTaskActivityMetadata,
   ScheduledAction,
   TimeBasedScheduledAction,
@@ -176,11 +176,7 @@ export default function MetadataConfigModal({
     setScheduledActions(scheduledActions.filter((a) => a.id !== id))
   }
 
-  const handleUpdateScheduledAction = (
-    id: string,
-    field: string,
-    value: any,
-  ) => {
+  const handleUpdateScheduledAction = (id: string, field: string, value: any) => {
     setScheduledActions(
       scheduledActions.map((a) => {
         if (a.id !== id) return a
@@ -228,11 +224,7 @@ export default function MetadataConfigModal({
   }
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="Cấu hình metadata - Hành động tự động"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="Cấu hình metadata - Hành động tự động">
       <div className="p-4 h-[60vh] w-[50vw] overflow-y-auto">
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-4 rounded border border-gray-200 bg-gray-50 p-3">
@@ -241,7 +233,8 @@ export default function MetadataConfigModal({
                 Hoàn tất task sau khi chuyển trạng thái
               </p>
               <p className="text-xs text-gray-500 mt-1">
-                Khi bật, task sẽ được đánh dấu hoàn tất. Scheduler vẫn có thể tạo task mới dựa trên cấu hình bên dưới.
+                Khi bật, task sẽ được đánh dấu hoàn tất. Scheduler vẫn có thể tạo task mới dựa trên
+                cấu hình bên dưới.
               </p>
             </div>
             <Checkbox
@@ -417,7 +410,9 @@ export default function MetadataConfigModal({
                               options={orderStatusOptions}
                               value={action.orderStatuses}
                               onChange={(selected) => {
-                                const values = Array.isArray(selected) ? selected.map((s) => s.id) : [selected.id]
+                                const values = Array.isArray(selected)
+                                  ? selected.map((s) => s.id)
+                                  : [selected.id]
                                 handleUpdateOrderStatuses(action.id, values)
                               }}
                               getLabel={(s) => s.label}
@@ -428,7 +423,6 @@ export default function MetadataConfigModal({
                               searchable={true}
                               closeAfterSelect={false}
                               usePortal={true}
-                              multiple
                             />
                             {action.orderStatuses && action.orderStatuses.length > 0 && (
                               <div className="mt-1 flex flex-wrap gap-1">

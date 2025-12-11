@@ -65,7 +65,6 @@ export function mergePhoneNumberVariants(
   return merged;
 }
 
-
 const PHONE_PATTERNS = [
   /(\+84|84)[0-9]{9,10}/g, // +84xxxxxxxxx or 84xxxxxxxxx
   /0[0-9]{9,10}/g, // 0xxxxxxxxx
@@ -365,9 +364,7 @@ export function formatPhoneToNewObject(phoneString: string): {
     if (sanitized.startsWith("0")) {
       international = `+84${sanitized.substring(1)}`;
     } else {
-      international = sanitized.startsWith("+")
-        ? sanitized
-        : `+${sanitized}`;
+      international = sanitized.startsWith("+") ? sanitized : `+${sanitized}`;
     }
   }
 

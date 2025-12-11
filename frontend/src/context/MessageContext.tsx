@@ -1,7 +1,7 @@
 "use client"
 
-import { MessageWithStatus } from "@/hooks/useSendMessage"
-import { createContext, ReactNode, useCallback, useContext, useState } from "react"
+import { type MessageWithStatus } from "@/hooks/useSendMessage"
+import { createContext, type ReactNode, useCallback, useContext, useState } from "react"
 
 interface MessageContextType {
   // Shared state

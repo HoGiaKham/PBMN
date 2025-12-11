@@ -79,9 +79,7 @@ const ConnectionActionButtons = memo(function ConnectionActionButtons({
                 size={16}
               />
             )}
-            {isApplying
-              ? "Đang áp dụng..."
-              : `Áp dụng thay đổi (${pendingChangesCount})`}
+            {isApplying ? "Đang áp dụng..." : `Áp dụng thay đổi (${pendingChangesCount})`}
           </span>
         </button>
       )}
@@ -112,4 +110,3 @@ const ConnectionActionButtons = memo(function ConnectionActionButtons({
 })
 
 export default ConnectionActionButtons
-

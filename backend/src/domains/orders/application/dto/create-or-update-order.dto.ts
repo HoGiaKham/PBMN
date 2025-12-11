@@ -19,7 +19,11 @@ import {
   ShippingMethod,
   ShippingProvider,
 } from "src/shared/enums/order.enums";
-import { CreateOrderItemDto, CreateOrderShipmentItemDto, ShippingAddressDto } from "./create-order.dto";
+import {
+  CreateOrderItemDto,
+  CreateOrderShipmentItemDto,
+  ShippingAddressDto,
+} from "./create-order.dto";
 
 export class CreateOrUpdateOrderDto {
   @IsString()
@@ -246,4 +250,3 @@ export class CreateOrUpdateOrderDto {
   @IsBoolean()
   isSendProvider?: boolean; // Flag để gửi shipment sang provider ngay
 }
-

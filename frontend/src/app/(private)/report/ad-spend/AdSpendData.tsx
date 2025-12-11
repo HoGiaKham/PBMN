@@ -1,14 +1,18 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
-import { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import {
   getAdSpendReportByChannel,
   updateAdSpendReport,
 } from "@/features/report/services/report-service"
-import { AdSpendReportRequest, AdSpendReportResponse, AdSpendReportUser } from "@/features/report/types/AdSpend.type"
+import type {
+  AdSpendReportRequest,
+  AdSpendReportResponse,
+  AdSpendReportUser,
+} from "@/features/report/types/AdSpend.type"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import TimeFilter from "./TimeFilter"
 import UserSpendTable from "./UserSpendTable"
@@ -85,7 +89,9 @@ export default function AdSpendData({
     }
 
     const normalized = searchTerm.toLowerCase()
-    return userSpendSummary.filter((user) => (user.fullName || "").toLowerCase().includes(normalized))
+    return userSpendSummary.filter((user) =>
+      (user.fullName || "").toLowerCase().includes(normalized),
+    )
   }, [searchTerm, userSpendSummary])
 
   const dateColumns = useMemo(() => {
@@ -109,18 +115,21 @@ export default function AdSpendData({
     return getDateKey(now)
   }, [])
 
-  const fetchUserChannels = useCallback(async (userId: number) => {
-    if (!reportPayload) {
-      return []
-    }
+  const fetchUserChannels = useCallback(
+    async (userId: number) => {
+      if (!reportPayload) {
+        return []
+      }
 
-    const response = await getAdSpendReportByChannel({
-      ...reportPayload,
-      userIds: [userId],
-    })
+      const response = await getAdSpendReportByChannel({
+        ...reportPayload,
+        userIds: [userId],
+      })
 
-    return response.adChannels.filter((channel) => channel.userId === userId)
-  }, [reportPayload])
+      return response.adChannels.filter((channel) => channel.userId === userId)
+    },
+    [reportPayload],
+  )
 
   const handleTimeRangeChange = (preset: TimePreset, from: Date | null, to: Date | null) => {
     setTimePreset(preset)
@@ -142,7 +151,7 @@ export default function AdSpendData({
         showToast({
           status: "success",
           title: "Yêu cầu cập nhật dữ liệu",
-          content: 'Yêu cầu đã được gửi thành công. Dữ liệu sẽ được cập nhật lại',
+          content: "Yêu cầu đã được gửi thành công. Dữ liệu sẽ được cập nhật lại",
         })
       } else {
         showToast({

@@ -22,7 +22,7 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
         if (!cancelled) setReady(true)
       })
     return () => {
-      cancelled = true 
+      cancelled = true
     }
   }, [])
 
@@ -52,10 +52,10 @@ function PrivateLayoutInner({ children }: { children: React.ReactNode }) {
           "flex-1 w-full max-w-full pt-[var(--header-height)] bg-white transition-all duration-300",
           sidebarCollapsed ? "pl-[var(--sidebar-width-collapsed)]" : "pl-[var(--sidebar-width)]",
         )}
-      >       
+      >
         {children}
       </main>
-       <Toaster position="bottom-right" visibleToasts={5} duration={10000} />
+      <Toaster position="bottom-right" visibleToasts={5} duration={10000} />
     </div>
   )
 }

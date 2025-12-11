@@ -43,12 +43,13 @@ export class GHTKShippingProvider implements ShippingProviderPort {
   async createShipment(
     payload: CreateShipmentPayload<GHTKProviderMetadata>,
   ): Promise<ShipmentResult> {
-    const token = payload.providerMetadata?.token || 
-                  this.configService.get<string>("GHTK_TOKEN") || 
-                  "";
+    const token =
+      payload.providerMetadata?.token ||
+      this.configService.get<string>("GHTK_TOKEN") ||
+      "";
 
     // Enrich payload với metadata - use case sẽ tự map addresses
-    return this.createOrderUC.execute({ 
+    return this.createOrderUC.execute({
       ...payload,
       providerMetadata: { token },
     });
@@ -61,9 +62,12 @@ export class GHTKShippingProvider implements ShippingProviderPort {
   async getTrackingStatus(
     payload: GetTrackingStatusPayload,
   ): Promise<TrackingResult> {
-    const metadata = (payload as any).providerMetadata as GHTKProviderMetadata | undefined;
-    const token = metadata?.token || this.configService.get<string>("GHTK_TOKEN") || "";
-    
+    const metadata = (payload as any).providerMetadata as
+      | GHTKProviderMetadata
+      | undefined;
+    const token =
+      metadata?.token || this.configService.get<string>("GHTK_TOKEN") || "";
+
     return this.trackingUC.execute({
       orderCode: payload.trackingCode,
       token,
@@ -72,11 +76,19 @@ export class GHTKShippingProvider implements ShippingProviderPort {
 
   async calculateFee(payload: CalculateFeePayload): Promise<FeeResult> {
     // Validate required address information
-    if (!payload.fromProvinceId || !payload.fromDistrictId || !payload.fromWardId) {
-      throw new Error("fromProvinceId, fromDistrictId, and fromWardId are required for GHTK calculate fee");
+    if (
+      !payload.fromProvinceId ||
+      !payload.fromDistrictId ||
+      !payload.fromWardId
+    ) {
+      throw new Error(
+        "fromProvinceId, fromDistrictId, and fromWardId are required for GHTK calculate fee",
+      );
     }
     if (!payload.toProvinceId || !payload.toDistrictId || !payload.toWardId) {
-      throw new Error("toProvinceId, toDistrictId, and toWardId are required for GHTK calculate fee");
+      throw new Error(
+        "toProvinceId, toDistrictId, and toWardId are required for GHTK calculate fee",
+      );
     }
 
     // Payload chứa providerAddressId (names cho GHTK)
@@ -99,8 +111,11 @@ export class GHTKShippingProvider implements ShippingProviderPort {
     }
 
     // Lấy token từ metadata hoặc config
-    const metadata = (payload as any).providerMetadata as GHTKProviderMetadata | undefined;
-    const token = metadata?.token || this.configService.get<string>("GHTK_TOKEN") || "";
+    const metadata = (payload as any).providerMetadata as
+      | GHTKProviderMetadata
+      | undefined;
+    const token =
+      metadata?.token || this.configService.get<string>("GHTK_TOKEN") || "";
 
     // Map to GHTK CalculateFeeDto
     const ghtkPayload: CalculateFeeDto = {
@@ -124,7 +139,10 @@ export class GHTKShippingProvider implements ShippingProviderPort {
     throw new Error("GHTK updateShipment not implemented yet");
   }
 
-  async getConfig(payload: { configId: string; token: string }): Promise<ConfigResult> {
+  async getConfig(payload: {
+    configId: string;
+    token: string;
+  }): Promise<ConfigResult> {
     if (!payload.token) {
       throw new Error("GHTK token is required");
     }

@@ -1,9 +1,9 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult, PaginatedResult } from "@/lib/shared/types"
-import { BroadcastNotificationDto } from "../dto/broadcast-notification.dto"
-import { GetNotificationsDto } from "../dto/get-notifications.dto"
-import { UpdateNotificationDto } from "../dto/update-notification.dto"
-import { Notification } from "../types/notification.type"
+import type { HttpResult, PaginatedResult } from "@/lib/shared/types"
+import type { BroadcastNotificationDto } from "../dto/broadcast-notification.dto"
+import type { GetNotificationsDto } from "../dto/get-notifications.dto"
+import type { UpdateNotificationDto } from "../dto/update-notification.dto"
+import type { Notification } from "../types/notification.type"
 
 // Lấy danh sách thông báo
 export async function getNotifications(

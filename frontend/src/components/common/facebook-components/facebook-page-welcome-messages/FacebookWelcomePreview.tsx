@@ -1,7 +1,7 @@
 "use client"
 
 import Image from "next/image"
-import { WelcomeMessageState } from "./useWelcomeMessageState"
+import type { WelcomeMessageState } from "./useWelcomeMessageState"
 import { PageWelcomeMessageMode } from "./type"
 
 type Props = {

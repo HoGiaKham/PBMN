@@ -110,4 +110,3 @@ export class TelesalesFlowAssignmentController {
     return this.deleteUseCase.execute(id);
   }
 }
-

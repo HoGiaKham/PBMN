@@ -1,7 +1,4 @@
-import {
-  Inject,
-  Injectable,
-} from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { ITelesalesTaskStatusRepository } from "../../domain/repositories/telesales-task-status.repository.interface";
 import { TelesalesTaskStatusRepositoryToken } from "src/shared/tokens/di.tokens";
 import { GetTelesalesTaskStatusDto } from "../dto/get-telesales-task-status.dto";
@@ -35,4 +32,3 @@ export class FindTelesalesTaskStatusesUseCase {
     };
   }
 }
-

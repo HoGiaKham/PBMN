@@ -2,7 +2,7 @@
 
 import IconButton from "@/components/common/button/IconButton"
 import { showToast } from "@/components/common/ToastMessage"
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import { useEffect, useMemo, useState } from "react"
 import { LuArrowLeftRight as Sync } from "react-icons/lu"
 import clsx from "clsx"
@@ -317,14 +317,14 @@ export default function SyncTab({ channel, allChannels }: Props) {
               ) : (
                 <div className="divide-y divide-line">
                   {filteredChannels.map((ch) => (
-                  <label
-                    key={ch.id}
+                    <label
+                      key={ch.id}
                       className="flex items-center gap-3 p-2 hover:bg-slate-50 cursor-pointer transition-colors"
                     >
                       <input
                         type="checkbox"
-                      checked={selectedDestChannelIds.includes(String(ch.id))}
-                      onChange={() => handleToggleDestChannel(String(ch.id))}
+                        checked={selectedDestChannelIds.includes(String(ch.id))}
+                        onChange={() => handleToggleDestChannel(String(ch.id))}
                         className="w-4 h-4 accent-primary cursor-pointer shrink-0"
                       />
                       <Image

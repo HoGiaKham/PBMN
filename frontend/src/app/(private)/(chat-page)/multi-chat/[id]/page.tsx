@@ -3,22 +3,22 @@
 import { AvatarGroupChannelChatCompact } from "@/components/common/AvatarGroupList"
 import ChatMessage from "@/components/common/chat/chat-section/ChatMessage"
 import ChatMessageHeader from "@/components/common/chat/chat-section/ChatMessagesHeader"
+import ChatHeaderFilters from "@/components/common/chat/conversation-filter/ChatHeaderFilters"
 import ConversationSidebarInfo from "@/components/common/chat/conversation-sidebar-info/ConversationSidebarInfo"
 import { ConversationSidebar } from "@/components/common/chat/conversation-sidebar/ConversationSidebar"
-import ChatHeaderFilters from "@/components/common/chat/conversation-filter/ChatHeaderFilters"
-import GroupChannelChatDropdown from "@/components/common/chat/shared/GroupChannelChatDropdown"
 import ChatPageSkeleton from "@/components/common/chat/shared/ChatPageSkeleton"
+import GroupChannelChatDropdown from "@/components/common/chat/shared/GroupChannelChatDropdown"
 import { ChannelSettingsProvider } from "@/context/ChannelSettingsContext"
 import { ChatEventProvider } from "@/context/ChatEventContext"
 import { ConversationsProvider, useConversationsContext } from "@/context/ConversationsContext"
 import { useGroupChannelChats } from "@/context/GroupChannelChatContext"
 import { useHeader } from "@/context/HeaderContext"
 import { MessageProvider } from "@/context/MessageContext"
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import { getGroupDetail } from "@/features/group-channel-chat/services/group-channel-chat.service"
-import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
+import type { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
 import { useRouter } from "next/navigation"
-import { use, useEffect, useLayoutEffect, useMemo, useRef, useState, useCallback } from "react"
+import { use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 
 const SIDEBAR_OVERLAY_BREAKPOINT = 1440
 
@@ -202,4 +202,3 @@ function GroupChatPageMain({
     </div>
   )
 }
-

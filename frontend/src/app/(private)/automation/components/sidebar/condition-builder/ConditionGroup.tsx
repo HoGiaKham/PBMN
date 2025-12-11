@@ -1,6 +1,6 @@
 "use client"
 
-import { Condition, ConditionGroup } from "@/features/workflow/types"
+import type { Condition, ConditionGroup } from "@/features/workflow/types"
 import ConditionRow from "./ConditionRow"
 import * as utils from "./condition-utils"
 

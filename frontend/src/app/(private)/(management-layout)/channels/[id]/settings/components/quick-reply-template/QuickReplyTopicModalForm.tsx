@@ -3,11 +3,8 @@
 import Button from "@/components/common/button/Button"
 import { BaseTextInput } from "@/components/common/form"
 import { showToast } from "@/components/common/ToastMessage"
-import {
-  createTopic,
-  QuickReplyTemplateTopic,
-  updateTopic,
-} from "@/features/conversation-quick-reply-template"
+import { createTopic, updateTopic } from "@/features/conversation-quick-reply-template"
+import type { QuickReplyTemplateTopic } from "@/features/conversation-quick-reply-template"
 import clsx from "clsx"
 import React, { useCallback, useEffect, useState } from "react"
 
@@ -135,10 +132,7 @@ export default function QuickReplyTopicModalForm({
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-2">Xem trước</label>
           <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-line">
-            <div
-              className="w-8 h-8 rounded-full shrink-0"
-              style={{ backgroundColor: color }}
-            />
+            <div className="w-8 h-8 rounded-full shrink-0" style={{ backgroundColor: color }} />
             <span className="text-sm font-medium text-slate-800">
               {name.trim() || "Tên chủ đề"}
             </span>

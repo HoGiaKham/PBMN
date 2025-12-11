@@ -1,8 +1,13 @@
 "use client"
 
-import React, { createContext, useContext, useMemo, ReactNode } from "react"
+import React, { createContext, useContext, useMemo, type ReactNode } from "react"
 import { useTelesalesUserSettingsQuery } from "@/hooks/queries/useTelesalesDataQuery"
-import { TelesalesUserSettings, ProductInFlow, UserInGroup, GroupWithUsers } from "@/features/telesales/types"
+import type {
+  TelesalesUserSettings,
+  ProductInFlow,
+  UserInGroup,
+  GroupWithUsers,
+} from "@/features/telesales/types"
 
 interface TelesalesUserSettingsContextValue {
   userSettings: TelesalesUserSettings | undefined
@@ -12,7 +17,9 @@ interface TelesalesUserSettingsContextValue {
   getGroupsByFlowId: (flowId: string | null | undefined) => GroupWithUsers[]
 }
 
-const TelesalesUserSettingsContext = createContext<TelesalesUserSettingsContextValue | undefined>(undefined)
+const TelesalesUserSettingsContext = createContext<TelesalesUserSettingsContextValue | undefined>(
+  undefined,
+)
 
 export function TelesalesUserSettingsProvider({ children }: { children: ReactNode }) {
   const { data: userSettings, isLoading } = useTelesalesUserSettingsQuery()
@@ -31,55 +38,58 @@ export function TelesalesUserSettingsProvider({ children }: { children: ReactNod
   }, [userSettings])
 
   const getProductsByFlowId = useMemo(
-    () => (flowId: string | null | undefined): ProductInFlow[] => {
-      if (!flowId || !userSettings?.flows) {
-        return []
-      }
+    () =>
+      (flowId: string | null | undefined): ProductInFlow[] => {
+        if (!flowId || !userSettings?.flows) {
+          return []
+        }
 
-      const flow = userSettings.flows.find((f) => f.flowId === flowId)
-      if (!flow) {
-        return []
-      }
+        const flow = userSettings.flows.find((f) => f.flowId === flowId)
+        if (!flow) {
+          return []
+        }
 
-      return flow.products || []
-    },
-    [userSettings]
+        return flow.products || []
+      },
+    [userSettings],
   )
 
   const getUsersByFlowId = useMemo(
-    () => (flowId: string | null | undefined): UserInGroup[] => {
-      if (!flowId || !userSettings?.flows) {
-        return []
-      }
+    () =>
+      (flowId: string | null | undefined): UserInGroup[] => {
+        if (!flowId || !userSettings?.flows) {
+          return []
+        }
 
-      const flow = userSettings.flows.find((f) => f.flowId === flowId)
-      if (!flow) {
-        return []
-      }
+        const flow = userSettings.flows.find((f) => f.flowId === flowId)
+        if (!flow) {
+          return []
+        }
 
-      // Lấy tất cả users từ các groups trong flow (loại bỏ duplicate)
-      const userMap = new Map<string, UserInGroup>()
-      flow.groups.forEach((group) => {
-        group.users.forEach((user) => {
-          if (!userMap.has(user.userId)) {
-            userMap.set(user.userId, user)
-          }
+        // Lấy tất cả users từ các groups trong flow (loại bỏ duplicate)
+        const userMap = new Map<string, UserInGroup>()
+        flow.groups.forEach((group) => {
+          group.users.forEach((user) => {
+            if (!userMap.has(user.userId)) {
+              userMap.set(user.userId, user)
+            }
+          })
         })
-      })
 
-      return Array.from(userMap.values())
-    },
-    [userSettings]
+        return Array.from(userMap.values())
+      },
+    [userSettings],
   )
 
   const getGroupsByFlowId = useMemo(
-    () => (flowId: string | null | undefined): GroupWithUsers[] => {
-      if (!flowId) {
-        return []
-      }
-      return flowsToGroupsMap.get(flowId) || []
-    },
-    [flowsToGroupsMap]
+    () =>
+      (flowId: string | null | undefined): GroupWithUsers[] => {
+        if (!flowId) {
+          return []
+        }
+        return flowsToGroupsMap.get(flowId) || []
+      },
+    [flowsToGroupsMap],
   )
 
   const value: TelesalesUserSettingsContextValue = useMemo(
@@ -90,7 +100,7 @@ export function TelesalesUserSettingsProvider({ children }: { children: ReactNod
       getUsersByFlowId,
       getGroupsByFlowId,
     }),
-    [userSettings, isLoading, getProductsByFlowId, getUsersByFlowId, getGroupsByFlowId]
+    [userSettings, isLoading, getProductsByFlowId, getUsersByFlowId, getGroupsByFlowId],
   )
 
   return (
@@ -107,4 +117,3 @@ export function useTelesalesUserSettings() {
   }
   return context
 }
-

@@ -1,12 +1,12 @@
 "use client"
 
 import { getChannelSettingsBatch } from "@/features/channel/services/channel-service"
-import { ChannelSettingsDto } from "@/features/channel/types"
-import { Tag } from "@/features/conversation-tags/types/tag.types"
-import { QuickReplyTemplate } from "@/features/conversation-quick-reply-template"
+import type { ChannelSettingsDto } from "@/features/channel/types"
+import type { Tag } from "@/features/conversation-tags/types/tag.types"
+import type { QuickReplyTemplate } from "@/features/conversation-quick-reply-template"
 import {
   createContext,
-  ReactNode,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
@@ -148,9 +148,9 @@ function normalizeTag(tag: Tag): Tag {
     createdBy: tag.createdBy ? String(tag.createdBy) : undefined,
     creator: tag.creator
       ? {
-        ...tag.creator,
-        id: String(tag.creator.id),
-      }
+          ...tag.creator,
+          id: String(tag.creator.id),
+        }
       : tag.creator,
   }
 }
@@ -161,13 +161,13 @@ function normalizeQuickReplyTemplate(template: QuickReplyTemplate): QuickReplyTe
     channelId: String(template.channelId),
     topic: template.topic
       ? {
-        ...template.topic,
-        channelId: String(template.topic.channelId),
-        createdBy: template.topic.createdBy ? String(template.topic.createdBy) : undefined,
-        creator: template.topic.creator
-          ? { ...template.topic.creator, id: String(template.topic.creator.id) }
-          : template.topic.creator,
-      }
+          ...template.topic,
+          channelId: String(template.topic.channelId),
+          createdBy: template.topic.createdBy ? String(template.topic.createdBy) : undefined,
+          creator: template.topic.creator
+            ? { ...template.topic.creator, id: String(template.topic.creator.id) }
+            : template.topic.creator,
+        }
       : template.topic,
     createdBy: template.createdBy ? String(template.createdBy) : undefined,
     updatedBy: template.updatedBy ? String(template.updatedBy) : undefined,

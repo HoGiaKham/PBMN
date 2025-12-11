@@ -1,21 +1,26 @@
 "use client"
 
-import { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import { type TimePreset } from "@/components/common/chat/conversation-filter/types"
 import { showToast } from "@/components/common/ToastMessage"
 import { useChannelSettingsContext } from "@/context/ChannelSettingsContext"
 import {
-  ChangeItem,
+  type ChangeItem,
   useChanges,
   useChatMessage,
   useConversationUpdate,
 } from "@/context/ChatEventContext"
 import {
   assignTag as assignTagApi,
-  Tag,
+  type Tag,
   unassignTag as unassignTagApi,
 } from "@/features/conversation-tags"
-import { addAssign, markConversationAsRead, removeAssign, syncMessages } from "@/features/conversation/services"
-import { FacebookConversation } from "@/features/conversation/types"
+import {
+  addAssign,
+  markConversationAsRead,
+  removeAssign,
+  syncMessages,
+} from "@/features/conversation/services"
+import { type FacebookConversation } from "@/features/conversation/types"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
 import { useQueryClient } from "@tanstack/react-query"
@@ -202,7 +207,7 @@ export function useConversations({
 
   // Sync data từ query vào state với upsert (không trùng id)
   // Reset state và processed pages khi filters thay đổi thực sự
-  useEffect(() => { 
+  useEffect(() => {
     const prevSerialized = prevSerializedQueryParamsRef.current
     if (prevSerialized === serializedQueryParams) {
       return
@@ -701,9 +706,7 @@ export function useConversations({
         })
 
         // Tách conversation đang select và conversation vừa update ra
-        const otherConvs = updatedList.filter(
-          (c) => c.id !== selectedId && c.id !== conversationId,
-        )
+        const otherConvs = updatedList.filter((c) => c.id !== selectedId && c.id !== conversationId)
 
         // Tìm vị trí thích hợp cho conversation vừa update
         const insertPosition = findInsertPosition(updatedConv, otherConvs)
@@ -714,8 +717,7 @@ export function useConversations({
 
         // Insert conversation đang select vào vị trí cũ (nếu có)
         if (selectedId && selectedConv && selectedIndex >= 0) {
-          const adjustedIndex =
-            insertPosition <= selectedIndex ? selectedIndex + 1 : selectedIndex
+          const adjustedIndex = insertPosition <= selectedIndex ? selectedIndex + 1 : selectedIndex
           newList.splice(adjustedIndex, 0, selectedConv)
         }
 

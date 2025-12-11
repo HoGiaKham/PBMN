@@ -21,4 +21,3 @@ export class FindCategoryByIdUseCase {
     return category;
   }
 }
-

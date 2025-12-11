@@ -3,7 +3,10 @@ import {
   ICustomerRepository,
   CUSTOMER_REPOSITORY_TOKEN,
 } from "../../domain/repositories/customer.repository.interface";
-import { CustomerEntity, CustomerMetadata } from "../../domain/entities/customer.entity";
+import {
+  CustomerEntity,
+  CustomerMetadata,
+} from "../../domain/entities/customer.entity";
 import { CustomerSource } from "src/shared/enums/customer.enums";
 
 /**
@@ -23,7 +26,10 @@ export class FindOrCreateCustomerByPsidUseCase {
     conversationId?: string,
   ): Promise<CustomerEntity> {
     // Tìm customer theo psid trong metadata.sources (pageId hiện được dùng như providerId)
-    let customer = await this.customerRepository.findByPsidInMetadata(psid, pageId);
+    let customer = await this.customerRepository.findByPsidInMetadata(
+      psid,
+      pageId,
+    );
 
     if (!customer) {
       // Tạo customer mới với metadata chứa source info (providerId thay cho pageId)
@@ -46,4 +52,3 @@ export class FindOrCreateCustomerByPsidUseCase {
     return customer;
   }
 }
-

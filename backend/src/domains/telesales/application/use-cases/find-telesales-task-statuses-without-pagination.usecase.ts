@@ -1,7 +1,4 @@
-import {
-  Inject,
-  Injectable,
-} from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { ITelesalesTaskStatusRepository } from "../../domain/repositories/telesales-task-status.repository.interface";
 import { TelesalesTaskStatusRepositoryToken } from "src/shared/tokens/di.tokens";
 import { TelesalesTaskStatusEntity } from "../../domain/entities/telesales-task-status.entity";
@@ -16,9 +13,7 @@ export class FindTelesalesTaskStatusesWithoutPaginationUseCase {
   /**
    * Execute use case: Lấy tất cả status (không phân trang) - dùng cho dropdown
    */
-  async execute(
-    isActive?: boolean,
-  ): Promise<TelesalesTaskStatusEntity[]> {
+  async execute(isActive?: boolean): Promise<TelesalesTaskStatusEntity[]> {
     const result = await this.statusRepository.findAll({
       isActive,
       page: 1,
@@ -27,4 +22,3 @@ export class FindTelesalesTaskStatusesWithoutPaginationUseCase {
     return result.data;
   }
 }
-

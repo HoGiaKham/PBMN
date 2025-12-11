@@ -12,126 +12,133 @@ import type { IntegrationConfig } from "@/features/integration-config"
 import type { ProviderMappingResult } from "@/features/address"
 
 interface ShippingConfigSectionProps {
-	configs: IntegrationConfig[]
-	isLoading: boolean
-	providerMappings: Record<string, ProviderMappingResult>
-	isCheckingMappings: boolean
-	hasAddressSelected: boolean
-	disabled?: boolean
+  configs: IntegrationConfig[]
+  isLoading: boolean
+  providerMappings: Record<string, ProviderMappingResult>
+  isCheckingMappings: boolean
+  hasAddressSelected: boolean
+  disabled?: boolean
 }
 
 /**
  * Component hiển thị shipping config selector với mapping status và các cấu hình (shops, serviceTypes)
  * Sử dụng react-hook-form để quản lý state
  */
-export const ShippingConfigSection = memo(({
-	configs,
-	isLoading,
-	providerMappings,
-	isCheckingMappings,
-	hasAddressSelected,
-	disabled = false,
-}: ShippingConfigSectionProps) => {
-	const { watch, setValue, formState: { errors } } = useFormContext<OrderFormSchema>()
-	
-	const shippingConfigId = watch("shippingConfigId")
-	const prevConfigIdRef = useRef<string | null>(null)
+export const ShippingConfigSection = memo(
+  ({
+    configs,
+    isLoading,
+    providerMappings,
+    isCheckingMappings,
+    hasAddressSelected,
+    disabled = false,
+  }: ShippingConfigSectionProps) => {
+    const {
+      watch,
+      setValue,
+      formState: { errors },
+    } = useFormContext<OrderFormSchema>()
 
-	// Tìm config đã chọn
-	const selectedConfig = useMemo(() => {
-		return configs.find(c => c.id === shippingConfigId) || null
-	}, [configs, shippingConfigId])
+    const shippingConfigId = watch("shippingConfigId")
+    const prevConfigIdRef = useRef<string | null>(null)
 
-	// Check xem có đang chọn INTERNAL không
-	const isInternalSelected = shippingConfigId === "INTERNAL"
+    // Tìm config đã chọn
+    const selectedConfig = useMemo(() => {
+      return configs.find((c) => c.id === shippingConfigId) || null
+    }, [configs, shippingConfigId])
 
-	const handleConfigChange = (configId: string) => {
-		if (!disabled) {
-			// Chỉ clear khi config thực sự thay đổi (không phải lần đầu set)
-			if (prevConfigIdRef.current && prevConfigIdRef.current !== configId) {
-				// Clear các giá trị cũ của providerConfig khi chọn config mới
-				setValue("providerConfig.shopId", "")
-				setValue("providerConfig.serviceTypeId", undefined as any)
-			}
-			
-			// Set configId mới
-			setValue("shippingConfigId", configId)
-			prevConfigIdRef.current = configId
-		}
-	}
+    // Check xem có đang chọn INTERNAL không
+    const isInternalSelected = shippingConfigId === "INTERNAL"
 
-	const handleInternalSelect = () => {
-		if (!disabled) {
-			setValue("shippingConfigId", "INTERNAL")
-			setValue("providerConfig.shopId", "")
-			setValue("providerConfig.serviceTypeId", undefined as any)
-			prevConfigIdRef.current = "INTERNAL"
-		}
-	}
+    const handleConfigChange = (configId: string) => {
+      if (!disabled) {
+        // Chỉ clear khi config thực sự thay đổi (không phải lần đầu set)
+        if (prevConfigIdRef.current && prevConfigIdRef.current !== configId) {
+          // Clear các giá trị cũ của providerConfig khi chọn config mới
+          setValue("providerConfig.shopId", "")
+          setValue("providerConfig.serviceTypeId", undefined as any)
+        }
 
-	return (
-		<div className="border-b border-line p-2.5 bg-slate-50 rounded-tr-md space-y-4">
-			<div className="space-y-2">
-				{/* INTERNAL option - luôn hiển thị đầu tiên */}
-				<button
-					type="button"
-					onClick={handleInternalSelect}
-					disabled={disabled}
-					className={clsx(
-						"px-4 py-2.5 rounded-df border text-left transition min-w-[140px] w-full",
-						isInternalSelected
-							? "border-primary bg-primary/5"
-							: "border-line bg-white hover:border-primary/30",
-						disabled && "opacity-50 cursor-not-allowed"
-					)}
-				>
-					<div className="flex flex-col gap-0.5">
-						<span className={clsx(
-							"text-[0.8rem] font-semibold leading-tight",
-							isInternalSelected ? "text-primary" : "text-slate-700"
-						)}>
-							{ShippingProviderNameMap[ShippingProvider.INTERNAL]}
-						</span>
-						<span className="text-[0.65rem] mt-1 text-slate-500 uppercase tracking-wide">
-							Nội bộ
-						</span>
-					</div>
-				</button>
+        // Set configId mới
+        setValue("shippingConfigId", configId)
+        prevConfigIdRef.current = configId
+      }
+    }
 
-				{/* External providers */}
-				{configs.length > 0 && (
-					<div className="border-t border-line pt-2">
-						<ShippingConfigSelector
-							configs={configs}
-							selectedConfigId={isInternalSelected ? null : (shippingConfigId || null)}
-							onSelectConfig={handleConfigChange}
-							isLoading={isLoading}
-							providerMappings={providerMappings}
-							isCheckingMappings={isCheckingMappings}
-							hasAddressSelected={hasAddressSelected}
-							disabled={disabled}
-						/>
-					</div>
-				)}
-			</div>
+    const handleInternalSelect = () => {
+      if (!disabled) {
+        setValue("shippingConfigId", "INTERNAL")
+        setValue("providerConfig.shopId", "")
+        setValue("providerConfig.serviceTypeId", undefined as any)
+        prevConfigIdRef.current = "INTERNAL"
+      }
+    }
 
-			{errors.shippingConfigId && (
-				<p className="text-xs text-red-600">{errors.shippingConfigId.message}</p>
-			)}
+    return (
+      <div className="border-b border-line p-2.5 bg-slate-50 rounded-tr-md space-y-4">
+        <div className="space-y-2">
+          {/* INTERNAL option - luôn hiển thị đầu tiên */}
+          <button
+            type="button"
+            onClick={handleInternalSelect}
+            disabled={disabled}
+            className={clsx(
+              "px-4 py-2.5 rounded-df border text-left transition min-w-[140px] w-full",
+              isInternalSelected
+                ? "border-primary bg-primary/5"
+                : "border-line bg-white hover:border-primary/30",
+              disabled && "opacity-50 cursor-not-allowed",
+            )}
+          >
+            <div className="flex flex-col gap-0.5">
+              <span
+                className={clsx(
+                  "text-[0.8rem] font-semibold leading-tight",
+                  isInternalSelected ? "text-primary" : "text-slate-700",
+                )}
+              >
+                {ShippingProviderNameMap[ShippingProvider.INTERNAL]}
+              </span>
+              <span className="text-[0.65rem] mt-1 text-slate-500 uppercase tracking-wide">
+                Nội bộ
+              </span>
+            </div>
+          </button>
 
-			{/* Provider-specific Configuration - chỉ hiển thị khi không phải INTERNAL */}
-			{!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHN && (
-				<GHNConfigSection selectedConfig={selectedConfig} disabled={disabled} />
-			)}
-			{!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHTK && (
-				<GHTKConfigSection selectedConfig={selectedConfig} disabled={disabled} />
-			)}
-			{!isInternalSelected && selectedConfig?.provider === IntegrationProvider.VIETTEL_POST && (
-				<VTPConfigSection selectedConfig={selectedConfig} disabled={disabled} />
-			)}
-		</div>
-	)
-})
+          {/* External providers */}
+          {configs.length > 0 && (
+            <div className="border-t border-line pt-2">
+              <ShippingConfigSelector
+                configs={configs}
+                selectedConfigId={isInternalSelected ? null : shippingConfigId || null}
+                onSelectConfig={handleConfigChange}
+                isLoading={isLoading}
+                providerMappings={providerMappings}
+                isCheckingMappings={isCheckingMappings}
+                hasAddressSelected={hasAddressSelected}
+                disabled={disabled}
+              />
+            </div>
+          )}
+        </div>
+
+        {errors.shippingConfigId && (
+          <p className="text-xs text-red-600">{errors.shippingConfigId.message}</p>
+        )}
+
+        {/* Provider-specific Configuration - chỉ hiển thị khi không phải INTERNAL */}
+        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHN && (
+          <GHNConfigSection selectedConfig={selectedConfig} disabled={disabled} />
+        )}
+        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHTK && (
+          <GHTKConfigSection selectedConfig={selectedConfig} disabled={disabled} />
+        )}
+        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.VIETTEL_POST && (
+          <VTPConfigSection selectedConfig={selectedConfig} disabled={disabled} />
+        )}
+      </div>
+    )
+  },
+)
 
 ShippingConfigSection.displayName = "ShippingConfigSection"
-

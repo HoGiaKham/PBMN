@@ -15,4 +15,3 @@ export interface PrintLabelOrderItem {
 export interface PrintLabelPayload {
   orders: PrintLabelOrderItem[];
 }
-

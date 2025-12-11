@@ -83,15 +83,8 @@ export default function LoginPage() {
       </div>
       <div className="bg-[#fff] p-10 flex-1 relative flex justify-center items-center h-full max-h-full rounded-md">
         <div className="absolute top-2.5 left-5 w-[170px] h-[85px]">
-          <Image
-            src="/images/logo.png"
-            alt="Logo"
-            fill
-            sizes="170px"
-            className="object-contain"
-          />
+          <Image src="/images/logo.png" alt="Logo" fill sizes="170px" className="object-contain" />
         </div>
-
 
         <div className="absolute bottom-5 left-5 right-5 font-medium text-[0.8rem] flex justify-between">
           <p className="leading-none text-slate-700 font-semibold flex-1 flex items-center">

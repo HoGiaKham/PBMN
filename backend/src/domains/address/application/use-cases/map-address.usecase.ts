@@ -1,5 +1,8 @@
 import { Injectable } from "@nestjs/common";
-import { AddressMapperService, MappedAddress } from "../../domain/services/address-mapper.service";
+import {
+  AddressMapperService,
+  MappedAddress,
+} from "../../domain/services/address-mapper.service";
 import { MapAddressDto } from "../dto/map-address.dto";
 
 @Injectable()
@@ -15,4 +18,3 @@ export class MapAddressUseCase {
     );
   }
 }
-

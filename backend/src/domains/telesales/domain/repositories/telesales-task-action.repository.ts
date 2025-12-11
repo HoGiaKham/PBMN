@@ -87,4 +87,3 @@ export class TelesalesTaskActionRepository
     await this.repository.delete(id);
   }
 }
-

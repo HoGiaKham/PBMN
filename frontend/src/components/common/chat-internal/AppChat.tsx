@@ -1,48 +1,48 @@
-"use client";
+"use client"
 
-import { useEffect, useMemo, useState, useCallback } from "react";
-import { createPortal } from "react-dom";
-import { MiniPresence } from "@/components/common/animations/MiniPresence";
-import clsx from "clsx";
-import { LuMessageSquare as MessageSquare, LuX as Close } from "react-icons/lu";
-import RoomList from "./RoomList";
-import RoomChat from "./RoomChat";
-import { ChatInternalProvider, useChatInternal } from "./ChatInternalContext";
-import {
+import { useEffect, useMemo, useState, useCallback } from "react"
+import { createPortal } from "react-dom"
+import { MiniPresence } from "@/components/common/animations/MiniPresence"
+import clsx from "clsx"
+import { LuMessageSquare as MessageSquare, LuX as Close } from "react-icons/lu"
+import RoomList from "./RoomList"
+import RoomChat from "./RoomChat"
+import { ChatInternalProvider, useChatInternal } from "./ChatInternalContext"
+import type {
   ChatMemberSummary,
   ConversationListItem,
-} from "@/features/chat-internal/types/chat-internal.types";
-import CreateGroupModal from "./CreateGroupModal";
-import { showToast } from "@/components/common/ToastMessage";
-import { HiOutlineChatBubbleBottomCenterText } from "react-icons/hi2";
-import { useAuthStore } from "@/features/auth/stores/useAuthStore";
+} from "@/features/chat-internal/types/chat-internal.types"
+import CreateGroupModal from "./CreateGroupModal"
+import { showToast } from "@/components/common/ToastMessage"
+import { HiOutlineChatBubbleBottomCenterText } from "react-icons/hi2"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 
 function resolveRoomTitle(conversation: ConversationListItem | undefined, currentUserId?: string) {
-  if (!conversation) return "Phòng chat";
-  const { room } = conversation;
-  if (room.name) return room.name;
+  if (!conversation) return "Phòng chat"
+  const { room } = conversation
+  if (room.name) return room.name
   const participantNames = room.participants
     .filter((participant) => participant.userId !== currentUserId)
     .map((participant) => participant.user?.fullName || participant.user?.username)
-    .filter(Boolean);
-  return participantNames.length ? participantNames.join(", ") : "Phòng chat";
+    .filter(Boolean)
+  return participantNames.length ? participantNames.join(", ") : "Phòng chat"
 }
 
 function ChatLauncher() {
-  const { currentUser } = useAuthStore();
-  const [open, setOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [isSearching, setIsSearching] = useState(false);
-  const [searchResults, setSearchResults] = useState<ChatMemberSummary[]>([]);
-  const [showCreateGroupModal, setShowCreateGroupModal] = useState(false);
-  const [groupName, setGroupName] = useState("");
-  const [selectedGroupMemberIds, setSelectedGroupMemberIds] = useState<string[]>([]);
-  const [isAddingMembers, setIsAddingMembers] = useState(false);
-  const [memberIdsToAdd, setMemberIdsToAdd] = useState<string[]>([]);
-  const [groupMembers, setGroupMembers] = useState<ChatMemberSummary[]>([]);
-  const [groupSearchTerm, setGroupSearchTerm] = useState("");
-  const [isLoadingGroupMembers, setIsLoadingGroupMembers] = useState(false);
+  const { currentUser } = useAuthStore()
+  const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
+  const [searchTerm, setSearchTerm] = useState("")
+  const [isSearching, setIsSearching] = useState(false)
+  const [searchResults, setSearchResults] = useState<ChatMemberSummary[]>([])
+  const [showCreateGroupModal, setShowCreateGroupModal] = useState(false)
+  const [groupName, setGroupName] = useState("")
+  const [selectedGroupMemberIds, setSelectedGroupMemberIds] = useState<string[]>([])
+  const [isAddingMembers, setIsAddingMembers] = useState(false)
+  const [memberIdsToAdd, setMemberIdsToAdd] = useState<string[]>([])
+  const [groupMembers, setGroupMembers] = useState<ChatMemberSummary[]>([])
+  const [groupSearchTerm, setGroupSearchTerm] = useState("")
+  const [isLoadingGroupMembers, setIsLoadingGroupMembers] = useState(false)
 
   const {
     conversations,
@@ -57,213 +57,207 @@ function ChatLauncher() {
     addParticipants,
     removeParticipants,
     lastIncomingMessage,
-  } = useChatInternal();
+  } = useChatInternal()
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => setMounted(true), [])
 
   useEffect(() => {
     function handleEsc(event: KeyboardEvent) {
       if (event.key === "Escape") {
         if (selectedRoomId) {
-          setSelectedRoomId(null);
+          setSelectedRoomId(null)
         } else {
-          setOpen(false);
+          setOpen(false)
         }
       }
     }
-    document.addEventListener("keydown", handleEsc);
-    return () => document.removeEventListener("keydown", handleEsc);
-  }, [selectedRoomId, setSelectedRoomId]);
+    document.addEventListener("keydown", handleEsc)
+    return () => document.removeEventListener("keydown", handleEsc)
+  }, [selectedRoomId, setSelectedRoomId])
 
   const unreadTotal = useMemo(
     () => conversations.reduce((sum, item) => sum + (item.unreadCount ?? 0), 0),
     [conversations],
-  );
+  )
 
   useEffect(() => {
-    const keyword = searchTerm.trim();
+    const keyword = searchTerm.trim()
     if (!keyword) {
-      setSearchResults([]);
-      return;
+      setSearchResults([])
+      return
     }
 
     const timeout = setTimeout(async () => {
-      setIsSearching(true);
+      setIsSearching(true)
       try {
-        const results = await searchMembers({ keyword });
-        setSearchResults(results);
+        const results = await searchMembers({ keyword })
+        setSearchResults(results)
       } catch (error) {
-        console.error(error);
+        console.error(error)
       } finally {
-        setIsSearching(false);
+        setIsSearching(false)
       }
-    }, 300);
+    }, 300)
 
-    return () => clearTimeout(timeout);
-  }, [searchTerm, searchMembers]);
+    return () => clearTimeout(timeout)
+  }, [searchTerm, searchMembers])
 
   const handleToggle = () => {
-    setOpen((prev) => !prev);
+    setOpen((prev) => !prev)
     if (open) {
-      setSelectedRoomId(null);
+      setSelectedRoomId(null)
     }
-  };
+  }
 
   const handleClose = () => {
     if (selectedRoomId) {
-      setSelectedRoomId(null);
+      setSelectedRoomId(null)
     } else {
-      setOpen(false);
+      setOpen(false)
     }
-    resetGroupStates();
-  };
+    resetGroupStates()
+  }
 
   const resetGroupStates = () => {
-    setShowCreateGroupModal(false);
-    setGroupName("");
-    setSelectedGroupMemberIds([]);
-    setIsAddingMembers(false);
-    setMemberIdsToAdd([]);
-    setGroupSearchTerm("");
-    setGroupMembers([]);
-    setIsLoadingGroupMembers(false);
-  };
+    setShowCreateGroupModal(false)
+    setGroupName("")
+    setSelectedGroupMemberIds([])
+    setIsAddingMembers(false)
+    setMemberIdsToAdd([])
+    setGroupSearchTerm("")
+    setGroupMembers([])
+    setIsLoadingGroupMembers(false)
+  }
 
-  const isGroupConversation = activeConversation?.room.type === "GROUP";
+  const isGroupConversation = activeConversation?.room.type === "GROUP"
 
   const toggleAddMembers = () => {
-    const next = !isAddingMembers;
-    setIsAddingMembers(next);
+    const next = !isAddingMembers
+    setIsAddingMembers(next)
     if (!next) {
-      setMemberIdsToAdd([]);
+      setMemberIdsToAdd([])
     }
-    setShowCreateGroupModal(false);
-    setGroupName("");
-    setSelectedGroupMemberIds([]);
-  };
+    setShowCreateGroupModal(false)
+    setGroupName("")
+    setSelectedGroupMemberIds([])
+  }
 
   const handleToggleGroupMember = (id: string) => {
     setSelectedGroupMemberIds((prev) =>
       prev.includes(id) ? prev.filter((memberId) => memberId !== id) : [...prev, id],
-    );
-  };
+    )
+  }
 
   const handleSelectMember = useCallback(
     async (member: ChatMemberSummary) => {
       try {
         if (isAddingMembers && isGroupConversation && activeConversation) {
-      setMemberIdsToAdd((prev) =>
-        prev.includes(member.id) ? prev.filter((id) => id !== member.id) : [...prev, member.id],
-      );
-          return;
+          setMemberIdsToAdd((prev) =>
+            prev.includes(member.id) ? prev.filter((id) => id !== member.id) : [...prev, member.id],
+          )
+          return
         }
-        const conversation = await createDirect({ recipientId: member.id });
-        setSearchTerm("");
-        setSearchResults([]);
-        resetGroupStates();
+        const conversation = await createDirect({ recipientId: member.id })
+        setSearchTerm("")
+        setSearchResults([])
+        resetGroupStates()
         if (conversation?.room?.id) {
-          setSelectedRoomId(conversation.room.id);
+          setSelectedRoomId(conversation.room.id)
         }
       } catch (error) {
-        console.error(error);
+        console.error(error)
       }
     },
-    [
-      activeConversation,
-      createDirect,
-      isAddingMembers,
-      isGroupConversation,
-      setSelectedRoomId,
-    ],
-  );
+    [activeConversation, createDirect, isAddingMembers, isGroupConversation, setSelectedRoomId],
+  )
 
   const handleCreateGroup = async () => {
     if (!groupName.trim()) {
-      alert("Vui lòng nhập tên nhóm");
-      return;
+      alert("Vui lòng nhập tên nhóm")
+      return
     }
     if (!selectedGroupMemberIds.length) {
-      alert("Vui lòng chọn ít nhất một thành viên");
-      return;
+      alert("Vui lòng chọn ít nhất một thành viên")
+      return
     }
     try {
       await createGroup({
         name: groupName.trim(),
         memberIds: selectedGroupMemberIds,
         joinCurrentUser: true,
-      });
-      setGroupName("");
-      setSelectedGroupMemberIds([]);
-      setShowCreateGroupModal(false);
-      setSearchTerm("");
-      setSearchResults([]);
-      setGroupSearchTerm("");
-      setGroupMembers([]);
+      })
+      setGroupName("")
+      setSelectedGroupMemberIds([])
+      setShowCreateGroupModal(false)
+      setSearchTerm("")
+      setSearchResults([])
+      setGroupSearchTerm("")
+      setGroupMembers([])
     } catch (error) {
-      console.error(error);
+      console.error(error)
     }
-  };
+  }
 
   const handleAddMembers = async () => {
-    if (!activeConversation) return;
+    if (!activeConversation) return
     if (!memberIdsToAdd.length) {
-      alert("Vui lòng chọn thành viên cần thêm");
-      return;
+      alert("Vui lòng chọn thành viên cần thêm")
+      return
     }
     try {
-      await addParticipants(activeConversation.room.id, memberIdsToAdd);
-      setMemberIdsToAdd([]);
-      setIsAddingMembers(false);
-      setSearchTerm("");
-      setSearchResults([]);
+      await addParticipants(activeConversation.room.id, memberIdsToAdd)
+      setMemberIdsToAdd([])
+      setIsAddingMembers(false)
+      setSearchTerm("")
+      setSearchResults([])
     } catch (error) {
-      console.error(error);
+      console.error(error)
     }
-  };
+  }
 
   const handleRemoveMember = async (userId: string) => {
-    if (!activeConversation) return;
+    if (!activeConversation) return
     try {
-      await removeParticipants(activeConversation.room.id, [userId]);
+      await removeParticipants(activeConversation.room.id, [userId])
     } catch (error) {
-      console.error(error);
+      console.error(error)
     }
-  };
+  }
 
   useEffect(() => {
-    if (!showCreateGroupModal) return;
-    let isCancelled = false;
-    setIsLoadingGroupMembers(true);
-    (async () => {
+    if (!showCreateGroupModal) return
+    let isCancelled = false
+    setIsLoadingGroupMembers(true)
+    ;(async () => {
       try {
         const results = await searchMembers(
           groupSearchTerm.trim() ? { keyword: groupSearchTerm.trim() } : undefined,
-        );
+        )
         if (!isCancelled) {
-          setGroupMembers(results);
+          setGroupMembers(results)
         }
       } catch (error) {
         if (!isCancelled) {
-          console.error(error);
+          console.error(error)
         }
       } finally {
         if (!isCancelled) {
-          setIsLoadingGroupMembers(false);
+          setIsLoadingGroupMembers(false)
         }
       }
-    })();
+    })()
     return () => {
-      isCancelled = true;
-    };
-  }, [showCreateGroupModal, groupSearchTerm, searchMembers]);
+      isCancelled = true
+    }
+  }, [showCreateGroupModal, groupSearchTerm, searchMembers])
 
   useEffect(() => {
-    if (!lastIncomingMessage) return;
-    if (activeConversation?.room.id === lastIncomingMessage.roomId) return;
+    if (!lastIncomingMessage) return
+    if (activeConversation?.room.id === lastIncomingMessage.roomId) return
     const sourceConversation = conversations.find(
       (conversation) => conversation.room.id === lastIncomingMessage.roomId,
-    );
-    if (!sourceConversation) return;
+    )
+    if (!sourceConversation) return
     const senderName =
       sourceConversation.room.participants.find(
         (participant) => participant.userId === lastIncomingMessage.senderId,
@@ -271,15 +265,15 @@ function ChatLauncher() {
       sourceConversation.room.participants.find(
         (participant) => participant.userId === lastIncomingMessage.senderId,
       )?.user?.username ||
-      "Thành viên";
+      "Thành viên"
 
     showToast({
       status: "new_message",
       title: sourceConversation.room.name || resolveRoomTitle(sourceConversation, currentUser?.id),
       content: `${senderName}: ${lastIncomingMessage.content}`,
       duration: 4000,
-    });
-  }, [activeConversation, lastIncomingMessage, conversations, currentUser?.id]);
+    })
+  }, [activeConversation, lastIncomingMessage, conversations, currentUser?.id])
 
   return (
     <>
@@ -305,10 +299,13 @@ function ChatLauncher() {
             <MiniPresence isOpen={open}>
               {({ state, onTransitionEnd }) => (
                 <div
-                  className={clsx("presence-fade motion-item fixed inset-0 bg-black z-[200] cursor-pointer", {
-                    "presence-fade--enter": state === "enter",
-                    "presence-fade--exit": state === "exit",
-                  })}
+                  className={clsx(
+                    "presence-fade motion-item fixed inset-0 bg-black z-[200] cursor-pointer",
+                    {
+                      "presence-fade--enter": state === "enter",
+                      "presence-fade--exit": state === "exit",
+                    },
+                  )}
                   style={{ opacity: state === "enter" ? 0.4 : 0 }}
                   onTransitionEnd={onTransitionEnd}
                   onClick={handleClose}
@@ -325,7 +322,7 @@ function ChatLauncher() {
                     {
                       "presence-slide-right--enter": state === "enter",
                       "presence-slide-right--exit": state === "exit",
-                    }
+                    },
                   )}
                   onTransitionEnd={onTransitionEnd}
                 >
@@ -346,7 +343,10 @@ function ChatLauncher() {
 
                   <div className="flex-1 overflow-hidden">
                     {selectedRoomId && activeConversation ? (
-                      <RoomChat conversation={activeConversation} onBack={() => setSelectedRoomId(null)} />
+                      <RoomChat
+                        conversation={activeConversation}
+                        onBack={() => setSelectedRoomId(null)}
+                      />
                     ) : (
                       <div className="flex flex-col h-full">
                         <div className="px-4 py-2 border-b border-line">
@@ -360,7 +360,9 @@ function ChatLauncher() {
                           {searchTerm && (
                             <div className="mt-2 max-h-48 overflow-y-auto border border-line rounded-md divide-y divide-line">
                               {isSearching && (
-                                <div className="px-3 py-2 text-xs text-gray-400">Đang tìm kiếm…</div>
+                                <div className="px-3 py-2 text-xs text-gray-400">
+                                  Đang tìm kiếm…
+                                </div>
                               )}
                               {!isSearching && searchResults.length === 0 && (
                                 <div className="px-3 py-2 text-xs text-gray-400">
@@ -369,7 +371,7 @@ function ChatLauncher() {
                               )}
                               {searchResults.map((member) => {
                                 const selectedToAdd =
-                                  isAddingMembers && memberIdsToAdd.includes(member.id);
+                                  isAddingMembers && memberIdsToAdd.includes(member.id)
                                 return (
                                   <button
                                     key={member.id}
@@ -383,10 +385,12 @@ function ChatLauncher() {
                                       {member.fullName || member.username}
                                     </span>
                                     {member.fullName && (
-                                      <span className="ml-2 text-xs text-gray-500">@{member.username}</span>
+                                      <span className="ml-2 text-xs text-gray-500">
+                                        @{member.username}
+                                      </span>
                                     )}
                                   </button>
-                                );
+                                )
                               })}
                             </div>
                           )}
@@ -397,7 +401,9 @@ function ChatLauncher() {
                               onClick={() => setShowCreateGroupModal(true)}
                               className={clsx(
                                 "px-3 py-1 text-xs rounded-full border",
-                                showCreateGroupModal ? "bg-primary text-white border-primary" : "border-line",
+                                showCreateGroupModal
+                                  ? "bg-primary text-white border-primary"
+                                  : "border-line",
                               )}
                             >
                               Tạo nhóm mới
@@ -407,7 +413,9 @@ function ChatLauncher() {
                                 onClick={toggleAddMembers}
                                 className={clsx(
                                   "px-3 py-1 text-xs rounded-full border",
-                                  isAddingMembers ? "bg-primary text-white border-primary" : "border-line",
+                                  isAddingMembers
+                                    ? "bg-primary text-white border-primary"
+                                    : "border-line",
                                 )}
                               >
                                 {isAddingMembers ? "Hủy thêm thành viên" : "Thêm thành viên"}
@@ -444,9 +452,9 @@ function ChatLauncher() {
                             rooms={conversations}
                             onSelect={(roomId) => setSelectedRoomId(roomId)}
                             activeRoomId={selectedRoomId}
-                      />
-                    )}
-                  </div>
+                          />
+                        )}
+                      </div>
                     )}
                   </div>
                   {isGroupConversation && activeConversation && (
@@ -463,7 +471,9 @@ function ChatLauncher() {
                                 participant.user?.username ||
                                 `ID ${participant.userId}`}
                               {participant.isAdmin && (
-                                <span className="ml-2 text-xs text-primary font-semibold">(Quản trị)</span>
+                                <span className="ml-2 text-xs text-primary font-semibold">
+                                  (Quản trị)
+                                </span>
                               )}
                             </span>
                             <button
@@ -498,7 +508,7 @@ function ChatLauncher() {
         onClose={resetGroupStates}
       />
     </>
-  );
+  )
 }
 
 export default function AppChatRooms() {
@@ -506,6 +516,5 @@ export default function AppChatRooms() {
     <ChatInternalProvider>
       <ChatLauncher />
     </ChatInternalProvider>
-  );
+  )
 }
-

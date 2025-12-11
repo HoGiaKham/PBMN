@@ -21,4 +21,3 @@ export class FindProductByIdUseCase {
     return product;
   }
 }
-

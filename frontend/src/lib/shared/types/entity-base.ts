@@ -6,4 +6,3 @@ export interface TimestampedEntity {
   createdAt: string
   updatedAt: string
 }
-

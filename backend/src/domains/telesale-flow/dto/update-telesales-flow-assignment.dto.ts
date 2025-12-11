@@ -29,4 +29,3 @@ export class UpdateTelesalesFlowAssignmentDto extends PartialType(
   @IsOptional()
   assignedUserIds?: string[];
 }
-

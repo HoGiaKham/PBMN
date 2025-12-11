@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { PrintLabelPayload, PrintLabelResult } from "src/application/shipping/ports/shipping-provider.port";
+import {
+  PrintLabelPayload,
+  PrintLabelResult,
+} from "src/application/shipping/ports/shipping-provider.port";
 import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
 import { DataSource } from "typeorm";
 import { ViettelPostClient } from "../viettel-post.client";
@@ -12,7 +15,7 @@ export class PrintLabelUseCase {
     private client: ViettelPostClient,
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
   async execute(input: PrintLabelPayload): Promise<PrintLabelResult> {
     if (!input.orders || input.orders.length === 0) {
@@ -22,9 +25,13 @@ export class PrintLabelUseCase {
     // Lấy config từ order đầu tiên (tất cả orders phải cùng config)
     const firstOrder = input.orders[0];
     const configRepo = this.dataSource.getRepository(IntegrationConfigEntity);
-    const config = await configRepo.findOne({ where: { id: firstOrder.configId } });
+    const config = await configRepo.findOne({
+      where: { id: firstOrder.configId },
+    });
     if (!config) {
-      throw new Error(`Integration config with id ${firstOrder.configId} not found`);
+      throw new Error(
+        `Integration config with id ${firstOrder.configId} not found`,
+      );
     }
 
     if (!config.config?.token) {
@@ -32,9 +39,9 @@ export class PrintLabelUseCase {
     }
 
     // Call ViettelPost printing-code API
-    const orderCodes = input.orders.map(order => order.trackingCode);
-    const expiryTime = Date.now() + (7 * 24 * 60 * 60 * 1000); // 7 days from now
- 
+    const orderCodes = input.orders.map((order) => order.trackingCode);
+    const expiryTime = Date.now() + 7 * 24 * 60 * 60 * 1000; // 7 days from now
+
     const printResponse = await this.client.post(
       VIETTEL_POST_API_ENDPOINTS.PRINT_LABEL,
       {
@@ -43,9 +50,13 @@ export class PrintLabelUseCase {
       },
       config.config.token,
     );
-     
+
     // Map response từ ViettelPost sang PrintLabelResult
-    if (printResponse.status === 200 && !printResponse.error && printResponse.message) {
+    if (
+      printResponse.status === 200 &&
+      !printResponse.error &&
+      printResponse.message
+    ) {
       return {
         labelData: printResponse.message,
         raw: printResponse,
@@ -57,4 +68,3 @@ export class PrintLabelUseCase {
     );
   }
 }
-

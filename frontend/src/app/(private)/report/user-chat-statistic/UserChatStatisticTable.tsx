@@ -1,7 +1,7 @@
 "use client"
 
 import { memo } from "react"
-import { UserChatStatisticGroup } from "@/features/report/types/UserChatStatistic.type"
+import type { UserChatStatisticGroup } from "@/features/report/types/UserChatStatistic.type"
 import clsx from "clsx"
 
 interface UserChatStatisticTableProps {
@@ -44,7 +44,9 @@ function UserChatStatisticTable({
             <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase border-b border-r border-line w-12">
               <input
                 type="checkbox"
-                checked={group.users.length > 0 && group.users.every((u) => checkedUsers.has(u.userId))}
+                checked={
+                  group.users.length > 0 && group.users.every((u) => checkedUsers.has(u.userId))
+                }
                 onChange={(e) => {
                   group.users.forEach((u) => {
                     onUserCheckChange(u.userId, e.target.checked)
@@ -139,9 +141,7 @@ function UserChatStatisticTable({
                 <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
                   <div className="h-full bg-indigo-600 rounded-full" style={{ width: "100%" }} />
                 </div>
-                <span className="text-xs text-gray-500 min-w-[50px] text-right">
-                  100.0%
-                </span>
+                <span className="text-xs text-gray-500 min-w-[50px] text-right">100.0%</span>
               </div>
             </td>
           </tr>
@@ -152,4 +152,3 @@ function UserChatStatisticTable({
 }
 
 export default memo(UserChatStatisticTable)
-

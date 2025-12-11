@@ -9,18 +9,17 @@
  * @returns number - Giá trị đã parse hoặc default value
  */
 export function parseNumber(
-	value: number | string | null | undefined,
-	defaultValue: number = 0
+  value: number | string | null | undefined,
+  defaultValue: number = 0,
 ): number {
-	if (typeof value === "number") {
-		return value;
-	}
+  if (typeof value === "number") {
+    return value;
+  }
 
-	if (value === null || value === undefined) {
-		return defaultValue;
-	}
+  if (value === null || value === undefined) {
+    return defaultValue;
+  }
 
-	const parsed = parseInt(String(value), 10);
-	return isNaN(parsed) ? defaultValue : parsed;
+  const parsed = parseInt(String(value), 10);
+  return isNaN(parsed) ? defaultValue : parsed;
 }
-

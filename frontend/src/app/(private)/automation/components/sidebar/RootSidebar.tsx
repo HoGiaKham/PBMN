@@ -1,7 +1,7 @@
 "use client"
 
 import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
-import { Workflow, WorkflowTypeEnum } from "@/features/workflow/types"
+import { WorkflowTypeEnum, type Workflow } from "@/features/workflow/types"
 import { formatDate } from "@/lib/server"
 import clsx from "clsx"
 import Image from "next/image"

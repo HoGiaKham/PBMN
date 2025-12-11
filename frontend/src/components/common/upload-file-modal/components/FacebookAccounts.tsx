@@ -1,13 +1,13 @@
 "use client"
 
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { LightboxFile } from "@/components/common/modal/MediaLightbox"
+import type { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import { useAdChannelsQuery } from "@/hooks/queries/useAdChannelsQuery"
 import { useState } from "react"
 import FacebookFileUploader from "./FacebookFileUploader"
 import FacebookImagesTab from "./FacebookImagesTab"
 import FacebookVideosTab from "./FacebookVideosTab"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 type Props = {
   multiple?: boolean

@@ -13,4 +13,3 @@ export interface ResolvedUserPool {
   flow: TelesalesFlowAssignmentEntity | null;
   initialStatusResult: InitialStatusResult | null;
 }
-

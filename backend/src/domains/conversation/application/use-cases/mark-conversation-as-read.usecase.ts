@@ -62,7 +62,8 @@ export class MarkConversationAsReadUseCase {
     }
 
     conversation.seenBy = existingSeenBy;
-    const updatedConversation = await this.conversationRepository.save(conversation);
+    const updatedConversation =
+      await this.conversationRepository.save(conversation);
 
     // Populate tags - dùng repository trực tiếp
     const pivots =
@@ -73,4 +74,3 @@ export class MarkConversationAsReadUseCase {
     return updatedConversation;
   }
 }
-

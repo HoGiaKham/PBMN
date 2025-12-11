@@ -1,6 +1,6 @@
 "use client"
 
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import clsx from "clsx"
 import { BsChatSquareText, BsDiagram2, BsTags } from "react-icons/bs"
 import ChannelDropdown from "@/components/common/ChannelDropdown"

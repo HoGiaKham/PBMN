@@ -35,7 +35,7 @@ export default function FacebookBreadcrumb({
               {
                 "presence-slide--enter": state === "enter",
                 "presence-slide--exit": state === "exit",
-              }
+              },
             )}
             onTransitionEnd={onTransitionEnd}
           >
@@ -55,7 +55,7 @@ export default function FacebookBreadcrumb({
               {
                 "presence-slide--enter": state === "enter",
                 "presence-slide--exit": state === "exit",
-              }
+              },
             )}
             onTransitionEnd={onTransitionEnd}
           >

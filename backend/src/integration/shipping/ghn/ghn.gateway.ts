@@ -63,4 +63,3 @@ export class GHNGateway {
     return this.provider.getConfig(payload);
   }
 }
-

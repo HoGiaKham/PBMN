@@ -1,4 +1,4 @@
-import { Workflow } from "@/features/workflow/types"
+import type { Workflow } from "@/features/workflow/types"
 import { httpRequest } from "@/lib/server"
 
 /**
@@ -22,7 +22,10 @@ export async function addWorkflowToAdChannel(channelId: string, workflowId: stri
 /**
  * Gỡ một workflow khỏi adChannel
  */
-export async function removeWorkflowFromAdChannel(channelId: string, workflowId: string): Promise<any> {
+export async function removeWorkflowFromAdChannel(
+  channelId: string,
+  workflowId: string,
+): Promise<any> {
   return await httpRequest(`/ad-channel-workflows/${channelId}/workflows/${workflowId}`, {
     method: "DELETE",
   })

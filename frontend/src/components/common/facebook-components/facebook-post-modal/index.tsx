@@ -3,7 +3,7 @@
 import InfiniteFooter from "@/components/common/InfiniteFooter"
 import Modal from "@/components/common/modal/Modal"
 import type { AllowedChannelDto } from "@/features/channel/dto/allowed-channel.dto"
-import { FacebookPagePost } from "@/features/facebook/types"
+import type { FacebookPagePost } from "@/features/facebook/types"
 import { useFacebookPostsInfiniteQuery } from "@/hooks/queries/infinite/usePostsInfiniteQuery"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 import FacebookPostRow from "./FacebookPostRow"

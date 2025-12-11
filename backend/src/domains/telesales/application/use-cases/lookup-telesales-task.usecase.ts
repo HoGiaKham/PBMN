@@ -47,14 +47,16 @@ export class LookupTelesalesTaskUseCase {
     // Sử dụng customerRepository trực tiếp thay vì customersService để tránh circular dependency
     let customerBySearch: CustomerEntity | null = null;
     if (psid || conversationId || (phones && phones.length > 0)) {
-      const customerPhones = phones?.map((p) => ({
-        international: p.international,
-        national: p.national,
-      })) || [];
+      const customerPhones =
+        phones?.map((p) => ({
+          international: p.international,
+          national: p.national,
+        })) || [];
 
       // Import ICustomerRepository để sử dụng method findByPhonesOrPsidOrConversationId
       // Tạm thời sử dụng query trực tiếp
-      const queryBuilder = this.customerRepository.createQueryBuilder("customer");
+      const queryBuilder =
+        this.customerRepository.createQueryBuilder("customer");
       const conditions: string[] = [];
       const parameters: Record<string, any> = {};
 
@@ -99,16 +101,18 @@ export class LookupTelesalesTaskUseCase {
     }
 
     // 3. Kiểm tra 2 customer có khớp không (cùng 1 row trong DB)
-    const isSameCustomer = customerById && customerBySearch
-      ? customerById.id === customerBySearch.id
-      : false;
+    const isSameCustomer =
+      customerById && customerBySearch
+        ? customerById.id === customerBySearch.id
+        : false;
 
     // 4. Tìm tasks theo psid, conversationId, hoặc phones
-    const phoneArray = phones?.map((p) => ({
-      international: p.international,
-      national: p.national,
-      raw: p.raw,
-    })) || [];
+    const phoneArray =
+      phones?.map((p) => ({
+        international: p.international,
+        national: p.national,
+        raw: p.raw,
+      })) || [];
 
     // Tìm tất cả tasks (không chỉ is_complete = false) bằng cách query trực tiếp
     // Sử dụng taskEntityRepository trực tiếp từ TypeORM
@@ -153,7 +157,10 @@ export class LookupTelesalesTaskUseCase {
 
     let tasks: TelesalesTaskEntity[] = [];
     if (taskConditions.length > 0) {
-      taskQueryBuilder.where(`(${taskConditions.join(" OR ")})`, taskParameters);
+      taskQueryBuilder.where(
+        `(${taskConditions.join(" OR ")})`,
+        taskParameters,
+      );
       tasks = await taskQueryBuilder.getMany();
     }
 
@@ -163,7 +170,9 @@ export class LookupTelesalesTaskUseCase {
 
     if (customerById?.id) {
       try {
-        const orders = await this.findOrdersByCustomerId.execute(customerById.id);
+        const orders = await this.findOrdersByCustomerId.execute(
+          customerById.id,
+        );
         ordersById.push(...orders);
       } catch (error) {
         console.error("Failed to fetch orders for customerById:", error);
@@ -172,7 +181,9 @@ export class LookupTelesalesTaskUseCase {
 
     if (customerBySearch?.id && customerBySearch.id !== customerById?.id) {
       try {
-        const orders = await this.findOrdersByCustomerId.execute(customerBySearch.id);
+        const orders = await this.findOrdersByCustomerId.execute(
+          customerBySearch.id,
+        );
         ordersBySearch.push(...orders);
       } catch (error) {
         console.error("Failed to fetch orders for customerBySearch:", error);

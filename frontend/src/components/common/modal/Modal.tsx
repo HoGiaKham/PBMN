@@ -3,7 +3,8 @@
 import { useOverlayStack } from "@/hooks/useOverlayStack"
 import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import { LuX as X } from "react-icons/lu"
-import { ReactNode, useEffect, useId, useRef } from "react"
+import { useEffect, useId, useRef } from "react"
+import type { ReactNode } from "react"
 import Portal from "./Portal"
 import clsx from "clsx"
 
@@ -31,7 +32,7 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
   // chỉ modal top-most mới handle ESC
   useEffect(() => {
     if (!isOpen || topId !== id) return
-    const onKey = (e: KeyboardEvent) => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") onClose()
     }
     window.addEventListener("keydown", onKey)
@@ -94,7 +95,7 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
                 {
                   "presence-scale--enter": state === "enter",
                   "presence-scale--exit": state === "exit",
-                }
+                },
               )}
               onTransitionEnd={onTransitionEnd}
             >

@@ -48,11 +48,13 @@ export class FindTelesalesFlowAssignmentUseCase {
     Object.assign(flow, {
       products: flowProducts.map((fp) => ({
         productId: fp.productId,
-        product: fp.product ? {
-          id: fp.product.id,
-          name: fp.product.name,
-          price: fp.product.price,
-        } : null,
+        product: fp.product
+          ? {
+              id: fp.product.id,
+              name: fp.product.name,
+              price: fp.product.price,
+            }
+          : null,
       })),
     });
 
@@ -84,4 +86,3 @@ export class FindTelesalesFlowAssignmentUseCase {
     };
   }
 }
-

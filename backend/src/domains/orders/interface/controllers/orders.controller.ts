@@ -50,7 +50,7 @@ export class OrdersController {
     private readonly getOrderStatistics: GetOrderStatisticsUseCase,
     private readonly getOrderDashboard: GetOrderDashboardUseCase,
     private readonly createOrUpdateOrder: CreateOrUpdateOrderUseCase,
-  ) { }
+  ) {}
 
   /**
    * Tạo mới hoặc cập nhật đơn hàng
@@ -60,7 +60,10 @@ export class OrdersController {
    * @returns Đơn hàng đã được tạo hoặc cập nhật
    */
   @Post()
-  async createOrUpdate(@CurrentUserInfo() user: User, @Body() dto: CreateOrUpdateOrderDto) {
+  async createOrUpdate(
+    @CurrentUserInfo() user: User,
+    @Body() dto: CreateOrUpdateOrderDto,
+  ) {
     return this.createOrUpdateOrder.execute(user.id, dto);
   }
 
@@ -181,5 +184,4 @@ export class OrdersController {
     await this.deleteOrder.execute(id, user.id);
     return { success: true };
   }
-
 }

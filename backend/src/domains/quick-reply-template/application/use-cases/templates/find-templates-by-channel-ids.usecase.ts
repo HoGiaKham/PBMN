@@ -17,4 +17,3 @@ export class FindTemplatesByChannelIdsUseCase {
     return this.templateRepository.findByChannelIds(channelIds);
   }
 }
-

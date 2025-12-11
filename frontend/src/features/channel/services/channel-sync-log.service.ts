@@ -1,11 +1,6 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
 
-export type ChannelSyncLogStatus =
-  | "QUEUED"
-  | "PROCESSING"
-  | "SUCCESS"
-  | "FAILED"
-  | "PARTIAL"
+export type ChannelSyncLogStatus = "QUEUED" | "PROCESSING" | "SUCCESS" | "FAILED" | "PARTIAL"
 
 export interface ChannelSyncLog {
   id: string

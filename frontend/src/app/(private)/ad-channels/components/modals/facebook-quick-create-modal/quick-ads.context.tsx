@@ -10,8 +10,8 @@ import {
   CampaignObjective,
   CampaignStatus,
   FacebookCallToActionType,
-  FacebookCampaign,
   OptimizationGoal,
+  type FacebookCampaign,
 } from "@/features/facebook/types"
 import type { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { useAllowedChannelsQuery } from "@/hooks/queries/useChannelsQuery"

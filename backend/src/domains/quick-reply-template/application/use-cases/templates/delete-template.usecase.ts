@@ -23,4 +23,3 @@ export class DeleteTemplateUseCase {
     await this.templateRepository.delete(id);
   }
 }
-

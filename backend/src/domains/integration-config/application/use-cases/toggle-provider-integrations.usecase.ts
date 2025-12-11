@@ -12,9 +12,11 @@ export class ToggleProviderIntegrationsUseCase {
     private readonly cacheService: CacheService,
   ) {}
 
-  async execute(provider: IntegrationProvider, isActive: boolean): Promise<void> {
+  async execute(
+    provider: IntegrationProvider,
+    isActive: boolean,
+  ): Promise<void> {
     await this.repository.updateByProvider(provider, { isActive });
     await this.cacheService.deleteKeysByTag(`integration_config:${provider}`);
   }
 }
-

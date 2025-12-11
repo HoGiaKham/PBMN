@@ -2,8 +2,9 @@
 
 import { GroupChannelChatContext } from "@/context/GroupChannelChatContext"
 import { getAllGroups } from "@/features/group-channel-chat/services/group-channel-chat.service"
-import { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
-import { ReactNode, useEffect, useState } from "react"
+import type { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
+import type { ReactNode } from "react"
+import { useEffect, useState } from "react"
 
 export default function Layout({ children }: { children: ReactNode }) {
   const [groupChannelChats, setGroupChannelChats] = useState<GroupChannelChat[]>([])

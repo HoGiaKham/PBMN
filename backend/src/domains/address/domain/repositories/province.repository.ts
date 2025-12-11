@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ProvinceEntity } from "../entities/province.entity";
-import { IProvinceRepository, FindAllProvincesOptions } from "./province.repository.interface";
+import {
+  IProvinceRepository,
+  FindAllProvincesOptions,
+} from "./province.repository.interface";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 
 @Injectable()
@@ -24,7 +27,9 @@ export class ProvinceRepository implements IProvinceRepository {
     return this.repository.find({ order: { name: "ASC" } });
   }
 
-  async findAllPaginated(options: FindAllProvincesOptions): Promise<PaginatedResult<ProvinceEntity>> {
+  async findAllPaginated(
+    options: FindAllProvincesOptions,
+  ): Promise<PaginatedResult<ProvinceEntity>> {
     const { search, page = 1, limit = 20 } = options;
     const skip = (page - 1) * limit;
 
@@ -61,4 +66,3 @@ export class ProvinceRepository implements IProvinceRepository {
     await this.repository.delete(id);
   }
 }
-

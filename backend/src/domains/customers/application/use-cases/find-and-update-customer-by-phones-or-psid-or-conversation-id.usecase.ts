@@ -30,26 +30,30 @@ export class FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase {
     psid?: string,
     pageId?: string,
     conversationId?: string,
-  ): Promise<{ customer: CustomerEntity | null; foundBy: 'phone' | 'psid' | 'conversationId' | null }> {
+  ): Promise<{
+    customer: CustomerEntity | null;
+    foundBy: "phone" | "psid" | "conversationId" | null;
+  }> {
     // Chuyển PhoneNumberVariants thành format cho customer phones (chỉ cần international và national)
     const customerPhones = phones.map((p) => ({
       international: p.international,
       national: p.national,
     }));
-    
+
     // Tìm customer với OR logic
-    const { customer, foundBy } = await this.customerRepository.findByPhonesOrPsidOrConversationId(
-      customerPhones,
-      psid,
-      conversationId,
-    );
+    const { customer, foundBy } =
+      await this.customerRepository.findByPhonesOrPsidOrConversationId(
+        customerPhones,
+        psid,
+        conversationId,
+      );
 
     if (!customer) {
       return { customer: null, foundBy: null };
     }
 
     // Xử lý cập nhật dựa trên cách tìm thấy
-    if (foundBy === 'phone') {
+    if (foundBy === "phone") {
       // Tìm thấy theo số điện thoại: thêm vào metadata.sources với providerId (pageId), conversationId, psid, phones
       if (pageId && conversationId && psid) {
         const sourceMetadata: CustomerSourceMetadata = {
@@ -58,9 +62,12 @@ export class FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase {
           psid,
           phones: customerPhones,
         };
-        await this.updateCustomerMetadataWithSourceUseCase.execute(customer.id, sourceMetadata);
+        await this.updateCustomerMetadataWithSourceUseCase.execute(
+          customer.id,
+          sourceMetadata,
+        );
       }
-    } else if (foundBy === 'psid' || foundBy === 'conversationId') {
+    } else if (foundBy === "psid" || foundBy === "conversationId") {
       // Tìm thấy theo psid hoặc conversationId: cập nhật phones vào root phones và metadata.sources
       if (phones.length > 0) {
         await this.updateCustomerPhonesUseCase.execute(customer.id, phones);
@@ -73,13 +80,17 @@ export class FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase {
           psid,
           phones: customerPhones,
         };
-        await this.updateCustomerMetadataWithSourceUseCase.execute(customer.id, sourceMetadata);
+        await this.updateCustomerMetadataWithSourceUseCase.execute(
+          customer.id,
+          sourceMetadata,
+        );
       }
     }
 
     // Reload customer để lấy dữ liệu mới nhất
-    const updatedCustomer = await this.findCustomerByIdUseCase.execute(customer.id);
+    const updatedCustomer = await this.findCustomerByIdUseCase.execute(
+      customer.id,
+    );
     return { customer: updatedCustomer, foundBy };
   }
 }
-

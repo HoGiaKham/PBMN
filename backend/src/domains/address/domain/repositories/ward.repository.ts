@@ -2,7 +2,10 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { WardEntity } from "../entities/ward.entity";
-import { IWardRepository, FindAllWardsOptions } from "./ward.repository.interface";
+import {
+  IWardRepository,
+  FindAllWardsOptions,
+} from "./ward.repository.interface";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 
 @Injectable()
@@ -13,11 +16,17 @@ export class WardRepository implements IWardRepository {
   ) {}
 
   async findById(id: string): Promise<WardEntity | null> {
-    return this.repository.findOne({ where: { id }, relations: ["district", "district.province"] });
+    return this.repository.findOne({
+      where: { id },
+      relations: ["district", "district.province"],
+    });
   }
 
   async findByCode(code: string): Promise<WardEntity | null> {
-    return this.repository.findOne({ where: { code }, relations: ["district", "district.province"] });
+    return this.repository.findOne({
+      where: { code },
+      relations: ["district", "district.province"],
+    });
   }
 
   async findByDistrictId(districtId: string): Promise<WardEntity[]> {
@@ -34,11 +43,14 @@ export class WardRepository implements IWardRepository {
     });
   }
 
-  async findAllPaginated(options: FindAllWardsOptions): Promise<PaginatedResult<WardEntity>> {
+  async findAllPaginated(
+    options: FindAllWardsOptions,
+  ): Promise<PaginatedResult<WardEntity>> {
     const { districtId, search, page = 1, limit = 20 } = options;
     const skip = (page - 1) * limit;
 
-    const queryBuilder = this.repository.createQueryBuilder("ward")
+    const queryBuilder = this.repository
+      .createQueryBuilder("ward")
       .leftJoinAndSelect("ward.district", "district")
       .leftJoinAndSelect("district.province", "province");
 
@@ -77,4 +89,3 @@ export class WardRepository implements IWardRepository {
     await this.repository.delete(id);
   }
 }
-

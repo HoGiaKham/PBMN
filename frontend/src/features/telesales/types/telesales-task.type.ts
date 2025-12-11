@@ -1,9 +1,9 @@
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
-import { User } from "@/features/user/types"
-import { Customer } from "@/features/customers"
-import { TelesalesTaskStatus } from "./telesales-task-status.type"
-import { TelesalesTaskAction } from "./telesales-task-action.type"
-import { PhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { User } from "@/features/user/types"
+import type { Customer } from "@/features/customers"
+import type { TelesalesTaskStatus } from "./telesales-task-status.type"
+import type { TelesalesTaskAction } from "./telesales-task-action.type"
+import type { PhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
 import { OrderStatus, PaymentMethod } from "@/lib/shared/enums/order.enums"
 
@@ -196,4 +196,3 @@ export interface SearchTelesalesTaskDto {
   toDate?: string
   timePreset?: string
 }
-

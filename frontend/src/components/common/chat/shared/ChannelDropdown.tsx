@@ -1,6 +1,6 @@
 "use client"
 
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import { useMemo, useState, useRef, useEffect } from "react"
 import Image from "next/image"
@@ -69,7 +69,7 @@ export default function ChannelDropdown({
           className={clsx(
             "presence-slide-top absolute left-0 mt-2 ml-2 z-[1001] min-w-[600px] bg-white rounded-md shadow-xl border border-line",
             state === "enter" && "presence-slide-top--enter",
-            state === "exit" && "presence-slide-top--exit"
+            state === "exit" && "presence-slide-top--exit",
           )}
         >
           <div className="p-2 border-b border-line">

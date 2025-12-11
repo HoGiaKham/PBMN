@@ -1,4 +1,4 @@
-'use client'
+"use client"
 
 import { HTMLAttributes, useEffect, useRef, useState } from "react"
 
@@ -14,7 +14,7 @@ export function usePresence(isOpen: boolean, options?: UsePresenceOptions) {
 
   const [isMounted, setIsMounted] = useState(() => options?.initialOpen ?? isOpen)
   const [state, setState] = useState<PresenceState>(() =>
-    options?.initialOpen ?? isOpen ? "enter" : "idle"
+    (options?.initialOpen ?? isOpen) ? "enter" : "idle",
   )
 
   const isOpenRef = useRef(isOpen)

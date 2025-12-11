@@ -3,7 +3,11 @@
  * Chứa các hàm xử lý nghiệp vụ chung được sử dụng trong nhiều use cases
  */
 
-import { ShippingAddress, OrderItemDto, OrderTotalsDto } from "../dto/order-shared.dto";
+import {
+  ShippingAddress,
+  OrderItemDto,
+  OrderTotalsDto,
+} from "../dto/order-shared.dto";
 
 /**
  * Normalized shipping address type
@@ -68,9 +72,7 @@ export type OrderTotals = OrderTotalsDto;
  * @param items - Danh sách items của đơn hàng
  * @returns Tổng trọng lượng (gram), hoặc undefined nếu không có items
  */
-export function calculateTotalWeight(
-  items?: OrderItem[],
-): number | undefined {
+export function calculateTotalWeight(items?: OrderItem[]): number | undefined {
   if (!items || items.length === 0) {
     return undefined;
   }
@@ -242,9 +244,14 @@ export function calculateOrderTotalsFromItems(
   freeShipping?: boolean,
 ): OrderTotalsDto {
   const subtotal = calculateSubtotal(items);
-  return calculateOrderTotals(subtotal, discount, shippingFee, tax, freeShipping);
+  return calculateOrderTotals(
+    subtotal,
+    discount,
+    shippingFee,
+    tax,
+    freeShipping,
+  );
 }
-
 
 /**
  * Map order item DTO to entity data - chuyển đổi item DTO sang entity data
@@ -332,19 +339,26 @@ export function validateShippingAddressForShipment(
   }
 
   // Kiểm tra provinceId: ưu tiên providerProvinceId, nếu không có thì dùng từ shippingDestination
-  const finalProvinceId = shippingDestination.providerProvinceId || shippingDestination.provinceId;
+  const finalProvinceId =
+    shippingDestination.providerProvinceId || shippingDestination.provinceId;
   if (!finalProvinceId) {
-    throw new Error("Province ID is required (providerProvinceId or shippingProvinceId)");
+    throw new Error(
+      "Province ID is required (providerProvinceId or shippingProvinceId)",
+    );
   }
 
   // Kiểm tra districtId: ưu tiên providerDistrictId, nếu không có thì dùng từ shippingDestination
-  const finalDistrictId = shippingDestination.providerDistrictId || shippingDestination.districtId;
+  const finalDistrictId =
+    shippingDestination.providerDistrictId || shippingDestination.districtId;
   if (!finalDistrictId) {
-    throw new Error("District ID is required (providerDistrictId or shippingDistrictId)");
+    throw new Error(
+      "District ID is required (providerDistrictId or shippingDistrictId)",
+    );
   }
 
   // Kiểm tra wardId: ưu tiên providerWardId, nếu không có thì dùng từ shippingDestination
-  const finalWardId = shippingDestination.providerWardId || shippingDestination.wardId;
+  const finalWardId =
+    shippingDestination.providerWardId || shippingDestination.wardId;
   if (!finalWardId) {
     throw new Error("Ward ID is required (providerWardId or shippingWardId)");
   }
@@ -378,7 +392,9 @@ export function validateCustomerInfoForShipment(
     /^[3-9][0-9]{8}$/, // xxxxxxxxx (9 số bắt đầu bằng 3-9)
   ];
 
-  const isValidPhone = phonePatterns.some((pattern) => pattern.test(sanitizedPhone));
+  const isValidPhone = phonePatterns.some((pattern) =>
+    pattern.test(sanitizedPhone),
+  );
   if (!isValidPhone) {
     throw new Error(
       "Customer phone format is invalid. Please provide a valid Vietnamese phone number (e.g., 0988888888, +84988888888)",
@@ -405,7 +421,12 @@ export function canCreateOrUpdateShipment(
   shippingDestination?: NormalizedShippingAddress | null,
   shipmentItems?: unknown[] | null,
 ): boolean {
-  if (!shippingProvider || !shippingDestination || !shipmentItems || shipmentItems.length === 0) {
+  if (
+    !shippingProvider ||
+    !shippingDestination ||
+    !shipmentItems ||
+    shipmentItems.length === 0
+  ) {
     return false;
   }
 
@@ -417,4 +438,3 @@ export function canCreateOrUpdateShipment(
   // Các provider khác cần configId
   return !!configId;
 }
-

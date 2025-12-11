@@ -21,11 +21,14 @@ export class LookupCustomerUseCase {
 
     // Tạo phone variants từ số điện thoại
     const phoneVariants = buildPhoneVariantsFromList([phone]);
-    
+
     // Tạo danh sách số điện thoại để tìm kiếm
     const searchPhones: string[] = [];
     phoneVariants.forEach((variant) => {
-      if (variant.international && !searchPhones.includes(variant.international)) {
+      if (
+        variant.international &&
+        !searchPhones.includes(variant.international)
+      ) {
         searchPhones.push(variant.international);
       }
       if (variant.national && !searchPhones.includes(variant.national)) {
@@ -82,4 +85,3 @@ export class LookupCustomerUseCase {
     return queryBuilder.getMany();
   }
 }
-

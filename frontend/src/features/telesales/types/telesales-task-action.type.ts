@@ -1,4 +1,4 @@
-import { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 export interface TelesalesTaskAction extends IdentifiableEntity, TimestampedEntity {
   code: string
@@ -23,4 +23,3 @@ export interface GetTelesalesTaskActionDto {
   limit?: number
   isActive?: boolean
 }
-

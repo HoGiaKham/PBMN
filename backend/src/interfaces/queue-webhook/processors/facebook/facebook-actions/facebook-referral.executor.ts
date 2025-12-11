@@ -170,11 +170,9 @@ export class FacebookReferralExecutor implements IFacebookActionExecutor {
 
       // Kiểm tra xem referral đã có chưa
       const existingReferrals = conversation.referral || [];
-      
+
       // Kiểm tra xem adId đã tồn tại trong referral chưa
-      const referralExists = existingReferrals.some(
-        (ref) => ref.adId === adId,
-      );
+      const referralExists = existingReferrals.some((ref) => ref.adId === adId);
 
       if (referralExists) {
         this.logger.debug(
@@ -209,5 +207,3 @@ export class FacebookReferralExecutor implements IFacebookActionExecutor {
     }
   }
 }
-
-

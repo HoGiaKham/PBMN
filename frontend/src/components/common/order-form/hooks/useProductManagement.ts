@@ -1,7 +1,8 @@
 "use client"
 
 import { useCallback, useMemo } from "react"
-import { ArrayPath, Control, FieldValues, useFieldArray } from "react-hook-form"
+import { useFieldArray } from "react-hook-form"
+import type { ArrayPath, Control, FieldValues } from "react-hook-form"
 import type { OrderFormSchema } from "../schemas/order-form.schema"
 import type { Product } from "../types"
 
@@ -33,7 +34,10 @@ export function useOrderItemManagement<T extends FieldValues = OrderFormSchema>(
   // Add new order item (empty, chưa chọn product)
   const addOrderItem = useCallback(() => {
     append({
-      id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(),
+      id:
+        typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID()
+          : Date.now().toString(),
       productId: "",
       title: "",
       subtitle: "",
@@ -67,7 +71,7 @@ export function useOrderItemManagement<T extends FieldValues = OrderFormSchema>(
       } else if (field === "isGift") {
         updatedItem.isGift = Boolean(value)
       } else {
-        ; (updatedItem as any)[field] = value
+        ;(updatedItem as any)[field] = value
       }
 
       update(index, updatedItem as any)
@@ -130,5 +134,3 @@ export function useOrderItemManagement<T extends FieldValues = OrderFormSchema>(
     subtotal,
   }
 }
-
-

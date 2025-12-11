@@ -88,7 +88,10 @@ export class AddressController {
   }
 
   @Put("provinces/:id")
-  async updateProvince(@Param("id") id: string, @Body() dto: UpdateProvinceDto) {
+  async updateProvince(
+    @Param("id") id: string,
+    @Body() dto: UpdateProvinceDto,
+  ) {
     return this.updateProvinceUseCase.execute(id, dto);
   }
 
@@ -110,7 +113,10 @@ export class AddressController {
   }
 
   @Put("districts/:id")
-  async updateDistrict(@Param("id") id: string, @Body() dto: UpdateDistrictDto) {
+  async updateDistrict(
+    @Param("id") id: string,
+    @Body() dto: UpdateDistrictDto,
+  ) {
     return this.updateDistrictUseCase.execute(id, dto);
   }
 
@@ -164,7 +170,11 @@ export class AddressController {
     @Query("districtId") districtId: string,
     @Query("wardId") wardId: string,
   ) {
-    return this.getFullAddressInfoUseCase.execute(provinceId, districtId, wardId);
+    return this.getFullAddressInfoUseCase.execute(
+      provinceId,
+      districtId,
+      wardId,
+    );
   }
 
   // Mapped addresses endpoints (from cache)
@@ -189,10 +199,7 @@ export class AddressController {
     if (!query.districtId) {
       return {};
     }
-    return this.getMappedWardsUseCase.execute(
-      query.provider,
-      query.districtId,
-    );
+    return this.getMappedWardsUseCase.execute(query.provider, query.districtId);
   }
 
   /**
@@ -204,4 +211,3 @@ export class AddressController {
     return this.checkAddressMappingsUseCase.execute(dto);
   }
 }
-

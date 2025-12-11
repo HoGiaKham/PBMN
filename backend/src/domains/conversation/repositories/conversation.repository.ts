@@ -76,7 +76,9 @@ export class ConversationRepository
         `SELECT channel_id FROM group_channel_channels WHERE group_id = $1`,
         [query.id],
       );
-      channelIds = rows.map((r: any) => r.channel_id?.toString()).filter(Boolean);
+      channelIds = rows
+        .map((r: any) => r.channel_id?.toString())
+        .filter(Boolean);
     }
 
     if (!Array.isArray(channelIds) || channelIds.length === 0) {
@@ -140,10 +142,7 @@ export class ConversationRepository
       });
 
       qb.andWhere(
-        `(${[
-          "c.user_name ILIKE :search",
-          ...phoneConditions,
-        ].join(" OR ")})`,
+        `(${["c.user_name ILIKE :search", ...phoneConditions].join(" OR ")})`,
         searchParams,
       );
     }
@@ -209,7 +208,7 @@ export class ConversationRepository
     // Optimized sorting
     qb.addSelect(
       `CASE WHEN c.is_read = FALSE AND c.unread_count > 0 THEN 0 ELSE 1 END`,
-      "priority"
+      "priority",
     );
 
     qb.orderBy("priority", "ASC")

@@ -1,5 +1,5 @@
 export type TimePreset =
-  "today"
+  | "today"
   | "yesterday"
   | "week"
   | "previousWeek"
@@ -14,4 +14,3 @@ export interface TimeFilterState {
   fromDate: Date | null
   toDate: Date | null
 }
-

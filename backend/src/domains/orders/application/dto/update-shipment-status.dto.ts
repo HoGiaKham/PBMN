@@ -5,4 +5,3 @@ export class UpdateShipmentStatusDto {
   @IsEnum(ShipmentStatus)
   status: ShipmentStatus;
 }
-

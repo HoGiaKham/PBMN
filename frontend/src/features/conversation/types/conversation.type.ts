@@ -39,5 +39,3 @@ export interface FacebookConversation {
   metadata?: any
   referral?: { adId: string; postId: string; source: string }[]
 }
-
-

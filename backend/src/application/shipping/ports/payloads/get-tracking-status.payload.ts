@@ -8,4 +8,3 @@ export interface GetTrackingStatusPayload {
   // Integration config ID (uuidv7) - chỉ để truyền từ use case tổng xuống
   configId?: string;
 }
-

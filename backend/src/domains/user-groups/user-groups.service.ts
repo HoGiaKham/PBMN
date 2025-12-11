@@ -299,7 +299,7 @@ export class UserGroupsService {
           : member.assignableUntil,
       assignmentNote:
         dto.assignmentNote !== undefined
-          ? dto.assignmentNote ?? null
+          ? (dto.assignmentNote ?? null)
           : member.assignmentNote,
     });
 

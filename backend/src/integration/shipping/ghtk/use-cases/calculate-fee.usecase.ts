@@ -5,7 +5,7 @@ import { FeeResult } from "src/application/shipping/ports/shipping-provider.port
 
 @Injectable()
 export class CalculateFeeUseCase {
-  constructor(private client: GHTKClient) { }
+  constructor(private client: GHTKClient) {}
 
   async execute(input: CalculateFeeDto): Promise<FeeResult> {
     const payload = {
@@ -34,9 +34,6 @@ export class CalculateFeeUseCase {
       };
     }
 
-    throw new Error(
-      response.message || "Failed to calculate fee from GHTK",
-    );
+    throw new Error(response.message || "Failed to calculate fee from GHTK");
   }
 }
-

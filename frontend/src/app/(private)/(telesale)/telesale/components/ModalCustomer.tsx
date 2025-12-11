@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react"
 import Modal from "@/components/common/modal/Modal"
-import { TelesalesTask } from "@/features/telesales/types"
+import type { TelesalesTask } from "@/features/telesales/types"
 import { lookupCustomerAndTasks } from "@/features/telesales/services/telesales-task.service"
-import { Order } from "@/features/orders/types/order.types"
+import type { Order } from "@/features/orders/types/order.types"
 import { showToast } from "@/components/common/ToastMessage"
 import { formatDate, formatMoney } from "@/lib/server"
 
@@ -24,11 +24,7 @@ interface LookupResult {
   ordersLookup: Order[]
 }
 
-export default function ModalCustomer({
-  task,
-  isOpen,
-  onClose,
-}: ModalCustomerProps) {
+export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerProps) {
   const [loading, setLoading] = useState(false)
   const [result, setResult] = useState<LookupResult | null>(null)
   const [ordersMap, setOrdersMap] = useState<Map<string, Order[]>>(new Map())
@@ -76,7 +72,11 @@ export default function ModalCustomer({
           }
 
           // Lưu orders cho customerBySearch (nếu khác customerById)
-          if (data.customerBySearch?.id && data.customerBySearch.id !== data.customerById?.id && data.ordersBySearch) {
+          if (
+            data.customerBySearch?.id &&
+            data.customerBySearch.id !== data.customerById?.id &&
+            data.ordersBySearch
+          ) {
             newOrdersMap.set(data.customerBySearch.id, data.ordersBySearch)
           }
 
@@ -129,17 +129,13 @@ export default function ModalCustomer({
                   </h3>
                   <div>
                     {task.phones?.map((phone, index) => (
-                      <p key={index}>
-                        {phone.national || phone.international || phone.raw}
-                      </p>
+                      <p key={index}>{phone.national || phone.international || phone.raw}</p>
                     ))}
                   </div>
                   {/* Customer từ ID */}
                   {result.customerById && (
                     <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                      <h4 className="text-sm font-semibold text-blue-900 mb-2">
-                        Khách hàng từ ID
-                      </h4>
+                      <h4 className="text-sm font-semibold text-blue-900 mb-2">Khách hàng từ ID</h4>
                       <div className="space-y-1 text-sm">
                         <div>
                           <span className="font-medium text-slate-700">ID:</span>{" "}
@@ -216,18 +212,19 @@ export default function ModalCustomer({
                             <span className="text-slate-600">{result.customerBySearch.name}</span>
                           </div>
                         )}
-                        {result.customerBySearch.phones && result.customerBySearch.phones.length > 0 && (
-                          <div>
-                            <span className="font-medium text-slate-700">Số điện thoại:</span>
-                            <div className="ml-4 mt-1 space-y-0.5">
-                              {result.customerBySearch.phones.map((phone: any, idx: number) => (
-                                <div key={idx} className="text-slate-600">
-                                  {phone.national || phone.international || phone.raw}
-                                </div>
-                              ))}
+                        {result.customerBySearch.phones &&
+                          result.customerBySearch.phones.length > 0 && (
+                            <div>
+                              <span className="font-medium text-slate-700">Số điện thoại:</span>
+                              <div className="ml-4 mt-1 space-y-0.5">
+                                {result.customerBySearch.phones.map((phone: any, idx: number) => (
+                                  <div key={idx} className="text-slate-600">
+                                    {phone.national || phone.international || phone.raw}
+                                  </div>
+                                ))}
+                              </div>
                             </div>
-                          </div>
-                        )}
+                          )}
                         {/* Đơn hàng của customer */}
                         {ordersMap.has(result.customerBySearch.id) && (
                           <div className="mt-3 pt-3 border-t border-green-300">
@@ -267,10 +264,11 @@ export default function ModalCustomer({
                   {/* Thông báo khớp */}
                   {result.customerById && result.customerBySearch && (
                     <div
-                      className={`p-3 rounded-lg ${result.isSameCustomer
-                        ? "bg-green-100 border border-green-300"
-                        : "bg-yellow-100 border border-yellow-300"
-                        }`}
+                      className={`p-3 rounded-lg ${
+                        result.isSameCustomer
+                          ? "bg-green-100 border border-green-300"
+                          : "bg-yellow-100 border border-yellow-300"
+                      }`}
                     >
                       <p className="text-sm font-medium">
                         {result.isSameCustomer
@@ -369,7 +367,9 @@ export default function ModalCustomer({
                             {t.status && (
                               <div>
                                 <span className="font-medium text-slate-700">Trạng thái:</span>{" "}
-                                <span className="text-slate-600">{t.status.label || t.statusId}</span>
+                                <span className="text-slate-600">
+                                  {t.status.label || t.statusId}
+                                </span>
                               </div>
                             )}
                             {t.createdAt && (
@@ -404,4 +404,3 @@ export default function ModalCustomer({
     </Modal>
   )
 }
-

@@ -17,7 +17,8 @@ import {
   LuMonitorCog as MonitorCog,
 } from "react-icons/lu"
 import Image from "next/image"
-import { memo, SyntheticEvent, useCallback, useState } from "react"
+import { memo, useCallback, useState } from "react"
+import type { SyntheticEvent } from "react"
 
 // Label mapping riêng cho table list
 const TableWebhookStatusLabel: Record<ChannelWebhookStatusEnum, string> = {
@@ -305,7 +306,9 @@ const FacebookChannelItem = memo<Props>(
         <td className="px-3 py-2 border-r border-b border-line align-middle">
           {item.business?.name ? (
             <div className="w-full">
-              <p className="font-medium text-[0.775rem] tracking-tight line-clamp-1">{item.business.name}</p>
+              <p className="font-medium text-[0.775rem] tracking-tight line-clamp-1">
+                {item.business.name}
+              </p>
               <p className="mt-1 font-medium text-[0.7rem] tracking-tight text-slate-600">
                 ID: {item.business.id}
               </p>

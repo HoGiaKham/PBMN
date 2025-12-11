@@ -13,4 +13,3 @@ export class DailyRevenueResponseDto {
   };
   data: DailyRevenueDto[];
 }
-

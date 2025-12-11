@@ -11,4 +11,3 @@ export class UpdateProvinceDto {
   @MinLength(1)
   code?: string;
 }
-

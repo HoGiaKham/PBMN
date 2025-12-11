@@ -22,9 +22,8 @@ export class AssignConversationUseCase {
     assignedUserId: string,
     assignedByUserId: string,
   ): Promise<ConversationEntity> {
-    const conversation = await this.conversationRepository.findByIdWithRelations(
-      conversationId,
-    );
+    const conversation =
+      await this.conversationRepository.findByIdWithRelations(conversationId);
     if (!conversation) {
       throw new NotFoundException("Conversation", conversationId);
     }
@@ -70,4 +69,3 @@ export class AssignConversationUseCase {
     return updated;
   }
 }
-

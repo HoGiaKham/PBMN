@@ -59,12 +59,12 @@ export class QuickReplyTemplateController {
 
   /**
    * Lấy danh sách topics theo channel
-   * 
+   *
    * @route GET /quick-reply-templates/topics
    * @query channelId - ID của channel (single channel)
    * @query channelIds - Danh sách channel IDs, phân cách bằng dấu phẩy (multiple channels)
    * @returns Danh sách topics của channel(s)
-   * 
+   *
    * @example
    * GET /quick-reply-templates/topics?channelId=uuid-123
    * GET /quick-reply-templates/topics?channelIds=uuid-1,uuid-2,uuid-3
@@ -94,11 +94,11 @@ export class QuickReplyTemplateController {
 
   /**
    * Tạo topic mới cho channel
-   * 
+   *
    * @route POST /quick-reply-templates/topics
    * @body CreateTopicDto - Thông tin topic cần tạo (name, color, channelId)
    * @returns Topic vừa được tạo
-   * 
+   *
    * @example
    * POST /quick-reply-templates/topics
    * Body: { "name": "Chào hỏi", "color": "#3B82F6", "channelId": "uuid-123" }
@@ -113,12 +113,12 @@ export class QuickReplyTemplateController {
 
   /**
    * Cập nhật thông tin topic
-   * 
+   *
    * @route PUT /quick-reply-templates/topics/:id
    * @param id - ID của topic cần cập nhật
    * @body UpdateTopicDto - Thông tin topic cần cập nhật (name, color)
    * @returns Topic đã được cập nhật
-   * 
+   *
    * @example
    * PUT /quick-reply-templates/topics/uuid-123
    * Body: { "name": "Tư vấn sản phẩm", "color": "#10B981" }
@@ -134,13 +134,13 @@ export class QuickReplyTemplateController {
 
   /**
    * Xóa topic
-   * 
+   *
    * @route DELETE /quick-reply-templates/topics/:id
    * @param id - ID của topic cần xóa
    * @returns Kết quả xóa (success: boolean)
-   * 
+   *
    * @note Templates thuộc topic này sẽ được set topicId = null (SET NULL)
-   * 
+   *
    * @example
    * DELETE /quick-reply-templates/topics/uuid-123
    */
@@ -156,11 +156,11 @@ export class QuickReplyTemplateController {
 
   /**
    * Tạo template tin nhắn nhanh mới
-   * 
+   *
    * @route POST /quick-reply-templates
    * @body CreateQuickReplyTemplateDto - Thông tin template và messages
    * @returns Template vừa được tạo (bao gồm messages)
-   * 
+   *
    * @example
    * POST /quick-reply-templates
    * Body: {
@@ -184,12 +184,12 @@ export class QuickReplyTemplateController {
 
   /**
    * Lấy danh sách templates theo channel
-   * 
+   *
    * @route GET /quick-reply-templates
    * @query channelId - ID của channel (single channel)
    * @query channelIds - Danh sách channel IDs, phân cách bằng dấu phẩy (multiple channels - dùng cho group chat)
    * @returns Danh sách templates của channel(s) (chỉ trả về templates đang active)
-   * 
+   *
    * @example
    * GET /quick-reply-templates?channelId=uuid-123
    * GET /quick-reply-templates?channelIds=uuid-1,uuid-2,uuid-3
@@ -219,11 +219,11 @@ export class QuickReplyTemplateController {
 
   /**
    * Lấy thông tin chi tiết template theo ID
-   * 
+   *
    * @route GET /quick-reply-templates/:id
    * @param id - ID của template
    * @returns Template với đầy đủ thông tin (bao gồm messages, topic, creator, updater)
-   * 
+   *
    * @example
    * GET /quick-reply-templates/uuid-123
    */
@@ -234,14 +234,14 @@ export class QuickReplyTemplateController {
 
   /**
    * Cập nhật thông tin template
-   * 
+   *
    * @route PUT /quick-reply-templates/:id
    * @param id - ID của template cần cập nhật
    * @body UpdateQuickReplyTemplateDto - Thông tin template cần cập nhật
    * @returns Template đã được cập nhật (bao gồm messages mới nếu có)
-   * 
+   *
    * @note Nếu cập nhật messages, tất cả messages cũ sẽ bị xóa và thay thế bằng messages mới
-   * 
+   *
    * @example
    * PUT /quick-reply-templates/uuid-123
    * Body: {
@@ -264,13 +264,13 @@ export class QuickReplyTemplateController {
 
   /**
    * Xóa template
-   * 
+   *
    * @route DELETE /quick-reply-templates/:id
    * @param id - ID của template cần xóa
    * @returns Kết quả xóa (success: boolean)
-   * 
+   *
    * @note Tất cả messages thuộc template này cũng sẽ bị xóa (CASCADE)
-   * 
+   *
    * @example
    * DELETE /quick-reply-templates/uuid-123
    */
@@ -286,17 +286,17 @@ export class QuickReplyTemplateController {
 
   /**
    * Đồng bộ templates từ channel nguồn sang các channel đích
-   * 
+   *
    * @route POST /quick-reply-templates/sync
    * @body SyncTemplatesDto - Thông tin đồng bộ
    * @returns Kết quả đồng bộ với thống kê chi tiết
-   * 
+   *
    * @description
    * - Copy templates (bao gồm messages) từ source channel sang destination channels
    * - Nếu template có topic: tự động tìm hoặc tạo topic cùng tên trong destination channel
    * - Nếu syncExact = true: xóa tất cả templates hiện có trong destination trước khi copy
    * - AttachmentId sẽ bị xóa khi copy (vì attachmentId là của Facebook page cụ thể)
-   * 
+   *
    * @example
    * POST /quick-reply-templates/sync
    * Body: {
@@ -306,7 +306,7 @@ export class QuickReplyTemplateController {
    *   "replaceExisting": false,
    *   "syncExact": false
    * }
-   * 
+   *
    * Response: {
    *   "success": true,
    *   "summary": {
@@ -344,4 +344,3 @@ export class QuickReplyTemplateController {
     return this.syncTemplatesUseCase.execute(userId, dto);
   }
 }
-

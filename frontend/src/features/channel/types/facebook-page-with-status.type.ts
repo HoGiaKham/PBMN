@@ -1,4 +1,8 @@
-import { ChannelWebhookStatusEnum, ChannelSyncStatusEnum, AccountChannelRole } from "@/lib/shared/enums"
+import {
+  ChannelWebhookStatusEnum,
+  ChannelSyncStatusEnum,
+  AccountChannelRole,
+} from "@/lib/shared/enums"
 import { FacebookPage } from "@/features/facebook/types"
 
 export interface FacebookPageWithStatus extends FacebookPage {

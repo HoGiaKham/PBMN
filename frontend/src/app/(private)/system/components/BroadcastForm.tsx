@@ -1,7 +1,7 @@
 "use client"
 
 import { broadcastNotification } from "@/features/notification/services/notification-service"
-import { NotificationStatus, NotificationType } from "@/features/notification/types"
+import type { NotificationStatus, NotificationType } from "@/features/notification/types"
 import { useState } from "react"
 
 export default function BroadcastFormBasic() {

@@ -8,4 +8,3 @@ export class PrepareTelesalesTaskDataDto {
   sourceType: TelesalesTaskSourceType;
   metadata: TelesalesTaskMetadata;
 }
-

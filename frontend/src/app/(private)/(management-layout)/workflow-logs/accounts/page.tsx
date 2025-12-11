@@ -1,11 +1,11 @@
 "use client"
 
 import LinkButton from "@/components/common/button/LinkButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import { BaseTextInput } from "@/components/common/form"
 import SearchInput from "@/components/common/form/SearchInput"
 import StatusBadge from "@/components/common/StatusBadge"
-import { WorkflowAccountRun } from "@/features/workflow-logs/types"
+import type { WorkflowAccountRun } from "@/features/workflow-logs/types"
 import { useWorkflowAccountsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
 import { formatDate } from "@/lib/server"
 import { useSearchParams } from "next/navigation"

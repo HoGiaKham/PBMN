@@ -71,4 +71,3 @@ export class OrderHistoryEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", nullable: true, name: "changed_by" })
   changedBy?: string;
 }
-

@@ -16,7 +16,7 @@ const CustomerDisplaySection = memo(() => {
   // Lấy thông tin khách hàng từ order
   const customerName = order?.customer?.name || ""
   const customerPhone = order?.customerPhone || order?.customer?.phones?.[0]?.national || ""
-  
+
   // Lấy địa chỉ từ order (ưu tiên shippingAddressLine, fallback về form nếu không có)
   const customerAddress = order?.shippingAddressLine || ""
   const provinceId = orderProvinceId || order?.shippingProvinceId
@@ -33,7 +33,8 @@ const CustomerDisplaySection = memo(() => {
   return (
     <section className="p-4 border-b border-line">
       <h6 className="mb-3 text-sm font-semibold text-slate-900">
-        Thông tin khách hàng & Địa chỉ <span className="text-xs font-normal text-slate-500">(Đơn hàng)</span>
+        Thông tin khách hàng & Địa chỉ{" "}
+        <span className="text-xs font-normal text-slate-500">(Đơn hàng)</span>
       </h6>
       <div className="space-y-3">
         {/* Customer Info */}
@@ -122,4 +123,3 @@ const CustomerDisplaySection = memo(() => {
 CustomerDisplaySection.displayName = "CustomerDisplaySection"
 
 export default CustomerDisplaySection
-

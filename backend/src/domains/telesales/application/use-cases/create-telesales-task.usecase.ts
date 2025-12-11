@@ -1,7 +1,7 @@
 import {
   BadRequestException,
   Injectable,
-  NotFoundException
+  NotFoundException,
 } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import {
@@ -10,7 +10,10 @@ import {
   ensurePhoneNumberVariants,
 } from "src/common/helper/handle-phone-number.helper";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
-import { TelesalesTaskLogMessage, formatLogMessage } from "../../constants/telesales-task-log-messages.constants";
+import {
+  TelesalesTaskLogMessage,
+  formatLogMessage,
+} from "../../constants/telesales-task-log-messages.constants";
 import { DataSource, In } from "typeorm";
 import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/entities/telesales-flow-assignment.entity";
@@ -34,7 +37,7 @@ export class CreateTelesalesTaskUseCase {
     private readonly determineInitialStatus: DetermineInitialStatusUseCase,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
     private readonly findUserOwnerChannel: FindUserOwnerChannelUseCase,
-  ) { }
+  ) {}
 
   /**
    * Execute use case: Tạo task mới với transaction và validation flow/group
@@ -46,7 +49,9 @@ export class CreateTelesalesTaskUseCase {
     return this.dataSource.transaction(async (manager) => {
       const taskRepo = manager.getRepository(TelesalesTaskEntity);
       const flowRepo = manager.getRepository(TelesalesFlowAssignmentEntity);
-      const flowGroupRepo = manager.getRepository(TelesalesFlowAssignmentGroupEntity);
+      const flowGroupRepo = manager.getRepository(
+        TelesalesFlowAssignmentGroupEntity,
+      );
       const groupRepo = manager.getRepository(UserGroupEntity);
       const groupMemberRepo = manager.getRepository(UserGroupMemberEntity);
       const userRepo = manager.getRepository(User);
@@ -66,7 +71,9 @@ export class CreateTelesalesTaskUseCase {
         });
 
         if (!flow) {
-          throw new NotFoundException(`Flow với id ${dto.flowId} không tồn tại hoặc không active`);
+          throw new NotFoundException(
+            `Flow với id ${dto.flowId} không tồn tại hoặc không active`,
+          );
         }
 
         // Nếu không có assignedUserId, sử dụng resolveUserPool để tự động assign
@@ -99,7 +106,10 @@ export class CreateTelesalesTaskUseCase {
           finalAssignedUserId = selectedUser.id;
 
           // Tìm group của user được chọn
-          if (userPool.eligibleGroupIds && userPool.eligibleGroupIds.length > 0) {
+          if (
+            userPool.eligibleGroupIds &&
+            userPool.eligibleGroupIds.length > 0
+          ) {
             const userMembership = await groupMemberRepo.findOne({
               where: {
                 userId: selectedUser.id,
@@ -144,10 +154,11 @@ export class CreateTelesalesTaskUseCase {
 
           // Xác định statusId từ flow config nếu chưa có
           if (!statusId && flow?.initialStatusConfig) {
-            const initialStatusResult = await this.determineInitialStatus.execute({
-              flowId: flow.id,
-              isExistingCustomer: dto.isOldCustomer ?? false,
-            });
+            const initialStatusResult =
+              await this.determineInitialStatus.execute({
+                flowId: flow.id,
+                isExistingCustomer: dto.isOldCustomer ?? false,
+              });
 
             if (initialStatusResult) {
               // Validate groupTypes nếu có
@@ -160,7 +171,10 @@ export class CreateTelesalesTaskUseCase {
                   where: { id: finalGroupUserId },
                 });
 
-                if (!group || !initialStatusResult.groupTypes.includes(group.type)) {
+                if (
+                  !group ||
+                  !initialStatusResult.groupTypes.includes(group.type)
+                ) {
                   // Fallback về default nếu không match groupTypes
                   if (flow.initialStatusConfig.default) {
                     statusId = flow.initialStatusConfig.default.statusId;
@@ -200,20 +214,25 @@ export class CreateTelesalesTaskUseCase {
           where: { id: userId },
           select: ["id", "fullName", "username"],
         });
-        userInfo = user ? { fullName: user.fullName || undefined, username: user.username || undefined } : null;
+        userInfo = user
+          ? {
+              fullName: user.fullName || undefined,
+              username: user.username || undefined,
+            }
+          : null;
       }
 
       // Xử lý notes nếu có note ban đầu
       const notes = dto.note
         ? [
-          {
-            content: dto.note,
-            createdAt: new Date().toISOString(),
-            createdBy: userId,
-            fullName: userInfo?.fullName,
-            username: userInfo?.username,
-          },
-        ]
+            {
+              content: dto.note,
+              createdAt: new Date().toISOString(),
+              createdBy: userId,
+              fullName: userInfo?.fullName,
+              username: userInfo?.username,
+            },
+          ]
         : [];
 
       // Loại bỏ field 'note' khỏi dto vì nó không phải field của entity
@@ -236,17 +255,21 @@ export class CreateTelesalesTaskUseCase {
           updatedBy: userId,
           sourceType: dto.sourceType,
           metadata: {
-            channelId: dto.channelId || '',
-            providerId: dto.providerId || '',
-            providerName: dto.providerName || '',
-          }
+            channelId: dto.channelId || "",
+            providerId: dto.providerId || "",
+            providerName: dto.providerName || "",
+          },
         }),
       );
 
       // Ghi log tạo task
-      const notePreview = dto.note ? dto.note.substring(0, 100) + (dto.note.length > 100 ? "..." : "") : "";
+      const notePreview = dto.note
+        ? dto.note.substring(0, 100) + (dto.note.length > 100 ? "..." : "")
+        : "";
       const taskCreatedMessage = dto.note
-        ? formatLogMessage(TelesalesTaskLogMessage.TASK_CREATED_WITH_NOTE, { note: notePreview })
+        ? formatLogMessage(TelesalesTaskLogMessage.TASK_CREATED_WITH_NOTE, {
+            note: notePreview,
+          })
         : TelesalesTaskLogMessage.TASK_CREATED;
 
       await logRepo.save(
@@ -266,7 +289,9 @@ export class CreateTelesalesTaskUseCase {
             taskId: task.id,
             activityType: TelesalesActivityType.NOTE_ADDED,
             userId,
-            description: formatLogMessage(TelesalesTaskLogMessage.NOTE_ADDED, { note: notePreview }),
+            description: formatLogMessage(TelesalesTaskLogMessage.NOTE_ADDED, {
+              note: notePreview,
+            }),
           }),
         );
       }
@@ -275,4 +300,3 @@ export class CreateTelesalesTaskUseCase {
     });
   }
 }
-

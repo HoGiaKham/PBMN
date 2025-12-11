@@ -1,11 +1,11 @@
 // src/features/facebook-ad-actions/hooks/useAdActionLogsQuery.ts
-import { GetAdActionLogsDto } from "@/features/marketing/facebook-ad-action/dto/get-ad-action-logs.dto"
+import type { GetAdActionLogsDto } from "@/features/marketing/facebook-ad-action/dto/get-ad-action-logs.dto"
 import { getAdActionLogs } from "@/features/marketing/facebook-ad-action/services/ad-actions.service"
-import { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
+import type { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
 import { AD_ACTION_LOGS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types"
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import type { PaginatedResult } from "@/lib/shared/types"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 /**
  * Hook lấy danh sách log có phân trang + filter

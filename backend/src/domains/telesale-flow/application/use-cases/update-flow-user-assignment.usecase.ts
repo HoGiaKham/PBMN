@@ -32,7 +32,9 @@ export class UpdateFlowUserAssignmentUseCase {
   ): Promise<{ flowId: string; userId: string; enabled: boolean }> {
     return this.dataSource.transaction(async (manager) => {
       const flowRepo = manager.getRepository(TelesalesFlowAssignmentEntity);
-      const flowUserRepo = manager.getRepository(TelesalesFlowAssignmentUserEntity);
+      const flowUserRepo = manager.getRepository(
+        TelesalesFlowAssignmentUserEntity,
+      );
       const groupMemberRepo = manager.getRepository(UserGroupMemberEntity);
 
       const flow = await flowRepo.findOne({
@@ -117,4 +119,3 @@ export class UpdateFlowUserAssignmentUseCase {
     });
   }
 }
-

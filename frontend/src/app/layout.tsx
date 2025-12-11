@@ -26,7 +26,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body suppressHydrationWarning className={`${roboto.className} ${roboto.variable} ${poppins.variable} antialiased`}>
+      <body
+        suppressHydrationWarning
+        className={`${roboto.className} ${roboto.variable} ${poppins.variable} antialiased`}
+      >
         <Providers>{children}</Providers>
       </body>
     </html>

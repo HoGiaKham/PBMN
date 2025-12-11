@@ -1,5 +1,16 @@
-import { IsEnum, IsString, IsObject, IsOptional, IsBoolean, IsNumber, MinLength } from "class-validator";
-import { IntegrationProvider, IntegrationType } from "src/shared/enums/integration.enums";
+import {
+  IsEnum,
+  IsString,
+  IsObject,
+  IsOptional,
+  IsBoolean,
+  IsNumber,
+  MinLength,
+} from "class-validator";
+import {
+  IntegrationProvider,
+  IntegrationType,
+} from "src/shared/enums/integration.enums";
 
 export class CreateIntegrationConfigDto {
   @IsEnum(IntegrationProvider)
@@ -24,4 +35,3 @@ export class CreateIntegrationConfigDto {
   @IsNumber()
   priority?: number;
 }
-

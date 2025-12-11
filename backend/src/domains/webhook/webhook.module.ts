@@ -10,4 +10,4 @@ import { WebhookService } from "./webhook.service";
   controllers: [WebhookController],
   exports: [WebhookService],
 })
-export class WebhookModule { }
+export class WebhookModule {}

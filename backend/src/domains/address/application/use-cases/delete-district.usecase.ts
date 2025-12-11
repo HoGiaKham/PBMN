@@ -26,4 +26,3 @@ export class DeleteDistrictUseCase {
     await this.cacheService.clearWardsCache(id);
   }
 }
-

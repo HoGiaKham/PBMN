@@ -15,4 +15,3 @@ export class FetchProviderConfigDto {
   @IsString()
   clientSource?: string; // Client source cho GHTK (format: number)
 }
-

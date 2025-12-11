@@ -66,25 +66,21 @@ export default function HomePage() {
         />
       </div>
 
-
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <LineChart />
         <BarChart />
       </div>
-
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <AreaChart />
         <MixedChart />
       </div>
 
-
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <PieChart />
         <DoughnutChart />
         <RadarChart />
       </div>
-
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <PolarAreaChart />

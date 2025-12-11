@@ -116,12 +116,11 @@ export function truncateText(
   maxLength: number = 100,
   suffix: string = "...",
 ): string {
-  if (!text) return "";
-  
-  if (text.length <= maxLength) {
-    return text;
-  }
-  
-  return text.substring(0, maxLength) + suffix;
-}
+  if (!text) return ""
 
+  if (text.length <= maxLength) {
+    return text
+  }
+
+  return text.substring(0, maxLength) + suffix
+}

@@ -1,12 +1,12 @@
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
-import { TelesalesTaskStatus } from "@/features/telesales/types"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
+import type { TelesalesTaskStatus } from "@/features/telesales/types"
 import {
   getTelesalesTaskStatuses,
   getTelesalesTaskStatusById,
   getTelesalesTaskStatusByCode,
 } from "@/features/telesales/services/telesales-task-status.service"
-import { PaginatedResult } from "@/lib/shared/types"
-import { GetTelesalesTaskStatusDto } from "@/features/telesales/types"
+import type { PaginatedResult } from "@/lib/shared/types"
+import type { GetTelesalesTaskStatusDto } from "@/features/telesales/types"
 import { queryClientParams } from "@/lib/server"
 
 const TELESALES_TASK_STATUS_KEY = "telesales-task-status"
@@ -51,4 +51,3 @@ export function useTelesalesTaskStatusByCodeQuery(
     ...queryClientParams,
   })
 }
-

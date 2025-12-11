@@ -1,6 +1,6 @@
-import { FacebookInsight, FacebookResponse } from "@/features/facebook/types"
+import type { FacebookInsight, FacebookResponse } from "@/features/facebook/types"
 import { httpRequest } from "@/lib/server"
-import { GetFacebookInsightsParams } from "../dto"
+import type { GetFacebookInsightsParams } from "../dto"
 
 export async function getFacebookInsights(
   params: GetFacebookInsightsParams,

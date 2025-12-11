@@ -1,10 +1,10 @@
 /**
  * In-memory cache cho user permissions
  * Cache permissions theo user ID để giảm DB calls
- * 
+ *
  * Note: Middleware chạy ở edge runtime, không thể share cache giữa requests
  * Cache này chỉ hoạt động trong cùng một request/response cycle
- * 
+ *
  * TODO: Nếu cần cache giữa requests, cần dùng Redis hoặc external cache service
  */
 
@@ -83,4 +83,3 @@ class PermissionsCache {
 
 // Singleton instance
 export const permissionsCache = new PermissionsCache()
-

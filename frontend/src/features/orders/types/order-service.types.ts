@@ -138,4 +138,3 @@ export interface PrintLabelResult {
   raw?: any // vendor raw response (optional)
   provider?: string // Provider trả về result này (GHN, GHTK, VTP, etc.)
 }
-

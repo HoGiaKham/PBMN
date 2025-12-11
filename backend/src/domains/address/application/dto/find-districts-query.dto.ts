@@ -6,4 +6,3 @@ export class FindDistrictsQueryDto extends FindAddressQueryDto {
   @IsString()
   provinceId?: string;
 }
-

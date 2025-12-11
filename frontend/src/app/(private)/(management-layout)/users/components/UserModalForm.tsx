@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react"
 import { createUser, updateUser } from "@/features/user/services/user-service"
-import { User } from "@/features/user/types"
+import type { User } from "@/features/user/types"
 import Button from "@/components/common/button/Button"
-import { Role } from "@/features/role/types"
+import type { Role } from "@/features/role/types"
 import { getRoles } from "@/features/role/services/role-service"
 import clsx from "clsx"
 import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
@@ -24,9 +24,7 @@ export default function UserModalForm({ user, onClose, onSuccess }: UserModalFor
   const [isActive, setIsActive] = useState(user?.isActive ?? true)
 
   const [allRoles, setAllRoles] = useState<Role[]>([])
-  const [selectedRoles, setSelectedRoles] = useState<string[]>(
-    user?.roles?.map((r) => r.id) || [],
-  )
+  const [selectedRoles, setSelectedRoles] = useState<string[]>(user?.roles?.map((r) => r.id) || [])
 
   useEffect(() => {
     const fetchRoles = async () => {

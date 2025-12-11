@@ -1,6 +1,6 @@
 import { httpRequest, buildQueryParams } from "@/lib/server"
 import type { Customer, CreateCustomerDto, UpdateCustomerDto } from "../types/customer.types"
-import { PaginatedResult } from "@/lib/shared/types"
+import type { PaginatedResult } from "@/lib/shared/types"
 
 export interface GetAllCustomersParams {
   source?: string
@@ -58,9 +58,7 @@ export interface LookupCustomerParams {
   phone: string
 }
 
-export async function lookupCustomer(
-  params: LookupCustomerParams,
-): Promise<Customer[]> {
+export async function lookupCustomer(params: LookupCustomerParams): Promise<Customer[]> {
   return httpRequest("/customers/lookup", {
     method: "POST",
     body: params,

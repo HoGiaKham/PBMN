@@ -5,11 +5,18 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-import { createTelesalesTask, getChannelsByFlowId } from "@/features/telesales/services/telesales-task.service"
-import { FormEvent, useEffect, useMemo, useState } from "react"
+import {
+  createTelesalesTask,
+  getChannelsByFlowId,
+} from "@/features/telesales/services/telesales-task.service"
+import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { LuLoader } from "react-icons/lu"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
-import { FlowWithGroups, GroupWithUsers, UserInGroup } from "@/features/telesales/types/telesales-user-settings.type"
+import type {
+  FlowWithGroups,
+  GroupWithUsers,
+  UserInGroup,
+} from "@/features/telesales/types/telesales-user-settings.type"
 import { useQuery } from "@tanstack/react-query"
 import { queryClientParams } from "@/lib/server"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
@@ -21,11 +28,7 @@ interface ModalTaskProps {
   onSuccess?: () => void
 }
 
-export default function ModalTask({
-  isOpen,
-  onClose,
-  onSuccess,
-}: ModalTaskProps) {
+export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps) {
   const { userSettings } = useTelesalesUserSettings()
   const { currentUser } = useAuthStore()
   const currentUserId = currentUser?.id
@@ -36,7 +39,11 @@ export default function ModalTask({
   const [selectedFlow, setSelectedFlow] = useState<FlowWithGroups | null>(null)
   const [selectedGroup, setSelectedGroup] = useState<GroupWithUsers | null>(null)
   const [selectedUser, setSelectedUser] = useState<UserInGroup | null>(null)
-  const [selectedChannel, setSelectedChannel] = useState<{ channelId: string; providerId: string; providerName: string } | null>(null)
+  const [selectedChannel, setSelectedChannel] = useState<{
+    channelId: string
+    providerId: string
+    providerName: string
+  } | null>(null)
   const [selectedSourceType, setSelectedSourceType] = useState<TelesalesTaskSourceType | null>(null)
   const [assignmentType, setAssignmentType] = useState<"manual" | "auto">("manual")
   const [submitting, setSubmitting] = useState(false)
@@ -71,12 +78,15 @@ export default function ModalTask({
   }, [selectedGroup])
 
   // Danh sách source type options
-  const sourceTypeOptions = useMemo(() => [
-    { value: TelesalesTaskSourceType.FACEBOOK_PAGE, label: "Facebook Page" },
-    { value: TelesalesTaskSourceType.FACEBOOK_ADS, label: "Facebook Ads" },
-    { value: TelesalesTaskSourceType.FACEBOOK_POST, label: "Facebook Post" },
-    { value: TelesalesTaskSourceType.LADI_PAGE, label: "Ladi Page" },
-  ], [])
+  const sourceTypeOptions = useMemo(
+    () => [
+      { value: TelesalesTaskSourceType.FACEBOOK_PAGE, label: "Facebook Page" },
+      { value: TelesalesTaskSourceType.FACEBOOK_ADS, label: "Facebook Ads" },
+      { value: TelesalesTaskSourceType.FACEBOOK_POST, label: "Facebook Post" },
+      { value: TelesalesTaskSourceType.LADI_PAGE, label: "Ladi Page" },
+    ],
+    [],
+  )
 
   // Reset khi đóng modal
   useEffect(() => {
@@ -182,7 +192,8 @@ export default function ModalTask({
       await createTelesalesTask({
         phone: phone.trim(),
         customerName: customerName.trim() || undefined,
-        assignedUserId: assignmentType === "manual" && selectedUser ? selectedUser.userId : undefined,
+        assignedUserId:
+          assignmentType === "manual" && selectedUser ? selectedUser.userId : undefined,
         assignedByUserId: currentUserId,
         groupUserId: selectedGroup.groupId,
         flowId: selectedFlow.flowId,
@@ -240,11 +251,7 @@ export default function ModalTask({
   }
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={handleClose}
-      title="Tạo tác nghiệp mới"
-    >
+    <Modal isOpen={isOpen} onClose={handleClose} title="Tạo tác nghiệp mới">
       <form onSubmit={handleSubmit} className="w-[50vw]">
         <div className="h-[60vh] border-b border-line p-4 space-y-4 overflow-y-auto custom-scrollbar">
           <div className="grid grid-cols-3 gap-3">
@@ -321,9 +328,7 @@ export default function ModalTask({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Kênh
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Kênh</label>
               <DefaultSelectDropdown
                 options={availableChannels || []}
                 value={selectedChannel?.channelId}
@@ -337,9 +342,7 @@ export default function ModalTask({
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nguồn dữ liệu
-              </label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Nguồn dữ liệu</label>
               <DefaultSelectDropdown
                 options={sourceTypeOptions}
                 value={selectedSourceType}
@@ -396,8 +399,6 @@ export default function ModalTask({
               disabled={submitting}
             />
           </div>
-
-
         </div>
 
         <div className="flex items-center justify-end gap-3 p-4">
@@ -422,4 +423,3 @@ export default function ModalTask({
     </Modal>
   )
 }
-

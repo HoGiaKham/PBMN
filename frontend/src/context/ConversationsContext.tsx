@@ -1,8 +1,8 @@
 "use client"
 
-import { createContext, useContext, ReactNode } from "react"
-import { useConversations, ConversationFilters } from "@/hooks/useConversations"
-import { FacebookConversation } from "@/features/conversation/types"
+import { createContext, useContext, type ReactNode } from "react"
+import { useConversations, type ConversationFilters } from "@/hooks/useConversations"
+import type { FacebookConversation } from "@/features/conversation/types"
 
 export interface ConversationsContextValue {
   conversations: FacebookConversation[]

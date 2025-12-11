@@ -30,5 +30,3 @@ export class FacebookActionExecutorRegistry {
     return this.executors.get(type);
   }
 }
-
-

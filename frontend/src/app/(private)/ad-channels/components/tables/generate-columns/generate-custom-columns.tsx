@@ -4,7 +4,7 @@ import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
 import { makeCostPerResultColumn } from "./custom-columns/generate-cpr-columns"
 import { makeEffectiveStatusColumn } from "./custom-columns/generate-effective-status-columns"
 import { makeObjectiveColumn } from "./custom-columns/generate-objective-columns"
-import { BaseRow, WithInsights } from "./generate-columns"
+import type { BaseRow, WithInsights } from "./generate-columns"
 
 const makeDeepInsightColumn = <T extends WithInsights>(meta: ColumnDefType): TColumnDef<T> => {
   const key = meta.key

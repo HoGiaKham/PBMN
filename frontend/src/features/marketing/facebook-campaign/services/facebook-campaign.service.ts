@@ -1,9 +1,9 @@
-import { FacebookCampaign, FacebookResponse } from "@/features/facebook/types"
+import type { FacebookCampaign, FacebookResponse } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { CreateFacebookCampaignDto, ListFacebookCampaignsDto } from "../dto"
-import { CampaignChildrenResult, GetCampaignChildrenParams } from "../dto/get-campaign-children.dto"
-import { FacebookRequestDto, UpdateFacebookCampaignStatusDto } from "@/features/facebook/dto"
-import { HttpResult } from "@/lib/shared/types"
+import type { CreateFacebookCampaignDto, ListFacebookCampaignsDto } from "../dto"
+import type { CampaignChildrenResult, GetCampaignChildrenParams } from "../dto/get-campaign-children.dto"
+import type { FacebookRequestDto, UpdateFacebookCampaignStatusDto } from "@/features/facebook/dto"
+import type { HttpResult } from "@/lib/shared/types"
 
 /**
  * Lấy danh sách campaigns của 1 account Facebook

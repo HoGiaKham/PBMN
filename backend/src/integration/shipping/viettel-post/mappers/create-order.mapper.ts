@@ -7,11 +7,19 @@ export class CreateOrderMapper {
    */
   static toViettelPost(input: CreateShipmentPayload) {
     // Tính tổng weight và lấy dimensions
-    const totalWeight = input.items.reduce((sum, item) => sum + item.weight * item.quantity, 0);
+    const totalWeight = input.items.reduce(
+      (sum, item) => sum + item.weight * item.quantity,
+      0,
+    );
     const firstItem = input.items[0];
-    const itemDimensions = firstItem && firstItem.length && firstItem.width && firstItem.height
-      ? { length: firstItem.length, width: firstItem.width, height: firstItem.height }
-      : { length: 20, width: 20, height: 20 };
+    const itemDimensions =
+      firstItem && firstItem.length && firstItem.width && firstItem.height
+        ? {
+            length: firstItem.length,
+            width: firstItem.width,
+            height: firstItem.height,
+          }
+        : { length: 20, width: 20, height: 20 };
 
     return {
       ORDER_NUMBER: "", // Để trống, VTP tự gen
@@ -32,15 +40,27 @@ export class CreateOrderMapper {
       RECEIVER_ADDRESS: input.customer.address,
       RECEIVER_PHONE: input.customer.phone,
       RECEIVER_EMAIL: "",
-      RECEIVER_WARD: parseInt(input.customer.providerWardId || input.customer.wardId || "0"),
-      RECEIVER_DISTRICT: parseInt(input.customer.providerDistrictId || input.customer.districtId || "0"),
-      RECEIVER_PROVINCE: parseInt(input.customer.providerProvinceId || input.customer.provinceId || "0"),
+      RECEIVER_WARD: parseInt(
+        input.customer.providerWardId || input.customer.wardId || "0",
+      ),
+      RECEIVER_DISTRICT: parseInt(
+        input.customer.providerDistrictId || input.customer.districtId || "0",
+      ),
+      RECEIVER_PROVINCE: parseInt(
+        input.customer.providerProvinceId || input.customer.provinceId || "0",
+      ),
 
       // Product information (dùng item đầu tiên làm đại diện)
       PRODUCT_NAME: firstItem?.title || "Hàng hóa",
       PRODUCT_DESCRIPTION: "",
-      PRODUCT_QUANTITY: input.items.reduce((sum, item) => sum + item.quantity, 0),
-      PRODUCT_PRICE: input.items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+      PRODUCT_QUANTITY: input.items.reduce(
+        (sum, item) => sum + item.quantity,
+        0,
+      ),
+      PRODUCT_PRICE: input.items.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0,
+      ),
       PRODUCT_WEIGHT: totalWeight,
       PRODUCT_LENGTH: itemDimensions.length,
       PRODUCT_WIDTH: itemDimensions.width,
@@ -75,5 +95,3 @@ export class CreateOrderMapper {
     };
   }
 }
-
-

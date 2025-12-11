@@ -17,7 +17,7 @@ interface FacebookProfilePictureProps {
 
 /**
  * Component để hiển thị Facebook profile picture với loading state và error handling
- * 
+ *
  * Flow:
  * 1. Khi enabled = true, bắt đầu fetch từ Facebook API
  * 2. Trong lúc fetch, hiển thị skeleton pulse
@@ -45,10 +45,7 @@ export function FacebookProfilePicture({
   if (isLoading || profilePictureData === undefined) {
     return (
       <div
-        className={clsx(
-          "rounded-full border border-line bg-slate-200 animate-pulse",
-          className,
-        )}
+        className={clsx("rounded-full border border-line bg-slate-200 animate-pulse", className)}
         style={{ width: size, height: size }}
       />
     )
@@ -103,4 +100,3 @@ export function FacebookProfilePicture({
     </div>
   )
 }
-

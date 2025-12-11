@@ -3,15 +3,13 @@
 import TabButton from "@/components/common/button/TabButton"
 import { usePathname, useRouter } from "next/navigation"
 
-type NavItem = { href: string; label: string }
-
-const NAV_ITEMS: NavItem[] = [
+const NAV_ITEMS = [
   { href: "/workflow-logs/batches", label: "Danh sách phiên xử lý" },
   { href: "/workflow-logs/runs", label: "Chi tiết phiên xử lý" },
   { href: "/workflow-logs/accounts", label: "Lịch sử tài khoản" },
   { href: "/workflow-logs/accounts/ad-events", label: "Kiểm tra quảng cáo" },
   { href: "/workflow-logs/accounts/action-events", label: "Hành động sau kiểm tra" },
-]
+] as const
 
 export default function Navigation() {
   const pathname = usePathname()

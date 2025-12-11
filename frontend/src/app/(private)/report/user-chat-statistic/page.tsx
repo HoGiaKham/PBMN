@@ -1,11 +1,14 @@
 "use client"
 
 import { getUserChatStatistic } from "@/features/report/services/report-service"
-import { UserChatStatisticRequest, UserChatStatisticResponse } from "@/features/report/types/UserChatStatistic.type"
+import type {
+  UserChatStatisticRequest,
+  UserChatStatisticResponse,
+} from "@/features/report/types/UserChatStatistic.type"
 import { queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import { useState, useMemo } from "react"
-import { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import TimeFilter from "./TimeFilter"
 import UserChatStatisticTable from "./UserChatStatisticTable"
 import DonutChart from "./DonutChart"
@@ -52,12 +55,12 @@ export default function UserChatStatisticPage() {
   const { data, isLoading, error } = useQuery<UserChatStatisticResponse | null>({
     queryKey: reportParams
       ? [
-        "report",
-        "user-chat-statistic",
-        reportParams.fromDate.toISOString(),
-        reportParams.toDate.toISOString(),
-        reportParams.userId ?? "all-users",
-      ]
+          "report",
+          "user-chat-statistic",
+          reportParams.fromDate.toISOString(),
+          reportParams.toDate.toISOString(),
+          reportParams.userId ?? "all-users",
+        ]
       : ["report", "user-chat-statistic", "no-params"],
     enabled: Boolean(reportParams),
     ...queryClientParams,
@@ -67,11 +70,7 @@ export default function UserChatStatisticPage() {
     },
   })
 
-  const handleTimeRangeChange = (
-    preset: TimePreset,
-    from: Date | null,
-    to: Date | null,
-  ) => {
+  const handleTimeRangeChange = (preset: TimePreset, from: Date | null, to: Date | null) => {
     setSelectedPreset(preset)
     setSelectedFromDate(from)
     setSelectedToDate(to)
@@ -83,7 +82,7 @@ export default function UserChatStatisticPage() {
       if (!selectedGroupId) {
         setSelectedGroupId(data.groups[0].groupId)
       }
-      
+
       // Initialize checked users - tất cả user đều checked mặc định
       setCheckedUsers((prevCheckedUsers) => {
         const newCheckedUsers = new Map(prevCheckedUsers)
@@ -108,7 +107,7 @@ export default function UserChatStatisticPage() {
     if (!selectedGroup) return null
 
     const checkedUserIds = checkedUsers.get(selectedGroup.groupId) || new Set<string>()
-    
+
     // Filter users được checked để tính toán
     const checkedUsersList = selectedGroup.users.filter((u) => checkedUserIds.has(u.userId))
 
@@ -122,10 +121,7 @@ export default function UserChatStatisticPage() {
     }
 
     // Tính lại totalMessages từ các user được checked
-    const newTotalMessages = checkedUsersList.reduce(
-      (sum, u) => sum + u.messageCount,
-      0,
-    )
+    const newTotalMessages = checkedUsersList.reduce((sum, u) => sum + u.messageCount, 0)
 
     // Tính lại percentage cho TẤT CẢ users (KHÔNG filter, giữ nguyên tất cả users)
     // Users không được checked sẽ có percentage = 0 nhưng vẫn hiển thị trong table
@@ -139,8 +135,7 @@ export default function UserChatStatisticPage() {
         }
       }
       // User được checked: tính lại percentage dựa trên totalMessages mới
-      const percentage =
-        newTotalMessages > 0 ? (user.messageCount / newTotalMessages) * 100 : 0
+      const percentage = newTotalMessages > 0 ? (user.messageCount / newTotalMessages) * 100 : 0
       return {
         ...user,
         percentage: Number(percentage.toFixed(2)),
@@ -216,9 +211,7 @@ export default function UserChatStatisticPage() {
         {data && data.groups && data.groups.length > 0 && (
           <div className="w-64 border-r border-line bg-white overflow-y-auto">
             <div className="p-4 border-b border-line">
-              <h2 className="text-sm font-semibold text-gray-700">
-                Danh sách nhóm
-              </h2>
+              <h2 className="text-sm font-semibold text-gray-700">Danh sách nhóm</h2>
             </div>
             <div className="p-2">
               {data.groups.map((group) => (
@@ -237,9 +230,7 @@ export default function UserChatStatisticPage() {
                   <div
                     className={clsx(
                       "text-xs mt-1",
-                      selectedGroupId === group.groupId
-                        ? "text-indigo-100"
-                        : "text-gray-500",
+                      selectedGroupId === group.groupId ? "text-indigo-100" : "text-gray-500",
                     )}
                   >
                     {group.totalMessages.toLocaleString("vi-VN")} tin nhắn
@@ -319,4 +310,3 @@ export default function UserChatStatisticPage() {
     </div>
   )
 }
-

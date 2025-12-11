@@ -12,7 +12,10 @@ import { NotificationsModule } from "src/domains/notifications/notifications.mod
 import { TelesalesModule } from "src/domains/telesales/telesales.module";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
-import { QUEUES, WEBHOOK_QUEUE_CONNECTION } from "src/shared/value-objects/queue.constants";
+import {
+  QUEUES,
+  WEBHOOK_QUEUE_CONNECTION,
+} from "src/shared/value-objects/queue.constants";
 import { FacebookWebhookProducer } from "../../../producers/facebook-webhook.producer";
 import { FacebookActionExecutorRegistry } from "./facebook-action-executor.registry";
 import { FacebookCommentExecutor } from "./facebook-comment.executor";
@@ -54,5 +57,3 @@ import { FacebookReferralExecutor } from "./facebook-referral.executor";
   exports: [FacebookActionExecutorRegistry],
 })
 export class FacebookActionsModule {}
-
-

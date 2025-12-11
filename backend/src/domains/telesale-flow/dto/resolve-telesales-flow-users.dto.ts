@@ -1,9 +1,4 @@
-import {
-  ArrayNotEmpty,
-  ArrayUnique,
-  IsArray,
-  IsString,
-} from "class-validator";
+import { ArrayNotEmpty, ArrayUnique, IsArray, IsString } from "class-validator";
 
 export class ResolveTelesalesFlowUsersDto {
   @IsArray()
@@ -12,4 +7,3 @@ export class ResolveTelesalesFlowUsersDto {
   @IsString({ each: true })
   groupIds: string[];
 }
-

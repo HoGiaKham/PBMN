@@ -51,4 +51,3 @@ export const GROUP_TYPE_OPTIONS = Object.values(UserGroupType).map((type) => ({
   value: type,
   label: getGroupTypeLabel(type),
 }))
-

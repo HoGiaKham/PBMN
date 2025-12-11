@@ -1,6 +1,6 @@
 "use client"
 
-import { FacebookConversation } from "@/features/conversation/types"
+import type { FacebookConversation } from "@/features/conversation/types"
 import { formatMessageTime } from "@/lib/server"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { FacebookProfilePicture } from "@/components/common/chat/conversation-sidebar/FacebookProfilePicture"
@@ -39,15 +39,11 @@ export const ConversationListItem = memo(function ConversationListItem({
   const shouldRenderMedia = hasBeenVisible || isSelected
 
   // Lấy profilePictureData để truyền vào onSelect callback
-  const { data: profilePictureData } = useFacebookProfilePicture(
-    conversation.psid,
-    accessToken,
-    {
-      enabled: shouldRenderMedia,
-      width: 44,
-      height: 44,
-    },
-  )
+  const { data: profilePictureData } = useFacebookProfilePicture(conversation.psid, accessToken, {
+    enabled: shouldRenderMedia,
+    width: 44,
+    height: 44,
+  })
 
   useEffect(() => {
     if (showTagsTooltip && buttonRef.current) {
@@ -109,7 +105,9 @@ export const ConversationListItem = memo(function ConversationListItem({
   return (
     <div
       ref={itemRef}
-      onClick={() => !isSelected && onSelect(conversation.id, { profilePictureUrl: profilePictureData?.url })}
+      onClick={() =>
+        !isSelected && onSelect(conversation.id, { profilePictureUrl: profilePictureData?.url })
+      }
       className={clsx(
         "py-3 px-2 cursor-pointer hover:bg-gray-50 border-b border-line border-l-4 flex items-start gap-3 transition-colors relative",
         "border-l-transparent", // Border left mặc định transparent để không làm layout thụt vào
@@ -236,7 +234,7 @@ export const ConversationListItem = memo(function ConversationListItem({
             )}
           </div>
           <ConversationTypeBadge
-          phoneNumbers={phoneNumbers}
+            phoneNumbers={phoneNumbers}
             conversationType={conversation.conversationType}
             hasUnread={hasUnread}
           />

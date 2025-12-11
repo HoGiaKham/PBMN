@@ -1,5 +1,6 @@
 "use client"
 
+import type { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
 import {
   AdsetStatus,
   AdStatus,
@@ -8,10 +9,7 @@ import {
   CampaignObjective,
   CampaignStatus,
   DestinationType,
-  FacebookAd,
-  FacebookAdset,
   FacebookCallToActionType,
-  FacebookCampaign,
   OptimizationGoal,
 } from "@/features/facebook/types"
 import { createContext, useCallback, useContext, useMemo, useState } from "react"

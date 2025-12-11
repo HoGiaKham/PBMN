@@ -1,12 +1,7 @@
 "use client"
 
 import { OrderStatus } from "./order.enums"
-import {
-  FaBoxOpen,
-  FaCheckCircle,
-  FaClock,
-  FaTimesCircle,
-} from "react-icons/fa"
+import { FaBoxOpen, FaCheckCircle, FaClock, FaTimesCircle } from "react-icons/fa"
 import { LuTrendingUp } from "react-icons/lu"
 
 export const ORDER_STATUS_CONFIG = {

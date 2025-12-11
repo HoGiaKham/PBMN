@@ -67,11 +67,10 @@ export async function toggleProviderIntegrations(
 }
 
 export async function fetchProviderConfig(
-  params: FetchProviderConfigParams
+  params: FetchProviderConfigParams,
 ): Promise<ProviderConfigGateway> {
   return httpRequest("/integration-configs/fetch-config", {
     method: "POST",
     body: params,
   })
 }
-

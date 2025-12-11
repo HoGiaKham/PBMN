@@ -1,7 +1,7 @@
 "use client"
 
-import { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { LightboxFile } from "@/components/common/modal/MediaLightbox"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import { useFacebookImagesInfiniteQuery } from "@/hooks/queries/infinite/useFacebookImagesInfiniteQuery"
 import Image from "next/image"
 

@@ -1,9 +1,8 @@
 import clsx from "clsx"
 import { Fragment, memo, useCallback, useEffect, useState } from "react"
-
 import { formatViCurrency } from "@/lib/server"
 import { HiMinusSm, HiPlusSm } from "react-icons/hi"
-import { AdSpendChannelSummary, AdSpendReportUser } from "@/features/report/types/AdSpend.type"
+import type { AdSpendChannelSummary, AdSpendReportUser } from "@/features/report/types/AdSpend.type"
 
 const getDateKey = (date: Date) => {
   const year = date.getFullYear()
@@ -104,14 +103,14 @@ function UserSpendTable({
 
       const filteredChannels = normalizedAccountSearchTerm
         ? channels.filter((channel) => {
-          const name = channel.adChannelName || ""
-          const providerId = channel.adProviderId || ""
-          return (
-            name.toLowerCase().includes(normalizedAccountSearchTerm) ||
-            providerId.toLowerCase().includes(normalizedAccountSearchTerm) ||
-            String(channel.adChannelId).includes(normalizedAccountSearchTerm)
-          )
-        })
+            const name = channel.adChannelName || ""
+            const providerId = channel.adProviderId || ""
+            return (
+              name.toLowerCase().includes(normalizedAccountSearchTerm) ||
+              providerId.toLowerCase().includes(normalizedAccountSearchTerm) ||
+              String(channel.adChannelId).includes(normalizedAccountSearchTerm)
+            )
+          })
         : channels
 
       if (filteredChannels.length === 0) {
@@ -137,9 +136,7 @@ function UserSpendTable({
               style={{ position: "sticky", left: 0 }}
             >
               <div className="flex gap-2">
-                <span className="text-[0.8rem] font-medium text-gray-500">
-                  {index + 1}.
-                </span>
+                <span className="text-[0.8rem] font-medium text-gray-500">{index + 1}.</span>
                 <span
                   className="truncate text-[0.8rem]"
                   title={channel.adChannelName || `Channel ${channel.adChannelId}`}
@@ -184,11 +181,7 @@ function UserSpendTable({
   }
 
   if (!users || users.length === 0 || dateColumns.length === 0) {
-    return (
-      <div className="p-8 text-center text-gray-500">
-        Không có dữ liệu chi phí theo user
-      </div>
-    )
+    return <div className="p-8 text-center text-gray-500">Không có dữ liệu chi phí theo user</div>
   }
 
   return (
@@ -196,7 +189,10 @@ function UserSpendTable({
       <div className="relative">
         <div className="custom-scrollbar max-h-[700px] overflow-x-auto overflow-y-auto">
           <table className="w-full min-w-max border-separate border-spacing-0 text-sm leading-5">
-            <thead className="bg-gray-50 border-b border-line" style={{ position: "sticky", top: 0, zIndex: 3 }}>
+            <thead
+              className="bg-gray-50 border-b border-line"
+              style={{ position: "sticky", top: 0, zIndex: 3 }}
+            >
               <tr>
                 <th
                   className="bg-gray-50 px-3 py-3 text-left text-xs font-semibold text-gray-700 uppercase border-b border-r border-line min-w-[260px] shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]"
@@ -217,7 +213,9 @@ function UserSpendTable({
                       )}
                     >
                       <div className="flex flex-col">
-                        <span className="inline-block mb-1">{date.toLocaleDateString("vi-VN", { weekday: "short" })}</span>
+                        <span className="inline-block mb-1">
+                          {date.toLocaleDateString("vi-VN", { weekday: "short" })}
+                        </span>
                         <span className="text-[0.75rem] font-semibold">
                           {date.toLocaleDateString("vi-VN", {
                             day: "2-digit",
@@ -329,7 +327,8 @@ function UserSpendTable({
                             </td>
                           </tr>
                         )}
-                        {state?.status === "success" && renderChannelRowsInline(state.data, user.userId)}
+                        {state?.status === "success" &&
+                          renderChannelRowsInline(state.data, user.userId)}
                         {!state && !fetchUserChannels && (
                           <tr className="bg-amber-50 border-b border-line">
                             <td colSpan={columnCount} className="px-12 py-4 text-amber-700">
@@ -380,7 +379,10 @@ function UserSpendTable({
                   style={{ position: "sticky", right: 0, zIndex: 4 }}
                 >
                   {formatViCurrency(
-                    users.reduce((sum: number, user: AdSpendReportUser) => sum + user.totalSpend, 0),
+                    users.reduce(
+                      (sum: number, user: AdSpendReportUser) => sum + user.totalSpend,
+                      0,
+                    ),
                   )}
                 </td>
               </tr>
@@ -393,4 +395,3 @@ function UserSpendTable({
 }
 
 export default memo(UserSpendTable)
-

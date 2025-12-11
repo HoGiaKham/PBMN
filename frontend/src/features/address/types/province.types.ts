@@ -22,4 +22,3 @@ export interface UpdateProvinceDto {
   name?: string
   code?: string
 }
-

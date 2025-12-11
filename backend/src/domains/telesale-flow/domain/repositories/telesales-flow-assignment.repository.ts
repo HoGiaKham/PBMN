@@ -16,12 +16,7 @@ export class TelesalesFlowAssignmentRepository
   async findAll(): Promise<TelesalesFlowAssignmentEntity[]> {
     return this.repository.find({
       order: { updatedAt: "DESC" },
-      relations: [
-        "channels",
-        "channels.channel",
-        "groups",
-        "groups.group",
-      ],
+      relations: ["channels", "channels.channel", "groups", "groups.group"],
       select: {
         id: true,
         name: true,
@@ -57,12 +52,7 @@ export class TelesalesFlowAssignmentRepository
   async findById(id: string): Promise<TelesalesFlowAssignmentEntity | null> {
     return this.repository.findOne({
       where: { id },
-      relations: [
-        "channels",
-        "channels.channel",
-        "groups",
-        "groups.group",
-      ],
+      relations: ["channels", "channels.channel", "groups", "groups.group"],
       select: {
         id: true,
         name: true,
@@ -125,4 +115,3 @@ export class TelesalesFlowAssignmentRepository
     return null;
   }
 }
-

@@ -14,7 +14,7 @@ import { ConversationsProvider, useConversationsContext } from "@/context/Conver
 import { useHeader } from "@/context/HeaderContext"
 import { MessageProvider } from "@/context/MessageContext"
 import { getChannelById } from "@/features/channel/services/channel-service"
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
@@ -81,12 +81,10 @@ function ChatPageContent({ channel }: { channel: Channel }) {
     }
   }, [setHeaderContent, conversationsContext])
 
-
   useLayoutEffect(() => {
     if (typeof window === "undefined") return
 
     const updateSidebarMode = () => {
-
       const isOverlay = window.innerWidth <= SIDEBAR_OVERLAY_BREAKPOINT
 
       setIsSidebarInfoOverlay(isOverlay)

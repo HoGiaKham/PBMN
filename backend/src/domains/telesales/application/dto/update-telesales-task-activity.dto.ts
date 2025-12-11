@@ -83,7 +83,9 @@ class ActivityMetadataDto {
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  scheduledActions?: Array<TimeBasedScheduledActionDto | OrderStatusBasedScheduledActionDto>;
+  scheduledActions?: Array<
+    TimeBasedScheduledActionDto | OrderStatusBasedScheduledActionDto
+  >;
 }
 
 export class UpdateTelesalesTaskActivityDto {

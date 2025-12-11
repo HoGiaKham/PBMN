@@ -5,4 +5,3 @@ export class LookupCustomerDto {
   @IsNotEmpty()
   phone: string;
 }
-

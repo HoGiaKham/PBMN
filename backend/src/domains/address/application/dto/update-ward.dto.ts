@@ -16,4 +16,3 @@ export class UpdateWardDto {
   @IsUUID7()
   districtId?: string;
 }
-

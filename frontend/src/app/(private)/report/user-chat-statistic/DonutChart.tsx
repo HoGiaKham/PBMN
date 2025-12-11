@@ -1,14 +1,9 @@
 "use client"
 
 import { Doughnut } from "react-chartjs-2"
-import {
-  Chart as ChartJS,
-  ArcElement,
-  Tooltip,
-  Legend,
-} from "chart.js"
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js"
 import { useMemo } from "react"
-import { UserChatStatisticGroup } from "@/features/report/types/UserChatStatistic.type"
+import type { UserChatStatisticGroup } from "@/features/report/types/UserChatStatistic.type"
 
 ChartJS.register(ArcElement, Tooltip, Legend)
 
@@ -46,9 +41,7 @@ export default function DonutChart({ group }: DonutChartProps) {
 
     const labels = group.users.map((u) => u.fullName || `User ${u.userId}`)
     const data = group.users.map((u) => u.messageCount)
-    const backgroundColors = group.users.map(
-      (_, index) => COLORS[index % COLORS.length],
-    )
+    const backgroundColors = group.users.map((_, index) => COLORS[index % COLORS.length])
 
     return {
       labels,
@@ -82,9 +75,7 @@ export default function DonutChart({ group }: DonutChartProps) {
               return data.labels.map((label: string, index: number) => {
                 const value = data.datasets[0].data[index]
                 const percentage =
-                  group.totalMessages > 0
-                    ? ((value / group.totalMessages) * 100).toFixed(1)
-                    : "0"
+                  group.totalMessages > 0 ? ((value / group.totalMessages) * 100).toFixed(1) : "0"
                 return {
                   text: `${label} (${percentage}%)`,
                   fillStyle: data.datasets[0].backgroundColor[index],
@@ -103,9 +94,7 @@ export default function DonutChart({ group }: DonutChartProps) {
               const label = context.label || ""
               const value = context.parsed || 0
               const percentage =
-                group.totalMessages > 0
-                  ? ((value / group.totalMessages) * 100).toFixed(2)
-                  : "0"
+                group.totalMessages > 0 ? ((value / group.totalMessages) * 100).toFixed(2) : "0"
               return `${label}: ${value.toLocaleString("vi-VN")} tin nhắn (${percentage}%)`
             },
           },
@@ -121,4 +110,3 @@ export default function DonutChart({ group }: DonutChartProps) {
     </div>
   )
 }
-

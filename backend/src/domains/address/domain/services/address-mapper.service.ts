@@ -1,12 +1,19 @@
 import { Injectable, Inject, NotFoundException } from "@nestjs/common";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
-import { AddressType, AddressMappingEntity } from "../entities/address-mapping.entity";
+import {
+  AddressType,
+  AddressMappingEntity,
+} from "../entities/address-mapping.entity";
 import { IAddressMappingRepository } from "../repositories/address-mapping.repository.interface";
 import { AddressMappingRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IProvinceRepository } from "../repositories/province.repository.interface";
 import { IDistrictRepository } from "../repositories/district.repository.interface";
 import { IWardRepository } from "../repositories/ward.repository.interface";
-import { ProvinceRepositoryToken, DistrictRepositoryToken, WardRepositoryToken } from "src/shared/tokens/di.tokens";
+import {
+  ProvinceRepositoryToken,
+  DistrictRepositoryToken,
+  WardRepositoryToken,
+} from "src/shared/tokens/di.tokens";
 import { AddressCacheService, MappingCacheData } from "./address-cache.service";
 
 /**
@@ -53,15 +60,17 @@ export class AddressMapperService {
     provider: IntegrationProvider,
   ): Promise<MappedAddress> {
     // Try to get from cache first using new methods
-    const [provinceMappings, districtMappings, wardMappings] = await Promise.all([
-      this.addressCacheService.getProvinceMappings(provider),
-      this.addressCacheService.getDistrictMappingsByProvince(provider),
-      this.addressCacheService.getWardMappingsByDistrict(provider),
-    ]);
+    const [provinceMappings, districtMappings, wardMappings] =
+      await Promise.all([
+        this.addressCacheService.getProvinceMappings(provider),
+        this.addressCacheService.getDistrictMappingsByProvince(provider),
+        this.addressCacheService.getWardMappingsByDistrict(provider),
+      ]);
 
     // Lookup from cache
-    const provinceCache: MappingCacheData | null = provinceMappings[provinceId] || null;
-    
+    const provinceCache: MappingCacheData | null =
+      provinceMappings[provinceId] || null;
+
     // Find district in nested structure
     let districtCache: MappingCacheData | null = null;
     for (const provinceMappingsObj of Object.values(districtMappings)) {
@@ -95,16 +104,28 @@ export class AddressMapperService {
     // If cache miss, fetch from database
     const provinceMappingPromise = provinceCache
       ? Promise.resolve<AddressMappingEntity | null>(null)
-      : this.addressMappingRepository.findByInternalId(AddressType.PROVINCE, provinceId, provider);
-    
+      : this.addressMappingRepository.findByInternalId(
+          AddressType.PROVINCE,
+          provinceId,
+          provider,
+        );
+
     const districtMappingPromise = districtCache
       ? Promise.resolve<AddressMappingEntity | null>(null)
-      : this.addressMappingRepository.findByInternalId(AddressType.DISTRICT, districtId, provider);
-    
+      : this.addressMappingRepository.findByInternalId(
+          AddressType.DISTRICT,
+          districtId,
+          provider,
+        );
+
     const wardMappingPromise = wardCache
       ? Promise.resolve<AddressMappingEntity | null>(null)
-      : this.addressMappingRepository.findByInternalId(AddressType.WARD, wardId, provider);
-    
+      : this.addressMappingRepository.findByInternalId(
+          AddressType.WARD,
+          wardId,
+          provider,
+        );
+
     const [provinceMapping, districtMapping, wardMapping] = await Promise.all([
       provinceMappingPromise,
       districtMappingPromise,
@@ -288,26 +309,34 @@ export class AddressMapperService {
     }
 
     // Lấy tất cả mappings cho địa chỉ này
-    const provinceMappings = await this.addressMappingRepository.findByInternalIdAndType(
-      AddressType.PROVINCE,
-      provinceId,
-    );
-    const districtMappings = await this.addressMappingRepository.findByInternalIdAndType(
-      AddressType.DISTRICT,
-      districtId,
-    );
-    const wardMappings = await this.addressMappingRepository.findByInternalIdAndType(
-      AddressType.WARD,
-      wardId,
-    );
+    const provinceMappings =
+      await this.addressMappingRepository.findByInternalIdAndType(
+        AddressType.PROVINCE,
+        provinceId,
+      );
+    const districtMappings =
+      await this.addressMappingRepository.findByInternalIdAndType(
+        AddressType.DISTRICT,
+        districtId,
+      );
+    const wardMappings =
+      await this.addressMappingRepository.findByInternalIdAndType(
+        AddressType.WARD,
+        wardId,
+      );
 
     // Tổng hợp mappings theo provider
-    const mappings: Record<IntegrationProvider, MappedAddress | null> = {} as any;
+    const mappings: Record<IntegrationProvider, MappedAddress | null> =
+      {} as any;
     const providers = Object.values(IntegrationProvider);
 
     for (const provider of providers) {
-      const provinceMapping = provinceMappings.find((m) => m.provider === provider);
-      const districtMapping = districtMappings.find((m) => m.provider === provider);
+      const provinceMapping = provinceMappings.find(
+        (m) => m.provider === provider,
+      );
+      const districtMapping = districtMappings.find(
+        (m) => m.provider === provider,
+      );
       const wardMapping = wardMappings.find((m) => m.provider === provider);
 
       if (provinceMapping && districtMapping && wardMapping) {
@@ -344,4 +373,3 @@ export class AddressMapperService {
     };
   }
 }
-

@@ -35,10 +35,7 @@ export interface IOrderRepository {
     search?: string;
   }): Promise<Array<{ status: string; count: string }>>;
 
-  getDashboardStats(params: {
-    start: Date;
-    end: Date;
-  }): Promise<{
+  getDashboardStats(params: { start: Date; end: Date }): Promise<{
     orderCount: string;
     totalAmount: string;
     productCount: string;
@@ -56,4 +53,3 @@ export interface IOrderRepository {
     conversationId?: string,
   ): Promise<boolean>;
 }
-

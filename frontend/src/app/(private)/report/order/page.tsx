@@ -1,6 +1,6 @@
 "use client"
 
-import { getOrderDashboard, GetOrderDashboardParams } from "@/features/orders"
+import { getOrderDashboard, type GetOrderDashboardParams } from "@/features/orders"
 import { formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import {
@@ -19,15 +19,7 @@ import { LuDollarSign, LuShoppingCart } from "react-icons/lu"
 import OrderDashboardData from "./OrderDashboardData"
 import StatCard from "./StatCard"
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-)
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend)
 
 function OrderDashboardPageSkeleton() {
   return (
@@ -108,12 +100,7 @@ export default function OrderDashboard() {
 
   const { data, isLoading, error } = useQuery({
     queryKey: reportParams
-      ? [
-          "orders",
-          "dashboard",
-          reportParams.fromDate,
-          reportParams.toDate,
-        ]
+      ? ["orders", "dashboard", reportParams.fromDate, reportParams.toDate]
       : ["orders", "dashboard", "default"],
     queryFn: async () => {
       return getOrderDashboard(reportParams || undefined)
@@ -212,8 +199,11 @@ export default function OrderDashboard() {
               </span>
               {item.amountTrend && (
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${item.amountTrend.isPositive ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
-                    }`}
+                  className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                    item.amountTrend.isPositive
+                      ? "bg-green-50 text-green-700"
+                      : "bg-red-50 text-red-700"
+                  }`}
                 >
                   {item.amountTrend.isPositive ? (
                     <FiTrendingUp className="h-3 w-3" />
@@ -242,7 +232,7 @@ export default function OrderDashboard() {
             secondaryValue={orderCountTrend}
             color="blue"
           />
-          
+
           {/* Card 2: Số tiền trong ngày và hôm qua */}
           <StatCard
             className="h-full"
@@ -255,7 +245,7 @@ export default function OrderDashboard() {
             secondaryValue={amountTrend}
             color="emerald"
           />
-          
+
           {/* Card 3: Đơn hàng tuần này và tuần trước */}
           <StatCard
             className="h-full"
@@ -268,7 +258,7 @@ export default function OrderDashboard() {
             secondaryValue={weekOrderTrend}
             color="indigo"
           />
-          
+
           {/* Card 4: Số tiền tuần này và tuần trước */}
           <StatCard
             className="h-full"
@@ -292,4 +282,3 @@ export default function OrderDashboard() {
     </div>
   )
 }
-

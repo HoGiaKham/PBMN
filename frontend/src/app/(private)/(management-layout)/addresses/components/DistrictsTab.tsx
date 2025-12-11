@@ -1,11 +1,12 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
-import { AddressMapping, deleteDistrict, District, getDistricts } from "@/features/address"
+import { deleteDistrict, getDistricts } from "@/features/address"
+import type { AddressMapping, District } from "@/features/address"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { getProviderName } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
@@ -46,7 +47,11 @@ export default function DistrictsTab({
 
   // Combine search terms - backend will need to support provinceSearch separately
   // For now, we'll use search for district name and try to find province by name
-  const { data: districtsPaginated, isLoading, refetch } = useQuery({
+  const {
+    data: districtsPaginated,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["addresses", "districts", "paginated", page, search, provinceSearch],
     queryFn: () => {
       // TODO: Backend needs to support provinceSearch parameter
@@ -121,7 +126,6 @@ export default function DistrictsTab({
     setSelected(item)
     setIsMappingModalOpen(true)
   }, [])
-
 
   const columns: DataColumn<District>[] = useMemo(
     () => [
@@ -292,4 +296,3 @@ export default function DistrictsTab({
     </>
   )
 }
-

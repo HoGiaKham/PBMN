@@ -86,18 +86,25 @@ export class TelesalesTaskActivityRepository
       .addOrderBy("activity.toStatusId", "ASC");
 
     if (params.isActive !== undefined) {
-      qb.andWhere("activity.isActive = :isActive", { isActive: params.isActive });
+      qb.andWhere("activity.isActive = :isActive", {
+        isActive: params.isActive,
+      });
     }
 
     if (params.fromStatusId !== undefined) {
       if (params.fromStatusId === null || params.fromStatusId === "") {
         qb.andWhere("activity.fromStatusId IS NULL");
       } else {
-        qb.andWhere("activity.fromStatusId = :fromStatusId", { fromStatusId: params.fromStatusId });
+        qb.andWhere("activity.fromStatusId = :fromStatusId", {
+          fromStatusId: params.fromStatusId,
+        });
       }
     }
 
-    const [data, total] = await qb.skip((page - 1) * limit).take(limit).getManyAndCount();
+    const [data, total] = await qb
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
 
     return new PaginatedResult(data, total, page, limit);
   }

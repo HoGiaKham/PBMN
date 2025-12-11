@@ -1,6 +1,6 @@
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
 import clsx from "clsx"
-import { BaseRow } from "../generate-columns"
+import type { BaseRow } from "../generate-columns"
 
 /** cột TOGGLE mặc định (luôn có) */
 export function makeToggleColumn<T extends BaseRow>(

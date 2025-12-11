@@ -24,4 +24,3 @@ export class DeleteProvinceUseCase {
     await this.cacheService.clearDistrictsCache(id);
   }
 }
-

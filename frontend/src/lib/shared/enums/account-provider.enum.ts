@@ -3,4 +3,3 @@ export enum AccountProvider {
   GOOGLE = "google",
   ZALO = "zalo",
 }
-

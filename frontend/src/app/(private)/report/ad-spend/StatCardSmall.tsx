@@ -1,7 +1,7 @@
 "use client"
 
 import clsx from "clsx"
-import { IconType } from "react-icons"
+import type { IconType } from "react-icons"
 import { FiTrendingDown, FiTrendingUp } from "react-icons/fi"
 
 interface StatCardSmallProps {
@@ -138,15 +138,14 @@ export default function StatCardSmall({
           <span
             className={clsx(
               "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold",
-              trend.isPositive
-                ? "bg-emerald-100 text-emerald-700"
-                : "bg-rose-100 text-rose-700",
+              trend.isPositive ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700",
             )}
           >
-            {trend.isPositive ?
-              <FiTrendingUp className="h-3.5 w-3.5" /> :
+            {trend.isPositive ? (
+              <FiTrendingUp className="h-3.5 w-3.5" />
+            ) : (
               <FiTrendingDown className="h-3.5 w-3.5" />
-            }
+            )}
             {Math.abs(trend.value).toFixed(1).replace(/\.0$/, "")}%
           </span>
           <span>So với kỳ trước</span>
@@ -155,4 +154,3 @@ export default function StatCardSmall({
     </div>
   )
 }
-

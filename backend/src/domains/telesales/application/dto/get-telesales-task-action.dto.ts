@@ -19,4 +19,3 @@ export class GetTelesalesTaskActionDto {
   @IsBoolean()
   isActive?: boolean;
 }
-

@@ -11,17 +11,17 @@ export interface OrderShipmentContextValue {
   // Order data
   order: Order | null
   orderItems: Order["items"]
-  
+
   // Config & Provider
   configs: IntegrationConfig[]
   loadingConfigs: boolean
   selectedConfig: IntegrationConfig | null
-  
+
   // Order Address (readonly)
   orderProvinceId: string | null
   orderDistrictId: string | null
   orderWardId: string | null
-  
+
   // Mapped Addresses
   mappedProvinces: MappedAddressCache[]
   mappedDistricts: MappedAddressCache[]
@@ -29,25 +29,25 @@ export interface OrderShipmentContextValue {
   loadingMappings: boolean
   loadDistrictsForProvince: (internalProvinceId: string) => Promise<void>
   loadWardsForDistrict: (internalDistrictId: string) => Promise<void>
-  
+
   // Fee Calculation
   calculatingFee: boolean
   feeResult: any | null
   onCalculateFee: () => Promise<void>
-  
+
   // Submit
   submitting: boolean
   onSubmit: () => Promise<void>
   onCancel: () => void
-  
+
   // Cancel Shipment
   onCancelShipment: () => Promise<void>
   cancelling: boolean
-  
+
   // Mode
   isCreateMode: boolean
   isUpdateMode: boolean
-  
+
   // Permissions
   canCreateShipment: boolean
   canUpdateShipment: boolean
@@ -78,10 +78,5 @@ export function OrderShipmentProvider({
   children: ReactNode
   value: OrderShipmentContextValue
 }) {
-  return (
-    <OrderShipmentContext.Provider value={value}>
-      {children}
-    </OrderShipmentContext.Provider>
-  )
+  return <OrderShipmentContext.Provider value={value}>{children}</OrderShipmentContext.Provider>
 }
-

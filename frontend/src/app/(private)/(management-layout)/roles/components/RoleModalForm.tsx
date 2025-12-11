@@ -3,7 +3,7 @@
 import Button from "@/components/common/button/Button"
 import { BaseTextarea, BaseTextInput } from "@/components/common/form"
 import { createRole, updateRole } from "@/features/role/services/role-service"
-import { Role } from "@/features/role/types"
+import type { Role } from "@/features/role/types"
 import { useState } from "react"
 
 type RoleModalFormProps = {

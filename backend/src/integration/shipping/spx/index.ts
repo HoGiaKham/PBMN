@@ -8,4 +8,3 @@ export * from "./use-cases/tracking.usecase";
 export * from "./use-cases/calculate-fee.usecase";
 export * from "./use-cases/get-config.usecase";
 export * from "./use-cases/print-label.usecase";
-

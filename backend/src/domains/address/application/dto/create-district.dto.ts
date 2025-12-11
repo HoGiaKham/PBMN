@@ -13,4 +13,3 @@ export class CreateDistrictDto {
   @IsUUID7()
   provinceId: string;
 }
-

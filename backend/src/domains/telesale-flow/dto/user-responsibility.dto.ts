@@ -12,4 +12,3 @@ export class UserResponsibilityDto {
   @IsOptional()
   canManageTasks?: boolean;
 }
-

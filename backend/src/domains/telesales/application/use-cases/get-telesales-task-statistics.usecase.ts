@@ -4,9 +4,7 @@ import { Repository } from "typeorm";
 import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
 import { TelesalesTaskStatusEntity } from "../../domain/entities/telesales-task-status.entity";
 import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
-import {
-  TelesalesTaskRepositoryToken,
-} from "src/shared/tokens/di.tokens";
+import { TelesalesTaskRepositoryToken } from "src/shared/tokens/di.tokens";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
 import {
   TaskStatisticsResponseDto,
@@ -27,9 +25,7 @@ export class GetTelesalesTaskStatisticsUseCase {
   /**
    * Execute use case: Lấy thống kê số lượng task theo status
    */
-  async execute(
-    userId: string,
-  ): Promise<TaskStatisticsResponseDto> {
+  async execute(userId: string): Promise<TaskStatisticsResponseDto> {
     return this.getTaskStatistics(userId);
   }
 
@@ -37,9 +33,7 @@ export class GetTelesalesTaskStatisticsUseCase {
    * Lấy thống kê số lượng task theo status
    * Trả về tất cả status với count (kể cả count = 0)
    */
-  async getTaskStatistics(
-    userId: string,
-  ): Promise<TaskStatisticsResponseDto> {
+  async getTaskStatistics(userId: string): Promise<TaskStatisticsResponseDto> {
     // 1. Lấy tất cả memberships của user trong các groups
     const userMemberships = await this.groupMemberRepository.find({
       where: { userId },
@@ -97,4 +91,3 @@ export class GetTelesalesTaskStatisticsUseCase {
     };
   }
 }
-

@@ -1,7 +1,5 @@
-const inboundBubbleClasses =
-  "bg-slate-200/80 rounded-md rounded-tr-sm p-3 space-y-2 animate-pulse"
-const outboundBubbleClasses =
-  "bg-slate-300/70 rounded-md rounded-bl-sm p-3 space-y-2 animate-pulse"
+const inboundBubbleClasses = "bg-slate-200/80 rounded-md rounded-tr-sm p-3 space-y-2 animate-pulse"
+const outboundBubbleClasses = "bg-slate-300/70 rounded-md rounded-bl-sm p-3 space-y-2 animate-pulse"
 const lineClasses = "h-3 bg-slate-300/70 rounded-full animate-pulse"
 const timestampClasses = "h-2 bg-slate-200/80 rounded-full animate-pulse"
 

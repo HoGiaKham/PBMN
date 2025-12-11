@@ -4,8 +4,18 @@ import { IIntegrationConfigRepository } from "../../domain/repositories/integrat
 import { CreateIntegrationConfigDto } from "../dto/create-integration-config.dto";
 import { IntegrationConfigEntity } from "../../domain/entities/integration-config.entity";
 import { CacheService } from "src/infrastructure/cache/cache.service";
-import { getIntegrationType, IntegrationProvider } from "src/shared/enums/integration.enums";
-import { IntegrationConfigData, GHNConfig, GHTKConfig, ViettelPostConfig, SPXConfig, MISAConfig } from "../../domain/types/integration-config.types";
+import {
+  getIntegrationType,
+  IntegrationProvider,
+} from "src/shared/enums/integration.enums";
+import {
+  IntegrationConfigData,
+  GHNConfig,
+  GHTKConfig,
+  ViettelPostConfig,
+  SPXConfig,
+  MISAConfig,
+} from "../../domain/types/integration-config.types";
 
 @Injectable()
 export class CreateIntegrationConfigUseCase {
@@ -13,9 +23,11 @@ export class CreateIntegrationConfigUseCase {
     @Inject(IntegrationConfigRepositoryToken)
     private readonly repository: IIntegrationConfigRepository,
     private readonly cacheService: CacheService,
-  ) { }
+  ) {}
 
-  async execute(dto: CreateIntegrationConfigDto): Promise<IntegrationConfigEntity> {
+  async execute(
+    dto: CreateIntegrationConfigDto,
+  ): Promise<IntegrationConfigEntity> {
     // Auto-detect type từ provider nếu không được cung cấp
     const type = dto.type || getIntegrationType(dto.provider);
 
@@ -32,7 +44,9 @@ export class CreateIntegrationConfigUseCase {
     });
 
     // Invalidate cache for this provider
-    await this.cacheService.deleteKeysByTag(`integration_config:${dto.provider}`);
+    await this.cacheService.deleteKeysByTag(
+      `integration_config:${dto.provider}`,
+    );
 
     return entity;
   }
@@ -86,4 +100,3 @@ export class CreateIntegrationConfigUseCase {
     }
   }
 }
-

@@ -36,10 +36,7 @@ export class SendReceiptTemplateUseCase {
     private readonly conversationRepo: Repository<ConversationEntity>,
   ) {}
 
-  async execute(
-    user: User,
-    dto: SendReceiptTemplateDto,
-  ): Promise<HttpResult> {
+  async execute(user: User, dto: SendReceiptTemplateDto): Promise<HttpResult> {
     try {
       const { id: userId, username } = user;
       const {
@@ -117,10 +114,11 @@ export class SendReceiptTemplateUseCase {
       };
 
       // 3. Gửi receipt template tới Facebook (chỉ gửi, không lưu DB)
-      const fbResponse = await this.sendReceiptTemplateToFacebookUseCase.execute(
-        receiptPayload,
-        accessToken,
-      );
+      const fbResponse =
+        await this.sendReceiptTemplateToFacebookUseCase.execute(
+          receiptPayload,
+          accessToken,
+        );
 
       const sentAt = new Date();
 
@@ -185,4 +183,3 @@ export class SendReceiptTemplateUseCase {
     }
   }
 }
-

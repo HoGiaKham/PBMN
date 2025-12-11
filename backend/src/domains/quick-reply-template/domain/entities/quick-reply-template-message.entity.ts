@@ -42,4 +42,3 @@ export class QuickReplyTemplateMessageEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "template_id" })
   template: QuickReplyTemplateEntity;
 }
-

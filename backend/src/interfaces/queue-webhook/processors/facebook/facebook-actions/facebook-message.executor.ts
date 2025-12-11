@@ -4,9 +4,7 @@ import {
   extractUserNameFromFacebookConversation,
 } from "src/common/helper/extract-message-webhook.helper";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
-import {
-  extractPhoneNumbersWithVariants,
-} from "src/common/helper/handle-phone-number.helper";
+import { extractPhoneNumbersWithVariants } from "src/common/helper/handle-phone-number.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
@@ -48,7 +46,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly createOrUpdateConversationUseCase: CreateOrUpdateConversationUseCase,
     private readonly upsertConversationUseCase: UpsertConversationUseCase,
     private readonly updateConversationBatchUseCase: UpdateConversationBatchUseCase,
-  ) { }
+  ) {}
 
   /**
    * Luồng xử lý chính cho Facebook Message Webhook:
@@ -294,13 +292,13 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       attachments: normalizedAttachments,
       templates: referral
         ? [
-          {
-            type: "referral",
-            adId: referral.ad_id,
-            source: referral.source,
-            postId: referral.ads_context_data?.post_id,
-          },
-        ]
+            {
+              type: "referral",
+              adId: referral.ad_id,
+              source: referral.source,
+              postId: referral.ads_context_data?.post_id,
+            },
+          ]
         : null,
       sentAt: date,
       direction: direction,
@@ -314,7 +312,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       userName,
       conversation,
       date,
-      referral, 
+      referral,
     );
 
     // Bước 7.5: Nếu tin nhắn hiện tại có trích xuất được số điện thoại từ text, enqueue job để tạo telesale task
@@ -365,15 +363,12 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
     // Bước 8: Cập nhật conversation với dữ liệu mới (snippet, lastMessageAt, unreadCount)
     const updatedConversation =
-      await this.updateConversationBatchUseCase.execute(
-        conversation.id,
-        {
-          ...conversationUpdateData,
-          userName: conversationName,
-          conversationId,
-          isEcho: Boolean(msg.message?.is_echo),
-        },
-      );
+      await this.updateConversationBatchUseCase.execute(conversation.id, {
+        ...conversationUpdateData,
+        userName: conversationName,
+        conversationId,
+        isEcho: Boolean(msg.message?.is_echo),
+      });
 
     // Bước 9: Gửi thông báo real-time qua websocket cho các client đang kết nối
     this.sendSocketNotifications(
@@ -508,9 +503,11 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     // Lấy thông tin conversation từ Facebook Graph API với metadata tracking
     // Metadata được set trực tiếp vào object được truyền vào
     const fbConv =
-      await this.getConversationsFromFacebookByPageIdUseCase.execute(
-        { accessToken, mid, metadata },
-      );
+      await this.getConversationsFromFacebookByPageIdUseCase.execute({
+        accessToken,
+        mid,
+        metadata,
+      });
 
     if (!fbConv) {
       // Nếu không tìm thấy conversation trên Facebook, log warning và trả về null
@@ -530,18 +527,17 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     );
 
     // Tạo conversation mới trong database với thông tin cơ bản
-    const conversation =
-      await this.createOrUpdateConversationUseCase.execute({
-        conversationId: fbConv.id,
-        psid: psid,
-        userName: userName,
-        snippet: "",
-        unreadCount: 0,
-        lastMessageAt: date,
-        channelId: channel.id,
-        conversationType: "inbox",
-        direction: direction,
-      });
+    const conversation = await this.createOrUpdateConversationUseCase.execute({
+      conversationId: fbConv.id,
+      psid: psid,
+      userName: userName,
+      snippet: "",
+      unreadCount: 0,
+      lastMessageAt: date,
+      channelId: channel.id,
+      conversationType: "inbox",
+      direction: direction,
+    });
 
     if (conversation) {
       // Sync toàn bộ message history từ Facebook về database
@@ -648,7 +644,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       userName,
     );
 
-
     // Chuẩn bị dữ liệu cập nhật cơ bản
     const updateData: {
       snippet?: string;
@@ -725,9 +720,10 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         // Lọc variants cho số mới: chỉ lấy những số có trong newPhoneNumbers (international format)
         if (newPhoneNumbers.length > 0) {
           const newPhoneSet = new Set(newPhoneNumbers);
-          const newPhoneVariants: PhoneNumberVariants = extractedPhoneVariants.filter(
-            (phone) => newPhoneSet.has(phone.international),
-          );
+          const newPhoneVariants: PhoneNumberVariants =
+            extractedPhoneVariants.filter((phone) =>
+              newPhoneSet.has(phone.international),
+            );
 
           updateData.newPhoneVariants = newPhoneVariants;
         }
@@ -783,5 +779,3 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     );
   }
 }
-
-

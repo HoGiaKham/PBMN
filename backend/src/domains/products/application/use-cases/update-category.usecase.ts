@@ -1,4 +1,9 @@
-import { Inject, Injectable, NotFoundException, ConflictException } from "@nestjs/common";
+import {
+  Inject,
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from "@nestjs/common";
 import { ProductCategoryEntity } from "../../domain/entities/product-category.entity";
 import { IProductCategoryRepository } from "../../domain/repositories/product-category.repository.interface";
 import { ProductCategoryRepositoryToken } from "src/shared/tokens/di.tokens";
@@ -38,4 +43,3 @@ export class UpdateCategoryUseCase {
     return this.productCategoryRepository.update(id, dto);
   }
 }
-

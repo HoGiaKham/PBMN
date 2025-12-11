@@ -1,8 +1,4 @@
-import {
-  Inject,
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { ITelesalesTaskActionRepository } from "../../domain/repositories/telesales-task-action.repository.interface";
 import { TelesalesTaskActionRepositoryToken } from "src/shared/tokens/di.tokens";
 import { UpdateTelesalesTaskActionDto } from "../dto/update-telesales-task-action.dto";
@@ -29,8 +25,9 @@ export class UpdateTelesalesTaskActionUseCase {
   private async ensureActionExists(id: string) {
     const action = await this.actionRepository.findById(id);
     if (!action) {
-      throw new NotFoundException(`TelesalesTaskAction with id ${id} not found`);
+      throw new NotFoundException(
+        `TelesalesTaskAction with id ${id} not found`,
+      );
     }
   }
 }
-

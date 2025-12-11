@@ -2,10 +2,11 @@
 
 import { useState } from "react"
 import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
-import { ShippingProvider } from "@/lib/shared/enums/order.enums" 
+import { ShippingProvider } from "@/lib/shared/enums/order.enums"
 import type { Order, IntegrationConfig } from "../types"
 import type { ShipmentItemFormData } from "../schemas/order-shipment.schema"
-import { calculateShippingFee, CalculateShippingFeeResponse } from "@/features/orders"
+import { calculateShippingFee } from "@/features/orders"
+import type { CalculateShippingFeeResponse } from "@/features/orders"
 
 /**
  * Hook để tính phí vận chuyển
@@ -24,7 +25,7 @@ export function useFeeCalculation() {
   ) => {
     setCalculatingFee(true)
     setFeeResult(null)
-    
+
     try {
       // Map provider enum
       const providerMap: Partial<Record<IntegrationProvider, ShippingProvider>> = {
@@ -36,10 +37,7 @@ export function useFeeCalculation() {
       const provider = providerMap[config.provider] || ShippingProvider.GHN
 
       // Tính tổng weight từ items
-      const totalWeight = items.reduce(
-        (sum, item) => sum + item.weight * item.quantity,
-        0,
-      )
+      const totalWeight = items.reduce((sum, item) => sum + item.weight * item.quantity, 0)
 
       // Tính kích thước tổng
       const totalLength = Math.max(...items.map((item) => item.length))
@@ -70,9 +68,9 @@ export function useFeeCalculation() {
       return { success: true, result }
     } catch (error: any) {
       console.error("Error calculating fee:", error)
-      return { 
-        success: false, 
-        error: error.message || "Không thể tính phí vận chuyển" 
+      return {
+        success: false,
+        error: error.message || "Không thể tính phí vận chuyển",
       }
     } finally {
       setCalculatingFee(false)
@@ -86,4 +84,3 @@ export function useFeeCalculation() {
     resetFeeResult: () => setFeeResult(null),
   }
 }
-

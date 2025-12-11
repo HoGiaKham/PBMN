@@ -9,4 +9,3 @@ export interface IntegrationOption {
   tags: string[]
   provider: IntegrationProvider
 }
-

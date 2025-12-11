@@ -76,4 +76,3 @@ export class ProductCategoryRepository implements IProductCategoryRepository {
     await this.repository.delete(id);
   }
 }
-

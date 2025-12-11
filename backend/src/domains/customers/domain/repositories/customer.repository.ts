@@ -30,7 +30,15 @@ export class CustomerRepository implements ICustomerRepository {
     page: number;
     limit: number;
   }> {
-    const { source, type, status, search, hasMultiplePhones, page = 1, limit = 20 } = params;
+    const {
+      source,
+      type,
+      status,
+      search,
+      hasMultiplePhones,
+      page = 1,
+      limit = 20,
+    } = params;
 
     const queryBuilder = this.repository.createQueryBuilder("customer");
 
@@ -118,25 +126,21 @@ export class CustomerRepository implements ICustomerRepository {
 
     // Tìm trong metadata.sources[].psid
     if (pageId) {
-      queryBuilder.where(
-        `customer.metadata->'sources' @> :sourceFilter`,
-        {
-          sourceFilter: JSON.stringify([{ psid, pageId }]),
-        },
-      );
+      queryBuilder.where(`customer.metadata->'sources' @> :sourceFilter`, {
+        sourceFilter: JSON.stringify([{ psid, pageId }]),
+      });
     } else {
-      queryBuilder.where(
-        `customer.metadata->'sources' @> :sourceFilter`,
-        {
-          sourceFilter: JSON.stringify([{ psid }]),
-        },
-      );
+      queryBuilder.where(`customer.metadata->'sources' @> :sourceFilter`, {
+        sourceFilter: JSON.stringify([{ psid }]),
+      });
     }
 
     return queryBuilder.getOne();
   }
 
-  async findByPhoneNumbers(phoneNumbers: string[]): Promise<CustomerEntity | null> {
+  async findByPhoneNumbers(
+    phoneNumbers: string[],
+  ): Promise<CustomerEntity | null> {
     if (!phoneNumbers || phoneNumbers.length === 0) {
       return null;
     }
@@ -194,7 +198,10 @@ export class CustomerRepository implements ICustomerRepository {
     phones: Array<{ international: string; national: string }>,
     psid?: string,
     conversationId?: string,
-  ): Promise<{ customer: CustomerEntity | null; foundBy: 'phone' | 'psid' | 'conversationId' | null }> {
+  ): Promise<{
+    customer: CustomerEntity | null;
+    foundBy: "phone" | "psid" | "conversationId" | null;
+  }> {
     const queryBuilder = this.repository.createQueryBuilder("customer");
     const conditions: string[] = [];
     const parameters: Record<string, any> = {};
@@ -255,14 +262,16 @@ export class CustomerRepository implements ICustomerRepository {
     }
 
     // Xác định cách tìm thấy customer
-    let foundBy: 'phone' | 'psid' | 'conversationId' | null = null;
+    let foundBy: "phone" | "psid" | "conversationId" | null = null;
 
     // Kiểm tra theo thứ tự ưu tiên: conversationId > psid > phone
     if (conversationId) {
       const sources = customer.metadata?.sources || [];
-      const foundByConv = sources.some((s: any) => s.conversationId === conversationId);
+      const foundByConv = sources.some(
+        (s: any) => s.conversationId === conversationId,
+      );
       if (foundByConv) {
-        foundBy = 'conversationId';
+        foundBy = "conversationId";
       }
     }
 
@@ -270,7 +279,7 @@ export class CustomerRepository implements ICustomerRepository {
       const sources = customer.metadata?.sources || [];
       const foundByPsid = sources.some((s: any) => s.psid === psid);
       if (foundByPsid) {
-        foundBy = 'psid';
+        foundBy = "psid";
       }
     }
 
@@ -284,7 +293,7 @@ export class CustomerRepository implements ICustomerRepository {
         ),
       );
       if (foundByPhone) {
-        foundBy = 'phone';
+        foundBy = "phone";
       }
     }
 

@@ -1,6 +1,6 @@
 "use client"
 
-import { IconType } from "react-icons"
+import type { IconType } from "react-icons"
 import clsx from "clsx"
 
 interface StatCardProps {
@@ -134,14 +134,10 @@ export default function StatCard1({
           <span
             className={clsx(
               "inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-semibold",
-              trend.isPositive
-                ? "bg-emerald-100 text-emerald-700"
-                : "bg-rose-100 text-rose-700",
+              trend.isPositive ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700",
             )}
           >
-            {trend.isPositive ? "↑" : "↓"}
-            {" "}
-            {Math.abs(trend.value).toFixed(1).replace(/\.0$/, "")}%
+            {trend.isPositive ? "↑" : "↓"} {Math.abs(trend.value).toFixed(1).replace(/\.0$/, "")}%
           </span>
           <span>So với kỳ trước</span>
         </div>

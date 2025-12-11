@@ -1,8 +1,4 @@
-import {
-  ConflictException,
-  Inject,
-  Injectable,
-} from "@nestjs/common";
+import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { ITelesalesTaskActionRepository } from "../../domain/repositories/telesales-task-action.repository.interface";
 import { TelesalesTaskActionRepositoryToken } from "src/shared/tokens/di.tokens";
 import { CreateTelesalesTaskActionDto } from "../dto/create-telesales-task-action.dto";
@@ -60,8 +56,9 @@ export class CreateTelesalesTaskActionUseCase {
       if (error instanceof ConflictException) {
         throw error;
       }
-      throw new Error(`Failed to create telesales task action: ${error.message}`);
+      throw new Error(
+        `Failed to create telesales task action: ${error.message}`,
+      );
     }
   }
 }
-

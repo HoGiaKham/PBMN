@@ -1,11 +1,11 @@
 "use client"
 
-import { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { FacebookVideo } from "@/features/facebook/types"
+import type { LightboxFile } from "@/components/common/modal/MediaLightbox"
+import type { FacebookVideo } from "@/features/facebook/types"
 import { useFacebookVideosInfiniteQuery } from "@/hooks/queries/infinite/useFacebookVideosInfiniteQuery"
 import { useEffect, useState } from "react"
 import MediaFileItem from "./MediaFileItem"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 function mapFacebookVideo(video: FacebookVideo): UnifiedMediaFile {
   return {

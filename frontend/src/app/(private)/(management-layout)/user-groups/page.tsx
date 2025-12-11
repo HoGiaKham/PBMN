@@ -1,17 +1,18 @@
 "use client"
 
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
-import { GetUserGroupDto } from "@/features/user-group/dto"
+import type { GetUserGroupDto } from "@/features/user-group/dto"
+import { deleteUserGroup } from "@/features/user-group/services/user-group-service"
+import type { UserGroup, UserGroupType } from "@/features/user-group/types"
 import {
-  deleteUserGroup,
-} from "@/features/user-group/services/user-group-service"
-import { UserGroup, UserGroupType } from "@/features/user-group/types"
-import { getGroupTypeLabel, getGroupTypeStyle } from "@/features/user-group/utils/user-group-type.utils"
+  getGroupTypeLabel,
+  getGroupTypeStyle,
+} from "@/features/user-group/utils/user-group-type.utils"
 import { useUserGroupsQuery } from "@/hooks/queries/useUserGroupsQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
@@ -130,7 +131,6 @@ export default function UserGroupsPage() {
     return { bg: style, text: "" }
   }
 
-
   return (
     <section>
       <div className="p-content">
@@ -186,7 +186,9 @@ export default function UserGroupsPage() {
             group={selectedGroupForMembers}
             onClose={handleCloseMembers}
             onSuccess={() => {
-              queryClient.invalidateQueries({ queryKey: [USER_GROUPS_KEY, selectedGroupForMembers.id, "members"] })
+              queryClient.invalidateQueries({
+                queryKey: [USER_GROUPS_KEY, selectedGroupForMembers.id, "members"],
+              })
             }}
           />
         )}
@@ -286,11 +288,7 @@ const UserGroupTable = React.memo(function UserGroupTable({
         label: "Loại nhóm",
         render: (value: UserGroupType) => {
           const colors = getTypeColorClasses(value)
-          return (
-            <span className={`badge ${colors.bg}`}>
-              {getTypeLabel(value)}
-            </span>
-          )
+          return <span className={`badge ${colors.bg}`}>{getTypeLabel(value)}</span>
         },
       },
       {
@@ -339,4 +337,3 @@ const UserGroupTable = React.memo(function UserGroupTable({
     />
   )
 })
-

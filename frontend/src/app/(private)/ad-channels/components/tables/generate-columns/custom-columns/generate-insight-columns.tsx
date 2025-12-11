@@ -1,5 +1,5 @@
-import { FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
-import { ColumnDef as ColumnDefType, ColumnFormatEnum } from "@/features/table-config/types"
+import type { FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
+import { ColumnFormatEnum, type ColumnDef as ColumnDefType } from "@/features/table-config/types"
 import { formatDate, formatMoney, formatNumber, formatPercent } from "@/lib/server"
 import type { ColumnDef as TColumnDef } from "@tanstack/react-table"
 

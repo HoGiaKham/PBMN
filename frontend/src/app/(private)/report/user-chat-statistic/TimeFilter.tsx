@@ -6,7 +6,7 @@ import { DateRangePicker } from "react-date-range"
 import { viCustom } from "@/lib/server/formatLocale"
 import "react-date-range/dist/styles.css"
 import "react-date-range/dist/theme/default.css"
-import { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 
 interface TimeFilterProps {
   selectedPreset: TimePreset
@@ -168,10 +168,11 @@ export default function TimeFilter({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`inline-flex items-center gap-2 px-3 py-2 rounded-df border text-sm font-medium transition-colors ${hasActiveFilter
-          ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
-          : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-          }`}
+        className={`inline-flex items-center gap-2 px-3 py-2 rounded-df border text-sm font-medium transition-colors ${
+          hasActiveFilter
+            ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
+            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
+        }`}
         title="Lọc theo thời gian"
       >
         <LuCalendar className="w-4 h-4" />
@@ -197,10 +198,11 @@ export default function TimeFilter({
                     key={option.id}
                     type="button"
                     onClick={() => handlePresetClick(option.id)}
-                    className={`w-full text-left px-3 py-2.5 rounded text-[0.775rem] font-medium transition-colors border border-transparent ${isSelected
-                      ? "bg-blue-50 text-blue-600 border-blue-200"
-                      : "text-slate-700 hover:bg-white hover:border hover:border-gray-200"
-                      }`}
+                    className={`w-full text-left px-3 py-2.5 rounded text-[0.775rem] font-medium transition-colors border border-transparent ${
+                      isSelected
+                        ? "bg-blue-50 text-blue-600 border-blue-200"
+                        : "text-slate-700 hover:bg-white hover:border hover:border-gray-200"
+                    }`}
                   >
                     {option.label}
                   </button>
@@ -243,4 +245,3 @@ export default function TimeFilter({
     </div>
   )
 }
-

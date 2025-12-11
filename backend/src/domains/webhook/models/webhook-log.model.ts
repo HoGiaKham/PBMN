@@ -7,4 +7,3 @@ export interface WebhookLog {
   createdAt: Date;
   updatedAt: Date;
 }
-

@@ -1,4 +1,3 @@
-
 /**
  * Base config interface - tất cả config đều có token
  */
@@ -57,4 +56,3 @@ export type IntegrationConfigData =
   | ViettelPostConfig
   | SPXConfig
   | MISAConfig;
-

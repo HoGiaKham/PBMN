@@ -19,13 +19,9 @@ export class SyncMessagesFromFacebookUseCase {
     private readonly syncConversationMessagesUseCase: SyncConversationMessagesUseCase,
   ) {}
 
-  async execute(
-    userId: string,
-    conversationId: string,
-  ): Promise<HttpResult> {
-    const conv = await this.conversationRepository.findByIdWithRelations(
-      conversationId,
-    );
+  async execute(userId: string, conversationId: string): Promise<HttpResult> {
+    const conv =
+      await this.conversationRepository.findByIdWithRelations(conversationId);
 
     if (!conv) {
       throw new ResourceNotFoundException("Conversation", conversationId);
@@ -51,4 +47,3 @@ export class SyncMessagesFromFacebookUseCase {
     };
   }
 }
-

@@ -5,13 +5,15 @@ import { memo, useMemo } from "react"
 import { useFormContext } from "react-hook-form"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
-import { IoWarningOutline } from "react-icons/io5";
+import { IoWarningOutline } from "react-icons/io5"
 
 /**
  * Form action buttons
  */
 const FormActions = memo(() => {
-  const { formState: { errors } } = useFormContext<OrderShipmentFormData>()
+  const {
+    formState: { errors },
+  } = useFormContext<OrderShipmentFormData>()
   const { onSubmit, onCancel, submitting, order } = useOrderShipmentContext()
 
   const submitButtonText = useMemo(() => {
@@ -39,10 +41,10 @@ const FormActions = memo(() => {
         )}
         {!canUpdate && order?.orderStatus === OrderStatus.NEW && (
           <div className="flex items-center gap-1.5">
-
             <IoWarningOutline className="relative h-4 w-4 shrink-0 text-amber-800" />
             <p className="text-[0.8rem] font-medium text-amber-800">
-              Đơn hàng đang ở trạng thái mới. Vui lòng xác nhận đơn hàng trước khi tạo/cập nhật vận đơn.
+              Đơn hàng đang ở trạng thái mới. Vui lòng xác nhận đơn hàng trước khi tạo/cập nhật vận
+              đơn.
             </p>
           </div>
         )}
@@ -74,4 +76,3 @@ const FormActions = memo(() => {
 FormActions.displayName = "FormActions"
 
 export default FormActions
-

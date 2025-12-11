@@ -1,10 +1,11 @@
 "use client"
 
 import StatusBadge from "@/components/common/StatusBadge"
-import { TelesalesFlowAssignment } from "@/features/telesales/types"
+import type { TelesalesFlowAssignment } from "@/features/telesales/types"
 import { useTelesalesFlowAssignmentsQuery } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
 import { formatDate } from "@/lib/server"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
+import type { Route } from "next"
 import { useCallback } from "react"
 import { FaPlus } from "react-icons/fa"
 import { FiEdit3, FiLoader } from "react-icons/fi"
@@ -38,7 +39,8 @@ export default function AssignmentFlowTab() {
         }
       })
       const queryString = params.toString()
-      router.replace(`${pathname}${queryString ? `?${queryString}` : ""}`)
+      const url = `${pathname}${queryString ? `?${queryString}` : ""}` as Route
+      router.replace(url)
     },
     [pathname, router, searchParams],
   )
@@ -145,13 +147,7 @@ export default function AssignmentFlowTab() {
   )
 }
 
-function FlowRow({
-  flow,
-  onEdit,
-}: {
-  flow: TelesalesFlowAssignment
-  onEdit: () => void
-}) {
+function FlowRow({ flow, onEdit }: { flow: TelesalesFlowAssignment; onEdit: () => void }) {
   return (
     <div className="rounded border border-line bg-white p-4 flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
@@ -262,4 +258,3 @@ function FlowList({
     </div>
   )
 }
-

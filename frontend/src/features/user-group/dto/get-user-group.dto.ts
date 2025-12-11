@@ -7,4 +7,3 @@ export interface GetUserGroupDto {
   isActive?: boolean
   search?: string
 }
-

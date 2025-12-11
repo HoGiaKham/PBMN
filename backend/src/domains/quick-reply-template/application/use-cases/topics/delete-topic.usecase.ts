@@ -24,4 +24,3 @@ export class DeleteTopicUseCase {
     await this.topicRepository.delete(id);
   }
 }
-

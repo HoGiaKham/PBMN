@@ -1,12 +1,12 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult } from "@/lib/shared/types"
-import { UpsertTableConfigDto } from "../dto/upsert-table-config.dto"
+import type { HttpResult } from "@/lib/shared/types"
+import type { UpsertTableConfigDto } from "../dto/upsert-table-config.dto"
 import {
-  ColumnGroup,
-  MetadataOptions,
-  TableConfig,
-  TableConfigSourceEnum,
-  TableConfigWithColumnMetas,
+  type ColumnGroup,
+  type MetadataOptions,
+  type TableConfig,
+  type TableConfigSourceEnum,
+  type TableConfigWithColumnMetas,
 } from "../types"
 
 /**

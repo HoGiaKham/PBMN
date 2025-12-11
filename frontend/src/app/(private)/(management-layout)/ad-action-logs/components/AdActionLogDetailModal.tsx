@@ -1,6 +1,6 @@
 "use client"
 
-import { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
+import type { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
 import CreateLogTree from "./CreateLogTree"
 import { LuFileText as FileText } from "react-icons/lu"
 import { AdActionType } from "@/features/marketing/facebook-ad-action/types/enums/ad-action-log.enum"

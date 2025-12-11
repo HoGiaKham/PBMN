@@ -38,4 +38,3 @@ export const VIETTEL_POST_API_ENDPOINTS = {
    */
   PRINT_LABEL: "/v2/order/printing-code",
 } as const;
-

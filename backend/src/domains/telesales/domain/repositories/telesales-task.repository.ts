@@ -9,7 +9,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
   constructor(
     @InjectRepository(TelesalesTaskEntity)
     private readonly repository: Repository<TelesalesTaskEntity>,
-  ) { }
+  ) {}
 
   async findAll(params: {
     phone?: string;
@@ -225,11 +225,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         "assignedByUser.fullName",
       ])
       .leftJoin("task.adsUser", "adsUser")
-      .addSelect([
-        "adsUser.id",
-        "adsUser.username",
-        "adsUser.fullName"
-      ])
+      .addSelect(["adsUser.id", "adsUser.username", "adsUser.fullName"])
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
       .leftJoinAndSelect("task.action", "action")
@@ -241,7 +237,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     // Apply order by - phải apply trước skip/take
     // LUÔN LUÔN order theo isPendingInteraction trước (ưu tiên task chưa tương tác)
     dataQueryBuilder.orderBy("task.isPendingInteraction", "DESC");
-    
+
     // Sau đó mới add order theo field được chọn (nếu có)
     if (orderBy && orderDirection) {
       if (orderBy === "createdAt") {
@@ -286,11 +282,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         "assignedByUser.fullName",
       ])
       .leftJoin("task.adsUser", "adsUser")
-      .addSelect([
-        "adsUser.id",
-        "adsUser.username",
-        "adsUser.fullName"
-      ])
+      .addSelect(["adsUser.id", "adsUser.username", "adsUser.fullName"])
       .leftJoinAndSelect("task.customer", "customer")
       .leftJoinAndSelect("task.status", "status")
       .leftJoinAndSelect("task.action", "action")
@@ -360,7 +352,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
 
     // Điều kiện bắt buộc: is_complete = false
-    queryBuilder.andWhere("task.isComplete = :isComplete", { isComplete: false });
+    queryBuilder.andWhere("task.isComplete = :isComplete", {
+      isComplete: false,
+    });
 
     return queryBuilder
       .leftJoinAndSelect("task.assignedUser", "assignedUser")
@@ -378,7 +372,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
    * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
    */
   async findByConversationIdIncludeComplete(
-    conversationId?: string
+    conversationId?: string,
   ): Promise<TelesalesTaskEntity | null> {
     if (!conversationId) {
       return null;

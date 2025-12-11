@@ -4,8 +4,12 @@ import FacebookBudgetScheduleSection from "@/components/common/facebook-componen
 import FacebookConversionWithPagesSection from "@/components/common/facebook-components/facebook-conversion/FacebookConversionWithPagesSection"
 import FacebookTargetingSection from "@/components/common/facebook-components/facebook-target/FacebookTargetSection"
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
-import { AdsetStatus, CampaignObjective, PlacementPayload } from "@/features/facebook/types"
-import { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
+import {
+  AdsetStatus,
+  type CampaignObjective,
+  type PlacementPayload,
+} from "@/features/facebook/types"
+import { type QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { useEffect, useMemo } from "react"
 import { useQuickAds } from "../quick-ads.context"
 import { BASE_LABEL_CLASS } from "@/components/common/form"

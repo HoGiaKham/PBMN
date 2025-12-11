@@ -42,4 +42,3 @@ export class QuickReplyTemplateTopicEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "created_by" })
   creator?: User;
 }
-

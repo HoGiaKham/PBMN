@@ -73,7 +73,7 @@ export interface OrderFormValues {
   name: string
   phone: string
   email: string
-  
+
   // Address (legacy - text fields)
   address: string
   addressLine?: string // Structured address line (số nhà, tên đường)
@@ -81,21 +81,21 @@ export interface OrderFormValues {
   state: string
   postalCode: string
   country: string
-  
+
   // Address (structured - dropdowns)
   provinceId: string
   districtId: string
   wardId: string
-  
+
   // Order Items
   items: OrderItem[]
-  
+
   // Payment
   discount: number
   shippingFee: number
   freeShipping: boolean
   paymentMethod: PaymentMethod
-  
+
   // Notes
   notes: string
   customerNote: string
@@ -132,37 +132,37 @@ export interface OrderFormInitialData {
 export interface UseOrderFormOptions {
   /** Order hiện tại (nếu đang edit) */
   order?: Order | null
-  
+
   /** Initial data để populate form */
   initialData?: OrderFormInitialData
-  
+
   /** Callback khi submit thành công */
   onSuccess?: (order: Order) => void
-  
+
   /** Callback khi submit thất bại */
   onError?: (error: Error) => void
-  
+
   /** Customer ID (nếu đã biết) */
   customerId?: string | null
-  
+
   /** Conversation ID (cho inbox orders) */
   conversationId?: string
-  
+
   /** Source platform ID (PSID) */
   sourcePlatformId?: string
-  
+
   /** Channel ID */
   channelId?: string
-  
+
   /** Task ID (cho telesales orders) */
   taskId?: string
-  
+
   /** Order type */
   orderType?: string
-  
+
   /** Provider ID (cho customer metadata tracking) */
   providerId?: string
-  
+
   /** Có sử dụng structured address (province/district/ward) hay không */
   useStructuredAddress?: boolean
 }
@@ -180,4 +180,3 @@ export interface OrderFormErrors {
   wardId?: string
   general?: string
 }
-

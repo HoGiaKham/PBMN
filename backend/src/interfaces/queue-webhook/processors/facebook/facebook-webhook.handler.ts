@@ -354,5 +354,3 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
     }
   }
 }
-
-

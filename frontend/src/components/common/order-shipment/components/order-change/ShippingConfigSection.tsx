@@ -13,16 +13,14 @@ import { GHNConfigSection, GHTKConfigSection, VTPConfigSection } from "../provid
  * Section quản lý shipping config và shops
  */
 const ShippingConfigSection = memo(() => {
-  const { watch, setValue, formState: { errors } } = useFormContext<OrderShipmentFormData>()
   const {
-    configs,
-    loadingConfigs,
-    selectedConfig,
-    feeResult,
-    isUpdateMode,
-    order,
-  } = useOrderShipmentContext()
-  
+    watch,
+    setValue,
+    formState: { errors },
+  } = useFormContext<OrderShipmentFormData>()
+  const { configs, loadingConfigs, selectedConfig, feeResult, isUpdateMode, order } =
+    useOrderShipmentContext()
+
   const configId = watch("configId")
 
   // Lấy shipment status từ context
@@ -47,7 +45,7 @@ const ShippingConfigSection = memo(() => {
     <section className="p-4 space-y-3 border-b border-line">
       <div className="space-y-4">
         {/* Config Selection - Readonly when update mode và không phải DRAFT */}
-        <div> 
+        <div>
           {isUpdateMode && selectedConfig && !isDraftStatus ? (
             // Update mode (không phải DRAFT): Hiển thị config đã chọn (readonly)
             <div className="bg-slate-50 border border-slate-200 rounded p-3">
@@ -100,10 +98,12 @@ const ShippingConfigSection = memo(() => {
                   )}
                 >
                   <div className="flex flex-col gap-0.5">
-                    <span className={clsx(
-                      "text-[0.8rem] font-semibold leading-tight",
-                      configId === config.id ? "text-primary" : "text-slate-700"
-                    )}>
+                    <span
+                      className={clsx(
+                        "text-[0.8rem] font-semibold leading-tight",
+                        configId === config.id ? "text-primary" : "text-slate-700",
+                      )}
+                    >
                       {config.name || `Config ${config.id.slice(0, 8)}`}
                     </span>
                     <span className="text-[0.65rem] text-slate-500 uppercase tracking-wide">
@@ -114,9 +114,7 @@ const ShippingConfigSection = memo(() => {
               ))}
             </div>
           )}
-          {errors.configId && (
-            <p className="text-xs text-red-600">{errors.configId.message}</p>
-          )}
+          {errors.configId && <p className="text-xs text-red-600">{errors.configId.message}</p>}
         </div>
 
         {/* Provider-specific Configuration */}
@@ -172,4 +170,3 @@ const ShippingConfigSection = memo(() => {
 ShippingConfigSection.displayName = "ShippingConfigSection"
 
 export default ShippingConfigSection
-

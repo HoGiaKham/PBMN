@@ -2,7 +2,10 @@ import { Injectable, Inject } from "@nestjs/common";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IIntegrationConfigRepository } from "../../domain/repositories/integration-config.repository.interface";
 import { IntegrationConfigEntity } from "../../domain/entities/integration-config.entity";
-import { IntegrationProvider, IntegrationType } from "src/shared/enums/integration.enums";
+import {
+  IntegrationProvider,
+  IntegrationType,
+} from "src/shared/enums/integration.enums";
 
 @Injectable()
 export class FindIntegrationConfigsUseCase {
@@ -24,4 +27,3 @@ export class FindIntegrationConfigsUseCase {
     return this.repository.findAll();
   }
 }
-

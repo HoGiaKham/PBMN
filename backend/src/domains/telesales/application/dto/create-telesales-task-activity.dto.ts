@@ -57,7 +57,7 @@ class OrderStatusBasedScheduledActionDto {
   @IsArray()
   @IsString({ each: true })
   orderStatuses: string[];
-  
+
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
@@ -77,7 +77,9 @@ class ActivityMetadataDto {
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  scheduledActions?: Array<TimeBasedScheduledActionDto | OrderStatusBasedScheduledActionDto>;
+  scheduledActions?: Array<
+    TimeBasedScheduledActionDto | OrderStatusBasedScheduledActionDto
+  >;
 }
 
 export class CreateTelesalesTaskActivityDto {

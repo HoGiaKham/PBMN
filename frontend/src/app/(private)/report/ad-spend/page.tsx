@@ -1,7 +1,14 @@
 "use client"
 
-import { getAdSpendDashboard, getAdSpendReportByUser } from "@/features/report/services/report-service"
-import { AdSpendDashboardData, AdSpendReportRequest, AdSpendReportResponse } from "@/features/report/types/AdSpend.type"
+import {
+  getAdSpendDashboard,
+  getAdSpendReportByUser,
+} from "@/features/report/services/report-service"
+import type {
+  AdSpendDashboardData,
+  AdSpendReportRequest,
+  AdSpendReportResponse,
+} from "@/features/report/types/AdSpend.type"
 import { formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import {
@@ -23,15 +30,7 @@ import { SparklineSpendChart } from "./SparklineSpendChart"
 import StatCard from "./StatCard"
 import StatCardSmall from "./StatCardSmall"
 
-ChartJS.register(
-  CategoryScale,
-  LinearScale,
-  PointElement,
-  LineElement,
-  Title,
-  Tooltip,
-  Legend,
-)
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend)
 
 function AdSpendPageSkeleton() {
   return (
@@ -97,7 +96,6 @@ function AdSpendPageSkeleton() {
   )
 }
 
-
 function calculateTrend(
   current: number,
   previous: number,
@@ -114,38 +112,32 @@ export default function AdSpend() {
   const [reportParams, setReportParams] = useState<AdSpendReportRequest | null>(null)
 
   const { data, isLoading, error } = useQuery<AdSpendDashboardData>({
-    queryKey: [
-      "report",
-      "ad-spend",
-      "dashboard",
-    ],
+    queryKey: ["report", "ad-spend", "dashboard"],
     queryFn: () => getAdSpendDashboard({ fromDate: new Date(), toDate: new Date() }),
     ...queryClientParams,
   })
 
-  const {
-    data: adSpendReport,
-    isLoading: isLoadingReport,
-  } = useQuery<AdSpendReportResponse | null>({
-    queryKey: reportParams
-      ? [
-        "report",
-        "ad-spend",
-        "users",
-        reportParams.fromDate.toISOString(),
-        reportParams.toDate.toISOString(),
-        reportParams.userIds?.join("-") ?? "all-users",
-        reportParams.adChannelIds?.join("-") ?? "all-channels",
-        "summary",
-      ]
-      : ["report", "ad-spend", "users", "no-params"],
-    enabled: Boolean(reportParams),
-    ...queryClientParams,
-    queryFn: async () => {
-      if (!reportParams) return null
-      return getAdSpendReportByUser(reportParams)
-    },
-  })
+  const { data: adSpendReport, isLoading: isLoadingReport } =
+    useQuery<AdSpendReportResponse | null>({
+      queryKey: reportParams
+        ? [
+            "report",
+            "ad-spend",
+            "users",
+            reportParams.fromDate.toISOString(),
+            reportParams.toDate.toISOString(),
+            reportParams.userIds?.join("-") ?? "all-users",
+            reportParams.adChannelIds?.join("-") ?? "all-channels",
+            "summary",
+          ]
+        : ["report", "ad-spend", "users", "no-params"],
+      enabled: Boolean(reportParams),
+      ...queryClientParams,
+      queryFn: async () => {
+        if (!reportParams) return null
+        return getAdSpendReportByUser(reportParams)
+      },
+    })
 
   if (isLoading) {
     return <AdSpendPageSkeleton />
@@ -189,9 +181,24 @@ export default function AdSpend() {
       {/* Thanh nhỏ hiển thị chi phí quảng cáo (cao ~50px) */}
       <div className="grid grid-cols-3 w-full bg-white border-b border-line shadow px-4 py-content">
         {[
-          { label: "Hôm nay", current: formattedToday, previous: formattedYesterday, trend: dayTrend },
-          { label: "Tuần này", current: formattedWeekCurrent, previous: formattedWeekPrevious, trend: weekTrend },
-          { label: "Tháng này", current: formattedMonthCurrent, previous: formattedMonthPrevious, trend: monthTrend },
+          {
+            label: "Hôm nay",
+            current: formattedToday,
+            previous: formattedYesterday,
+            trend: dayTrend,
+          },
+          {
+            label: "Tuần này",
+            current: formattedWeekCurrent,
+            previous: formattedWeekPrevious,
+            trend: weekTrend,
+          },
+          {
+            label: "Tháng này",
+            current: formattedMonthCurrent,
+            previous: formattedMonthPrevious,
+            trend: monthTrend,
+          },
         ].map((item, idx) => (
           <div
             key={idx}
@@ -209,8 +216,9 @@ export default function AdSpend() {
               </span>
               {item.trend ? (
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${item.trend.isPositive ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
-                    }`}
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                    item.trend.isPositive ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
+                  }`}
                   title={`So với trước: ${item.previous}`}
                 >
                   {item.trend.isPositive ? (

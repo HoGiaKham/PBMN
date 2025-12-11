@@ -17,11 +17,11 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     private readonly prepareTaskData: PrepareTelesalesTaskDataUseCase,
     private readonly updateExistingTask: UpdateExistingTelesalesTaskUseCase,
     private readonly createNewTask: CreateNewTelesalesTaskUseCase,
-  ) { }
+  ) {}
 
   /**
    * Job handler xử lý telesale task từ queue
-   * 
+   *
    * Flow xử lý:
    * 1. Chuẩn bị và validate dữ liệu (phone, metadata, customer, existing task, flow)
    * 2. Nếu có existing task và hợp lệ -> Update task

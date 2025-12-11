@@ -3,10 +3,10 @@
 import { useAdChannelsQuery } from "@/hooks/queries/useAdChannelsQuery"
 import { useUrlState } from "@/hooks/useUrlState"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { LightboxFile } from "@/components/common/modal/MediaLightbox"
+import type { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import FacebookVideosTab from "./FacebookVideosTab"
 import FacebookImagesTab from "./FacebookImagesTab"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 type Props = {
   onPreviewFile: (file: LightboxFile) => void

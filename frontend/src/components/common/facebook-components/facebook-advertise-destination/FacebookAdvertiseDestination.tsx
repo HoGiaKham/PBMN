@@ -2,19 +2,19 @@
 
 import { BASE_LABEL_CLASS } from "@/components/common/form"
 import {
-  AudienceNetworkPosition,
   COMBINE_POSITION_OPTIONS,
   DevicePlatform,
-  FacebookPosition,
-  InstagramPosition,
-  MessengerPosition,
-  PlacementPayload,
   PublisherPlatform,
+  type AudienceNetworkPosition,
+  type FacebookPosition,
+  type InstagramPosition,
+  type MessengerPosition,
+  type PlacementPayload,
 } from "@/features/facebook/types"
 import clsx from "clsx"
 import { memo, useCallback, useEffect, useMemo, useState } from "react"
 import DefaultSelectDropdown from "../../form/dropdown/DefaultSelectDropdown"
-import PlacementModeField, { PlacementMode } from "./FacebookPlacementModeField"
+import PlacementModeField, { type PlacementMode } from "./FacebookPlacementModeField"
 import { PlatformSection } from "./FacebookPlatformSection"
 
 function isManualPlacements(t?: PlacementPayload): boolean {

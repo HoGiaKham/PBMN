@@ -22,12 +22,17 @@ export class OrderItemRepository implements IOrderItemRepository {
     return this.repository.save(item);
   }
 
-  async createMany(data: Partial<OrderItemEntity>[]): Promise<OrderItemEntity[]> {
+  async createMany(
+    data: Partial<OrderItemEntity>[],
+  ): Promise<OrderItemEntity[]> {
     const items = this.repository.create(data);
     return this.repository.save(items);
   }
 
-  async update(id: string, data: Partial<OrderItemEntity>): Promise<OrderItemEntity> {
+  async update(
+    id: string,
+    data: Partial<OrderItemEntity>,
+  ): Promise<OrderItemEntity> {
     await this.repository.update(id, data);
     const updated = await this.repository.findOne({ where: { id } });
     if (!updated) {
@@ -40,4 +45,3 @@ export class OrderItemRepository implements IOrderItemRepository {
     await this.repository.delete({ orderId });
   }
 }
-

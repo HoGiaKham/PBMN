@@ -15,7 +15,9 @@ export class DetermineInitialStatusUseCase {
   /**
    * Execute use case: Xác định initial status từ flow config
    */
-  async execute(dto: DetermineInitialStatusDto): Promise<InitialStatusResult | null> {
+  async execute(
+    dto: DetermineInitialStatusDto,
+  ): Promise<InitialStatusResult | null> {
     const { flowId, isExistingCustomer } = dto;
 
     // Load flow nếu có flowId
@@ -58,4 +60,3 @@ export class DetermineInitialStatusUseCase {
     return statusItem;
   }
 }
-

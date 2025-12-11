@@ -35,16 +35,40 @@ export class OrderItemEntity extends BaseSnowflakeEntity {
   @Column({ type: "decimal", precision: 15, scale: 2, name: "total" })
   total: number; // Thành tiền (quantity * price)
 
-  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, name: "weight" })
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    name: "weight",
+  })
   weight: number; // Khối lượng (gram)
 
-  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, name: "length" })
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    name: "length",
+  })
   length: number; // Chiều dài (cm)
 
-  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, name: "width" })
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    name: "width",
+  })
   width: number; // Chiều rộng (cm)
 
-  @Column({ type: "decimal", precision: 10, scale: 2, default: 0, name: "height" })
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    name: "height",
+  })
   height: number; // Chiều cao (cm)
 
   @Column({ nullable: true, name: "image_url" })

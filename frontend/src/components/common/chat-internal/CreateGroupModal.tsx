@@ -1,22 +1,22 @@
-"use client";
+"use client"
 
-import { MiniPresence } from "@/components/common/animations/MiniPresence";
-import { LuX as Close } from "react-icons/lu";
-import clsx from "clsx";
-import { ChatMemberSummary } from "@/features/chat-internal/types/chat-internal.types";
+import { MiniPresence } from "@/components/common/animations/MiniPresence"
+import { LuX as Close } from "react-icons/lu"
+import clsx from "clsx"
+import type { ChatMemberSummary } from "@/features/chat-internal/types/chat-internal.types"
 
 interface CreateGroupModalProps {
-  open: boolean;
-  groupName: string;
-  onGroupNameChange: (value: string) => void;
-  searchTerm: string;
-  onSearchTermChange: (value: string) => void;
-  members: ChatMemberSummary[];
-  selectedIds: string[];
-  onToggleMember: (id: string) => void;
-  isLoading: boolean;
-  onSubmit: () => void;
-  onClose: () => void;
+  open: boolean
+  groupName: string
+  onGroupNameChange: (value: string) => void
+  searchTerm: string
+  onSearchTermChange: (value: string) => void
+  members: ChatMemberSummary[]
+  selectedIds: string[]
+  onToggleMember: (id: string) => void
+  isLoading: boolean
+  onSubmit: () => void
+  onClose: () => void
 }
 
 export default function CreateGroupModal({
@@ -59,7 +59,7 @@ export default function CreateGroupModal({
                 {
                   "presence-scale--enter": state === "enter",
                   "presence-scale--exit": state === "exit",
-                }
+                },
               )}
               onTransitionEnd={onTransitionEnd}
             >
@@ -99,7 +99,7 @@ export default function CreateGroupModal({
                       </div>
                     ) : (
                       members.map((member) => {
-                        const checked = selectedIds.includes(member.id);
+                        const checked = selectedIds.includes(member.id)
                         return (
                           <label
                             key={member.id}
@@ -123,7 +123,7 @@ export default function CreateGroupModal({
                               )}
                             </div>
                           </label>
-                        );
+                        )
                       })
                     )}
                   </div>
@@ -152,6 +152,5 @@ export default function CreateGroupModal({
         )}
       </MiniPresence>
     </>
-  );
+  )
 }
-

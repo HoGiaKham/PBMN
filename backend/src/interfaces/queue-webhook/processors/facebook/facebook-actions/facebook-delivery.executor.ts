@@ -12,7 +12,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
   constructor(
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookProducer: FacebookWebhookProducer,
-  ) { }
+  ) {}
 
   async execute(payload: {
     messaging: any;
@@ -132,5 +132,3 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     };
   }
 }
-
-

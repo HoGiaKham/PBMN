@@ -10,7 +10,7 @@ import {
   deleteWorkflow,
   runWorkflow,
 } from "@/features/workflow/services/workflow.service"
-import { MyEdgeData, Workflow } from "@/features/workflow/types"
+import type { MyEdgeData, Workflow } from "@/features/workflow/types"
 import {
   LuAlarmClockPlus as AlarmClockPlus,
   LuRocket as Rocket,

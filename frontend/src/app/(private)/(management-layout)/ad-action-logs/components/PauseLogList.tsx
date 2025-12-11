@@ -1,6 +1,6 @@
 "use client"
 
-import { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
+import type { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
 import { LuCircleCheck, LuCircleX, LuFileText } from "react-icons/lu"
 
 type Props = {

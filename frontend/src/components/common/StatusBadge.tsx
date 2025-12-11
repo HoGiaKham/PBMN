@@ -32,13 +32,7 @@ const variantStyles: Record<Variant, { classes: string; label: string }> = {
 
 export default function StatusBadge({ variant, label, className }: StatusBadgeProps) {
   return (
-    <span
-      className={clsx(
-        "badge",
-        variantStyles[variant].classes,
-        className,
-      )}
-    >
+    <span className={clsx("badge", variantStyles[variant].classes, className)}>
       {label || variantStyles[variant].label}
     </span>
   )

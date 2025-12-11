@@ -2,7 +2,13 @@ import { Injectable, Inject } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
-import { ShippingMethod, OrderStatus, ShipmentStatus, ShippingProvider, ShipmentHistorySource } from "src/shared/enums/order.enums";
+import {
+  ShippingMethod,
+  OrderStatus,
+  ShipmentStatus,
+  ShippingProvider,
+  ShipmentHistorySource,
+} from "src/shared/enums/order.enums";
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderShipmentItemEntity } from "../../domain/entities/order-shipment-item.entity";
 import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment-history.entity";
@@ -10,7 +16,11 @@ import { OrderEntity } from "../../domain/entities/order.entity";
 import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
 import { CreateOrUpdateShipmentDto } from "../dto/create-or-update-shipment.dto";
 import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
-import { ShipmentHistoryAction, ShipmentHistoryLogMessage, formatShipmentHistoryMessage } from "../utils/shipment-history-log-messages.utils";
+import {
+  ShipmentHistoryAction,
+  ShipmentHistoryLogMessage,
+  formatShipmentHistoryMessage,
+} from "../utils/shipment-history-log-messages.utils";
 
 /**
  * Use-case để tạo hoặc cập nhật vận đơn
@@ -24,12 +34,14 @@ export class CreateOrUpdateShipmentUseCase {
     private readonly dataSource: DataSource,
     @Inject(ShippingProviderFactory)
     private readonly shippingFactory: ShippingProviderFactory,
-  ) { }
+  ) {}
 
   /**
    * Map CreateOrUpdateShipmentDto sang CreateShipmentPayload
    */
-  private mapDtoToPayload(dto: CreateOrUpdateShipmentDto): CreateShipmentPayload {
+  private mapDtoToPayload(
+    dto: CreateOrUpdateShipmentDto,
+  ): CreateShipmentPayload {
     return {
       orderId: dto.orderId,
       items: dto.items,
@@ -47,7 +59,10 @@ export class CreateOrUpdateShipmentUseCase {
     };
   }
 
-  async execute(userId: string, dto: CreateOrUpdateShipmentDto): Promise<OrderShipmentEntity> {
+  async execute(
+    userId: string,
+    dto: CreateOrUpdateShipmentDto,
+  ): Promise<OrderShipmentEntity> {
     return this.dataSource.transaction(async (manager) => {
       const orderRepo = manager.getRepository(OrderEntity);
       const shipmentRepo = manager.getRepository(OrderShipmentEntity);
@@ -61,10 +76,12 @@ export class CreateOrUpdateShipmentUseCase {
         throw new Error(`Order with id ${dto.orderId} not found`);
       }
 
-      if(order.orderStatus !== OrderStatus.CONFIRMED && order.orderStatus !== OrderStatus.CANCELLED) {
+      if (
+        order.orderStatus !== OrderStatus.CONFIRMED &&
+        order.orderStatus !== OrderStatus.CANCELLED
+      ) {
         throw new Error(`Order with id ${dto.orderId} is not confirmed or new`);
       }
-
 
       // 2. Get integration config (không cần cho INTERNAL)
       let config: IntegrationConfigEntity | null = null;
@@ -74,7 +91,9 @@ export class CreateOrUpdateShipmentUseCase {
         }
         config = await configRepo.findOne({ where: { id: dto.configId } });
         if (!config) {
-          throw new Error(`Integration config with id ${dto.configId} not found`);
+          throw new Error(
+            `Integration config with id ${dto.configId} not found`,
+          );
         }
       }
 
@@ -83,24 +102,26 @@ export class CreateOrUpdateShipmentUseCase {
       let existingShipment: OrderShipmentEntity | null = null;
 
       if (isUpdate) {
-        existingShipment = await shipmentRepo.findOne({ where: { id: dto.shipmentId! } });
+        existingShipment = await shipmentRepo.findOne({
+          where: { id: dto.shipmentId! },
+        });
         if (!existingShipment) {
           throw new Error(`Shipment with id ${dto.shipmentId} not found`);
         }
 
-      //   // Cancel old shipment if it has tracking number and we're sending to provider
-      //   if (dto.isSendProvider && existingShipment.trackingNumber && existingShipment.shippingProvider) {
-      //     try {
-      //       const shippingProvider = this.shippingFactory.getProviderByEnum(existingShipment.shippingProvider);
-      //       await shippingProvider.cancelShipment({
-      //         trackingCode: existingShipment.trackingNumber,
-      //         configId: existingShipment.metadata?.configId || dto.configId,
-      //         metadata: existingShipment.metadata,
-      //       });
-      //     } catch (error) {
-      //       console.error("Failed to cancel old shipment:", error);
-      //     }
-      //   }
+        //   // Cancel old shipment if it has tracking number and we're sending to provider
+        //   if (dto.isSendProvider && existingShipment.trackingNumber && existingShipment.shippingProvider) {
+        //     try {
+        //       const shippingProvider = this.shippingFactory.getProviderByEnum(existingShipment.shippingProvider);
+        //       await shippingProvider.cancelShipment({
+        //         trackingCode: existingShipment.trackingNumber,
+        //         configId: existingShipment.metadata?.configId || dto.configId,
+        //         metadata: existingShipment.metadata,
+        //       });
+        //     } catch (error) {
+        //       console.error("Failed to cancel old shipment:", error);
+        //     }
+        //   }
       }
 
       // 4. Map DTO to Payload (for future use when sending to provider)
@@ -111,7 +132,9 @@ export class CreateOrUpdateShipmentUseCase {
       let finalStatus = ShipmentStatus.DRAFT;
 
       if (dto.isSendProvider && dto.provider !== ShippingProvider.INTERNAL) {
-        const shippingProvider = this.shippingFactory.getProviderByEnum(dto.provider);
+        const shippingProvider = this.shippingFactory.getProviderByEnum(
+          dto.provider,
+        );
         if (!shippingProvider) {
           throw new Error(`Shipping provider ${dto.provider} is not available`);
         }
@@ -126,7 +149,10 @@ export class CreateOrUpdateShipmentUseCase {
       // 6. Create or update shipment entity
       const shipmentData = {
         orderId: dto.orderId,
-        trackingNumber: shipmentResult?.trackingCode || existingShipment?.trackingNumber || undefined,
+        trackingNumber:
+          shipmentResult?.trackingCode ||
+          existingShipment?.trackingNumber ||
+          undefined,
         shippingProvider: dto.provider,
         shippingMethod: dto.shippingMethod || ShippingMethod.STANDARD,
         status: finalStatus,
@@ -145,9 +171,13 @@ export class CreateOrUpdateShipmentUseCase {
 
       if (isUpdate) {
         await shipmentRepo.update(dto.shipmentId!, shipmentData);
-        const updatedShipment = await shipmentRepo.findOne({ where: { id: dto.shipmentId! } });
+        const updatedShipment = await shipmentRepo.findOne({
+          where: { id: dto.shipmentId! },
+        });
         if (!updatedShipment) {
-          throw new Error(`Shipment with id ${dto.shipmentId} not found after update`);
+          throw new Error(
+            `Shipment with id ${dto.shipmentId} not found after update`,
+          );
         }
         shipment = updatedShipment;
       } else {
@@ -184,23 +214,31 @@ export class CreateOrUpdateShipmentUseCase {
       await shipmentItemRepo.save(shipmentItemsToCreate);
 
       // 8. Create history entry
-      const action = isUpdate ? ShipmentHistoryAction.UPDATED : ShipmentHistoryAction.CREATED;
+      const action = isUpdate
+        ? ShipmentHistoryAction.UPDATED
+        : ShipmentHistoryAction.CREATED;
       let description: string;
-      
+
       if (dto.isSendProvider && shipmentResult?.trackingCode) {
         description = isUpdate
-          ? formatShipmentHistoryMessage(ShipmentHistoryLogMessage.SHIPMENT_UPDATED_AND_SENT, {
-              trackingCode: shipmentResult.trackingCode,
-            })
-          : formatShipmentHistoryMessage(ShipmentHistoryLogMessage.SHIPMENT_CREATED_AND_SENT, {
-              trackingCode: shipmentResult.trackingCode,
-            });
+          ? formatShipmentHistoryMessage(
+              ShipmentHistoryLogMessage.SHIPMENT_UPDATED_AND_SENT,
+              {
+                trackingCode: shipmentResult.trackingCode,
+              },
+            )
+          : formatShipmentHistoryMessage(
+              ShipmentHistoryLogMessage.SHIPMENT_CREATED_AND_SENT,
+              {
+                trackingCode: shipmentResult.trackingCode,
+              },
+            );
       } else {
         description = isUpdate
           ? ShipmentHistoryLogMessage.SHIPMENT_UPDATED_DRAFT
           : ShipmentHistoryLogMessage.SHIPMENT_CREATED_DRAFT;
       }
-      
+
       const historyEntry = historyRepo.create({
         shipmentId: shipment.id,
         action,
@@ -208,7 +246,8 @@ export class CreateOrUpdateShipmentUseCase {
         newStatus: finalStatus,
         description,
         changes: {
-          trackingNumber: shipmentResult?.trackingCode || existingShipment?.trackingNumber,
+          trackingNumber:
+            shipmentResult?.trackingCode || existingShipment?.trackingNumber,
           provider: dto.provider,
           configId: dto.configId,
           shopId: dto.providerMetadata?.shopId,
@@ -229,7 +268,10 @@ export class CreateOrUpdateShipmentUseCase {
       if (dto.isSendProvider) {
         // Nếu gửi sang provider, update order status
         // Khi order status là CONFIRMED hoặc CANCELLED → chuyển sang PENDING_SHIPMENT
-        if (order.orderStatus === OrderStatus.CONFIRMED || order.orderStatus === OrderStatus.CANCELLED) {
+        if (
+          order.orderStatus === OrderStatus.CONFIRMED ||
+          order.orderStatus === OrderStatus.CANCELLED
+        ) {
           orderUpdates.orderStatus = OrderStatus.PENDING_SHIPMENT;
         }
       }
@@ -242,11 +284,12 @@ export class CreateOrUpdateShipmentUseCase {
         relations: ["items"],
       });
       if (!shipmentWithItems) {
-        throw new Error(`Shipment with id ${shipment.id} not found after creation`);
+        throw new Error(
+          `Shipment with id ${shipment.id} not found after creation`,
+        );
       }
 
       return shipmentWithItems;
     });
   }
 }
-

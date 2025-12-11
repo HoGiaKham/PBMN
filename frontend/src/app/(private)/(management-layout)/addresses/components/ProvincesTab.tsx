@@ -1,11 +1,12 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
-import { AddressMapping, deleteProvince, getProvinces, Province } from "@/features/address"
+import { deleteProvince, getProvinces } from "@/features/address"
+import type { AddressMapping, Province } from "@/features/address"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { getProviderName } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
@@ -28,14 +29,26 @@ interface ProvincesTabProps {
   createTrigger?: number
 }
 
-export default function ProvincesTab({ page, search, onPageChange, onSearchChange, onNavigateToDistricts, createTrigger }: ProvincesTabProps) {
+export default function ProvincesTab({
+  page,
+  search,
+  onPageChange,
+  onSearchChange,
+  onNavigateToDistricts,
+  createTrigger,
+}: ProvincesTabProps) {
   const [isFormModalOpen, setIsFormModalOpen] = useState(false)
   const [isMappingModalOpen, setIsMappingModalOpen] = useState(false)
   const [selected, setSelected] = useState<Province | undefined>(undefined)
 
-  const { data: provincesPaginated, isLoading, refetch } = useQuery({
+  const {
+    data: provincesPaginated,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["addresses", "provinces", "paginated", page, search],
-    queryFn: () => getProvinces({ page, limit: 20, search: search || undefined, includeMappings: true }),
+    queryFn: () =>
+      getProvinces({ page, limit: 20, search: search || undefined, includeMappings: true }),
     ...queryClientParams,
   })
 
@@ -260,4 +273,3 @@ export default function ProvincesTab({ page, search, onPageChange, onSearchChang
     </>
   )
 }
-

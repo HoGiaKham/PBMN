@@ -5,7 +5,7 @@ import { permissionsCache } from "@/lib/cache/permissions-cache"
 /**
  * API Route để middleware lấy permissions từ backend
  * Route này được gọi internal bởi middleware
- * 
+ *
  * Cache strategy:
  * - Check in-memory cache first (by user ID)
  * - If not cached, fetch from backend
@@ -34,14 +34,15 @@ export async function GET(request: NextRequest) {
             headers: {
               "Cache-Control": "private, max-age=300",
             },
-          }
+          },
         )
       }
     }
 
     // Get API_BASE_URL from environment variable
-    const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || process.env.API_BASE_URL || "http://localhost:3001"
-    
+    const API_BASE_URL =
+      process.env.NEXT_PUBLIC_API_BASE_URL || process.env.API_BASE_URL || "http://localhost:3001"
+
     // Fetch permissions from backend
     const response = await fetch(`${API_BASE_URL}/auth/me`, {
       method: "GET",
@@ -73,11 +74,10 @@ export async function GET(request: NextRequest) {
           // Cache for 5 minutes
           "Cache-Control": "private, max-age=300, stale-while-revalidate=60",
         },
-      }
+      },
     )
   } catch (error) {
     console.error("Error fetching permissions:", error)
     return NextResponse.json({ permissions: [] }, { status: 200 })
   }
 }
-

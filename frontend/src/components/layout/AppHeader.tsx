@@ -7,6 +7,7 @@ import { useLogout } from "@/hooks/useLogout"
 import clsx from "clsx"
 import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import { useRouter } from "next/navigation"
+import type { Route } from "next"
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
   LuKeyRound as KeyRound,
@@ -15,7 +16,7 @@ import {
   LuUserRound as UserRound,
 } from "react-icons/lu"
 import AppNotification from "./AppNotification"
-import { MenuItem, menuItems } from "./AppSidebarMenu"
+import { type MenuItem, menuItems } from "./AppSidebarMenu"
 import AppChat from "../common/chat-internal/AppChat"
 
 export default function AppHeader() {
@@ -95,7 +96,7 @@ export default function AppHeader() {
   }
 
   const handleSelectSuggestion = (href: string) => {
-    router.push(href)
+    router.push(href as Route)
     setSearchQuery("")
     setShowSuggestions(false)
   }
@@ -205,7 +206,7 @@ function UserDropdown() {
 
   const handleChangePassword = () => {
     setOpen(false)
-    router.push("/change-password")
+    router.push("/change-password" as Route)
   }
   const handleLogoutClick = async () => {
     setOpen(false)
@@ -214,11 +215,7 @@ function UserDropdown() {
 
   return (
     <div className="relative" ref={dropdownRef}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="flex items-center"
-      >
+      <button type="button" onClick={() => setOpen((v) => !v)} className="flex items-center">
         <div className="w-[38px] h-[38px] rounded-df bg-gradient-to-br from-slate-700 to-slate-900 text-white flex items-center justify-center shrink-0 shadow-md">
           <UserRound size={20} />
         </div>
@@ -232,7 +229,7 @@ function UserDropdown() {
               {
                 "presence-slide-top--enter": state === "enter",
                 "presence-slide-top--exit": state === "exit",
-              }
+              },
             )}
             onTransitionEnd={onTransitionEnd}
           >

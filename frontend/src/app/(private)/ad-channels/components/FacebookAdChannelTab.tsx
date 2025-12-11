@@ -1,14 +1,14 @@
 "use client"
 
-import { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
-import { TableConfig, TableConfigSourceEnum } from "@/features/table-config/types"
+import type { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
+import { TableConfigSourceEnum, type TableConfig } from "@/features/table-config/types"
 import clsx from "clsx"
 import {
   LuFolderKanban as FolderKanban,
   LuLayoutDashboard as LayoutDashboard,
   LuSquareKanban as SquareKanban,
 } from "react-icons/lu"
-import { ReactNode, useCallback, useMemo, useState } from "react"
+import { type ReactNode, useCallback, useMemo, useState } from "react"
 import { ActiveTableConfigProvider, useActiveTableConfig } from "../provider.active-config"
 import { useAdChannels } from "../provider.ad-channels" // <-- import provider bạn vừa sửa
 import TableConfigDropdown from "./dropdowns/TableConfigDropdown"

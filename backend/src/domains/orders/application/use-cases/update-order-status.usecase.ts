@@ -1,20 +1,36 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { OrderStatus, ShipmentStatus, ShipmentHistorySource } from "src/shared/enums/order.enums";
+import {
+  OrderStatus,
+  ShipmentStatus,
+  ShipmentHistorySource,
+} from "src/shared/enums/order.enums";
 import { DataSource, EntityManager } from "typeorm";
 import { OrderEntity } from "../../domain/entities/order.entity";
 import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 import { UpdateOrderStatusDto } from "../dto/update-order-status.dto";
-import { OrderHistoryAction, OrderHistoryLogMessage, formatOrderHistoryMessage } from "../utils/order-history-log-messages.utils";
+import {
+  OrderHistoryAction,
+  OrderHistoryLogMessage,
+  formatOrderHistoryMessage,
+} from "../utils/order-history-log-messages.utils";
 
 @Injectable()
 export class UpdateOrderStatusUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
-  async execute(id: string, userId: string, dto: UpdateOrderStatusDto): Promise<OrderEntity> {
+  async execute(
+    id: string,
+    userId: string,
+    dto: UpdateOrderStatusDto,
+  ): Promise<OrderEntity> {
     return await this.dataSource.transaction(async (manager: EntityManager) => {
       // Query order trong transaction context để đảm bảo đọc được data mới nhất
       const orderRepo = manager.getRepository(OrderEntity);
@@ -27,7 +43,10 @@ export class UpdateOrderStatusUseCase {
         throw new NotFoundException(`Order with id ${id} not found`);
       }
 
-      if (dto.orderStatus === OrderStatus.NEW && order.currentShipment?.status !== ShipmentStatus.DRAFT) {
+      if (
+        dto.orderStatus === OrderStatus.NEW &&
+        order.currentShipment?.status !== ShipmentStatus.DRAFT
+      ) {
         throw new BadRequestException(`Đơn hàng hiện tại đã được vận đơn.`);
       }
 
@@ -41,7 +60,9 @@ export class UpdateOrderStatusUseCase {
       // Query lại order trong transaction context để đảm bảo trả về data đã update
       const updatedOrder = await orderRepo.findOne({ where: { id } });
       if (!updatedOrder) {
-        throw new NotFoundException(`Order with id ${id} not found after update`);
+        throw new NotFoundException(
+          `Order with id ${id} not found after update`,
+        );
       }
 
       // Ghi log thay đổi trạng thái
@@ -50,17 +71,20 @@ export class UpdateOrderStatusUseCase {
         where: { id },
         select: ["id", "orderNumber"],
       });
-      
+
       await orderHistoryRepo.save(
         orderHistoryRepo.create({
           orderId: id,
           action: OrderHistoryAction.STATUS_CHANGED,
           oldStatus: order.orderStatus,
           newStatus: dto.orderStatus,
-          description: formatOrderHistoryMessage(OrderHistoryLogMessage.STATUS_CHANGED, {
-            oldStatus: order.orderStatus,
-            newStatus: dto.orderStatus,
-          }),
+          description: formatOrderHistoryMessage(
+            OrderHistoryLogMessage.STATUS_CHANGED,
+            {
+              oldStatus: order.orderStatus,
+              newStatus: dto.orderStatus,
+            },
+          ),
           changes: {
             orderNumber: orderWithNumber?.orderNumber,
             previousStatus: order.orderStatus,
@@ -75,4 +99,3 @@ export class UpdateOrderStatusUseCase {
     });
   }
 }
-

@@ -41,11 +41,7 @@ export default function OrderShippingModal({
   }
 
   return (
-    <Modal
-      isOpen={open}
-      onClose={onClose}
-      title={title}
-    >
+    <Modal isOpen={open} onClose={onClose} title={title}>
       <OrderShipmentForm
         orderId={orderId}
         configs={shippingConfigs}

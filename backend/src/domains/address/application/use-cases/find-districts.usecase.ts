@@ -18,7 +18,9 @@ export class FindDistrictsUseCase {
     private readonly mappingLoaderService: AddressMappingLoaderService,
   ) {}
 
-  async execute(dto?: FindDistrictsQueryDto | string): Promise<PaginatedResult<DistrictEntity> | DistrictEntity[]> {
+  async execute(
+    dto?: FindDistrictsQueryDto | string,
+  ): Promise<PaginatedResult<DistrictEntity> | DistrictEntity[]> {
     // Legacy: Nếu dto là string (provinceId)
     if (typeof dto === "string") {
       const provinceId = dto;
@@ -27,7 +29,8 @@ export class FindDistrictsUseCase {
       }
 
       // Thử lấy từ cache trước
-      const cached = await this.cacheService.getDistrictsByProvinceId(provinceId);
+      const cached =
+        await this.cacheService.getDistrictsByProvinceId(provinceId);
       const cachedArray = Object.values(cached);
       if (cachedArray.length > 0) {
         return cachedArray;
@@ -48,7 +51,10 @@ export class FindDistrictsUseCase {
     }
 
     // New: Nếu có pagination/search/includeMappings
-    if (dto && (dto.page || dto.search || dto.includeMappings || dto.provinceId)) {
+    if (
+      dto &&
+      (dto.page || dto.search || dto.includeMappings || dto.provinceId)
+    ) {
       const result = await this.repository.findAllPaginated({
         provinceId: dto.provinceId,
         search: dto.search,
@@ -68,4 +74,3 @@ export class FindDistrictsUseCase {
     return this.repository.findAll();
   }
 }
-

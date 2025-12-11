@@ -56,7 +56,7 @@ export class ProductsController {
 
   /**
    * Lấy danh sách products với phân trang và filter
-   * 
+   *
    * @route GET /products
    * @query GetProductDto - Các tham số filter và phân trang
    * @query categoryId - ID của danh mục sản phẩm (optional)
@@ -64,7 +64,7 @@ export class ProductsController {
    * @query page - Số trang (mặc định: 1)
    * @query limit - Số lượng items mỗi trang (mặc định: 20)
    * @returns Danh sách products với phân trang (PaginatedResult<ProductEntity>)
-   * 
+   *
    * @example
    * GET /products?categoryId=xxx&page=1&limit=20
    * GET /products?search=phân bón&page=1&limit=10
@@ -76,12 +76,12 @@ export class ProductsController {
 
   /**
    * Lấy thông tin chi tiết product theo ID
-   * 
+   *
    * @route GET /products/:id
    * @param id - ID của product (UUID)
    * @returns Product với đầy đủ thông tin bao gồm category
    * @throws NotFoundException nếu product không tồn tại
-   * 
+   *
    * @example
    * GET /products/123e4567-e89b-12d3-a456-426614174000
    */
@@ -92,7 +92,7 @@ export class ProductsController {
 
   /**
    * Tạo product mới
-   * 
+   *
    * @route POST /products
    * @body CreateProductDto - Thông tin product cần tạo
    * @body name - Tên sản phẩm (required)
@@ -108,7 +108,7 @@ export class ProductsController {
    * @body isActive - Trạng thái hoạt động (optional, mặc định: true)
    * @returns Product đã được tạo
    * @throws NotFoundException nếu categoryId không tồn tại
-   * 
+   *
    * @example
    * POST /products
    * {
@@ -126,13 +126,13 @@ export class ProductsController {
 
   /**
    * Cập nhật thông tin product
-   * 
+   *
    * @route PUT /products/:id
    * @param id - ID của product cần cập nhật (UUID)
    * @body UpdateProductDto - Thông tin product cần cập nhật (tất cả fields đều optional)
    * @returns Product đã được cập nhật
    * @throws NotFoundException nếu product hoặc categoryId không tồn tại
-   * 
+   *
    * @example
    * PUT /products/123e4567-e89b-12d3-a456-426614174000
    * {
@@ -147,12 +147,12 @@ export class ProductsController {
 
   /**
    * Xóa product
-   * 
+   *
    * @route DELETE /products/:id
    * @param id - ID của product cần xóa (UUID)
    * @returns { success: true }
    * @throws NotFoundException nếu product không tồn tại
-   * 
+   *
    * @example
    * DELETE /products/123e4567-e89b-12d3-a456-426614174000
    */
@@ -166,14 +166,14 @@ export class ProductsController {
 
   /**
    * Lấy danh sách product categories với phân trang và filter
-   * 
+   *
    * @route GET /products/categories/all
    * @query GetProductCategoryDto - Các tham số filter và phân trang
    * @query search - Từ khóa tìm kiếm (tên, mô tả category) (optional)
    * @query page - Số trang (mặc định: 1)
    * @query limit - Số lượng items mỗi trang (mặc định: 20)
    * @returns Danh sách categories với phân trang (PaginatedResult<ProductCategoryEntity>)
-   * 
+   *
    * @example
    * GET /products/categories/all?page=1&limit=20
    * GET /products/categories/all?search=phân bón
@@ -185,12 +185,12 @@ export class ProductsController {
 
   /**
    * Lấy thông tin chi tiết product category theo ID
-   * 
+   *
    * @route GET /products/categories/:id
    * @param id - ID của category (UUID)
    * @returns ProductCategory với đầy đủ thông tin
    * @throws NotFoundException nếu category không tồn tại
-   * 
+   *
    * @example
    * GET /products/categories/123e4567-e89b-12d3-a456-426614174000
    */
@@ -201,14 +201,14 @@ export class ProductsController {
 
   /**
    * Tạo product category mới
-   * 
+   *
    * @route POST /products/categories
    * @body CreateProductCategoryDto - Thông tin category cần tạo
    * @body name - Tên danh mục (required, phải unique)
    * @body description - Mô tả danh mục (optional)
    * @returns ProductCategory đã được tạo
    * @throws ConflictException nếu tên category đã tồn tại
-   * 
+   *
    * @example
    * POST /products/categories
    * {
@@ -223,14 +223,14 @@ export class ProductsController {
 
   /**
    * Cập nhật thông tin product category
-   * 
+   *
    * @route PUT /products/categories/:id
    * @param id - ID của category cần cập nhật (UUID)
    * @body UpdateProductCategoryDto - Thông tin category cần cập nhật (tất cả fields đều optional)
    * @returns ProductCategory đã được cập nhật
    * @throws NotFoundException nếu category không tồn tại
    * @throws ConflictException nếu tên mới đã tồn tại
-   * 
+   *
    * @example
    * PUT /products/categories/123e4567-e89b-12d3-a456-426614174000
    * {
@@ -248,12 +248,12 @@ export class ProductsController {
 
   /**
    * Xóa product category
-   * 
+   *
    * @route DELETE /products/categories/:id
    * @param id - ID của category cần xóa (UUID)
    * @returns { success: true }
    * @throws NotFoundException nếu category không tồn tại
-   * 
+   *
    * @example
    * DELETE /products/categories/123e4567-e89b-12d3-a456-426614174000
    */
@@ -268,7 +268,7 @@ export class ProductsController {
   /**
    * Nhập hàng vào kho (tăng số lượng sản phẩm)
    * Sử dụng transaction để đảm bảo tính nhất quán dữ liệu
-   * 
+   *
    * @route POST /products/import
    * @body ImportProductsDto - Danh sách sản phẩm cần nhập hàng
    * @body items - Mảng các sản phẩm cần nhập (required)
@@ -281,7 +281,7 @@ export class ProductsController {
    * @returns totalImported - Tổng số lượng đã nhập
    * @throws NotFoundException nếu sản phẩm không tồn tại
    * @throws BadRequestException nếu sản phẩm không active hoặc danh sách rỗng
-   * 
+   *
    * @example
    * POST /products/import
    * {
@@ -300,7 +300,7 @@ export class ProductsController {
   /**
    * Trừ số lượng của một list products (transaction)
    * Đảm bảo tính atomicity - nếu một sản phẩm không đủ số lượng, toàn bộ transaction sẽ rollback
-   * 
+   *
    * @route POST /products/deduct-quantity
    * @body DeductProductsQuantityDto - Danh sách sản phẩm cần trừ số lượng
    * @body items - Mảng các sản phẩm cần trừ số lượng (required)
@@ -312,7 +312,7 @@ export class ProductsController {
    * @returns totalDeducted - Tổng số lượng đã trừ
    * @throws NotFoundException nếu sản phẩm không tồn tại
    * @throws BadRequestException nếu sản phẩm không active, không đủ số lượng hoặc danh sách rỗng
-   * 
+   *
    * @example
    * POST /products/deduct-quantity
    * {
@@ -329,7 +329,7 @@ export class ProductsController {
 
   /**
    * Kiểm tra số lượng tồn kho của một list products
-   * 
+   *
    * @route POST /products/check-stock
    * @body CheckProductsStockDto - Danh sách ID sản phẩm cần kiểm tra
    * @body productIds - Mảng ID của các sản phẩm cần kiểm tra (required)
@@ -339,7 +339,7 @@ export class ProductsController {
    * @returns [].currentQuantity - Số lượng hiện có
    * @returns [].isAvailable - Trạng thái có sẵn (active và quantity > 0)
    * @throws NotFoundException nếu sản phẩm không tồn tại
-   * 
+   *
    * @example
    * POST /products/check-stock
    * {

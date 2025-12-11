@@ -54,4 +54,3 @@ export async function updateProductCategory(
 export async function deleteProductCategory(id: string): Promise<void> {
   return httpRequest(`/products/categories/${id}`, { method: "DELETE" })
 }
-

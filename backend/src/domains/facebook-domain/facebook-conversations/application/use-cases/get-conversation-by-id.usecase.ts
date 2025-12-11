@@ -17,4 +17,3 @@ export class GetConversationByIdUseCase {
     return this.conversationRepo.findOne({ where: { id } });
   }
 }
-

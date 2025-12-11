@@ -14,12 +14,14 @@ export class CheckProductsStockUseCase {
     private readonly productRepository: IProductRepository,
   ) {}
 
-  async execute(dto: CheckProductsStockDto): Promise<Array<{
-    productId: string;
-    productName: string;
-    currentQuantity: number;
-    isAvailable: boolean;
-  }>> {
+  async execute(dto: CheckProductsStockDto): Promise<
+    Array<{
+      productId: string;
+      productName: string;
+      currentQuantity: number;
+      isAvailable: boolean;
+    }>
+  > {
     if (!dto.productIds || dto.productIds.length === 0) {
       return [];
     }
@@ -33,7 +35,7 @@ export class CheckProductsStockUseCase {
 
     for (const productId of dto.productIds) {
       const product = await this.productRepository.findById(productId);
-      
+
       if (!product) {
         throw new NotFoundException(`Product with id ${productId} not found`);
       }
@@ -49,4 +51,3 @@ export class CheckProductsStockUseCase {
     return results;
   }
 }
-

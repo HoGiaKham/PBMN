@@ -2,8 +2,9 @@
 
 import { ChannelContext } from "@/context/ChannelContext"
 import { getAllChannels } from "@/features/channel/services/channel-service"
-import { Channel } from "@/features/channel/types"
-import { ReactNode, useEffect, useState } from "react"
+import type { Channel } from "@/features/channel/types"
+import type { ReactNode } from "react"
+import { useEffect, useState } from "react"
 
 export default function Layout({ children }: { children: ReactNode }) {
   const [channels, setChannels] = useState<Channel[]>([])

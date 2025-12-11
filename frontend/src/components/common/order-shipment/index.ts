@@ -4,7 +4,6 @@ export type {
   Order,
   IntegrationConfig,
   ShipmentSubmitPayload,
-  GhnShop
+  GhnShop,
 } from "./types"
 export { useOrderShipmentContext } from "./context/OrderShipmentContext"
-

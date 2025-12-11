@@ -1,8 +1,8 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult, PaginatedResult } from "@/lib/shared/types"
-import { CreateUserRequestDto } from "../dto/create-user.dto"
-import { FilterUserRequestDto, UpdateUserRequestDto } from "../dto"
-import { User } from "../types"
+import type { HttpResult, PaginatedResult } from "@/lib/shared/types"
+import type { CreateUserRequestDto } from "../dto/create-user.dto"
+import type { FilterUserRequestDto, UpdateUserRequestDto } from "../dto"
+import type { User } from "../types"
 
 /**
  * Gọi API danh sách người dùng với phân trang

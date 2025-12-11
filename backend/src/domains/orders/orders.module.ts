@@ -120,4 +120,4 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     CheckCustomerHasOrderUseCase,
   ],
 })
-export class OrdersModule { }
+export class OrdersModule {}

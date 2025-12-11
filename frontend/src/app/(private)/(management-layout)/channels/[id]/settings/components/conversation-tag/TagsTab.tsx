@@ -4,7 +4,7 @@ import IconButton from "@/components/common/button/IconButton"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import {
   createTag,
   deleteTag,
@@ -320,7 +320,7 @@ export default function TagsTab({ channel }: Props) {
                     key={tag.id}
                     tag={tag}
                     index={index}
-                isSelected={selectedIds.has(String(tag.id))}
+                    isSelected={selectedIds.has(String(tag.id))}
                     isEditing={editingId === tag.id}
                     editingName={editingName}
                     onToggleSelect={toggleSelect}

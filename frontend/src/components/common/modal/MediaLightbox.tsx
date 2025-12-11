@@ -2,7 +2,8 @@
 
 import { useEffect, useId } from "react"
 import { useOverlayStack } from "@/hooks/useOverlayStack"
-import Lightbox, { Slide } from "yet-another-react-lightbox"
+import Lightbox from "yet-another-react-lightbox"
+import type { Slide } from "yet-another-react-lightbox"
 import "yet-another-react-lightbox/styles.css"
 import Video from "yet-another-react-lightbox/plugins/video"
 

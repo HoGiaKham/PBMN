@@ -57,4 +57,3 @@ export class QuickReplyTemplateEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "updated_by" })
   updater?: User;
 }
-

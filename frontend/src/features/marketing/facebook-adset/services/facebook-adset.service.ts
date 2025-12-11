@@ -1,8 +1,8 @@
-import { FacebookAdset, FacebookResponse } from "@/features/facebook/types"
+import type { FacebookRequestDto, UpdateFacebookCampaignStatusDto } from "@/features/facebook/dto"
+import type { FacebookAdset, FacebookResponse } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { ListFacebookAdsetsDto } from "../dto"
-import { FacebookRequestDto, UpdateFacebookCampaignStatusDto } from "@/features/facebook/dto"
-import { HttpResult } from "@/lib/shared/types"
+import type { HttpResult } from "@/lib/shared/types"
+import type { ListFacebookAdsetsDto } from "../dto"
 
 /**
  * Lấy danh sách adsets của 1 account Facebook

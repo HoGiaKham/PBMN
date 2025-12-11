@@ -3,7 +3,10 @@ import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import { TelesalesTaskLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
 import { CreateScheduledActionLogMetadataDto } from "../dto/create-scheduled-action-log.dto";
-import { TelesalesTaskLogMessage, formatLogMessage } from "../../constants/telesales-task-log-messages.constants";
+import {
+  TelesalesTaskLogMessage,
+  formatLogMessage,
+} from "../../constants/telesales-task-log-messages.constants";
 
 @Injectable()
 export class CreateScheduledActionLogUseCase {
@@ -44,4 +47,3 @@ export class CreateScheduledActionLogUseCase {
     });
   }
 }
-

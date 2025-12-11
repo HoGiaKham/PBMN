@@ -4,4 +4,3 @@ export interface CheckAndReassignUserResult {
   shouldReassign: boolean;
   previousUserId: string | null;
 }
-

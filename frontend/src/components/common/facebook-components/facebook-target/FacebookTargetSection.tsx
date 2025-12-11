@@ -4,7 +4,7 @@ import FacebookGeoLocationComponent from "@/components/common/facebook-component
 import { QuantityInputVi } from "@/components/common/form/NumberInput"
 import { FacebookGenderRadios } from "../facebook-gender/FacebookGenderRadios"
 import { geoToLocations, locationsToGeo } from "@/lib/server/mapFacebookGeoLocation"
-import { FacebookGeoLocation } from "@/features/facebook/types"
+import type { FacebookGeoLocation } from "@/features/facebook/types"
 
 type Props = {
   ageMin?: number

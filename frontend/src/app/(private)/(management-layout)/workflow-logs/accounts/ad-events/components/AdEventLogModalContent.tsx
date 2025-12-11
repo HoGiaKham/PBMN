@@ -1,7 +1,7 @@
 "use client"
 
 import { Fragment } from "react"
-import { WorkflowAdEvent } from "@/features/workflow-logs/types"
+import type { WorkflowAdEvent } from "@/features/workflow-logs/types"
 
 export default function AdEventLogModalContent({
   event,

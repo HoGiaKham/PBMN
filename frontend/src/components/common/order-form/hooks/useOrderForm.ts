@@ -1,7 +1,13 @@
 "use client"
 
 import { showErrorToast } from "@/components/common/ToastMessage"
-import { createOrder, formatCreateOrderDto, formatUpdateOrderDto, updateOrder, type Order } from "@/features/orders"
+import {
+  createOrder,
+  formatCreateOrderDto,
+  formatUpdateOrderDto,
+  updateOrder,
+  type Order,
+} from "@/features/orders"
 import { PaymentMethod } from "@/lib/shared/enums/order.enums"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useCallback, useEffect, useMemo } from "react"
@@ -48,22 +54,22 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
         wardId: order.shippingWardId || "",
         country: order.shippingCountry || order.shippingAddress?.country || "VN",
         items:
-          (order.items && Array.isArray(order.items) && order.items.length > 0
+          order.items && Array.isArray(order.items) && order.items.length > 0
             ? order.items.map((item) => ({
-              id: item.id,
-              productId: item.productId || "",
-              title: item.title,
-              subtitle: item.subtitle || "",
-              quantity: item.quantity,
-              price: item.price,
-              isGift: item.isGift ?? false,
-              // Preserve dimensions from order item
-              weight: item.weight ?? undefined,
-              length: item.length ?? undefined,
-              width: item.width ?? undefined,
-              height: item.height ?? undefined,
-            }))
-            : []),
+                id: item.id,
+                productId: item.productId || "",
+                title: item.title,
+                subtitle: item.subtitle || "",
+                quantity: item.quantity,
+                price: item.price,
+                isGift: item.isGift ?? false,
+                // Preserve dimensions from order item
+                weight: item.weight ?? undefined,
+                length: item.length ?? undefined,
+                width: item.width ?? undefined,
+                height: item.height ?? undefined,
+              }))
+            : [],
         discount: order.discount || 0,
         shippingFee: order.shippingFee || 0,
         freeShipping: order.shippingFee === 0,
@@ -93,18 +99,17 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
         districtId: initialData.districtId || "",
         wardId: initialData.wardId || "",
         country: initialData.country || "VN",
-        items:
-          initialData.items || [
-            {
-              id: Date.now().toString(),
-              productId: "",
-              title: "",
-              subtitle: "",
-              quantity: 1,
-              price: 0,
-              isGift: false,
-            },
-          ],
+        items: initialData.items || [
+          {
+            id: Date.now().toString(),
+            productId: "",
+            title: "",
+            subtitle: "",
+            quantity: 1,
+            price: 0,
+            isGift: false,
+          },
+        ],
         discount: initialData.discount || 0,
         shippingFee: initialData.shippingFee || 0,
         freeShipping: initialData.freeShipping ?? false,
@@ -202,18 +207,12 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
   const watchedDiscount = watch("discount")
 
   // Order item management hook
-  const {
-    itemFields,
-    addOrderItem,
-    removeOrderItem,
-    updateOrderItem,
-    selectProduct,
-    subtotal,
-  } = useOrderItemManagement({
-    control,
-    name: "items",
-    items: watchedItems,
-  })
+  const { itemFields, addOrderItem, removeOrderItem, updateOrderItem, selectProduct, subtotal } =
+    useOrderItemManagement({
+      control,
+      name: "items",
+      items: watchedItems,
+    })
 
   // console.log("[OrderForm] Items state:", {
   //   watchedItems,
@@ -221,25 +220,19 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
   //   itemFields
   // })
   // Location data management (provinces, districts, wards)
-  const {
-    provinces,
-    districts,
-    wards,
-    isProvincesLoading,
-    isDistrictsLoading,
-    isWardsLoading,
-  } = useLocationData({
-    enabled: useStructuredAddress,
-    provinceId: watchedProvinceId,
-    districtId: watchedDistrictId,
-    onProvinceChange: useCallback(() => {
-      setValue("districtId", "")
-      setValue("wardId", "")
-    }, [setValue]),
-    onDistrictChange: useCallback(() => {
-      setValue("wardId", "")
-    }, [setValue]),
-  })
+  const { provinces, districts, wards, isProvincesLoading, isDistrictsLoading, isWardsLoading } =
+    useLocationData({
+      enabled: useStructuredAddress,
+      provinceId: watchedProvinceId,
+      districtId: watchedDistrictId,
+      onProvinceChange: useCallback(() => {
+        setValue("districtId", "")
+        setValue("wardId", "")
+      }, [setValue]),
+      onDistrictChange: useCallback(() => {
+        setValue("wardId", "")
+      }, [setValue]),
+    })
 
   // Calculations - memoized để tối ưu rerender
   const finalShippingFee = useMemo(() => {
@@ -276,7 +269,6 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
     },
     [setValue],
   )
-
 
   // Submit handler
   const onSubmit = useCallback(
@@ -367,18 +359,17 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
           districtId: newInitialData.districtId || "",
           wardId: newInitialData.wardId || "",
           country: newInitialData.country || "VN",
-          items:
-            newInitialData.items || [
-              {
-                id: Date.now().toString(),
-                productId: "",
-                title: "",
-                subtitle: "",
-                quantity: 1,
-                price: 0,
-                isGift: false,
-              },
-            ],
+          items: newInitialData.items || [
+            {
+              id: Date.now().toString(),
+              productId: "",
+              title: "",
+              subtitle: "",
+              quantity: 1,
+              price: 0,
+              isGift: false,
+            },
+          ],
           discount: newInitialData.discount || 0,
           shippingFee: newInitialData.shippingFee || 0,
           freeShipping: newInitialData.freeShipping ?? false,

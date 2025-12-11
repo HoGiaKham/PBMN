@@ -1,6 +1,6 @@
 "use client"
 
-import { NotificationStatus, NotificationType } from "@/features/notification/types"
+import type { NotificationStatus, NotificationType } from "@/features/notification/types"
 import clsx from "clsx"
 import {
   LuBan as Ban,
@@ -112,7 +112,12 @@ export function showWarningToast({ title, content, duration, type = "WARNING" }:
 /**
  * Hiển thị processing toast
  */
-export function showProcessingToast({ title, content, duration, type = "SYSTEM" }: QuickToastParams) {
+export function showProcessingToast({
+  title,
+  content,
+  duration,
+  type = "SYSTEM",
+}: QuickToastParams) {
   showToast({
     status: "processing",
     title,
@@ -170,7 +175,7 @@ export function ToastMessage({ id, status, title, content, toastType }: ToastMes
           !["success", "failed", "processing", "new_message"].includes(status) &&
             "text-blue-900 hover:bg-blue-100",
         )}
-      data-toast-type={toastType}
+        data-toast-type={toastType}
       >
         <X size={18} />
       </button>

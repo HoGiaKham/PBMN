@@ -1,12 +1,8 @@
 "use client"
 
-import { Account } from "@/features/account/types"
+import type { Account } from "@/features/account/types"
 import { formatDate } from "@/lib/server"
-import {
-  LuClock as Clock,
-  LuLogOut as LogOut,
-  LuMail as Mail,
-} from "react-icons/lu"
+import { LuClock as Clock, LuLogOut as LogOut, LuMail as Mail } from "react-icons/lu"
 import Image from "next/image"
 import { memo, useMemo, useState } from "react"
 import type { MouseEvent } from "react"
@@ -105,10 +101,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
               title="Đăng xuất"
             >
               <span className="flex items-center gap-1.5">
-                <LogOut
-                  className="w-4 h-4"
-                  size={16}
-                />
+                <LogOut className="w-4 h-4" size={16} />
                 {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
               </span>
             </button>

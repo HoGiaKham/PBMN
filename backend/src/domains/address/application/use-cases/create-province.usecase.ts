@@ -17,7 +17,9 @@ export class CreateProvinceUseCase {
     // Check if code already exists
     const existing = await this.repository.findByCode(dto.code);
     if (existing) {
-      throw new ConflictException(`Province with code ${dto.code} already exists`);
+      throw new ConflictException(
+        `Province with code ${dto.code} already exists`,
+      );
     }
 
     const province = await this.repository.create(dto);
@@ -28,4 +30,3 @@ export class CreateProvinceUseCase {
     return province;
   }
 }
-

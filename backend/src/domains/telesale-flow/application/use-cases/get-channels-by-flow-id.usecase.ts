@@ -10,15 +10,15 @@ export class GetChannelsByFlowIdUseCase {
     private readonly flowChannelRepository: Repository<TelesalesFlowAssignmentChannelEntity>,
   ) {}
 
-  async execute(flowId: string): Promise<Array<{ channelId: string; providerId: string; providerName: string }>> {
+  async execute(
+    flowId: string,
+  ): Promise<
+    Array<{ channelId: string; providerId: string; providerName: string }>
+  > {
     const flowChannels = await this.flowChannelRepository
       .createQueryBuilder("fc")
       .innerJoin("fc.channel", "channel")
-      .addSelect([
-        "channel.id",
-        "channel.providerId",
-        "channel.providerName",
-      ])
+      .addSelect(["channel.id", "channel.providerId", "channel.providerName"])
       .where("fc.flowId = :flowId", { flowId })
       .getMany();
 
@@ -31,4 +31,3 @@ export class GetChannelsByFlowIdUseCase {
       }));
   }
 }
-

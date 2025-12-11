@@ -1,5 +1,5 @@
 import { httpRequest, buildQueryParams } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types"
+import type { PaginatedResult } from "@/lib/shared/types"
 import type {
   Province,
   District,
@@ -71,7 +71,9 @@ export async function getAllDistricts(provinceId?: string): Promise<District[]> 
 /**
  * Lấy districts với pagination, search và mappings
  */
-export async function getDistricts(params?: FindDistrictsParams): Promise<PaginatedResult<District>> {
+export async function getDistricts(
+  params?: FindDistrictsParams,
+): Promise<PaginatedResult<District>> {
   const query = params ? buildQueryParams(params) : undefined
   return httpRequest("/addresses/districts", { method: "GET", query })
 }
@@ -176,7 +178,7 @@ export async function getAddressMappingsPaginated(
  * Note: metadata is NOT included in cache
  */
 export async function getMappedProvinces(
-  provider: string
+  provider: string,
 ): Promise<Record<string, MappedAddressCache>> {
   const query = buildQueryParams({ provider })
   return httpRequest("/addresses/mapped/provinces", { method: "GET", query })
@@ -189,7 +191,7 @@ export async function getMappedProvinces(
  */
 export async function getMappedDistricts(
   provider: string,
-  provinceId: string
+  provinceId: string,
 ): Promise<Record<string, MappedAddressCache>> {
   const query = buildQueryParams({ provider, provinceId })
   return httpRequest("/addresses/mapped/districts", { method: "GET", query })
@@ -202,7 +204,7 @@ export async function getMappedDistricts(
  */
 export async function getMappedWards(
   provider: string,
-  districtId: string
+  districtId: string,
 ): Promise<Record<string, MappedAddressCache>> {
   const query = buildQueryParams({ provider, districtId })
   return httpRequest("/addresses/mapped/wards", { method: "GET", query })
@@ -228,7 +230,7 @@ export interface ProviderMappingResult {
 }
 
 export async function checkAddressMappings(
-  params: CheckAddressMappingsParams
+  params: CheckAddressMappingsParams,
 ): Promise<Record<string, ProviderMappingResult>> {
   return httpRequest("/addresses/mappings/check", {
     method: "POST",

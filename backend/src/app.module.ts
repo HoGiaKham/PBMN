@@ -50,4 +50,4 @@ import { WebsocketModule } from "./interfaces/websocket/websocket.module";
     WebsocketModule,
   ],
 })
-export class AppModule { }
+export class AppModule {}

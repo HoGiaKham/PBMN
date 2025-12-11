@@ -8,16 +8,14 @@ import {
 } from "src/common/exceptions";
 import { AttachmentType } from "src/shared/enums/attachment.enums";
 import { FACEBOOK_SEND_MESSAGE_ENDPOINT } from "src/shared/value-objects/facebook.constants";
-import {
-  AttachmentInfo,
-} from "../dto/send-facebook-message.dto";
+import { AttachmentInfo } from "../dto/send-facebook-message.dto";
 import { NormalizedAttachment } from "src/domains/message/domain/types/normalized-attachment.type";
 import { GetOrUploadAttachmentUseCase } from "./get-or-upload-attachment.usecase";
 
 /**
  * Use case: Gửi tin nhắn đến Facebook và trả về metadata đầy đủ cho attachments
  * Mỗi attachment sẽ có message_id (mid) tương ứng với request gửi đến Facebook
- * 
+ *
  * ⚠️ Method này CHỈ gửi lên Facebook, KHÔNG lưu vào database
  * Database sẽ được xử lý bởi MessageService/UseCase
  *
@@ -62,12 +60,12 @@ export class SendMessageToFacebookUseCase {
             messaging_type: "MESSAGE_TAG",
             tag: "HUMAN_AGENT",
           };
-          
+
           // Add reply metadata if replyMessageId is provided
           if (replyMessageId) {
             messagePayload.message.metadata = `REPLY_TO_${replyMessageId}`;
           }
-          
+
           const textResponse = await firstValueFrom(
             this.httpService.post(
               FACEBOOK_SEND_MESSAGE_ENDPOINT,
@@ -235,4 +233,3 @@ export class SendMessageToFacebookUseCase {
     }
   }
 }
-

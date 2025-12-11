@@ -1,9 +1,10 @@
 import Link from "next/link"
+import type { Route } from "next"
 import React from "react"
 import { sizeClasses, variantClasses } from "./Button"
 
-type LinkButtonProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & {
-  href: string
+type LinkButtonProps = Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "href"> & {
+  href: Route
   variant?: "primary" | "secondary" | "danger" | "success" | "outline"
   size?: "sm" | "md" | "lg"
   disabled?: boolean

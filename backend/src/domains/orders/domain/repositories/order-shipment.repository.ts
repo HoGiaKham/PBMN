@@ -26,19 +26,26 @@ export class OrderShipmentRepository implements IOrderShipmentRepository {
     });
   }
 
-  async findByTrackingNumber(trackingNumber: string): Promise<OrderShipmentEntity | null> {
+  async findByTrackingNumber(
+    trackingNumber: string,
+  ): Promise<OrderShipmentEntity | null> {
     return this.repository.findOne({
       where: { trackingNumber },
       relations: ["order", "history"],
     });
   }
 
-  async create(entity: Partial<OrderShipmentEntity>): Promise<OrderShipmentEntity> {
+  async create(
+    entity: Partial<OrderShipmentEntity>,
+  ): Promise<OrderShipmentEntity> {
     const newEntity = this.repository.create(entity);
     return this.repository.save(newEntity);
   }
 
-  async update(id: string, entity: Partial<OrderShipmentEntity>): Promise<OrderShipmentEntity> {
+  async update(
+    id: string,
+    entity: Partial<OrderShipmentEntity>,
+  ): Promise<OrderShipmentEntity> {
     await this.repository.update(id, entity);
     const updated = await this.findById(id);
     if (!updated) {
@@ -51,4 +58,3 @@ export class OrderShipmentRepository implements IOrderShipmentRepository {
     await this.repository.delete(id);
   }
 }
-

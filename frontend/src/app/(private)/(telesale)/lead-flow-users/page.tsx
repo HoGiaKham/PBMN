@@ -5,7 +5,7 @@ import {
   useLeadFlowAssignmentMatrixQuery,
   ASSIGNMENT_FLOW_KEY,
 } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
-import { FlowUserMatrixGroup } from "@/features/telesales/types"
+import type { FlowUserMatrixGroup } from "@/features/telesales/types"
 import { updateFlowUserAssignment } from "@/features/telesales/services/telesales-flow-assignment.service"
 import { LuLoader } from "react-icons/lu"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -66,13 +66,13 @@ export default function LeadFlowUsersPage() {
               const nextCells = cellFound
                 ? cells
                 : [
-                  ...cells,
-                  {
-                    flowId: variables.flowId,
-                    included: variables.enabled,
-                    enabled: variables.enabled,
-                  },
-                ]
+                    ...cells,
+                    {
+                      flowId: variables.flowId,
+                      included: variables.enabled,
+                      enabled: variables.enabled,
+                    },
+                  ]
 
               return { ...user, cells: nextCells }
             })
@@ -157,7 +157,9 @@ function GroupMatrixCard({
       <div className="bg-white border border-line rounded-df">
         <header className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
           <div>
-            <p className="text-xs uppercase tracking-wide text-primary font-semibold">Nhóm phụ trách</p>
+            <p className="text-xs uppercase tracking-wide text-primary font-semibold">
+              Nhóm phụ trách
+            </p>
             <h2 className="text-lg font-semibold text-slate-900">{group.groupName}</h2>
             <p className="text-xs text-slate-500">
               Tổng {group.users.length} thành viên - {group.flows.length} workflow
@@ -172,7 +174,10 @@ function GroupMatrixCard({
                   Nhân sự
                 </th>
                 {group.flows.map((flow) => (
-                  <th key={flow.flowId} className="px-3 py-2 text-left font-semibold border-r border-line w-[200px]">
+                  <th
+                    key={flow.flowId}
+                    className="px-3 py-2 text-left font-semibold border-r border-line w-[200px]"
+                  >
                     <div className="flex flex-col">
                       <span className="text-[0.8rem] mb-1">{flow.flowName}</span>
                       <span className="text-[0.7rem] text-slate-500">
@@ -212,7 +217,10 @@ function GroupMatrixCard({
                     const checked = cell?.enabled ?? false
 
                     return (
-                      <td key={flow.flowId} className="px-3 py-2 text-center border-r border-line w-[200px] relative">
+                      <td
+                        key={flow.flowId}
+                        className="px-3 py-2 text-center border-r border-line w-[200px] relative"
+                      >
                         <div className="flex items-center justify-center">
                           <ToggleSwitch
                             checked={checked}
@@ -254,5 +262,3 @@ function GroupMatrixCard({
     </section>
   )
 }
-
-

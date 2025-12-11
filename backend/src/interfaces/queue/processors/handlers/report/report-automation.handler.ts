@@ -40,7 +40,7 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     @InjectRepository(ReportAdSpend)
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
     private readonly webhookService: WebhookService,
-  ) { }
+  ) {}
 
   async handle(_job: Job<DefaultJob>) {
     const { data } = _job;
@@ -175,27 +175,47 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
                   const insightsArray = insightsData?.data || [];
                   if (insightsArray.length > 0) {
                     for (const insight of insightsArray) {
-                      if (insight.spend && insight.date_start && insight.date_stop) {
+                      if (
+                        insight.spend &&
+                        insight.date_start &&
+                        insight.date_stop
+                      ) {
                         let messaging: number | undefined = undefined;
                         let initiateCheckout: number | undefined = undefined;
                         let purchase: number | undefined = undefined;
 
                         if (insight.actions && insight.actions.length > 0) {
                           for (const action of insight.actions) {
-                            if (action.action_type === "onsite_conversion.messaging_conversation_started_7d") {
+                            if (
+                              action.action_type ===
+                              "onsite_conversion.messaging_conversation_started_7d"
+                            ) {
                               messaging = parseFloat(action.value) || 0;
-                            } else if (action.action_type === "omni_initiated_checkout") {
+                            } else if (
+                              action.action_type === "omni_initiated_checkout"
+                            ) {
                               initiateCheckout = parseFloat(action.value) || 0;
-                            } else if (action.action_type === "onsite_conversion.initiate_checkout") {
-                              initiateCheckout = initiateCheckout !== undefined ? initiateCheckout : parseFloat(action.value);
+                            } else if (
+                              action.action_type ===
+                              "onsite_conversion.initiate_checkout"
+                            ) {
+                              initiateCheckout =
+                                initiateCheckout !== undefined
+                                  ? initiateCheckout
+                                  : parseFloat(action.value);
                             } else if (action.action_type === "omni_purchase") {
                               purchase = parseFloat(action.value) || 0;
-                            } else if (action.action_type === "onsite_conversion.purchase") {
-                              purchase = purchase !== undefined ? purchase : parseFloat(action.value);
+                            } else if (
+                              action.action_type ===
+                              "onsite_conversion.purchase"
+                            ) {
+                              purchase =
+                                purchase !== undefined
+                                  ? purchase
+                                  : parseFloat(action.value);
                             }
                           }
                         }
-
 
                         const upsertData = {
                           adChannelId: account.adChannelId,

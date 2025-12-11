@@ -81,4 +81,3 @@ export class CreateProductDto {
   @IsObject()
   importMetadata?: Record<string, any>;
 }
-

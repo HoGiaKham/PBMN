@@ -14,9 +14,8 @@ export class MarkConversationAsUnreadUseCase {
    * Execute use case: Đánh dấu conversation chưa đọc (set isRead = false)
    */
   async execute(conversationId: string): Promise<ConversationEntity> {
-    const conversation = await this.conversationRepository.findById(
-      conversationId,
-    );
+    const conversation =
+      await this.conversationRepository.findById(conversationId);
 
     if (!conversation) {
       throw new NotFoundException(
@@ -27,13 +26,12 @@ export class MarkConversationAsUnreadUseCase {
     // Đánh dấu conversation chưa đọc
     await this.conversationRepository.update(conversationId, {
       isRead: false,
-			unreadCount: conversation.unreadCount + 1,
+      unreadCount: conversation.unreadCount + 1,
     });
 
     // Lấy lại conversation đã cập nhật
-    const updatedConversation = await this.conversationRepository.findById(
-      conversationId,
-    );
+    const updatedConversation =
+      await this.conversationRepository.findById(conversationId);
 
     if (!updatedConversation) {
       throw new NotFoundException(
@@ -44,4 +42,3 @@ export class MarkConversationAsUnreadUseCase {
     return updatedConversation;
   }
 }
-

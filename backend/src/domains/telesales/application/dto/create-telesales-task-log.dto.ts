@@ -1,4 +1,10 @@
-import { IsBoolean, IsEnum, IsObject, IsOptional, IsString } from "class-validator";
+import {
+  IsBoolean,
+  IsEnum,
+  IsObject,
+  IsOptional,
+  IsString,
+} from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 
@@ -33,4 +39,3 @@ export class CreateTelesalesTaskLogDto {
   @IsObject()
   metadata?: Record<string, any> | null;
 }
-

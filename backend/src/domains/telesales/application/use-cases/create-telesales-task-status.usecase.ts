@@ -1,8 +1,4 @@
-import {
-  ConflictException,
-  Inject,
-  Injectable,
-} from "@nestjs/common";
+import { ConflictException, Inject, Injectable } from "@nestjs/common";
 import { ITelesalesTaskStatusRepository } from "../../domain/repositories/telesales-task-status.repository.interface";
 import { TelesalesTaskStatusRepositoryToken } from "src/shared/tokens/di.tokens";
 import { CreateTelesalesTaskStatusDto } from "../dto/create-telesales-task-status.dto";
@@ -65,4 +61,3 @@ export class CreateTelesalesTaskStatusUseCase {
     }
   }
 }
-

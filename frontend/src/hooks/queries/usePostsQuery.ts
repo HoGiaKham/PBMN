@@ -1,13 +1,13 @@
-import { FacebookRequestDto } from "@/features/facebook/dto"
-import { FacebookPagePost, FacebookResponse } from "@/features/facebook/types"
-import { ListFacebookPostsDto } from "@/features/marketing/facebook-asset/dto"
+import type { FacebookRequestDto } from "@/features/facebook/dto"
+import type { FacebookPagePost, FacebookResponse } from "@/features/facebook/types"
+import type { ListFacebookPostsDto } from "@/features/marketing/facebook-asset/dto"
 import {
   getPagePosts,
   getPostDetail,
 } from "@/features/marketing/facebook-asset/services/facebook-post.service"
 import { FACEBOOK_POSTS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 export function useFacebookPostsQuery(
   params: Partial<ListFacebookPostsDto>,

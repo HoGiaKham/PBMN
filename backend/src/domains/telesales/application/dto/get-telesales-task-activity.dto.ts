@@ -10,7 +10,12 @@ export class GetTelesalesTaskActivityDto extends PaginatedQuery {
 
   @IsOptional()
   @Transform(({ value }) => {
-    if (value === undefined || value === null || value === "" || value === "__none__") {
+    if (
+      value === undefined ||
+      value === null ||
+      value === "" ||
+      value === "__none__"
+    ) {
       return null;
     }
     return value;
@@ -18,4 +23,3 @@ export class GetTelesalesTaskActivityDto extends PaginatedQuery {
   @IsString()
   fromStatusId?: string | null;
 }
-

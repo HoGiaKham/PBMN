@@ -2,21 +2,19 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import DataTable, { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import {
   getAllCustomers,
-  GetAllCustomersParams,
-  Customer,
-  CustomerSource,
+  deleteCustomer,
   CUSTOMER_SOURCE_CONFIG,
   CUSTOMER_TYPE_CONFIG,
   CUSTOMER_STATUS_CONFIG,
-  deleteCustomer,
 } from "@/features/customers"
+import { type GetAllCustomersParams, type Customer, CustomerSource } from "@/features/customers"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import React, { useCallback, useEffect, useMemo, useState, useRef } from "react"
@@ -306,9 +304,7 @@ export default function CustomersPage() {
               onChange={(e) => handleHasMultiplePhonesChange(e.target.checked)}
               className="w-4 h-4 rounded border-line text-primary focus:ring-primary cursor-pointer"
             />
-            <span className="text-sm font-medium text-slate-700">
-              Có 2 số điện thoại trở lên
-            </span>
+            <span className="text-sm font-medium text-slate-700">Có 2 số điện thoại trở lên</span>
           </label>
         </div>
         <CustomerTable
@@ -328,10 +324,7 @@ export default function CustomersPage() {
         onClose={handleClose}
         title={selected ? `Chi tiết khách hàng: ${selected.name}` : "Chi tiết khách hàng"}
       >
-        <CustomerModalForm
-          customer={selected}
-          onClose={() => setIsModalOpen(false)}
-        />
+        <CustomerModalForm customer={selected} onClose={() => setIsModalOpen(false)} />
       </Modal>
     </section>
   )
@@ -428,12 +421,7 @@ const CustomerTable = React.memo(function CustomerTable({
         className: "w-[120px] min-w-[120px] max-w-[120px]",
         render: (_: any, row: Customer) => {
           const config = CUSTOMER_STATUS_CONFIG[row.status as keyof typeof CUSTOMER_STATUS_CONFIG]
-          return (
-            <StatusBadge
-              variant={row.status as any}
-              label={config?.label || row.status}
-            />
-          )
+          return <StatusBadge variant={row.status as any} label={config?.label || row.status} />
         },
       },
       {

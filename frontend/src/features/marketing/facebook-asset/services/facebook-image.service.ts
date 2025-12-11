@@ -1,8 +1,8 @@
 // src/features/facebook/assets/services.ts
-import { FacebookRequestDto } from "@/features/facebook/dto"
-import { FacebookAdImage, FacebookResponse } from "@/features/facebook/types"
+import type { FacebookRequestDto } from "@/features/facebook/dto"
+import type { FacebookAdImage, FacebookResponse } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { FacebookUploadAssetDto } from "../dto"
+import type { FacebookUploadAssetDto } from "../dto"
 
 /**
  * Lấy danh sách images đã upload vào ad account (/{ad_account_id}/adimages)

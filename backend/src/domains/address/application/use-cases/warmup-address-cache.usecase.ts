@@ -1,5 +1,10 @@
 import { Injectable, Inject, Logger } from "@nestjs/common";
-import { AddressMappingRepositoryToken, ProvinceRepositoryToken, DistrictRepositoryToken, WardRepositoryToken } from "src/shared/tokens/di.tokens";
+import {
+  AddressMappingRepositoryToken,
+  ProvinceRepositoryToken,
+  DistrictRepositoryToken,
+  WardRepositoryToken,
+} from "src/shared/tokens/di.tokens";
 import { IAddressMappingRepository } from "../../domain/repositories/address-mapping.repository.interface";
 import { IProvinceRepository } from "../../domain/repositories/province.repository.interface";
 import { IDistrictRepository } from "../../domain/repositories/district.repository.interface";
@@ -77,18 +82,29 @@ export class WarmupAddressCacheUseCase {
     this.logger.log("Loading address mappings into cache...");
 
     const providers = Object.values(IntegrationProvider);
-    const addressTypes = [AddressType.PROVINCE, AddressType.DISTRICT, AddressType.WARD];
+    const addressTypes = [
+      AddressType.PROVINCE,
+      AddressType.DISTRICT,
+      AddressType.WARD,
+    ];
 
     for (const provider of providers) {
       // Chỉ load mappings cho shipping providers
       if (provider === IntegrationProvider.MISA) continue;
 
       for (const addressType of addressTypes) {
-        const mappings = await this.addressMappingRepository.findByProvider(provider);
-        const filteredMappings = mappings.filter((m) => m.addressType === addressType);
+        const mappings =
+          await this.addressMappingRepository.findByProvider(provider);
+        const filteredMappings = mappings.filter(
+          (m) => m.addressType === addressType,
+        );
 
         if (filteredMappings.length > 0) {
-          await this.addressCacheService.loadMappingsToCache(provider, addressType, filteredMappings);
+          await this.addressCacheService.loadMappingsToCache(
+            provider,
+            addressType,
+            filteredMappings,
+          );
           this.logger.log(
             `Loaded ${filteredMappings.length} ${addressType} mappings for ${provider} into cache`,
           );
@@ -97,4 +113,3 @@ export class WarmupAddressCacheUseCase {
     }
   }
 }
-

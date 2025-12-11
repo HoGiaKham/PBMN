@@ -1,6 +1,6 @@
 "use client"
 
-import { ConversationsContextValue } from "@/context/ConversationsContext"
+import type { ConversationsContextValue } from "@/context/ConversationsContext"
 import ConversationTimeFilter from "@/components/common/chat/conversation-filter/ConversationTimeFilter"
 import ConversationTagsFilter from "@/components/common/chat/conversation-tag/ConversationTagsFilter"
 import ConversationAdIdFilter from "@/components/common/chat/conversation-filter/ConversationAdIdFilter"
@@ -18,7 +18,7 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
   // (nằm ngoài ConversationsProvider tree)
   // Gọi tất cả hooks trước (React hooks rules - hooks must be called unconditionally)
   const { allTags = [], filters = {} as any, updateFilters = () => {} } = context || {}
-  
+
   // Lấy danh sách adIds hiện tại từ filters
   const currentAdIds = useMemo(() => (filters.adIds || []) as string[], [filters.adIds])
 
@@ -146,10 +146,7 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
       </div>
 
       {/* Bộ lọc theo Ad ID */}
-      <ConversationAdIdFilter
-        selectedAdIds={currentAdIds}
-        onAdIdsChange={handleAdIdsChange}
-      />
+      <ConversationAdIdFilter selectedAdIds={currentAdIds} onAdIdsChange={handleAdIdsChange} />
 
       {/* Bộ lọc theo thời gian */}
       <ConversationTimeFilter

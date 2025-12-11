@@ -6,7 +6,7 @@ import { DateRangePicker } from "react-date-range"
 import { viCustom } from "@/lib/server/formatLocale"
 import "react-date-range/dist/styles.css"
 import "react-date-range/dist/theme/default.css"
-import { TimePreset } from "./types"
+import type { TimePreset } from "./types"
 
 interface ConversationTimeFilterProps {
   selectedPreset: TimePreset
@@ -231,4 +231,3 @@ export default function ConversationTimeFilter({
     </div>
   )
 }
-

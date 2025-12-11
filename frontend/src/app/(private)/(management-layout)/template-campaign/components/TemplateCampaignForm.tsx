@@ -7,7 +7,7 @@ import {
 import { BASE_LABEL_CLASS, inputClass } from "@/components/common/form"
 import { showToast } from "@/components/common/ToastMessage"
 import { createOrUpdateTemplateCampaign } from "@/features/marketing/template-campaign/services/template-campaign.service"
-import { TemplateCampaign } from "@/features/marketing/template-campaign/types"
+import type { TemplateCampaign } from "@/features/marketing/template-campaign/types"
 import clsx from "clsx"
 import { JsonEditor } from "json-edit-react"
 import {

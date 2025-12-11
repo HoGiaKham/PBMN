@@ -56,4 +56,3 @@ export interface OrderShipmentSubmitPayload {
   shippingWardId?: string
   shippingCountry?: string
 }
-

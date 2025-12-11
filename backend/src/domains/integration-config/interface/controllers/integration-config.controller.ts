@@ -21,7 +21,10 @@ import { DeleteIntegrationConfigUseCase } from "../../application/use-cases/dele
 import { FetchProviderConfigUseCase } from "../../application/use-cases/fetch-provider-config.usecase";
 import { ToggleProviderIntegrationsDto } from "../../application/dto/toggle-provider-integrations.dto";
 import { ToggleProviderIntegrationsUseCase } from "../../application/use-cases/toggle-provider-integrations.usecase";
-import { IntegrationProvider, IntegrationType } from "src/shared/enums/integration.enums";
+import {
+  IntegrationProvider,
+  IntegrationType,
+} from "src/shared/enums/integration.enums";
 
 @Controller("integration-configs")
 @UseGuards(JwtAuthGuard)
@@ -69,11 +72,11 @@ export class IntegrationConfigController {
 
   @Put("provider/:provider/status")
   async toggleProvider(
-    @Param("provider", new ParseEnumPipe(IntegrationProvider)) provider: IntegrationProvider,
+    @Param("provider", new ParseEnumPipe(IntegrationProvider))
+    provider: IntegrationProvider,
     @Body() dto: ToggleProviderIntegrationsDto,
   ) {
     await this.toggleProviderIntegrations.execute(provider, dto.isActive);
     return { success: true };
   }
 }
-

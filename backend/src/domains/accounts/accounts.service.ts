@@ -20,7 +20,7 @@ export class AccountsService {
     private readonly accountChannelRepo: Repository<AccountChannel>,
     @InjectRepository(AccountAdChannel)
     private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
-  ) { }
+  ) {}
 
   async getAll(userId: string): Promise<Account[]> {
     return await this.accountRepo
@@ -150,7 +150,6 @@ export class AccountsService {
     try {
       const url = `https://graph.facebook.com/v24.0/${accountUserRepo.account.providerAccountId}/permissions?access_token=${accountUserRepo.accessToken}`;
       await this.http.axiosRef.delete(url);
-
     } catch (error) {
       throw new HttpException(error.response.data, error.response.status);
     }

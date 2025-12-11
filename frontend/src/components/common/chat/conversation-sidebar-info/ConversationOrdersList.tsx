@@ -1,6 +1,6 @@
 "use client"
 
-import { Order, OrderStatus } from "@/features/orders"
+import type { Order, OrderStatus } from "@/features/orders"
 import { ORDER_STATUS_CONFIG } from "@/lib/shared/enums/order-status-config"
 import { formatMessageTime, formatViCurrency } from "@/lib/server"
 import clsx from "clsx"
@@ -128,12 +128,13 @@ const OrderItem = memo(
               className={clsx(
                 "presence-fade overflow-hidden",
                 state === "enter" && "presence-fade--enter",
-                state === "exit" && "presence-fade--exit"
+                state === "exit" && "presence-fade--exit",
               )}
               style={{
                 maxHeight: state === "enter" ? "1000px" : "0",
                 opacity: state === "enter" ? 1 : 0,
-                transition: "max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease-in-out"
+                transition:
+                  "max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease-in-out",
               }}
             >
               {/* Current Status Display & Actions */}
@@ -191,7 +192,7 @@ const OrderItem = memo(
                       <LuMapPin className="w-4 h-4 text-slate-600" />
                       <span className="text-[0.875rem] font-medium text-slate-900">
                         {[
-                          order.shippingAddress.address, 
+                          order.shippingAddress.address,
                           order.shippingAddress.city,
                           order.shippingAddress.state,
                           order.shippingAddress.country,
@@ -301,7 +302,7 @@ const OrderItem = memo(
               className={clsx(
                 "presence-scale absolute left-0 top-full z-50 bg-white border border-slate-200 rounded-lg shadow-xl min-w-[220px] overflow-hidden",
                 state === "enter" && "presence-scale--enter",
-                state === "exit" && "presence-scale--exit"
+                state === "exit" && "presence-scale--exit",
               )}
             >
               <div className="p-2 space-y-1">
@@ -333,7 +334,14 @@ const OrderItem = memo(
 OrderItem.displayName = "OrderItem"
 
 const ConversationOrdersList = memo(
-  ({ orders, loading, onSendReceipt, onUpdateStatus, onDelete, onEdit }: ConversationOrdersListProps) => {
+  ({
+    orders,
+    loading,
+    onSendReceipt,
+    onUpdateStatus,
+    onDelete,
+    onEdit,
+  }: ConversationOrdersListProps) => {
     if (loading) {
       return (
         <div className="p-4">

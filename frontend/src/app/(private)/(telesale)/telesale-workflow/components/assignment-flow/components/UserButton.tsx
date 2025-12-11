@@ -2,8 +2,8 @@
 
 import { useState } from "react"
 import { FiAlertTriangle } from "react-icons/fi"
-import { AssignmentFlowUserDto } from "@/features/telesales/types"
-import { UserGroupRole } from "@/features/user-group/types"
+import type { AssignmentFlowUserDto } from "@/features/telesales/types"
+import type { UserGroupRole } from "@/features/user-group/types"
 import { updateFlowUserAssignment } from "@/features/telesales/services/telesales-flow-assignment.service"
 import { showToast } from "@/components/common/ToastMessage"
 
@@ -41,7 +41,8 @@ export default function UserButton({
   const role = userGroup?.role
 
   const isEnabled = responsibilities.isEnabled ?? true
-  const showInfoIcon = !isEnabled && (responsibilities.canManageTasks || responsibilities.canReceiveTasks)
+  const showInfoIcon =
+    !isEnabled && (responsibilities.canManageTasks || responsibilities.canReceiveTasks)
 
   // Xác định trạng thái và màu sắc
   let buttonClasses = ""
@@ -127,9 +128,7 @@ export default function UserButton({
           disabled ? "opacity-60 cursor-not-allowed" : ""
         }`}
       >
-        {showInfoIcon && (
-          <FiAlertTriangle className="text-amber-600 shrink-0" size={14} />
-        )}
+        {showInfoIcon && <FiAlertTriangle className="text-amber-600 shrink-0" size={14} />}
         <span>
           {user.fullName} - {user.username}
         </span>
@@ -164,4 +163,3 @@ export default function UserButton({
     </div>
   )
 }
-

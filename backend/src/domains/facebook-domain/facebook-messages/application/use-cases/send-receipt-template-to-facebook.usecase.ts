@@ -4,7 +4,7 @@ import { FACEBOOK_SEND_MESSAGE_ENDPOINT } from "src/shared/value-objects/faceboo
 
 /**
  * Use case: Gửi receipt template tới Facebook
- * 
+ *
  * ⚠️ Method này CHỈ gửi lên Facebook, KHÔNG lưu vào database
  * Database sẽ được xử lý bởi MessageService/UseCase
  */
@@ -32,4 +32,3 @@ export class SendReceiptTemplateToFacebookUseCase {
     return { message_id: response.data.message_id };
   }
 }
-

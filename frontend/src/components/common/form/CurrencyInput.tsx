@@ -28,14 +28,17 @@ export default function CurrencyInput({
 
   // Normalize value từ prop (có thể là number hoặc string decimal)
   // Sử dụng useCallback để tránh warning dependency
-  const normalizeValue = useCallback((val: number | string): number => {
-    if (typeof val === "string") {
-      // Parse decimal string như "420000.00" thành number
-      const parsed = parseFloat(val.replace(/[^\d.-]/g, ""))
-      return isNaN(parsed) ? 0 : Math.max(Math.floor(parsed), min)
-    }
-    return isNaN(val) ? 0 : Math.max(Math.floor(val), min)
-  }, [min])
+  const normalizeValue = useCallback(
+    (val: number | string): number => {
+      if (typeof val === "string") {
+        // Parse decimal string như "420000.00" thành number
+        const parsed = parseFloat(val.replace(/[^\d.-]/g, ""))
+        return isNaN(parsed) ? 0 : Math.max(Math.floor(parsed), min)
+      }
+      return isNaN(val) ? 0 : Math.max(Math.floor(val), min)
+    },
+    [min],
+  )
 
   // Format number sang VND format với dấu chấm phân cách hàng nghìn
   const formatVND = (num: number): string => {
@@ -83,14 +86,14 @@ export default function CurrencyInput({
 
     // Loại bỏ tất cả ký tự không phải số
     const cleaned = inputValue.replace(/[^\d]/g, "")
-    
+
     // Parse về number
     const numValue = parseToNumber(cleaned)
 
     // Format lại với dấu chấm phân cách hàng nghìn để hiển thị
     const formatted = formatVND(numValue)
     setDisplayValue(formatted)
-    
+
     // Luôn đảm bảo onChange nhận number, không phải string
     onChange(numValue)
   }
@@ -109,4 +112,3 @@ export default function CurrencyInput({
     />
   )
 }
-

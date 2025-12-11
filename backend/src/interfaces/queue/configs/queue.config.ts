@@ -1,5 +1,8 @@
 import { RegisterQueueOptions } from "@nestjs/bullmq";
-import { MAIN_QUEUE_CONNECTION, QUEUES } from "src/shared/value-objects/queue.constants";
+import {
+  MAIN_QUEUE_CONNECTION,
+  QUEUES,
+} from "src/shared/value-objects/queue.constants";
 
 export const FACEBOOK_SYNC_QUEUE_CONFIG: RegisterQueueOptions = {
   name: QUEUES.FACEBOOK_SYNC,

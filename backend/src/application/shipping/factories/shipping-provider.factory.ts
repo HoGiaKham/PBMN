@@ -85,4 +85,3 @@ export class ShippingProviderFactory {
     return Array.from(this.baseProviders.values());
   }
 }
-

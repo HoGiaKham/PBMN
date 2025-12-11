@@ -229,5 +229,3 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
     );
   }
 }
-
-

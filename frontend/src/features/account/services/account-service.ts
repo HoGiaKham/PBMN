@@ -1,5 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { Account, AccountWithAdChannels } from "../types"
+import type { Account, AccountWithAdChannels } from "../types"
 
 /**
  * Lấy toàn bộ account đã kết nối

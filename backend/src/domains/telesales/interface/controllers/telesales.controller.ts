@@ -1,4 +1,13 @@
-import { Body, Controller, Get, Param, Post, Put, Query, UseGuards } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  Put,
+  Query,
+  UseGuards,
+} from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CreateTelesalesTaskUseCase } from "../../application/use-cases/create-telesales-task.usecase";
 import { FindTelesalesTasksUseCase } from "../../application/use-cases/find-telesales-tasks.usecase";
@@ -39,7 +48,7 @@ export class TelesalesController {
     private readonly userSettingsUseCase: GetTelesalesUserSettingsUseCase,
     private readonly taskStatisticsUseCase: GetTelesalesTaskStatisticsUseCase,
     private readonly executeScheduledActionImmediatelyUseCase: ExecuteScheduledActionImmediatelyUseCase,
-  ) { }
+  ) {}
 
   /**
    * Tạo task mới

@@ -6,14 +6,23 @@ import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import PhoneInput from "../../../form/PhoneInput"
 import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
-import { GHNMappedAddressSection, GHTKMappedAddressSection, VTPMappedAddressSection } from "../address-sections"
+import {
+  GHNMappedAddressSection,
+  GHTKMappedAddressSection,
+  VTPMappedAddressSection,
+} from "../address-sections"
 
 /**
  * Section hiển thị và edit customer info + địa chỉ giao hàng
  * Gộp chung customer info và mapped address sections
  */
 const CustomerInfoSection = memo(() => {
-  const { register, watch, setValue, formState: { errors } } = useFormContext<OrderShipmentFormData>()
+  const {
+    register,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useFormContext<OrderShipmentFormData>()
   const { selectedConfig } = useOrderShipmentContext()
   const customerPhone = watch("customer.phone")
 
@@ -21,9 +30,7 @@ const CustomerInfoSection = memo(() => {
     <>
       {/* Customer Info */}
       <section className="p-4 border-b border-line">
-        <h6 className="mb-2 text-sm font-semibold text-slate-900">
-          Thông tin người nhận hàng
-        </h6>
+        <h6 className="mb-2 text-sm font-semibold text-slate-900">Thông tin người nhận hàng</h6>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-slate-600">Tên khách hàng *</label>
@@ -62,4 +69,3 @@ const CustomerInfoSection = memo(() => {
 CustomerInfoSection.displayName = "CustomerInfoSection"
 
 export default CustomerInfoSection
-

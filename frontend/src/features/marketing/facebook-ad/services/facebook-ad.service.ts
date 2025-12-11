@@ -1,9 +1,9 @@
-import { FacebookAd, FacebookResponse } from "@/features/facebook/types"
+import type { FacebookAd, FacebookResponse } from "@/features/facebook/types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { ListFacebookAdsDto } from "../dto"
-import { QuickAdsDto } from "../dto/quick-ads.dto"
-import { HttpResult } from "@/lib/shared/types"
-import { UpdateFacebookCampaignStatusDto } from "@/features/facebook/dto"
+import type { ListFacebookAdsDto } from "../dto"
+import type { QuickAdsDto } from "../dto/quick-ads.dto"
+import type { HttpResult } from "@/lib/shared/types"
+import type { UpdateFacebookCampaignStatusDto } from "@/features/facebook/dto"
 
 /**
  * Lấy danh sách ads (quảng cáo) của 1 account Facebook

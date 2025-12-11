@@ -18,7 +18,9 @@ export class FindWardsUseCase {
     private readonly mappingLoaderService: AddressMappingLoaderService,
   ) {}
 
-  async execute(dto?: FindWardsQueryDto | string): Promise<PaginatedResult<WardEntity> | WardEntity[]> {
+  async execute(
+    dto?: FindWardsQueryDto | string,
+  ): Promise<PaginatedResult<WardEntity> | WardEntity[]> {
     // Legacy: Nếu dto là string (districtId)
     if (typeof dto === "string") {
       const districtId = dto;
@@ -48,7 +50,10 @@ export class FindWardsUseCase {
     }
 
     // New: Nếu có pagination/search/includeMappings
-    if (dto && (dto.page || dto.search || dto.includeMappings || dto.districtId)) {
+    if (
+      dto &&
+      (dto.page || dto.search || dto.includeMappings || dto.districtId)
+    ) {
       const result = await this.repository.findAllPaginated({
         districtId: dto.districtId,
         search: dto.search,
@@ -68,4 +73,3 @@ export class FindWardsUseCase {
     return this.repository.findAll();
   }
 }
-

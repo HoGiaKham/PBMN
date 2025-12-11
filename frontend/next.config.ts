@@ -8,8 +8,8 @@ const nextConfig = {
       { protocol: "http", hostname: "localhost", port: "9000", pathname: "/**" },
       { protocol: "https", hostname: "graph.facebook.com", pathname: "/**" },
       { protocol: "https", hostname: "**.fbcdn.net", pathname: "/**" },
-      { protocol: "https", hostname: "**.fbsbx.com", pathname: "/**" }
-    ]
+      { protocol: "https", hostname: "**.fbsbx.com", pathname: "/**" },
+    ],
   },
 
   /** 👇 moved out of experimental */
@@ -21,8 +21,8 @@ const nextConfig = {
     serverActions: {
       bodySizeLimit: "4mb",
       allowedOrigins: ["*"],
-    }
+    },
   },
-};
+}
 
-export default nextConfig;
+export default nextConfig

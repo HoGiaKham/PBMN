@@ -5,9 +5,7 @@ import { WebhookLogWebhookDbRepository } from "./repositories/webhook-log-webhoo
 
 @Injectable()
 export class WebhookService {
-  constructor(
-    private readonly webhookDbRepo: WebhookLogWebhookDbRepository,
-  ) { }
+  constructor(private readonly webhookDbRepo: WebhookLogWebhookDbRepository) {}
 
   async updateWebhookLog(
     id: string,
@@ -32,7 +30,12 @@ export class WebhookService {
   async getWebhookLogs(
     page = 1,
     limit = 20,
-    filters?: { source?: string; event?: string; events?: string; search?: string },
+    filters?: {
+      source?: string;
+      event?: string;
+      events?: string;
+      search?: string;
+    },
   ): Promise<PaginatedResult<WebhookLog>> {
     const { rows } = await this.webhookDbRepo.findMany({
       page,

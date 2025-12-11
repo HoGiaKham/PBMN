@@ -1,12 +1,12 @@
-import { FlatCompat } from "@eslint/eslintrc";
-import { fileURLToPath } from "url";
-import { dirname } from "path";
-import reactHooks from "eslint-plugin-react-hooks";
+import { FlatCompat } from "@eslint/eslintrc"
+import { fileURLToPath } from "url"
+import { dirname } from "path"
+import reactHooks from "eslint-plugin-react-hooks"
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = dirname(__filename)
 
-const compat = new FlatCompat({ baseDirectory: __dirname });
+const compat = new FlatCompat({ baseDirectory: __dirname })
 
 export default [
   // Ignore build, deps
@@ -29,7 +29,7 @@ export default [
 
       // RSC/Next.js 16 safety rules
       "@next/next/no-server-component": "error",
-      "@next/next/no-typed-rsc": "error"
+      "@next/next/no-typed-rsc": "error",
     },
   },
-];
+]

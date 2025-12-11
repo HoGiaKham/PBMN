@@ -9,7 +9,7 @@ import {
   WORKFLOW_BATCHES_KEY,
   WORKFLOW_RUNS_KEY,
 } from "@/lib/constants"
-import { useQuery, UseQueryOptions, UseQueryResult } from "@tanstack/react-query"
+import { useQuery, type UseQueryOptions, type UseQueryResult } from "@tanstack/react-query"
 import type {
   ActionEventsFilterParams,
   AdEventsFilterParams,
@@ -22,8 +22,8 @@ import type {
   WorkflowRun,
 } from "@/features/workflow-logs/types"
 import {
-  AccountSummary,
-  BatchTree,
+  type AccountSummary,
+  type BatchTree,
   getActionEvents,
   getAdEvents,
   getBatchTreeByKey,
@@ -33,7 +33,7 @@ import {
   getWorkflowRuns,
 } from "@/features/workflow-logs/services/workflow-logs.service"
 import { queryClientParams } from "@/lib/server"
-import { PaginatedResult } from "@/lib/shared/types"
+import { type PaginatedResult } from "@/lib/shared/types"
 
 function withDefaults<TQueryFnData, TError, TData = TQueryFnData>(
   options?: UseQueryOptions<TQueryFnData, TError, TData>,

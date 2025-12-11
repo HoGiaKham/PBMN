@@ -13,4 +13,3 @@ export class GetMappedAddressesQueryDto {
   @IsString()
   districtId?: string; // Internal district ID để filter wards
 }
-

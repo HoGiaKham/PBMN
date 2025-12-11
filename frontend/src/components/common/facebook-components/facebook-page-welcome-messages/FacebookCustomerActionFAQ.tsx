@@ -3,7 +3,7 @@
 import { BaseTextInput } from "@/components/common/form/BaseTextInput"
 import { BaseTextarea } from "@/components/common/form/BaseTextarea"
 import { LuCircleX as CircleX } from "react-icons/lu"
-import { CustomerActionValue, FAQItem } from "./type"
+import type { CustomerActionValue, FAQItem } from "./type"
 
 type Props = {
   value: CustomerActionValue

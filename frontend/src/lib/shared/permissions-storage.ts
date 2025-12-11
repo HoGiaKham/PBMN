@@ -181,4 +181,3 @@ export function clearAuthData(): void {
   clearPermissions()
   clearRoles()
 }
-

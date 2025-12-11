@@ -1,10 +1,10 @@
 "use client"
 
 import { useSocket } from "@/context/SocketContext"
-import { GetNotificationsDto } from "@/features/notification/dto/get-notifications.dto"
+import { type GetNotificationsDto } from "@/features/notification/dto/get-notifications.dto"
 import { markNotificationRead } from "@/features/notification/services/notification-service"
-import { NotificationStatus } from "@/features/notification/types"
-import { Notification } from "@/features/notification/types/notification.type"
+import type { NotificationStatus } from "@/features/notification/types"
+import type { Notification } from "@/features/notification/types/notification.type"
 import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
 import { formatMessageTime } from "@/lib/server"
 import clsx from "clsx"
@@ -161,10 +161,13 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
             <MiniPresence isOpen={open}>
               {({ state, onTransitionEnd }) => (
                 <div
-                  className={clsx("presence-fade motion-item fixed inset-0 bg-black z-[1000] cursor-pointer", {
-                    "presence-fade--enter": state === "enter",
-                    "presence-fade--exit": state === "exit",
-                  })}
+                  className={clsx(
+                    "presence-fade motion-item fixed inset-0 bg-black z-[1000] cursor-pointer",
+                    {
+                      "presence-fade--enter": state === "enter",
+                      "presence-fade--exit": state === "exit",
+                    },
+                  )}
                   style={{ opacity: state === "enter" ? 0.4 : 0 }}
                   onTransitionEnd={onTransitionEnd}
                   onClick={() => setOpen(false)}
@@ -181,7 +184,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
                     {
                       "presence-slide-right--enter": state === "enter",
                       "presence-slide-right--exit": state === "exit",
-                    }
+                    },
                   )}
                   onTransitionEnd={onTransitionEnd}
                   role="dialog"

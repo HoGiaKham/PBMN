@@ -1,5 +1,5 @@
 import InfiniteFooter from "@/components/common/InfiniteFooter"
-import { FacebookCampaign } from "@/features/facebook/types"
+import type { FacebookCampaign } from "@/features/facebook/types"
 import { getCoreRowModel, useReactTable } from "@tanstack/react-table"
 import { useVirtualizer } from "@tanstack/react-virtual"
 import React, { useEffect, useMemo, useRef, useState } from "react"

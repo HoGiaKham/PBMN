@@ -1,13 +1,13 @@
 import { getRuntimeConfig, httpRequest } from "@/lib/server"
 import { clearAuthData } from "@/lib/shared/permissions-storage"
-import { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types"
-import { HttpResult } from "@/lib/shared/types"
-import axios, { AxiosRequestConfig } from "axios"
+import type { AuthenticatedUser, LoginRequestDto, LoginResponseDto } from "../types"
+import type { HttpResult } from "@/lib/shared/types"
+import axios, { type AxiosRequestConfig } from "axios"
 
 export async function login(payload: LoginRequestDto): Promise<LoginResponseDto> {
   const { API_BASE_URL } = getRuntimeConfig()
   const url = `${API_BASE_URL}/auth/login`
-  
+
   const config: AxiosRequestConfig = {
     url,
     method: "POST",
@@ -35,7 +35,7 @@ export async function login(payload: LoginRequestDto): Promise<LoginResponseDto>
   } catch (error: any) {
     // Không tự động logout khi login thất bại (401 là bình thường khi sai thông tin đăng nhập)
     // Chỉ xử lý và throw error để component có thể hiển thị
-    
+
     // Nếu error đã có đầy đủ info (từ success: false check), throw luôn
     if (error.errorCode || error.statusCode) {
       throw error

@@ -1,6 +1,6 @@
 "use client"
 
-import { ReactNode } from "react"
+import { type ReactNode } from "react"
 
 interface EmptyStateProps {
   title: string
@@ -37,4 +37,3 @@ export function EmptyState({ title, subtitle, icon, className = "" }: EmptyState
     </div>
   )
 }
-

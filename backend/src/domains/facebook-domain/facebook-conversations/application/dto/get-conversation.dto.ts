@@ -5,7 +5,7 @@ import {
   IsDate,
   IsOptional,
   IsString,
-  ValidateIf
+  ValidateIf,
 } from "class-validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 
@@ -88,7 +88,9 @@ export class GetConversationsSearchDto extends PaginatedQuery {
       return undefined;
     }
     if (Array.isArray(value)) {
-      return value.map((item) => item.toString().trim()).filter((item) => item.length > 0);
+      return value
+        .map((item) => item.toString().trim())
+        .filter((item) => item.length > 0);
     }
     if (typeof value === "string") {
       return value
@@ -102,4 +104,3 @@ export class GetConversationsSearchDto extends PaginatedQuery {
   @IsString({ each: true })
   adIds?: string[];
 }
-

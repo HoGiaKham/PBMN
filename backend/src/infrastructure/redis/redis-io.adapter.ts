@@ -1,12 +1,9 @@
-import {
-  INestApplicationContext,
-  Logger
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import { IoAdapter } from '@nestjs/platform-socket.io';
-import { createAdapter } from '@socket.io/redis-adapter';
-import { createClient, RedisClientOptions } from 'redis';
-import { ServerOptions } from 'socket.io';
+import { INestApplicationContext, Logger } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { IoAdapter } from "@nestjs/platform-socket.io";
+import { createAdapter } from "@socket.io/redis-adapter";
+import { createClient, RedisClientOptions } from "redis";
+import { ServerOptions } from "socket.io";
 
 // @Injectable()
 // export class RedisIoAdapter extends IoAdapter {
@@ -90,7 +87,7 @@ export class RedisIoAdapter extends IoAdapter {
   createIOServer(port: number, options?: ServerOptions): any {
     if (!this.adapterConstructor) {
       throw new Error(
-        "Redis adapter is not connected. Did you forget to call connectToRedis()?"
+        "Redis adapter is not connected. Did you forget to call connectToRedis()?",
       );
     }
 

@@ -18,7 +18,9 @@ export class FindProvincesUseCase {
     private readonly mappingLoaderService: AddressMappingLoaderService,
   ) {}
 
-  async execute(dto?: FindAddressQueryDto): Promise<PaginatedResult<ProvinceEntity> | ProvinceEntity[]> {
+  async execute(
+    dto?: FindAddressQueryDto,
+  ): Promise<PaginatedResult<ProvinceEntity> | ProvinceEntity[]> {
     // Nếu có pagination/search, dùng method mới
     if (dto && (dto.page || dto.search || dto.includeMappings)) {
       const result = await this.repository.findAllPaginated({
@@ -56,4 +58,3 @@ export class FindProvincesUseCase {
     return provinces;
   }
 }
-

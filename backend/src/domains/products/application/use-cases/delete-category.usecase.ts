@@ -20,4 +20,3 @@ export class DeleteCategoryUseCase {
     await this.productCategoryRepository.delete(id);
   }
 }
-

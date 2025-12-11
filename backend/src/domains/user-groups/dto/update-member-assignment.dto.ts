@@ -24,4 +24,3 @@ export class UpdateMemberAssignmentDto {
   @MaxLength(500)
   assignmentNote?: string | null;
 }
-

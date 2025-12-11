@@ -1,12 +1,26 @@
 "use client"
 
-import React, { createContext, useContext, useCallback, useMemo, useRef, useEffect, useState, ReactNode } from "react"
+import React, {
+  createContext,
+  useContext,
+  useCallback,
+  useMemo,
+  useRef,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react"
 import { useSearchParams, useRouter } from "next/navigation"
 import { useTelesalesTasksQuery } from "@/hooks/queries/useTelesalesTasksQuery"
-import { TelesalesTask, SearchTelesalesTaskDto, TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
+import {
+  type TelesalesTask,
+  type SearchTelesalesTaskDto,
+  TelesalesTaskOrderBy,
+  TelesalesTaskOrderDirection,
+} from "@/features/telesales/types"
 import { searchTelesalesTasks } from "@/features/telesales/services/telesales-task.service"
-import { AdvancedSearchFilters } from "../components/TelesaleHeaderSearch"
-import { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import { type AdvancedSearchFilters } from "../components/TelesaleHeaderSearch"
+import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import { useQuery } from "@tanstack/react-query"
 import { getIntegrationConfigs, type IntegrationConfig } from "@/features/integration-config"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
@@ -58,17 +72,18 @@ const getDefaultFilters = (): AdvancedSearchFilters => {
 // Helper để parse filters từ URL params
 const parseFiltersFromURL = (searchParams: URLSearchParams): AdvancedSearchFilters => {
   const filters: AdvancedSearchFilters = {}
-  
+
   // Parse các field đơn giản
   if (searchParams.get("phone")) filters.phone = searchParams.get("phone")!
   if (searchParams.get("customerName")) filters.customerName = searchParams.get("customerName")!
-  if (searchParams.get("assignedUserId")) filters.assignedUserId = searchParams.get("assignedUserId")!
+  if (searchParams.get("assignedUserId"))
+    filters.assignedUserId = searchParams.get("assignedUserId")!
   if (searchParams.get("adsUserId")) filters.adsUserId = searchParams.get("adsUserId")!
   if (searchParams.get("flowId")) filters.flowId = searchParams.get("flowId")!
   if (searchParams.get("groupId")) filters.groupId = searchParams.get("groupId")!
   if (searchParams.get("sourceType")) filters.sourceType = searchParams.get("sourceType") as any
   if (searchParams.get("search")) filters.search = searchParams.get("search")!
-  
+
   // Parse statusIds
   const statusIds = searchParams.get("statusIds")
   if (statusIds) {
@@ -78,16 +93,16 @@ const parseFiltersFromURL = (searchParams: URLSearchParams): AdvancedSearchFilte
       filters.statusIds = statusIds.split(",")
     }
   }
-  
+
   // Parse boolean fields
   const hasOrder = searchParams.get("hasOrder")
   if (hasOrder === "true") filters.hasOrder = true
   else if (hasOrder === "false") filters.hasOrder = false
-  
+
   const isPendingInteraction = searchParams.get("isPendingInteraction")
   if (isPendingInteraction === "true") filters.isPendingInteraction = true
   else if (isPendingInteraction === "false") filters.isPendingInteraction = false
-  
+
   // Parse dates - format YYYY-MM-DD từ URL
   const fromDateStr = searchParams.get("fromDate")
   if (fromDateStr) {
@@ -97,7 +112,7 @@ const parseFiltersFromURL = (searchParams: URLSearchParams): AdvancedSearchFilte
       filters.fromDate = new Date(year, month - 1, day, 0, 0, 0, 0)
     }
   }
-  
+
   const toDateStr = searchParams.get("toDate")
   if (toDateStr) {
     // Parse YYYY-MM-DD format và tạo Date với giờ 23:59:59
@@ -106,23 +121,28 @@ const parseFiltersFromURL = (searchParams: URLSearchParams): AdvancedSearchFilte
       filters.toDate = new Date(year, month - 1, day, 23, 59, 59, 999)
     }
   }
-  
+
   // Parse timePreset
   const timePreset = searchParams.get("timePreset")
   if (timePreset) filters.timePreset = timePreset as TimePreset
-  
+
   // Parse orderBy
   const orderBy = searchParams.get("orderBy")
   if (orderBy && Object.values(TelesalesTaskOrderBy).includes(orderBy as TelesalesTaskOrderBy)) {
     filters.orderBy = orderBy as TelesalesTaskOrderBy
   }
-  
+
   // Parse orderDirection
   const orderDirection = searchParams.get("orderDirection")
-  if (orderDirection && Object.values(TelesalesTaskOrderDirection).includes(orderDirection as TelesalesTaskOrderDirection)) {
+  if (
+    orderDirection &&
+    Object.values(TelesalesTaskOrderDirection).includes(
+      orderDirection as TelesalesTaskOrderDirection,
+    )
+  ) {
     filters.orderDirection = orderDirection as TelesalesTaskOrderDirection
   }
-  
+
   return filters
 }
 
@@ -135,13 +155,34 @@ const formatDateForURL = (date: Date): string => {
 }
 
 // Helper để sync filters lên URL
-const syncFiltersToURL = (filters: AdvancedSearchFilters, router: ReturnType<typeof useRouter>, searchParams: URLSearchParams) => {
+const syncFiltersToURL = (
+  filters: AdvancedSearchFilters,
+  router: ReturnType<typeof useRouter>,
+  searchParams: URLSearchParams,
+) => {
   const params = new URLSearchParams(searchParams.toString())
-  
+
   // Clear all filter params first
-  const filterKeys = ["phone", "customerName", "assignedUserId", "adsUserId", "flowId", "groupId", "sourceType", "search", "statusIds", "hasOrder", "isPendingInteraction", "fromDate", "toDate", "timePreset", "orderBy", "orderDirection"]
-  filterKeys.forEach(key => params.delete(key))
-  
+  const filterKeys = [
+    "phone",
+    "customerName",
+    "assignedUserId",
+    "adsUserId",
+    "flowId",
+    "groupId",
+    "sourceType",
+    "search",
+    "statusIds",
+    "hasOrder",
+    "isPendingInteraction",
+    "fromDate",
+    "toDate",
+    "timePreset",
+    "orderBy",
+    "orderDirection",
+  ]
+  filterKeys.forEach((key) => params.delete(key))
+
   // Set new params
   if (filters.phone) params.set("phone", filters.phone)
   if (filters.customerName) params.set("customerName", filters.customerName)
@@ -151,20 +192,22 @@ const syncFiltersToURL = (filters: AdvancedSearchFilters, router: ReturnType<typ
   if (filters.groupId) params.set("groupId", filters.groupId)
   if (filters.sourceType) params.set("sourceType", filters.sourceType)
   if (filters.search) params.set("search", filters.search)
-  if (filters.statusIds && filters.statusIds.length > 0) params.set("statusIds", JSON.stringify(filters.statusIds))
+  if (filters.statusIds && filters.statusIds.length > 0)
+    params.set("statusIds", JSON.stringify(filters.statusIds))
   if (filters.hasOrder !== undefined) params.set("hasOrder", String(filters.hasOrder))
-  if (filters.isPendingInteraction !== undefined) params.set("isPendingInteraction", String(filters.isPendingInteraction))
+  if (filters.isPendingInteraction !== undefined)
+    params.set("isPendingInteraction", String(filters.isPendingInteraction))
   // Format date thành YYYY-MM-DD (chỉ ngày, không có giờ)
   if (filters.fromDate) params.set("fromDate", formatDateForURL(filters.fromDate))
   if (filters.toDate) params.set("toDate", formatDateForURL(filters.toDate))
   if (filters.timePreset) params.set("timePreset", filters.timePreset)
   if (filters.orderBy) params.set("orderBy", filters.orderBy)
   if (filters.orderDirection) params.set("orderDirection", filters.orderDirection)
-  
+
   // Chỉ push URL nếu params thực sự thay đổi
   const newParamsString = params.toString()
   const currentParamsString = searchParams.toString()
-  
+
   if (newParamsString !== currentParamsString) {
     router.push(`?${newParamsString}`, { scroll: false })
   }
@@ -173,7 +216,7 @@ const syncFiltersToURL = (filters: AdvancedSearchFilters, router: ReturnType<typ
 export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
   const searchParams = useSearchParams()
   const router = useRouter()
-  
+
   // Initialize filters from URL or default
   const [filters, setFilters] = useState<AdvancedSearchFilters>(() => {
     const urlFilters = parseFiltersFromURL(searchParams)
@@ -204,12 +247,12 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
   // Sync filters to URL when they change (chỉ khi filters thực sự thay đổi)
   // Sử dụng useRef để track filters trước đó và chỉ sync khi có thay đổi thực sự
   const prevFiltersRef = useRef<AdvancedSearchFilters>(filters)
-  
+
   useEffect(() => {
     // So sánh filters hiện tại với filters trước đó
     const prevFilters = prevFiltersRef.current
     const filtersChanged = JSON.stringify(prevFilters) !== JSON.stringify(filters)
-    
+
     if (filtersChanged) {
       // Cập nhật ref trước khi sync để tránh loop
       prevFiltersRef.current = filters
@@ -218,55 +261,59 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
   }, [filters, router, searchParams])
 
   // Helper function to convert filters to DTO
-  const convertFiltersToDto = useCallback((filters: AdvancedSearchFilters, pageNum: number = 1): SearchTelesalesTaskDto => {
-    // Helper để format date thành YYYY-MM-DD (chỉ ngày, không có giờ)
-    const formatDate = (date: Date): string => {
-      const year = date.getFullYear()
-      const month = String(date.getMonth() + 1).padStart(2, "0")
-      const day = String(date.getDate()).padStart(2, "0")
-      return `${year}-${month}-${day}`
-    }
-    const params: SearchTelesalesTaskDto = {
-      page: pageNum,
-      limit: 20,
-    }
-
-    // Copy filter fields
-    if (filters.phone) params.phone = filters.phone
-    if (filters.customerName) params.customerName = filters.customerName
-    if (filters.assignedUserId) params.assignedUserId = filters.assignedUserId
-    if (filters.adsUserId) params.adsUserId = filters.adsUserId
-    if (filters.sourceType) params.sourceType = filters.sourceType
-    if (filters.search) params.search = filters.search
-    if (filters.flowId) params.flowId = filters.flowId
-    if (filters.groupId) params.groupId = filters.groupId
-    if (filters.hasOrder !== undefined) params.hasOrder = filters.hasOrder
-    if (filters.isPendingInteraction !== undefined) params.isPendingInteraction = filters.isPendingInteraction
-    if (filters.orderBy) params.orderBy = filters.orderBy
-    if (filters.orderDirection) params.orderDirection = filters.orderDirection
-    
-    // Dates - convert Date to YYYY-MM-DD format (chỉ ngày, không có giờ)
-    if (filters.fromDate) params.fromDate = formatDate(filters.fromDate)
-    if (filters.toDate) params.toDate = formatDate(filters.toDate)
-    
-    // Time preset
-    if (filters.timePreset) params.timePreset = filters.timePreset
-
-    // If statusIds has only one item, also set statusId for backward compatibility
-    if (filters.statusIds && filters.statusIds.length > 0) {
-      params.statusIds = filters.statusIds
-      if (filters.statusIds.length === 1) {
-        params.statusId = filters.statusIds[0]
+  const convertFiltersToDto = useCallback(
+    (filters: AdvancedSearchFilters, pageNum: number = 1): SearchTelesalesTaskDto => {
+      // Helper để format date thành YYYY-MM-DD (chỉ ngày, không có giờ)
+      const formatDate = (date: Date): string => {
+        const year = date.getFullYear()
+        const month = String(date.getMonth() + 1).padStart(2, "0")
+        const day = String(date.getDate()).padStart(2, "0")
+        return `${year}-${month}-${day}`
       }
-    }
+      const params: SearchTelesalesTaskDto = {
+        page: pageNum,
+        limit: 20,
+      }
 
-    return params
-  }, [])
+      // Copy filter fields
+      if (filters.phone) params.phone = filters.phone
+      if (filters.customerName) params.customerName = filters.customerName
+      if (filters.assignedUserId) params.assignedUserId = filters.assignedUserId
+      if (filters.adsUserId) params.adsUserId = filters.adsUserId
+      if (filters.sourceType) params.sourceType = filters.sourceType
+      if (filters.search) params.search = filters.search
+      if (filters.flowId) params.flowId = filters.flowId
+      if (filters.groupId) params.groupId = filters.groupId
+      if (filters.hasOrder !== undefined) params.hasOrder = filters.hasOrder
+      if (filters.isPendingInteraction !== undefined)
+        params.isPendingInteraction = filters.isPendingInteraction
+      if (filters.orderBy) params.orderBy = filters.orderBy
+      if (filters.orderDirection) params.orderDirection = filters.orderDirection
+
+      // Dates - convert Date to YYYY-MM-DD format (chỉ ngày, không có giờ)
+      if (filters.fromDate) params.fromDate = formatDate(filters.fromDate)
+      if (filters.toDate) params.toDate = formatDate(filters.toDate)
+
+      // Time preset
+      if (filters.timePreset) params.timePreset = filters.timePreset
+
+      // If statusIds has only one item, also set statusId for backward compatibility
+      if (filters.statusIds && filters.statusIds.length > 0) {
+        params.statusIds = filters.statusIds
+        if (filters.statusIds.length === 1) {
+          params.statusId = filters.statusIds[0]
+        }
+      }
+
+      return params
+    },
+    [],
+  )
 
   // Build query params - convert statusIds to statusId if only one selected (for backward compatibility)
   const queryParams: SearchTelesalesTaskDto = useMemo(
     () => convertFiltersToDto(filters, 1),
-    [filters, convertFiltersToDto]
+    [filters, convertFiltersToDto],
   )
 
   // Query for initial load or when filters change
@@ -316,20 +363,13 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
           const existingTaskIds = new Set(prev.map((task) => task.id))
 
           // Filter ra các task mới chưa có trong danh sách hiện tại
-          const uniqueNewTasks = result.data.filter(
-            (task) => !existingTaskIds.has(task.id)
-          )
+          const uniqueNewTasks = result.data.filter((task) => !existingTaskIds.has(task.id))
 
           // Nếu có task mới, thêm vào danh sách
-          const newTasks = uniqueNewTasks.length > 0
-            ? [...prev, ...uniqueNewTasks]
-            : prev
+          const newTasks = uniqueNewTasks.length > 0 ? [...prev, ...uniqueNewTasks] : prev
 
           // Cập nhật hasMore: nếu số task mới < limit hoặc tổng số task đã đạt total
-          setHasMore(
-            uniqueNewTasks.length === 20 &&
-            newTasks.length < (result.total || 0)
-          )
+          setHasMore(uniqueNewTasks.length === 20 && newTasks.length < (result.total || 0))
 
           return newTasks
         })
@@ -355,15 +395,14 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
     setPage(1)
     setAllTasks([])
     setHasMore(true)
-    
+
     const result = await refetch()
     // Manually update allTasks after refetch completes
     if (result.data?.data) {
       setAllTasks(result.data.data)
       setTotal(result.data.total || 0)
       setHasMore(
-        result.data.data.length === 20 &&
-        result.data.data.length < (result.data.total || 0)
+        result.data.data.length === 20 && result.data.data.length < (result.data.total || 0),
       )
     }
   }, [refetch])
@@ -373,29 +412,24 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
     setPage(1)
     setAllTasks([])
     setHasMore(true)
-    
+
     const result = await refetch()
     // Manually update allTasks after refetch completes
     if (result.data?.data) {
       setAllTasks(result.data.data)
       setTotal(result.data.total || 0)
       setHasMore(
-        result.data.data.length === 20 &&
-        result.data.data.length < (result.data.total || 0)
+        result.data.data.length === 20 && result.data.data.length < (result.data.total || 0),
       )
     }
   }, [refetch])
 
   const handleUpdateTask = useCallback((updatedTask: TelesalesTask) => {
-    setAllTasks((prev) =>
-      prev.map((task) => (task.id === updatedTask.id ? updatedTask : task))
-    )
+    setAllTasks((prev) => prev.map((task) => (task.id === updatedTask.id ? updatedTask : task)))
   }, [])
 
   const handleUpdateTaskOrderId = useCallback((taskId: string, orderId: string | null) => {
-    setAllTasks((prev) =>
-      prev.map((task) => (task.id === taskId ? { ...task, orderId } : task))
-    )
+    setAllTasks((prev) => prev.map((task) => (task.id === taskId ? { ...task, orderId } : task)))
   }, [])
 
   const value: TelesalesTasksContextValue = useMemo(
@@ -415,14 +449,25 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       updateTask: handleUpdateTask,
       updateTaskOrderId: handleUpdateTaskOrderId,
     }),
-    [allTasks, total, hasMore, isLoading, isRefetching, isLoadingMore, filters, integrationConfigs, isLoadingIntegrationConfigs, handleRefresh, handleReloadData, handleLoadMore, handleUpdateTask, handleUpdateTaskOrderId]
+    [
+      allTasks,
+      total,
+      hasMore,
+      isLoading,
+      isRefetching,
+      isLoadingMore,
+      filters,
+      integrationConfigs,
+      isLoadingIntegrationConfigs,
+      handleRefresh,
+      handleReloadData,
+      handleLoadMore,
+      handleUpdateTask,
+      handleUpdateTaskOrderId,
+    ],
   )
 
-  return (
-    <TelesalesTasksContext.Provider value={value}>
-      {children}
-    </TelesalesTasksContext.Provider>
-  )
+  return <TelesalesTasksContext.Provider value={value}>{children}</TelesalesTasksContext.Provider>
 }
 
 export function useTelesalesTasks() {
@@ -432,4 +477,3 @@ export function useTelesalesTasks() {
   }
   return context
 }
-

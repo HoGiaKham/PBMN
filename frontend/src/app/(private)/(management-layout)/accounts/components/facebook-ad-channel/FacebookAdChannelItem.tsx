@@ -1,24 +1,25 @@
 "use client"
 
-import { AdChannel } from "@/features/channel/types"
-import { ChannelWebhookStatusEnum } from "@/lib/shared/enums"
-import { CHANNEL_WEBHOOK_STATUS_LABELS } from "@/lib/shared/options"
-import { FacebookAdAccountWithStatus } from "@/features/facebook/types"
+import type { AdChannel } from "@/features/channel/types"
+import type { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import {
   getFacebookPictureUrl,
   getFacebookPictureUrlWithToken,
 } from "@/lib/server/getFacebookPublic"
+import { ChannelWebhookStatusEnum } from "@/lib/shared/enums"
+import { CHANNEL_WEBHOOK_STATUS_LABELS } from "@/lib/shared/options"
 import clsx from "clsx"
 import Image from "next/image"
-import RoleCheckbox from "../RoleCheckbox"
-import { memo, SyntheticEvent, useCallback, useMemo, useState } from "react"
+import type { SyntheticEvent } from "react"
+import { memo, useCallback, useMemo, useState } from "react"
 import {
   LuCircleCheck as CheckCircle,
   LuCircleCheckBig as CircleCheckBig,
   LuCircleX as CircleX,
   LuMonitorCog as MonitorCog,
-  LuCircleX as XCircleIcon
+  LuCircleX as XCircleIcon,
 } from "react-icons/lu"
+import RoleCheckbox from "../RoleCheckbox"
 import { AD_ACCOUNT_TASK_INFO } from "./FacebookAdChannelList"
 
 // Status Icon Component (similar to FacebookChannelItem)
@@ -243,16 +244,16 @@ const FacebookAdChannelItem = memo(
 
         {/* Status */}
         <td className="px-3 py-2 border-r border-b border-line align-middle">
-          <div className="flex justify-center">
-            {getAccountStatusLabel(acc.account_status)}
-          </div>
+          <div className="flex justify-center">{getAccountStatusLabel(acc.account_status)}</div>
         </td>
 
         {/* Business */}
         <td className="px-3 py-2 border-r border-b border-line align-middle">
           {acc.business?.name ? (
             <div className="w-full">
-              <p className="font-medium text-[0.775rem] tracking-tight line-clamp-1">{acc.business.name}</p>
+              <p className="font-medium text-[0.775rem] tracking-tight line-clamp-1">
+                {acc.business.name}
+              </p>
               <p className="mt-1 font-medium text-[0.7rem] tracking-tight text-slate-600">
                 ID: {acc.business.id}
               </p>

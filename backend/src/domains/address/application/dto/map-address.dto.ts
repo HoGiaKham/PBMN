@@ -15,4 +15,3 @@ export class MapAddressDto {
   @IsEnum(IntegrationProvider)
   provider: IntegrationProvider;
 }
-

@@ -4,7 +4,7 @@ import {
   ConversationListItem,
   ConversationListItemSkeleton,
 } from "@/components/common/chat/conversation-sidebar/ConversationListItem"
-import { Channel } from "@/features/channel/types"
+import type { Channel } from "@/features/channel/types"
 import { memo, useCallback, useEffect, useRef } from "react"
 import { useConversationsContext } from "@/context/ConversationsContext"
 
@@ -86,20 +86,21 @@ export const ConversationList = memo(function ConversationList({
           </div>
         )}
 
-        {!isRefetching && conversations?.map((conv) => {
-          const channel = conv.channelId ? channelMetadata?.[conv.channelId] : undefined
-          const accessToken = channel?.accountChannels?.[0]?.accessToken
+        {!isRefetching &&
+          conversations?.map((conv) => {
+            const channel = conv.channelId ? channelMetadata?.[conv.channelId] : undefined
+            const accessToken = channel?.accountChannels?.[0]?.accessToken
 
-          return (
-            <ConversationListItem
-              key={conv.id}
-              conversation={conv}
-              isSelected={conv.id === selectedId}
-              onSelect={handleConversationSelect}
-              accessToken={accessToken}
-            />
-          )
-        })}
+            return (
+              <ConversationListItem
+                key={conv.id}
+                conversation={conv}
+                isSelected={conv.id === selectedId}
+                onSelect={handleConversationSelect}
+                accessToken={accessToken}
+              />
+            )
+          })}
 
         {/* Load more skeleton */}
         {isFetchingNextPage && (

@@ -21,7 +21,8 @@ export class DeleteIntegrationConfigUseCase {
     await this.repository.delete(id);
 
     // Invalidate cache for this provider
-    await this.cacheService.deleteKeysByTag(`integration_config:${existing.provider}`);
+    await this.cacheService.deleteKeysByTag(
+      `integration_config:${existing.provider}`,
+    );
   }
 }
-

@@ -108,35 +108,40 @@ export default function ColorPicker({ currentColor, onChange }: ColorPickerProps
         onClick={() => setIsOpen((prev) => !prev)}
         className="flex items-center gap-2 w-full hover:opacity-80 transition-opacity"
       >
-        <div className="w-full h-5 rounded-full border border-slate-200" style={{ backgroundColor: currentColor }} />
+        <div
+          className="w-full h-5 rounded-full border border-slate-200"
+          style={{ backgroundColor: currentColor }}
+        />
       </button>
 
-      {isMounted && isOpen && createPortal(
-        <>
-          <div className="fixed inset-0 z-[1000]" onClick={() => setIsOpen(false)} />
-          <div
-            ref={dropdownRef}
-            className="fixed z-[1001] min-w-[160px] rounded-df border border-line bg-white p-2 shadow-lg"
-            style={{ top: dropdownPosition.top, right: dropdownPosition.right }}
-          >
-            <div className="grid grid-cols-5 gap-2.5">
-              {TAG_COLORS.map((color) => (
-                <button
-                  key={color.hex}
-                  onClick={() => handleColorSelect(color.hex)}
-                  className={clsx(
-                    "h-6 w-6 rounded-full outline-none transition-all hover:scale-110",
-                    currentColor === color.hex && "ring-2 ring-offset-2 ring-primary",
-                  )}
-                  style={{ backgroundColor: color.hex }}
-                  title={color.name}
-                />
-              ))}
+      {isMounted &&
+        isOpen &&
+        createPortal(
+          <>
+            <div className="fixed inset-0 z-[1000]" onClick={() => setIsOpen(false)} />
+            <div
+              ref={dropdownRef}
+              className="fixed z-[1001] min-w-[160px] rounded-df border border-line bg-white p-2 shadow-lg"
+              style={{ top: dropdownPosition.top, right: dropdownPosition.right }}
+            >
+              <div className="grid grid-cols-5 gap-2.5">
+                {TAG_COLORS.map((color) => (
+                  <button
+                    key={color.hex}
+                    onClick={() => handleColorSelect(color.hex)}
+                    className={clsx(
+                      "h-6 w-6 rounded-full outline-none transition-all hover:scale-110",
+                      currentColor === color.hex && "ring-2 ring-offset-2 ring-primary",
+                    )}
+                    style={{ backgroundColor: color.hex }}
+                    title={color.name}
+                  />
+                ))}
+              </div>
             </div>
-          </div>
-        </>,
-        document.body,
-      )}
+          </>,
+          document.body,
+        )}
     </>
   )
 }

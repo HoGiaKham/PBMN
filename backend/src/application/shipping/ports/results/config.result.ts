@@ -30,4 +30,3 @@ export interface ConfigResult {
   message?: string;
   raw?: any; // vendor raw response (optional)
 }
-

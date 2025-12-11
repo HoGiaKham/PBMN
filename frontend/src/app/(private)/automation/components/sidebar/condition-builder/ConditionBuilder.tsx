@@ -1,6 +1,6 @@
 "use client"
 
-import { Condition, ConditionGroup } from "@/features/workflow/types"
+import type { Condition, ConditionGroup } from "@/features/workflow/types"
 import {
   LuGitMerge as GitMerge,
   LuGitPullRequestCreateArrow as GitPullRequestCreateArrow,

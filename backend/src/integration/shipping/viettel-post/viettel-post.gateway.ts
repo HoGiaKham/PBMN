@@ -67,4 +67,3 @@ export class ViettelPostGateway {
     return providerPort.getConfig(payload);
   }
 }
-

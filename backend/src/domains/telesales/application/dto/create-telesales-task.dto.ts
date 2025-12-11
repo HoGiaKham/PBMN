@@ -5,7 +5,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
-  Length
+  Length,
 } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";

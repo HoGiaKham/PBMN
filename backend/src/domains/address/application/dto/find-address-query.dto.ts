@@ -12,4 +12,3 @@ export class FindAddressQueryDto extends PaginatedQuery {
   @IsBoolean()
   includeMappings?: boolean;
 }
-

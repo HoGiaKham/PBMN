@@ -6,4 +6,3 @@ export class FindWardsQueryDto extends FindAddressQueryDto {
   @IsString()
   districtId?: string;
 }
-

@@ -1,7 +1,7 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
-import { ProductCategory } from "@/features/products"
+import type { ProductCategory } from "@/features/products"
 import { formatDate } from "@/lib/server"
 
 type ProductCategoryModalFormProps = {
@@ -74,4 +74,3 @@ export default function ProductCategoryModalForm({
     </div>
   )
 }
-

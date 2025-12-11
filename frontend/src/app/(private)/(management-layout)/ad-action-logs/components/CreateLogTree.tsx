@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
+import type { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
 import {
   LuBadgeAlert as CheckCircle,
   LuChevronRight as ChevronRight,

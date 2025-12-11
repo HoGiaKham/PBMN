@@ -90,4 +90,3 @@ export function isTokenExpired(token: string): boolean {
   const currentTime = Math.floor(Date.now() / 1000)
   return payload.exp < currentTime
 }
-

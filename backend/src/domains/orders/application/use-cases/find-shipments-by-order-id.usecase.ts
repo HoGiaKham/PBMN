@@ -14,4 +14,3 @@ export class FindShipmentsByOrderIdUseCase {
     return this.shipmentRepository.findByOrderId(orderId);
   }
 }
-

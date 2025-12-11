@@ -17,9 +17,20 @@ export enum AddressType {
  * Đảm bảo mỗi provider address chỉ có 1 mapping
  */
 @Entity("address_mappings")
-@Index("idx_address_mappings_type_internal_provider", ["addressType", "internalId", "provider"], { unique: true }) 
-@Index("idx_address_mappings_provider_type_address_internal", ["provider", "addressType", "providerAddressId", "internalId"], { unique: true })
-@Index("idx_address_mappings_provider_address", ["provider", "providerAddressId"])
+@Index(
+  "idx_address_mappings_type_internal_provider",
+  ["addressType", "internalId", "provider"],
+  { unique: true },
+)
+@Index(
+  "idx_address_mappings_provider_type_address_internal",
+  ["provider", "addressType", "providerAddressId", "internalId"],
+  { unique: true },
+)
+@Index("idx_address_mappings_provider_address", [
+  "provider",
+  "providerAddressId",
+])
 export class AddressMappingEntity extends BaseSnowflakeEntity {
   /**
    * Loại địa chỉ (province, district, ward)
@@ -56,7 +67,12 @@ export class AddressMappingEntity extends BaseSnowflakeEntity {
   /**
    * Tên địa chỉ trong hệ thống provider (để cache, không bắt buộc)
    */
-  @Column({ type: "varchar", length: 255, nullable: true, name: "provider_address_name" })
+  @Column({
+    type: "varchar",
+    length: 255,
+    nullable: true,
+    name: "provider_address_name",
+  })
   providerAddressName?: string;
 
   /**
@@ -65,4 +81,3 @@ export class AddressMappingEntity extends BaseSnowflakeEntity {
   @Column({ type: "json", nullable: true, name: "metadata" })
   metadata?: Record<string, any>;
 }
-

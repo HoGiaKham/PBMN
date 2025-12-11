@@ -3,7 +3,7 @@
 import { BaseTextarea, BaseTextInput } from "@/components/common/form"
 import DateTimePicker from "@/components/common/form/DateTimePicker"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
-import { AdBatchItem, AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
+import type { AdBatchItem, AdCreatorGlobalConfig } from "@/features/marketing/ads-creator/dto"
 import clsx from "clsx"
 import { LuCircleX as CircleX } from "react-icons/lu"
 import { memo, useMemo } from "react"

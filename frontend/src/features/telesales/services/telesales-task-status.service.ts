@@ -1,6 +1,6 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { HttpResult, PaginatedResult } from "@/lib/shared/types"
-import {
+import type { HttpResult, PaginatedResult } from "@/lib/shared/types"
+import type {
   TelesalesTaskStatus,
   CreateTelesalesTaskStatusDto,
   UpdateTelesalesTaskStatusDto,
@@ -67,4 +67,3 @@ export async function getAllTelesalesTaskStatuses(
   const query = isActive !== undefined ? buildQueryParams({ isActive }) : undefined
   return httpRequest("/telesales-task-status/all", { method: "GET", query })
 }
-
