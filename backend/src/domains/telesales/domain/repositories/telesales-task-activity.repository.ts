@@ -71,6 +71,7 @@ export class TelesalesTaskActivityRepository
     page?: number;
     limit?: number;
     isActive?: boolean;
+    fromStatusId?: string | null;
   }): Promise<PaginatedResult<TelesalesTaskActivityEntity>> {
     const page = Math.max(1, params.page ?? 1);
     const limit = Math.max(1, params.limit ?? 20);
@@ -88,8 +89,51 @@ export class TelesalesTaskActivityRepository
       qb.andWhere("activity.isActive = :isActive", { isActive: params.isActive });
     }
 
+    if (params.fromStatusId !== undefined) {
+      if (params.fromStatusId === null || params.fromStatusId === "") {
+        qb.andWhere("activity.fromStatusId IS NULL");
+      } else {
+        qb.andWhere("activity.fromStatusId = :fromStatusId", { fromStatusId: params.fromStatusId });
+      }
+    }
+
     const [data, total] = await qb.skip((page - 1) * limit).take(limit).getManyAndCount();
 
     return new PaginatedResult(data, total, page, limit);
+  }
+
+  async isStatusUsed(statusId: string): Promise<boolean> {
+    // Check if status is used as fromStatusId or toStatusId
+    const directUsage = await this.repository
+      .createQueryBuilder("activity")
+      .where("activity.fromStatusId = :statusId", { statusId })
+      .orWhere("activity.toStatusId = :statusId", { statusId })
+      .getCount();
+
+    if (directUsage > 0) {
+      return true;
+    }
+
+    // Check if status is used in scheduledActions.targetStatusId
+    // Using JSONB path query to find any scheduled action with matching targetStatusId
+    const scheduledUsage = await this.repository
+      .createQueryBuilder("activity")
+      .where("activity.metadata IS NOT NULL")
+      .andWhere(
+        "EXISTS (SELECT 1 FROM jsonb_array_elements(activity.metadata->'scheduledActions') AS action WHERE action->>'targetStatusId' = :statusId)",
+        { statusId },
+      )
+      .getCount();
+
+    return scheduledUsage > 0;
+  }
+
+  async isActionUsed(actionId: string): Promise<boolean> {
+    const count = await this.repository
+      .createQueryBuilder("activity")
+      .where("activity.actionId = :actionId", { actionId })
+      .getCount();
+
+    return count > 0;
   }
 }

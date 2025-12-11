@@ -64,3 +64,5 @@ export const ProvinceRepositoryToken = Symbol("IProvinceRepository");
 export const DistrictRepositoryToken = Symbol("IDistrictRepository");
 export const WardRepositoryToken = Symbol("IWardRepository");
 export const AddressMappingRepositoryToken = Symbol("IAddressMappingRepository");
+
+export const TelesalesFlowAssignmentRepositoryToken = Symbol("ITelesalesFlowAssignmentRepository");

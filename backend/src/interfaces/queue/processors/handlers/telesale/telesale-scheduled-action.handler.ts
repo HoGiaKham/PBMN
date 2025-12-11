@@ -7,7 +7,7 @@ import { FindTelesalesTaskByIdUseCase } from "src/domains/telesales/application/
 import { DeleteScheduledActionFromMetadataUseCase } from "src/domains/telesales/application/use-cases/delete-scheduled-action-from-metadata.usecase";
 import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "src/domains/telesales/application/use-cases/update-telesales-task-status-by-scheduler.usecase";
 import { CreateScheduledActionLogUseCase } from "src/domains/telesales/application/use-cases/create-scheduled-action-log.usecase";
-import { ScheduledAction } from "src/domains/telesales/domain/entities/telesales-task-activity.entity";
+import { ScheduledAction, TimeBasedScheduledAction } from "src/domains/telesales/domain/entities/telesales-task-activity.entity";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { CreateFollowUpTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-follow-up-telesales-task.usecase";
 import { FindTelesalesTaskActivityByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-activity-by-id.usecase";
@@ -87,24 +87,27 @@ export class TelesaleScheduledActionHandler
       }
 
 
-      // 3. Kiểm tra điều kiện requireStatusUnchanged (nếu có)
-      const requireStatusUnchanged =
-        scheduledAction.conditions?.requireStatusUnchanged !== false; // Mặc định true
+      // 3. Kiểm tra điều kiện requireStatusUnchanged (chỉ áp dụng cho time-based actions)
+      if (scheduledAction.type === "time") {
+        const timeBasedAction = scheduledAction as TimeBasedScheduledAction;
+        const requireStatusUnchanged =
+          timeBasedAction.conditions?.requireStatusUnchanged !== false; // Mặc định true
 
-      if (requireStatusUnchanged) {
-        // Kiểm tra xem task có còn ở trạng thái fromStatusId không
-        // fromStatusId là trạng thái khi schedule (sau khi chuyển từ A -> B, fromStatusId = B)
-        if (task.statusId !== fromStatusId) {
-          this.logger.log(
-            `Task ${taskId} status changed from ${fromStatusId} to ${task.statusId}, skipping scheduled action`,
-          );
-          return {
-            ok: true,
-            result: {
-              success: false,
-              reason: "Status changed, action cancelled",
-            },
-          };
+        if (requireStatusUnchanged) {
+          // Kiểm tra xem task có còn ở trạng thái fromStatusId không
+          // fromStatusId là trạng thái khi schedule (sau khi chuyển từ A -> B, fromStatusId = B)
+          if (task.statusId !== fromStatusId) {
+            this.logger.log(
+              `Task ${taskId} status changed from ${fromStatusId} to ${task.statusId}, skipping scheduled action`,
+            );
+            return {
+              ok: true,
+              result: {
+                success: false,
+                reason: "Status changed, action cancelled",
+              },
+            };
+          }
         }
       }
 
@@ -157,7 +160,7 @@ export class TelesaleScheduledActionHandler
             activityId,
             fromStatusId,
             toStatusId: targetStatusId,
-            delayMs: scheduledAction.delayMs,
+            delayMs: scheduledAction.type === "time" ? scheduledAction.delayMs : 0,
             executedAt: new Date().toISOString(),
           },
         );

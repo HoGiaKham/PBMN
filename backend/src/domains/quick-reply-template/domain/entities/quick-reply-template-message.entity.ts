@@ -1,0 +1,45 @@
+import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+import { QuickReplyTemplateEntity } from "./quick-reply-template.entity";
+import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
+
+/**
+ * Attachment structure - phù hợp với Facebook Send API
+ */
+export interface MessageAttachment {
+  id: string; // ID Upload file
+  attachmentId?: string; // Facebook attachment ID
+  type: "image" | "video" | "audio" | "file"; // Loại attachment
+  url?: string; // URL để preview (optional)
+  name?: string; // Tên file (optional)
+  mimeType?: string; // MIME type (optional)
+  size?: number; // Kích thước bytes (optional)
+}
+
+/**
+ * Entity cho từng message trong template
+ * Mỗi template có thể có nhiều message, mỗi message có thể có text và/hoặc attachments
+ */
+@Entity("quick_reply_template_message")
+export class QuickReplyTemplateMessageEntity extends BaseSnowflakeEntity {
+  // Nội dung tin nhắn
+  @Column({ type: "text", nullable: true, name: "text" })
+  text?: string; // Nội dung text (có thể null nếu chỉ có attachments)
+
+  // Attachments - lưu dưới dạng JSON array
+  // Phù hợp với API sendToFacebook: Array<{ id: string; type: string }>
+  @Column({ type: "json", nullable: true, name: "attachments" })
+  attachments?: MessageAttachment[]; // Mảng attachments (có thể null nếu chỉ có text)
+
+  // Thứ tự
+  @Column({ default: 0, name: "order_index" })
+  order: number; // Thứ tự trong template
+
+  // Relation
+  @Column({ type: "uuid", name: "template_id" })
+  templateId: string;
+
+  @ManyToOne(() => QuickReplyTemplateEntity, { onDelete: "CASCADE" })
+  @JoinColumn({ name: "template_id" })
+  template: QuickReplyTemplateEntity;
+}
+

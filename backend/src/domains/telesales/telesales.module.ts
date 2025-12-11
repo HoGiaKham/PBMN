@@ -11,13 +11,13 @@ import {
   TelesalesTaskStatusRepositoryToken,
 } from "src/shared/tokens/di.tokens";
 import { CustomersModule } from "../customers/customers.module";
-import { CustomerEntity } from "../customers/entities/customer.entity";
+import { CustomerEntity } from "../customers/domain/entities/customer.entity";
 import { NotificationsModule } from "../notifications/notifications.module";
 import { OrdersModule } from "../orders/orders.module";
 import { OrderItemEntity } from "../orders/domain/entities/order-item.entity";
 import { OrderEntity } from "../orders/domain/entities/order.entity";
-import { ProductCategoryEntity } from "../products/entities/product-category.entity";
-import { ProductEntity } from "../products/entities/product.entity";
+import { ProductCategoryEntity } from "../products/domain/entities/product-category.entity";
+import { ProductEntity } from "../products/domain/entities/product.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "../telesale-flow/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentProductEntity } from "../telesale-flow/entities/telesales-flow-assignment-product.entity";
 import { TelesalesFlowAssignmentUserEntity } from "../telesale-flow/entities/telesales-flow-assignment-user.entity";

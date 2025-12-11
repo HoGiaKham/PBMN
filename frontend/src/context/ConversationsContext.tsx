@@ -32,14 +32,16 @@ export const ConversationsContext = createContext<ConversationsContextValue | nu
 
 export function ConversationsProvider({
   children,
-  channelIds,
+  id,
+  type,
   initialFilters,
 }: {
   children: ReactNode
-  channelIds: string[]
+  id: string
+  type: "channel" | "group"
   initialFilters?: Partial<ConversationFilters>
 }) {
-  const conversationsData = useConversations({ channelIds, initialFilters })
+  const conversationsData = useConversations({ id, type, initialFilters })
 
   // Tags được quản lý bởi ChannelSettingsContext
   // Conversation updates (bao gồm tags) sẽ được xử lý bởi conversation:update event trong useConversations

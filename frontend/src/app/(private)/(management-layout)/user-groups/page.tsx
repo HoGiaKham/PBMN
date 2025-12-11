@@ -11,6 +11,7 @@ import {
   deleteUserGroup,
 } from "@/features/user-group/services/user-group-service"
 import { UserGroup, UserGroupType } from "@/features/user-group/types"
+import { getGroupTypeLabel, getGroupTypeStyle } from "@/features/user-group/utils/user-group-type.utils"
 import { useUserGroupsQuery } from "@/hooks/queries/useUserGroupsQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
@@ -122,35 +123,11 @@ export default function UserGroupsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setHeaderSectionPage])
 
-  const getTypeLabel = (type: UserGroupType) => {
-    const labels: Record<UserGroupType, string> = {
-      [UserGroupType.DIGITAL_MARKETING]: "Digital Marketing",
-      [UserGroupType.SALE]: "Bán hàng",
-      [UserGroupType.CUSTOMER_SERVICE]: "Chăm sóc khách hàng",
-      [UserGroupType.HR]: "Nhân sự",
-      [UserGroupType.ADMIN]: "Quản trị",
-      [UserGroupType.SUPPORT]: "Hỗ trợ",
-      [UserGroupType.FINANCE]: "Tài chính",
-      [UserGroupType.OPERATIONS]: "Vận hành",
-      [UserGroupType.OTHER]: "Khác",
-    }
-    return labels[type] || type
-  }
-
+  // Import từ utils thống nhất
+  const getTypeLabel = getGroupTypeLabel
   const getTypeColorClasses = (type: UserGroupType) => {
-    const colorMap: Record<UserGroupType, { bg: string; text: string }> = {
-      [UserGroupType.DIGITAL_MARKETING]: { bg: "bg-purple-50 text-purple-700 ring-1 ring-purple-200", text: "" },
-      [UserGroupType.SALE]: { bg: "bg-blue-50 text-blue-700 ring-1 ring-blue-200", text: "" },
-      [UserGroupType.CUSTOMER_SERVICE]: { bg: "bg-cyan-50 text-cyan-700 ring-1 ring-cyan-200", text: "" },
-      [UserGroupType.HR]: { bg: "bg-pink-50 text-pink-700 ring-1 ring-pink-200", text: "" },
-      [UserGroupType.ADMIN]: { bg: "bg-red-50 text-red-700 ring-1 ring-red-200", text: "" },
-      [UserGroupType.SUPPORT]: { bg: "bg-green-50 text-green-700 ring-1 ring-green-200", text: "" },
-      [UserGroupType.FINANCE]: { bg: "bg-yellow-50 text-yellow-700 ring-1 ring-yellow-200", text: "" },
-      [UserGroupType.OPERATIONS]: { bg: "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-200", text: "" },
-      [UserGroupType.OTHER]: { bg: "bg-gray-50 text-gray-700 ring-1 ring-gray-200", text: "" }
-    }
-
-    return colorMap[type] || colorMap[UserGroupType.OTHER]
+    const style = getGroupTypeStyle(type)
+    return { bg: style, text: "" }
   }
 
 
@@ -310,7 +287,7 @@ const UserGroupTable = React.memo(function UserGroupTable({
         render: (value: UserGroupType) => {
           const colors = getTypeColorClasses(value)
           return (
-            <span className={`badge ${colors.bg} ${colors.text}`}>
+            <span className={`badge ${colors.bg}`}>
               {getTypeLabel(value)}
             </span>
           )

@@ -1,16 +1,23 @@
 import {
+  BadRequestException,
   Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
 import { ITelesalesTaskStatusRepository } from "../../domain/repositories/telesales-task-status.repository.interface";
 import { TelesalesTaskStatusRepositoryToken } from "src/shared/tokens/di.tokens";
+import {
+  TelesalesTaskActivityRepositoryToken,
+} from "src/shared/tokens/di.tokens";
+import { ITelesalesTaskActivityRepository } from "../../domain/repositories/telesales-task-activity.repository.interface";
 
 @Injectable()
 export class DeleteTelesalesTaskStatusUseCase {
   constructor(
     @Inject(TelesalesTaskStatusRepositoryToken)
     private readonly statusRepository: ITelesalesTaskStatusRepository,
+    @Inject(TelesalesTaskActivityRepositoryToken)
+    private readonly activityRepository: ITelesalesTaskActivityRepository,
   ) {}
 
   /**
@@ -24,8 +31,13 @@ export class DeleteTelesalesTaskStatusUseCase {
       );
     }
 
-    // TODO: Có thể thêm validation để không cho xóa status đang được sử dụng
-    // (kiểm tra xem có task nào đang dùng status này không)
+    // Kiểm tra xem status có đang được sử dụng trong activities không
+    const isUsed = await this.activityRepository.isStatusUsed(id);
+    if (isUsed) {
+      throw new BadRequestException(
+        `Không thể xóa trạng thái "${status.label}" vì đang được sử dụng trong các activity. Vui lòng xóa các activity liên quan trước.`,
+      );
+    }
 
     await this.statusRepository.delete(id);
   }

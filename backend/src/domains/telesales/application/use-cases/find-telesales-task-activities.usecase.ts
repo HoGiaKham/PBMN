@@ -22,6 +22,7 @@ export class FindTelesalesTaskActivitiesUseCase {
       page: dto.page,
       limit: dto.limit,
       isActive: dto.isActive,
+      fromStatusId: dto.fromStatusId,
     });
   }
 }

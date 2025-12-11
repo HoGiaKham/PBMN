@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
 import { Repository } from "typeorm";
-import { CustomerEntity } from "../../../customers/entities/customer.entity";
+import { CustomerEntity } from "../../../customers/domain/entities/customer.entity";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { FindOrdersByCustomerIdUseCase } from "../../../orders/application/use-cases/find-orders-by-customer-id.usecase";
 import { OrderEntity } from "../../../orders/domain/entities/order.entity";

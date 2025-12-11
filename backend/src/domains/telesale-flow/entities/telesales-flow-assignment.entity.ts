@@ -29,6 +29,9 @@ export class TelesalesFlowAssignmentEntity extends BaseSnowflakeEntity {
   @Column({ type: "text", nullable: true })
   description?: string;
 
+  @Column({ type: "varchar", length: 100, nullable: true, name: "source_code" })
+  sourceCode?: string;
+
   @Column({ type: "uuid", nullable: true, name: "account_id" })
   accountId?: string;
 

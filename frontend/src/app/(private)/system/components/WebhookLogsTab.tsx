@@ -18,19 +18,24 @@ export default function WebhookLogsTab() {
   // Form refs - không trigger re-render khi typing
   const searchInputRef = useRef<HTMLInputElement>(null)
   const eventInputRef = useRef<HTMLInputElement>(null)
+  const sourceInputRef = useRef<HTMLInputElement>(null)
+  const eventsInputRef = useRef<HTMLInputElement>(null)
 
   // Query params - chỉ update khi form submit
   const [search, setSearch] = useState("")
   const [event, setEvent] = useState("")
+  const [source, setSource] = useState("")
+  const [events, setEvents] = useState("")
 
   const { data, isLoading, isFetching, isRefetching, fetchNextPage, hasNextPage, isFetchingNextPage, refetch } =
     useInfiniteQuery({
       ...queryClientParams,
-      queryKey: [WEBHOOK_LOGS_KEY, { limit: 200, search, event }],
+      queryKey: [WEBHOOK_LOGS_KEY, { limit: 200, search, event, source, events }],
       initialPageParam: 1,
-      queryFn: ({ pageParam }) => getWebhookLogs({ page: pageParam, limit: 200, search, event }),
+      queryFn: ({ pageParam }) => getWebhookLogs({ page: pageParam, limit: 200, search, event, source, events }),
       getNextPageParam: (lastPage) => {
-        return lastPage.page < lastPage.total ? lastPage.page + 1 : undefined
+        // Nếu số lượng items < limit thì đã hết dữ liệu
+        return lastPage.data.length < lastPage.limit ? undefined : lastPage.page + 1
       },
     })
 
@@ -52,7 +57,7 @@ export default function WebhookLogsTab() {
   // Sync logs với data từ query
   useEffect(() => {
     // Tạo query key string để detect khi query key thay đổi
-    const queryKey = `${search}_${event}`
+    const queryKey = `${search}_${event}_${source}_${events}`
 
     // Nếu query key thay đổi, reset tất cả để xử lý data mới
     if (currentQueryKeyRef.current !== queryKey) {
@@ -119,11 +124,11 @@ export default function WebhookLogsTab() {
 
       processedPagesCountRef.current = currentPagesCount
     }
-  }, [data, search, event, isLoading, isFetching, logs.length])
+  }, [data, search, event, source, events, isLoading, isFetching, logs.length])
 
   const [selectedLog, setSelectedLog] = useState<WebhookLog | null>(null)
   const scrollContainerRef = useRef<HTMLDivElement | null>(null)
-  
+
   // State để track việc copy thành công
   const [copiedMetadata, setCopiedMetadata] = useState(false)
   const [copiedPayload, setCopiedPayload] = useState(false)
@@ -145,6 +150,8 @@ export default function WebhookLogsTab() {
 
     const newSearch = searchInputRef.current?.value.trim() || ""
     const newEvent = eventInputRef.current?.value.trim() || ""
+    const newSource = sourceInputRef.current?.value.trim() || ""
+    const newEvents = eventsInputRef.current?.value.trim() || ""
 
     // Reset state trước khi update để trigger query refetch
     setLogs([])
@@ -152,9 +159,11 @@ export default function WebhookLogsTab() {
     existingIdsRef.current = new Set()
     currentQueryKeyRef.current = ""
 
-    // Update search/event - queryKey thay đổi sẽ trigger refetch tự động
+    // Update search/event/source/events - queryKey thay đổi sẽ trigger refetch tự động
     setSearch(newSearch)
     setEvent(newEvent)
+    setSource(newSource)
+    setEvents(newEvents)
 
     // Reset scroll về đầu
     scrollContainerRef.current?.scrollTo({ top: 0 })
@@ -172,7 +181,7 @@ export default function WebhookLogsTab() {
 
     // Reset query về trạng thái ban đầu và refetch từ page đầu
     queryClient.resetQueries({
-      queryKey: [WEBHOOK_LOGS_KEY, { limit: 200, search, event }],
+      queryKey: [WEBHOOK_LOGS_KEY, { limit: 200, search, event, source, events }],
     })
 
     // Refetch từ đầu
@@ -181,7 +190,7 @@ export default function WebhookLogsTab() {
 
   const handleCopyMetadata = async () => {
     if (!selectedLog?.metadata) return
-    
+
     try {
       await navigator.clipboard.writeText(JSON.stringify(selectedLog.metadata, null, 2))
       setCopiedMetadata(true)
@@ -204,7 +213,7 @@ export default function WebhookLogsTab() {
 
   const handleCopyPayload = async () => {
     if (!selectedLog?.payload) return
-    
+
     try {
       await navigator.clipboard.writeText(JSON.stringify(selectedLog.payload, null, 2))
       setCopiedPayload(true)
@@ -234,11 +243,42 @@ export default function WebhookLogsTab() {
         <div className="bg-[#141a22] border-b border-[#2b3240] px-3 py-2 sticky top-0 z-20">
           <div className="flex items-center justify-between mb-3">
             <p className="text-[0.9rem] font-semibold text-[#e5e7eb]">Webhook Logs</p>
+            <div className="flex items-center gap-2">
+              {/* Nút submit form */}
+              <button
+                type="submit"
+                disabled={isFetching || isRefetching}
+                className={clsx(
+                  "h-[32px] w-[36px] rounded-sm relative",
+                  isFetching || isRefetching ? "bg-gray-300 cursor-not-allowed" : "bg-gray-50 hover:bg-gray-200",
+                  "text-slate-700 font-semibold flex items-center justify-center gap-2",
+                  "transition-colors",
+                )}
+                title="Tìm kiếm (Enter)"
+              >
+                <LuSearch size={18} />
+              </button>
+              {/* Nút reload - reset và refetch từ page đầu */}
+              <button
+                type="button"
+                onClick={handleReload}
+                disabled={isFetching || isRefetching}
+                className={clsx(
+                  "h-[32px] w-[36px] rounded-sm relative",
+                  isFetching || isRefetching ? "bg-gray-300 cursor-not-allowed" : "bg-gray-50 hover:bg-gray-200",
+                  "text-slate-700 font-semibold flex items-center justify-center gap-2",
+                  "transition-colors",
+                )}
+                title="Reload lại dữ liệu từ đầu"
+              >
+                <LuRefreshCw size={18} className={clsx((isFetching || isRefetching) ? "animate-spin" : "")} />
+              </button>
+            </div>
           </div>
 
           {/* Search form */}
-          <form onSubmit={handleFormSubmit} className="flex items-center gap-2">
-            <div className="flex-1">
+          <form onSubmit={handleFormSubmit} className="grid grid-cols-2 gap-2">
+            <div>
               <input
                 ref={searchInputRef}
                 type="text"
@@ -251,7 +291,20 @@ export default function WebhookLogsTab() {
                 transition-colors"
               />
             </div>
-            <div className="flex-1">
+            <div>
+              <input
+                ref={sourceInputRef}
+                type="text"
+                placeholder="Lọc theo source... (Enter để tìm)"
+                defaultValue={source}
+                name="source"
+                className="w-full px-3 py-1.5 text-sm bg-[#1c222b] border border-[#2b3240] rounded 
+                text-[#d4d4d4] placeholder-[#6b7280] 
+                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
+                transition-colors"
+              />
+            </div>
+            <div>
               <input
                 ref={eventInputRef}
                 type="text"
@@ -264,35 +317,19 @@ export default function WebhookLogsTab() {
                 transition-colors"
               />
             </div>
-            {/* Nút submit form */}
-            <button
-              type="submit"
-              disabled={isFetching || isRefetching}
-              className={clsx(
-                "h-[32px] w-[36px] rounded-sm relative",
-                isFetching || isRefetching ? "bg-gray-300 cursor-not-allowed" : "bg-gray-50 hover:bg-gray-200",
-                "text-slate-700 font-semibold flex items-center justify-center gap-2",
-                "transition-colors",
-              )}
-              title="Tìm kiếm (Enter)"
-            >
-              <LuSearch size={18} />
-            </button>
-            {/* Nút reload - reset và refetch từ page đầu */}
-            <button
-              type="button"
-              onClick={handleReload}
-              disabled={isFetching || isRefetching}
-              className={clsx(
-                "h-[32px] w-[36px] rounded-sm relative",
-                isFetching || isRefetching ? "bg-gray-300 cursor-not-allowed" : "bg-gray-50 hover:bg-gray-200",
-                "text-slate-700 font-semibold flex items-center justify-center gap-2",
-                "transition-colors",
-              )}
-              title="Reload lại dữ liệu từ đầu"
-            >
-              <LuRefreshCw size={18} className={clsx((isFetching || isRefetching) ? "animate-spin" : "")} />
-            </button>
+            <div>
+              <input
+                ref={eventsInputRef}
+                type="text"
+                placeholder="Lọc theo events (metadata)... (Enter để tìm)"
+                defaultValue={events}
+                name="events"
+                className="w-full px-3 py-1.5 text-sm bg-[#1c222b] border border-[#2b3240] rounded 
+                text-[#d4d4d4] placeholder-[#6b7280] 
+                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
+                transition-colors"
+              />
+            </div>
           </form>
         </div>
 

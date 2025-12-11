@@ -3,6 +3,8 @@
 import { memo, useMemo, useRef } from "react"
 import { useFormContext } from "react-hook-form"
 import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
+import { ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums/order.enums"
+import clsx from "clsx"
 import type { OrderFormSchema } from "../schemas/order-form.schema"
 import { ShippingConfigSelector } from "./ShippingConfigSelector"
 import { GHNConfigSection, GHTKConfigSection, VTPConfigSection } from "./provider-configs"
@@ -40,7 +42,10 @@ export const ShippingConfigSection = memo(({
 		return configs.find(c => c.id === shippingConfigId) || null
 	}, [configs, shippingConfigId])
 
-		const handleConfigChange = (configId: string) => {
+	// Check xem có đang chọn INTERNAL không
+	const isInternalSelected = shippingConfigId === "INTERNAL"
+
+	const handleConfigChange = (configId: string) => {
 		if (!disabled) {
 			// Chỉ clear khi config thực sự thay đổi (không phải lần đầu set)
 			if (prevConfigIdRef.current && prevConfigIdRef.current !== configId) {
@@ -55,31 +60,73 @@ export const ShippingConfigSection = memo(({
 		}
 	}
 
+	const handleInternalSelect = () => {
+		if (!disabled) {
+			setValue("shippingConfigId", "INTERNAL")
+			setValue("providerConfig.shopId", "")
+			setValue("providerConfig.serviceTypeId", undefined as any)
+			prevConfigIdRef.current = "INTERNAL"
+		}
+	}
+
 	return (
 		<div className="border-b border-line p-2.5 bg-slate-50 rounded-tr-md space-y-4">
-			<ShippingConfigSelector
-				configs={configs}
-				selectedConfigId={shippingConfigId || null}
-				onSelectConfig={handleConfigChange}
-				isLoading={isLoading}
-				providerMappings={providerMappings}
-				isCheckingMappings={isCheckingMappings}
-				hasAddressSelected={hasAddressSelected}
-				disabled={disabled}
-			/>
+			<div className="space-y-2">
+				{/* INTERNAL option - luôn hiển thị đầu tiên */}
+				<button
+					type="button"
+					onClick={handleInternalSelect}
+					disabled={disabled}
+					className={clsx(
+						"px-4 py-2.5 rounded-df border text-left transition min-w-[140px] w-full",
+						isInternalSelected
+							? "border-primary bg-primary/5"
+							: "border-line bg-white hover:border-primary/30",
+						disabled && "opacity-50 cursor-not-allowed"
+					)}
+				>
+					<div className="flex flex-col gap-0.5">
+						<span className={clsx(
+							"text-[0.8rem] font-semibold leading-tight",
+							isInternalSelected ? "text-primary" : "text-slate-700"
+						)}>
+							{ShippingProviderNameMap[ShippingProvider.INTERNAL]}
+						</span>
+						<span className="text-[0.65rem] mt-1 text-slate-500 uppercase tracking-wide">
+							Nội bộ
+						</span>
+					</div>
+				</button>
+
+				{/* External providers */}
+				{configs.length > 0 && (
+					<div className="border-t border-line pt-2">
+						<ShippingConfigSelector
+							configs={configs}
+							selectedConfigId={isInternalSelected ? null : (shippingConfigId || null)}
+							onSelectConfig={handleConfigChange}
+							isLoading={isLoading}
+							providerMappings={providerMappings}
+							isCheckingMappings={isCheckingMappings}
+							hasAddressSelected={hasAddressSelected}
+							disabled={disabled}
+						/>
+					</div>
+				)}
+			</div>
 
 			{errors.shippingConfigId && (
 				<p className="text-xs text-red-600">{errors.shippingConfigId.message}</p>
 			)}
 
-			{/* Provider-specific Configuration */}
-			{selectedConfig?.provider === IntegrationProvider.GHN && (
+			{/* Provider-specific Configuration - chỉ hiển thị khi không phải INTERNAL */}
+			{!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHN && (
 				<GHNConfigSection selectedConfig={selectedConfig} disabled={disabled} />
 			)}
-			{selectedConfig?.provider === IntegrationProvider.GHTK && (
+			{!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHTK && (
 				<GHTKConfigSection selectedConfig={selectedConfig} disabled={disabled} />
 			)}
-			{selectedConfig?.provider === IntegrationProvider.VIETTEL_POST && (
+			{!isInternalSelected && selectedConfig?.provider === IntegrationProvider.VIETTEL_POST && (
 				<VTPConfigSection selectedConfig={selectedConfig} disabled={disabled} />
 			)}
 		</div>

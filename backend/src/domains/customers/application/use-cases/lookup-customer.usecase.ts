@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { CustomerEntity } from "../../entities/customer.entity";
-import { LookupCustomerDto } from "../../dto/lookup-customer.dto";
+import { CustomerEntity } from "../../domain/entities/customer.entity";
+import { LookupCustomerDto } from "../dto/lookup-customer.dto";
 import { buildPhoneVariantsFromList } from "src/common/helper/handle-phone-number.helper";
 
 /**

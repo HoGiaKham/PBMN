@@ -5,7 +5,7 @@ import { UserChatStatisticRequest, UserChatStatisticResponse } from "@/features/
 import { queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import { useState, useMemo } from "react"
-import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
+import { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import TimeFilter from "./TimeFilter"
 import UserChatStatisticTable from "./UserChatStatisticTable"
 import DonutChart from "./DonutChart"

@@ -1,6 +1,5 @@
 "use client"
 
-import { ConversationOrderForm } from "@/components/common/order-form"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import {
   createConversationComment,
@@ -9,28 +8,23 @@ import {
   updateConversationComment,
   type ConversationComment,
 } from "@/features/conversation-comments"
+import { getConversationMetadata } from "@/features/conversation/services/conversation.service"
 import { FacebookConversation } from "@/features/conversation/types"
-import {
-  deleteOrder,
-  getOrdersByConversationId,
-  Order,
-  OrderStatus,
-  updateOrder,
-} from "@/features/orders"
-import { getAllProducts } from "@/features/products"
+import { ConversationMetadata } from "@/features/conversation/types/conversation-metadata.type"
+import { Order } from "@/features/orders"
+import { TelesalesTask } from "@/features/telesales/types"
 import { useSendReceiptTemplate } from "@/hooks/useSendReceiptTemplate"
-import { queryClientParams } from "@/lib/server"
-import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
-import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
 import { useCallback, useEffect, useMemo, useState } from "react"
-import { ImFacebook2 } from "react-icons/im"
 import { RiExpandRightLine } from "react-icons/ri"
+import { LuRefreshCw } from "react-icons/lu"
 import Button from "../../button/Button"
 import { ConversationComments } from "../conversation-comment"
-import OrderList from "../conversation-order/OrderList"
+import ConversationOrdersList from "./ConversationOrdersList"
+import ConversationTasksList from "./ConversationTasksList"
+import ReferralSection from "./ReferralSection"
 
-type TabType = "info" | "orders"
+type TabType = "info" | "operations"
 
 interface Props {
   conversation?: FacebookConversation
@@ -53,38 +47,12 @@ export default function ConversationSidebarInfo({
   const [activeTab, setActiveTab] = useState<TabType>("info")
   const [comments, setComments] = useState<ConversationComment[]>([])
   const [orders, setOrders] = useState<Order[]>([])
+  const [tasks, setTasks] = useState<TelesalesTask[]>([])
   const [loadingComments, setLoadingComments] = useState(false)
   const [loadingOrders, setLoadingOrders] = useState(false)
-  const [editingOrder, setEditingOrder] = useState<Order | null>(null)
-
-  // Fetch products for order form
-  const { data: productsData } = useQuery({
-    queryKey: ["products", "all-for-conversation-order"],
-    queryFn: () => getAllProducts({ page: 1, limit: 1000 }),
-    ...queryClientParams,
-  })
-
-  // Format products for ConversationOrderForm
-  const availableProducts = useMemo(() => {
-    if (!productsData?.data) return []
-    return productsData.data.map((product) => ({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      unit: product.unit || undefined,
-      category: product.category ? { name: product.category.name } : undefined,
-      weight: product.weight ?? undefined,
-      length: product.length ?? undefined,
-      width: product.width ?? undefined,
-      height: product.height ?? undefined,
-    }))
-  }, [productsData])
-
-  // Get phone numbers from conversation
-  const phoneNumbers = useMemo(() => {
-    if (!conversation?.phoneNumbers) return []
-    return flattenPhoneNumberVariants(conversation.phoneNumbers)
-  }, [conversation?.phoneNumbers])
+  const [loadingTasks, setLoadingTasks] = useState(false)
+  const [reloadingMetadata, setReloadingMetadata] = useState(false)
+  const [metadata, setMetadata] = useState<ConversationMetadata | null>(null)
 
   // Send receipt template hook
   const { handleSendReceipt } = useSendReceiptTemplate({
@@ -93,25 +61,52 @@ export default function ConversationSidebarInfo({
     psid: conversation?.psid || "",
   })
 
-  // useEffect(() => {
-  //   if (isOverlay && conversation?.id) {
-  //     onClose()
-  //   }
-  // }, [conversation?.id, isOverlay, onClose])
-
   // Load conversation data khi conversation thay đổi
   useEffect(() => {
     if (!conversation?.id) {
       setComments([])
       setOrders([])
+      setTasks([])
       return
     }
 
-    // Load comments và orders
+    // Load comments và metadata (metadata chứa orders và tasks)
     loadComments()
-    loadOrders()
+    loadMetadata()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversation?.id])
+
+  const loadMetadata = useCallback(async (isReload = false) => {
+    if (!conversation?.id) return
+    if (isReload) {
+      setReloadingMetadata(true)
+    } else {
+      setLoadingOrders(true)
+      setLoadingTasks(true)
+    }
+    try {
+      const metadataData = await getConversationMetadata(conversation.id.toString(), {
+        psid: conversation.psid,
+        conversationId: conversation.conversationId,
+      })
+      setMetadata(metadataData)
+      // Load orders từ metadata
+      setOrders(metadataData.orders || [])
+      // Load tasks từ metadata
+      setTasks(metadataData.tasks || [])
+    } catch (error) {
+      setOrders([])
+      setTasks([])
+    } finally {
+      setLoadingOrders(false)
+      setLoadingTasks(false)
+      setReloadingMetadata(false)
+    }
+  }, [conversation?.id, conversation?.psid, conversation?.conversationId])
+
+  const handleReloadMetadata = useCallback(() => {
+    loadMetadata(true)
+  }, [loadMetadata])
 
   const loadComments = async () => {
     if (!conversation?.id) return
@@ -125,19 +120,6 @@ export default function ConversationSidebarInfo({
       setLoadingComments(false)
     }
   }
-
-  const loadOrders = useCallback(async () => {
-    if (!conversation?.id) return
-    setLoadingOrders(true)
-    try {
-      const ordersData = await getOrdersByConversationId(conversation.id.toString())
-      setOrders(ordersData)
-    } catch (error) {
-      console.error("Failed to load orders:", error)
-    } finally {
-      setLoadingOrders(false)
-    }
-  }, [conversation?.id])
 
   const handleCreateComment = async (content: string) => {
     if (!conversation?.id) return
@@ -174,42 +156,10 @@ export default function ConversationSidebarInfo({
     }
   }
 
-  // Handlers cho Orders
-  const handleOrderSuccess = useCallback(() => {
-    loadOrders()
-    setEditingOrder(null)
-    setActiveTab("info")
-  }, [loadOrders])
-
+  // Handlers cho Orders - chỉ cho phép xem, không update/delete
   const handleEditOrder = useCallback((order: Order) => {
-    setEditingOrder(order)
-    setActiveTab("orders")
-  }, [])
-
-  const handleCancelEdit = useCallback(() => {
-    setEditingOrder(null)
-    setActiveTab("info")
-  }, [])
-
-  const handleUpdateOrderStatus = useCallback(async (orderId: string, status: OrderStatus) => {
-    try {
-      const updated = await updateOrder(orderId, { orderStatus: status })
-      setOrders((prev) => prev.map((o) => (o.id === orderId ? updated : o)))
-    } catch (error: any) {
-      console.error("Failed to update order status:", error)
-      alert(error.message || "Không thể cập nhật trạng thái đơn hàng")
-    }
-  }, [])
-
-  const handleDeleteOrder = useCallback(async (orderId: string) => {
-    if (!confirm("Xóa đơn hàng này?")) return
-    try {
-      await deleteOrder(orderId)
-      setOrders((prev) => prev.filter((o) => o.id !== orderId))
-    } catch (error: any) {
-      console.error("Failed to delete order:", error)
-      alert(error.message || "Không thể xóa đơn hàng")
-    }
+    // Chỉ xem chi tiết, không cho phép edit
+    console.log("View order details:", order)
   }, [])
 
   const handleSendReceiptTemplate = useCallback(
@@ -250,14 +200,6 @@ export default function ConversationSidebarInfo({
     [handleSendReceipt],
   )
 
-  const handleCopyReferralAdId = useCallback(async (adId: string) => {
-    try {
-      await navigator.clipboard.writeText(adId)
-    } catch (error) {
-      console.error("Failed to copy referral ad id:", error)
-      alert("Không thể sao chép mã quảng cáo")
-    }
-  }, [])
 
   const containerClass = useMemo(() => {
     const baseClass =
@@ -314,95 +256,77 @@ export default function ConversationSidebarInfo({
               Thông tin
             </button>
             <button
-              onClick={() => {
-                setActiveTab("orders")
-                if (!editingOrder) setEditingOrder(null)
-              }}
+              onClick={() => setActiveTab("operations")}
               className={clsx(
                 "flex-1 px-4 pt-3 pb-2.5 text-[0.85rem] font-extrabold transition-colors",
-                activeTab === "orders"
+                activeTab === "operations"
                   ? "text-primary border-b-2 border-primary bg-primary/5"
                   : "text-slate-500 hover:text-slate-900 hover:bg-slate-50",
               )}
             >
-              {editingOrder ? `Sửa đơn #${editingOrder.orderNumber}` : "Tạo đơn hàng"}
+              Tác nghiệp
             </button>
           </div>
 
-          <div className="flex-1 overflow-y-auto custom-scrollbar-stable">
-            {activeTab === "info" && (
-              <div className="flex flex-col h-full">
-                <div className="flex-1">
-                  <div className="p-3 border-b border-line">
-                    {/* Action Button - Sync từ Facebook */}
-                    <Button
-                      onClick={onSync}
-                      disabled={loading}
-                      variant="outline"
-                      size="sm"
-                      className="w-full flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
-                    >
-                      {loading ? "Đang đồng bộ..." : "Đồng bộ tin nhắn từ Facebook"}
-                    </Button>
-                  </div>
+          <div className="flex-1 overflow-y-scroll custom-scrollbar-stable">
+            <div className="h-full border-r border-line">
+              {activeTab === "info" && (
+                <div className="flex flex-col h-full">
+                  <div className="flex-1">
+                    <div className="flex gap-2 items-center p-3 border-b border-line">
+                      {/* Action Button - Sync từ Facebook */}
+                      <Button
+                        onClick={onSync}
+                        disabled={loading}
+                        variant="outline"
+                        size="sm"
+                        className="!rounded w-full flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
+                      >
+                        {loading ? "Đang đồng bộ..." : "Đồng bộ tin nhắn"}
+                      </Button>
+                      {/* Reload Metadata Button */}
+                      <Button
+                        onClick={handleReloadMetadata}
+                        disabled={reloadingMetadata || loadingOrders || loadingTasks}
+                        variant="outline"
+                        size="sm"
+                        className="!rounded w-full flex items-center justify-center !font-semibold !text-[0.8rem] !text-slate-700"
+                      >
+                        {reloadingMetadata || loadingOrders || loadingTasks
+                          ? "Đang tải lại..."
+                          : "Tải lại dữ liệu"}
+                      </Button>
+                    </div>
 
-                  <div className="border-b border-line">
-                    <OrderList
-                      orders={orders}
-                      loading={loadingOrders}
-                      onSendReceipt={handleSendReceiptTemplate}
-                      onUpdateStatus={handleUpdateOrderStatus}
-                      onDelete={handleDeleteOrder}
-                      onEdit={handleEditOrder}
+                    <div className="border-b border-line">
+                      <ConversationOrdersList
+                        orders={orders}
+                        loading={loadingOrders}
+                        onSendReceipt={handleSendReceiptTemplate}
+                        onEdit={handleEditOrder}
+                      />
+                    </div>
+
+                    <ConversationComments
+                      comments={comments}
+                      loading={loadingComments}
+                      currentUserId={currentUser?.id?.toString() || ""}
+                      onCreateComment={handleCreateComment}
+                      onUpdateComment={handleUpdateComment}
+                      onDeleteComment={handleDeleteComment}
                     />
                   </div>
-
-                  <ConversationComments
-                    comments={comments}
-                    loading={loadingComments}
-                    currentUserId={currentUser?.id?.toString() || ""}
-                    onCreateComment={handleCreateComment}
-                    onUpdateComment={handleUpdateComment}
-                    onDeleteComment={handleDeleteComment}
+                  <ReferralSection
+                    conversation={conversation}
+                    metadataAds={metadata?.ads}
                   />
                 </div>
-                <div className="p-3 border-t border-line">
-                  {conversation.referral && conversation.referral.length > 0 && (
-                    <div className="flex items-center gap-2 text-[0.8rem] font-semibold">
-                      <ImFacebook2 className="w-4 h-4 text-blue-600" />
-                      <div className="flex flex-col gap-2">
-                        {conversation.referral.map((referral) => (
-                          <button
-                            key={referral.adId}
-                            type="button"
-                            onClick={() => handleCopyReferralAdId(referral.adId)}
-                            className="text-left tracking-tight text-slate-700 hover:text-blue-600 transition-colors"
-                            title="Sao chép mã quảng cáo"
-                          >
-                            {referral.adId}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
+              )}
 
-            {activeTab === "orders" && (
-              <ConversationOrderForm
-                conversationId={conversation.id}
-                sourcePlatformId={conversation.psid}
-                channelId={conversation.channelId}
-                providerId={conversation.channelId}
-                phoneNumbers={phoneNumbers}
-                initialName={conversation.userName || ""}
-                order={editingOrder || undefined}
-                availableProducts={availableProducts}
-                onSuccess={handleOrderSuccess}
-                onCancelEdit={handleCancelEdit}
-              />
-            )}
+              {activeTab === "operations" && (
+                <ConversationTasksList tasks={tasks} loading={loadingTasks} />
+              )}
+            </div>
           </div>
         </>
       ) : (

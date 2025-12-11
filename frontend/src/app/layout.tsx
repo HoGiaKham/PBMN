@@ -1,7 +1,6 @@
 import "@/styles/globals.css"
 import type { Metadata } from "next"
 import { Poppins, Roboto } from "next/font/google"
-import { Toaster } from "sonner"
 import Providers from "./providers"
 
 const roboto = Roboto({
@@ -28,7 +27,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <body suppressHydrationWarning className={`${roboto.className} ${roboto.variable} ${poppins.variable} antialiased`}>
-        <Toaster position="bottom-right" visibleToasts={5} duration={10000} />
         <Providers>{children}</Providers>
       </body>
     </html>

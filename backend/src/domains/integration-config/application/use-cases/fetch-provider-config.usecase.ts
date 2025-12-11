@@ -33,17 +33,28 @@ export class FetchProviderConfigUseCase {
     // Map IntegrationProvider to ShippingProvider enum
     const shippingProviderMap: Record<string, ShippingProvider> = {
       [IntegrationProvider.GHN]: ShippingProvider.GHN,
-      [IntegrationProvider.GHTK]: ShippingProvider.GHTK, 
+      [IntegrationProvider.GHTK]: ShippingProvider.GHTK,
       [IntegrationProvider.VIETTEL_POST]: ShippingProvider.VIETTEL_POST,
     };
 
     const shippingProviderEnum = shippingProviderMap[dto.provider];
+    
+    // Xử lý INTERNAL provider - không cần cấu hình
+    // Nếu không tìm thấy trong map và provider là "internal", trả về message ngay
+    if (!shippingProviderEnum && (dto.provider as string) === "internal") {
+      return { message: "INTERNAL không cần cấu hình thêm" };
+    }
+    
     if (!shippingProviderEnum) {
       throw new Error(`No shipping provider mapping for: ${dto.provider}`);
     }
 
     // Get provider from factory
     const provider = this.shippingFactory.getProviderByEnum(shippingProviderEnum);
+    
+    if (!provider) {
+      return { message: `${dto.provider.toUpperCase()} không cần cấu hình thêm` };
+    }
 
     // Check if provider has getConfig method
     if (!provider.getConfig) {

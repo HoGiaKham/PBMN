@@ -1,23 +1,18 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { FacebookMessageService } from "src/domains/facebook-domain/facebook-messages/facebook-message.service";
+import { FacebookWebhookProducer } from "src/interfaces/queue-webhook/producers/facebook-webhook.producer";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 import { FacebookActionResult } from "./facebook-action-result.type";
-import { FacebookWebhookProducer } from "src/interfaces/queue-webhook/producers/facebook-webhook.producer";
 
 @Injectable()
 export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
-  private readonly logger = new Logger(FacebookDeliveryExecutor.name);
   readonly type = FACEBOOK_ACTIONS.FACEBOOK_DELIVERY;
 
   constructor(
-    // private readonly httpService: HttpService,
-    // private readonly notificationGateway: NotificationGateway,
-    // private readonly channelsService: ChannelsService,
     private readonly facebookMessageService: FacebookMessageService,
     private readonly facebookProducer: FacebookWebhookProducer,
-    // private readonly facebookConversationService: FacebookConversationService,
-  ) {}
+  ) { }
 
   async execute(payload: {
     messaging: any;

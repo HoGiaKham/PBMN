@@ -61,4 +61,9 @@ export interface IBaseRepository<TEntity extends ObjectLiteral> {
    * Kiểm tra record có tồn tại không
    */
   exists(where: FindOptionsWhere<TEntity>): Promise<boolean>;
+
+  /**
+   * Lưu entity (create hoặc update)
+   */
+  save(entity: TEntity): Promise<TEntity>;
 }

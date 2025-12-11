@@ -1,6 +1,6 @@
 "use client"
 
-import { TimePreset } from "@/components/common/chat/conversation-time-filter/types"
+import { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import { showToast } from "@/components/common/ToastMessage"
 import { useChannelSettingsContext } from "@/context/ChannelSettingsContext"
 import {
@@ -34,7 +34,8 @@ export interface ConversationFilters {
 }
 
 interface UseConversationsProps {
-  channelIds: string[]
+  id: string
+  type: "channel" | "group"
   initialFilters?: Partial<ConversationFilters>
 }
 
@@ -150,7 +151,8 @@ function findInsertPosition(
 }
 
 export function useConversations({
-  channelIds,
+  id,
+  type,
   initialFilters = {},
 }: UseConversationsProps): UseConversationsReturn {
   const queryClient = useQueryClient()
@@ -163,8 +165,6 @@ export function useConversations({
   const [selectedId, setSelectedIdState] = useState<string | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(false)
   const prevSelectedIdRef = useRef<string | undefined>(undefined)
-
-  const isGroupMode = channelIds.length > 1
 
   const queryParams = useMemo(() => {
     const baseParams = {
@@ -180,17 +180,12 @@ export function useConversations({
       page: 1,
     }
 
-    if (isGroupMode) {
-      return {
-        ...baseParams,
-        channelIds: channelIds,
-      }
-    }
     return {
       ...baseParams,
-      channelId: channelIds[0],
+      id,
+      type,
     }
-  }, [channelIds, filters, isGroupMode])
+  }, [filters, id, type])
 
   const serializedQueryParams = useMemo(() => JSON.stringify(queryParams), [queryParams])
   const prevSerializedQueryParamsRef = useRef<string>(serializedQueryParams)

@@ -11,5 +11,9 @@ export class GetWebhookLogsDto extends PaginatedQuery {
 
   @IsOptional()
   @IsString()
+  events?: string; // Filter theo event trong metadata.events array
+
+  @IsOptional()
+  @IsString()
   search?: string;
 }

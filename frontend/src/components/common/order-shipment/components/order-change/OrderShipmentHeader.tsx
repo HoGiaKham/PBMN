@@ -69,21 +69,24 @@ export const OrderShipmentHeader = memo(({
 	// Sử dụng hook để xử lý in đơn
 	const { printing: printingLabel, printLabels } = usePrintShipmentLabel()
 
-	// Handle print label
+	// Handle print label - tự động mở vì chỉ có 1 mã
 	const handlePrintLabel = async () => {
 		if (!shipment || !order || !canPrintLabel) return
 
-		await printLabels({
-			orders: [
-				{
-					shipmentId: shipment.id,
-					orderId: order.id,
-					trackingCode: shipment.trackingNumber!,
-					configId: shipment.metadata!.configId!,
-					shippingProvider: shipment.shippingProvider!,
-				},
-			],
-		})
+		await printLabels(
+			{
+				orders: [
+					{
+						shipmentId: shipment.id,
+						orderId: order.id,
+						trackingCode: shipment.trackingNumber!,
+						configId: shipment.metadata!.configId!,
+						shippingProvider: shipment.shippingProvider!,
+					},
+				],
+			},
+			true, // autoOpen = true vì chỉ có 1 mã
+		)
 	}
 
 	// Return null nếu chưa có order

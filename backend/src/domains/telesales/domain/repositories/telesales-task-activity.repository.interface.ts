@@ -23,5 +23,16 @@ export interface ITelesalesTaskActivityRepository {
     page?: number;
     limit?: number;
     isActive?: boolean;
+    fromStatusId?: string | null;
   }): Promise<PaginatedResult<TelesalesTaskActivityEntity>>;
+
+  /**
+   * Kiểm tra xem status có đang được sử dụng trong activities không
+   */
+  isStatusUsed(statusId: string): Promise<boolean>;
+
+  /**
+   * Kiểm tra xem action có đang được sử dụng trong activities không
+   */
+  isActionUsed(actionId: string): Promise<boolean>;
 }

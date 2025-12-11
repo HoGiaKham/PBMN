@@ -45,7 +45,7 @@ export async function getTaskStatistics(): Promise<TaskStatistics> {
  */
 export async function updateTelesalesTask(
   id: string,
-  payload: Partial<Pick<TelesalesTask, "assignedUserId" | "statusId" | "metadata">>,
+  payload: Partial<Pick<TelesalesTask, "assignedUserId" | "groupUserId" | "statusId" | "metadata">>,
 ): Promise<TelesalesTask> {
   return httpRequest(`/telesales/${id}`, {
     method: "PUT",

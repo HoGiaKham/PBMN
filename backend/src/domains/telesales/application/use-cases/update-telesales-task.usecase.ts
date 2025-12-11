@@ -1,14 +1,15 @@
-import { Injectable, NotFoundException, Inject } from "@nestjs/common";
-import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
-import {
-  TelesalesTaskRepositoryToken,
-  TelesalesTaskLogRepositoryToken,
-} from "src/shared/tokens/di.tokens";
-import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
-import { UpdateTelesalesTaskDto } from "../dto/update-telesales-task.dto";
-import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
-import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
+import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { ensurePhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
+import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
+import {
+  TelesalesTaskLogRepositoryToken,
+  TelesalesTaskRepositoryToken,
+} from "src/shared/tokens/di.tokens";
+import { TelesalesTaskLogMessage } from "../../constants/telesales-task-log-messages.constants";
+import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
+import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
+import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
+import { UpdateTelesalesTaskDto } from "../dto/update-telesales-task.dto";
 
 @Injectable()
 export class UpdateTelesalesTaskUseCase {
@@ -43,11 +44,41 @@ export class UpdateTelesalesTaskUseCase {
 
     // Ghi log cập nhật (chỉ khi có userId)
     if (userId) {
+      // Xác định loại cập nhật để ghi log chi tiết
+      const logDescriptions: string[] = [];
+      
+      if (dto.assignedUserId !== undefined && dto.assignedUserId !== task.assignedUserId) {
+        if (dto.groupUserId !== undefined && dto.groupUserId !== task.groupUserId) {
+          logDescriptions.push(TelesalesTaskLogMessage.ASSIGNEE_AND_GROUP_UPDATED);
+        } else {
+          logDescriptions.push(TelesalesTaskLogMessage.ASSIGNEE_UPDATED);
+        }
+      } else if (dto.groupUserId !== undefined && dto.groupUserId !== task.groupUserId) {
+        logDescriptions.push(TelesalesTaskLogMessage.GROUP_UPDATED);
+      }
+
+      if (dto.customerName !== undefined && dto.customerName !== task.customerName) {
+        logDescriptions.push(TelesalesTaskLogMessage.CUSTOMER_INFO_UPDATED);
+      }
+
+      if (dto.phone !== undefined && dto.phone !== task.phone) {
+        logDescriptions.push(TelesalesTaskLogMessage.PHONE_UPDATED);
+      }
+
+      if (dto.metadata !== undefined) {
+        logDescriptions.push(TelesalesTaskLogMessage.METADATA_UPDATED);
+      }
+
+      // Nếu không có thay đổi cụ thể nào, ghi log tổng quát
+      const description = logDescriptions.length > 0
+        ? logDescriptions.join(", ")
+        : TelesalesTaskLogMessage.TASK_UPDATED;
+
       await this.logRepository.create({
         taskId: id,
         activityType: TelesalesActivityType.UPDATED,
         userId,
-        description: "Task được cập nhật",
+        description,
         metadata: { changes: dto },
       });
     }

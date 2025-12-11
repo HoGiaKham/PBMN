@@ -13,15 +13,13 @@ export async function GET(request: Request) {
 
     const cookieHeader = request.headers.get("cookie") || ""
 
-    const response = await httpRequest("/facebook/connect-account", {
+    await httpRequest("/facebook/connect-account", {
       method: "POST",
       body: { code },
       headers: {
         cookie: cookieHeader,
       },
     })
-
-    console.log("Handle Callback Facebook Login Sucess: ", response)
   } catch (err) {
     console.log("Handle Callback Facebook Login Fail: ", err)
   }

@@ -6,6 +6,48 @@ import { ShippingProvider } from "@/lib/shared/enums/order.enums"
 import { showToast } from "@/components/common/ToastMessage"
 
 /**
+ * Label link info để hiển thị trong list
+ */
+export interface LabelLinkInfo {
+	id: string
+	url: string
+	provider: string
+	trackingCode?: string
+	title: string
+}
+
+/**
+ * Lấy URL từ PrintLabelResult để hiển thị trong list
+ */
+function getLabelUrl(result: PrintLabelResult): string | null {
+	if (result.provider === ShippingProvider.GHTK) {
+		// GHTK: Ưu tiên labelUrl (data URL), fallback labelData (base64)
+		if (result.labelUrl && result.labelUrl.startsWith("data:")) {
+			return result.labelUrl
+		}
+		if (result.labelData) {
+			return `data:application/pdf;base64,${result.labelData}`
+		}
+		return null
+	}
+
+	if (result.provider === ShippingProvider.VIETTEL_POST) {
+		// ViettelPost: Tạo URL từ labelData (code)
+		if (result.labelData) {
+			const code = result.labelData.trim()
+			return `https://digitalize.viettelpost.vn/DigitalizePrint/report.do?type=100&bill=${code}&showPostage=1`
+		}
+		if (result.labelUrl) {
+			return result.labelUrl
+		}
+		return null
+	}
+
+	// GHN và các provider khác: dùng labelUrl
+	return result.labelUrl || null
+}
+
+/**
  * Xử lý GHTK print label - PDF từ base64 hoặc data URL
  */
 function handleGHTKLabel(result: PrintLabelResult): boolean {
@@ -115,6 +157,7 @@ function handleGHNLabel(result: PrintLabelResult): boolean {
  */
 function handleViettelPostLabel(result: PrintLabelResult): boolean {
 	try {
+		console.log("result", result.labelData)
 		// ViettelPost trả về code trong labelData
 		if (result.labelData) {
 			const code = result.labelData.trim()
@@ -157,6 +200,7 @@ function handleOtherLabel(result: PrintLabelResult): boolean {
  */
 export function usePrintShipmentLabel() {
 	const [printing, setPrinting] = useState(false)
+	const [labelLinks, setLabelLinks] = useState<LabelLinkInfo[]>([])
 
 	/**
 	 * Xử lý mở tab in mã vận đơn từ result
@@ -181,10 +225,30 @@ export function usePrintShipmentLabel() {
 	}, [])
 
 	/**
-	 * In mã vận đơn từ DTO
+	 * Tạo LabelLinkInfo từ PrintLabelResult
 	 */
-	const printLabels = useCallback(async (dto: PrintShipmentLabelDto) => {
+	const createLabelLinkInfo = useCallback((result: PrintLabelResult, index: number, trackingCode?: string): LabelLinkInfo | null => {
+		const url = getLabelUrl(result)
+		if (!url) return null
+
+		const provider = result.provider || "Unknown"
+		return {
+			id: `label_${Date.now()}_${index}_${Math.random().toString(36).substr(2, 9)}`,
+			url,
+			provider,
+			trackingCode,
+			title: trackingCode ? `Mã vận đơn: ${trackingCode}` : `Mã vận đơn #${index + 1}`,
+		}
+	}, [])
+
+	/**
+	 * In mã vận đơn từ DTO
+	 * @param dto - DTO chứa danh sách orders cần in
+	 * @param autoOpen - Tự động mở window (mặc định: false, hiển thị list)
+	 */
+	const printLabels = useCallback(async (dto: PrintShipmentLabelDto, autoOpen: boolean = false) => {
 		setPrinting(true)
+		setLabelLinks([]) // Clear previous links
 		try {
 			const results = await printShipmentLabel(dto)
 
@@ -194,54 +258,85 @@ export function usePrintShipmentLabel() {
 					title: "In mã vận đơn thất bại",
 					content: "Không có dữ liệu để in",
 				})
-				return { success: false, successCount: 0, failCount: 0 }
+				return { success: false, successCount: 0, failCount: 0, labelLinks: [] }
 			}
 
-			// Xử lý mảng results - mở từng tab cho mỗi result
-			let successCount = 0
-			let failCount = 0
-
-			for (const result of results) {
-				const opened = openPrintLabel(result)
-				if (opened) {
-					successCount++
-				} else {
-					failCount++
+			// Tạo danh sách links từ results
+			const links: LabelLinkInfo[] = []
+			for (let i = 0; i < results.length; i++) {
+				const result = results[i]
+				const trackingCode = dto.orders[i]?.trackingCode
+				const linkInfo = createLabelLinkInfo(result, i, trackingCode)
+				if (linkInfo) {
+					links.push(linkInfo)
 				}
 			}
 
-			// Show toast với kết quả
-			if (successCount > 0) {
+			// Nếu autoOpen, mở tất cả windows
+			if (autoOpen) {
+				let successCount = 0
+				let failCount = 0
+
+				for (const result of results) {
+					const opened = openPrintLabel(result)
+					if (opened) {
+						successCount++
+					} else {
+						failCount++
+					}
+				}
+
+				// Show toast với kết quả
+				if (successCount > 0) {
+					showToast({
+						status: "success",
+						title: "In mã vận đơn thành công",
+						content: `Đã mở ${successCount} trang in mã vận đơn${failCount > 0 ? `, ${failCount} đơn thất bại` : ""}`,
+					})
+				} else {
+					showToast({
+						status: "failed",
+						title: "In mã vận đơn thất bại",
+						content: "Không thể mở trang in mã vận đơn",
+					})
+				}
+
+				return { success: successCount > 0, successCount, failCount, labelLinks: [] }
+			} else {
+				// Không autoOpen: lưu links để hiển thị trong panel
+				setLabelLinks(links)
 				showToast({
 					status: "success",
 					title: "In mã vận đơn thành công",
-					content: `Đã mở ${successCount} trang in mã vận đơn${failCount > 0 ? `, ${failCount} đơn thất bại` : ""}`,
+					content: `Đã tạo ${links.length} link in mã vận đơn. Mở từ danh sách bên dưới.`,
 				})
-			} else {
-				showToast({
-					status: "failed",
-					title: "In mã vận đơn thất bại",
-					content: "Không thể mở trang in mã vận đơn",
-				})
+				return { success: true, successCount: links.length, failCount: 0, labelLinks: links }
 			}
-
-			return { success: successCount > 0, successCount, failCount }
 		} catch (error: any) {
 			showToast({
 				status: "failed",
 				title: "In mã vận đơn thất bại",
 				content: error.message || "Đã có lỗi xảy ra",
 			})
-			return { success: false, successCount: 0, failCount: 0 }
+			return { success: false, successCount: 0, failCount: 0, labelLinks: [] }
 		} finally {
 			setPrinting(false)
 		}
-	}, [openPrintLabel])
+	}, [openPrintLabel, createLabelLinkInfo])
+
+	/**
+	 * Xóa tất cả links
+	 */
+	const clearLabelLinks = useCallback(() => {
+		setLabelLinks([])
+	}, [])
 
 	return {
 		printing,
 		printLabels,
 		openPrintLabel,
+		labelLinks,
+		clearLabelLinks,
 	}
 }
 

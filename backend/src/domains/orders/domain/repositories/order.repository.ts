@@ -197,7 +197,12 @@ export class OrderRepository implements IOrderRepository {
   }
 
   async delete(id: string): Promise<void> {
-    await this.repository.delete(id);
+    // Soft delete: sử dụng softRemove thay vì delete
+    const order = await this.repository.findOne({ where: { id } });
+    if (!order) {
+      throw new Error(`Order with id ${id} not found`);
+    }
+    await this.repository.softRemove(order);
   }
 
   async getStatistics(params: {

@@ -10,7 +10,7 @@ import { formatCreateOrderDto, formatUpdateOrderDto, PaymentMethodOptions } from
 import { createOrUpdateOrder } from "@/features/orders/services/order.service"
 import { TelesalesTask } from "@/features/telesales/types"
 import { formatCurrency } from "@/lib/server"
-import { OrderStatus, OrderType, PaymentMethod, ShippingMethod } from "@/lib/shared/enums/order.enums"
+import { OrderStatus, OrderType, PaymentMethod, ShippingMethod, ShippingProvider } from "@/lib/shared/enums/order.enums"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { FormProvider } from "react-hook-form"
@@ -21,6 +21,7 @@ import { OrderStatusHeader } from "./components/OrderStatusHeader"
 import { ShippingConfigSection } from "./components/ShippingConfigSection"
 import { canEditOrder } from "./utils/canEditOrder"
 import { OrderProductsSection } from "./components/OrderProductsSection"
+import { IntegrationProvider } from "@/lib/shared/enums"
 
 interface TelesaleOrderFormProps {
 	/** Telesales task */
@@ -554,7 +555,7 @@ const TelesaleOrderForm = memo(({
 			let shipmentData: {
 				shippingProvider: string
 				shippingMethod: string
-				configId: string
+				configId?: string
 				shopId?: string
 				serviceTypeId?: number
 				providerProvinceId?: string
@@ -574,45 +575,84 @@ const TelesaleOrderForm = memo(({
 				}>
 			} | undefined
 
-			// Tạo hoặc update shipment nếu có shippingConfigId được chọn
+			// Tạo hoặc update shipment nếu có shippingConfigId được chọn hoặc là INTERNAL
 			if (values.shippingConfigId) {
-				const selectedConfig = integrationConfigs.find(c => c.id === values.shippingConfigId)
-				if (selectedConfig) {
-					const provider = selectedConfig.provider
-					const mappingResult = providerMappings[provider]
+				// Xử lý INTERNAL provider - không cần config, không cần mapping
+				if (values.shippingConfigId === "INTERNAL") {
+					const shipmentItems = values.items
+						.filter(item => item.productId && !item.isGift)
+						.map(item => ({
+							title: item.title,
+							quantity: item.quantity,
+							price: item.price,
+							weight: item.weight,
+							length: item.length,
+							width: item.width,
+							height: item.height,
+							productId: item.productId,
+							orderItemId: isEditMode && item.id ? item.id : undefined,
+						}))
 
-					// Chỉ tạo/update shipment nếu có mapping
-					if (mappingResult?.hasMapping) {
-						const providerProvinceId = mappingResult.province?.providerAddressId
-						const providerDistrictId = mappingResult.district?.providerAddressId
-						const providerWardId = mappingResult.ward?.providerAddressId
+					if (shipmentItems.length > 0) {
+						shipmentData = {
+							shippingProvider: ShippingProvider.INTERNAL,
+							shippingMethod: ShippingMethod.STANDARD,
+							// INTERNAL không cần configId, shopId, serviceTypeId
+							// INTERNAL không cần provider address mapping, dùng internal address
+							providerProvinceId: values.provinceId,
+							providerDistrictId: values.districtId,
+							providerWardId: values.wardId,
+							shipmentItems,
+						}
+					}
+				} else {
+					// Xử lý external providers (GHN, GHTK, etc.)
+					const selectedConfig = integrationConfigs.find(c => c.id === values.shippingConfigId)
+					if (selectedConfig) {
+						const provider = selectedConfig.provider
+						const mappingResult = providerMappings[provider]
 
-						const shipmentItems = values.items
-							.filter(item => item.productId && !item.isGift)
-							.map(item => ({
-								title: item.title,
-								quantity: item.quantity,
-								price: item.price,
-								weight: item.weight,
-								length: item.length,
-								width: item.width,
-								height: item.height,
-								productId: item.productId,
-								// Thêm orderItemId nếu đang update order
-								orderItemId: isEditMode && item.id ? item.id : undefined,
-							}))
+						// Chỉ tạo/update shipment nếu có mapping
+						if (mappingResult?.hasMapping) {
+							const providerProvinceId = mappingResult.province?.providerAddressId
+							const providerDistrictId = mappingResult.district?.providerAddressId
+							const providerWardId = mappingResult.ward?.providerAddressId
 
-						if (shipmentItems.length > 0 && providerProvinceId && providerDistrictId && providerWardId) {
-							shipmentData = {
-								shippingProvider: provider,
-								shippingMethod: ShippingMethod.STANDARD,
-								configId: selectedConfig.id,
-								shopId: values.providerConfig?.shopId || undefined,
-								serviceTypeId: values.providerConfig?.serviceTypeId || undefined,
-								providerProvinceId,
-								providerDistrictId,
-								providerWardId,
-								shipmentItems,
+							const shipmentItems = values.items
+								.filter(item => item.productId && !item.isGift)
+								.map(item => ({
+									title: item.title,
+									quantity: item.quantity,
+									price: item.price,
+									weight: item.weight,
+									length: item.length,
+									width: item.width,
+									height: item.height,
+									productId: item.productId,
+									orderItemId: isEditMode && item.id ? item.id : undefined,
+								}))
+
+							if (shipmentItems.length > 0 && providerProvinceId && providerDistrictId && providerWardId) {
+								// Map IntegrationProvider to ShippingProvider
+								const providerMap: Record<string, ShippingProvider> = {
+									[IntegrationProvider.GHN]: ShippingProvider.GHN,
+									[IntegrationProvider.GHTK]: ShippingProvider.GHTK,
+									[IntegrationProvider.VIETTEL_POST]: ShippingProvider.VIETTEL_POST,
+									[IntegrationProvider.SPX]: ShippingProvider.SPX,
+								}
+								const shippingProvider = providerMap[provider] || ShippingProvider.GHN
+
+								shipmentData = {
+									shippingProvider,
+									shippingMethod: ShippingMethod.STANDARD,
+									configId: selectedConfig.id,
+									shopId: values.providerConfig?.shopId || undefined,
+									serviceTypeId: values.providerConfig?.serviceTypeId || undefined,
+									providerProvinceId,
+									providerDistrictId,
+									providerWardId,
+									shipmentItems,
+								}
 							}
 						}
 					}

@@ -2,11 +2,12 @@
 
 import AppHeader from "@/components/layout/AppHeader"
 import AppSidebar from "@/components/layout/AppSidebar"
-import { loadRuntimeConfig } from "@/lib/shared/loadRuntimeConfig"
-import { useEffect, useState } from "react"
-import Providers from "./providers"
 import { useTheme } from "@/context/ThemeContext"
+import { loadRuntimeConfig } from "@/lib/shared/loadRuntimeConfig"
 import clsx from "clsx"
+import { useEffect, useState } from "react"
+import { Toaster } from "sonner"
+import Providers from "./providers"
 
 export default function PrivateLayout({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false)
@@ -51,9 +52,10 @@ function PrivateLayoutInner({ children }: { children: React.ReactNode }) {
           "flex-1 w-full max-w-full pt-[var(--header-height)] bg-white transition-all duration-300",
           sidebarCollapsed ? "pl-[var(--sidebar-width-collapsed)]" : "pl-[var(--sidebar-width)]",
         )}
-      >
+      >       
         {children}
       </main>
+       <Toaster position="bottom-right" visibleToasts={5} duration={10000} />
     </div>
   )
 }

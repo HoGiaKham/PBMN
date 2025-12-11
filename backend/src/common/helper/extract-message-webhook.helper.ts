@@ -1,4 +1,4 @@
-import { NormalizedAttachment } from "src/domains/facebook-domain/facebook-messages/types/normalized-attachment.type";
+import { NormalizedAttachment } from "src/domains/message/domain/types/normalized-attachment.type";
 
 /**
  * Trích xuất dữ liệu message từ webhook payload:

@@ -17,7 +17,7 @@ import { FilesInterceptor } from "@nestjs/platform-express";
 import { Response } from "express";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
-import { NormalizedAttachment } from "../facebook-messages/types/normalized-attachment.type";
+import { NormalizedAttachment } from "src/domains/message/domain/types/normalized-attachment.type";
 import { FacebookAttachmentsService } from "./facebook-attachments.service";
 
 /**

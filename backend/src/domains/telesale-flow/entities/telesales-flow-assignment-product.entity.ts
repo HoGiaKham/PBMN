@@ -7,7 +7,7 @@ import {
 } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { TelesalesFlowAssignmentEntity } from "./telesales-flow-assignment.entity";
-import { ProductEntity } from "src/domains/products/entities/product.entity";
+import { ProductEntity } from "src/domains/products/domain/entities/product.entity";
 
 @Entity("telesales_flow_assignment_product")
 @Index("IDX_telesales_flow_assignment_product_unique", ["flowId", "productId"], {

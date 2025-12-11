@@ -32,6 +32,10 @@ import { GetOrderStatisticsUseCase } from "../../application/use-cases/get-order
 import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.usecase";
 import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
 
+/**
+ * Controller quản lý các API endpoint liên quan đến đơn hàng
+ * Tất cả các endpoint đều yêu cầu xác thực JWT
+ */
 @Controller("orders")
 @UseGuards(JwtAuthGuard)
 export class OrdersController {
@@ -41,7 +45,6 @@ export class OrdersController {
     private readonly findOrdersByConversationId: FindOrdersByConversationIdUseCase,
     private readonly findOrdersByCustomerId: FindOrdersByCustomerIdUseCase,
     private readonly lookupOrders: LookupOrdersUseCase,
-    // private readonly updateOrder: UpdateOrderUseCase,
     private readonly updateOrderStatus: UpdateOrderStatusUseCase,
     private readonly deleteOrder: DeleteOrderUseCase,
     private readonly getOrderStatistics: GetOrderStatisticsUseCase,
@@ -49,11 +52,25 @@ export class OrdersController {
     private readonly createOrUpdateOrder: CreateOrUpdateOrderUseCase,
   ) { }
 
+  /**
+   * Tạo mới hoặc cập nhật đơn hàng
+   * POST /orders
+   * @param user - Thông tin người dùng hiện tại
+   * @param dto - Dữ liệu đơn hàng cần tạo hoặc cập nhật
+   * @returns Đơn hàng đã được tạo hoặc cập nhật
+   */
   @Post()
   async createOrUpdate(@CurrentUserInfo() user: User, @Body() dto: CreateOrUpdateOrderDto) {
     return this.createOrUpdateOrder.execute(user.id, dto);
   }
 
+  /**
+   * Lấy danh sách đơn hàng với các bộ lọc và phân trang
+   * GET /orders
+   * @param userId - ID của người dùng hiện tại
+   * @param payload - Các tham số truy vấn (filter, pagination, sort)
+   * @returns Danh sách đơn hàng theo điều kiện tìm kiếm
+   */
   @Get()
   async findAll(
     @CurrentUserId() userId: string,
@@ -62,6 +79,13 @@ export class OrdersController {
     return this.findOrders.execute(payload);
   }
 
+  /**
+   * Lấy thống kê đơn hàng theo các tiêu chí
+   * GET /orders/statistics
+   * @param userId - ID của người dùng hiện tại
+   * @param payload - Các tham số thống kê (khoảng thời gian, trạng thái, v.v.)
+   * @returns Dữ liệu thống kê đơn hàng
+   */
   @Get("statistics")
   async getStatistics(
     @CurrentUserId() userId: string,
@@ -70,6 +94,13 @@ export class OrdersController {
     return this.getOrderStatistics.execute(payload);
   }
 
+  /**
+   * Lấy dữ liệu dashboard đơn hàng
+   * GET /orders/dashboard
+   * @param userId - ID của người dùng hiện tại
+   * @param payload - Các tham số dashboard (khoảng thời gian, filters, v.v.)
+   * @returns Dữ liệu dashboard tổng quan về đơn hàng
+   */
   @Get("dashboard")
   async getDashboard(
     @CurrentUserId() userId: string,
@@ -88,32 +119,47 @@ export class OrdersController {
     return this.lookupOrders.execute(dto);
   }
 
+  /**
+   * Lấy danh sách đơn hàng theo conversation ID
+   * GET /orders/conversation/:conversationId
+   * @param conversationId - ID của conversation
+   * @returns Danh sách đơn hàng thuộc conversation
+   */
   @Get("conversation/:conversationId")
   async findByConversationId(@Param("conversationId") conversationId: string) {
     return this.findOrdersByConversationId.execute(conversationId);
   }
 
+  /**
+   * Lấy danh sách đơn hàng theo customer ID
+   * GET /orders/customer/:customerId
+   * @param customerId - ID của khách hàng
+   * @returns Danh sách đơn hàng của khách hàng
+   */
   @Get("customer/:customerId")
   async findByCustomerId(@Param("customerId") customerId: string) {
     return this.findOrdersByCustomerId.execute(customerId);
   }
 
+  /**
+   * Lấy thông tin chi tiết đơn hàng theo ID
+   * GET /orders/:id
+   * @param id - ID của đơn hàng
+   * @returns Thông tin chi tiết đơn hàng
+   */
   @Get(":id")
   async findById(@Param("id") id: string) {
     return this.findOrderById.execute(id);
   }
 
-  // Keep PUT for backward compatibility, but recommend using POST createOrUpdate
-  // @Put(":id")
-  // async update(
-  //   @Param("id") id: string,
-  //   @CurrentUserInfo() user: User,
-  //   @Body() dto: UpdateOrderDto,
-  // ) {
-  //   dto.orderId = id;
-  //   return this.updateOrder.execute(user.id, dto);
-  // }
-
+  /**
+   * Cập nhật trạng thái đơn hàng
+   * PUT /orders/:id/status
+   * @param id - ID của đơn hàng cần cập nhật
+   * @param user - Thông tin người dùng thực hiện cập nhật
+   * @param dto - Dữ liệu trạng thái mới
+   * @returns Đơn hàng đã được cập nhật trạng thái
+   */
   @Put(":id/status")
   async updateStatus(
     @Param("id") id: string,
@@ -123,9 +169,16 @@ export class OrdersController {
     return this.updateOrderStatus.execute(id, user.id, dto);
   }
 
+  /**
+   * Xóa đơn hàng theo ID
+   * DELETE /orders/:id
+   * @param user - Thông tin người dùng thực hiện xóa
+   * @param id - ID của đơn hàng cần xóa
+   * @returns Kết quả xóa đơn hàng
+   */
   @Delete(":id")
-  async delete(@Param("id") id: string) {
-    await this.deleteOrder.execute(id);
+  async delete(@CurrentUserInfo() user: User, @Param("id") id: string) {
+    await this.deleteOrder.execute(id, user.id);
     return { success: true };
   }
 

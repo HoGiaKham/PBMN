@@ -83,7 +83,6 @@ const ModalOrder = memo(({ task, isOpen, onClose }: ModalOrderProps) => {
 
   return (
     <Modal title={title} isOpen={isOpen} onClose={onClose}>
-
       <TelesaleOrderForm
         task={task}
         order={order || undefined}

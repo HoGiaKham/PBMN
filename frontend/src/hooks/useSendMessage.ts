@@ -30,6 +30,7 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
       messageText?: string,
       attachments?: Array<MessageAttachment>,
       replyId?: string,
+      replyMessageId?: string,
     ) => {
       // Validate: phải có message hoặc attachments
       if (
@@ -68,12 +69,14 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
       try {
         // MessageAttachment đã đúng format với backend AttachmentInfo, không cần map lại
         const response = await sendMessage({
+          provider: "facebook",
           psid,
           conversationId,
           channelId,
           message: messageText,
           attachments, // MessageAttachment format = Backend AttachmentInfo format
-          replyId, // Thêm replyId nếu có
+          replyId, // Internal message ID
+          replyMessageId, // Facebook message ID (mid)
         })
 
         if (response.success) {

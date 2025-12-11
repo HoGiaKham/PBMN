@@ -3,7 +3,9 @@ import { InjectQueue } from "@nestjs/bullmq";
 import { Queue } from "bullmq";
 import { QUEUES } from "src/shared/value-objects/queue.constants";
 import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
-import { TelesalesTaskRepositoryToken } from "src/shared/tokens/di.tokens";
+import { TelesalesTaskRepositoryToken, TelesalesTaskLogRepositoryToken } from "src/shared/tokens/di.tokens";
+import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
+import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { FindTelesalesTaskByIdUseCase } from "./find-telesales-task-by-id.usecase";
 import { FindTelesalesTaskActivityByIdUseCase } from "./find-telesales-task-activity-by-id.usecase";
@@ -14,6 +16,8 @@ import { CreateFollowUpTelesalesTaskUseCase } from "./create-follow-up-telesales
 import { ExecuteScheduledActionImmediatelyDto } from "../dto/execute-scheduled-action-immediately.dto";
 import { ScheduledActionMetadata } from "../../domain/entities/telesales-task.entity";
 import { TelesaleScheduledActionJob } from "src/interfaces/queue/interfaces/telesale-jobs";
+import { TelesalesTaskLogMessage, formatLogMessage } from "../../constants/telesales-task-log-messages.constants";
+import { TimeBasedScheduledAction } from "../../domain/entities/telesales-task-activity.entity";
 
 @Injectable()
 export class ExecuteScheduledActionImmediatelyUseCase {
@@ -22,6 +26,8 @@ export class ExecuteScheduledActionImmediatelyUseCase {
 	constructor(
 		@Inject(TelesalesTaskRepositoryToken)
 		private readonly taskRepository: ITelesalesTaskRepository,
+		@Inject(TelesalesTaskLogRepositoryToken)
+		private readonly logRepository: ITelesalesTaskLogRepository,
 		@InjectQueue(QUEUES.TELESALE)
 		private readonly telesaleQueue: Queue,
 		private readonly findTaskByIdUseCase: FindTelesalesTaskByIdUseCase,
@@ -104,16 +110,19 @@ export class ExecuteScheduledActionImmediatelyUseCase {
 			);
 		}
 
-		// 5. Kiểm tra điều kiện requireStatusUnchanged (nếu có)
-		const requireStatusUnchanged =
-			scheduledActionConfig.conditions?.requireStatusUnchanged !== false; // Mặc định true
+		// 5. Kiểm tra điều kiện requireStatusUnchanged (chỉ áp dụng cho time-based actions)
+		if (scheduledActionConfig.type === "time") {
+			const timeBasedAction = scheduledActionConfig as TimeBasedScheduledAction;
+			const requireStatusUnchanged =
+				timeBasedAction.conditions?.requireStatusUnchanged !== false; // Mặc định true
 
-		if (requireStatusUnchanged) {
-			// Kiểm tra xem task có còn ở trạng thái fromStatusId không
-			if (task.statusId !== fromStatusId) {
-				throw new Error(
-					`Task status changed from ${fromStatusId} to ${task.statusId}, cannot execute scheduled action`,
-				);
+			if (requireStatusUnchanged) {
+				// Kiểm tra xem task có còn ở trạng thái fromStatusId không
+				if (task.statusId !== fromStatusId) {
+					throw new Error(
+						`Task status changed from ${fromStatusId} to ${task.statusId}, cannot execute scheduled action`,
+					);
+				}
 			}
 		}
 
@@ -174,20 +183,34 @@ export class ExecuteScheduledActionImmediatelyUseCase {
 
 		const responseTask = taskId === updatedTaskId ? updatedTask : await this.findTaskByIdUseCase.execute(taskId);
 
-		// 10. Ghi log về việc scheduled action đã được thực hiện
+		// 10. Ghi log về việc scheduled action đã được thực thi ngay lập tức bởi user
 		try {
-			await this.createScheduledActionLogUseCase.execute(
+			// Lấy thông tin status để hiển thị trong log
+			const fromStatusLabel = task.status?.label || fromStatusId || "chưa có trạng thái";
+			const updatedTaskForLog = await this.findTaskByIdUseCase.execute(updatedTaskId);
+			const toStatusLabel = updatedTaskForLog?.status?.label || targetStatusId || "không xác định";
+
+			await this.logRepository.create({
 				taskId,
+				activityType: TelesalesActivityType.STATUS_TRANSITION,
 				userId,
-				{
+				fromStatusId,
+				toStatusId: targetStatusId,
+				description: formatLogMessage(TelesalesTaskLogMessage.SCHEDULED_ACTION_EXECUTED_DETAIL, {
 					actionId,
-					activityId,
-					fromStatusId,
-					toStatusId: targetStatusId,
-					delayMs: scheduledAction.delayMs,
-					executedAt: new Date().toISOString(),
+					fromStatus: fromStatusLabel,
+					toStatus: toStatusLabel,
+				}),
+				isScheduler: false, // Được thực thi bởi user, không phải scheduler tự động
+				metadata: {
+					executedImmediately: true,
+					originalScheduledAction: {
+						actionId,
+						activityId,
+						delayMs: scheduledAction.delayMs,
+					},
 				},
-			);
+			});
 		} catch (error: any) {
 			// Log error nhưng không throw để không ảnh hưởng đến việc chuyển trạng thái
 			this.logger.error(

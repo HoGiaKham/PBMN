@@ -48,24 +48,17 @@ export class CalculateMultipleShippingFeeUseCase {
 
 	/**
 	 * Map IntegrationProvider sang ShippingProvider enum
+	 * INTERNAL không có trong IntegrationProvider, nên không cần xử lý
 	 */
-	private mapToShippingProvider(provider: IntegrationProvider): ShippingProvider {
-		const providerMap: Record<IntegrationProvider, ShippingProvider> = {
+	private mapToShippingProvider(provider: IntegrationProvider): ShippingProvider | null {
+		const providerMap: Partial<Record<IntegrationProvider, ShippingProvider>> = {
 			[IntegrationProvider.GHN]: ShippingProvider.GHN,
 			[IntegrationProvider.GHTK]: ShippingProvider.GHTK,
 			[IntegrationProvider.VIETTEL_POST]: ShippingProvider.VIETTEL_POST,
 			[IntegrationProvider.SPX]: ShippingProvider.SPX,
-			[IntegrationProvider.MISA]: null as any, // MISA không phải shipping provider
 		};
 
-		const shippingProvider = providerMap[provider];
-		if (!shippingProvider) {
-			throw new BadRequestException(
-				`Provider ${provider} is not a shipping provider`,
-			);
-		}
-
-		return shippingProvider;
+		return providerMap[provider] || null;
 	}
 
 	async execute(dto: CalculateMultipleShippingFeeDto): Promise<MultipleFeeResult> {
@@ -101,6 +94,19 @@ export class CalculateMultipleShippingFeeUseCase {
 				try {
 					// Map IntegrationProvider sang ShippingProvider
 					const shippingProvider = this.mapToShippingProvider(config.provider);
+					
+					// Skip nếu không map được (ví dụ: MISA) hoặc là INTERNAL
+					if (!shippingProvider || shippingProvider === ShippingProvider.INTERNAL) {
+						return {
+							configId: config.id,
+							provider: config.provider,
+							configName: config.name,
+							fee: 0,
+							error: shippingProvider === ShippingProvider.INTERNAL 
+								? "INTERNAL provider does not support calculate fee API"
+								: `Provider ${config.provider} is not a shipping provider`,
+						};
+					}
 
 					// Map địa chỉ từ internal IDs sang provider IDs
 					const mappedAddress = await this.addressMapperService.mapToProvider(
@@ -114,6 +120,12 @@ export class CalculateMultipleShippingFeeUseCase {
 					const providerInstance = this.shippingFactory.getProviderByEnum(
 						shippingProvider,
 					);
+					
+					if (!providerInstance) {
+						throw new BadRequestException(
+							`Shipping provider ${shippingProvider} is not available`,
+						);
+					}
 
 					if (!providerInstance.calculateFee) {
 						throw new BadRequestException(

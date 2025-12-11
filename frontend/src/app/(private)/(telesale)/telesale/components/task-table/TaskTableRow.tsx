@@ -15,6 +15,7 @@ import { HiOutlineDocumentDuplicate } from "react-icons/hi2"
 import { LuSearch } from "react-icons/lu"
 import { MdCheck, MdChevronRight, MdClose, MdContentCopy, MdEdit, MdSchedule } from "react-icons/md"
 import { useTelesalesUserSettings } from "../../contexts/TelesalesUserSettingsContext"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import NotesPreview from "./NotesPreview"
 import SourceCell from "./SourceCell"
 
@@ -27,7 +28,7 @@ interface TaskTableRowProps {
   onOpenNotesModal: (taskId: string) => void
   onOpenLogsModal: (taskId: string) => void
   onOpenCustomerLookup?: (task: TelesalesTask) => void
-  onAssigneeChange: (task: TelesalesTask, newUserId?: string | null) => void
+  onAssigneeChange: (task: TelesalesTask, newUserId?: string | null, newGroupId?: string | null) => void
   onActionChange: (task: TelesalesTask, activityId?: string | null) => void
   onTaskUpdated?: (task: TelesalesTask) => void
   activityOptions: ActivityByStatus[]
@@ -52,8 +53,10 @@ export default function TaskTableRow({
   actionUpdating,
 }: TaskTableRowProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
+  const { currentUser } = useAuthStore()
   const [isEditingAssignee, setIsEditingAssignee] = useState(false)
   const [tempAssigneeValue, setTempAssigneeValue] = useState<string | null>(null)
+  const [tempGroupValue, setTempGroupValue] = useState<string | null>(null)
   const [phoneCopied, setPhoneCopied] = useState(false)
   const [executingSchedulerId, setExecutingSchedulerId] = useState<string | null>(null)
   const metadata = task.metadata as TelesalesTaskMessageMetadata | undefined
@@ -72,17 +75,43 @@ export default function TaskTableRow({
   const taskGroupId = (task as any).groupUserId || null
   const taskFlowId = task.flowId || null
 
-  // Lấy users từ groups dựa trên flowId và groupId của task
+  // Lấy tất cả groups trong flow
+  const flowGroups = useMemo(() => {
+    if (!taskFlowId) {
+      return []
+    }
+    return getGroupsByFlowId(taskFlowId)
+  }, [taskFlowId, getGroupsByFlowId])
+
+  // Kiểm tra số lượng groups trong flow
+  const canEditAssignee = useMemo(() => {
+    if (!taskFlowId || !currentUser) {
+      return false
+    }
+    // Nếu chỉ có 1 group thì không cho phép chỉnh sửa
+    return flowGroups.length > 1
+  }, [taskFlowId, currentUser, flowGroups.length])
+
+  // Lấy group options
+  const groupOptions = useMemo(() => {
+    return flowGroups.map((group) => ({
+      label: group.groupName || `Group ${group.groupId}`,
+      value: group.groupId,
+    }))
+  }, [flowGroups])
+
+  // Lấy group hiện tại đang chọn (temp hoặc task group)
+  const selectedGroupId = isEditingAssignee
+    ? (tempGroupValue !== null ? tempGroupValue : taskGroupId)
+    : taskGroupId
+
+  // Lấy users từ group đã chọn
   const groupUserOptions = useMemo(() => {
-    if (!taskFlowId || !taskGroupId) {
+    if (!selectedGroupId) {
       return []
     }
 
-    // Lấy danh sách groups theo flowId từ context
-    const groups = getGroupsByFlowId(taskFlowId)
-
-    // Tìm group theo groupId
-    const group = groups.find((g) => g.groupId === taskGroupId)
+    const group = flowGroups.find((g) => g.groupId === selectedGroupId)
     if (!group) {
       return []
     }
@@ -91,13 +120,28 @@ export default function TaskTableRow({
       label: user.fullName || user.username || "Không có tên",
       value: user.userId,
     }))
-  }, [taskFlowId, taskGroupId, getGroupsByFlowId])
+  }, [selectedGroupId, flowGroups])
+
+  // Lấy tên group hiện tại của task
+  const currentGroupName = useMemo(() => {
+    if (!taskGroupId) {
+      return null
+    }
+    const group = flowGroups.find((g) => g.groupId === taskGroupId)
+    return group?.groupName || null
+  }, [taskGroupId, flowGroups])
 
   // Lấy status label từ userSettings
   const getStatusLabel = (statusId: string): string => {
     if (!userSettings?.statuses) return statusId
     const status = userSettings.statuses.find((s) => s.id === statusId)
     return status?.label || statusId
+  }
+
+  const handleGroupChange = (newGroupId?: string | null) => {
+    // Khi đổi group, reset user về null
+    setTempGroupValue(newGroupId ?? null)
+    setTempAssigneeValue(null)
   }
 
   const handleAssigneeChange = (newUserId?: string | null) => {
@@ -107,14 +151,20 @@ export default function TaskTableRow({
 
   const handleConfirmAssignee = () => {
     // Gọi API khi click check
-    onAssigneeChange(task, tempAssigneeValue ?? undefined)
+    onAssigneeChange(
+      task,
+      tempAssigneeValue ?? undefined,
+      tempGroupValue ?? undefined
+    )
     setIsEditingAssignee(false)
     setTempAssigneeValue(null)
+    setTempGroupValue(null)
   }
 
   const handleCancelAssignee = () => {
     // Reset về giá trị ban đầu và đóng edit mode
     setTempAssigneeValue(null)
+    setTempGroupValue(null)
     setIsEditingAssignee(false)
   }
 
@@ -122,8 +172,9 @@ export default function TaskTableRow({
   useEffect(() => {
     if (isEditingAssignee) {
       setTempAssigneeValue(task.assignedUserId ?? null)
+      setTempGroupValue(taskGroupId)
     }
-  }, [isEditingAssignee, task.assignedUserId])
+  }, [isEditingAssignee, task.assignedUserId, taskGroupId])
 
   // Đóng edit mode khi nhấn Escape
   useEffect(() => {
@@ -320,6 +371,26 @@ export default function TaskTableRow({
       <td className="px-2 py-2 border-b border-line align-top">
         {isEditingAssignee ? (
           <div className="flex flex-col gap-1.5">
+            {/* Chọn group trước */}
+            {canEditAssignee && groupOptions.length > 0 && (
+              <DefaultSelectDropdown
+                options={groupOptions}
+                value={selectedGroupId}
+                getLabel={(opt) => opt.label}
+                getValue={(opt) => opt.value}
+                onChange={(opt) => handleGroupChange(opt?.value)}
+                placeholder="Chọn nhóm"
+                searchable
+                disabled={assigneeLoading}
+                buttonClassName="!py-1 !px-2 !min-h-[28px] !h-auto w-full"
+                labelTextClassName="!text-[0.775rem]"
+                dropdownClassName="!w-auto !min-w-[250px]"
+                optionTextClassName="!text-[0.775rem]"
+                labelClassName="!py-1.5 !px-2"
+                usePortal={true}
+              />
+            )}
+            {/* Chọn user sau */}
             <DefaultSelectDropdown
               options={groupUserOptions}
               value={assigneeValue}
@@ -328,7 +399,7 @@ export default function TaskTableRow({
               onChange={(opt) => handleAssigneeChange(opt?.value)}
               placeholder="Chọn người đảm nhận"
               searchable
-              disabled={assigneeLoading || groupUserOptions.length === 0}
+              disabled={assigneeLoading || groupUserOptions.length === 0 || !selectedGroupId}
               buttonClassName="!py-1 !px-2 !min-h-[28px] !h-auto w-full"
               labelTextClassName="!text-[0.775rem]"
               dropdownClassName="!w-auto !min-w-[250px]"
@@ -343,7 +414,7 @@ export default function TaskTableRow({
                   e.stopPropagation()
                   handleConfirmAssignee()
                 }}
-                disabled={assigneeLoading || groupUserOptions.length === 0}
+                disabled={assigneeLoading || groupUserOptions.length === 0 || !selectedGroupId}
                 className="flex items-center justify-center text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed p-1"
                 title="Xác nhận"
               >
@@ -364,42 +435,53 @@ export default function TaskTableRow({
             </div>
           </div>
         ) : (
-          <div className="flex items-center gap-1.5">
-            <span
-              onClick={(e) => {
-                e.stopPropagation()
-                if (!assigneeLoading && groupUserOptions.length > 0) {
-                  setIsEditingAssignee(true)
+          <div className="flex flex-col gap-0.5">
+            <div className="flex items-center gap-1.5">
+              <span
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (!assigneeLoading && canEditAssignee) {
+                    setIsEditingAssignee(true)
+                  }
+                }}
+                className={clsx(
+                  "text-[0.775rem] text-slate-700",
+                  !assigneeLoading && canEditAssignee
+                    ? "cursor-pointer hover:text-primary transition-colors"
+                    : "cursor-default"
+                )}
+                title={
+                  !assigneeLoading && canEditAssignee
+                    ? "Chỉnh sửa người đảm nhận"
+                    : canEditAssignee === false
+                    ? "Flow này chỉ có 1 nhóm, không thể chỉnh sửa"
+                    : undefined
                 }
-              }}
-              className={clsx(
-                "text-[0.775rem] text-slate-700",
-                !assigneeLoading && groupUserOptions.length > 0
-                  ? "cursor-pointer hover:text-primary transition-colors"
-                  : "cursor-default"
+              >
+                {task.assignedUser?.fullName ||
+                  task.assignedUser?.username ||
+                  "Chưa có người đảm nhận"}
+              </span>
+              {canEditAssignee && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setIsEditingAssignee(true)
+                  }}
+                  disabled={assigneeLoading}
+                  className="flex items-center justify-center text-slate-500 hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  title="Chỉnh sửa người đảm nhận"
+                >
+                  <MdEdit size={14} />
+                </button>
               )}
-              title={
-                !assigneeLoading && groupUserOptions.length > 0
-                  ? "Chỉnh sửa người đảm nhận"
-                  : undefined
-              }
-            >
-              {task.assignedUser?.fullName ||
-                task.assignedUser?.username ||
-                "Chưa có người đảm nhận"}
-            </span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation()
-                setIsEditingAssignee(true)
-              }}
-              disabled={assigneeLoading || groupUserOptions.length === 0}
-              className="flex items-center justify-center text-slate-500 hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Chỉnh sửa người đảm nhận"
-            >
-              <MdEdit size={14} />
-            </button>
+            </div>
+            {currentGroupName && (
+              <span className="text-[0.7rem] text-slate-500 italic">
+                {currentGroupName}
+              </span>
+            )}
           </div>
         )}
       </td>
