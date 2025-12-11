@@ -32,6 +32,9 @@ jobs:
       webhook: ${{ steps.filter.outputs.webhook }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: true
 
       - id: filter
         uses: dorny/paths-filter@v3
@@ -45,7 +48,7 @@ jobs:
               - 'webhook-service/**'
 
   # ==================================================
-  # 2) Build Backend (ONLY when backend changed)
+  # 2) Build Backend
   # ==================================================
   build-backend:
     needs: changes
@@ -54,6 +57,12 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: true
+
+      - name: Clean NPM cache
+        run: npm cache clean --force
 
       - name: Timestamp
         id: ts
@@ -61,6 +70,9 @@ jobs:
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
+
+      - name: Prune Buildx Cache
+        run: docker buildx prune -af || true  # 🔥 Remove ALL buildx cache
 
       - name: Login Docker Hub
         uses: docker/login-action@v3
@@ -74,14 +86,19 @@ jobs:
           context: ./backend
           file: ./backend/Dockerfile
           push: true
+
+          # 🔥 DISABLE ALL CACHES
           no-cache: true
+          cache-from: type=none
+          cache-to: type=none
+
           platforms: linux/amd64
           tags: |
             ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}:latest
             ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
   # ==================================================
-  # 3) Build Frontend (ONLY when frontend changed)
+  # 3) Build Frontend
   # ==================================================
   build-frontend:
     needs: changes
@@ -90,6 +107,12 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: true
+
+      - name: Clean NPM cache
+        run: npm cache clean --force
 
       - name: Timestamp
         id: ts
@@ -97,6 +120,9 @@ jobs:
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
+
+      - name: Prune Buildx Cache
+        run: docker buildx prune -af || true
 
       - name: Login Docker Hub
         uses: docker/login-action@v3
@@ -110,14 +136,19 @@ jobs:
           context: ./frontend
           file: ./frontend/Dockerfile
           push: true
+
+          # 🔥 DISABLE ALL CACHES
           no-cache: true
+          cache-from: type=none
+          cache-to: type=none
+
           platforms: linux/amd64
           tags: |
             ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:latest
             ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
   # ==================================================
-  # 4) Build Webhook (ONLY when webhook changed)
+  # 4) Build Webhook
   # ==================================================
   build-webhook:
     needs: changes
@@ -126,6 +157,12 @@ jobs:
     environment: production
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          clean: true
+
+      - name: Clean NPM cache
+        run: npm cache clean --force
 
       - name: Timestamp
         id: ts
@@ -133,6 +170,9 @@ jobs:
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
+
+      - name: Prune Buildx Cache
+        run: docker buildx prune -af || true
 
       - name: Login Docker Hub
         uses: docker/login-action@v3
@@ -147,13 +187,15 @@ jobs:
           file: ./webhook-service/Dockerfile
           push: true
           no-cache: true
+          cache-from: type=none
+          cache-to: type=none
           platforms: linux/amd64
           tags: |
             ${{ env.NAMESPACE }}/${{ env.WEBHOOK_IMAGE }}:latest
             ${{ env.NAMESPACE }}/${{ env.WEBHOOK_IMAGE }}:${{ steps.ts.outputs.stamp }}
 
   # ==================================================
-  # 5) Deploy Backend (runs only if build-backend ran & succeeded)
+  # 5) Deploy Backend
   # ==================================================
   deploy-backend:
     needs: build-backend
@@ -170,7 +212,6 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script_stop: true
           script: |
-            set -e
             echo "Logging into Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
             cd /opt/phanbonmiennam.net/ads
@@ -180,7 +221,7 @@ jobs:
             docker image prune -af || true
 
   # ==================================================
-  # 6) Deploy Frontend (runs only if build-frontend ran & succeeded)
+  # 6) Deploy Frontend
   # ==================================================
   deploy-frontend:
     needs: build-frontend
@@ -197,38 +238,10 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script_stop: true
           script: |
-            set -e
             echo "Logging into Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
             cd /opt/phanbonmiennam.net/ads
             echo "--- Deploy Frontend ---"
             docker compose pull frontend_1 frontend_2
             docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
-            docker image prune -af || true
-
-  # ==================================================
-  # 7) Deploy Webhook (runs only if build-webhook ran & succeeded)
-  # ==================================================
-  deploy-webhook:
-    needs: build-webhook
-    if: ${{ needs.build-webhook.result == 'success' }}
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - name: Deploy Webhook to VPS
-        uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          port: ${{ secrets.VPS_PORT }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          script_stop: true
-          script: |
-            set -e
-            echo "Logging into Docker Hub..."
-            echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
-            cd /opt/phanbonmiennam.net/webhook-service
-            echo "--- Deploy Webhook ---"
-            docker compose pull webhook-service
-            docker compose up -d --no-deps webhook-service
             docker image prune -af || true
