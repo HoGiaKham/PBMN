@@ -6,7 +6,7 @@ describe("Bcrypt Hash Test", () => {
 
   it("should hash a password successfully", async () => {
     const password = "123qwe";
-    const hashedPassword = await bcrypt.hash(password, saltRounds);
+    const hashedPassword = await bcrypt.hash(password, saltRounds); 
 
     console.log("Password:", password);
     console.log("Hashed Password:", hashedPassword);
