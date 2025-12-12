@@ -10,7 +10,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 
 # Install dependencies ở chế độ sạch
-RUN npm ci --omit=dev
+RUN npm ci
 
 
 ########################
