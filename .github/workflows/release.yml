@@ -19,10 +19,10 @@ env:
   FRONTEND_IMAGE: socialflow-frontend
   WEBHOOK_IMAGE: webhook-service
 
+# ==================================================
+# 1) Detect Folder Changes
+# ==================================================
 jobs:
-  # ==================================================
-  # 1) Detect Folder Changes
-  # ==================================================
   changes:
     runs-on: ubuntu-latest
     environment: production
@@ -61,18 +61,12 @@ jobs:
           fetch-depth: 0
           clean: true
 
-      - name: Clean NPM cache
-        run: npm cache clean --force
-
       - name: Timestamp
         id: ts
         run: echo "stamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
-
-      - name: Prune Buildx Cache
-        run: docker buildx prune -af || true  # 🔥 Remove ALL buildx cache
 
       - name: Login Docker Hub
         uses: docker/login-action@v3
@@ -86,12 +80,7 @@ jobs:
           context: ./backend
           file: ./backend/Dockerfile
           push: true
-
-          # 🔥 DISABLE ALL CACHES
           no-cache: true
-          cache-from: type=none
-          cache-to: type=none
-
           platforms: linux/amd64
           tags: |
             ${{ env.NAMESPACE }}/${{ env.BACKEND_IMAGE }}:latest
@@ -111,18 +100,12 @@ jobs:
           fetch-depth: 0
           clean: true
 
-      - name: Clean NPM cache
-        run: npm cache clean --force
-
       - name: Timestamp
         id: ts
         run: echo "stamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
-
-      - name: Prune Buildx Cache
-        run: docker buildx prune -af || true
 
       - name: Login Docker Hub
         uses: docker/login-action@v3
@@ -136,12 +119,7 @@ jobs:
           context: ./frontend
           file: ./frontend/Dockerfile
           push: true
-
-          # 🔥 DISABLE ALL CACHES
           no-cache: true
-          cache-from: type=none
-          cache-to: type=none
-
           platforms: linux/amd64
           tags: |
             ${{ env.NAMESPACE }}/${{ env.FRONTEND_IMAGE }}:latest
@@ -161,18 +139,12 @@ jobs:
           fetch-depth: 0
           clean: true
 
-      - name: Clean NPM cache
-        run: npm cache clean --force
-
       - name: Timestamp
         id: ts
         run: echo "stamp=$(date +'%Y%m%d-%H%M%S')" >> $GITHUB_OUTPUT
 
       - name: Setup Docker Buildx
         uses: docker/setup-buildx-action@v3
-
-      - name: Prune Buildx Cache
-        run: docker buildx prune -af || true
 
       - name: Login Docker Hub
         uses: docker/login-action@v3
@@ -187,8 +159,6 @@ jobs:
           file: ./webhook-service/Dockerfile
           push: true
           no-cache: true
-          cache-from: type=none
-          cache-to: type=none
           platforms: linux/amd64
           tags: |
             ${{ env.NAMESPACE }}/${{ env.WEBHOOK_IMAGE }}:latest
@@ -212,13 +182,10 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script_stop: true
           script: |
-            echo "Logging into Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
             cd /opt/phanbonmiennam.net/ads
-            echo "--- Deploy Backend ---"
             docker compose pull backend_1 backend_2
             docker compose up -d --no-deps backend_1 backend_2
-            docker image prune -af || true
 
   # ==================================================
   # 6) Deploy Frontend
@@ -238,10 +205,7 @@ jobs:
           key: ${{ secrets.VPS_SSH_KEY }}
           script_stop: true
           script: |
-            echo "Logging into Docker Hub..."
             echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
             cd /opt/phanbonmiennam.net/ads
-            echo "--- Deploy Frontend ---"
             docker compose pull frontend_1 frontend_2
             docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
-            docker image prune -af || true
