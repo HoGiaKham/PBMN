@@ -2,7 +2,7 @@
  * TYPES AD (FE) - import từ shared
  */
 
-import {
+import type {
   AttributionSpec,
   EffectiveStatus,
   FacebookAdCreative,
@@ -15,7 +15,7 @@ import {
   PromotedObject,
 } from "@/features/facebook/types"
 import { BillingEvent } from "@/features/facebook/types/facebook-billing-event.type"
-import { FacebookInsight } from "./facebook-insight"
+import type { FacebookInsight } from "./facebook-insight"
 
 /** Trạng thái ad do người dùng set */
 export enum AdStatus {

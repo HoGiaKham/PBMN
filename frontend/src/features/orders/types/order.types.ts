@@ -1,4 +1,4 @@
-import { AddressDistrict, AddressProvince, AddressWard } from "@/features/address"
+import type { AddressDistrict, AddressProvince, AddressWard } from "@/features/address"
 import { CustomerSource, CustomerStatus, CustomerType } from "@/lib/shared/enums/customer.enums"
 import {
   OrderStatus,

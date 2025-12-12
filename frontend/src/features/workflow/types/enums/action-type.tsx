@@ -1,4 +1,4 @@
-import { Option } from "@/components/common/form"
+import type { Option } from "@/components/common/form"
 
 export enum ActionWorkflowEnum {
   CREATE_NEW_AD = "create_new_ad",

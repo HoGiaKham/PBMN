@@ -1,4 +1,4 @@
-import { FacebookConversation } from "@/features/conversation/types"
+import type { FacebookConversation } from "@/features/conversation/types"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 
 interface ConversationFilterOptions {

@@ -1,4 +1,4 @@
-import { Permission } from "@/features/permission/types"
+import type { Permission } from "@/features/permission/types"
 
 export interface Role {
   id: string

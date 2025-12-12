@@ -1,6 +1,6 @@
-import { FacebookCampaign, FacebookResponse } from "@/features/facebook/types"
-import { ListFacebookCampaignsDto } from "@/features/marketing/facebook-campaign/dto"
-import {
+import type { FacebookCampaign, FacebookResponse } from "@/features/facebook/types"
+import type { ListFacebookCampaignsDto } from "@/features/marketing/facebook-campaign/dto"
+import type {
   CampaignChildrenResult,
   GetCampaignChildrenParams,
 } from "@/features/marketing/facebook-campaign/dto/get-campaign-children.dto"
@@ -11,7 +11,8 @@ import {
 import { FACEBOOK_CAMPAIGN_CHILDREN_KEY, FACEBOOK_CAMPAIGNS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
 import { validateParams } from "@/lib/server/validateParams"
-import { useQuery, UseQueryResult } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
+import type { UseQueryResult } from "@tanstack/react-query"
 import {
   useFacebookInfiniteQuery,
   createEmptyInfinite,

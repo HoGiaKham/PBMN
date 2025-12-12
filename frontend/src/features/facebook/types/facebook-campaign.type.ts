@@ -2,7 +2,7 @@
  * TYPES CAMPAIGN (FE) - import từ shared
  */
 
-import {
+import type {
   BidStrategy,
   BuyingType,
   CampaignObjective,
@@ -11,7 +11,7 @@ import {
   FacebookResponse,
   SpecialAdCategory,
 } from "@/features/facebook/types"
-import { FacebookInsight } from "./facebook-insight"
+import type { FacebookInsight } from "./facebook-insight"
 
 /** Trạng thái campaign do người dùng set */
 export enum CampaignStatus {

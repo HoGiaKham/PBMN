@@ -1,6 +1,6 @@
-import { FacebookRequestDto } from "@/features/facebook/dto"
+import type { FacebookRequestDto } from "@/features/facebook/dto"
 import { getFacebookPages } from "@/features/facebook/services/facebook-service"
-import { FacebookPage, FacebookResponse } from "@/features/facebook/types"
+import type { FacebookPage, FacebookResponse } from "@/features/facebook/types"
 import { FACEBOOK_PAGES_KEY } from "@/lib/constants"
 import {
   createEmptyInfinite,

@@ -1,4 +1,4 @@
-import { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
+import type { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
 
 // DTO định nghĩa (có thể tách ra file riêng)
 export interface TemplateCampaignDto {

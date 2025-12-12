@@ -1,9 +1,5 @@
-import {
-  InfiniteData,
-  useInfiniteQuery,
-  UseInfiniteQueryResult,
-  useQueryClient,
-} from "@tanstack/react-query"
+import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
+import type { InfiniteData, UseInfiniteQueryResult } from "@tanstack/react-query"
 import { useEffect, useMemo } from "react"
 import { getNextCursor, queryClientParams } from "@/lib/server"
 

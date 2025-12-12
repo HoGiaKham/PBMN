@@ -1,4 +1,4 @@
-import { CreateOrderDto, UpdateOrderDto } from "../types/order.types"
+import type { CreateOrderDto, UpdateOrderDto } from "../types/order.types"
 import { OrderType, PaymentMethod, ShippingMethod } from "@/lib/shared/enums/order.enums"
 
 interface FormData {

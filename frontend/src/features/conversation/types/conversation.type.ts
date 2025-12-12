@@ -1,5 +1,5 @@
-import { Tag } from "@/features/conversation-tags"
-import { PhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
+import type { Tag } from "@/features/conversation-tags"
+import type { PhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 
 export interface SeenByUser {
   userId: string

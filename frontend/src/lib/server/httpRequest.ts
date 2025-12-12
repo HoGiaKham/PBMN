@@ -1,6 +1,7 @@
 import { handleLogout } from "@/features/auth/services/auth-service"
 import { clearAuthData } from "@/lib/shared/permissions-storage"
-import axios, { AxiosRequestConfig, Method } from "axios"
+import axios from "axios"
+import type { AxiosRequestConfig, Method } from "axios"
 import { getRuntimeConfig } from "@/lib/server/getRuntimeConfig"
 
 export default async function httpRequest<T = any, B = any>(

@@ -1,5 +1,5 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { CreateRoleRequestDto, Role, RolePermissionChange, UpdateRoleRequestDto } from "../types"
+import type { CreateRoleRequestDto, Role, RolePermissionChange, UpdateRoleRequestDto } from "../types"
 
 /**
  * Gọi API danh sách role với phân trang (nếu có filter)

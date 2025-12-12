@@ -1,8 +1,10 @@
 import {
   DistanceUnit,
+  FacebookLocationType,
+} from "@/features/facebook/types"
+import type {
   FacebookGeoLocation,
   FacebookLocation,
-  FacebookLocationType,
 } from "@/features/facebook/types"
 
 export function geoToLocations(geo?: FacebookGeoLocation): FacebookLocation[] {

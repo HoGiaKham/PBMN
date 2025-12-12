@@ -1,6 +1,6 @@
 import httpRequest, { httpUploadRequest } from "@/lib/server/httpRequest"
-import { UploadFile } from "@/features/file-upload/types/upload-file"
-import { NormalizedAttachment } from "@/features/conversation"
+import type { UploadFile } from "@/features/file-upload/types/upload-file"
+import type { NormalizedAttachment } from "@/features/conversation"
 
 export interface FacebookAttachment {
   id: string

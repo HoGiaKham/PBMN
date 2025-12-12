@@ -1,4 +1,4 @@
-import { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
+import type { FacebookAd, FacebookAdset, FacebookCampaign } from "@/features/facebook/types"
 
 export type CampaignChildrenResult = {
   campaign: FacebookCampaign

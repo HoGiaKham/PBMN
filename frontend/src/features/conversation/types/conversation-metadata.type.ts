@@ -1,5 +1,5 @@
-import { Order } from "@/features/orders"
-import { TelesalesTask } from "@/features/telesales/types"
+import type { Order } from "@/features/orders"
+import type { TelesalesTask } from "@/features/telesales/types"
 import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 
 /**

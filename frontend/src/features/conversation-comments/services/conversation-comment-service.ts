@@ -1,6 +1,6 @@
 import { httpRequest } from "@/lib/server"
-import { ConversationComment } from "../types/conversation-comment.type"
-import {
+import type { ConversationComment } from "../types/conversation-comment.type"
+import type {
   CreateConversationCommentDto,
   UpdateConversationCommentDto,
 } from "../dto/conversation-comment.dto"

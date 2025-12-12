@@ -6,7 +6,7 @@ import {
   MessengerPosition,
   PublisherPlatform,
 } from "./enums"
-import { FacebookGeoLocation } from "./facebook-geo-location.type"
+import type { FacebookGeoLocation } from "./facebook-geo-location.type"
 
 /**
  * Targeting - Nhắm mục tiêu quảng cáo

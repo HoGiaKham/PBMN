@@ -13,10 +13,10 @@ export function useFacebookInsightsQuery(
     queryFn: () => getFacebookInsights(params),
     enabled: Boolean(
       params?.internalAccountId &&
-      params?.accountId &&
-      params?.level &&
-      params?.since &&
-      params?.until,
+        params?.accountId &&
+        params?.level &&
+        params?.since &&
+        params?.until,
     ),
     ...queryClientParams,
   })

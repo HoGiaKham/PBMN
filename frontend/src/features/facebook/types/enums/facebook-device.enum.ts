@@ -1,4 +1,4 @@
-import { Option } from "@/components/common/form"
+import type { Option } from "@/components/common/form"
 
 export enum DevicePlatform {
   MOBILE = "mobile",

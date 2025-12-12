@@ -1,5 +1,5 @@
-import { FacebookAdset, FacebookResponse } from "@/features/facebook/types"
-import { ListFacebookAdsetsDto } from "@/features/marketing/facebook-adset/dto"
+import type { FacebookAdset, FacebookResponse } from "@/features/facebook/types"
+import type { ListFacebookAdsetsDto } from "@/features/marketing/facebook-adset/dto"
 import { getAdsets } from "@/features/marketing/facebook-adset/services/facebook-adset.service"
 import { FACEBOOK_ADSETS_KEY } from "@/lib/constants"
 import {

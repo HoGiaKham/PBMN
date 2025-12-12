@@ -1,4 +1,4 @@
-import { NotificationStatus, NotificationType } from "../types"
+import type { NotificationStatus, NotificationType } from "../types"
 
 export interface GetNotificationsDto {
   page?: number // Trang hiện tại (default: 1)

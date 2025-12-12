@@ -2,7 +2,7 @@
  * TYPES ADSET (FE) - import từ shared
  */
 
-import {
+import type {
   AttributionSpec,
   BillingEvent,
   DestinationType,
@@ -14,7 +14,7 @@ import {
   OptimizationGoal,
   PromotedObject,
 } from "@/features/facebook/types"
-import { FacebookInsight } from "./facebook-insight"
+import type { FacebookInsight } from "./facebook-insight"
 
 /** Trạng thái adset do người dùng set */
 export enum AdsetStatus {

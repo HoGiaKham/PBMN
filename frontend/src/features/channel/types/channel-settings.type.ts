@@ -1,5 +1,5 @@
-import { QuickReplyTemplate } from "@/features/conversation-quick-reply-template"
-import { Tag } from "@/features/conversation-tags/types/tag.types"
+import type { QuickReplyTemplate } from "@/features/conversation-quick-reply-template"
+import type { Tag } from "@/features/conversation-tags/types/tag.types"
 
 /**
  * Settings của 1 channel

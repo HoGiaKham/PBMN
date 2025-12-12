@@ -1,4 +1,5 @@
-import { DevicePlatform, FacebookGeoLocation } from "@/features/facebook/types"
+import { DevicePlatform } from "@/features/facebook/types"
+import type { FacebookGeoLocation } from "@/features/facebook/types"
 import { ScheduleType } from "./enums/schedule.type"
 import { WorkflowTypeEnum } from "./enums"
 

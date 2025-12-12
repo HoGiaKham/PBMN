@@ -1,4 +1,8 @@
-import { useInfiniteQuery, type UseInfiniteQueryResult, type InfiniteData } from "@tanstack/react-query"
+import {
+  useInfiniteQuery,
+  type UseInfiniteQueryResult,
+  type InfiniteData,
+} from "@tanstack/react-query"
 import type { FacebookMessage } from "@/features/conversation/dtos"
 import { getMessagesPaginated } from "@/features/conversation/services"
 import { queryClientParams } from "@/lib/server"

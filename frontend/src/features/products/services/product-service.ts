@@ -1,6 +1,6 @@
 import { httpRequest, buildQueryParams } from "@/lib/server"
 import type { Product, CreateProductDto, UpdateProductDto } from "../types/product.types"
-import { PaginatedResult } from "@/lib/shared/types"
+import type { PaginatedResult } from "@/lib/shared/types"
 
 export interface GetAllProductsParams {
   categoryId?: string

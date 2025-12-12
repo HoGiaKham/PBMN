@@ -3,7 +3,7 @@ import {
   ChannelSyncStatusEnum,
   AccountChannelRole,
 } from "@/lib/shared/enums"
-import { FacebookPage } from "@/features/facebook/types"
+import type { FacebookPage } from "@/features/facebook/types"
 
 export interface FacebookPageWithStatus extends FacebookPage {
   channelId?: string

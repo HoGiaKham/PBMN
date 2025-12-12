@@ -1,4 +1,4 @@
-import { FacebookCallToAction } from "./facebook-call-to-action.type"
+import type { FacebookCallToAction } from "./facebook-call-to-action.type"
 
 /** Dùng cho quảng cáo video */
 export interface FacebookVideoData {

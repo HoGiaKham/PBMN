@@ -1,5 +1,5 @@
-import { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
-import { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
+import type { MessageAttachment } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
+import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 
 /**
  * Map UnifiedMediaFile → MessageAttachment

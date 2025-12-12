@@ -1,6 +1,6 @@
-import { FacebookRequestDto } from "@/features/facebook/dto"
+import type { FacebookRequestDto } from "@/features/facebook/dto"
 import { getFacebookAdAccounts } from "@/features/facebook/services/facebook-service"
-import { FacebookResponse, FacebookAdAccountWithStatus } from "@/features/facebook/types"
+import type { FacebookResponse, FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import { FACEBOOK_AD_ACCOUNT_KEY } from "@/lib/constants"
 import {
   useFacebookInfiniteQuery,

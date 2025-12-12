@@ -1,6 +1,5 @@
 "use client"
 
-import VoiceMessage from "@/components/common/chat/chat-section/message-render/VoiceMessage"
 import type {
   NormalizedAttachment,
   NormalizedAttachmentContainer,
@@ -107,37 +106,19 @@ export default function MessageAttachments({ attachments, direction }: MessageAt
             )
 
           case "audio":
-            const isOutbound = direction === "outbound"
-
             return (
-              <div key={uniqueKey}>
-                <VoiceMessage
-                  url={`/api/proxy?url=${encodeURIComponent(url)}`}
-                  className={clsx(
-                    "px-3 py-2 rounded-full w-[300px]",
-                    isOutbound
-                      ? "bg-blue-50 border border-blue-200 text-blue-900 ml-auto justify-end"
-                      : "bg-slate-50 border border-slate-200 text-slate-900 mr-auto justify-start",
-                  )}
-                  playButtonClassName={clsx(
-                    "transition-colors",
-                    isOutbound
-                      ? "bg-blue-500 hover:bg-blue-600 text-white"
-                      : "bg-slate-500 hover:bg-slate-600 text-white",
-                  )}
-                  playButtonPlayingClassName={clsx(
-                    "transition-colors",
-                    isOutbound
-                      ? "bg-red-500 hover:bg-red-600 text-white"
-                      : "bg-red-500 hover:bg-red-600 text-white",
-                  )}
-                  waveformClassName="h-[30px]"
-                  timeClassName={clsx(
-                    "text-sm font-medium",
-                    isOutbound ? "text-blue-600" : "text-slate-600",
-                  )}
-                  waveColor={isOutbound ? "#e0f2fe" : "#f1f5f9"}
-                  progressColor={isOutbound ? "#0ea5e9" : "#475569"}
+              <div
+                key={uniqueKey}
+                className={clsx(
+                  "w-70 rounded-md overflow-hidden border border-line",
+                  direction === "outbound" ? "ml-auto" : "mr-auto",
+                )}
+              >
+                <audio
+                  src={url}
+                  controls
+                  controlsList="nodownload noplaybackrate"
+                  className="w-full"
                 />
               </div>
             )

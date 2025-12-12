@@ -77,7 +77,7 @@ export default function AppNotification({ showAlert }: NotificationDropdownProps
 
     refetchingRef.current = true
     Promise.resolve(refetch())
-      .catch(() => { })
+      .catch(() => {})
       .finally(() => {
         refetchingRef.current = false
         setShouldRefetch(false)

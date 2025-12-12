@@ -1,4 +1,4 @@
-import { Option } from "@/components/common/form"
+import type { Option } from "@/components/common/form"
 
 export enum ScheduleType {
   RUN_IMMEDIATELY = "RUN_IMMEDIATELY", // chạy ngay khi có trigger

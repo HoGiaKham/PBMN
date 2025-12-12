@@ -1,7 +1,7 @@
 import { httpRequest, buildQueryParams } from "@/lib/server"
 import type { Order, CreateOrderDto, UpdateOrderDto } from "../types/order.types"
 import type { OrderStatus } from "@/features/orders"
-import { PaginatedResult } from "@/lib/shared/types"
+import type { PaginatedResult } from "@/lib/shared/types"
 import type {
   GetAllOrdersParams,
   GetOrderStatisticsParams,

@@ -1,6 +1,6 @@
 import { DevicePlatform } from "@/features/facebook/types"
-import { PageWelcomeMessage } from "../../facebook-page-welcome-message/types"
-import { TemplateCampaign } from "../../template-campaign/types"
+import type { PageWelcomeMessage } from "../../facebook-page-welcome-message/types"
+import type { TemplateCampaign } from "../../template-campaign/types"
 
 export interface AdCreatorGlobalConfig {
   pageId?: string

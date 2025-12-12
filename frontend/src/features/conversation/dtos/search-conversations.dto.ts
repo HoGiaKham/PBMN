@@ -1,4 +1,4 @@
-import { PaginatedQuery } from "@/lib/shared/types"
+import type { PaginatedQuery } from "@/lib/shared/types"
 
 export interface GetConversationsSearchDto extends PaginatedQuery {
   id: string

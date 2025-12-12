@@ -1,5 +1,6 @@
 // utils/facebook-fields.ts
-import { ColumnDef, DataSourceEnum } from "@/features/table-config/types"
+import type { ColumnDef } from "@/features/table-config/types"
+import { DataSourceEnum } from "@/features/table-config/types"
 
 type BuildFieldsOptions = {
   /** Thêm 'id' nếu thiếu ở phần campaign. Mặc định: true */

@@ -1,6 +1,9 @@
 "use client"
 
-import { getPageAttachments, uploadFacebookMessageAttachments } from "@/features/facebook/services/facebook-attachments.service"
+import {
+  getPageAttachments,
+  uploadFacebookMessageAttachments,
+} from "@/features/facebook/services/facebook-attachments.service"
 import type { UploadFileMetadata } from "@/features/facebook/services/facebook-attachments.service"
 import { PAGE_ATTACHMENTS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"

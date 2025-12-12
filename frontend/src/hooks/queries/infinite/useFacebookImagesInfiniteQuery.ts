@@ -1,7 +1,7 @@
 "use client"
 
-import { FacebookRequestDto } from "@/features/facebook/dto"
-import { FacebookAdImage, FacebookResponse } from "@/features/facebook/types"
+import type { FacebookRequestDto } from "@/features/facebook/dto"
+import type { FacebookAdImage, FacebookResponse } from "@/features/facebook/types"
 import { getImages } from "@/features/marketing/facebook-asset/services/facebook-image.service"
 import { FACEBOOK_IMAGES_KEY } from "@/lib/constants"
 import {

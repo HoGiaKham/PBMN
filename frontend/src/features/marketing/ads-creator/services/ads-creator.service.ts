@@ -1,7 +1,7 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import { CreateAdsBatchDto } from "../dto"
-import { AdBatch, BatchResponse } from "../types"
-import { PaginatedResult } from "@/lib/shared/types"
+import type { CreateAdsBatchDto } from "../dto"
+import type { AdBatch, BatchResponse } from "../types"
+import type { PaginatedResult } from "@/lib/shared/types"
 
 /**
  * Tạo batch mới

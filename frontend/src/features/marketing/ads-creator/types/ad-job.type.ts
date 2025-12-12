@@ -1,5 +1,5 @@
 import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
-import { AdJobLog } from "./ad-job-log.type"
+import type { AdJobLog } from "./ad-job-log.type"
 
 export type JobStatus = "pending" | "running" | "failed" | "succeeded"
 

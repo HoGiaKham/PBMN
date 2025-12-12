@@ -4,7 +4,7 @@ import type {
   CreateProductCategoryDto,
   UpdateProductCategoryDto,
 } from "../types/product-category.types"
-import { PaginatedResult } from "@/lib/shared/types"
+import type { PaginatedResult } from "@/lib/shared/types"
 
 export interface GetAllProductCategoriesParams {
   search?: string

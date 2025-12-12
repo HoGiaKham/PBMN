@@ -5,7 +5,7 @@ import {
   LuSkipForward as SkipForward,
 } from "react-icons/lu"
 import { ActionWorkflowEnum } from "./action-type"
-import { Condition, ConditionGroup } from "./condition-type"
+import type { Condition, ConditionGroup } from "./condition-type"
 
 export enum WorkflowTypeEnum {
   FACEBOOK_ADS = "facebook_ads",

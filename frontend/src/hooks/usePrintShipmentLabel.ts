@@ -1,7 +1,11 @@
 "use client"
 
 import { useCallback, useState } from "react"
-import { printShipmentLabel, type PrintLabelResult, type PrintShipmentLabelDto } from "@/features/orders"
+import {
+  printShipmentLabel,
+  type PrintLabelResult,
+  type PrintShipmentLabelDto,
+} from "@/features/orders"
 import { ShippingProvider } from "@/lib/shared/enums/order.enums"
 import { showToast } from "@/components/common/ToastMessage"
 

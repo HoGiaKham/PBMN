@@ -1,5 +1,5 @@
-import { FacebookAd, FacebookResponse } from "@/features/facebook/types"
-import { ListFacebookAdsDto } from "@/features/marketing/facebook-ad/dto"
+import type { FacebookAd, FacebookResponse } from "@/features/facebook/types"
+import type { ListFacebookAdsDto } from "@/features/marketing/facebook-ad/dto"
 import { getAds } from "@/features/marketing/facebook-ad/services/facebook-ad.service"
 import { FACEBOOK_ADS_KEY } from "@/lib/constants"
 import {
