@@ -209,3 +209,30 @@ jobs:
             cd /opt/phanbonmiennam.net/ads
             docker compose pull frontend_1 frontend_2
             docker compose up -d --force-recreate --no-deps frontend_1 frontend_2
+            
+  # ==================================================
+  # 7) Deploy Webhook Service
+  # ==================================================
+  deploy-webhook:
+    needs: build-webhook
+    if: ${{ needs.build-webhook.result == 'success' }}
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Deploy Webhook Service to VPS
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          port: ${{ secrets.VPS_PORT }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script_stop: true
+          script: |
+            echo "Login Docker Hub"
+            echo "${{ secrets.DOCKERHUB_TOKEN }}" | docker login -u "${{ secrets.DOCKERHUB_USERNAME }}" --password-stdin
+
+            echo "Deploy Webhook Service"
+            cd /opt/phanbonmiennam.net/webhook-service
+
+            docker compose pull webhook-service
+            docker compose up -d --no-deps webhook-service
