@@ -16,8 +16,7 @@ async function start() {
   //     app.log.warn({ body, error: err }, "Failed to parse JSON body, using empty object");
   //     done(null, {});
   //   }
-  // });
-
+  // }); 
   // Error handler for JSON parsing errors
   // app.setErrorHandler((error: any, request, reply) => {
   //   if (error?.code === 'FST_ERR_CTP_INVALID_JSON_BODY') {
