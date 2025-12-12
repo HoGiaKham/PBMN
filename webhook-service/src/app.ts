@@ -9,7 +9,7 @@ async function start() {
   // Add custom content type parser for JSON that handles empty/invalid bodies gracefully
   // app.addContentTypeParser('application/json', { parseAs: 'string' }, (req, body, done) => {
   //   try {
-  //     const json = body === '' || body === null || body === undefined ? {} : JSON.parse(body as string); 
+  //     const json = body === '' || body === null || body === undefined ? {} : JSON.parse(body as string);
   //     done(null, json);
   //   } catch (err) {
   //     // If JSON parsing fails, return empty object instead of throwing error
