@@ -168,6 +168,8 @@ export function useConversations({
     ...initialFilters,
   }))
   const [selectedId, setSelectedIdState] = useState<string | undefined>(undefined)
+  // Lưu selectedConversation riêng để không bị clear khi search/filter
+  const [selectedConversationState, setSelectedConversationState] = useState<FacebookConversation | undefined>(undefined)
   const [isLoading, setIsLoading] = useState(false)
   const prevSelectedIdRef = useRef<string | undefined>(undefined)
 
@@ -228,6 +230,14 @@ export function useConversations({
     }
   }, [query.isFetching, query.isFetchingNextPage])
 
+  // Clear selectedId CHỈ KHI đổi channel (id hoặc type thay đổi)
+  // KHÔNG clear trong bất kỳ trường hợp nào khác (search, filter, conversation không còn trong list)
+  useEffect(() => {
+    setSelectedIdState(undefined)
+    setSelectedConversationState(undefined)
+    prevSelectedIdRef.current = undefined
+  }, [id, type])
+
   // Chỉ xử lý page mới vừa được load (không xử lý lại các page cũ)
   useEffect(() => {
     if (!query.data || query.data.pages.length === 0) return
@@ -285,18 +295,23 @@ export function useConversations({
         // Update state ngay lập tức
         // CHỈ UPDATE, KHÔNG SORT
         if (conversation) {
+          const updatedConversation = {
+            ...conversation,
+            isRead: true,
+            unreadCount: 0,
+            ...(metadata || {}),
+          }
+          
+          // Lưu conversation vào selectedConversationState để không bị mất khi search/filter
+          setSelectedConversationState(updatedConversation)
+          
           setConversationsState((prev) =>
             prev.map((c) => {
               if (c.id === id) {
                 // Update ngay lập tức: isRead = true, unreadCount = 0
                 // Nếu có metadata thì merge vào conversation (spread trực tiếp vì metadata chứa các field của conversation như profilePictureUrl)
                 // Giữ nguyên vị trí trong list (không sort)
-                return {
-                  ...c,
-                  isRead: true,
-                  unreadCount: 0,
-                  ...(metadata || {}),
-                }
+                return updatedConversation
               }
               return c
             }),
@@ -309,7 +324,19 @@ export function useConversations({
               console.error("Failed to mark conversation as read:", error)
             })
           }
+        } else {
+          // Nếu conversation không có trong list (có thể do search/filter)
+          // Nhưng vẫn có selectedId → giữ nguyên selectedConversationState hiện tại
+          // Hoặc nếu có metadata thì update selectedConversationState
+          if (metadata) {
+            setSelectedConversationState((prev) => 
+              prev ? { ...prev, ...metadata } : undefined
+            )
+          }
         }
+      } else {
+        // Clear selectedConversationState khi clear selectedId
+        setSelectedConversationState(undefined)
       }
 
       // Nếu có conversation cũ và chuyển sang conversation khác
@@ -348,15 +375,15 @@ export function useConversations({
   const updateFilters = useCallback(
     (newFilters: Partial<ConversationFilters>) => {
       setFilters((prev) => ({ ...prev, ...newFilters }))
-      setSelectedId(undefined)
+      // Giữ nguyên selectedId khi filter/search - không clear
     },
-    [setSelectedId],
+    [],
   )
 
   const clearFilters = useCallback(() => {
     setFilters({ tagIds: [], search: "" })
-    setSelectedId(undefined)
-  }, [setSelectedId])
+    // Giữ nguyên selectedId khi clear filters - không clear
+  }, [])
 
   // Validate tags when allTags changes
   useEffect(() => {
@@ -415,9 +442,13 @@ export function useConversations({
             // Conversation đã tồn tại
             // Nếu là conversation đang select → chỉ update field, KHÔNG sort, KHÔNG move
             if (isSelected) {
+              const updatedConv = { ...prev.find((c) => c.id === updated.id)!, ...updated, tags: updated.tags || prev.find((c) => c.id === updated.id)?.tags }
+              // Update selectedConversationState để giữ nguyên khi search/filter
+              setSelectedConversationState(updatedConv)
+              
               return prev.map((c) => {
                 if (c.id === updated.id) {
-                  return { ...c, ...updated, tags: updated.tags || c.tags }
+                  return updatedConv
                 }
                 return c
               })
@@ -632,10 +663,38 @@ export function useConversations({
     }
   }, [])
 
-  const selectedConversation = useMemo(
-    () => conversations.find((c) => c.id === selectedId),
-    [conversations, selectedId],
-  )
+  // Sync selectedConversationState với conversations khi conversation được update
+  useEffect(() => {
+    if (!selectedId) return
+    
+    // Nếu selectedConversationState không khớp với selectedId, tìm trong conversations
+    if (!selectedConversationState || selectedConversationState.id !== selectedId) {
+      const found = conversations.find((c) => c.id === selectedId)
+      if (found) {
+        setSelectedConversationState(found)
+      }
+    } else {
+      // Nếu đã có selectedConversationState, cập nhật nó từ conversations nếu có update
+      const found = conversations.find((c) => c.id === selectedId)
+      if (found && found !== selectedConversationState) {
+        setSelectedConversationState(found)
+      }
+    }
+  }, [selectedId, conversations, selectedConversationState])
+
+  // Ưu tiên selectedConversationState (không bị clear khi search/filter)
+  // Nếu không có thì tìm trong conversations
+  const selectedConversation = useMemo(() => {
+    if (!selectedId) return undefined
+    
+    // Ưu tiên selectedConversationState trước (giữ nguyên khi search/filter)
+    if (selectedConversationState && selectedConversationState.id === selectedId) {
+      return selectedConversationState
+    }
+    
+    // Nếu không có trong state, tìm trong conversations
+    return conversations.find((c) => c.id === selectedId) || selectedConversationState
+  }, [selectedId, selectedConversationState, conversations])
 
   const handleLoadMore = useCallback(() => {
     if (query.hasNextPage && !query.isFetchingNextPage) {

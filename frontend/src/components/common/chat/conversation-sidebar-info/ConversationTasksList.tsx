@@ -107,11 +107,11 @@ const TaskItem = memo(({ task, orders }: { task: TelesalesTask; orders?: Order[]
         {/* Created At và Updated By - Cuối cùng */}
         <div
           className={clsx(
-            "text-[0.65rem] text-slate-400 space-y-0.5 pt-0.5 border-t border-dashed",
+            "text-[0.7rem] text-slate-400 space-y-0.5 pt-1 border-t border-dashed",
             task.isPendingInteraction ? "border-yellow-300" : "border-slate-300",
           )}
         >
-          <div>Tạo: {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}</div>
+          <div className="pt-2">Tạo: {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}</div>
           {task.updatedByUser && (
             <div>
               Cập nhật lần cuối bởi{" "}

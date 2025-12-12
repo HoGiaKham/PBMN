@@ -17,7 +17,6 @@ import { useSendReceiptTemplate } from "@/hooks/useSendReceiptTemplate"
 import clsx from "clsx"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { RiExpandRightLine } from "react-icons/ri"
-import { LuRefreshCw } from "react-icons/lu"
 import Button from "../../button/Button"
 import { ConversationComments } from "../conversation-comment"
 import ConversationOrdersList from "./ConversationOrdersList"
@@ -159,12 +158,6 @@ export default function ConversationSidebarInfo({
     }
   }
 
-  // Handlers cho Orders - chỉ cho phép xem, không update/delete
-  const handleEditOrder = useCallback((order: Order) => {
-    // Chỉ xem chi tiết, không cho phép edit
-    console.log("View order details:", order)
-  }, [])
-
   const handleSendReceiptTemplate = useCallback(
     async (order: Order) => {
       try {
@@ -187,12 +180,12 @@ export default function ConversationSidebarInfo({
           })),
           address: order.shippingAddress
             ? {
-                address: order.shippingAddress.address,
-                city: order.shippingAddress.city,
-                state: order.shippingAddress.state,
-                postal_code: order.shippingAddress.postalCode,
-                country: order.shippingAddress.country,
-              }
+              address: order.shippingAddress.address,
+              city: order.shippingAddress.city,
+              state: order.shippingAddress.state,
+              postal_code: order.shippingAddress.postalCode,
+              country: order.shippingAddress.country,
+            }
             : undefined,
         })
       } catch (error) {
@@ -301,7 +294,6 @@ export default function ConversationSidebarInfo({
                         orders={orders}
                         loading={loadingOrders}
                         onSendReceipt={handleSendReceiptTemplate}
-                        onEdit={handleEditOrder}
                       />
                     </div>
 
