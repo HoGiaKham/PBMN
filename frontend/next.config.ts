@@ -20,7 +20,7 @@ const nextConfig = {
 
     serverActions: {
       bodySizeLimit: "4mb",
-      allowedOrigins: ["*"],
+      allowedOrigins: ["https://ads.phanbonmiennam.net"],
     },
   },
 }
