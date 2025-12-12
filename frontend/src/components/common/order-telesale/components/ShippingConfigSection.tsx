@@ -77,37 +77,38 @@ export const ShippingConfigSection = memo(
     return (
       <div className="border-b border-line p-2.5 bg-slate-50 rounded-tr-md space-y-4">
         <div className="space-y-2">
-          {/* INTERNAL option - luôn hiển thị đầu tiên */}
-          <button
-            type="button"
-            onClick={handleInternalSelect}
-            disabled={disabled}
-            className={clsx(
-              "px-4 py-2.5 rounded-df border text-left transition min-w-[140px] w-full",
-              isInternalSelected
-                ? "border-primary bg-primary/5"
-                : "border-line bg-white hover:border-primary/30",
-              disabled && "opacity-50 cursor-not-allowed",
-            )}
-          >
-            <div className="flex flex-col gap-0.5">
-              <span
-                className={clsx(
-                  "text-[0.8rem] font-semibold leading-tight",
-                  isInternalSelected ? "text-primary" : "text-slate-700",
-                )}
-              >
-                {ShippingProviderNameMap[ShippingProvider.INTERNAL]}
-              </span>
-              <span className="text-[0.65rem] mt-1 text-slate-500 uppercase tracking-wide">
-                Nội bộ
-              </span>
-            </div>
-          </button>
+          {/* INTERNAL và External providers cùng hàng với grid-4 */}
+          <div className="grid grid-cols-4 gap-2">
+            {/* INTERNAL option - luôn hiển thị đầu tiên */}
+            <button
+              type="button"
+              onClick={handleInternalSelect}
+              disabled={disabled}
+              className={clsx(
+                "px-4 py-2.5 rounded-df border text-left transition bg-white",
+                isInternalSelected
+                  ? "border-primary bg-primary/5"
+                  : "border-line hover:border-primary/30",
+                disabled && "opacity-50 cursor-not-allowed",
+              )}
+            >
+              <div className="flex flex-col gap-0.5">
+                <span
+                  className={clsx(
+                    "text-[0.8rem] font-semibold leading-tight",
+                    isInternalSelected ? "text-primary" : "text-slate-700",
+                  )}
+                >
+                  {ShippingProviderNameMap[ShippingProvider.INTERNAL]}
+                </span>
+                <span className="text-[0.65rem] mt-1 text-slate-500 uppercase tracking-wide">
+                  Nội bộ
+                </span>
+              </div>
+            </button>
 
-          {/* External providers */}
-          {configs.length > 0 && (
-            <div className="border-t border-line pt-2">
+            {/* External providers */}
+            {configs.length > 0 && (
               <ShippingConfigSelector
                 configs={configs}
                 selectedConfigId={isInternalSelected ? null : shippingConfigId || null}
@@ -118,8 +119,8 @@ export const ShippingConfigSection = memo(
                 hasAddressSelected={hasAddressSelected}
                 disabled={disabled}
               />
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {errors.shippingConfigId && (

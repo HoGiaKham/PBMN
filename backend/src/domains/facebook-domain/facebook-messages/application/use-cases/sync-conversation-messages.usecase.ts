@@ -6,7 +6,7 @@ import {
   normalizeStickerAttachment,
 } from "src/common/helper/extract-message-webhook.helper";
 import { throwFacebookException } from "src/common/exceptions";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { IMessageRepository } from "src/domains/message/domain/repositories/message.repository.interface";
 import { MessageRepositoryToken } from "src/shared/tokens/di.tokens";
 import {

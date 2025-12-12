@@ -2,11 +2,12 @@
 
 import type { IntegrationConfig } from "@/features/integration-config"
 import type { Order } from "@/features/orders"
-import { ORDER_STATUS_CONFIG } from "@/features/orders"
+import { ORDER_STATUS_CONFIG, OrderStatus } from "@/features/orders"
 import { SHIPMENT_STATUS_CONFIG, ShipmentStatus } from "@/lib/shared/enums/order.enums"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import clsx from "clsx"
-import { memo, useMemo } from "react"
+import { memo, useMemo, useState } from "react"
 import { IoWarningOutline } from "react-icons/io5"
 
 interface OrderShipmentHeaderProps {
@@ -42,6 +43,10 @@ export const OrderShipmentHeader = memo(
     onCancelShipment,
     onShowHistory,
   }: OrderShipmentHeaderProps) => {
+    // Local state cho dropdown (tạm thời chưa call API)
+    const [localOrderStatus, setLocalOrderStatus] = useState<OrderStatus | null>(null)
+    const [localShipmentStatus, setLocalShipmentStatus] = useState<ShipmentStatus | null>(null)
+
     const shipment = useMemo(() => {
       if (!order) return null
       return order.currentShipment || order.lastShipment
@@ -49,13 +54,30 @@ export const OrderShipmentHeader = memo(
 
     const orderStatusConfig = useMemo(() => {
       if (!order) return null
-      return ORDER_STATUS_CONFIG[order.orderStatus as keyof typeof ORDER_STATUS_CONFIG]
-    }, [order])
+      const status = localOrderStatus || order.orderStatus
+      return ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
+    }, [order, localOrderStatus])
 
     const shipmentStatusConfig = useMemo(() => {
       if (!shipment) return null
-      return SHIPMENT_STATUS_CONFIG[shipment.status as ShipmentStatus]
-    }, [shipment])
+      const status = localShipmentStatus || shipment.status
+      return SHIPMENT_STATUS_CONFIG[status as ShipmentStatus]
+    }, [shipment, localShipmentStatus])
+
+    // Options cho dropdown
+    const orderStatusOptions = useMemo(() => {
+      return Object.values(OrderStatus).map((status) => ({
+        value: status,
+        label: ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]?.label || status,
+      }))
+    }, [])
+
+    const shipmentStatusOptions = useMemo(() => {
+      return Object.values(ShipmentStatus).map((status) => ({
+        value: status,
+        label: SHIPMENT_STATUS_CONFIG[status as ShipmentStatus]?.label || status,
+      }))
+    }, [])
 
     // Check if can print label (cần có shipment, trackingNumber, shippingProvider, và configId)
     const canPrintLabel = useMemo(() => {
@@ -99,33 +121,43 @@ export const OrderShipmentHeader = memo(
         <div className="flex items-center justify-between">
           {/* Bên trái: Trạng thái đơn hàng và vận đơn */}
           <div className="flex items-center gap-4 flex-1">
-            {/* Order Status */}
-            <div className="flex items-center gap-1.5 text-[0.725rem]">
-              <span className="text-slate-600 font-medium">Đơn hàng:</span>
-              <span
-                className={clsx(
-                  "px-3 py-0.5 rounded-full font-semibold border",
-                  orderStatusConfig?.color || "bg-slate-100",
-                  orderStatusConfig?.borderColor || "border-slate-700",
-                )}
-              >
-                {orderStatusConfig?.label || order.orderStatus}
-              </span>
+            {/* Order Status - Dropdown */}
+            <div className="flex items-center gap-1.5 text-[0.725rem] min-w-max">
+              <span className="text-slate-600 font-medium min-w-max">Đơn hàng:</span>
+              <DefaultSelectDropdown
+                options={orderStatusOptions}
+                value={localOrderStatus || order.orderStatus}
+                getLabel={(opt) => opt.label}
+                getValue={(opt) => opt.value}
+                onChange={(option) => {
+                  if (option) {
+                    setLocalOrderStatus(option.value as OrderStatus)
+                    // TODO: Call API để update order status
+                  }
+                }}
+                buttonClassName="!py-0.5 !px-3 !text-[0.725rem] !h-auto !min-w-[150px]"
+                dropdownClassName="!min-w-[220px]"
+              />
             </div>
 
-            {/* Shipment Status */}
+            {/* Shipment Status - Dropdown */}
             {shipment && shipmentStatusConfig && (
-              <div className="flex items-center gap-1.5 text-[0.725rem]">
-                <span className="text-slate-600 font-medium">Vận đơn:</span>
-                <span
-                  className={clsx(
-                    "px-3 py-0.5 rounded-full font-semibold border",
-                    shipmentStatusConfig.bgColor,
-                    shipmentStatusConfig.textColor,
-                  )}
-                >
-                  {shipmentStatusConfig.label}
-                </span>
+              <div className="flex items-center gap-1.5 text-[0.725rem] min-w-max">
+                <span className="text-slate-600 font-medium min-w-max">Vận đơn:</span>
+                <DefaultSelectDropdown
+                  options={shipmentStatusOptions}
+                  value={localShipmentStatus || shipment.status}
+                  getLabel={(opt) => opt.label}
+                  getValue={(opt) => opt.value}
+                  onChange={(option) => {
+                    if (option) {
+                      setLocalShipmentStatus(option.value as ShipmentStatus)
+                      // TODO: Call API để update shipment status
+                    }
+                  }}
+                  buttonClassName="!py-0.5 !px-3 !text-[0.725rem] !h-auto !min-w-[150px]"
+                  dropdownClassName="!min-w-[220px]"
+                />
               </div>
             )}
 

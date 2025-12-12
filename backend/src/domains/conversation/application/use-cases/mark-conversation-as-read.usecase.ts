@@ -1,7 +1,7 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { ConversationEntity } from "../../entities/conversation.entity";
+import { ConversationEntity } from "../../domain/entities/conversation.entity";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IConversationRepository } from "../../repositories/conversation.repository.interface";
+import { IConversationRepository } from "../../domain/repositories/conversation.repository.interface";
 import { UsersService } from "src/domains/users/users.service";
 import { IConversationTagPivotRepository } from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
 import { ConversationTagPivotRepositoryToken } from "src/shared/tokens/di.tokens";

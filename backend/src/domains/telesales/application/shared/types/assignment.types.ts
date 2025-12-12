@@ -1,5 +1,5 @@
 import { UserGroupType } from "src/shared/enums/user-group.enums";
-import { TelesalesFlowAssignmentEntity } from "src/domains/telesale-flow/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentEntity } from "src/domains/telesale-flow/domain/entities/telesales-flow-assignment.entity";
 
 export interface InitialStatusResult {
   statusId: string;

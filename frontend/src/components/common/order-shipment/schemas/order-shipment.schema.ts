@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { isValidVietnamesePhone } from "@/lib/shared/utils/phone-validation"
+import { ShippingProvider } from "@/lib/shared/enums/order.enums"
 
 /**
  * Schema cho item trong shipment
@@ -21,8 +22,12 @@ export const shipmentItemSchema = z.object({
  * Schema chính cho Order Shipment Form - Khớp với backend DTO
  */
 export const orderShipmentSchema = z.object({
+  // Shipping Provider - để xác định có cần configId hay không
+  shippingProvider: z.enum(Object.values(ShippingProvider) as [ShippingProvider, ...ShippingProvider[]]).optional(),
+
   // Shipping Config
-  configId: z.string().min(1, "Vui lòng chọn cấu hình vận chuyển").default(""),
+  // Nếu là INTERNAL thì không cần configId, còn lại thì bắt buộc
+  configId: z.string().default(""),
 
   // COD amounts - top level fields
   codAmount: z.number().min(0, "Số tiền COD phải lớn hơn hoặc bằng 0").default(0),
@@ -109,6 +114,15 @@ export const orderShipmentSchema = z.object({
 
   // Notes
   note: z.string().optional().default(""),
+}).superRefine((data, ctx) => {
+  // Nếu không phải INTERNAL thì configId phải có giá trị
+  if (data.shippingProvider !== ShippingProvider.INTERNAL && (!data.configId || data.configId.trim() === "")) {
+    ctx.addIssue({
+      code: "custom",
+      message: "Vui lòng chọn cấu hình vận chuyển",
+      path: ["configId"],
+    })
+  }
 })
 
 export type OrderShipmentFormData = z.infer<typeof orderShipmentSchema>

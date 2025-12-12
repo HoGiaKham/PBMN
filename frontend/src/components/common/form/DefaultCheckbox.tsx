@@ -14,7 +14,7 @@ interface CheckboxProps {
  * Checkbox component đơn giản với style UI/UX đẹp
  * Thay thế cho input checkbox thông thường
  */
-export default function Checkbox({
+export default function DefaultCheckbox({
   checked,
   onChange,
   disabled = false,

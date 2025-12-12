@@ -8,23 +8,22 @@ import {
   Post,
   UseGuards,
 } from "@nestjs/common";
-import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
-import { CreateTelesalesFlowAssignmentDto } from "../../dto/create-telesales-flow-assignment.dto";
-import { UpdateTelesalesFlowAssignmentDto } from "../../dto/update-telesales-flow-assignment.dto";
-import { ResolveTelesalesFlowUsersDto } from "../../dto/resolve-telesales-flow-users.dto";
-import { UpdateFlowAssignmentUserDto } from "../../dto/update-flow-assignment-user.dto";
+import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { CreateTelesalesFlowAssignmentDto } from "../../application/dto/create-telesales-flow-assignment.dto";
+import { ResolveTelesalesFlowUsersDto } from "../../application/dto/resolve-telesales-flow-users.dto";
+import { UpdateFlowAssignmentUserDto } from "../../application/dto/update-flow-assignment-user.dto";
+import { UpdateTelesalesFlowAssignmentDto } from "../../application/dto/update-telesales-flow-assignment.dto";
+import { CreateTelesalesFlowAssignmentUseCase } from "../../application/use-cases/create-telesales-flow-assignment.usecase";
+import { DeleteTelesalesFlowAssignmentUseCase } from "../../application/use-cases/delete-telesales-flow-assignment.usecase";
 import { FindAllTelesalesFlowAssignmentsUseCase } from "../../application/use-cases/find-all-telesales-flow-assignments.usecase";
 import { FindTelesalesFlowAssignmentUseCase } from "../../application/use-cases/find-telesales-flow-assignment.usecase";
-import { CreateTelesalesFlowAssignmentUseCase } from "../../application/use-cases/create-telesales-flow-assignment.usecase";
-import { UpdateTelesalesFlowAssignmentUseCase } from "../../application/use-cases/update-telesales-flow-assignment.usecase";
-import { DeleteTelesalesFlowAssignmentUseCase } from "../../application/use-cases/delete-telesales-flow-assignment.usecase";
-import { ResolveTelesalesFlowUsersUseCase } from "../../application/use-cases/resolve-telesales-flow-users.usecase";
-import { FindFlowByChannelIdUseCase } from "../../application/use-cases/find-flow-by-channel-id.usecase";
 import { GetAssignableChannelsUseCase } from "../../application/use-cases/get-assignable-channels.usecase";
 import { GetChannelsByFlowIdUseCase } from "../../application/use-cases/get-channels-by-flow-id.usecase";
 import { GetLeadAssignmentMatrixUseCase } from "../../application/use-cases/get-lead-assignment-matrix.usecase";
+import { ResolveTelesalesFlowUsersUseCase } from "../../application/use-cases/resolve-telesales-flow-users.usecase";
 import { UpdateFlowUserAssignmentUseCase } from "../../application/use-cases/update-flow-user-assignment.usecase";
+import { UpdateTelesalesFlowAssignmentUseCase } from "../../application/use-cases/update-telesales-flow-assignment.usecase";
 
 @UseGuards(JwtAuthGuard)
 @Controller("telesales-flow-assignments")
@@ -36,12 +35,11 @@ export class TelesalesFlowAssignmentController {
     private readonly updateUseCase: UpdateTelesalesFlowAssignmentUseCase,
     private readonly deleteUseCase: DeleteTelesalesFlowAssignmentUseCase,
     private readonly resolveUsersUseCase: ResolveTelesalesFlowUsersUseCase,
-    private readonly findFlowByChannelIdUseCase: FindFlowByChannelIdUseCase,
     private readonly getAssignableChannelsUseCase: GetAssignableChannelsUseCase,
     private readonly getChannelsByFlowIdUseCase: GetChannelsByFlowIdUseCase,
     private readonly getLeadAssignmentMatrixUseCase: GetLeadAssignmentMatrixUseCase,
     private readonly updateFlowUserAssignmentUseCase: UpdateFlowUserAssignmentUseCase,
-  ) {}
+  ) { }
 
   @Get()
   findAll() {

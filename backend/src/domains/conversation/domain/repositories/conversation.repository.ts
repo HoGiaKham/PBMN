@@ -4,7 +4,7 @@ import { FindOptionsWhere, Repository } from "typeorm";
 import { BaseRepository } from "src/common/base/base.repository";
 import { ConversationEntity } from "../entities/conversation.entity";
 import { IConversationRepository } from "./conversation.repository.interface";
-import { GetConversationsSearchDto } from "../application/dtos/get-conversations-search.dto";
+import { GetConversationsSearchDto } from "../../application/dtos/get-conversations-search.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { buildPhoneSearchVariants } from "src/common/helper/handle-phone-number.helper";
 

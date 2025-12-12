@@ -3,8 +3,8 @@ import { UserGroupType } from "src/shared/enums/user-group.enums";
 import {
   TelesalesFlowAssignmentEntity,
   FlowInitialStatusConfig,
-} from "../../entities/telesales-flow-assignment.entity";
-import { TelesalesFlowAssignmentSummaryDto } from "../../dto/telesales-flow-assignment-response.dto";
+} from "../../domain/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentSummaryDto } from "../dto/telesales-flow-assignment-response.dto";
 import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
 
 export class TelesalesFlowAssignmentHelper {
@@ -19,6 +19,7 @@ export class TelesalesFlowAssignmentHelper {
       id: flow.id,
       name: flow.name,
       description: flow.description,
+      sourceCode: flow.sourceCode,
       isActive: flow.isActive,
       assignedUserIds: flow.assignedUserIds ?? [],
       channelCount: channels.length,

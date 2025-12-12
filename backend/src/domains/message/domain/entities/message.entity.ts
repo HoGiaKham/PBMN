@@ -1,7 +1,7 @@
 import { Entity, Column, ManyToOne, JoinColumn, Index } from "typeorm";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { MessageType } from "src/shared/enums/message.enums";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 

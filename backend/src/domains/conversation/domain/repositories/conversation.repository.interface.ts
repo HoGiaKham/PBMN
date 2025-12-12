@@ -2,7 +2,7 @@ import { FindOptionsWhere } from "typeorm";
 
 import { IBaseRepository } from "src/common/base/base.repository.interface";
 import { ConversationEntity } from "../entities/conversation.entity";
-import { GetConversationsSearchDto } from "../application/dtos/get-conversations-search.dto";
+import { GetConversationsSearchDto } from "../../application/dtos/get-conversations-search.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 
 /**

@@ -1,7 +1,7 @@
 import { HttpModule } from "@nestjs/axios";
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { AccountsModule } from "src/domains/accounts/accounts.module";
 import { ChannelsModule } from "src/domains/channels/channels.module";
 import { GetConversationByPsidUseCase } from "./application/use-cases/get-conversation-by-psid.usecase";

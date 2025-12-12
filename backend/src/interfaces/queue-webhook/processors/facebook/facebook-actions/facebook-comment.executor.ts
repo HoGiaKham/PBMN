@@ -8,7 +8,7 @@ import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 import { FacebookActionResult } from "./facebook-action-result.type";
 import { Channel } from "src/domains/channels/entities/channel.entity";
-import { IConversationRepository } from "src/domains/conversation/repositories/conversation.repository.interface";
+import { IConversationRepository } from "src/domains/conversation/domain/repositories/conversation.repository.interface";
 import { IMessageRepository } from "src/domains/message/domain/repositories/message.repository.interface";
 import {
   ConversationRepositoryToken,

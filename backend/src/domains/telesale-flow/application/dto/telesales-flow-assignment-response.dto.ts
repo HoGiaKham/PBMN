@@ -1,9 +1,10 @@
-import { FlowInitialStatusConfig } from "../entities/telesales-flow-assignment.entity";
+import { FlowInitialStatusConfig } from "../../domain/entities/telesales-flow-assignment.entity";
 
 export interface TelesalesFlowAssignmentSummaryDto {
   id: string;
   name: string;
   description?: string;
+  sourceCode: string;
   isActive: boolean;
   channelCount: number;
   groupCount: number;

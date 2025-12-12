@@ -8,7 +8,7 @@ import { extractPhoneNumbersWithVariants } from "src/common/helper/handle-phone-
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { FacebookMessageService } from "src/domains/facebook-domain/facebook-messages/facebook-message.service";
 import { FormatMessageForDatabaseUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/format-message-for-database.usecase";
 import { SyncConversationMessagesUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/sync-conversation-messages.usecase";

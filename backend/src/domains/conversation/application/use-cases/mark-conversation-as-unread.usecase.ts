@@ -1,7 +1,7 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
-import { ConversationEntity } from "../../entities/conversation.entity";
-import { IConversationRepository } from "../../repositories/conversation.repository.interface";
+import { ConversationEntity } from "../../domain/entities/conversation.entity";
+import { IConversationRepository } from "../../domain/repositories/conversation.repository.interface";
 
 @Injectable()
 export class MarkConversationAsUnreadUseCase {

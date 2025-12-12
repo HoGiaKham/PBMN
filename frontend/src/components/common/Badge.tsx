@@ -15,7 +15,7 @@ export default function Badge({ children, colorClasses, className }: BadgeProps)
   return (
     <span
       className={clsx(
-        "inline-flex items-center px-2.5 py-1 rounded-full text-[0.72rem] font-medium",
+        "inline-flex items-center px-2.5 py-0.5 rounded-full text-[0.72rem] font-semibold",
         colorClasses,
         className, // className được đặt sau để có thể override các class mặc định
       )}

@@ -4,7 +4,7 @@ import { Channel } from "src/domains/channels/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { ConversationAdClicksService } from "src/domains/conversation-ad-clicks/conversation-ad-clicks.service";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IConversationRepository } from "src/domains/conversation/repositories/conversation.repository.interface";
+import { IConversationRepository } from "src/domains/conversation/domain/repositories/conversation.repository.interface";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 import { FacebookActionResult } from "./facebook-action-result.type";

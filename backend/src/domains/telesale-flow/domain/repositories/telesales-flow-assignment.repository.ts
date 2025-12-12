@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { TelesalesFlowAssignmentEntity } from "../../entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentEntity } from "../entities/telesales-flow-assignment.entity";
 import { ITelesalesFlowAssignmentRepository } from "./telesales-flow-assignment.repository.interface";
 
 @Injectable()
@@ -55,6 +55,7 @@ export class TelesalesFlowAssignmentRepository
       relations: ["channels", "channels.channel", "groups", "groups.group"],
       select: {
         id: true,
+        sourceCode: true,
         name: true,
         description: true,
         isActive: true,
@@ -106,12 +107,5 @@ export class TelesalesFlowAssignmentRepository
 
   async delete(id: string): Promise<void> {
     await this.repository.delete(id);
-  }
-
-  async findFlowByChannelId(
-    channelId: string,
-  ): Promise<TelesalesFlowAssignmentEntity | null> {
-    // This will be handled by channel repository
-    return null;
   }
 }

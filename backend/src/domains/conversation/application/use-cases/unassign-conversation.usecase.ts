@@ -1,7 +1,7 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { ConversationEntity } from "../../entities/conversation.entity";
+import { ConversationEntity } from "../../domain/entities/conversation.entity";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IConversationRepository } from "../../repositories/conversation.repository.interface";
+import { IConversationRepository } from "../../domain/repositories/conversation.repository.interface";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 
 /**

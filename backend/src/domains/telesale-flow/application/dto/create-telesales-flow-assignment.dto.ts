@@ -55,14 +55,10 @@ export class CreateTelesalesFlowAssignmentDto {
   @IsString()
   description?: string;
 
-  @IsOptional()
-  @IsUUID7()
-  accountId?: string;
-
-  @IsOptional()
   @IsString()
+  @IsNotEmpty()
   @MaxLength(100)
-  sourceCode?: string;
+  sourceCode: string;
 
   @IsBoolean()
   @IsOptional()

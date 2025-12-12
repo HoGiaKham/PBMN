@@ -7,8 +7,8 @@ import {
 import { InjectDataSource, InjectRepository } from "@nestjs/typeorm";
 import { DataSource, Repository, In } from "typeorm";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
-import { TelesalesFlowAssignmentEntity } from "../../entities/telesales-flow-assignment.entity";
-import { TelesalesFlowAssignmentUserEntity } from "../../entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
 import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
 
 @Injectable()

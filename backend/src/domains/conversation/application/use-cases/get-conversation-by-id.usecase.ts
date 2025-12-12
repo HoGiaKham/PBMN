@@ -1,9 +1,9 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { ConversationEntity } from "../../entities/conversation.entity";
+import { ConversationEntity } from "../../domain/entities/conversation.entity";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IConversationRepository } from "../../repositories/conversation.repository.interface";
+import { IConversationRepository } from "../../domain/repositories/conversation.repository.interface";
 import { ConversationAdClickEntity } from "src/domains/conversation-ad-clicks/entities/conversation-ad-click.entity";
 import { ConversationWithAdClicks } from "../dtos/conversation-with-ad-clicks.dto";
 

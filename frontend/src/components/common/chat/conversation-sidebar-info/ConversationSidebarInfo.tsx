@@ -319,7 +319,7 @@ export default function ConversationSidebarInfo({
               )}
 
               {activeTab === "operations" && (
-                <ConversationTasksList tasks={tasks} loading={loadingTasks} />
+                <ConversationTasksList tasks={tasks} orders={orders} loading={loadingTasks} />
               )}
             </div>
           </div>

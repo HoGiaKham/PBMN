@@ -4,7 +4,7 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 // Entities
 import { TagEntity } from "./entities/tag.entity";
 import { ConversationTagPivotEntity } from "./entities/conversation-tag-pivot.entity";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 
 // Service
 import { ConversationTagsService } from "./conversation-tags.service";

@@ -1,11 +1,12 @@
 // src/app/(management)/columns/page.tsx
 "use client"
 
+import { LabelLinksPanel } from "@/app/(private)/(management-layout)/orders/components/LabelLinksPanel"
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import Checkbox from "@/components/common/Checkbox"
-import DataTable from "@/components/common/data-table/DataTable"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable from "@/components/common/data-table/DataTable"
+import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
@@ -30,9 +31,9 @@ import {
   OrderStatus,
   SHIPMENT_STATUS_CONFIG,
   ShipmentStatus,
+  SHIPPING_PROVIDER_COLORS,
   ShippingProvider,
   ShippingProviderNameMap,
-  SHIPPING_PROVIDER_COLORS,
 } from "@/lib/shared/enums"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
@@ -48,7 +49,6 @@ import {
   LuTrash2 as Trash2,
 } from "react-icons/lu"
 import OrderShippingModal from "./components/OrderShippingModal"
-import { LabelLinksPanel } from "@/app/(private)/(management-layout)/orders/components/LabelLinksPanel"
 
 // StatusDropdownCell Component
 interface StatusDropdownCellProps {
@@ -57,68 +57,20 @@ interface StatusDropdownCellProps {
 }
 
 function StatusDropdownCell({ order }: StatusDropdownCellProps) {
-  // const [open, setOpen] = useState(false)
-  // const buttonRef = useRef<HTMLButtonElement>(null)
-  // const dropdownRef = useRef<HTMLDivElement>(null)
-  // const [position, setPosition] = useState({ top: 0, right: 0, width: 0 })
+  const [localOrderStatus, setLocalOrderStatus] = useState<OrderStatus | null>(null)
+  const [isOpen, setIsOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
 
-  // useEffect(() => {
-  //   if (!open) return
+  const orderStatusOptions = useMemo(() => {
+    return Object.values(OrderStatus).map((status) => ({
+      value: status,
+      label: ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]?.label || status,
+    }))
+  }, [])
 
-  //   const handleClickOutside = (event: MouseEvent) => {
-  //     if (
-  //       buttonRef.current?.contains(event.target as Node) ||
-  //       dropdownRef.current?.contains(event.target as Node)
-  //     ) {
-  //       return
-  //     }
-  //     setOpen(false)
-  //   }
-  //   const handleEsc = (event: KeyboardEvent) => {
-  //     if (event.key === "Escape") setOpen(false)
-  //   }
-
-  //   document.addEventListener("mousedown", handleClickOutside)
-  //   document.addEventListener("keydown", handleEsc)
-  //   return () => {
-  //     document.removeEventListener("mousedown", handleClickOutside)
-  //     document.removeEventListener("keydown", handleEsc)
-  //   }
-  // }, [open])
-
-  // useEffect(() => {
-  //   if (!open || !buttonRef.current) return
-
-  //   const updatePosition = () => {
-  //     if (!buttonRef.current) return
-  //     const rect = buttonRef.current.getBoundingClientRect()
-  //     setPosition({
-  //       top: rect.bottom + window.scrollY + 4,
-  //       right: window.innerWidth - rect.right + window.scrollX,
-  //       width: rect.width,
-  //     })
-  //   }
-
-  //   updatePosition()
-
-  //   const handleUpdate = () => requestAnimationFrame(updatePosition)
-  //   window.addEventListener("scroll", handleUpdate, true)
-  //   window.addEventListener("resize", handleUpdate)
-  //   return () => {
-  //     window.removeEventListener("scroll", handleUpdate, true)
-  //     window.removeEventListener("resize", handleUpdate)
-  //   }
-  // }, [open])
-
-  const statusConfig = ORDER_STATUS_CONFIG[order.orderStatus as OrderStatus]
-  // const allStatuses = Object.values(OrderStatus)
-
-  // const handleStatusClick = (status: string) => {
-  //   if (onStatusUpdate && status !== order.orderStatus) {
-  //     onStatusUpdate(order, status)
-  //   }
-  //   setOpen(false)
-  // }
+  const currentStatus = localOrderStatus || order.orderStatus
+  const statusConfig = ORDER_STATUS_CONFIG[currentStatus as OrderStatus]
+  const selectedOption = orderStatusOptions.find((opt) => opt.value === currentStatus)
 
   // Map badgeColor từ bg-{color}-100 text-{color}-700 sang pattern Badge
   const getBadgeClasses = (badgeColor?: string) => {
@@ -132,10 +84,165 @@ function StatusDropdownCell({ order }: StatusDropdownCellProps) {
     return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
   }
 
+  // Handle click outside
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false)
+    }
+
+    document.addEventListener("mousedown", handleClickOutside)
+    document.addEventListener("keydown", handleEsc)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+      document.removeEventListener("keydown", handleEsc)
+    }
+  }, [isOpen])
+
   return (
-    <Badge colorClasses={getBadgeClasses(statusConfig?.badgeColor)}>
-      {statusConfig?.label || order.orderStatus}
-    </Badge>
+    <div className="relative inline-block" ref={containerRef}>
+      <div
+        onClick={() => setIsOpen(!isOpen)}
+        className="cursor-pointer"
+      >
+        <Badge colorClasses={getBadgeClasses(statusConfig?.badgeColor)}>
+          {selectedOption?.label || statusConfig?.label || order.orderStatus}
+        </Badge>
+      </div>
+      {isOpen && (
+        <div className="absolute z-50 top-full left-0 mt-1 bg-white border border-line rounded-md shadow-lg min-w-[160px] max-h-60 overflow-y-auto">
+          {orderStatusOptions.map((option) => {
+            const optionConfig = ORDER_STATUS_CONFIG[option.value as OrderStatus]
+            const isSelected = option.value === currentStatus
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => {
+                  setLocalOrderStatus(option.value as OrderStatus)
+                  setIsOpen(false)
+                  // TODO: Call API để update order status
+                }}
+                className={clsx(
+                  "w-full text-left px-3 py-2 text-sm hover:bg-slate-50 transition-colors",
+                  isSelected && "bg-primary/5 font-medium",
+                )}
+              >
+                {option.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ShipmentStatusDropdownCell Component
+interface ShipmentStatusDropdownCellProps {
+  shipment: Order["currentShipment"] | Order["lastShipment"]
+}
+
+function ShipmentStatusDropdownCell({ shipment }: ShipmentStatusDropdownCellProps) {
+  const [localShipmentStatus, setLocalShipmentStatus] = useState<ShipmentStatus | null>(null)
+  const [isOpen, setIsOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  if (!shipment?.status) {
+    return <div className="text-slate-400 text-[0.72rem]">-</div>
+  }
+
+  const shipmentStatusOptions = useMemo(() => {
+    return Object.values(ShipmentStatus).map((status) => ({
+      value: status,
+      label: SHIPMENT_STATUS_CONFIG[status as ShipmentStatus]?.label || status,
+    }))
+  }, [])
+
+  const currentStatus = localShipmentStatus || shipment.status
+  const statusConfig = SHIPMENT_STATUS_CONFIG[currentStatus as ShipmentStatus]
+
+  if (!statusConfig) {
+    return <div className="text-slate-400 text-[0.72rem]">-</div>
+  }
+
+  const selectedOption = shipmentStatusOptions.find((opt) => opt.value === currentStatus)
+
+  // Map bgColor từ bg-{color}-100 sang pattern Badge (bg-{color}-50 + ring)
+  const getShipmentBadgeClasses = (bgColor: string) => {
+    // Extract color từ bgColor (ví dụ: "bg-gray-100" -> "gray")
+    const colorMatch = bgColor.match(/bg-(\w+)-100/)
+    if (!colorMatch) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
+
+    const color = colorMatch[1]
+    return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
+  }
+
+  // Handle click outside
+  useEffect(() => {
+    if (!isOpen) return
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false)
+    }
+
+    document.addEventListener("mousedown", handleClickOutside)
+    document.addEventListener("keydown", handleEsc)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+      document.removeEventListener("keydown", handleEsc)
+    }
+  }, [isOpen])
+
+  return (
+    <div className="relative inline-block" ref={containerRef}>
+      <div
+        onClick={() => setIsOpen(!isOpen)}
+        className="cursor-pointer"
+      >
+        <Badge colorClasses={getShipmentBadgeClasses(statusConfig.bgColor)}>
+          {selectedOption?.label || statusConfig.label}
+        </Badge>
+      </div>
+      {isOpen && (
+        <div className="absolute z-50 top-full left-0 mt-1 bg-white border border-line rounded-md shadow-lg min-w-[160px] max-h-60 overflow-y-auto">
+          {shipmentStatusOptions.map((option) => {
+            const optionConfig = SHIPMENT_STATUS_CONFIG[option.value as ShipmentStatus]
+            const isSelected = option.value === currentStatus
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => {
+                  setLocalShipmentStatus(option.value as ShipmentStatus)
+                  setIsOpen(false)
+                  // TODO: Call API để update shipment status
+                }}
+                className={clsx(
+                  "w-full text-left px-3 py-2 text-sm hover:bg-slate-50 transition-colors",
+                  isSelected && "bg-primary/5 font-medium",
+                )}
+              >
+                {option.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -672,11 +779,11 @@ const OrderTable = React.memo(function OrderTable({
     () => [
       {
         key: "select",
-        label: <Checkbox checked={allSelected} onChange={onToggleSelectAll} title="Chọn tất cả" />,
+        label: <DefaultCheckbox checked={allSelected} onChange={onToggleSelectAll} title="Chọn tất cả" />,
         className: "w-[50px] min-w-[50px] max-w-[50px] text-center",
         render: (_: any, row: Order) => (
           <div className="flex items-center justify-center">
-            <Checkbox
+            <DefaultCheckbox
               checked={selectedOrders.has(row.id)}
               onChange={() => onToggleSelect(row.id)}
               title="Chọn đơn hàng"
@@ -752,35 +859,13 @@ const OrderTable = React.memo(function OrderTable({
         render: (_: any, row: Order) => {
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment
-          if (!shipment?.status) {
-            return <div className="text-slate-400 text-[0.72rem]">-</div>
-          }
-          const statusConfig = SHIPMENT_STATUS_CONFIG[shipment.status as ShipmentStatus]
-          if (!statusConfig) {
-            return <div className="text-slate-400 text-[0.72rem]">-</div>
-          }
-
-          // Map bgColor từ bg-{color}-100 sang pattern Badge (bg-{color}-50 + ring)
-          const getShipmentBadgeClasses = (bgColor: string) => {
-            // Extract color từ bgColor (ví dụ: "bg-gray-100" -> "gray")
-            const colorMatch = bgColor.match(/bg-(\w+)-100/)
-            if (!colorMatch) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
-
-            const color = colorMatch[1]
-            return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
-          }
-
-          return (
-            <Badge colorClasses={getShipmentBadgeClasses(statusConfig.bgColor)}>
-              {statusConfig.label}
-            </Badge>
-          )
+          return <ShipmentStatusDropdownCell shipment={shipment} />
         },
       },
       {
         key: "shippingProvider",
         label: "Đơn vị vận chuyển",
-        className: "w-[140px] min-w-[140px] max-w-[140px] truncate",
+        className: "w-[180px] min-w-[180px] max-w-[180px]",
         render: (_: any, row: Order) => {
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment

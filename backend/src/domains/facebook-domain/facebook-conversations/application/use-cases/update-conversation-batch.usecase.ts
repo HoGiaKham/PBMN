@@ -4,7 +4,7 @@ import {
   ensurePhoneNumberVariants,
   PhoneNumberVariants,
 } from "src/common/helper/handle-phone-number.helper";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { Repository } from "typeorm";
 import { GetConversationByIdUseCase } from "./get-conversation-by-id.usecase";
 

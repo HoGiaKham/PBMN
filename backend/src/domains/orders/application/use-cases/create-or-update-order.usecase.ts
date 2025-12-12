@@ -40,6 +40,7 @@ import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity
 import { OrderEntity } from "../../domain/entities/order.entity";
 import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 import { CreateOrUpdateOrderDto } from "../dto/create-or-update-order.dto";
+import { TelesalesFlowAssignmentChannelEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-channel.entity";
 import {
   calculateOrderTotalsFromItems,
   calculateTotalWeight,
@@ -69,7 +70,7 @@ export class CreateOrUpdateOrderUseCase {
     private readonly dataSource: DataSource,
     private readonly syncCustomerFromOrderUseCase: SyncCustomerFromOrderUseCase,
     private readonly findOrderById: FindOrderByIdUseCase,
-  ) {}
+  ) { }
 
   async execute(
     userId: string,
@@ -99,6 +100,7 @@ export class CreateOrUpdateOrderUseCase {
       const logRepo = manager.getRepository(TelesalesTaskLogEntity);
       const configRepo = manager.getRepository(IntegrationConfigEntity);
       const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
+      const flowChannelRepo = manager.getRepository(TelesalesFlowAssignmentChannelEntity);
 
       // Chỉ tìm config nếu không phải INTERNAL và có configId
       let config: IntegrationConfigEntity | null = null;
@@ -116,6 +118,23 @@ export class CreateOrUpdateOrderUseCase {
         task = await taskRepo.findOne({
           where: { id: dto.taskId },
         });
+      }
+
+      // Tìm flow từ channelId để lấy sourceCode (chỉ lấy flow đang active)
+      let sourceOrderCode: string | undefined = undefined;
+      const finalChannelId = dto.channelId && typeof dto.channelId === "string" && dto.channelId.trim() !== "" ? dto.channelId : null;
+      if (finalChannelId) {
+        const flowChannel = await flowChannelRepo
+          .createQueryBuilder("fc")
+          .leftJoinAndSelect("fc.flow", "flow")
+          .where("fc.channelId = :channelId", { channelId: finalChannelId })
+          .andWhere("flow.isActive = :isActive", { isActive: true })
+          .select(["fc.id", "flow.sourceCode"])
+          .getOne();
+
+        if (flowChannel?.flow?.sourceCode) {
+          sourceOrderCode = flowChannel.flow.sourceCode;
+        }
       }
 
       // Normalize shipping address
@@ -147,13 +166,13 @@ export class CreateOrUpdateOrderUseCase {
         dto.tax,
         dto.freeShipping,
       );
-
+      console.log(1);
       const order = await orderRepo.save(
         orderRepo.create({
           orderType: dto.orderType || OrderType.INBOX,
           conversationId: dto.conversationId,
           sourcePlatformId: dto.sourcePlatformId,
-          channelId: dto.channelId,
+          channelId: dto.channelId && typeof dto.channelId === "string" && dto.channelId.trim() !== "" ? dto.channelId : null,
           customerId: finalCustomerId,
           customerPhone: dto.customerPhone,
           orderStatus: OrderStatus.NEW,
@@ -174,8 +193,10 @@ export class CreateOrUpdateOrderUseCase {
           customerNote: dto.customerNote,
           createdBy: userId,
           needCheck: true,
+          sourceOrderCode: sourceOrderCode,
         }),
       );
+      console.log(2);
 
       const itemsToCreate = dto.items.map((item) => {
         return orderItemRepo.create(mapItemDtoToEntityData(item, order.id));
@@ -196,11 +217,11 @@ export class CreateOrUpdateOrderUseCase {
           newStatus: order.orderStatus,
           description: orderWithNumber?.orderNumber
             ? formatOrderHistoryMessage(
-                OrderHistoryLogMessage.ORDER_CREATED_WITH_NUMBER,
-                {
-                  orderNumber: orderWithNumber.orderNumber,
-                },
-              )
+              OrderHistoryLogMessage.ORDER_CREATED_WITH_NUMBER,
+              {
+                orderNumber: orderWithNumber.orderNumber,
+              },
+            )
             : OrderHistoryLogMessage.ORDER_CREATED,
           changes: {
             orderType: order.orderType,
@@ -506,11 +527,11 @@ export class CreateOrUpdateOrderUseCase {
           newStatus: finalOrderStatus,
           description: orderWithNumber?.orderNumber
             ? formatOrderHistoryMessage(
-                OrderHistoryLogMessage.ORDER_UPDATED_WITH_NUMBER,
-                {
-                  orderNumber: orderWithNumber.orderNumber,
-                },
-              )
+              OrderHistoryLogMessage.ORDER_UPDATED_WITH_NUMBER,
+              {
+                orderNumber: orderWithNumber.orderNumber,
+              },
+            )
             : OrderHistoryLogMessage.ORDER_UPDATED,
           changes,
           changedBy: userId,
@@ -1064,13 +1085,13 @@ export class CreateOrUpdateOrderUseCase {
 
       let addresses:
         | Array<{
-            address?: string;
-            provinceId?: string;
-            districtId?: string;
-            wardId?: string;
-            country?: string;
-            isDefault?: boolean;
-          }>
+          address?: string;
+          provinceId?: string;
+          districtId?: string;
+          wardId?: string;
+          country?: string;
+          isDefault?: boolean;
+        }>
         | undefined = undefined;
 
       if (shippingDestination) {

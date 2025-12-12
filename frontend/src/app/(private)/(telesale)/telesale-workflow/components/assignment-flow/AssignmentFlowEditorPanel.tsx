@@ -1,40 +1,41 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import Checkbox from "@/components/common/form/Checkbox"
+import { showToast } from "@/components/common/ToastMessage"
+import { getAllProducts } from "@/features/products/services/product-service"
+import type { Product } from "@/features/products/types/product.types"
 import {
   createTelesalesFlowAssignment,
-  updateTelesalesFlowAssignment,
   deleteTelesalesFlowAssignment,
+  updateTelesalesFlowAssignment,
 } from "@/features/telesales/services/telesales-flow-assignment.service"
-import { showToast } from "@/components/common/ToastMessage"
+import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
 import type {
   AssignmentFlowChannelOption,
   AssignmentFlowUserDto,
   FlowInitialStatusConfig,
   FlowInitialStatusItem,
 } from "@/features/telesales/types"
+import { getUserGroups } from "@/features/user-group/services/user-group-service"
+import { UserGroupType, type UserGroup } from "@/features/user-group/types"
 import {
   useAssignableChannelsQuery,
   useResolveTelesalesFlowUsersQuery,
   useTelesalesFlowAssignmentQuery,
 } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
-import { getUserGroups } from "@/features/user-group/services/user-group-service"
+import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
+import { queryClientParams } from "@/lib/server"
 import type { PaginatedResult } from "@/lib/shared/types"
-import { UserGroupType, type UserGroup } from "@/features/user-group/types"
 import { useQuery } from "@tanstack/react-query"
+import { useEffect, useMemo, useState } from "react"
 import { FiAlertTriangle, FiLoader } from "react-icons/fi"
 import { LuTrash2 } from "react-icons/lu"
-import { queryClientParams } from "@/lib/server"
-import { getAllTelesalesTaskStatuses } from "@/features/telesales/services/telesales-task-status.service"
-import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
-import { getAllProducts } from "@/features/products/services/product-service"
-import type { Product } from "@/features/products/types/product.types"
-import SnapshotTile from "./components/SnapshotTile"
 import ChannelList from "./components/ChannelList"
 import GroupList from "./components/GroupList"
-import ProductList from "./components/ProductList"
-import UsersByGroupList from "./components/UsersByGroupList"
 import InitialStatusConfigItem from "./components/InitialStatusConfigItem"
+import ProductList from "./components/ProductList"
+import SnapshotTile from "./components/SnapshotTile"
+import UsersByGroupList from "./components/UsersByGroupList"
 import { getGroupTypeLabel } from "./utils/group-utils"
 
 type AssignmentFlowEditorPanelProps = {
@@ -53,6 +54,7 @@ type UserResponsibility = {
 type FormState = {
   name: string
   description?: string
+  sourceCode: string
   isActive: boolean
   channelIds: string[]
   groupIds: string[]
@@ -65,6 +67,7 @@ type FormState = {
 const initialState: FormState = {
   name: "",
   description: "",
+  sourceCode: "",
   isActive: true,
   channelIds: [],
   groupIds: [],
@@ -228,6 +231,7 @@ export default function AssignmentFlowEditorPanel({
     setFormState({
       name: flowDetail.name,
       description: flowDetail.description,
+      sourceCode: flowDetail.sourceCode ?? "",
       isActive: flowDetail.isActive,
       channelIds: channelIds,
       groupIds: flowDetail.groups.map((item) => item.groupId),
@@ -497,9 +501,9 @@ export default function AssignmentFlowEditorPanel({
       const currentConfig = prev.initialStatusConfig || {}
       const newItem: FlowInitialStatusItem | null = statusId
         ? {
-            statusId,
-            groupTypes: groupTypes && groupTypes.length > 0 ? groupTypes : undefined,
-          }
+          statusId,
+          groupTypes: groupTypes && groupTypes.length > 0 ? groupTypes : undefined,
+        }
         : null
 
       return {
@@ -571,16 +575,19 @@ export default function AssignmentFlowEditorPanel({
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
 
-    // Đóng tất cả dropdown đang mở trước khi submit để tránh lỗi insertBefore
-    // Dispatch custom event để tất cả dropdown đóng
-    window.dispatchEvent(new CustomEvent("close-all-dropdowns"))
-
-    // Đợi một chút để dropdown đóng hoàn toàn trước khi submit
-    await new Promise((resolve) => setTimeout(resolve, 100))
-
     setIsSubmitting(true)
 
     try {
+      if (!formState.sourceCode || !formState.sourceCode.trim()) {
+        showToast({
+          title: "Lỗi xác thực",
+          content: "Vui lòng nhập mã nguồn",
+          type: "ERROR",
+          status: "failed",
+        })
+        setIsSubmitting(false)
+        return
+      }
       if (!formState.channelIds.length) {
         showToast({
           title: "Lỗi xác thực",
@@ -740,17 +747,32 @@ export default function AssignmentFlowEditorPanel({
                   placeholder="Ghi chú nhanh về các page / nhóm xử lý trong luồng này"
                 />
               </label>
-              <label className="inline-flex items-center gap-2 text-sm font-semibold text-slate-600">
+              <label className="block text-sm font-semibold text-slate-600">
+                Mã nguồn
                 <input
-                  type="checkbox"
-                  checked={formState.isActive}
+                  type="text"
+                  value={formState.sourceCode}
                   onChange={(e) =>
+                    setFormState((prev) => ({ ...prev, sourceCode: e.target.value }))
+                  }
+                  className="mt-1 w-full border border-line rounded px-3 py-1.5 text-sm focus:border-primary focus:outline-none"
+                  placeholder="VD: NPK"
+                  required
+                  maxLength={100}
+                />
+                <p className="mt-1 text-xs text-slate-500">
+                  Mã nguồn này sẽ tạo thành mã đơn hàng khi có đơn hàng từ nguồn này
+                </p>
+              </label>
+              <label className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-slate-600">
+                <Checkbox
+                  checked={formState.isActive}
+                  onChange={(checked) =>
                     setFormState((prev) => ({
                       ...prev,
-                      isActive: e.target.checked,
+                      isActive: checked,
                     }))
                   }
-                  className="h-4 w-4 rounded border border-line"
                 />
                 Luồng đang hoạt động
               </label>

@@ -2,12 +2,12 @@ import { Injectable, Inject } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, In } from "typeorm";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
-import { FlowUserMatrixGroupDto } from "../../dto/lead-flow-user-matrix.dto";
+import { FlowUserMatrixGroupDto } from "../dto/lead-flow-user-matrix.dto";
 import { ITelesalesFlowAssignmentRepository } from "../../domain/repositories/telesales-flow-assignment.repository.interface";
 import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tokens";
-import { TelesalesFlowAssignmentEntity } from "../../entities/telesales-flow-assignment.entity";
-import { TelesalesFlowAssignmentGroupEntity } from "../../entities/telesales-flow-assignment-group.entity";
-import { TelesalesFlowAssignmentUserEntity } from "../../entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentGroupEntity } from "../../domain/entities/telesales-flow-assignment-group.entity";
+import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
 import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
 import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
 

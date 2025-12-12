@@ -3,9 +3,9 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, In } from "typeorm";
 import { ITelesalesFlowAssignmentRepository } from "../../domain/repositories/telesales-flow-assignment.repository.interface";
 import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tokens";
-import { TelesalesFlowAssignmentUserEntity } from "../../entities/telesales-flow-assignment-user.entity";
-import { TelesalesFlowAssignmentProductEntity } from "../../entities/telesales-flow-assignment-product.entity";
-import { TelesalesFlowAssignmentSummaryDto } from "../../dto/telesales-flow-assignment-response.dto";
+import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentProductEntity } from "../../domain/entities/telesales-flow-assignment-product.entity";
+import { TelesalesFlowAssignmentSummaryDto } from "../dto/telesales-flow-assignment-response.dto";
 import { TelesalesFlowAssignmentHelper } from "../helpers/telesales-flow-assignment.helper";
 
 @Injectable()

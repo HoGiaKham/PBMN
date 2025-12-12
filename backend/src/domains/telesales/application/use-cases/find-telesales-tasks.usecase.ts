@@ -6,8 +6,8 @@ import { TelesalesTaskRepositoryToken } from "src/shared/tokens/di.tokens";
 import { SearchTelesalesTaskDto } from "../dto/search-telesales-task.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
-import { TelesalesFlowAssignmentUserEntity } from "../../../telesale-flow/entities/telesales-flow-assignment-user.entity";
-import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/entities/telesales-flow-assignment-group.entity";
+import { TelesalesFlowAssignmentUserEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-group.entity";
 
 @Injectable()
 export class FindTelesalesTasksUseCase {

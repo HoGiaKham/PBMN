@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { ConversationEntity } from "../../entities/conversation.entity";
+import { ConversationEntity } from "../../domain/entities/conversation.entity";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IConversationRepository } from "../../repositories/conversation.repository.interface";
+import { IConversationRepository } from "../../domain/repositories/conversation.repository.interface";
 import { GetConversationsSearchDto } from "../dtos/get-conversations-search.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { IConversationTagPivotRepository } from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";

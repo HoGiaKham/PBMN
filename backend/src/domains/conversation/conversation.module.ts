@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { ConversationEntity } from "./entities/conversation.entity";
-import { ConversationController } from "./conversation.controller";
-import { ConversationRepository } from "./repositories/conversation.repository";
+import { ConversationEntity } from "./domain/entities/conversation.entity";
+import { ConversationController } from "./interface/controllers/conversation.controller";
+import { ConversationRepository } from "./domain/repositories/conversation.repository";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
 import { ConversationAdClickEntity } from "../conversation-ad-clicks/entities/conversation-ad-click.entity";
 import { MarkConversationAsUnreadUseCase } from "./application/use-cases/mark-conversation-as-unread.usecase";

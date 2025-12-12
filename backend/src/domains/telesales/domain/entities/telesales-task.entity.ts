@@ -6,7 +6,7 @@ import { OrderEntity } from "src/domains/orders/domain/entities/order.entity";
 import { TelesalesTaskStatusEntity } from "./telesales-task-status.entity";
 import { TelesalesTaskActionEntity } from "./telesales-task-action.entity";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
-import { TelesalesFlowAssignmentEntity } from "src/domains/telesale-flow/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentEntity } from "src/domains/telesale-flow/domain/entities/telesales-flow-assignment.entity";
 
 export interface TelesalesTaskMetadata {
   messageId?: string | null;

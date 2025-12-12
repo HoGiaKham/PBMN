@@ -15,8 +15,8 @@ import {
   formatLogMessage,
 } from "../../constants/telesales-task-log-messages.constants";
 import { DataSource, In } from "typeorm";
-import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/entities/telesales-flow-assignment-group.entity";
-import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-group.entity";
+import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment.entity";
 import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
 import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
 import { User } from "../../../users/entities/user.entity";
@@ -37,7 +37,7 @@ export class CreateTelesalesTaskUseCase {
     private readonly determineInitialStatus: DetermineInitialStatusUseCase,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
     private readonly findUserOwnerChannel: FindUserOwnerChannelUseCase,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Tạo task mới với transaction và validation flow/group
@@ -216,30 +216,28 @@ export class CreateTelesalesTaskUseCase {
         });
         userInfo = user
           ? {
-              fullName: user.fullName || undefined,
-              username: user.username || undefined,
-            }
+            fullName: user.fullName || undefined,
+            username: user.username || undefined,
+          }
           : null;
       }
 
       // Xử lý notes nếu có note ban đầu
       const notes = dto.note
         ? [
-            {
-              content: dto.note,
-              createdAt: new Date().toISOString(),
-              createdBy: userId,
-              fullName: userInfo?.fullName,
-              username: userInfo?.username,
-            },
-          ]
+          {
+            content: dto.note,
+            createdAt: new Date().toISOString(),
+            createdBy: userId,
+            fullName: userInfo?.fullName,
+            username: userInfo?.username,
+          },
+        ]
         : [];
 
       // Loại bỏ field 'note' khỏi dto vì nó không phải field của entity
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { note: _note, ...taskData } = dto;
-
-      console.log(taskData);
 
       const task = await taskRepo.save(
         taskRepo.create({
@@ -255,9 +253,10 @@ export class CreateTelesalesTaskUseCase {
           updatedBy: userId,
           sourceType: dto.sourceType,
           metadata: {
-            channelId: dto.channelId || "",
-            providerId: dto.providerId || "",
-            providerName: dto.providerName || "",
+            ...dto.metadata,
+            channelId: dto.channelId || dto.metadata?.channelId || "",
+            providerId: dto.providerId || dto.metadata?.providerId || "",
+            providerName: dto.providerName || dto.metadata?.providerName || "",
           },
         }),
       );
@@ -268,8 +267,8 @@ export class CreateTelesalesTaskUseCase {
         : "";
       const taskCreatedMessage = dto.note
         ? formatLogMessage(TelesalesTaskLogMessage.TASK_CREATED_WITH_NOTE, {
-            note: notePreview,
-          })
+          note: notePreview,
+        })
         : TelesalesTaskLogMessage.TASK_CREATED;
 
       await logRepo.save(

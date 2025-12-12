@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { MessageEntity } from "./domain/entities/message.entity";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { MessageController } from "./interface/controllers/message.controller";
 import { MessageService } from "./message.service";
 import { MessageRepository } from "./domain/repositories/message.repository";

@@ -56,9 +56,8 @@ export const ShippingConfigSelector = memo(
     }
 
     return (
-      <div className="space-y-2">
-        <div className="grid grid-cols-4 gap-2">
-          {sortedConfigs.map((config) => (
+      <>
+        {sortedConfigs.map((config) => (
             <button
               key={config.id}
               type="button"
@@ -112,8 +111,7 @@ export const ShippingConfigSelector = memo(
               </div>
             </button>
           ))}
-        </div>
-      </div>
+      </>
     )
   },
 )

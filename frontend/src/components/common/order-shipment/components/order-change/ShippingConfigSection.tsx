@@ -3,6 +3,7 @@
 import { memo, useMemo, useEffect } from "react"
 import { useFormContext } from "react-hook-form"
 import { IntegrationProvider, getProviderName } from "@/lib/shared/enums/integration.enums"
+import { ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums/order.enums"
 import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import { formatCurrency } from "@/lib/server"
@@ -23,10 +24,22 @@ const ShippingConfigSection = memo(() => {
 
   const configId = watch("configId")
 
-  // Lấy shipment status từ context
+  // Lấy shipment status và shippingProvider từ context
   const shipmentStatus = order?.currentShipment?.status
+  const shippingProvider = order?.currentShipment?.shippingProvider
   const isDraftStatus = shipmentStatus === "draft"
   const canUpdateProvider = !isUpdateMode || isDraftStatus
+  
+  // INTERNAL được xác định bởi shippingProvider từ order, không phải configId
+  // Nếu là INTERNAL thì không được có configId
+  const isInternalSelected = shippingProvider === ShippingProvider.INTERNAL
+
+  // Đảm bảo nếu là INTERNAL thì không có configId (clear nếu có)
+  useEffect(() => {
+    if (isInternalSelected && configId && configId !== "") {
+      setValue("configId", "")
+    }
+  }, [isInternalSelected, configId, setValue])
 
   // Auto-reset providerConfig khi configId thay đổi
   useEffect(() => {
@@ -85,14 +98,47 @@ const ShippingConfigSection = memo(() => {
             </p>
           ) : (
             <div className="grid grid-cols-4 gap-2">
+              {/* INTERNAL option - luôn hiển thị đầu tiên */}
+              <button
+                type="button"
+                onClick={() => {
+                  setValue("configId", "")
+                  setValue("shippingProvider", ShippingProvider.INTERNAL)
+                }}
+                className={clsx(
+                  "px-4 py-2.5 rounded-sm border text-left transition min-w-[140px]",
+                  isInternalSelected
+                    ? "border-primary bg-primary/5"
+                    : "border-line hover:border-primary/30",
+                )}
+              >
+                <div className="flex flex-col gap-0.5">
+                  <span
+                    className={clsx(
+                      "text-[0.8rem] font-semibold leading-tight",
+                      isInternalSelected ? "text-primary" : "text-slate-700",
+                    )}
+                  >
+                    {ShippingProviderNameMap[ShippingProvider.INTERNAL]}
+                  </span>
+                  <span className="text-[0.65rem] text-slate-500 uppercase tracking-wide">
+                    Nội bộ
+                  </span>
+                </div>
+              </button>
+
+              {/* External providers */}
               {sortedConfigs.map((config) => (
                 <button
                   key={config.id}
                   type="button"
-                  onClick={() => setValue("configId", config.id)}
+                  onClick={() => {
+                    setValue("configId", config.id)
+                    setValue("shippingProvider", undefined)
+                  }}
                   className={clsx(
                     "px-4 py-2.5 rounded-sm border text-left transition min-w-[140px]",
-                    configId === config.id
+                    configId === config.id && !isInternalSelected
                       ? "border-primary bg-primary/5"
                       : "border-line hover:border-primary/30",
                   )}
@@ -101,7 +147,7 @@ const ShippingConfigSection = memo(() => {
                     <span
                       className={clsx(
                         "text-[0.8rem] font-semibold leading-tight",
-                        configId === config.id ? "text-primary" : "text-slate-700",
+                        configId === config.id && !isInternalSelected ? "text-primary" : "text-slate-700",
                       )}
                     >
                       {config.name || `Config ${config.id.slice(0, 8)}`}
@@ -117,10 +163,10 @@ const ShippingConfigSection = memo(() => {
           {errors.configId && <p className="text-xs text-red-600">{errors.configId.message}</p>}
         </div>
 
-        {/* Provider-specific Configuration */}
-        {selectedConfig?.provider === IntegrationProvider.GHN && <GHNConfigSection />}
-        {selectedConfig?.provider === IntegrationProvider.GHTK && <GHTKConfigSection />}
-        {selectedConfig?.provider === IntegrationProvider.VIETTEL_POST && <VTPConfigSection />}
+        {/* Provider-specific Configuration - chỉ hiển thị khi không phải INTERNAL */}
+        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHN && <GHNConfigSection />}
+        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHTK && <GHTKConfigSection />}
+        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.VIETTEL_POST && <VTPConfigSection />}
 
         {/* Fee Result */}
         {feeResult && (

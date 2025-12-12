@@ -8,13 +8,13 @@ import { InjectDataSource, InjectRepository } from "@nestjs/typeorm";
 import { DataSource, Repository, In } from "typeorm";
 import { ITelesalesFlowAssignmentRepository } from "../../domain/repositories/telesales-flow-assignment.repository.interface";
 import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tokens";
-import { TelesalesFlowAssignmentEntity } from "../../entities/telesales-flow-assignment.entity";
-import { TelesalesFlowAssignmentChannelEntity } from "../../entities/telesales-flow-assignment-channel.entity";
-import { TelesalesFlowAssignmentGroupEntity } from "../../entities/telesales-flow-assignment-group.entity";
-import { TelesalesFlowAssignmentUserEntity } from "../../entities/telesales-flow-assignment-user.entity";
-import { TelesalesFlowAssignmentProductEntity } from "../../entities/telesales-flow-assignment-product.entity";
-import { CreateTelesalesFlowAssignmentDto } from "../../dto/create-telesales-flow-assignment.dto";
-import { TelesalesFlowAssignmentDetailDto } from "../../dto/telesales-flow-assignment-response.dto";
+import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentChannelEntity } from "../../domain/entities/telesales-flow-assignment-channel.entity";
+import { TelesalesFlowAssignmentGroupEntity } from "../../domain/entities/telesales-flow-assignment-group.entity";
+import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentProductEntity } from "../../domain/entities/telesales-flow-assignment-product.entity";
+import { CreateTelesalesFlowAssignmentDto } from "../dto/create-telesales-flow-assignment.dto";
+import { TelesalesFlowAssignmentDetailDto } from "../dto/telesales-flow-assignment-response.dto";
 import { TelesalesFlowAssignmentHelper } from "../helpers/telesales-flow-assignment.helper";
 import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
 import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
@@ -115,7 +115,6 @@ export class CreateTelesalesFlowAssignmentUseCase {
       const flow = flowRepo.create({
         name: dto.name,
         description: dto.description,
-        accountId: dto.accountId,
         sourceCode: dto.sourceCode,
         isActive: dto.isActive ?? true,
         assignedUserIds: finalAssignedUserIds,

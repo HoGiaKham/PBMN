@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { ResolveTelesalesFlowUsersDto } from "../../dto/resolve-telesales-flow-users.dto";
-import { AssignmentFlowUserDto } from "../../dto/telesales-flow-assignment-response.dto";
+import { ResolveTelesalesFlowUsersDto } from "../dto/resolve-telesales-flow-users.dto";
+import { AssignmentFlowUserDto } from "../dto/telesales-flow-assignment-response.dto";
 import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
 import { User } from "../../../users/entities/user.entity";
 

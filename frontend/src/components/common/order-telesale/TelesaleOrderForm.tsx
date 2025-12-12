@@ -290,19 +290,9 @@ const TelesaleOrderForm = memo(
               // Lưu địa chỉ đã check
               checkedAddressRef.current = currentAddress
 
-              // Tự động chọn config đầu tiên có mapping nếu chưa chọn (chỉ khi không phải edit mode)
+              // Tự động chọn INTERNAL nếu chưa chọn (chỉ khi không phải edit mode)
               if (!isEditMode && !values.shippingConfigId) {
-                const providerWithMapping = uniqueProviders.find(
-                  (provider) => result[provider]?.hasMapping,
-                )
-                if (providerWithMapping) {
-                  const configWithMapping = integrationConfigs.find(
-                    (config) => config.provider === providerWithMapping,
-                  )
-                  if (configWithMapping) {
-                    setValue("shippingConfigId", configWithMapping.id)
-                  }
-                }
+                setValue("shippingConfigId", "INTERNAL")
               }
             } catch (error) {
               console.error("Failed to check address mappings:", error)

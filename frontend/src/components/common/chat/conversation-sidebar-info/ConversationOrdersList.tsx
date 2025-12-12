@@ -1,75 +1,49 @@
 "use client"
 
-import type { Order, OrderStatus } from "@/features/orders"
+import type { Order } from "@/features/orders"
 import { ORDER_STATUS_CONFIG } from "@/lib/shared/enums/order-status-config"
 import { formatMessageTime, formatViCurrency } from "@/lib/server"
 import clsx from "clsx"
-import { memo, useCallback, useEffect, useRef, useState } from "react"
+import { memo, useState } from "react"
 import { MiniPresence } from "@/components/common/animations"
-import { FaEdit } from "react-icons/fa"
+import Badge from "@/components/common/Badge"
 import {
-  LuCheck,
-  LuChevronDown,
   LuMapPin,
   LuPackage,
   LuPhone,
   LuSend,
   LuUser,
-  LuX,
 } from "react-icons/lu"
 
 interface ConversationOrdersListProps {
   orders: Order[]
   loading: boolean
   onSendReceipt?: (order: Order) => void
-  onUpdateStatus?: (orderId: string, status: OrderStatus) => void
-  onDelete?: (orderId: string) => void
-  onEdit?: (order: Order) => void
 }
 
 const OrderItem = memo(
   ({
     order,
     onSendReceipt,
-    onUpdateStatus,
-    onDelete,
-    onEdit,
   }: {
     order: Order
     onSendReceipt?: (order: Order) => void
-    onUpdateStatus?: (orderId: string, status: OrderStatus) => void
-    onDelete?: (orderId: string) => void
-    onEdit?: (order: Order) => void
   }) => {
     const [isExpanded, setIsExpanded] = useState(false)
-    const [showStatusMenu, setShowStatusMenu] = useState(false)
-    const statusMenuRef = useRef<HTMLDivElement>(null)
 
     const statusConfig = ORDER_STATUS_CONFIG[order.orderStatus]
 
-    // Close status menu when clicking outside
-    useEffect(() => {
-      const handleClickOutside = (event: MouseEvent) => {
-        if (statusMenuRef.current && !statusMenuRef.current.contains(event.target as Node)) {
-          setShowStatusMenu(false)
-        }
-      }
+    // Map badgeColor từ bg-{color}-100 text-{color}-700 sang pattern Badge
+    const getBadgeClasses = (badgeColor?: string) => {
+      if (!badgeColor) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
 
-      if (showStatusMenu) {
-        document.addEventListener("mousedown", handleClickOutside)
-        return () => document.removeEventListener("mousedown", handleClickOutside)
-      }
-    }, [showStatusMenu])
+      // Extract color từ badgeColor (ví dụ: "bg-blue-100 text-blue-700" -> "blue")
+      const colorMatch = badgeColor.match(/bg-(\w+)-100/)
+      if (!colorMatch) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
 
-    const handleStatusChange = useCallback(
-      (newStatus: OrderStatus) => {
-        if (newStatus !== order.orderStatus) {
-          onUpdateStatus?.(order.id, newStatus)
-        }
-        setShowStatusMenu(false)
-      },
-      [order.id, order.orderStatus, onUpdateStatus],
-    )
+      const color = colorMatch[1]
+      return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
+    }
 
     return (
       <div className={clsx("relative rounded-md overflow-hidden border", statusConfig.borderColor)}>
@@ -83,11 +57,15 @@ const OrderItem = memo(
           onClick={() => setIsExpanded(!isExpanded)}
         >
           <div className="flex items-center justify-between">
-            {/* Order Number & Expand Indicator */}
-            <div className="flex items-center flex-1">
-              <span className="text-sm font-semibold text-white">#{order.orderNumber}</span>
+            <div className="flex items-center gap-4">
+              {/* Order Number & Expand Indicator */}
+              <div className="flex items-center flex-1">
+                <span className="text-sm font-semibold text-white">#{order.orderNumber}</span>
+              </div>
+              <Badge colorClasses={getBadgeClasses(statusConfig?.badgeColor)}>
+                {statusConfig?.label || order.orderStatus}
+              </Badge>
             </div>
-
             {/* Action Buttons */}
             <div className="flex items-center gap-4">
               {/* Send Confirmed */}
@@ -102,19 +80,6 @@ const OrderItem = memo(
                 title="Gửi xác nhận"
               >
                 <LuSend className="w-4 h-4" />
-              </button>
-
-              {/* Edit Order */}
-              <button
-                type="button"
-                tabIndex={-1}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  onEdit?.(order)
-                }}
-                className="outline-none text-white transition-colors"
-              >
-                <FaEdit className="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -137,36 +102,6 @@ const OrderItem = memo(
                   "max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease-in-out",
               }}
             >
-              {/* Current Status Display & Actions */}
-              <div className="flex items-center justify-between bg-slate-50 p-3 border-b border-line">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setShowStatusMenu(!showStatusMenu)
-                    }}
-                    className={`text-[0.85rem]  font-medium ${statusConfig.badgeColor} hover:opacity-80 transition-opacity cursor-pointer flex items-center gap-1`}
-                    title="Click để thay đổi trạng thái"
-                  >
-                    {statusConfig.label}
-                    <LuChevronDown className="w-3 h-3" />
-                  </button>
-                </div>
-                <div className="flex items-center gap-2 relative">
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onDelete?.(order.id)
-                    }}
-                    className="p-1 hover:bg-red-100 rounded transition-colors"
-                    title="Xóa đơn hàng"
-                  >
-                    <LuX className="w-3 h-3 text-red-500" />
-                  </button>
-                </div>
-              </div>
               <div className="p-3 bg-white space-y-3">
                 {/* Customer Info */}
                 <div className="space-y-2 pb-2 border-b border-line border-dashed">
@@ -178,15 +113,15 @@ const OrderItem = memo(
                   </div>
                   {(order.customerPhone ||
                     (order.customer?.phones && order.customer.phones.length > 0)) && (
-                    <div className="flex items-center gap-3">
-                      <LuPhone className="w-4 h-4 text-slate-600" />
-                      <span className="text-[0.875rem] font-medium text-slate-900">
-                        {order.customerPhone ||
-                          order.customer?.phones?.[0]?.international ||
-                          order.customer?.phones?.[0]?.national}
-                      </span>
-                    </div>
-                  )}
+                      <div className="flex items-center gap-3">
+                        <LuPhone className="w-4 h-4 text-slate-600" />
+                        <span className="text-[0.875rem] font-medium text-slate-900">
+                          {order.customerPhone ||
+                            order.customer?.phones?.[0]?.international ||
+                            order.customer?.phones?.[0]?.national}
+                        </span>
+                      </div>
+                    )}
                   {order.shippingAddress && (
                     <div className="flex items-start gap-3">
                       <LuMapPin className="w-4 h-4 text-slate-600" />
@@ -291,41 +226,6 @@ const OrderItem = memo(
             </div>
           )}
         </MiniPresence>
-
-        {/* Status Menu Dropdown - Animated */}
-        <MiniPresence isOpen={showStatusMenu && isExpanded}>
-          {({ state, onTransitionEnd }) => (
-            <div
-              ref={statusMenuRef}
-              onTransitionEnd={onTransitionEnd}
-              onClick={(e) => e.stopPropagation()}
-              className={clsx(
-                "presence-scale absolute left-0 top-full z-50 bg-white border border-slate-200 rounded-lg shadow-xl min-w-[220px] overflow-hidden",
-                state === "enter" && "presence-scale--enter",
-                state === "exit" && "presence-scale--exit",
-              )}
-            >
-              <div className="p-2 space-y-1">
-                {Object.entries(ORDER_STATUS_CONFIG).map(([status, config]) => (
-                  <button
-                    key={status}
-                    onClick={() => handleStatusChange(status as OrderStatus)}
-                    className={clsx(
-                      "w-full flex items-center gap-2 px-3 py-2 text-[0.85rem] font-medium rounded transition-colors",
-                      order.orderStatus === status
-                        ? "bg-blue-100 text-blue-700"
-                        : "hover:bg-slate-50 text-slate-700",
-                    )}
-                  >
-                    <span className="shrink-0">{config.icon}</span>
-                    <span className="flex-1 text-left">{config.label}</span>
-                    {order.orderStatus === status && <LuCheck className="w-4 h-4 text-blue-600" />}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </MiniPresence>
       </div>
     )
   },
@@ -338,9 +238,6 @@ const ConversationOrdersList = memo(
     orders,
     loading,
     onSendReceipt,
-    onUpdateStatus,
-    onDelete,
-    onEdit,
   }: ConversationOrdersListProps) => {
     if (loading) {
       return (
@@ -369,9 +266,6 @@ const ConversationOrdersList = memo(
             key={order.id}
             order={order}
             onSendReceipt={onSendReceipt}
-            onUpdateStatus={onUpdateStatus}
-            onDelete={onDelete}
-            onEdit={onEdit}
           />
         ))}
       </div>

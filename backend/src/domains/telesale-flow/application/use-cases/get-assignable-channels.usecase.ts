@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { AssignmentFlowChannelOption } from "../../dto/telesales-flow-assignment-response.dto";
+import { AssignmentFlowChannelOption } from "../dto/telesales-flow-assignment-response.dto";
 import { Channel } from "../../../channels/entities/channel.entity";
-import { TelesalesFlowAssignmentChannelEntity } from "../../entities/telesales-flow-assignment-channel.entity";
+import { TelesalesFlowAssignmentChannelEntity } from "../../domain/entities/telesales-flow-assignment-channel.entity";
 
 @Injectable()
 export class GetAssignableChannelsUseCase {

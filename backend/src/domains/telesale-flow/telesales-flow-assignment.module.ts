@@ -1,11 +1,11 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { TelesalesFlowAssignmentController } from "./interface/controllers/telesales-flow-assignment.controller";
-import { TelesalesFlowAssignmentEntity } from "./entities/telesales-flow-assignment.entity";
-import { TelesalesFlowAssignmentChannelEntity } from "./entities/telesales-flow-assignment-channel.entity";
-import { TelesalesFlowAssignmentGroupEntity } from "./entities/telesales-flow-assignment-group.entity";
-import { TelesalesFlowAssignmentUserEntity } from "./entities/telesales-flow-assignment-user.entity";
-import { TelesalesFlowAssignmentProductEntity } from "./entities/telesales-flow-assignment-product.entity";
+import { TelesalesFlowAssignmentEntity } from "./domain/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentChannelEntity } from "./domain/entities/telesales-flow-assignment-channel.entity";
+import { TelesalesFlowAssignmentGroupEntity } from "./domain/entities/telesales-flow-assignment-group.entity";
+import { TelesalesFlowAssignmentUserEntity } from "./domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentProductEntity } from "./domain/entities/telesales-flow-assignment-product.entity";
 import { Channel } from "../channels/entities/channel.entity";
 import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
 import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";

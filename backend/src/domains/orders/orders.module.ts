@@ -21,7 +21,6 @@ import { CheckCustomerHasOrderUseCase } from "./application/use-cases/check-cust
 import { CreateOrUpdateOrderUseCase } from "./application/use-cases/create-or-update-order.usecase";
 import { CreateOrUpdateShipmentUseCase } from "./application/use-cases/create-or-update-shipment.usecase";
 import { PrintShipmentLabelUseCase } from "./application/use-cases/print-shipment-label.usecase";
-import { CreateOrderUseCase } from "./application/use-cases/create-order.usecase";
 import { DeleteOrderUseCase } from "./application/use-cases/delete-order.usecase";
 import { FindOrderByIdUseCase } from "./application/use-cases/find-order-by-id.usecase";
 import { FindOrdersByConversationIdUseCase } from "./application/use-cases/find-orders-by-conversation-id.usecase";
@@ -31,7 +30,6 @@ import { GetOrderDashboardUseCase } from "./application/use-cases/get-order-dash
 import { GetOrderStatisticsUseCase } from "./application/use-cases/get-order-statistics.usecase";
 import { LookupOrdersUseCase } from "./application/use-cases/lookup-orders.usecase";
 import { UpdateOrderStatusUseCase } from "./application/use-cases/update-order-status.usecase";
-import { UpdateOrderUseCase } from "./application/use-cases/update-order.usecase";
 import { FindShipmentByIdUseCase } from "./application/use-cases/find-shipment-by-id.usecase";
 import { FindShipmentsByOrderIdUseCase } from "./application/use-cases/find-shipments-by-order-id.usecase";
 import { UpdateShipmentStatusUseCase } from "./application/use-cases/update-shipment-status.usecase";
@@ -87,14 +85,12 @@ import { OrdersController } from "./interface/controllers/orders.controller";
       provide: TelesalesTaskLogRepositoryToken,
       useClass: TelesalesTaskLogRepository,
     },
-    CreateOrUpdateOrderUseCase, // Must be before CreateOrderUseCase and UpdateOrderUseCase
-    CreateOrderUseCase,
+    CreateOrUpdateOrderUseCase,
     FindOrdersUseCase,
     FindOrderByIdUseCase,
     FindOrdersByConversationIdUseCase,
     FindOrdersByCustomerIdUseCase,
     LookupOrdersUseCase,
-    UpdateOrderUseCase,
     UpdateOrderStatusUseCase,
     DeleteOrderUseCase,
     GetOrderStatisticsUseCase,
@@ -115,9 +111,7 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     OrderShipmentRepositoryToken,
     FindOrderByIdUseCase,
     FindOrdersByCustomerIdUseCase,
-    CreateOrderUseCase,
-    UpdateOrderUseCase,
     CheckCustomerHasOrderUseCase,
   ],
 })
-export class OrdersModule {}
+export class OrdersModule { }

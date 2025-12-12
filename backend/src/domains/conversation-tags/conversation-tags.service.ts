@@ -6,7 +6,7 @@ import {
 } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { ResourceNotFoundException } from "src/common/exceptions";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { Repository } from "typeorm";
 import { AssignTagDto } from "./dto/assign-tag.dto";

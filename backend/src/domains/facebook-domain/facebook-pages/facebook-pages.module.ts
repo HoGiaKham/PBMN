@@ -11,7 +11,7 @@ import { GroupChannelChatModule } from "src/domains/group-channel-chat/group-cha
 import { NotificationsModule } from "src/domains/notifications/notifications.module";
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
-import { ConversationEntity } from "src/domains/conversation/entities/conversation.entity";
+import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { FacebookWebhookModule } from "../facebook-webhook/facebook-webhook.module";
 import { FacebookPagesController } from "./facebook-pages.controller";
 import { FacebookPagesService } from "./facebook-pages.service";

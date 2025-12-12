@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ResourceNotFoundException } from "src/common/exceptions";
 import { ChannelsService } from "src/domains/channels/channels.service";
-import { IConversationRepository } from "src/domains/conversation/repositories/conversation.repository.interface";
+import { IConversationRepository } from "src/domains/conversation/domain/repositories/conversation.repository.interface";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
 import { SyncConversationMessagesUseCase } from "./sync-conversation-messages.usecase";

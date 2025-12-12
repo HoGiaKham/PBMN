@@ -1,8 +1,8 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository, In } from "typeorm";
+import { Repository } from "typeorm";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IConversationRepository } from "../../repositories/conversation.repository.interface";
+import { IConversationRepository } from "../../domain/repositories/conversation.repository.interface";
 import { ConversationAdClickEntity } from "src/domains/conversation-ad-clicks/entities/conversation-ad-click.entity";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { OrderEntity } from "src/domains/orders/domain/entities/order.entity";
@@ -99,6 +99,19 @@ export class GetConversationMetadataUseCase {
     }
 
     queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
+    
+    // Thêm relations cho creator, updater, assignee (chỉ lấy id và fullName)
+    queryBuilder
+      .leftJoin("task.assignedUser", "assignedUser")
+      .addSelect(["assignedUser.id", "assignedUser.fullName"])
+      .leftJoin("task.assignedByUser", "assignedByUser")
+      .addSelect(["assignedByUser.id", "assignedByUser.fullName"])
+      .leftJoin("task.updatedByUser", "updatedByUser")
+      .addSelect(["updatedByUser.id", "updatedByUser.fullName"])
+      .leftJoinAndSelect("task.status", "status")
+      .leftJoin("task.flow", "flow")
+      .addSelect(["flow.id", "flow.name"]);
+    
     queryBuilder.orderBy("task.createdAt", "DESC");
 
     return queryBuilder.getMany();
@@ -124,11 +137,17 @@ export class GetConversationMetadataUseCase {
       return [];
     }
 
-    // Query orders với relations cần thiết
-    return this.orderRepo.find({
-      where: { id: In(orderIds) },
-      relations: ["customer", "items"],
-      order: { createdAt: "DESC" },
-    });
+    // Query orders với relations cần thiết (bao gồm creator và updater)
+    return this.orderRepo
+      .createQueryBuilder("order")
+      .leftJoinAndSelect("order.customer", "customer")
+      .leftJoinAndSelect("order.items", "items")
+      .leftJoin("order.creator", "creator")
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("order.updater", "updater")
+      .addSelect(["updater.id", "updater.fullName"])
+      .where("order.id IN (:...orderIds)", { orderIds })
+      .orderBy("order.createdAt", "DESC")
+      .getMany();
   }
 }

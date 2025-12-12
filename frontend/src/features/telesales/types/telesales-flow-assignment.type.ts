@@ -15,6 +15,7 @@ export interface TelesalesFlowAssignment {
   id: string
   name: string
   description?: string
+  sourceCode: string
   isActive: boolean
   channelCount: number
   groupCount: number
@@ -61,7 +62,7 @@ export interface UserResponsibility {
 export interface CreateTelesalesFlowAssignmentPayload {
   name: string
   description?: string
-  accountId?: string
+  sourceCode: string
   isActive?: boolean
   channelIds: string[]
   groupIds: string[]
