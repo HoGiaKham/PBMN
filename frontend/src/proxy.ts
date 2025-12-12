@@ -12,7 +12,7 @@ const publicPaths = [
   "/terms-of-service",
   "/favicon",
   "/api/env",
-  "/static",
+  "/static", 
   "/assets",
   "/images",
 ]
