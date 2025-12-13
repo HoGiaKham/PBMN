@@ -106,6 +106,13 @@ export class OrderEntity extends BaseSnowflakeEntity {
   })
   orderStatus: OrderStatus;
 
+  /**
+   * Thời điểm thay đổi trạng thái lần cuối
+   * Dùng để kiểm soát việc webhook nhận các message update trạng thái bị lệch thời gian
+   */
+  @Column({ type: "timestamptz", nullable: true, name: "status_changed_at" })
+  statusChangedAt?: Date | null;
+
   // ============ ORDER ITEMS ============
   @OneToMany(() => OrderItemEntity, (item) => item.order, { cascade: true })
   items: OrderItemEntity[];

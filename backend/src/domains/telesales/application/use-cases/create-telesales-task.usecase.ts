@@ -44,7 +44,7 @@ export class CreateTelesalesTaskUseCase {
    */
   async execute(
     dto: CreateTelesalesTaskDto,
-    userId: string,
+    userId: string | null,
   ): Promise<TelesalesTaskEntity> {
     return this.dataSource.transaction(async (manager) => {
       const taskRepo = manager.getRepository(TelesalesTaskEntity);
@@ -209,7 +209,7 @@ export class CreateTelesalesTaskUseCase {
 
       // Lấy thông tin user để thêm vào note nếu có
       let userInfo: { fullName?: string; username?: string } | null = null;
-      if (dto.note) {
+      if (dto.note && userId) {
         const user = await userRepo.findOne({
           where: { id: userId },
           select: ["id", "fullName", "username"],
@@ -223,7 +223,8 @@ export class CreateTelesalesTaskUseCase {
       }
 
       // Xử lý notes nếu có note ban đầu
-      const notes = dto.note
+      // Chỉ tạo note nếu có userId (vì createdBy bắt buộc phải có)
+      const notes = dto.note && userId
         ? [
           {
             content: dto.note,
@@ -261,38 +262,40 @@ export class CreateTelesalesTaskUseCase {
         }),
       );
 
-      // Ghi log tạo task
-      const notePreview = dto.note
-        ? dto.note.substring(0, 100) + (dto.note.length > 100 ? "..." : "")
-        : "";
-      const taskCreatedMessage = dto.note
-        ? formatLogMessage(TelesalesTaskLogMessage.TASK_CREATED_WITH_NOTE, {
-          note: notePreview,
-        })
-        : TelesalesTaskLogMessage.TASK_CREATED;
+      // Ghi log tạo task (chỉ ghi nếu có userId)
+      if (userId) {
+        const notePreview = dto.note
+          ? dto.note.substring(0, 100) + (dto.note.length > 100 ? "..." : "")
+          : "";
+        const taskCreatedMessage = dto.note
+          ? formatLogMessage(TelesalesTaskLogMessage.TASK_CREATED_WITH_NOTE, {
+            note: notePreview,
+          })
+          : TelesalesTaskLogMessage.TASK_CREATED;
 
-      await logRepo.save(
-        logRepo.create({
-          taskId: task.id,
-          activityType: TelesalesActivityType.ASSIGNED,
-          userId,
-          description: taskCreatedMessage,
-          toStatusId: statusId || undefined,
-        }),
-      );
-
-      // Nếu có note, ghi log thêm note
-      if (dto.note) {
         await logRepo.save(
           logRepo.create({
             taskId: task.id,
-            activityType: TelesalesActivityType.NOTE_ADDED,
+            activityType: TelesalesActivityType.ASSIGNED,
             userId,
-            description: formatLogMessage(TelesalesTaskLogMessage.NOTE_ADDED, {
-              note: notePreview,
-            }),
+            description: taskCreatedMessage,
+            toStatusId: statusId || undefined,
           }),
         );
+
+        // Nếu có note, ghi log thêm note
+        if (dto.note) {
+          await logRepo.save(
+            logRepo.create({
+              taskId: task.id,
+              activityType: TelesalesActivityType.NOTE_ADDED,
+              userId,
+              description: formatLogMessage(TelesalesTaskLogMessage.NOTE_ADDED, {
+                note: notePreview,
+              }),
+            }),
+          );
+        }
       }
 
       return task;

@@ -82,6 +82,13 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   status: ShipmentStatus;
 
   /**
+   * Thời điểm thay đổi trạng thái lần cuối
+   * Dùng để kiểm soát việc webhook nhận các message update trạng thái bị lệch thời gian
+   */
+  @Column({ type: "timestamptz", nullable: true, name: "status_changed_at" })
+  statusChangedAt?: Date | null;
+
+  /**
    * Thông tin người nhận & địa chỉ giao hàng (JSONB)
    */
   @Column({ type: "jsonb", name: "customer" })

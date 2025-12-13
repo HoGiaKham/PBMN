@@ -9,7 +9,13 @@ import {
 import {
   type UserChatStatisticRequest,
   type UserChatStatisticResponse,
+  type GetGroupsResponse,
+  type GetChannelsResponse,
 } from "../types/UserChatStatistic.type"
+import {
+  type TelesalesTaskStatisticRequest,
+  type TelesalesTaskStatisticResponse,
+} from "../types/TelesalesTaskStatistic.type"
 
 export async function getAdSpendDashboard(
   payload: AdSpendReportRequest,
@@ -118,11 +124,60 @@ export async function getUserChatStatistic(
     toDate: payload.toDate.toISOString().split("T")[0],
   }
 
-  if (payload.userId) {
-    body.userId = payload.userId
+  if (payload.groupId) {
+    body.groupId = payload.groupId
+  }
+
+  if (payload.channelId) {
+    body.channelId = payload.channelId
   }
 
   return httpRequest("/report/user-chat-statistic", {
+    method: "POST",
+    body,
+  })
+}
+
+export async function getGroups(): Promise<GetGroupsResponse> {
+  return httpRequest("/report/user-chat-statistic/groups", {
+    method: "GET",
+  })
+}
+
+export async function getChannels(
+  groupId?: string,
+): Promise<GetChannelsResponse> {
+  const params = new URLSearchParams()
+  if (groupId) {
+    params.append("groupId", groupId)
+  }
+
+  const url = `/report/user-chat-statistic/channels${
+    params.toString() ? `?${params.toString()}` : ""
+  }`
+
+  return httpRequest(url, {
+    method: "GET",
+  })
+}
+
+export async function getTelesalesTaskStatistic(
+  payload: TelesalesTaskStatisticRequest,
+): Promise<TelesalesTaskStatisticResponse> {
+  const body: Record<string, unknown> = {
+    fromDate: payload.fromDate.toISOString().split("T")[0],
+    toDate: payload.toDate.toISOString().split("T")[0],
+  }
+
+  if (payload.groupId) {
+    body.groupId = payload.groupId
+  }
+
+  if (payload.flowId) {
+    body.flowId = payload.flowId
+  }
+
+  return httpRequest("/report/sale/telesales-task", {
     method: "POST",
     body,
   })

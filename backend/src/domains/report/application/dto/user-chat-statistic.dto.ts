@@ -9,7 +9,18 @@ export class UserChatStatisticRequestDto {
 
   @IsOptional()
   @IsString()
-  userId?: string;
+  groupId?: string;
+
+  @IsOptional()
+  @IsString()
+  channelId?: string;
+}
+
+export class ChannelStatisticDto {
+  channelId: string;
+  providerId: string;
+  providerName: string;
+  messageCount: number;
 }
 
 export class UserChatStatisticItemDto {
@@ -17,6 +28,7 @@ export class UserChatStatisticItemDto {
   fullName: string;
   messageCount: number;
   percentage: number;
+  channels?: ChannelStatisticDto[];
 }
 
 export class UserChatStatisticGroupDto {
@@ -24,6 +36,7 @@ export class UserChatStatisticGroupDto {
   groupName: string;
   totalMessages: number;
   users: UserChatStatisticItemDto[];
+  channels?: ChannelStatisticDto[];
 }
 
 export class UserChatStatisticResponseDto {
@@ -32,4 +45,23 @@ export class UserChatStatisticResponseDto {
     toDate: string;
   };
   groups: UserChatStatisticGroupDto[];
+}
+
+export class GroupListItemDto {
+  groupId: string;
+  groupName: string;
+}
+
+export class ChannelListItemDto {
+  channelId: string;
+  providerId: string;
+  providerName: string;
+}
+
+export class GetGroupsResponseDto {
+  groups: GroupListItemDto[];
+}
+
+export class GetChannelsResponseDto {
+  channels: ChannelListItemDto[];
 }

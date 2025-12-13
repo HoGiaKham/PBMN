@@ -111,15 +111,9 @@ export class CreateNewTelesalesTaskUseCase {
       receivedAt,
     };
 
-    if (!assignedUserId) {
-      this.logger.error(
-        "Không có user được assign, userPool: " + JSON.stringify(userPool),
-      );
-      return null;
-    }
-
     // ============================================
     // 4. TẠO TASK MỚI
+    // Cho phép tạo task ngay cả khi không có assignedUserId (assignedUserId có thể là null)
     // ============================================
     const task = await this.createTask.execute(
       {
@@ -136,7 +130,7 @@ export class CreateNewTelesalesTaskUseCase {
         sourceType,
         metadata: taskMetadata,
       },
-      assignedUserId,
+      assignedUserId || null,
     );
 
     // ============================================

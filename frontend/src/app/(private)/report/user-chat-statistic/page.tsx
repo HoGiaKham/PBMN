@@ -1,13 +1,19 @@
 "use client"
 
-import { getUserChatStatistic } from "@/features/report/services/report-service"
+import {
+  getUserChatStatistic,
+  getGroups,
+  getChannels,
+} from "@/features/report/services/report-service"
 import type {
   UserChatStatisticRequest,
   UserChatStatisticResponse,
+  GroupListItem,
+  ChannelListItem,
 } from "@/features/report/types/UserChatStatistic.type"
 import { queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import TimeFilter from "./TimeFilter"
 import UserChatStatisticTable from "./UserChatStatisticTable"
@@ -41,16 +47,46 @@ export default function UserChatStatisticPage() {
   })
   const [selectedToDate, setSelectedToDate] = useState<Date | null>(() => new Date())
   const [selectedGroupId, setSelectedGroupId] = useState<string | null>(null)
+  const [selectedChannelId, setSelectedChannelId] = useState<string | null>(null)
   // Track checked users: Map<groupId, Set<userId>>
   const [checkedUsers, setCheckedUsers] = useState<Map<string, Set<string>>>(new Map())
+
+  // Load groups
+  const { data: groupsData } = useQuery({
+    queryKey: ["report", "user-chat-statistic", "groups"],
+    ...queryClientParams,
+    queryFn: async () => getGroups(),
+  })
+
+  // Load channels based on selected group
+  const { data: channelsData } = useQuery({
+    queryKey: ["report", "user-chat-statistic", "channels", selectedGroupId || "all"],
+    enabled: Boolean(selectedGroupId),
+    ...queryClientParams,
+    queryFn: async () => getChannels(selectedGroupId || undefined),
+  })
+
+  // Set first group as selected when groups load
+  useEffect(() => {
+    if (groupsData && groupsData.groups.length > 0 && !selectedGroupId) {
+      setSelectedGroupId(groupsData.groups[0].groupId)
+    }
+  }, [groupsData, selectedGroupId])
+
+  // Reset channel when group changes
+  useEffect(() => {
+    setSelectedChannelId(null)
+  }, [selectedGroupId])
 
   const reportParams = useMemo<UserChatStatisticRequest | null>(() => {
     if (!selectedFromDate || !selectedToDate) return null
     return {
       fromDate: selectedFromDate,
       toDate: selectedToDate,
+      groupId: selectedGroupId || undefined,
+      channelId: selectedChannelId || undefined,
     }
-  }, [selectedFromDate, selectedToDate])
+  }, [selectedFromDate, selectedToDate, selectedGroupId, selectedChannelId])
 
   const { data, isLoading, error } = useQuery<UserChatStatisticResponse | null>({
     queryKey: reportParams
@@ -59,7 +95,8 @@ export default function UserChatStatisticPage() {
           "user-chat-statistic",
           reportParams.fromDate.toISOString(),
           reportParams.toDate.toISOString(),
-          reportParams.userId ?? "all-users",
+          reportParams.groupId || "all-groups",
+          reportParams.channelId || "all-channels",
         ]
       : ["report", "user-chat-statistic", "no-params"],
     enabled: Boolean(reportParams),
@@ -79,10 +116,6 @@ export default function UserChatStatisticPage() {
   // Set selected group khi data load xong và init checked users
   useMemo(() => {
     if (data && data.groups && data.groups.length > 0) {
-      if (!selectedGroupId) {
-        setSelectedGroupId(data.groups[0].groupId)
-      }
-
       // Initialize checked users - tất cả user đều checked mặc định
       setCheckedUsers((prevCheckedUsers) => {
         const newCheckedUsers = new Map(prevCheckedUsers)
@@ -95,7 +128,7 @@ export default function UserChatStatisticPage() {
         return newCheckedUsers
       })
     }
-  }, [data, selectedGroupId])
+  }, [data])
 
   const selectedGroup = useMemo(() => {
     if (!data || !selectedGroupId) return null
@@ -183,7 +216,7 @@ export default function UserChatStatisticPage() {
     <div className="w-full">
       {/* Header với filter */}
       <div className="border-b border-line bg-white px-4 py-content shadow">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-100 text-indigo-600">
               <LuMessageSquare className="h-5 w-5" />
@@ -204,45 +237,53 @@ export default function UserChatStatisticPage() {
             onTimeRangeChange={handleTimeRangeChange}
           />
         </div>
+
+        {/* Filter Group and Channel */}
+        <div className="flex items-center gap-4">
+          {/* Group Filter */}
+          <div className="flex items-center gap-2">
+            <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
+              Nhóm:
+            </label>
+            <select
+              value={selectedGroupId || ""}
+              onChange={(e) => setSelectedGroupId(e.target.value || null)}
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-w-[200px]"
+            >
+              <option value="">Tất cả nhóm</option>
+              {groupsData?.groups.map((group) => (
+                <option key={group.groupId} value={group.groupId}>
+                  {group.groupName}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Channel Filter */}
+          <div className="flex items-center gap-2">
+            <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
+              Kênh:
+            </label>
+            <select
+              value={selectedChannelId || ""}
+              onChange={(e) => setSelectedChannelId(e.target.value || null)}
+              disabled={!selectedGroupId || !channelsData}
+              className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 min-w-[200px] disabled:bg-gray-100 disabled:cursor-not-allowed"
+            >
+              <option value="">Tất cả kênh</option>
+              {channelsData?.channels.map((channel) => (
+                <option key={channel.channelId} value={channel.channelId}>
+                  {channel.providerName}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
-      <div className="flex h-[calc(100vh-var(--header-height)-80px)] bg-slate-50">
-        {/* Sidebar - Danh sách groups */}
-        {data && data.groups && data.groups.length > 0 && (
-          <div className="w-64 border-r border-line bg-white overflow-y-auto">
-            <div className="p-4 border-b border-line">
-              <h2 className="text-sm font-semibold text-gray-700">Danh sách nhóm</h2>
-            </div>
-            <div className="p-2">
-              {data.groups.map((group) => (
-                <button
-                  key={group.groupId}
-                  type="button"
-                  onClick={() => setSelectedGroupId(group.groupId)}
-                  className={clsx(
-                    "w-full text-left px-4 py-3 rounded-lg text-sm font-medium transition-colors mb-1",
-                    selectedGroupId === group.groupId
-                      ? "bg-indigo-600 text-white"
-                      : "text-gray-700 hover:bg-gray-100",
-                  )}
-                >
-                  <div className="font-semibold">{group.groupName}</div>
-                  <div
-                    className={clsx(
-                      "text-xs mt-1",
-                      selectedGroupId === group.groupId ? "text-indigo-100" : "text-gray-500",
-                    )}
-                  >
-                    {group.totalMessages.toLocaleString("vi-VN")} tin nhắn
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Main Content */}
-        <div className="flex-1 overflow-y-auto">
+      {/* Main Content */}
+      <div className="bg-slate-50">
+        <div className="overflow-y-auto">
           <div className="space-y-4 p-content">
             {/* Selected Group Content */}
             {filteredGroupData && (

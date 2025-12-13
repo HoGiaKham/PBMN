@@ -1,4 +1,4 @@
-import { Body, Controller, Post, UseGuards } from "@nestjs/common";
+import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import {
@@ -13,7 +13,16 @@ import { GetStatisticUserChatUseCase } from "../../application/use-cases/get-sta
 import {
   UserChatStatisticRequestDto,
   UserChatStatisticResponseDto,
+  GetGroupsResponseDto,
+  GetChannelsResponseDto,
 } from "../../application/dto/user-chat-statistic.dto";
+import { GetGroupsUseCase } from "../../application/use-cases/get-groups.usecase";
+import { GetChannelsUseCase } from "../../application/use-cases/get-channels.usecase";
+import { GetTelesalesTaskStatisticUseCase } from "../../application/use-cases/get-telesales-task-statistic.usecase";
+import {
+  TelesalesTaskStatisticRequestDto,
+  TelesalesTaskStatisticResponseDto,
+} from "../../application/dto/telesales-task-statistic.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("report")
@@ -21,6 +30,9 @@ export class ReportController {
   constructor(
     private readonly reportService: ReportService,
     private readonly getStatisticUserChatUseCase: GetStatisticUserChatUseCase,
+    private readonly getGroupsUseCase: GetGroupsUseCase,
+    private readonly getChannelsUseCase: GetChannelsUseCase,
+    private readonly getTelesalesTaskStatisticUseCase: GetTelesalesTaskStatisticUseCase,
   ) {}
 
   /**
@@ -91,5 +103,39 @@ export class ReportController {
     @Body() body: UserChatStatisticRequestDto,
   ): Promise<UserChatStatisticResponseDto> {
     return this.getStatisticUserChatUseCase.execute(currentUserId, body);
+  }
+
+  /**
+   * Lấy danh sách groups mà user tham gia
+   * GET /report/user-chat-statistic/groups
+   */
+  @Get("user-chat-statistic/groups")
+  async getGroups(
+    @CurrentUserId() currentUserId: string,
+  ): Promise<GetGroupsResponseDto> {
+    return this.getGroupsUseCase.execute(currentUserId);
+  }
+
+  /**
+   * Lấy danh sách channels theo group
+   * GET /report/user-chat-statistic/channels?groupId=xxx
+   */
+  @Get("user-chat-statistic/channels")
+  async getChannels(
+    @CurrentUserId() currentUserId: string,
+    @Query("groupId") groupId?: string,
+  ): Promise<GetChannelsResponseDto> {
+    return this.getChannelsUseCase.execute(currentUserId, groupId);
+  }
+
+  /**
+   * Lấy thống kê tác nghiệp telesales task theo group, flow và user
+   * POST /report/sale/telesales-task
+   */
+  @Post("sale/telesales-task")
+  async getTelesalesTaskStatistic(
+    @Body() body: TelesalesTaskStatisticRequestDto,
+  ): Promise<TelesalesTaskStatisticResponseDto> {
+    return this.getTelesalesTaskStatisticUseCase.execute(body);
   }
 }

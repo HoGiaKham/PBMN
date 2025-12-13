@@ -10,6 +10,13 @@ import { User } from "../users/entities/user.entity";
 import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
 import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
 import { GetStatisticUserChatUseCase } from "./application/use-cases/get-statistic-user-chat.usecase";
+import { AccountChannel } from "../channels/entities/account-channel.entity";
+import { Channel } from "../channels/entities/channel.entity";
+import { GetGroupsUseCase } from "./application/use-cases/get-groups.usecase";
+import { GetChannelsUseCase } from "./application/use-cases/get-channels.usecase";
+import { GetTelesalesTaskStatisticUseCase } from "./application/use-cases/get-telesales-task-statistic.usecase";
+import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
+import { TelesalesFlowAssignmentEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment.entity";
 
 @Module({
   imports: [
@@ -20,11 +27,21 @@ import { GetStatisticUserChatUseCase } from "./application/use-cases/get-statist
       User,
       UserGroupMemberEntity,
       UserGroupEntity,
+      AccountChannel,
+      Channel,
+      TelesalesTaskEntity,
+      TelesalesFlowAssignmentEntity,
     ]),
     ProducersModule,
   ],
   controllers: [ReportController],
-  providers: [ReportService, GetStatisticUserChatUseCase],
+  providers: [
+    ReportService,
+    GetStatisticUserChatUseCase,
+    GetGroupsUseCase,
+    GetChannelsUseCase,
+    GetTelesalesTaskStatisticUseCase,
+  ],
   exports: [ReportService],
 })
 export class ReportModule {}

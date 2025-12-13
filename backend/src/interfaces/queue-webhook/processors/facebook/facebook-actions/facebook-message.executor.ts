@@ -46,7 +46,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly createOrUpdateConversationUseCase: CreateOrUpdateConversationUseCase,
     private readonly upsertConversationUseCase: UpsertConversationUseCase,
     private readonly updateConversationBatchUseCase: UpdateConversationBatchUseCase,
-  ) {}
+  ) { }
 
   /**
    * Luồng xử lý chính cho Facebook Message Webhook:
@@ -79,6 +79,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       // Executor nhận trực tiếp 1 messaging item từ handler
       const messaging = payload?.messaging;
       const entryId = payload?.entryId;
+      const webhookLogId = payload?.webhookLogId;
 
       if (!messaging) {
         return {
@@ -98,7 +99,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
       // Xử lý một message đơn lẻ
       // Metadata được set trực tiếp vào object được truyền vào
-      const result = await this.processMessage(messaging, entryId, metadata);
+      const result = await this.processMessage(messaging, entryId, metadata, webhookLogId);
 
       if (result.success) {
         return {
@@ -176,6 +177,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     msg: any,
     entryId: string,
     metadata: Record<string, any>,
+    webhookLogId?: string,
   ): Promise<{ success: boolean }> {
     const clientId = process.env.FACEBOOK_CLIENT_ID;
     if (
@@ -222,6 +224,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     metadata.channelId = channel.id;
     metadata.direction = direction;
     metadata.startTime = Date.now();
+    metadata.webhookLogId = webhookLogId;
 
     // Bước 4: Tìm conversation hiện có hoặc tạo mới nếu chưa tồn tại
     // Metadata được set trực tiếp vào object được truyền vào
@@ -292,13 +295,13 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       attachments: normalizedAttachments,
       templates: referral
         ? [
-            {
-              type: "referral",
-              adId: referral.ad_id,
-              source: referral.source,
-              postId: referral.ads_context_data?.post_id,
-            },
-          ]
+          {
+            type: "referral",
+            adId: referral.ad_id,
+            source: referral.source,
+            postId: referral.ads_context_data?.post_id,
+          },
+        ]
         : null,
       sentAt: date,
       direction: direction,
@@ -337,6 +340,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       // Telesale task handler sẽ kiểm tra task đã hoàn tất hay chưa để quyết định tạo mới hay update
       try {
         await this.telesaleProducer.enqueueTelesaleTask({
+          webhookLogId: metadata.webhookLogId,
           allPhoneNumbers, // Tất cả số điện thoại trong conversation (để merge với task hiện có nếu có)
           newPhoneNumbers: extractedPhoneNumbers, // Số điện thoại được trích xuất từ text hiện tại
           sourceType: TelesalesTaskSourceType.FACEBOOK_PAGE, // Bắt buộc
@@ -353,10 +357,27 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
             receivedAt: date.toISOString(),
           },
         });
+
+        // Thêm thông tin về việc enqueue telesale task vào metadata để log
+        if (!metadata.telesaleTask) {
+          metadata.telesaleTask = {};
+        }
+        metadata.telesaleTask.enqueued = true;
+        metadata.telesaleTask.phoneCount = extractedPhoneNumbers.length;
+        metadata.telesaleTask.phoneNumbers = extractedPhoneNumbers.map(
+          (p) => p.national || p.international || p.raw,
+        );
+        metadata.telesaleTask.webhookLogId = metadata.webhookLogId;
       } catch (error: any) {
         this.logger.error(
           `Failed to enqueue telesale task job: ${error.message}`,
         );
+        // Thêm thông tin lỗi vào metadata
+        if (!metadata.telesaleTask) {
+          metadata.telesaleTask = {};
+        }
+        metadata.telesaleTask.enqueued = false;
+        metadata.telesaleTask.error = error.message;
         // Không throw error để không làm gián đoạn xử lý message
       }
     }

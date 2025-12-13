@@ -6,6 +6,7 @@ import { JOBS } from "src/shared/value-objects/queue.constants";
 import { PrepareTelesalesTaskDataUseCase } from "src/domains/telesales/application/use-cases/prepare-telesales-task-data.usecase";
 import { UpdateExistingTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/update-existing-telesales-task.usecase";
 import { CreateNewTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-new-telesales-task.usecase";
+import { WebhookService } from "src/domains/webhook/webhook.service";
 
 @Injectable()
 export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
@@ -17,6 +18,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     private readonly prepareTaskData: PrepareTelesalesTaskDataUseCase,
     private readonly updateExistingTask: UpdateExistingTelesalesTaskUseCase,
     private readonly createNewTask: CreateNewTelesalesTaskUseCase,
+    private readonly webhookService: WebhookService,
   ) {}
 
   /**
@@ -28,9 +30,33 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
    * 3. Nếu không có existing task -> Tạo task mới
    */
   async handle(job: Job<TelesaleTaskJob>) {
+    const { data } = job;
+    const { webhookLogId } = data;
+    const startTime = Date.now();
+    
+    // Lấy webhook log trước khi xử lý để merge metadata sau
+    let webhookLog: any = null;
+    if (webhookLogId) {
+      try {
+        webhookLog = await this.webhookService.getWebhookLogById(webhookLogId);
+      } catch (error: any) {
+        this.logger.warn(`Failed to get webhook log ${webhookLogId}: ${error.message}`);
+      }
+    }
+
+    // Khởi tạo metadata object cho telesales-executor
+    const telesalesExecutorMetadata: Record<string, any> = {
+      startTime,
+      webhookLogId,
+      jobData: {
+        allPhoneNumbers: data.allPhoneNumbers,
+        newPhoneNumbers: data.newPhoneNumbers,
+        sourceType: data.sourceType,
+        metadata: data.metadata,
+      },
+    };
+    
     try {
-      const { data } = job;
-      this.logger.debug(`Telesale task job started: ${JSON.stringify(data)}`);
 
       // ============================================
       // STEP 1: CHUẨN BỊ VÀ VALIDATE DỮ LIỆU
@@ -65,6 +91,41 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         duplicatePhoneDifferentFlow,
         hasOrder,
       } = preparedData;
+
+      // Log thông tin prepared data vào metadata
+      telesalesExecutorMetadata.preparedData = {
+        lastPhone,
+        allPhones,
+        senderName,
+        conversationId,
+        psid,
+        customerId: customer?.id,
+        customerName: customer?.name,
+        isOldCustomer,
+        existingTaskId: existingTask?.id,
+        existingTaskStatusId: existingTask?.statusId,
+        existingTaskAssignedUserId: existingTask?.assignedUserId,
+        flowId: userPool?.flow?.id,
+        flowName: userPool?.flow?.name,
+        preferredAssignedUserId,
+        duplicatePhoneSameChannel,
+        duplicatePhoneDifferentChannel,
+        duplicatePhoneSameFlow,
+        duplicatePhoneDifferentFlow,
+        hasOrder,
+        userPool: {
+          targetUserIds: userPool?.targetUserIds || [],
+          targetUserIdsCount: userPool?.targetUserIds?.length || 0,
+          roundRobinKey: userPool?.roundRobinKey || null,
+          eligibleGroupIds: userPool?.eligibleGroupIds || [],
+          initialStatusResult: userPool?.initialStatusResult
+            ? {
+                statusId: userPool.initialStatusResult.statusId,
+                groupTypes: userPool.initialStatusResult.groupTypes || [],
+              }
+            : null,
+        },
+      };
 
       // Merge metadata từ existing task và job metadata
       const mergedMetadata = {
@@ -105,6 +166,21 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
           `Updated telesale task ${updatedTask.id} for conversation ${conversationId || psid}, phone updated to ${lastPhone}`,
         );
 
+        // Log kết quả update vào metadata
+        telesalesExecutorMetadata.endTime = Date.now();
+        telesalesExecutorMetadata.duration = telesalesExecutorMetadata.endTime - startTime;
+        telesalesExecutorMetadata.success = true;
+        telesalesExecutorMetadata.action = "updated";
+        telesalesExecutorMetadata.taskId = updatedTask.id;
+        telesalesExecutorMetadata.result = {
+          taskId: updatedTask.id,
+          phone: lastPhone,
+          phones: allPhones,
+        };
+
+        // Update webhook log với metadata
+        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, telesalesExecutorMetadata);
+
         return {
           ok: true,
           result: {
@@ -114,6 +190,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
             metadata: {
               phone: lastPhone,
               phones: allPhones,
+              webhookLogId,
             },
           },
         };
@@ -142,6 +219,22 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
             `Không có task được tạo cho ${conversationId || psid}, phone ${lastPhone}`,
           );
 
+          // Log kết quả không tạo được task vào metadata
+          telesalesExecutorMetadata.endTime = Date.now();
+          telesalesExecutorMetadata.duration = telesalesExecutorMetadata.endTime - startTime;
+          telesalesExecutorMetadata.success = false;
+          telesalesExecutorMetadata.action = "created";
+          telesalesExecutorMetadata.taskId = null;
+          telesalesExecutorMetadata.error = "Task không được tạo (không có user pool hoặc điều kiện không thỏa mãn)";
+          telesalesExecutorMetadata.result = {
+            taskId: null,
+            phone: lastPhone,
+            phones: allPhones,
+          };
+
+          // Update webhook log với metadata
+          await this.updateWebhookLogMetadata(webhookLogId, webhookLog, telesalesExecutorMetadata);
+
           return {
             ok: true,
             result: {
@@ -151,6 +244,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
               metadata: {
                 phone: lastPhone,
                 phones: allPhones,
+                webhookLogId,
               },
             },
           };
@@ -159,6 +253,23 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         this.logger.log(
           `Created telesale task ${task.id} for conversation ${conversationId || psid}, phone ${lastPhone}${task.assignedUserId ? `, assigned to user ${task.assignedUserId}` : ", no assigned user"}`,
         );
+
+        // Log kết quả tạo task thành công vào metadata
+        telesalesExecutorMetadata.endTime = Date.now();
+        telesalesExecutorMetadata.duration = telesalesExecutorMetadata.endTime - startTime;
+        telesalesExecutorMetadata.success = true;
+        telesalesExecutorMetadata.action = "created";
+        telesalesExecutorMetadata.taskId = task.id;
+        telesalesExecutorMetadata.taskAssignedUserId = task.assignedUserId;
+        telesalesExecutorMetadata.result = {
+          taskId: task.id,
+          phone: lastPhone,
+          phones: allPhones,
+          assignedUserId: task.assignedUserId,
+        };
+
+        // Update webhook log với metadata
+        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, telesalesExecutorMetadata);
 
         return {
           ok: true,
@@ -169,6 +280,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
             metadata: {
               phone: lastPhone,
               phones: allPhones,
+              webhookLogId,
             },
           },
         };
@@ -178,13 +290,69 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         `Telesale task job error - ${error.message}`,
         error.stack,
       );
+
+      // Log lỗi vào metadata
+      telesalesExecutorMetadata.endTime = Date.now();
+      telesalesExecutorMetadata.duration = telesalesExecutorMetadata.endTime - startTime;
+      telesalesExecutorMetadata.success = false;
+      telesalesExecutorMetadata.error = true;
+      telesalesExecutorMetadata.errorMessage = error.message;
+      telesalesExecutorMetadata.errorStack = error.stack;
+
+      // Update webhook log với metadata lỗi
+      await this.updateWebhookLogMetadata(webhookLogId, webhookLog, telesalesExecutorMetadata);
+
       return {
         ok: false,
         error: error.message,
         metadata: {
           errorStack: error.stack,
+          webhookLogId: data.webhookLogId,
         },
       };
+    }
+  }
+
+  /**
+   * Helper method để update webhook log metadata
+   * Merge metadata hiện có với telesales-executor metadata
+   */
+  private async updateWebhookLogMetadata(
+    webhookLogId: string | undefined,
+    webhookLog: any,
+    telesalesExecutorMetadata: Record<string, any>,
+  ): Promise<void> {
+    if (!webhookLogId) {
+      return;
+    }
+
+    try {
+      // Lấy metadata hiện tại từ webhook log
+      const currentMetadata = webhookLog?.metadata || {
+        events: [],
+        descriptions: [],
+        isError: false,
+        errors: [],
+        executorMetadata: {},
+      };
+
+      // Đảm bảo executorMetadata là object
+      if (!currentMetadata.executorMetadata) {
+        currentMetadata.executorMetadata = {};
+      }
+
+      // Thêm telesales-executor metadata vào executorMetadata
+      currentMetadata.executorMetadata["telesales-executor"] = telesalesExecutorMetadata;
+
+      // Update webhook log
+      await this.webhookService.updateWebhookLog(webhookLogId, {
+        metadata: currentMetadata,
+      });
+    } catch (error: any) {
+      this.logger.warn(
+        `Failed to update webhook log metadata: ${error.message}`,
+      );
+      // Không throw error để không làm gián đoạn flow chính
     }
   }
 }

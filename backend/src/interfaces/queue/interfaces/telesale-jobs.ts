@@ -7,6 +7,7 @@ import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helpe
  * Cấu trúc gần với TelesalesTaskEntity để dễ dàng map sang DTO
  */
 export interface TelesaleTaskJob {
+  webhookLogId?: string; // Webhook log ID để tracking
   // Thông tin từ Facebook message (bắt buộc)
   // channelId, providerId, providerName, text, conversationId, senderName, psid đã có trong metadata
   allPhoneNumbers: PhoneNumberVariants; // Tất cả số điện thoại (cả mới và cũ) với đầy đủ định dạng (international, national, raw)

@@ -10,6 +10,9 @@ import {
   UserChatStatisticRequestDto,
   UserChatStatisticResponseDto,
 } from "../dto/user-chat-statistic.dto";
+import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
+import { Channel } from "src/domains/channels/entities/channel.entity";
+import { UserGroupRole } from "src/shared/enums/user-group.enums";
 
 @Injectable()
 export class GetStatisticUserChatUseCase {
@@ -22,6 +25,10 @@ export class GetStatisticUserChatUseCase {
     private readonly userGroupMemberRepo: Repository<UserGroupMemberEntity>,
     @InjectRepository(UserGroupEntity)
     private readonly userGroupRepo: Repository<UserGroupEntity>,
+    @InjectRepository(AccountChannel)
+    private readonly accountChannelRepo: Repository<AccountChannel>,
+    @InjectRepository(Channel)
+    private readonly channelRepo: Repository<Channel>,
   ) {}
 
   async execute(
@@ -49,7 +56,6 @@ export class GetStatisticUserChatUseCase {
     });
 
     if (userGroups.length === 0) {
-      // Nếu user không tham gia group nào, trả về empty groups
       return {
         range: {
           fromDate: formatDateToYMD(start),
@@ -59,68 +65,121 @@ export class GetStatisticUserChatUseCase {
       };
     }
 
-    const groupIds = userGroups.map((ug) => ug.groupId);
+    const allowedGroupIds = userGroups.map((ug) => ug.groupId);
 
-    // Lấy thông tin các group
-    const groups = await this.userGroupRepo.find({
-      where: { id: In(groupIds) },
-      select: ["id", "name"],
-    });
+    // Filter theo groupId nếu có
+    const targetGroupIds = payload.groupId
+      ? [payload.groupId].filter((id) => allowedGroupIds.includes(id))
+      : allowedGroupIds;
 
-    const groupMap = new Map(groups.map((g) => [g.id, g.name]));
-
-    // Lấy tất cả user trong các group mà current user tham gia
-    const allGroupMembers = await this.userGroupMemberRepo.find({
-      where: { groupId: In(groupIds) },
-      select: ["groupId", "userId"],
-    });
-
-    // Tạo map: userId -> [groupId1, groupId2, ...]
-    const userToGroupsMap = new Map<string, string[]>();
-    allGroupMembers.forEach((member) => {
-      const userId = member.userId;
-      const groupId = member.groupId;
-      if (!userToGroupsMap.has(userId)) {
-        userToGroupsMap.set(userId, []);
-      }
-      userToGroupsMap.get(userId)!.push(groupId);
-    });
-
-    // Lấy tất cả userIds duy nhất
-    const allUserIds = Array.from(userToGroupsMap.keys());
-
-    if (allUserIds.length === 0) {
+    if (targetGroupIds.length === 0) {
       return {
         range: {
           fromDate: formatDateToYMD(start),
           toDate: formatDateToYMD(end),
         },
-        groups: groupIds.map((groupId) => ({
+        groups: [],
+      };
+    }
+
+    // Lấy thông tin các group
+    const groups = await this.userGroupRepo.find({
+      where: { id: In(targetGroupIds) },
+      select: ["id", "name"],
+    });
+
+    const groupMap = new Map(groups.map((g) => [g.id, g.name]));
+
+    // Lấy tất cả user trong các group, CHỈ lấy member và leader (không lấy manager)
+    const allGroupMembers = await this.userGroupMemberRepo.find({
+      where: {
+        groupId: In(targetGroupIds),
+        role: In([UserGroupRole.MEMBER, UserGroupRole.LEAD]),
+      },
+      select: ["groupId", "userId", "role"],
+    });
+
+    if (allGroupMembers.length === 0) {
+      return {
+        range: {
+          fromDate: formatDateToYMD(start),
+          toDate: formatDateToYMD(end),
+        },
+        groups: targetGroupIds.map((groupId) => ({
           groupId,
           groupName: groupMap.get(groupId) || `Group ${groupId}`,
           totalMessages: 0,
           users: [],
+          channels: [],
         })),
       };
     }
 
-    // Tính thống kê tổng cho tất cả users (một lần duy nhất)
-    const allStatistics = await this.getStatisticsForUsers(
+    // Lấy tất cả userIds duy nhất
+    const allUserIds = Array.from(
+      new Set(allGroupMembers.map((m) => m.userId)),
+    );
+
+    // Lấy các channel mà các user này join vào (unique)
+    const accountChannels = await this.accountChannelRepo.find({
+      where: { userId: In(allUserIds) },
+      select: ["channelId", "userId"],
+    });
+
+    const userChannelMap = new Map<string, Set<string>>();
+    accountChannels.forEach((ac) => {
+      if (!userChannelMap.has(ac.userId)) {
+        userChannelMap.set(ac.userId, new Set());
+      }
+      userChannelMap.get(ac.userId)!.add(ac.channelId);
+    });
+
+    // Lấy unique channel IDs
+    const allChannelIds = Array.from(
+      new Set(accountChannels.map((ac) => ac.channelId)),
+    );
+
+    // Filter theo channelId nếu có
+    const targetChannelIds = payload.channelId
+      ? [payload.channelId].filter((id) => allChannelIds.includes(id))
+      : allChannelIds;
+
+    // Lấy thông tin channels
+    const channels =
+      targetChannelIds.length > 0
+        ? await this.channelRepo.find({
+            where: { id: In(targetChannelIds) },
+            select: ["id", "providerId", "providerName"],
+          })
+        : [];
+
+    const channelMap = new Map(
+      channels.map((c) => [c.id, { providerId: c.providerId, providerName: c.providerName }]),
+    );
+
+    // Tính message statistics cho mỗi user và channel
+    const messageStats = await this.getMessageStatistics(
       allUserIds,
+      targetChannelIds,
       start,
       end,
     );
 
-    // Tạo map: userId -> { messageCount, fullName }
-    const userStatsMap = new Map(
-      allStatistics.users.map((u) => [
-        u.userId,
-        { messageCount: u.messageCount, fullName: u.fullName },
-      ]),
+    // Lấy thông tin user để có fullName
+    const users =
+      allUserIds.length > 0
+        ? await this.userRepo.find({
+            where: { id: In(allUserIds) },
+            select: ["id", "fullName"],
+          })
+        : [];
+
+    const userMap = new Map(
+      users.map((u) => [u.id, u.fullName || `User ${u.id}`]),
     );
 
     // Tính toán thống kê cho từng group
-    const groupStatistics = groupIds.map((groupId) => {
+    const groupStatistics = targetGroupIds.map((groupId) => {
       // Lấy tất cả user trong group này
       const groupUserIds = allGroupMembers
         .filter((m) => m.groupId === groupId)
@@ -132,21 +191,87 @@ export class GetStatisticUserChatUseCase {
           groupName: groupMap.get(groupId) || `Group ${groupId}`,
           totalMessages: 0,
           users: [],
+          channels: [],
         };
       }
 
-      // Lấy thống kê của các user trong group này
+      // Lấy unique channels của group này (từ các user trong group)
+      const groupChannelIds = new Set<string>();
+      groupUserIds.forEach((userId) => {
+        const userChannels = userChannelMap.get(userId);
+        if (userChannels) {
+          userChannels.forEach((channelId) => {
+            if (targetChannelIds.includes(channelId)) {
+              groupChannelIds.add(channelId);
+            }
+          });
+        }
+      });
+
+      // Tính channel statistics cho group
+      const groupChannelStats = Array.from(groupChannelIds).map((channelId) => {
+        const channelInfo = channelMap.get(channelId);
+        if (!channelInfo) {
+          return null;
+        }
+
+        // Tính tổng message count của channel trong group này
+        let channelMessageCount = 0;
+        groupUserIds.forEach((userId) => {
+          const key = `${userId}:${channelId}`;
+          channelMessageCount += messageStats.get(key) || 0;
+        });
+
+        return {
+          channelId,
+          providerId: channelInfo.providerId,
+          providerName: channelInfo.providerName,
+          messageCount: channelMessageCount,
+        };
+      }).filter((c): c is NonNullable<typeof c> => c !== null);
+
+      // Tính user statistics với channel details
       const groupUsers = groupUserIds
         .map((userId) => {
-          const stats = userStatsMap.get(userId);
-          if (!stats) return null;
+          const fullName = userMap.get(userId) || `User ${userId}`;
+          
+          // Tính tổng message count của user (trong các channel được filter)
+          let totalUserMessages = 0;
+          const userChannelStats: Array<{
+            channelId: string;
+            providerId: string;
+            providerName: string;
+            messageCount: number;
+          }> = [];
+
+          const userChannels = userChannelMap.get(userId) || new Set();
+          userChannels.forEach((channelId) => {
+            if (targetChannelIds.includes(channelId)) {
+              const key = `${userId}:${channelId}`;
+              const count = messageStats.get(key) || 0;
+              if (count > 0) {
+                const channelInfo = channelMap.get(channelId);
+                if (channelInfo) {
+                  userChannelStats.push({
+                    channelId,
+                    providerId: channelInfo.providerId,
+                    providerName: channelInfo.providerName,
+                    messageCount: count,
+                  });
+                  totalUserMessages += count;
+                }
+              }
+            }
+          });
+
           return {
             userId,
-            fullName: stats.fullName,
-            messageCount: stats.messageCount,
+            fullName,
+            messageCount: totalUserMessages,
+            channels: userChannelStats,
           };
         })
-        .filter((u): u is NonNullable<typeof u> => u !== null);
+        .filter((u) => u.messageCount > 0);
 
       // Tính tổng số tin nhắn của group
       const totalMessages = groupUsers.reduce(
@@ -164,15 +289,20 @@ export class GetStatisticUserChatUseCase {
             fullName: user.fullName,
             messageCount: user.messageCount,
             percentage: Number(percentage.toFixed(2)),
+            channels: user.channels,
           };
         })
         .sort((a, b) => b.messageCount - a.messageCount);
+
+      // Sort channels by message count descending
+      groupChannelStats.sort((a, b) => b.messageCount - a.messageCount);
 
       return {
         groupId,
         groupName: groupMap.get(groupId) || `Group ${groupId}`,
         totalMessages,
         users: usersWithPercentage,
+        channels: groupChannelStats,
       };
     });
 
@@ -185,91 +315,43 @@ export class GetStatisticUserChatUseCase {
     };
   }
 
-  private async getStatisticsForUsers(
-    allowedUserIds: string[],
+  private async getMessageStatistics(
+    userIds: string[],
+    channelIds: string[],
     start: Date,
     end: Date,
-  ): Promise<{
-    totalMessages: number;
-    users: Array<{
-      userId: string;
-      fullName: string;
-      messageCount: number;
-      percentage: number;
-    }>;
-  }> {
-    // Query để đếm số tin nhắn theo internal_user_id, chỉ lấy của các user trong danh sách allowed
+  ): Promise<Map<string, number>> {
+    if (userIds.length === 0 || channelIds.length === 0) {
+      return new Map();
+    }
+
+    // Query để đếm số tin nhắn theo internal_user_id và channel_id
     const qb = this.messageRepo
       .createQueryBuilder("message")
       .select("message.internalUserId", "userId")
+      .addSelect("message.channelId", "channelId")
       .addSelect("COUNT(message.id)", "messageCount")
       .where("message.fromInternal = :fromInternal", { fromInternal: true })
       .andWhere("message.internalUserId IS NOT NULL")
-      .andWhere("message.internalUserId IN (:...allowedUserIds)", {
-        allowedUserIds,
-      })
+      .andWhere("message.internalUserId IN (:...userIds)", { userIds })
+      .andWhere("message.channelId IN (:...channelIds)", { channelIds })
       .andWhere("message.createdAt >= :start", { start })
       .andWhere("message.createdAt <= :end", { end })
-      .groupBy("message.internalUserId");
+      .groupBy("message.internalUserId")
+      .addGroupBy("message.channelId");
 
     const results = await qb.getRawMany<{
       userId: string;
+      channelId: string;
       messageCount: string;
     }>();
 
-    if (results.length === 0) {
-      return {
-        totalMessages: 0,
-        users: [],
-      };
-    }
+    const statsMap = new Map<string, number>();
+    results.forEach((row) => {
+      const key = `${row.userId}:${row.channelId}`;
+      statsMap.set(key, parseInt(row.messageCount || "0", 10));
+    });
 
-    // Tính tổng số tin nhắn
-    const totalMessages = results.reduce(
-      (sum, row) => sum + parseInt(row.messageCount || "0", 10),
-      0,
-    );
-
-    if (totalMessages === 0) {
-      return {
-        totalMessages: 0,
-        users: [],
-      };
-    }
-
-    // Lấy thông tin user để có fullName
-    const userIds = results.map((r) => r.userId);
-    const users =
-      userIds.length > 0
-        ? await this.userRepo.find({
-            where: { id: In(userIds) },
-            select: ["id", "fullName"],
-          })
-        : [];
-
-    const userMap = new Map(
-      users.map((u) => [u.id, u.fullName || `User ${u.id}`]),
-    );
-
-    // Tính phần trăm và format kết quả
-    const usersData = results
-      .map((row) => {
-        const messageCount = parseInt(row.messageCount || "0", 10);
-        const percentage =
-          totalMessages > 0 ? (messageCount / totalMessages) * 100 : 0;
-
-        return {
-          userId: row.userId,
-          fullName: userMap.get(row.userId) || `User ${row.userId}`,
-          messageCount,
-          percentage: Number(percentage.toFixed(2)),
-        };
-      })
-      .sort((a, b) => b.messageCount - a.messageCount);
-
-    return {
-      totalMessages,
-      users: usersData,
-    };
+    return statsMap;
   }
 }

@@ -60,22 +60,22 @@ function getRequiredPermission(pathname: string): string | null {
   return null
 }
 
-function extractUsername(token?: string): string | null {
-  if (!token) return null
-  try {
-    const decoded = decodeJwt(token)
-    return (decoded.username as string) || (decoded.sub as string) || null
-  } catch {
-    return null
-  }
-}
+// function extractUsername(token?: string): string | null {
+//   if (!token) return null
+//   try {
+//     const decoded = decodeJwt(token)
+//     return (decoded.username as string) || (decoded.sub as string) || null
+//   } catch {
+//     return null
+//   }
+// }
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
   const token = request.cookies.get("auth_token")?.value
 
-  const username = extractUsername(token)
-  console.log(`[Proxy] ${pathname} - ${username ?? "null"}`)
+  // const username = extractUsername(token)
+  // console.log(`[Proxy] ${pathname} - ${username ?? "null"}`)
 
   /** PUBLIC ROUTES */
   if (isPublic(pathname)) {

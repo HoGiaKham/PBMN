@@ -23,6 +23,7 @@ export class TelesaleProducer {
     return this.queue.add(JOBS.TELESALE_TASK, payload, {
       jobId,
       attempts: 3, // Retry 3 lần nếu fail
+      delay: 3000, // 3 giây
       backoff: {
         type: "exponential",
         delay: 5000, // Bắt đầu với 5 giây

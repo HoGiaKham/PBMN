@@ -91,9 +91,9 @@ export default function TaskTableRow({
     if (!taskFlowId || !currentUser) {
       return false
     }
-    // Nếu chỉ có 1 group thì không cho phép chỉnh sửa
-    return flowGroups.length > 1
-  }, [taskFlowId, currentUser, flowGroups.length])
+    // Cho phép chỉnh sửa trong mọi trường hợp
+    return true
+  }, [taskFlowId, currentUser])
 
   // Lấy group options
   const groupOptions = useMemo(() => {

@@ -24,6 +24,8 @@ export enum OrderStatus {
   CONFIRMED = "confirmed", // Đã xác nhận - Đơn hàng được xác nhận - Bởi người tạo đơn không phải người vận đơn
   PENDING_SHIPMENT = "pending_shipment", // Đã tạo vận đơn - Chờ xử lý
   DELIVERED = "delivered", // Đã giao - Đã giao thành công
+  FAILED_DELIVERY = "failed_delivery", // Giao thất bại - Không giao được
+  RETURNED = "returned", // Đã hoàn - Đã hoàn về kho
   COMPLETED = "completed", // Hoàn tất - Đã hoàn tất đơn hàng
   CANCELLED = "cancelled", // Đã hủy
 }
@@ -36,8 +38,7 @@ export enum ShipmentStatus {
   PENDING = "pending", // Chờ xử lý - Vận đơn đã gửi sang provider
   PICKING = "picking", // Đang lấy hàng - Shipper đang tới lấy
   PICKED = "picked", // Đã lấy hàng - Đã lấy hàng thành công
-  IN_TRANSIT = "in_transit", // Đang vận chuyển - Đang trên đường giao
-  OUT_FOR_DELIVERY = "out_for_delivery", // Đang giao - Shipper đang giao
+  DELIVERING = "delivering", // Đang vận chuyển/giao - Đang trên đường giao hoặc shipper đang giao
   DELIVERED = "delivered", // Đã giao - Giao thành công
   FAILED_DELIVERY = "failed_delivery", // Giao thất bại - Không giao được
   RETURNING = "returning", // Đang hoàn - Đang hoàn hàng về

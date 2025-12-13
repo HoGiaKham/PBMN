@@ -8,6 +8,7 @@ import { JOBS } from "src/shared/value-objects/queue.constants";
 import {
   ShipmentStatus,
   ShipmentHistorySource,
+  OrderStatus,
 } from "src/shared/enums/order.enums";
 import { OrderShipmentEntity } from "src/domains/orders/domain/entities/order-shipment.entity";
 import { OrderShipmentHistoryEntity } from "src/domains/orders/domain/entities/order-shipment-history.entity";
@@ -16,32 +17,9 @@ import { OrderShipmentRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IOrderShipmentRepository } from "src/domains/orders/domain/repositories/order-shipment.repository.interface";
 import { ShipmentHistoryAction } from "src/domains/orders/application/utils/shipment-history-log-messages.utils";
 import { OrderHistoryAction } from "src/domains/orders/application/utils/order-history-log-messages.utils";
-
-/**
- * Mapping từ GHN status sang ShipmentStatus nội bộ
- * Nếu status không có trong mapping, trả về null (không update)
- */
-function mapGHNStatusToShipmentStatus(
-  ghnStatus: string,
-): ShipmentStatus | null {
-  const statusMap: Record<string, ShipmentStatus> = {
-    // GHN status -> Internal status
-    ready_to_pick: ShipmentStatus.PENDING,
-    picking: ShipmentStatus.PICKING,
-    picked: ShipmentStatus.PICKED,
-    delivering: ShipmentStatus.OUT_FOR_DELIVERY,
-    delivered: ShipmentStatus.DELIVERED,
-    delivery_fail: ShipmentStatus.FAILED_DELIVERY,
-    return: ShipmentStatus.RETURNING,
-    returned: ShipmentStatus.RETURNED,
-    cancel: ShipmentStatus.CANCELLED,
-    cancelled: ShipmentStatus.CANCELLED,
-  };
-
-  // Normalize status (lowercase, trim)
-  const normalizedStatus = ghnStatus?.toLowerCase().trim();
-  return statusMap[normalizedStatus] || null;
-}
+import { mapGHNStatusToShipmentStatus } from "src/domains/orders/application/utils/shipping-provider-status-mapper.utils";
+import { mapShipmentStatusToOrderStatus } from "src/domains/orders/application/utils/shipment-to-order-status-mapper.utils";
+import { OrderEntity } from "src/domains/orders/domain/entities/order.entity";
 
 @Injectable()
 export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
@@ -93,6 +71,25 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
         };
       }
 
+      // Parse time từ webhook
+      const webhookTime = payload.Time ? new Date(payload.Time) : new Date();
+
+      // Kiểm tra nếu webhook time cũ hơn statusChangedAt hiện tại thì không update, chỉ ghi log
+      if (shipment.statusChangedAt && webhookTime < shipment.statusChangedAt) {
+        this.logger.warn(
+          `Webhook time (${webhookTime.toISOString()}) is older than shipment statusChangedAt (${shipment.statusChangedAt.toISOString()}). Skipping status update, only logging.`,
+        );
+        await this.createHistoryLogs(shipment, payload, null, webhookLogId);
+        return {
+          ok: true,
+          success: true,
+          provider: "ghn",
+          orderCode: payload.OrderCode,
+          status: payload.Status,
+          message: "Webhook time is older than current statusChangedAt, status not updated",
+        };
+      }
+
       // Map GHN status sang internal status
       const mappedStatus = mapGHNStatusToShipmentStatus(payload.Status);
 
@@ -135,15 +132,54 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
         };
       }
 
+      // Load order với currentShipment để kiểm tra
+      const orderRepo = this.dataSource.getRepository(OrderEntity);
+      const order = shipment.orderId
+        ? await orderRepo.findOne({
+            where: { id: shipment.orderId },
+            relations: ["currentShipment"],
+          })
+        : null;
+
+      // Kiểm tra nếu order có currentShipment là shipment này
+      const shouldUpdateOrder =
+        order &&
+        order.currentShipmentId === shipment.id &&
+        mappedStatus !== null;
+
+      // Map shipment status sang order status nếu cần
+      const mappedOrderStatus = shouldUpdateOrder
+        ? mapShipmentStatusToOrderStatus(mappedStatus)
+        : null;
+
+      // Kiểm tra nếu order status cần update và webhook time hợp lệ
+      const shouldUpdateOrderStatus =
+        shouldUpdateOrder &&
+        mappedOrderStatus !== null &&
+        (!order.statusChangedAt || webhookTime >= order.statusChangedAt);
+
       // Update shipment status và ghi log trong transaction
       return await this.dataSource.transaction(
         async (manager: EntityManager) => {
           const oldStatus = shipment.status;
+          const oldOrderStatus = order?.orderStatus;
 
-          // Update shipment status
+          // Update shipment status và statusChangedAt
           await manager.update(OrderShipmentEntity, shipment.id, {
             status: mappedStatus,
+            statusChangedAt: webhookTime,
           });
+
+          // Update order status nếu cần
+          if (shouldUpdateOrderStatus && order) {
+            await manager.update(OrderEntity, order.id, {
+              orderStatus: mappedOrderStatus,
+              statusChangedAt: webhookTime,
+            });
+            this.logger.log(
+              `Updated order ${order.id} status from ${oldOrderStatus} to ${mappedOrderStatus} based on shipment status ${mappedStatus}`,
+            );
+          }
 
           // Ghi log
           await this.createHistoryLogsInTransaction(
@@ -153,6 +189,8 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
             oldStatus,
             mappedStatus,
             webhookLogId,
+            oldOrderStatus,
+            shouldUpdateOrderStatus ? mappedOrderStatus : null,
           );
 
           this.logger.log(
@@ -167,6 +205,8 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
             status: payload.Status,
             mappedStatus: mappedStatus,
             shipmentId: shipment.id,
+            orderStatusUpdated: shouldUpdateOrderStatus,
+            mappedOrderStatus: mappedOrderStatus || undefined,
           };
         },
       );
@@ -196,6 +236,8 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
         shipment.status,
         newStatus,
         webhookLogId,
+        undefined,
+        undefined,
       );
     });
   }
@@ -210,6 +252,8 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
     oldStatus: ShipmentStatus,
     newStatus: ShipmentStatus | null,
     webhookLogId?: string,
+    oldOrderStatus?: OrderStatus,
+    newOrderStatus?: OrderStatus | null,
   ): Promise<void> {
     const shipmentHistoryRepo = manager.getRepository(
       OrderShipmentHistoryEntity,
@@ -251,21 +295,31 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
 
     // 2. Ghi order history (nếu có order)
     if (shipment.orderId) {
+      const orderAction = newOrderStatus
+        ? OrderHistoryAction.STATUS_CHANGED
+        : newStatus
+          ? OrderHistoryAction.UPDATED
+          : OrderHistoryAction.UPDATED;
+
+      const orderDescription = newOrderStatus
+        ? `Nhận thông báo từ đơn vị vận chuyển GHN cho vận đơn ${payload.OrderCode}: Trạng thái vận đơn ${payload.Status} (${newStatus}) -> Trạng thái đơn hàng ${oldOrderStatus} -> ${newOrderStatus}`
+        : `Nhận thông báo từ đơn vị vận chuyển GHN cho vận đơn ${payload.OrderCode}: ${shipmentHistoryDescription}`;
+
       await orderHistoryRepo.save(
         orderHistoryRepo.create({
           orderId: shipment.orderId,
-          action: newStatus
-            ? OrderHistoryAction.STATUS_CHANGED
-            : OrderHistoryAction.UPDATED,
-          oldStatus: newStatus ? oldStatus : undefined,
-          newStatus: newStatus || undefined,
-          description: `Nhận thông báo từ đơn vị vận chuyển GHN cho vận đơn ${payload.OrderCode}: ${shipmentHistoryDescription}`,
+          action: orderAction,
+          oldStatus: newOrderStatus ? oldOrderStatus : undefined,
+          newStatus: newOrderStatus || undefined,
+          description: orderDescription,
           changes: {
             shipmentId: shipment.id,
             trackingNumber: payload.OrderCode,
             ghnStatus: payload.Status,
             ghnDescription: payload.Description,
             ghnTime: payload.Time,
+            shipmentOldStatus: newStatus ? oldStatus : undefined,
+            shipmentNewStatus: newStatus || undefined,
             webhookLogId: webhookLogId,
           },
           source: ShipmentHistorySource.WEBHOOK,

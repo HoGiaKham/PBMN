@@ -1,7 +1,15 @@
 export interface UserChatStatisticRequest {
   fromDate: Date
   toDate: Date
-  userId?: string
+  groupId?: string
+  channelId?: string
+}
+
+export interface ChannelStatistic {
+  channelId: string
+  providerId: string
+  providerName: string
+  messageCount: number
 }
 
 export interface UserChatStatisticItem {
@@ -9,6 +17,7 @@ export interface UserChatStatisticItem {
   fullName: string
   messageCount: number
   percentage: number
+  channels?: ChannelStatistic[]
 }
 
 export interface UserChatStatisticGroup {
@@ -16,6 +25,7 @@ export interface UserChatStatisticGroup {
   groupName: string
   totalMessages: number
   users: UserChatStatisticItem[]
+  channels?: ChannelStatistic[]
 }
 
 export interface UserChatStatisticResponse {
@@ -24,4 +34,23 @@ export interface UserChatStatisticResponse {
     toDate: string
   }
   groups: UserChatStatisticGroup[]
+}
+
+export interface GroupListItem {
+  groupId: string
+  groupName: string
+}
+
+export interface ChannelListItem {
+  channelId: string
+  providerId: string
+  providerName: string
+}
+
+export interface GetGroupsResponse {
+  groups: GroupListItem[]
+}
+
+export interface GetChannelsResponse {
+  channels: ChannelListItem[]
 }
