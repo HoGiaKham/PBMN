@@ -3,19 +3,37 @@
 import { getProfile, login } from "@/features/auth/services/auth-service"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { setPermissions, setRoles } from "@/lib/shared/permissions-storage"
+import { loadRuntimeConfig } from "@/lib/shared/loadRuntimeConfig"
 import { LuLock as Lock, LuUser as User } from "react-icons/lu"
 import Image from "next/image"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 
 export default function LoginPage() {
   const router = useRouter()
   const { setCurrentUser } = useAuthStore()
+  const [ready, setReady] = useState(false)
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [error, setError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    loadRuntimeConfig()
+      .catch((err) => {
+        console.error(err)
+      })
+      .finally(() => {
+        if (!cancelled) setReady(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  if (!ready) return <div data-gated="true" />
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -95,6 +113,7 @@ export default function LoginPage() {
               href={"/terms-of-service"}
               target="_blank"
               rel="noopener noreferrer"
+              prefetch={false}
               className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
             >
               Terms
@@ -103,6 +122,7 @@ export default function LoginPage() {
               href={"/privacy-policy"}
               target="_blank"
               rel="noopener noreferrer"
+              prefetch={false}
               className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
             >
               Privacy
@@ -111,6 +131,7 @@ export default function LoginPage() {
               href={"/data-deletion"}
               target="_blank"
               rel="noopener noreferrer"
+              prefetch={false}
               className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
             >
               Data Removal Policy
