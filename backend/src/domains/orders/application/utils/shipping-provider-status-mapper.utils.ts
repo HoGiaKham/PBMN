@@ -17,6 +17,7 @@ export function mapGHNStatusToShipmentStatus(
     ready_to_pick: ShipmentStatus.PENDING,
     picking: ShipmentStatus.PICKING,
     picked: ShipmentStatus.PICKED,
+    storing: ShipmentStatus.DELIVERING,
     delivering: ShipmentStatus.DELIVERING,
     delivered: ShipmentStatus.DELIVERED,
     delivery_fail: ShipmentStatus.FAILED_DELIVERY,

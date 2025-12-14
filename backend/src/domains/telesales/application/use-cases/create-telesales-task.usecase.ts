@@ -42,10 +42,7 @@ export class CreateTelesalesTaskUseCase {
   /**
    * Execute use case: Tạo task mới với transaction và validation flow/group
    */
-  async execute(
-    dto: CreateTelesalesTaskDto,
-    userId: string | null,
-  ): Promise<TelesalesTaskEntity> {
+  async execute(dto: CreateTelesalesTaskDto, userId: string | null): Promise<TelesalesTaskEntity> {
     return this.dataSource.transaction(async (manager) => {
       const taskRepo = manager.getRepository(TelesalesTaskEntity);
       const flowRepo = manager.getRepository(TelesalesFlowAssignmentEntity);

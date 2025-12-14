@@ -54,6 +54,41 @@ export class ViettelPostWebhookHandler
    * - Map status sang internal ShipmentStatus
    * - Update nếu có mapping
    * - Ghi shipment history & order history với source WEBHOOK
+   * {
+    "DATA": {
+      "ORDER_NUMBER": "129478852361",
+      "ORDER_REFERENCE": "129478852361",
+      "ORDER_STATUSDATE": "14/12/2025 22:35:33",
+      "ORDER_STATUS": 104,
+      "STATUS_NAME": "Giao cho Bưu tá đi nhận",
+      "LOCALION_CURRENTLY": "HCM, HBHCTQ, Bưu cục Tân Quy - HCM - Hồ Chí Minh, 0364407769, 733011, XÃ TÂN THẠNH TÂY",
+      "NOTE": "Phân công bưu tá nhận hàng",
+      "MONEY_COLLECTION": 2790000,
+      "MONEY_FEECOD": 0,
+      "MONEY_TOTALFEE": 81485,
+      "MONEY_TOTAL": 88004,
+      "MONEY_TOTALVAT": 6519,
+      "EXPECTED_DELIVERY": "Dịch vụ chưa quy định chỉ tiêu",
+      "PRODUCT_WEIGHT": 22000,
+      "ORDER_SERVICE": "VSL6",
+      "ORDER_SERVICE_ADD": null,
+      "ORDER_PAYMENT": 3,
+      "EXPECTED_DELIVERY_DATE": null,
+      "DETAIL": [],
+      "VOUCHER_VALUE": 0,
+      "MONEY_COLLECTION_ORIGIN": null,
+      "EMPLOYEE_NAME": "Nguyễn Thanh Sang",
+      "EMPLOYEE_PHONE": "84398977774",
+      "IS_RETURNING": false,
+      "POD": null,
+      "REASON_CODE": null,
+      "RECEIVER_FULLNAME": "Anh Tú Đức Phạm",
+      "ORDER_NOTE": null,
+      "GROUPADDRESS_ID": 0,
+      "LOCATION_CURRENTLY": "HCM, HBHCTQ, Bưu cục Tân Quy - HCM - Hồ Chí Minh, 0364407769, 733011, XÃ TÂN THẠNH TÂY"
+    },
+    "TOKEN": "agrizen"
+  }
    */
   async handle(job: Job<ViettelPostWebhookJob>) {
     try {

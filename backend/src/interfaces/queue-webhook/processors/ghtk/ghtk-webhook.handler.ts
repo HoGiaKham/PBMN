@@ -14,6 +14,7 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
 
   /**
    * Job handler - Default success response
+   * 
    */
   async handle(job: Job<GHTKWebhookJob>) {
     try {

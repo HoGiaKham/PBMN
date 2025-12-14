@@ -124,6 +124,7 @@ export class CreateNewTelesalesTaskUseCase {
         assignedByUserId: assignedUserId || undefined,
         groupUserId: groupUserId || undefined,
         flowId: flowId,
+        channelId: metadata?.channelId || undefined,
         customerId: customerId,
         isOldCustomer,
         statusId,

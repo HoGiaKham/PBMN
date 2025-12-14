@@ -1,5 +1,7 @@
-import { IsOptional, IsString } from "class-validator";
+import { IsOptional, IsString, IsBoolean, IsEnum } from "class-validator";
+import { Transform } from "class-transformer";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
+import { ShippingProvider } from "src/shared/enums/order.enums";
 
 export class GetOrderDto extends PaginatedQuery {
   @IsOptional()
@@ -9,4 +11,17 @@ export class GetOrderDto extends PaginatedQuery {
   @IsOptional()
   @IsString()
   search?: string;
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === "true" || value === true) return true;
+    if (value === "false" || value === false) return false;
+    return undefined;
+  })
+  @IsBoolean()
+  hasShipment?: boolean; // true: đã vận đơn, false: chưa vận đơn, undefined: tất cả
+
+  @IsOptional()
+  @IsEnum(ShippingProvider)
+  shippingProvider?: ShippingProvider; // Filter theo đơn vị vận chuyển
 }

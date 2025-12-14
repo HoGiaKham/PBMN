@@ -6,7 +6,10 @@ import {
   type PrintLabelResult,
   type PrintShipmentLabelDto,
 } from "@/features/orders"
-import { ShippingProvider } from "@/lib/shared/enums/order.enums"
+import {
+  ShippingProvider,
+  ShippingProviderNameMap,
+} from "@/lib/shared/enums/order.enums"
 import { showToast } from "@/components/common/ToastMessage"
 
 /**
@@ -18,6 +21,7 @@ export interface LabelLinkInfo {
   provider: string
   trackingCode?: string
   title: string
+  subtitle?: string // Subtitle cho ViettelPost
 }
 
 /**
@@ -229,24 +233,11 @@ export function usePrintShipmentLabel() {
   }, [])
 
   /**
-   * Tạo LabelLinkInfo từ PrintLabelResult
+   * Lấy tên provider
    */
-  const createLabelLinkInfo = useCallback(
-    (result: PrintLabelResult, index: number, trackingCode?: string): LabelLinkInfo | null => {
-      const url = getLabelUrl(result)
-      if (!url) return null
-
-      const provider = result.provider || "Unknown"
-      return {
-        id: `label_${Date.now()}_${index}_${Math.random().toString(36).substr(2, 9)}`,
-        url,
-        provider,
-        trackingCode,
-        title: trackingCode ? `Mã vận đơn: ${trackingCode}` : `Mã vận đơn #${index + 1}`,
-      }
-    },
-    [],
-  )
+  const getProviderName = useCallback((provider: string | ShippingProvider): string => {
+    return ShippingProviderNameMap[provider as ShippingProvider] || provider
+  }, [])
 
   /**
    * In mã vận đơn từ DTO
@@ -269,15 +260,85 @@ export function usePrintShipmentLabel() {
           return { success: false, successCount: 0, failCount: 0, labelLinks: [] }
         }
 
-        // Tạo danh sách links từ results
+        // Tạo timestamp chung cho tất cả links trong cùng 1 request (format hh:mm:ss)
+        const now = new Date()
+        const timeStr = now.toLocaleTimeString("vi-VN", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+        })
+
+        // Xử lý results - GHTK đã được merge thành 1 PDF tại backend
         const links: LabelLinkInfo[] = []
+
         for (let i = 0; i < results.length; i++) {
           const result = results[i]
-          const trackingCode = dto.orders[i]?.trackingCode
-          const linkInfo = createLabelLinkInfo(result, i, trackingCode)
-          if (linkInfo) {
-            links.push(linkInfo)
+          const provider = result.provider || ShippingProvider.GHTK
+          const providerName = getProviderName(provider)
+
+          // Tạo link thông thường (GHTK đã được merge tại backend nếu có nhiều orders)
+          let trackingCode: string | undefined
+          let orderCodes: string[] = []
+          
+          if (result.raw?.orderCode) {
+            trackingCode = result.raw.orderCode
+            orderCodes = [result.raw.orderCode]
+          } else if (result.raw?.orderCodes && Array.isArray(result.raw.orderCodes)) {
+            // Nếu có orderCodes array (đã merge), hiển thị tất cả
+            orderCodes = result.raw.orderCodes as string[]
+            trackingCode = orderCodes.join(", ")
+          } else if (i < dto.orders.length) {
+            trackingCode = dto.orders[i]?.trackingCode
+            if (trackingCode) {
+              orderCodes = [trackingCode]
+            }
           }
+
+          const url = getLabelUrl(result)
+          if (!url) continue
+
+          // Format title: "Provider - số lượng code - hh:mm:ss" (viết tắt provider)
+          const codeCount = orderCodes.length
+          // Viết tắt provider: GHTK, GHN, ViettelPost
+          const providerShort = provider === ShippingProvider.GHTK 
+            ? "GHTK" 
+            : provider === ShippingProvider.GHN 
+            ? "GHN" 
+            : provider === ShippingProvider.VIETTEL_POST
+            ? "ViettelPost"
+            : provider
+          const title = `${providerShort} - ${codeCount} - ${timeStr}`
+
+          const linkInfo: LabelLinkInfo = {
+            id: `label_${Date.now()}_${i}_${Math.random().toString(36).substr(2, 9)}`,
+            url,
+            provider,
+            trackingCode,
+            title,
+          }
+
+          // ViettelPost: thêm subtitle
+          if (provider === ShippingProvider.VIETTEL_POST) {
+            if (orderCodes.length === 1) {
+              // Nếu có 1 orderCode, hiển thị orderCode
+              linkInfo.subtitle = orderCodes[0]
+            } else {
+              // Nếu không có hoặc nhiều hơn 1, hiển thị fullname provider
+              linkInfo.subtitle = providerName
+            }
+          }
+
+          links.push(linkInfo)
+        }
+
+        if (links.length === 0) {
+          showToast({
+            status: "failed",
+            title: "In mã vận đơn thất bại",
+            content: "Không có dữ liệu để in",
+          })
+          return { success: false, successCount: 0, failCount: 0, labelLinks: [] }
         }
 
         // Nếu autoOpen, mở tất cả windows
@@ -285,8 +346,13 @@ export function usePrintShipmentLabel() {
           let successCount = 0
           let failCount = 0
 
-          for (const result of results) {
-            const opened = openPrintLabel(result)
+          // Xử lý từng link (PDF đã được merge tại backend nếu có nhiều orders)
+          for (const link of links) {
+            const tempResult: PrintLabelResult = {
+              labelUrl: link.url,
+              provider: link.provider as ShippingProvider,
+            }
+            const opened = openPrintLabel(tempResult)
             if (opened) {
               successCount++
             } else {
@@ -294,14 +360,8 @@ export function usePrintShipmentLabel() {
             }
           }
 
-          // Show toast với kết quả
-          if (successCount > 0) {
-            showToast({
-              status: "success",
-              title: "In mã vận đơn thành công",
-              content: `Đã mở ${successCount} trang in mã vận đơn${failCount > 0 ? `, ${failCount} đơn thất bại` : ""}`,
-            })
-          } else {
+          // Show toast chỉ khi thất bại
+          if (successCount === 0) {
             showToast({
               status: "failed",
               title: "In mã vận đơn thất bại",
@@ -313,11 +373,7 @@ export function usePrintShipmentLabel() {
         } else {
           // Không autoOpen: lưu links để hiển thị trong panel
           setLabelLinks(links)
-          showToast({
-            status: "success",
-            title: "In mã vận đơn thành công",
-            content: `Đã tạo ${links.length} link in mã vận đơn. Mở từ danh sách bên dưới.`,
-          })
+          // Không show toast khi thành công
           return { success: true, successCount: links.length, failCount: 0, labelLinks: links }
         }
       } catch (error: any) {
@@ -331,7 +387,7 @@ export function usePrintShipmentLabel() {
         setPrinting(false)
       }
     },
-    [openPrintLabel, createLabelLinkInfo],
+    [openPrintLabel, getProviderName],
   )
 
   /**

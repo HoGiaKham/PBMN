@@ -34,7 +34,7 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
     @Inject(OrderShipmentRepositoryToken)
     private readonly shipmentRepository: IOrderShipmentRepository,
     private readonly webhookService: WebhookService,
-  ) {}
+  ) { }
 
   /**
    * Job handler - Xử lý webhook từ GHN
@@ -78,9 +78,6 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
     };
 
     try {
-      this.logger.log(
-        `Processing GHN webhook - OrderCode: ${payload.OrderCode}, Status: ${payload.Status}`,
-      );
 
       // Tìm shipment theo tracking number (OrderCode)
       const shipment = await this.shipmentRepository.findByTrackingNumber(
@@ -88,9 +85,6 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
       );
 
       if (!shipment) {
-        this.logger.warn(
-          `Shipment not found for tracking number: ${payload.OrderCode}`,
-        );
 
         // Log vào metadata
         ghnExecutorMetadata.endTime = Date.now();
@@ -125,11 +119,45 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
       const webhookTime = payload.Time ? new Date(payload.Time) : new Date();
       ghnExecutorMetadata.webhookTime = webhookTime.toISOString();
 
+      // Xử lý theo Type
+      const eventType = payload.Type;
+
+      // Xử lý update_fee
+      if (eventType === "update_fee") {
+        return await this.handleUpdateFee(
+          shipment,
+          payload,
+          webhookLogId,
+          webhookLog,
+          ghnExecutorMetadata,
+          startTime,
+        );
+      }
+
+      // Chỉ xử lý update status khi Type là "switch_status"
+      if (eventType !== "switch_status") {
+        // Type không phải switch_status, chỉ log và return
+        ghnExecutorMetadata.endTime = Date.now();
+        ghnExecutorMetadata.duration = ghnExecutorMetadata.endTime - startTime;
+        ghnExecutorMetadata.success = true;
+        ghnExecutorMetadata.action = "skipped_unsupported_type";
+        ghnExecutorMetadata.reason = `Type ${eventType} is not supported for status update`;
+
+        await this.createHistoryLogs(shipment, payload, null, webhookLogId);
+        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, ghnExecutorMetadata);
+
+        return {
+          ok: true,
+          success: true,
+          provider: "ghn",
+          orderCode: payload.OrderCode,
+          type: eventType,
+          message: `Type ${eventType} is not supported for status update`,
+        };
+      }
+
       // Kiểm tra nếu webhook time cũ hơn statusChangedAt hiện tại thì không update, chỉ ghi log
       if (shipment.statusChangedAt && webhookTime < shipment.statusChangedAt) {
-        this.logger.warn(
-          `Webhook time (${webhookTime.toISOString()}) is older than shipment statusChangedAt (${shipment.statusChangedAt.toISOString()}). Skipping status update, only logging.`,
-        );
 
         // Log vào metadata
         ghnExecutorMetadata.endTime = Date.now();
@@ -139,7 +167,7 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
         ghnExecutorMetadata.reason = "Webhook time is older than current statusChangedAt";
 
         await this.createHistoryLogs(shipment, payload, null, webhookLogId);
-        
+
         // Update webhook log với metadata
         await this.updateWebhookLogMetadata(webhookLogId, webhookLog, ghnExecutorMetadata);
 
@@ -162,9 +190,6 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
       };
 
       if (!mappedStatus) {
-        this.logger.warn(
-          `No mapping found for GHN status: ${payload.Status}. Shipment status will not be updated.`,
-        );
 
         // Log vào metadata
         ghnExecutorMetadata.endTime = Date.now();
@@ -175,7 +200,7 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
 
         // Vẫn ghi log nhưng không update status
         await this.createHistoryLogs(shipment, payload, null, webhookLogId);
-        
+
         // Update webhook log với metadata
         await this.updateWebhookLogMetadata(webhookLogId, webhookLog, ghnExecutorMetadata);
 
@@ -233,9 +258,9 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
       const orderRepo = this.dataSource.getRepository(OrderEntity);
       const order = shipment.orderId
         ? await orderRepo.findOne({
-            where: { id: shipment.orderId },
-            relations: ["currentShipment"],
-          })
+          where: { id: shipment.orderId },
+          relations: ["currentShipment"],
+        })
         : null;
 
       // Log thông tin order vào metadata
@@ -482,6 +507,124 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
   }
 
   /**
+   * Xử lý update_fee webhook
+   */
+  private async handleUpdateFee(
+    shipment: OrderShipmentEntity,
+    payload: GHNWebhookJob["payload"],
+    webhookLogId: string | undefined,
+    webhookLog: any,
+    ghnExecutorMetadata: Record<string, any>,
+    startTime: number,
+  ): Promise<any> {
+    try {
+      // Lấy metadata hiện tại hoặc tạo mới
+      const currentMetadata = shipment.metadata || {};
+      
+      // Update fee information trong metadata
+      const updatedMetadata = {
+        ...currentMetadata,
+        fee: {
+          totalFee: payload.TotalFee,
+          codAmount: payload.CODAmount,
+          updatedAt: payload.Time ? new Date(payload.Time).toISOString() : new Date().toISOString(),
+        },
+      };
+
+      // Update shipment metadata trong transaction
+      return await this.dataSource.transaction(async (manager: EntityManager) => {
+        await manager.update(OrderShipmentEntity, shipment.id, {
+          metadata: updatedMetadata,
+        });
+
+        // Ghi log vào shipment history
+        const shipmentHistoryRepo = manager.getRepository(OrderShipmentHistoryEntity);
+        await shipmentHistoryRepo.save(
+          shipmentHistoryRepo.create({
+            shipmentId: shipment.id,
+            action: ShipmentHistoryAction.UPDATED,
+            description: `Nhận thông báo cập nhật phí từ GHN: Tổng phí ${payload.TotalFee}, COD ${payload.CODAmount}`,
+            changes: {
+              ghnOrderCode: payload.OrderCode,
+              ghnType: payload.Type,
+              ghnTotalFee: payload.TotalFee,
+              ghnCODAmount: payload.CODAmount,
+              ghnTime: payload.Time,
+              webhookLogId: webhookLogId,
+            },
+            source: ShipmentHistorySource.WEBHOOK,
+          }),
+        );
+
+        // Ghi log vào order history nếu có order
+        if (shipment.orderId) {
+          const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
+          await orderHistoryRepo.save(
+            orderHistoryRepo.create({
+              orderId: shipment.orderId,
+              action: OrderHistoryAction.UPDATED,
+              description: `Nhận thông báo cập nhật phí từ GHN cho vận đơn ${payload.OrderCode}: Tổng phí ${payload.TotalFee}, COD ${payload.CODAmount}`,
+              changes: {
+                shipmentId: shipment.id,
+                trackingNumber: payload.OrderCode,
+                ghnType: payload.Type,
+                ghnTotalFee: payload.TotalFee,
+                ghnCODAmount: payload.CODAmount,
+                ghnTime: payload.Time,
+                webhookLogId: webhookLogId,
+              },
+              source: ShipmentHistorySource.WEBHOOK,
+            }),
+          );
+        }
+
+        // Log kết quả thành công vào metadata
+        ghnExecutorMetadata.endTime = Date.now();
+        ghnExecutorMetadata.duration = ghnExecutorMetadata.endTime - startTime;
+        ghnExecutorMetadata.success = true;
+        ghnExecutorMetadata.action = "updated_fee";
+        ghnExecutorMetadata.fee = {
+          totalFee: payload.TotalFee,
+          codAmount: payload.CODAmount,
+          updated: true,
+        };
+
+        // Update webhook log với metadata
+        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, ghnExecutorMetadata);
+
+        return {
+          ok: true,
+          success: true,
+          provider: "ghn",
+          orderCode: payload.OrderCode,
+          type: payload.Type,
+          totalFee: payload.TotalFee,
+          codAmount: payload.CODAmount,
+          message: "Fee updated successfully",
+        };
+      });
+    } catch (error: any) {
+      this.logger.error(
+        `Failed to handle update_fee webhook: ${error.message}`,
+        error.stack,
+      );
+
+      // Log lỗi vào metadata
+      ghnExecutorMetadata.endTime = Date.now();
+      ghnExecutorMetadata.duration = ghnExecutorMetadata.endTime - startTime;
+      ghnExecutorMetadata.success = false;
+      ghnExecutorMetadata.error = true;
+      ghnExecutorMetadata.errorMessage = error.message;
+      ghnExecutorMetadata.errorStack = error.stack;
+
+      // Update webhook log với metadata lỗi
+      await this.updateWebhookLogMetadata(webhookLogId, webhookLog, ghnExecutorMetadata);
+
+      return { ok: false, error: error.message };
+    }
+  }
+
+  /**
    * Helper method để update webhook log metadata
    * Merge metadata hiện có với ghn-executor metadata
    */
@@ -504,16 +647,30 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
         executorMetadata: {},
       };
 
+      // Đảm bảo events là array
+      if (!Array.isArray(currentMetadata.events)) {
+        currentMetadata.events = [];
+      }
+
       // Đảm bảo executorMetadata là object
       if (!currentMetadata.executorMetadata) {
         currentMetadata.executorMetadata = {};
       }
 
+      // Lấy Type từ payload (truyền trực tiếp, không cần check thêm cho GHN)
+      const eventType = ghnExecutorMetadata?.payload?.Type;
+
+      // Thêm event vào mảng events  
+      if (eventType) {
+        currentMetadata.events.push(eventType);
+      }
+
       // Thêm ghn-executor metadata vào executorMetadata
       currentMetadata.executorMetadata["ghn-executor"] = ghnExecutorMetadata;
 
-      // Update webhook log
+      // Update webhook log với event field riêng và metadata
       await this.webhookService.updateWebhookLog(webhookLogId, {
+        event: eventType || null, // event là field riêng, không nằm trong metadata
         metadata: currentMetadata,
       });
     } catch (error: any) {

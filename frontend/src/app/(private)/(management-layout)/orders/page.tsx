@@ -7,6 +7,7 @@ import SingleIconButton from "@/components/common/button/SingleIconButton"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
@@ -21,6 +22,8 @@ import {
   type Order,
   type OrderStatisticsItem,
   type PrintShipmentLabelDto,
+  updateOrderStatus,
+  updateShipmentStatus,
 } from "@/features/orders"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import { useTablePagination } from "@/hooks/useTablePagination"
@@ -36,7 +39,7 @@ import {
   ShippingProviderNameMap,
 } from "@/lib/shared/enums"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
-import { useQuery } from "@tanstack/react-query"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 import clsx from "clsx"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { ImPrinter } from "react-icons/im"
@@ -50,221 +53,64 @@ import {
 } from "react-icons/lu"
 import OrderShippingModal from "./components/OrderShippingModal"
 
-// StatusDropdownCell Component
+// StatusDropdownCell Component - Simple display only
 interface StatusDropdownCellProps {
   order: Order
-  // onStatusUpdate?: (order: Order, status: string) => void
 }
 
 function StatusDropdownCell({ order }: StatusDropdownCellProps) {
-  const [localOrderStatus, setLocalOrderStatus] = useState<OrderStatus | null>(null)
-  const [isOpen, setIsOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
-
-  const orderStatusOptions = useMemo(() => {
-    return Object.values(OrderStatus).map((status) => ({
-      value: status,
-      label: ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]?.label || status,
-    }))
-  }, [])
-
-  const currentStatus = localOrderStatus || order.orderStatus
-  const statusConfig = ORDER_STATUS_CONFIG[currentStatus as OrderStatus]
-  const selectedOption = orderStatusOptions.find((opt) => opt.value === currentStatus)
-
-  // Map badgeColor từ bg-{color}-100 text-{color}-700 sang pattern Badge
-  const getBadgeClasses = (badgeColor?: string) => {
-    if (!badgeColor) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
-
-    // Extract color từ badgeColor (ví dụ: "bg-blue-100 text-blue-700" -> "blue")
-    const colorMatch = badgeColor.match(/bg-(\w+)-100/)
-    if (!colorMatch) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
-
-    const color = colorMatch[1]
-    return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
-  }
-
-  // Handle click outside
-  useEffect(() => {
-    if (!isOpen) return
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-
-    const handleEsc = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false)
-    }
-
-    document.addEventListener("mousedown", handleClickOutside)
-    document.addEventListener("keydown", handleEsc)
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-      document.removeEventListener("keydown", handleEsc)
-    }
-  }, [isOpen])
-
+  const statusConfig = ORDER_STATUS_CONFIG[order.orderStatus as keyof typeof ORDER_STATUS_CONFIG]
   return (
-    <div className="relative inline-block" ref={containerRef}>
-      <div
-        onClick={() => setIsOpen(!isOpen)}
-        className="cursor-pointer"
-      >
-        <Badge colorClasses={getBadgeClasses(statusConfig?.badgeColor)}>
-          {selectedOption?.label || statusConfig?.label || order.orderStatus}
-        </Badge>
-      </div>
-      {isOpen && (
-        <div className="absolute z-50 top-full left-0 mt-1 bg-white border border-line rounded-md shadow-lg min-w-[160px] max-h-60 overflow-y-auto">
-          {orderStatusOptions.map((option) => {
-            const optionConfig = ORDER_STATUS_CONFIG[option.value as OrderStatus]
-            const isSelected = option.value === currentStatus
-            return (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => {
-                  setLocalOrderStatus(option.value as OrderStatus)
-                  setIsOpen(false)
-                  // TODO: Call API để update order status
-                }}
-                className={clsx(
-                  "w-full text-left px-3 py-2 text-sm hover:bg-slate-50 transition-colors",
-                  isSelected && "bg-primary/5 font-medium",
-                )}
-              >
-                {option.label}
-              </button>
-            )
-          })}
-        </div>
-      )}
-    </div>
+    <Badge colorClasses={statusConfig?.badgeColor || "bg-slate-50 text-slate-700 ring-1 ring-slate-200"}>
+      {statusConfig?.label || order.orderStatus}
+    </Badge>
   )
 }
 
-// ShipmentStatusDropdownCell Component
+// ShipmentStatusDropdownCell Component - Simple display only
 interface ShipmentStatusDropdownCellProps {
   shipment: Order["currentShipment"] | Order["lastShipment"]
 }
 
 function ShipmentStatusDropdownCell({ shipment }: ShipmentStatusDropdownCellProps) {
-  const [localShipmentStatus, setLocalShipmentStatus] = useState<ShipmentStatus | null>(null)
-  const [isOpen, setIsOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
-
   if (!shipment?.status) {
     return <div className="text-slate-400 text-[0.72rem]">-</div>
   }
 
-  const shipmentStatusOptions = useMemo(() => {
-    return Object.values(ShipmentStatus).map((status) => ({
-      value: status,
-      label: SHIPMENT_STATUS_CONFIG[status as ShipmentStatus]?.label || status,
-    }))
-  }, [])
-
-  const currentStatus = localShipmentStatus || shipment.status
-  const statusConfig = SHIPMENT_STATUS_CONFIG[currentStatus as ShipmentStatus]
-
+  const statusConfig = SHIPMENT_STATUS_CONFIG[shipment.status as ShipmentStatus]
   if (!statusConfig) {
     return <div className="text-slate-400 text-[0.72rem]">-</div>
   }
 
-  const selectedOption = shipmentStatusOptions.find((opt) => opt.value === currentStatus)
-
-  // Map bgColor từ bg-{color}-100 sang pattern Badge (bg-{color}-50 + ring)
+  // Map bgColor từ bg-{color}-100 sang pattern Badge
   const getShipmentBadgeClasses = (bgColor: string) => {
-    // Extract color từ bgColor (ví dụ: "bg-gray-100" -> "gray")
     const colorMatch = bgColor.match(/bg-(\w+)-100/)
     if (!colorMatch) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
-
     const color = colorMatch[1]
     return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
   }
 
-  // Handle click outside
-  useEffect(() => {
-    if (!isOpen) return
-
-    const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false)
-      }
-    }
-
-    const handleEsc = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setIsOpen(false)
-    }
-
-    document.addEventListener("mousedown", handleClickOutside)
-    document.addEventListener("keydown", handleEsc)
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside)
-      document.removeEventListener("keydown", handleEsc)
-    }
-  }, [isOpen])
-
   return (
-    <div className="relative inline-block" ref={containerRef}>
-      <div
-        onClick={() => setIsOpen(!isOpen)}
-        className="cursor-pointer"
-      >
-        <Badge colorClasses={getShipmentBadgeClasses(statusConfig.bgColor)}>
-          {selectedOption?.label || statusConfig.label}
-        </Badge>
-      </div>
-      {isOpen && (
-        <div className="absolute z-50 top-full left-0 mt-1 bg-white border border-line rounded-md shadow-lg min-w-[160px] max-h-60 overflow-y-auto">
-          {shipmentStatusOptions.map((option) => {
-            const optionConfig = SHIPMENT_STATUS_CONFIG[option.value as ShipmentStatus]
-            const isSelected = option.value === currentStatus
-            return (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => {
-                  setLocalShipmentStatus(option.value as ShipmentStatus)
-                  setIsOpen(false)
-                  // TODO: Call API để update shipment status
-                }}
-                className={clsx(
-                  "w-full text-left px-3 py-2 text-sm hover:bg-slate-50 transition-colors",
-                  isSelected && "bg-primary/5 font-medium",
-                )}
-              >
-                {option.label}
-              </button>
-            )
-          })}
-        </div>
-      )}
-    </div>
+    <Badge colorClasses={getShipmentBadgeClasses(statusConfig.bgColor)}>
+      {statusConfig.label}
+    </Badge>
   )
 }
 
-// StatusTabs Component with scroll navigation
-interface StatusTabsProps {
+// StatusDropdown Component - Replaces StatusTabs
+interface StatusDropdownProps {
   selectedStatus: string | null
   onStatusChange: (status: string | null) => void
   statistics?: OrderStatisticsItem[]
   total?: number
 }
 
-function StatusTabs({
+function StatusDropdown({
   selectedStatus,
   onStatusChange,
   statistics = [],
   total = 0,
-}: StatusTabsProps) {
-  const tabsContainerRef = useRef<HTMLDivElement>(null)
-  const [canScrollPrev, setCanScrollPrev] = useState(false)
-  const [canScrollNext, setCanScrollNext] = useState(false)
-
-  // Create a map for quick lookup of statistics by status
+}: StatusDropdownProps) {
   const statisticsMap = useMemo(() => {
     const map = new Map<string, number>()
     statistics.forEach((item) => {
@@ -273,129 +119,34 @@ function StatusTabs({
     return map
   }, [statistics])
 
-  const allTabs = useMemo(() => {
+  const statusOptions = useMemo(() => {
     return [
-      { value: null, label: "Tất cả", count: total },
+      { value: null, label: `Tất cả (${total})` },
       ...Object.values(OrderStatus).map((status) => {
         const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
         const count = statisticsMap.get(status) || 0
         return {
           value: status,
-          label: config?.label || status,
-          count,
+          label: `${config?.label || status} (${count})`,
         }
       }),
     ]
   }, [statisticsMap, total])
 
-  const updateScrollButtons = useCallback(() => {
-    const container = tabsContainerRef.current
-    if (!container) return
-
-    const scrollLeft = container.scrollLeft
-    const scrollWidth = container.scrollWidth
-    const clientWidth = container.clientWidth
-
-    setCanScrollPrev(scrollLeft > 0)
-    setCanScrollNext(scrollLeft < scrollWidth - clientWidth - 10)
-  }, [])
-
-  useEffect(() => {
-    updateScrollButtons()
-    const container = tabsContainerRef.current
-    if (!container) return
-
-    const resizeObserver = new ResizeObserver(() => {
-      updateScrollButtons()
-    })
-    resizeObserver.observe(container)
-
-    return () => resizeObserver.disconnect()
-  }, [updateScrollButtons, allTabs.length])
-
-  const handleNext = () => {
-    const container = tabsContainerRef.current
-    if (!container) return
-
-    const scrollAmount = container.clientWidth * 0.8
-    const newScrollLeft = container.scrollLeft + scrollAmount
-    container.scrollTo({
-      left: newScrollLeft,
-      behavior: "smooth",
-    })
-  }
-
-  const handlePrev = () => {
-    const container = tabsContainerRef.current
-    if (!container) return
-
-    const scrollAmount = container.clientWidth * 0.8
-    const newScrollLeft = Math.max(0, container.scrollLeft - scrollAmount)
-    container.scrollTo({
-      left: newScrollLeft,
-      behavior: "smooth",
-    })
-  }
-
   return (
-    <div className="pt-content bg-white">
-      <div className="relative flex items-center justify-start px-content gap-2">
-        {canScrollPrev && (
-          <button
-            onClick={handlePrev}
-            className="shrink-0 h-full px-2 bg-white/80 backdrop-blur-sm hover:bg-white transition-colors"
-            aria-label="Scroll previous"
-          >
-            <LuChevronRight size={18} className="rotate-180 text-slate-600" />
-          </button>
-        )}
-
-        <div
-          ref={tabsContainerRef}
-          className="flex gap-2 items-center overflow-x-auto scrollbar-hide scroll-smooth max-w-[80%]"
-          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          onScroll={() => {
-            updateScrollButtons()
-          }}
-        >
-          {allTabs.map((tab) => (
-            <button
-              key={tab.value || "all"}
-              onClick={() => onStatusChange(tab.value)}
-              className={clsx(
-                "relative flex items-center gap-2 pl-1.5 pr-4 py-1.5 rounded-sm border cursor-pointer transition-all duration-200 whitespace-nowrap",
-                "font-medium text-[0.8rem]",
-                selectedStatus === tab.value
-                  ? "text-primary bg-primary-bg border-primary"
-                  : "text-slate-600 hover:text-slate-900 hover:bg-slate-50/50 border-gray-300",
-              )}
-            >
-              <span
-                className={clsx(
-                  "px-1.5 py-0.5 rounded text-xs font-medium",
-                  selectedStatus === tab.value
-                    ? "bg-primary text-white"
-                    : "bg-slate-100 text-slate-600",
-                )}
-              >
-                {tab.count}
-              </span>
-              <span>{tab.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {canScrollNext && (
-          <button
-            onClick={handleNext}
-            className="shrink-0 h-full px-2 bg-white/80 backdrop-blur-sm hover:bg-white transition-colors"
-            aria-label="Scroll next"
-          >
-            <LuChevronRight size={18} className="text-slate-600" />
-          </button>
-        )}
-      </div>
-    </div>
+    <DefaultSelectDropdown
+      options={statusOptions}
+      value={selectedStatus}
+      getLabel={(opt) => opt.label}
+      getValue={(opt) => opt.value}
+      onChange={(opt) => onStatusChange(opt?.value)}
+      buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto"
+      labelTextClassName="!text-sm"
+      dropdownClassName="!min-w-[200px]"
+      optionTextClassName="!text-sm"
+      labelClassName="!py-2 !px-3"
+      usePortal={true}
+    />
   )
 }
 
@@ -410,11 +161,17 @@ export default function OrdersPage() {
   // Selected status tab
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
 
+  // Shipment filter: "all" | "has_shipment" | "no_shipment"
+  const [shipmentFilter, setShipmentFilter] = useState<"all" | "has_shipment" | "no_shipment">("all")
+
+  // Provider filter
+  const [providerFilter, setProviderFilter] = useState<ShippingProvider | "all">("all")
+
   // Search filters
   const [search, setSearch] = useState<string>("")
 
   // Pagination
-  const { page, limit, setPage, setLimit } = useTablePagination(1, 100)
+  const { page, limit, setPage, setLimit } = useTablePagination(1, 50)
 
   // Selected orders for bulk print
   const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set())
@@ -430,8 +187,10 @@ export default function OrdersPage() {
     const params: GetAllOrdersParams = { page, limit }
     if (selectedStatus) params.status = selectedStatus
     if (search) params.search = search
+    if (shipmentFilter !== "all") params.hasShipment = shipmentFilter === "has_shipment"
+    if (providerFilter !== "all") params.shippingProvider = providerFilter
     return params
-  }, [selectedStatus, search, page, limit])
+  }, [selectedStatus, search, shipmentFilter, providerFilter, page, limit])
 
   // Build query params for statistics (same filters but no pagination/status)
   const statisticsParams: GetOrderStatisticsParams = useMemo(() => {
@@ -480,25 +239,15 @@ export default function OrdersPage() {
     setPage(1) // Reset to first page when changing status
   }
 
-  // const handleStatusUpdate = useCallback(
-  //   async (order: Order, newStatus: string) => {
-  //     try {
-  //       await updateOrderStatus(order.id, newStatus as any)
-  //       showToast({
-  //         status: "success",
-  //         title: "Cập nhật trạng thái thành công",
-  //       })
-  //       refetch()
-  //       refetchStatistics()
-  //     } catch (e: any) {
-  //       showToast({
-  //         status: "failed",
-  //         title: e?.message || "Cập nhật thất bại",
-  //       })
-  //     }
-  //   },
-  //   [refetch, refetchStatistics],
-  // )
+  const handleShipmentFilterChange = (filter: "all" | "has_shipment" | "no_shipment") => {
+    setShipmentFilter(filter)
+    setPage(1) // Reset to first page when changing filter
+  }
+
+  const handleProviderFilterChange = (provider: ShippingProvider | "all") => {
+    setProviderFilter(provider)
+    setPage(1) // Reset to first page when changing filter
+  }
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -635,28 +384,77 @@ export default function OrdersPage() {
   return (
     <section>
       <div className="bg-white">
-        {/* Tabs for status filtering */}
-        <StatusTabs
-          selectedStatus={selectedStatus}
-          onStatusChange={handleStatusChange}
-          statistics={statisticsData?.statistics}
-          total={statisticsData?.total}
-        />
-
         <div className="px-content pt-content">
-          {/* Bộ lọc nhanh */}
-          <div className="flex gap-3 items-center flex-wrap">
-            <SearchInput
-              className="w-[400px]"
-              placeholder="Tìm theo số đơn, mã đơn ngoài hoặc tên nhân viên…"
-              onChange={(value) => setSearch(value)}
-              onSubmit={() => {
-                setPage(1)
-                refetch()
-                refetchStatistics()
-              }}
-              debounceDelay={300}
-            />
+          {/* Bộ lọc nhanh - Grid 6 cột */}
+          <div className="grid grid-cols-6 gap-3 items-center">
+            {/* Cột 1: Status Dropdown */}
+            <div>
+              <StatusDropdown
+                selectedStatus={selectedStatus}
+                onStatusChange={handleStatusChange}
+                statistics={statisticsData?.statistics}
+                total={statisticsData?.total}
+              />
+            </div>
+
+            {/* Cột 2: Shipment Filter Dropdown */}
+            <div>
+              <DefaultSelectDropdown
+                options={[
+                  { value: "all", label: "Tất cả" },
+                  { value: "has_shipment", label: "Đã vận đơn" },
+                  { value: "no_shipment", label: "Chưa vận đơn" },
+                ]}
+                value={shipmentFilter}
+                getLabel={(opt) => opt.label}
+                getValue={(opt) => opt.value}
+                onChange={(opt) => handleShipmentFilterChange(opt?.value as "all" | "has_shipment" | "no_shipment")}
+                buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full"
+                labelTextClassName="!text-sm"
+                dropdownClassName="!min-w-[150px]"
+                optionTextClassName="!text-sm"
+                labelClassName="!py-2 !px-3"
+                usePortal={true}
+              />
+            </div>
+
+            {/* Cột 3: Provider Filter Dropdown */}
+            <div>
+              <DefaultSelectDropdown
+                options={[
+                  { value: "all", label: "Tất cả" },
+                  { value: ShippingProvider.GHTK, label: ShippingProviderNameMap[ShippingProvider.GHTK] },
+                  { value: ShippingProvider.GHN, label: ShippingProviderNameMap[ShippingProvider.GHN] },
+                  { value: ShippingProvider.VIETTEL_POST, label: ShippingProviderNameMap[ShippingProvider.VIETTEL_POST] },
+                ]}
+                value={providerFilter}
+                getLabel={(opt) => opt.label}
+                getValue={(opt) => opt.value}
+                onChange={(opt) => handleProviderFilterChange(opt?.value as ShippingProvider | "all")}
+                buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full"
+                labelTextClassName="!text-sm"
+                dropdownClassName="!min-w-[180px]"
+                optionTextClassName="!text-sm"
+                labelClassName="!py-2 !px-3"
+                usePortal={true}
+                placeholder="Đơn vị vận chuyển"
+              />
+            </div>
+
+            {/* Cột 4-6: Search Input */}
+            <div className="col-span-3">
+              <SearchInput
+                className="w-full"
+                placeholder="Tìm theo số đơn, mã đơn ngoài, tên khách hàng, số điện thoại hoặc tên nhân viên…"
+                onChange={(value) => setSearch(value)}
+                onSubmit={() => {
+                  setPage(1)
+                  refetch()
+                  refetchStatistics()
+                }}
+                debounceDelay={300}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -687,16 +485,14 @@ export default function OrdersPage() {
         onSubmit={handleSubmitShipment}
       />
 
-      {/* Label Links Panel - Fixed bottom right */}
-      {labelLinks.length > 0 && (
-        <LabelLinksPanel
-          links={labelLinks}
-          onClose={clearLabelLinks}
-          onOpenLink={() => {
-            // Link đã được mở trong panel
-          }}
-        />
-      )}
+      {/* Label Links Panel - Fixed bottom right, luôn hiển thị */}
+      <LabelLinksPanel
+        links={labelLinks}
+        onClose={clearLabelLinks}
+        onOpenLink={() => {
+          // Link đã được mở trong panel
+        }}
+      />
 
       <div
         className={clsx(
@@ -842,14 +638,26 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "trackingNumber",
         label: "Mã vận đơn",
-        className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
+        className: "w-[150px] min-w-[150px] max-w-[150px]",
         render: (_: any, row: Order) => {
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment
           if (!shipment?.trackingNumber) {
             return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
-          return <div className="text-[0.72rem] tracking-normal">{shipment.trackingNumber}</div>
+          return (
+            <div className="flex flex-col gap-1">
+              <div className="text-[0.72rem] tracking-normal truncate">{shipment.trackingNumber}</div>
+              {/* Text trạng thái in vận đơn */}
+              {shipment.printedAt ? (
+                <div className="text-[0.65rem] text-green-700">
+                  Đã in lúc {formatDate(shipment.printedAt, "HH:mm dd/MM/yyyy")}
+                </div>
+              ) : (
+                <div className="text-[0.65rem] text-amber-700">Chưa in vận đơn</div>
+              )}
+            </div>
+          )
         },
       },
       {

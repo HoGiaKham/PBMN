@@ -6,6 +6,8 @@ export interface IOrderRepository {
     limit?: number;
     status?: string;
     search?: string;
+    hasShipment?: boolean; // true: đã vận đơn, false: chưa vận đơn, undefined: tất cả
+    shippingProvider?: string; // Filter theo đơn vị vận chuyển
   }): Promise<{
     data: OrderEntity[];
     total: number;

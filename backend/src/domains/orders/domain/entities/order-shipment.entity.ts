@@ -89,6 +89,13 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   statusChangedAt?: Date | null;
 
   /**
+   * Thời điểm in vận đơn
+   * Được cập nhật khi API print label được gọi
+   */
+  @Column({ type: "timestamptz", nullable: true, name: "printed_at" })
+  printedAt?: Date | null;
+
+  /**
    * Thông tin người nhận & địa chỉ giao hàng (JSONB)
    */
   @Column({ type: "jsonb", name: "customer" })

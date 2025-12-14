@@ -49,6 +49,7 @@ export interface ShippingAddress {
 }
 
 export interface OrderShipment extends IdentifiableEntity, TimestampedEntity {
+  printedAt?: string | null // Ngày in vận đơn
   orderId: string
   trackingNumber: string | null
   needCheck?: boolean

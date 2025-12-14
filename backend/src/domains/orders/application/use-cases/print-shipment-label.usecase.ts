@@ -6,6 +6,8 @@ import {
   PrintLabelResult,
 } from "src/application/shipping/ports/shipping-provider.port";
 import { ShippingProvider } from "src/shared/enums/order.enums";
+import { OrderShipmentRepositoryToken } from "src/shared/tokens/di.tokens";
+import { IOrderShipmentRepository } from "../../domain/repositories/order-shipment.repository.interface";
 
 /**
  * Use-case để in mã vận đơn
@@ -17,9 +19,14 @@ export class PrintShipmentLabelUseCase {
   constructor(
     @Inject(ShippingProviderFactory)
     private readonly shippingFactory: ShippingProviderFactory,
+    @Inject(OrderShipmentRepositoryToken)
+    private readonly shipmentRepository: IOrderShipmentRepository,
   ) {}
 
   async execute(dto: PrintShipmentLabelDto): Promise<PrintLabelResult[]> {
+    // Tạo timestamp chung cho tất cả shipments trong cùng 1 request
+    const printedAt = new Date();
+
     // 1. Group orders by configId
     // ConfigId giống nhau thì provider giống nhau, nhưng provider giống nhau chưa chắc config giống nhau
     const ordersByConfigId = new Map<string, typeof dto.orders>();
@@ -34,6 +41,7 @@ export class PrintShipmentLabelUseCase {
 
     // 2. Process each configId group
     const results: PrintLabelResult[] = [];
+    const shipmentIdsToUpdate: string[] = [];
 
     for (const [, orders] of ordersByConfigId.entries()) {
       // Lấy provider từ order đầu tiên trong group (vì configId giống nhau thì provider giống nhau)
@@ -72,11 +80,32 @@ export class PrintShipmentLabelUseCase {
         result.provider = provider;
       }
 
+      // Collect shipment IDs để update printedAt sau khi tất cả print thành công
+      for (const order of orders) {
+        shipmentIdsToUpdate.push(order.shipmentId);
+      }
+
+      // Giữ nguyên result, không extract allResults - để frontend xử lý
       results.push(result);
     }
 
     if (results.length === 0) {
       throw new Error("No orders to print");
+    }
+
+    // Update printedAt cho tất cả shipments với cùng timestamp
+    if (shipmentIdsToUpdate.length > 0) {
+      try {
+        // Update tất cả shipments cùng lúc
+        await Promise.all(
+          shipmentIdsToUpdate.map((shipmentId) =>
+            this.shipmentRepository.update(shipmentId, { printedAt }),
+          ),
+        );
+      } catch (error) {
+        // Log error nhưng không throw - print label đã thành công
+        console.error("Failed to update printedAt for shipments:", error);
+      }
     }
 
     return results;

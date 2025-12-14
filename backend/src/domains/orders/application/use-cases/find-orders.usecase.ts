@@ -18,6 +18,8 @@ export class FindOrdersUseCase {
       limit: payload.limit,
       status: payload.status,
       search: payload.search,
+      hasShipment: payload.hasShipment,
+      shippingProvider: payload.shippingProvider,
     });
 
     return {

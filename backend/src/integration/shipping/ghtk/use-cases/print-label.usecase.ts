@@ -10,6 +10,7 @@ import { ShippingProvider } from "src/shared/enums/order.enums";
 import { GHTKClient } from "../ghtk.client";
 import { GHTK_API_ENDPOINTS } from "../constants/ghtk-api.constants";
 import { GHTKConfig } from "src/domains/integration-config/domain/types/integration-config.types";
+import { PDFDocument } from "pdf-lib";
 
 @Injectable()
 export class PrintLabelUseCase {
@@ -39,9 +40,8 @@ export class PrintLabelUseCase {
 
     if (!config.config?.token) {
       throw new Error("GHTK token is required in config");
-    }
-    console.log("config", config.config as GHTKConfig);
-
+    } 
+    
     // GHTK API để lấy link in mã vận đơn
     // Endpoint: /services/label/{orderCode}
     // API trả về PDF stream (content-type: application/pdf)
@@ -63,31 +63,17 @@ export class PrintLabelUseCase {
     // Await tất cả requests
     const responses = await Promise.all(requests);
 
-    // Xử lý binary PDF responses
-    // Convert PDF buffer thành base64 để trả về
+    // Xử lý binary PDF responses và merge thành 1 file nếu có nhiều orders
+    const pdfBuffers: Buffer[] = [];
+    const orderCodesForMerge: string[] = [];
+
     for (let i = 0; i < responses.length; i++) {
       const response = responses[i];
       const orderCode = orderCodes[i];
 
-      // Log response để debug
-      console.log(
-        `\n--- Response ${i + 1}/${responses.length} for order ${orderCode} ---`,
-      );
-      console.log("Response type:", typeof response);
-      console.log("Has data:", !!response.data);
-      console.log("Data type:", response.data ? typeof response.data : "N/A");
-      console.log(
-        "Is Buffer:",
-        response.data ? Buffer.isBuffer(response.data) : false,
-      );
-      console.log(
-        "Headers:",
-        response.headers ? JSON.stringify(response.headers, null, 2) : "N/A",
-      );
-
       // Kiểm tra nếu response có data (PDF buffer)
       if (response.data) {
-        // Convert PDF buffer/arraybuffer thành base64
+        // Convert PDF buffer/arraybuffer thành Buffer
         let pdfBuffer: Buffer;
 
         if (Buffer.isBuffer(response.data)) {
@@ -105,59 +91,77 @@ export class PrintLabelUseCase {
           continue;
         }
 
-        // Convert PDF buffer thành base64
-        const pdfBase64 = pdfBuffer.toString("base64");
-
-        // Lấy filename từ content-disposition header nếu có
-        const contentDisposition =
-          response.headers?.["content-disposition"] ||
-          response.headers?.["Content-Disposition"];
-        let filename = `label_${orderCode}.pdf`;
-        if (contentDisposition) {
-          const filenameMatch =
-            contentDisposition.match(/filename="?([^"]+)"?/);
-          if (filenameMatch) {
-            filename = filenameMatch[1];
-          }
+        pdfBuffers.push(pdfBuffer);
+        orderCodesForMerge.push(orderCode);
+      } else {
+        // Nếu response không phải binary, có thể là error response
+        if (
+          response.success === false ||
+          (typeof response === "object" && response.message)
+        ) {
+          console.error(`Error response for order ${orderCode}:`, response);
         }
-
-        const contentType =
-          response.headers?.["content-type"] ||
-          response.headers?.["Content-Type"] ||
-          "application/pdf";
-
-        console.log(`PDF received for order ${orderCode}:`, {
-          size: pdfBuffer.length,
-          filename,
-          contentType,
-          base64Length: pdfBase64.length,
-        });
-
-        return {
-          labelData: pdfBase64, // Base64 encoded PDF
-          labelUrl: `data:${contentType};base64,${pdfBase64}`, // Data URL để frontend có thể mở trực tiếp
-          raw: {
-            filename,
-            size: pdfBuffer.length,
-            contentType,
-          },
-          provider: ShippingProvider.GHTK,
-        };
-      }
-
-      // Nếu response không phải binary, có thể là error response
-      if (
-        response.success === false ||
-        (typeof response === "object" && response.message)
-      ) {
-        console.error(`Error response for order ${orderCode}:`, response);
-        continue;
       }
     }
 
-    // Nếu không có response nào thành công, throw error
-    throw new Error(
-      "Failed to get print label from GHTK - No valid PDF response received",
-    );
+    // Nếu không có PDF nào thành công, throw error
+    if (pdfBuffers.length === 0) {
+      throw new Error(
+        "Failed to get print label from GHTK - No valid PDF response received",
+      );
+    }
+
+    // Nếu chỉ có 1 PDF, trả về đơn giản
+    if (pdfBuffers.length === 1) {
+      const pdfBase64 = pdfBuffers[0].toString("base64");
+      const contentType = "application/pdf";
+      const orderCode = orderCodesForMerge[0];
+
+      return {
+        labelData: pdfBase64,
+        labelUrl: `data:${contentType};base64,${pdfBase64}`,
+        raw: {
+          filename: `label_${orderCode}.pdf`,
+          size: pdfBuffers[0].length,
+          contentType,
+          orderCode,
+        },
+        provider: ShippingProvider.GHTK,
+      };
+    }
+
+    // Nếu có nhiều PDFs, merge thành 1 file
+    try {
+      const mergedPdf = await PDFDocument.create();
+
+      // Copy tất cả pages từ các PDFs vào merged PDF
+      for (let i = 0; i < pdfBuffers.length; i++) {
+        const pdfBuffer = pdfBuffers[i];
+        const pdfDoc = await PDFDocument.load(pdfBuffer);
+        const pages = await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
+        pages.forEach((page) => mergedPdf.addPage(page));
+      }
+
+      // Convert merged PDF thành buffer và base64
+      const mergedPdfBytes = await mergedPdf.save();
+      const mergedPdfBuffer = Buffer.from(mergedPdfBytes);
+      const mergedPdfBase64 = mergedPdfBuffer.toString("base64");
+      const contentType = "application/pdf";
+
+      return {
+        labelData: mergedPdfBase64,
+        labelUrl: `data:${contentType};base64,${mergedPdfBase64}`,
+        raw: {
+          filename: `labels_${orderCodesForMerge.join("_")}.pdf`,
+          size: mergedPdfBuffer.length,
+          contentType,
+          orderCodes: orderCodesForMerge, // Lưu danh sách order codes đã merge
+        },
+        provider: ShippingProvider.GHTK,
+      };
+    } catch (error) {
+      console.error("Error merging PDFs:", error);
+      throw new Error("Failed to merge PDFs: " + (error instanceof Error ? error.message : String(error)));
+    }
   }
 }

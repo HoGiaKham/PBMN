@@ -267,8 +267,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     }
 
     // Apply pagination
-    const skip = (page - 1) * 1000;
-    dataQueryBuilder.skip(skip).take(1000);
+    const skip = (page - 1) * 30;
+    dataQueryBuilder.skip(skip).take(30);
 
     const data = await dataQueryBuilder.getMany();
 

@@ -21,8 +21,7 @@ import {
  * Không phải Injectable vì được tạo động bởi factory
  */
 export class ConfigurableShippingProviderAdapter
-  implements ShippingProviderPort
-{
+  implements ShippingProviderPort {
   readonly code: string;
 
   constructor(private readonly baseProvider: ShippingProviderPort) {
@@ -32,7 +31,7 @@ export class ConfigurableShippingProviderAdapter
   async createShipment(
     payload: CreateShipmentPayload,
   ): Promise<ShipmentResult> {
-    console.warn(`[${this.code}] createShipment`);
+    // console.warn(`[${this.code}] createShipment`);
     if (!this.baseProvider.createShipment) {
       throw new Error(`Provider ${this.code} does not support createShipment`);
     }
@@ -43,7 +42,7 @@ export class ConfigurableShippingProviderAdapter
   async updateShipment(
     payload: UpdateShipmentPayload,
   ): Promise<UpdateShipmentResult> {
-    console.warn(`[${this.code}] updateShipment`);
+    // console.warn(`[${this.code}] updateShipment`);
     if (!this.baseProvider.updateShipment) {
       throw new Error(`Provider ${this.code} does not support updateShipment`);
     }
@@ -53,7 +52,7 @@ export class ConfigurableShippingProviderAdapter
   async getTrackingStatus(
     payload: GetTrackingStatusPayload,
   ): Promise<TrackingResult> {
-    console.warn(`[${this.code}] getTrackingStatus`);
+    // console.warn(`[${this.code}] getTrackingStatus`);
     if (!this.baseProvider.getTrackingStatus) {
       throw new Error(
         `Provider ${this.code} does not support getTrackingStatus`,
@@ -63,7 +62,7 @@ export class ConfigurableShippingProviderAdapter
   }
 
   async cancelShipment(payload: CancelShipmentPayload): Promise<CancelResult> {
-    console.warn(`[${this.code}] cancelShipment`);
+    // console.warn(`[${this.code}] cancelShipment`);
     if (!this.baseProvider.cancelShipment) {
       return { success: false };
     }
@@ -71,7 +70,7 @@ export class ConfigurableShippingProviderAdapter
   }
 
   async calculateFee(payload: CalculateFeePayload): Promise<FeeResult> {
-    console.warn(`[${this.code}] calculateFee`);
+    // console.warn(`[${this.code}] calculateFee`);
     if (!this.baseProvider.calculateFee) {
       throw new Error(`Provider ${this.code} does not support calculateFee`);
     }
@@ -79,7 +78,7 @@ export class ConfigurableShippingProviderAdapter
   }
 
   async getConfig(payload: GetConfigPayload): Promise<ConfigResult> {
-    console.warn(`[${this.code}] getConfig`);
+    // console.warn(`[${this.code}] getConfig`);
     if (!this.baseProvider.getConfig) {
       return { message: "Provider does not support config fetching" };
     }
@@ -87,7 +86,7 @@ export class ConfigurableShippingProviderAdapter
   }
 
   async printLabel(payload: PrintLabelPayload): Promise<PrintLabelResult> {
-    console.warn(`[${this.code}] printLabel`);
+    // console.warn(`[${this.code}] printLabel`);
     if (!this.baseProvider.printLabel) {
       throw new Error(`Provider ${this.code} does not support printLabel`);
     }

@@ -17,13 +17,15 @@ export class OrderRepository implements IOrderRepository {
     limit?: number;
     status?: string;
     search?: string;
+    hasShipment?: boolean; // true: đã vận đơn, false: chưa vận đơn, undefined: tất cả
+    shippingProvider?: string; // Filter theo đơn vị vận chuyển
   }): Promise<{
     data: OrderEntity[];
     total: number;
     page: number;
     limit: number;
   }> {
-    const { page = 1, limit = 20, status, search } = params;
+    const { page = 1, limit = 20, status, search, hasShipment, shippingProvider } = params;
     const skip = (page - 1) * limit;
 
     // Chỉ join customer và currentShipment để lấy tên, không join items để giảm tải
@@ -47,9 +49,27 @@ export class OrderRepository implements IOrderRepository {
 
     if (search) {
       query.andWhere(
-        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR customer.name LIKE :search)",
+        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR customer.name LIKE :search OR order.customerPhone LIKE :search OR EXISTS (SELECT 1 FROM jsonb_array_elements(customer.phones) AS phone_elem WHERE phone_elem->>'international' LIKE :search OR phone_elem->>'national' LIKE :search OR phone_elem->>'raw' LIKE :search))",
         { search: `%${search}%` },
       );
+    }
+
+    // Filter theo hasShipment: check currentShipment có trackingNumber hay không
+    if (hasShipment !== undefined) {
+      if (hasShipment) {
+        // Đã vận đơn: currentShipment có trackingNumber
+        query.andWhere("currentShipment.trackingNumber IS NOT NULL AND currentShipment.trackingNumber != ''");
+      } else {
+        // Chưa vận đơn: currentShipment không có trackingNumber hoặc null
+        query.andWhere(
+          "(currentShipment.id IS NULL OR currentShipment.trackingNumber IS NULL OR currentShipment.trackingNumber = '')",
+        );
+      }
+    }
+
+    // Filter theo shippingProvider
+    if (shippingProvider) {
+      query.andWhere("currentShipment.shippingProvider = :shippingProvider", { shippingProvider });
     }
 
     const total = await query.getCount();
@@ -213,13 +233,14 @@ export class OrderRepository implements IOrderRepository {
     const query = this.repository
       .createQueryBuilder("order")
       .leftJoin("order.creator", "creator")
+      .leftJoin("order.customer", "customer")
       .select("order.orderStatus", "status")
       .addSelect("COUNT(order.id)", "count")
       .groupBy("order.orderStatus");
 
     if (search) {
       query.andWhere(
-        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR creator.fullName LIKE :search)",
+        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR creator.fullName LIKE :search OR order.customerPhone LIKE :search OR EXISTS (SELECT 1 FROM jsonb_array_elements(customer.phones) AS phone_elem WHERE phone_elem->>'international' LIKE :search OR phone_elem->>'national' LIKE :search OR phone_elem->>'raw' LIKE :search))",
         { search: `%${search}%` },
       );
     }
