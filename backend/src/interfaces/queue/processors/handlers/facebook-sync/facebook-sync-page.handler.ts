@@ -6,8 +6,8 @@ import { ChannelsService } from "src/domains/channels/channels.service";
 import {
   ChannelSyncLogEntity,
   SyncLogStatus,
-} from "src/domains/channels/entities/channel-sync-log.entity";
-import { IChannelSyncLogRepository } from "src/domains/channels/repositories/channel-sync-log.repository.interface";
+} from "src/domains/channels/domain/entities/channel-sync-log.entity";
+import { IChannelSyncLogRepository } from "src/domains/channels/domain/repositories/channel-sync-log.repository.interface";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { ChannelSyncStatusEnum } from "src/domains/channels/types/enums/channel-sync-status.enum";
 import { UpsertManyConversationsUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/upsert-many-conversations.usecase";

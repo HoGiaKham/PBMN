@@ -2,12 +2,12 @@
 
 import clsx from "clsx"
 import { useRouter, useSearchParams } from "next/navigation"
-import { BsDiagram3, BsLightningCharge } from "react-icons/bs"
+import { BsDiagram3, BsLightningCharge, BsSearch } from "react-icons/bs"
 import React from "react"
 import { TiFlowSwitch } from "react-icons/ti"
 import { IoSettingsOutline } from "react-icons/io5"
 
-type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow"
+type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow" | "task-lookup"
 
 interface MenuItem {
   id: TabKey
@@ -50,6 +50,12 @@ export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
       title: "Hành động tác nghiệp",
       description: "Quản lý hành động xử lý công việc",
       icon: <BsLightningCharge className="w-4.5 h-4.5" />,
+    },
+    {
+      id: "task-lookup",
+      title: "Tra cứu & Thông báo",
+      description: "Tra cứu thông tin và quản lý thông báo",
+      icon: <BsSearch className="w-4.5 h-4.5" />,
     },
   ]
 

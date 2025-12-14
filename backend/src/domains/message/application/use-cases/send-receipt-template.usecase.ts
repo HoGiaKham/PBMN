@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { User } from "src/domains/users/entities/user.entity";
-import { Channel } from "src/domains/channels/entities/channel.entity";
+import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { MessageEntity } from "../../domain/entities/message.entity";
 import { ChannelsService } from "src/domains/channels/channels.service";

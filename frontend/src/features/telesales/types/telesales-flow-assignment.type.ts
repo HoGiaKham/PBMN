@@ -116,3 +116,25 @@ export interface FlowUserMatrixGroup {
   flows: FlowUserMatrixFlow[]
   users: FlowUserMatrixUser[]
 }
+
+export interface ChannelLookupResponse {
+  id: string
+  providerId: string
+  providerName: string
+  provider: string
+  providerCategory?: string
+  webhookStatus: string
+  syncStatus: string
+  lastSyncedAt?: string
+  createdAt: string
+  updatedAt: string
+  flowId?: string
+  flowName?: string
+  connectorId?: string
+  connectorName?: string
+  connectorUsername?: string
+  ownerId?: string
+  ownerName?: string
+  ownerUsername?: string
+  isAvailable: boolean
+}

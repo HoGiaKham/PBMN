@@ -22,6 +22,7 @@ export const JOBS = {
   SYNC_CAMPAIGNS: "campaign", // Job đồng bộ chiến dịch trong tài khoản quảng cáo
   AD_BATCH_CREATOR: "ad_batch_creator", // Job tạo quảng cáo
   AD_CREATOR: "ad_creator", // Job tạo quảng cáo
+  FACEBOOK_CONVERSION_PURCHASE: "facebook_conversion_purchase", // Job xử lý Facebook Conversion Purchase API
   WORKFLOW_AUTOMATION: "workflow_automation", // Job chạy tự động
   WORKFLOW_AUTOMATION_SCHEDULER: "workflow_automation_scheduler", // Job chạy tự động
   WORKFLOW_TREE: "workflow_tree", // Job parent sau khi chạy tự động được kích hoạt

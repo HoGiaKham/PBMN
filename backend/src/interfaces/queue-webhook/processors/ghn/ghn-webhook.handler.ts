@@ -20,6 +20,7 @@ import { OrderHistoryAction } from "src/domains/orders/application/utils/order-h
 import { mapGHNStatusToShipmentStatus } from "src/domains/orders/application/utils/shipping-provider-status-mapper.utils";
 import { mapShipmentStatusToOrderStatus } from "src/domains/orders/application/utils/shipment-to-order-status-mapper.utils";
 import { OrderEntity } from "src/domains/orders/domain/entities/order.entity";
+import { WebhookService } from "src/domains/webhook/webhook.service";
 
 @Injectable()
 export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
@@ -32,6 +33,7 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
     private readonly dataSource: DataSource,
     @Inject(OrderShipmentRepositoryToken)
     private readonly shipmentRepository: IOrderShipmentRepository,
+    private readonly webhookService: WebhookService,
   ) {}
 
   /**
@@ -42,16 +44,43 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
    * - Ghi log vào shipment history và order history
    */
   async handle(job: Job<GHNWebhookJob>) {
-    try {
-      const { payload, webhookLogId } = job.data;
+    const { payload, webhookLogId } = job.data;
+    const startTime = Date.now();
 
+    // Lấy webhook log trước khi xử lý để merge metadata sau
+    let webhookLog: any = null;
+    if (webhookLogId) {
+      try {
+        webhookLog = await this.webhookService.getWebhookLogById(webhookLogId);
+      } catch (error: any) {
+        this.logger.warn(`Failed to get webhook log ${webhookLogId}: ${error.message}`);
+      }
+    }
+
+    // Khởi tạo metadata object cho ghn-executor
+    const ghnExecutorMetadata: Record<string, any> = {
+      startTime,
+      webhookLogId,
+      payload: {
+        OrderCode: payload.OrderCode,
+        Status: payload.Status,
+        Description: payload.Description,
+        Time: payload.Time,
+        Type: payload.Type,
+        Warehouse: payload.Warehouse,
+        ShipperName: payload.ShipperName,
+        ShipperPhone: payload.ShipperPhone,
+        Reason: payload.Reason,
+        ReasonCode: payload.ReasonCode,
+        TotalFee: payload.TotalFee,
+        CODAmount: payload.CODAmount,
+      },
+    };
+
+    try {
       this.logger.log(
         `Processing GHN webhook - OrderCode: ${payload.OrderCode}, Status: ${payload.Status}`,
       );
-
-      if (webhookLogId) {
-        this.logger.log(`Webhook Log ID: ${webhookLogId}`);
-      }
 
       // Tìm shipment theo tracking number (OrderCode)
       const shipment = await this.shipmentRepository.findByTrackingNumber(
@@ -62,6 +91,17 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
         this.logger.warn(
           `Shipment not found for tracking number: ${payload.OrderCode}`,
         );
+
+        // Log vào metadata
+        ghnExecutorMetadata.endTime = Date.now();
+        ghnExecutorMetadata.duration = ghnExecutorMetadata.endTime - startTime;
+        ghnExecutorMetadata.success = false;
+        ghnExecutorMetadata.error = "Shipment not found";
+        ghnExecutorMetadata.trackingNumber = payload.OrderCode;
+
+        // Update webhook log với metadata
+        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, ghnExecutorMetadata);
+
         return {
           ok: false,
           error: `Shipment not found for tracking number: ${payload.OrderCode}`,
@@ -71,15 +111,38 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
         };
       }
 
+      // Log thông tin shipment vào metadata
+      ghnExecutorMetadata.shipment = {
+        shipmentId: shipment.id,
+        trackingNumber: shipment.trackingNumber,
+        currentStatus: shipment.status,
+        statusChangedAt: shipment.statusChangedAt?.toISOString(),
+        orderId: shipment.orderId,
+        shippingProvider: shipment.shippingProvider,
+      };
+
       // Parse time từ webhook
       const webhookTime = payload.Time ? new Date(payload.Time) : new Date();
+      ghnExecutorMetadata.webhookTime = webhookTime.toISOString();
 
       // Kiểm tra nếu webhook time cũ hơn statusChangedAt hiện tại thì không update, chỉ ghi log
       if (shipment.statusChangedAt && webhookTime < shipment.statusChangedAt) {
         this.logger.warn(
           `Webhook time (${webhookTime.toISOString()}) is older than shipment statusChangedAt (${shipment.statusChangedAt.toISOString()}). Skipping status update, only logging.`,
         );
+
+        // Log vào metadata
+        ghnExecutorMetadata.endTime = Date.now();
+        ghnExecutorMetadata.duration = ghnExecutorMetadata.endTime - startTime;
+        ghnExecutorMetadata.success = true;
+        ghnExecutorMetadata.action = "skipped_old_time";
+        ghnExecutorMetadata.reason = "Webhook time is older than current statusChangedAt";
+
         await this.createHistoryLogs(shipment, payload, null, webhookLogId);
+        
+        // Update webhook log với metadata
+        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, ghnExecutorMetadata);
+
         return {
           ok: true,
           success: true,
@@ -92,13 +155,30 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
 
       // Map GHN status sang internal status
       const mappedStatus = mapGHNStatusToShipmentStatus(payload.Status);
+      ghnExecutorMetadata.mapping = {
+        ghnStatus: payload.Status,
+        mappedStatus: mappedStatus || null,
+        hasMapping: !!mappedStatus,
+      };
 
       if (!mappedStatus) {
         this.logger.warn(
           `No mapping found for GHN status: ${payload.Status}. Shipment status will not be updated.`,
         );
+
+        // Log vào metadata
+        ghnExecutorMetadata.endTime = Date.now();
+        ghnExecutorMetadata.duration = ghnExecutorMetadata.endTime - startTime;
+        ghnExecutorMetadata.success = true;
+        ghnExecutorMetadata.action = "skipped_no_mapping";
+        ghnExecutorMetadata.reason = `Status ${payload.Status} has no mapping`;
+
         // Vẫn ghi log nhưng không update status
         await this.createHistoryLogs(shipment, payload, null, webhookLogId);
+        
+        // Update webhook log với metadata
+        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, ghnExecutorMetadata);
+
         return {
           ok: true,
           success: true,
@@ -114,6 +194,19 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
         this.logger.log(
           `Shipment status is already ${mappedStatus}, skipping update`,
         );
+
+        // Log vào metadata
+        ghnExecutorMetadata.endTime = Date.now();
+        ghnExecutorMetadata.duration = ghnExecutorMetadata.endTime - startTime;
+        ghnExecutorMetadata.success = true;
+        ghnExecutorMetadata.action = "skipped_no_change";
+        ghnExecutorMetadata.reason = "Status unchanged";
+        ghnExecutorMetadata.shipmentStatus = {
+          oldStatus: shipment.status,
+          newStatus: mappedStatus,
+          changed: false,
+        };
+
         // Vẫn ghi log để track webhook
         await this.createHistoryLogs(
           shipment,
@@ -121,6 +214,10 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
           mappedStatus,
           webhookLogId,
         );
+
+        // Update webhook log với metadata
+        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, ghnExecutorMetadata);
+
         return {
           ok: true,
           success: true,
@@ -141,6 +238,16 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
           })
         : null;
 
+      // Log thông tin order vào metadata
+      if (order) {
+        ghnExecutorMetadata.order = {
+          orderId: order.id,
+          currentOrderStatus: order.orderStatus,
+          currentShipmentId: order.currentShipmentId,
+          statusChangedAt: order.statusChangedAt?.toISOString(),
+        };
+      }
+
       // Kiểm tra nếu order có currentShipment là shipment này
       const shouldUpdateOrder =
         order &&
@@ -157,6 +264,14 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
         shouldUpdateOrder &&
         mappedOrderStatus !== null &&
         (!order.statusChangedAt || webhookTime >= order.statusChangedAt);
+
+      // Log thông tin decision vào metadata
+      ghnExecutorMetadata.decision = {
+        shouldUpdateOrder,
+        shouldUpdateOrderStatus,
+        mappedOrderStatus: mappedOrderStatus || null,
+        webhookTimeValid: !order?.statusChangedAt || webhookTime >= order.statusChangedAt,
+      };
 
       // Update shipment status và ghi log trong transaction
       return await this.dataSource.transaction(
@@ -197,6 +312,32 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
             `Successfully updated shipment ${shipment.id} status from ${oldStatus} to ${mappedStatus}`,
           );
 
+          // Log kết quả thành công vào metadata
+          ghnExecutorMetadata.endTime = Date.now();
+          ghnExecutorMetadata.duration = ghnExecutorMetadata.endTime - startTime;
+          ghnExecutorMetadata.success = true;
+          ghnExecutorMetadata.action = "updated";
+          ghnExecutorMetadata.shipmentStatus = {
+            oldStatus,
+            newStatus: mappedStatus,
+            changed: true,
+          };
+          if (shouldUpdateOrderStatus && order) {
+            ghnExecutorMetadata.orderStatus = {
+              oldStatus: oldOrderStatus,
+              newStatus: mappedOrderStatus,
+              changed: true,
+            };
+          }
+          ghnExecutorMetadata.result = {
+            shipmentId: shipment.id,
+            orderId: order?.id,
+            orderStatusUpdated: shouldUpdateOrderStatus,
+          };
+
+          // Update webhook log với metadata
+          await this.updateWebhookLogMetadata(webhookLogId, webhookLog, ghnExecutorMetadata);
+
           return {
             ok: true,
             success: true,
@@ -210,11 +351,23 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
           };
         },
       );
-    } catch (error) {
+    } catch (error: any) {
       this.logger.error(
         `Failed to process GHN webhook: ${error.message}`,
         error.stack,
       );
+
+      // Log lỗi vào metadata
+      ghnExecutorMetadata.endTime = Date.now();
+      ghnExecutorMetadata.duration = ghnExecutorMetadata.endTime - startTime;
+      ghnExecutorMetadata.success = false;
+      ghnExecutorMetadata.error = true;
+      ghnExecutorMetadata.errorMessage = error.message;
+      ghnExecutorMetadata.errorStack = error.stack;
+
+      // Update webhook log với metadata lỗi
+      await this.updateWebhookLogMetadata(webhookLogId, webhookLog, ghnExecutorMetadata);
+
       return { ok: false, error: error.message };
     }
   }
@@ -325,6 +478,49 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
           source: ShipmentHistorySource.WEBHOOK,
         }),
       );
+    }
+  }
+
+  /**
+   * Helper method để update webhook log metadata
+   * Merge metadata hiện có với ghn-executor metadata
+   */
+  private async updateWebhookLogMetadata(
+    webhookLogId: string | undefined,
+    webhookLog: any,
+    ghnExecutorMetadata: Record<string, any>,
+  ): Promise<void> {
+    if (!webhookLogId) {
+      return;
+    }
+
+    try {
+      // Lấy metadata hiện tại từ webhook log
+      const currentMetadata = webhookLog?.metadata || {
+        events: [],
+        descriptions: [],
+        isError: false,
+        errors: [],
+        executorMetadata: {},
+      };
+
+      // Đảm bảo executorMetadata là object
+      if (!currentMetadata.executorMetadata) {
+        currentMetadata.executorMetadata = {};
+      }
+
+      // Thêm ghn-executor metadata vào executorMetadata
+      currentMetadata.executorMetadata["ghn-executor"] = ghnExecutorMetadata;
+
+      // Update webhook log
+      await this.webhookService.updateWebhookLog(webhookLogId, {
+        metadata: currentMetadata,
+      });
+    } catch (error: any) {
+      this.logger.warn(
+        `Failed to update webhook log metadata: ${error.message}`,
+      );
+      // Không throw error để không làm gián đoạn flow chính
     }
   }
 }

@@ -4,7 +4,7 @@ import {
   AccountProviderEnum,
 } from "../types/account-provider.type";
 import { AccountUser } from "./account-user.entity";
-import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
+import { AccountAdChannel } from "src/domains/channels/domain/entities/account-ad-channel.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("account")

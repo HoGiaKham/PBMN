@@ -11,11 +11,11 @@ import {
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { ChannelsService } from "./channels.service";
-import { Channel } from "./entities/channel.entity";
-import { AllowedChannelDto } from "./dto/allowed-channel.dto";
-import { GetChannelSettingsDto } from "./dto/get-channel-settings.dto";
-import { ChannelSettingsResponseDto } from "./dto/channel-settings-response.dto";
-import { UpdateAccountChannelRolesDto } from "./dto/update-account-channel-roles.dto";
+import { Channel } from "./domain/entities/channel.entity";
+import { AllowedChannelDto } from "./application/dto/allowed-channel.dto";
+import { GetChannelSettingsDto } from "./application/dto/get-channel-settings.dto";
+import { ChannelSettingsResponseDto } from "./application/dto/channel-settings-response.dto";
+import { UpdateAccountChannelRolesDto } from "./application/dto/update-account-channel-roles.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("channels")

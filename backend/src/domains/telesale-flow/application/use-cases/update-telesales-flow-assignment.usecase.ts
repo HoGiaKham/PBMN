@@ -19,7 +19,7 @@ import { TelesalesFlowAssignmentHelper } from "../helpers/telesales-flow-assignm
 import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
 import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
 import { ProductEntity } from "../../../products/domain/entities/product.entity";
-import { Channel } from "../../../channels/entities/channel.entity";
+import { Channel } from "../../../channels/domain/entities/channel.entity";
 
 @Injectable()
 export class UpdateTelesalesFlowAssignmentUseCase {

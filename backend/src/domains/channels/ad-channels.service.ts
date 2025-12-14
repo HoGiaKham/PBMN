@@ -9,10 +9,10 @@ import { CacheService } from "src/infrastructure/cache/cache.service";
 import { FACEBOOK_AD_ACCOUNT_QUERY } from "src/shared/value-objects/cache.constants";
 import { In, Repository } from "typeorm";
 import { User } from "../users/entities/user.entity";
-import { CreateOrUpdateAdChannelDto } from "./dto/create-or-update-ad-channel.dto";
-import { UpdateAccountAdChannelRolesDto } from "./dto/update-account-ad-channel-roles.dto";
-import { AccountAdChannel } from "./entities/account-ad-channel.entity";
-import { AdChannel } from "./entities/ad-channel.entity";
+import { CreateOrUpdateAdChannelDto } from "./application/dto/create-or-update-ad-channel.dto";
+import { UpdateAccountAdChannelRolesDto } from "./application/dto/update-account-ad-channel-roles.dto";
+import { AccountAdChannel } from "./domain/entities/account-ad-channel.entity";
+import { AdChannel } from "./domain/entities/ad-channel.entity";
 import { ChannelWebhookStatusEnum } from "./types/channel-webhook-status.enum";
 import { AccountAdChannelRole } from "./types/enums/account-ad-channel-role.enum";
 

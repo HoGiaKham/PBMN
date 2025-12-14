@@ -1,7 +1,7 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { TelesalesFlowAssignmentEntity } from "./telesales-flow-assignment.entity";
-import { Channel } from "src/domains/channels/entities/channel.entity";
+import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 
 @Entity("telesales_flow_assignment_channel")
 @Index("IDX_telesales_flow_assignment_unique_channel", ["channelId"], {

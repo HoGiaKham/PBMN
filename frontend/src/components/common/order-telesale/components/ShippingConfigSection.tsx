@@ -56,7 +56,6 @@ export const ShippingConfigSection = memo(
         if (prevConfigIdRef.current && prevConfigIdRef.current !== configId) {
           // Clear các giá trị cũ của providerConfig khi chọn config mới
           setValue("providerConfig.shopId", "")
-          setValue("providerConfig.serviceTypeId", undefined as any)
         }
 
         // Set configId mới
@@ -69,7 +68,6 @@ export const ShippingConfigSection = memo(
       if (!disabled) {
         setValue("shippingConfigId", "INTERNAL")
         setValue("providerConfig.shopId", "")
-        setValue("providerConfig.serviceTypeId", undefined as any)
         prevConfigIdRef.current = "INTERNAL"
       }
     }

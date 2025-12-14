@@ -6,7 +6,7 @@ import { TelesalesFlowAssignmentChannelEntity } from "./domain/entities/telesale
 import { TelesalesFlowAssignmentGroupEntity } from "./domain/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentUserEntity } from "./domain/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentProductEntity } from "./domain/entities/telesales-flow-assignment-product.entity";
-import { Channel } from "../channels/entities/channel.entity";
+import { Channel } from "../channels/domain/entities/channel.entity";
 import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
 import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
 import { User } from "../users/entities/user.entity";
@@ -24,6 +24,9 @@ import { GetAssignableChannelsUseCase } from "./application/use-cases/get-assign
 import { GetChannelsByFlowIdUseCase } from "./application/use-cases/get-channels-by-flow-id.usecase";
 import { GetLeadAssignmentMatrixUseCase } from "./application/use-cases/get-lead-assignment-matrix.usecase";
 import { UpdateFlowUserAssignmentUseCase } from "./application/use-cases/update-flow-user-assignment.usecase";
+import { GetChannelsLookupUseCase } from "./application/use-cases/get-channels-lookup.usecase";
+import { AccountChannel } from "../channels/domain/entities/account-channel.entity";
+import { Account } from "../accounts/entities/account.entity";
 
 @Module({
   imports: [
@@ -38,6 +41,8 @@ import { UpdateFlowUserAssignmentUseCase } from "./application/use-cases/update-
       UserGroupMemberEntity,
       User,
       ProductEntity,
+      AccountChannel,
+      Account,
     ]),
   ],
   controllers: [TelesalesFlowAssignmentController],
@@ -57,6 +62,7 @@ import { UpdateFlowUserAssignmentUseCase } from "./application/use-cases/update-
     GetChannelsByFlowIdUseCase,
     GetLeadAssignmentMatrixUseCase,
     UpdateFlowUserAssignmentUseCase,
+    GetChannelsLookupUseCase,
   ],
   exports: [
     TelesalesFlowAssignmentRepositoryToken,

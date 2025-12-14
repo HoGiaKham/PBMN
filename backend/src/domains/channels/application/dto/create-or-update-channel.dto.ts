@@ -8,7 +8,7 @@ import {
 import {
   ChannelProvider,
   ChannelProviderEnum,
-} from "../types/channel-provider.type";
+} from "../../types/channel-provider.type";
 
 export class CreateOrUpdateChannelDto {
   @IsNotEmpty()

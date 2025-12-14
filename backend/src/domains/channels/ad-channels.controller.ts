@@ -10,8 +10,8 @@ import {
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { AdChannelsService } from "./ad-channels.service";
-import { UpdateAccountAdChannelRolesDto } from "./dto/update-account-ad-channel-roles.dto";
-import { AdChannel } from "./entities/ad-channel.entity";
+import { UpdateAccountAdChannelRolesDto } from "./application/dto/update-account-ad-channel-roles.dto";
+import { AdChannel } from "./domain/entities/ad-channel.entity";
 
 @UseGuards(JwtAuthGuard)
 @Controller("ad-channels")

@@ -175,13 +175,10 @@ const TelesaleOrderForm = memo(
             setValue("shippingConfigId", configId)
             orderConfigIdRef.current = configId
 
-            // Load shopId và serviceTypeId từ metadata
+            // Load shopId từ metadata
             const metadata = order.currentShipment?.metadata || order.lastShipment?.metadata
             if (metadata?.shopId) {
               setValue("providerConfig.shopId", metadata.shopId)
-            }
-            if (metadata?.serviceTypeId) {
-              setValue("providerConfig.serviceTypeId", metadata.serviceTypeId)
             }
 
             // Load pick address từ shipment nếu có
@@ -234,7 +231,6 @@ const TelesaleOrderForm = memo(
         // Reset khi không có order
         setValue("shippingConfigId", "")
         setValue("providerConfig.shopId", "")
-        setValue("providerConfig.serviceTypeId", 2)
         setProviderMappings({})
         checkedAddressRef.current = null
         orderConfigIdRef.current = null
@@ -659,7 +655,6 @@ const TelesaleOrderForm = memo(
                     shippingMethod: ShippingMethod.STANDARD,
                     configId: selectedConfig.id,
                     shopId: values.providerConfig?.shopId || undefined,
-                    serviceTypeId: values.providerConfig?.serviceTypeId || undefined,
                     providerProvinceId,
                     providerDistrictId,
                     providerWardId,

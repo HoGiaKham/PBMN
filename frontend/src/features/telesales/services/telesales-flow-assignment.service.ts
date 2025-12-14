@@ -8,6 +8,7 @@ import type {
   UpdateTelesalesFlowAssignmentPayload,
   AssignmentFlowUserDto,
   FlowUserMatrixGroup,
+  ChannelLookupResponse,
 } from "../types"
 
 const BASE_URL = "/telesales-flow-assignments"
@@ -72,4 +73,8 @@ export async function updateFlowUserAssignment(
     method: "PATCH",
     body: { enabled, ...(canReceiveTasks !== undefined && { canReceiveTasks }) },
   })
+}
+
+export async function getChannelsLookup(): Promise<ChannelLookupResponse[]> {
+  return httpRequest(`${BASE_URL}/channels-lookup`, { method: "GET" })
 }

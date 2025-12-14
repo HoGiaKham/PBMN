@@ -24,6 +24,7 @@ import { GetLeadAssignmentMatrixUseCase } from "../../application/use-cases/get-
 import { ResolveTelesalesFlowUsersUseCase } from "../../application/use-cases/resolve-telesales-flow-users.usecase";
 import { UpdateFlowUserAssignmentUseCase } from "../../application/use-cases/update-flow-user-assignment.usecase";
 import { UpdateTelesalesFlowAssignmentUseCase } from "../../application/use-cases/update-telesales-flow-assignment.usecase";
+import { GetChannelsLookupUseCase } from "../../application/use-cases/get-channels-lookup.usecase";
 
 @UseGuards(JwtAuthGuard)
 @Controller("telesales-flow-assignments")
@@ -39,6 +40,7 @@ export class TelesalesFlowAssignmentController {
     private readonly getChannelsByFlowIdUseCase: GetChannelsByFlowIdUseCase,
     private readonly getLeadAssignmentMatrixUseCase: GetLeadAssignmentMatrixUseCase,
     private readonly updateFlowUserAssignmentUseCase: UpdateFlowUserAssignmentUseCase,
+    private readonly getChannelsLookupUseCase: GetChannelsLookupUseCase,
   ) { }
 
   @Get()
@@ -49,6 +51,11 @@ export class TelesalesFlowAssignmentController {
   @Get("available-channels")
   getAssignableChannels() {
     return this.getAssignableChannelsUseCase.execute();
+  }
+
+  @Get("channels-lookup")
+  getChannelsLookup() {
+    return this.getChannelsLookupUseCase.execute();
   }
 
   @Get(":flowId/channels")

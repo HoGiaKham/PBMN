@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { AccountChannel } from "../../entities/account-channel.entity";
+import { AccountChannel } from "../../domain/entities/account-channel.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { AccountChannelRole } from "../../types/enums/account-channel-role.enum";
 

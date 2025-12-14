@@ -7,15 +7,15 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 import { ConversationTagsService } from "../conversation-tags/conversation-tags.service";
 import { FindTemplatesByChannelIdsUseCase } from "../quick-reply-template/application/use-cases/templates/find-templates-by-channel-ids.usecase";
-import { AllowedChannelDto } from "./dto/allowed-channel.dto";
+import { AllowedChannelDto } from "./application/dto/allowed-channel.dto";
 import {
   ChannelSettingsDto,
   ChannelSettingsResponseDto,
-} from "./dto/channel-settings-response.dto";
-import { CreateOrUpdateChannelDto } from "./dto/create-or-update-channel.dto";
-import { UpdateAccountChannelRolesDto } from "./dto/update-account-channel-roles.dto";
-import { AccountChannel } from "./entities/account-channel.entity";
-import { Channel } from "./entities/channel.entity";
+} from "./application/dto/channel-settings-response.dto";
+import { CreateOrUpdateChannelDto } from "./application/dto/create-or-update-channel.dto";
+import { UpdateAccountChannelRolesDto } from "./application/dto/update-account-channel-roles.dto";
+import { AccountChannel } from "./domain/entities/account-channel.entity";
+import { Channel } from "./domain/entities/channel.entity";
 import { ChannelProviderEnum } from "./types/channel-provider.type";
 import { ChannelWebhookStatusEnum } from "./types/channel-webhook-status.enum";
 import { AccountChannelRole } from "./types/enums/account-channel-role.enum";

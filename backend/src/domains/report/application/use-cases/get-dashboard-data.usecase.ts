@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ReportAdSpend } from "../../domain/entities/report-ad-spend.entity";
-import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
+import { AccountAdChannel } from "src/domains/channels/domain/entities/account-ad-channel.entity";
 import { formatDateToYMD } from "src/common/helper/date-time.helper";
 import { AccountAdChannelRole } from "src/domains/channels/types/enums/account-ad-channel-role.enum";
 

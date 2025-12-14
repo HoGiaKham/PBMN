@@ -1,8 +1,8 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { AdChannelWorkflow } from "./entities/ad-channel-workflow.entity";
-import { AdChannel } from "./entities/ad-channel.entity";
+import { AdChannelWorkflow } from "./domain/entities/ad-channel-workflow.entity";
+import { AdChannel } from "./domain/entities/ad-channel.entity";
 import { Workflow } from "../workflow/entities/workflow.entity";
 
 @Injectable()

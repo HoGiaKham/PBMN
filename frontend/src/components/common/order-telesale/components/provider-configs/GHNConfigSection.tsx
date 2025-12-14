@@ -26,17 +26,10 @@ const GHNConfigSection = memo(({ selectedConfig, disabled = false }: GHNConfigSe
   // Fetch shops từ backend qua hook
   const { shops, loading: loadingShops } = useProviderConfig(selectedConfig)
 
-  // Hard-coded service types
-  const serviceTypes = [
-    { service_type_id: 2, short_name: "Hàng nhẹ" },
-    { service_type_id: 5, short_name: "Hàng nặng" },
-  ]
-
   const shopId = watch("providerConfig.shopId")
-  const serviceTypeId = watch("providerConfig.serviceTypeId")
 
   return (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 gap-4">
       {/* Shop Selection */}
       <div className="space-y-2">
         {loadingShops ? (
@@ -62,30 +55,6 @@ const GHNConfigSection = memo(({ selectedConfig, disabled = false }: GHNConfigSe
           <p className="text-xs text-red-600">{errors.providerConfig.shopId.message}</p>
         )}
       </div>
-
-      {/* Service Type Selection */}
-      {serviceTypes.length > 0 && (
-        <div className="space-y-2">
-          <DefaultSelectDropdown
-            label="Loại dịch vụ"
-            options={serviceTypes}
-            value={serviceTypeId || null}
-            onChange={(st) =>
-              !disabled &&
-              setValue("providerConfig.serviceTypeId", st?.service_type_id || (undefined as any))
-            }
-            getLabel={(st) => st.short_name}
-            getValue={(st) => st.service_type_id}
-            placeholder="Chọn loại dịch vụ"
-            buttonClassName="!py-1.5 !text-xs"
-            disabled={disabled}
-            allowClear
-          />
-          {errors.providerConfig?.serviceTypeId && (
-            <p className="text-xs text-red-600">{errors.providerConfig.serviceTypeId.message}</p>
-          )}
-        </div>
-      )}
     </div>
   )
 })

@@ -2,7 +2,7 @@ import { IsEnum, IsNotEmpty, IsOptional, IsString } from "class-validator";
 import {
   AdChannelProvider,
   AdChannelProviderEnum,
-} from "../types/ad-channel-provider.type";
+} from "../../types/ad-channel-provider.type";
 
 export class CreateOrUpdateAdChannelDto {
   @IsNotEmpty()

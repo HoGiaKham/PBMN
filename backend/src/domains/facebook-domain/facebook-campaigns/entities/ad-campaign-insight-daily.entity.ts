@@ -1,4 +1,4 @@
-import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
+import { AdChannel } from "src/domains/channels/domain/entities/ad-channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { Entity, Column, Index, Unique, ManyToOne, JoinColumn } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";

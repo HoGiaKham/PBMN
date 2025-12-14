@@ -15,8 +15,9 @@ import TaskStatusTab from "./components/task-status/TaskStatusTab"
 import TaskActivityTab from "./components/task-activity/TaskActivityTab"
 import TaskActionTab from "./components/task-action/TaskActionTab"
 import AssignmentFlowTab from "./components/assignment-flow/AssignmentFlowTab"
+import TaskLookupTab from "./components/task-lookup/TaskLookupTab"
 
-type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow"
+type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow" | "task-lookup"
 
 export default function TelesaleWorkflowPage() {
   return (
@@ -65,6 +66,7 @@ function Layout() {
             {tab === "task-activity" && <TaskActivityTab key="task-activity" />}
             {tab === "task-status" && <TaskStatusTab key="task-status" />}
             {tab === "task-action" && <TaskActionTab key="task-action" />}
+            {tab === "task-lookup" && <TaskLookupTab key="task-lookup" />}
           </div>
         </div>
       </div>

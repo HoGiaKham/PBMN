@@ -5,8 +5,8 @@ import { ConfigService } from "@nestjs/config";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { FlowProducer, Queue } from "bullmq";
 import { ChannelsModule } from "src/domains/channels/channels.module";
-import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
-import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
+import { AccountAdChannel } from "src/domains/channels/domain/entities/account-ad-channel.entity";
+import { AdChannel } from "src/domains/channels/domain/entities/ad-channel.entity";
 import { CustomersModule } from "src/domains/customers/customers.module";
 import { FacebookAdAccountsModule } from "src/domains/facebook-domain/facebook-ad-accounts/facebook-ad-accounts.module";
 import { FacebookAdsCreatorModule } from "src/domains/facebook-domain/facebook-ads-creator/facebook-ads-creator.module";
@@ -46,6 +46,7 @@ import { FacebookSyncCampaignsHandler } from "./processors/handlers/facebook-syn
 import { FacebookSyncPageHandler } from "./processors/handlers/facebook-sync/facebook-sync-page.handler";
 import { FacebookAdBatchCreatorHandler } from "./processors/handlers/facebook/facebook-ad-bactch-creator.handler";
 import { FacebookAdCreatorHandler } from "./processors/handlers/facebook/facebook-ad-creator.handler";
+import { FacebookConversionPurchaseHandler } from "./processors/handlers/facebook/facebook-conversion-purchase.handler";
 import { ReportAutomationHandler } from "./processors/handlers/report/report-automation.handler";
 import { TelesaleScheduledActionHandler } from "./processors/handlers/telesale/telesale-scheduled-action.handler";
 import { TelesaleTaskHandler } from "./processors/handlers/telesale/telesale-task.handler";
@@ -158,6 +159,7 @@ import { JobRegistry } from "./registry/job-registry.service";
     // Facebook Handlers
     FacebookAdCreatorHandler,
     FacebookAdBatchCreatorHandler,
+    FacebookConversionPurchaseHandler,
     // Workflow Handlers
     WorkflowAutomationHandler,
     WorkflowTreeHandler,
@@ -187,6 +189,7 @@ export class QueueModule {
     facebookSyncCampaignHandler: FacebookSyncCampaignsHandler,
     facebookAdCreatorHandler: FacebookAdCreatorHandler,
     facebookAdBatchCreatorHandler: FacebookAdBatchCreatorHandler,
+    facebookConversionPurchaseHandler: FacebookConversionPurchaseHandler,
     workflowAutomationHandler: WorkflowAutomationHandler,
     workflowTreeHandler: WorkflowTreeHandler,
     workflowFacebookHandler: WorkflowFacebookHandler,
@@ -203,6 +206,7 @@ export class QueueModule {
     this.registry.register(facebookSyncCampaignHandler);
     this.registry.register(facebookAdCreatorHandler);
     this.registry.register(facebookAdBatchCreatorHandler);
+    this.registry.register(facebookConversionPurchaseHandler);
     this.registry.register(workflowAutomationHandler);
     this.registry.register(workflowTreeHandler);
     this.registry.register(workflowFacebookHandler);

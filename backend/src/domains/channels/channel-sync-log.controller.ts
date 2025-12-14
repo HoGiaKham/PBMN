@@ -2,8 +2,8 @@ import { Controller, Get, Query, UseGuards } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { ChannelSyncLogService } from "./channel-sync-log.service";
-import { GetSyncLogsDto } from "./dto/get-sync-logs.dto";
-import { SyncLogStatus } from "./entities/channel-sync-log.entity";
+import { GetSyncLogsDto } from "./application/dto/get-sync-logs.dto";
+import { SyncLogStatus } from "./domain/entities/channel-sync-log.entity";
 
 @Controller("channel-sync-logs")
 @UseGuards(JwtAuthGuard)

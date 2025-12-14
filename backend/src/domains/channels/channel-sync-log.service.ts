@@ -1,10 +1,10 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { IChannelSyncLogRepository } from "./repositories/channel-sync-log.repository.interface";
+import { IChannelSyncLogRepository } from "./domain/repositories/channel-sync-log.repository.interface";
 import { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import {
   ChannelSyncLogEntity,
   SyncLogStatus,
-} from "./entities/channel-sync-log.entity";
+} from "./domain/entities/channel-sync-log.entity";
 
 /**
  * Service để quản lý sync logs

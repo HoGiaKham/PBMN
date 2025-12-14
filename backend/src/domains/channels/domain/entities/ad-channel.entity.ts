@@ -2,9 +2,9 @@ import { Column, Entity, OneToMany, Unique } from "typeorm";
 import {
   AdChannelProvider,
   AdChannelProviderEnum,
-} from "../types/ad-channel-provider.type";
-import { AdChannelStatus } from "../types/ad-channel-status.type";
-import { ChannelWebhookStatusEnum } from "../types/channel-webhook-status.enum";
+} from "../../types/ad-channel-provider.type";
+import { AdChannelStatus } from "../../types/ad-channel-status.type";
+import { ChannelWebhookStatusEnum } from "../../types/channel-webhook-status.enum";
 import { AccountAdChannel } from "./account-ad-channel.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 

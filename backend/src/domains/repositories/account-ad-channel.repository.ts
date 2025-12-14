@@ -1,4 +1,4 @@
-import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
+import { AccountAdChannel } from "src/domains/channels/domain/entities/account-ad-channel.entity";
 
 export { AccountAdChannelRepositoryToken } from "src/shared/tokens/di.tokens";
 

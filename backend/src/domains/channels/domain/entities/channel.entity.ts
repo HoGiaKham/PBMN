@@ -1,11 +1,11 @@
-import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
+import { AccountChannel } from "src/domains/channels/domain/entities/account-channel.entity";
 import { Column, Entity, OneToMany, Unique } from "typeorm";
 import {
   ChannelProvider,
   ChannelProviderEnum,
-} from "../types/channel-provider.type";
-import { ChannelWebhookStatusEnum } from "../types/channel-webhook-status.enum";
-import { ChannelSyncStatusEnum } from "../types/enums/channel-sync-status.enum";
+} from "../../types/channel-provider.type";
+import { ChannelWebhookStatusEnum } from "../../types/channel-webhook-status.enum";
+import { ChannelSyncStatusEnum } from "../../types/enums/channel-sync-status.enum";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("channel")

@@ -1,5 +1,5 @@
 import { User } from "src/domains/users/entities/user.entity";
-import { Channel } from "src/domains/channels/entities/channel.entity";
+import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { Column, Entity, JoinColumn, ManyToOne, OneToMany } from "typeorm";
 import { QuickReplyTemplateMessageEntity } from "./quick-reply-template-message.entity";
 import { QuickReplyTemplateTopicEntity } from "./quick-reply-template-topic.entity";

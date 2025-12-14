@@ -2,7 +2,7 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ReportAdSpend } from "./domain/entities/report-ad-spend.entity";
-import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity";
+import { AccountAdChannel } from "../channels/domain/entities/account-ad-channel.entity";
 import {
   AdSpendReportRequestDto,
   AdSpendUsersReportResponseDto,

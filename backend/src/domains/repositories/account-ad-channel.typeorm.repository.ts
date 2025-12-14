@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
+import { AccountAdChannel } from "src/domains/channels/domain/entities/account-ad-channel.entity";
 import { Repository } from "typeorm";
 import { IAccountAdChannelRepository } from "./account-ad-channel.repository";
 

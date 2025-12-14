@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
-import { Channel } from "src/domains/channels/entities/channel.entity";
+import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { AttachmentInfo } from "src/domains/facebook-domain/facebook-messages/application/dto/send-facebook-message.dto";
 import { SendMessageToFacebookUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/send-message-to-facebook.usecase";

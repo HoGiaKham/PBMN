@@ -2,8 +2,8 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
-import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
-import { Channel } from "src/domains/channels/entities/channel.entity";
+import { AccountChannel } from "src/domains/channels/domain/entities/account-channel.entity";
+import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { GetChannelsResponseDto } from "../dto/user-chat-statistic.dto";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
 
@@ -92,3 +92,4 @@ export class GetChannelsUseCase {
     };
   }
 }
+

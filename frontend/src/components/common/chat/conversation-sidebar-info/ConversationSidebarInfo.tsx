@@ -250,12 +250,25 @@ export default function ConversationSidebarInfo({
               onClick={() => setActiveTab("operations")}
               className={clsx(
                 "flex-1 px-4 pt-3 pb-2.5 text-[0.85rem] font-extrabold transition-colors",
+                "flex items-center justify-center gap-2",
                 activeTab === "operations"
                   ? "text-primary border-b-2 border-primary bg-primary/5"
                   : "text-slate-500 hover:text-slate-900 hover:bg-slate-50",
               )}
             >
-              Tác nghiệp
+              <span>Tác nghiệp</span>
+              {tasks.length > 0 && (
+                <span
+                  className={clsx(
+                    "px-1.5 py-0.5 text-[0.7rem] font-bold rounded-full min-w-[1.25rem] text-center",
+                    activeTab === "operations"
+                      ? "bg-primary text-white"
+                      : "bg-slate-200 text-slate-700",
+                  )}
+                >
+                  {tasks.length}
+                </span>
+              )}
             </button>
           </div>
 

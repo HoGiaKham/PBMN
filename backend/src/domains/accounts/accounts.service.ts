@@ -4,8 +4,8 @@ import { Repository } from "typeorm";
 import { CreateOrUpdateAccountDto } from "./dto/create-or-update-account.dto";
 import { AccountUser } from "./entities/account-user.entity";
 import { Account } from "./entities/account.entity";
-import { AccountChannel } from "../channels/entities/account-channel.entity";
-import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity";
+import { AccountChannel } from "../channels/domain/entities/account-channel.entity";
+import { AccountAdChannel } from "../channels/domain/entities/account-ad-channel.entity";
 import { HttpService } from "@nestjs/axios";
 
 @Injectable()

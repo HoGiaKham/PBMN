@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { IAdChannelRepository } from "./ad-channel.repository.interface";
-import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
-import { CreateOrUpdateAdChannelDto } from "src/domains/channels/dto/create-or-update-ad-channel.dto";
+import { AdChannel } from "src/domains/channels/domain/entities/ad-channel.entity";
+import { CreateOrUpdateAdChannelDto } from "src/domains/channels/application/dto/create-or-update-ad-channel.dto";
 
 @Injectable()
 export class AdChannelTypeOrmRepository implements IAdChannelRepository {

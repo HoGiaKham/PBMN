@@ -1,6 +1,6 @@
 import { AccountUser } from "../accounts/entities/account-user.entity";
 import { Account } from "../accounts/entities/account.entity";
-import { AccountAdChannel } from "../channels/entities/account-ad-channel.entity";
+import { AccountAdChannel } from "../channels/domain/entities/account-ad-channel.entity";
 
 // account.repository.ts
 export interface IAccountRepository {

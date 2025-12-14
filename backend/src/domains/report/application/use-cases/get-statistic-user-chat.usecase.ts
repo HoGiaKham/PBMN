@@ -10,8 +10,8 @@ import {
   UserChatStatisticRequestDto,
   UserChatStatisticResponseDto,
 } from "../dto/user-chat-statistic.dto";
-import { AccountChannel } from "src/domains/channels/entities/account-channel.entity";
-import { Channel } from "src/domains/channels/entities/channel.entity";
+import { AccountChannel } from "src/domains/channels/domain/entities/account-channel.entity";
+import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
 
 @Injectable()

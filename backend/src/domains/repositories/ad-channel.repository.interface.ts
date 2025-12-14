@@ -1,5 +1,5 @@
-import { CreateOrUpdateAdChannelDto } from "../channels/dto/create-or-update-ad-channel.dto";
-import { AdChannel } from "../channels/entities/ad-channel.entity";
+import { CreateOrUpdateAdChannelDto } from "../channels/application/dto/create-or-update-ad-channel.dto";
+import { AdChannel } from "../channels/domain/entities/ad-channel.entity";
 
 export { AdChannelRepositoryToken } from "src/shared/tokens/di.tokens";
 

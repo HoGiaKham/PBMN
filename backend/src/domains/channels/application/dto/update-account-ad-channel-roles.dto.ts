@@ -5,7 +5,7 @@ import {
   IsEnum,
   IsString,
 } from "class-validator";
-import { AccountAdChannelRole } from "../types/enums/account-ad-channel-role.enum";
+import { AccountAdChannelRole } from "../../types/enums/account-ad-channel-role.enum";
 
 export class UpdateAccountAdChannelRolesDto {
   @IsArray()

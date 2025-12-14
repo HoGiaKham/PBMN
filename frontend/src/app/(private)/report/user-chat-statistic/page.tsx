@@ -1,25 +1,22 @@
 "use client"
 
+import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import {
-  getUserChatStatistic,
-  getGroups,
   getChannels,
+  getGroups,
+  getUserChatStatistic,
 } from "@/features/report/services/report-service"
 import type {
   UserChatStatisticRequest,
-  UserChatStatisticResponse,
-  GroupListItem,
-  ChannelListItem,
+  UserChatStatisticResponse
 } from "@/features/report/types/UserChatStatistic.type"
 import { queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
-import { useState, useMemo, useEffect } from "react"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import { useEffect, useMemo, useState } from "react"
+import { LuMessageSquare } from "react-icons/lu"
+import DonutChart from "./DonutChart"
 import TimeFilter from "./TimeFilter"
 import UserChatStatisticTable from "./UserChatStatisticTable"
-import DonutChart from "./DonutChart"
-import { LuMessageSquare } from "react-icons/lu"
-import clsx from "clsx"
 
 function UserChatStatisticPageSkeleton() {
   return (

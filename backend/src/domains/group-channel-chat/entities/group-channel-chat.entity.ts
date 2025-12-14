@@ -1,4 +1,4 @@
-import { Channel } from "src/domains/channels/entities/channel.entity";
+import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { Column, Entity, Index, JoinTable, ManyToMany } from "typeorm";
 

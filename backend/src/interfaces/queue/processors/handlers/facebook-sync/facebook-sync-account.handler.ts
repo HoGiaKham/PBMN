@@ -2,7 +2,7 @@ import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
 import { ChannelsService } from "src/domains/channels/channels.service";
-import { CreateOrUpdateChannelDto } from "src/domains/channels/dto/create-or-update-channel.dto";
+import { CreateOrUpdateChannelDto } from "src/domains/channels/application/dto/create-or-update-channel.dto";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { FacebookPage } from "src/domains/facebook-domain/facebook/types/facebook-page.type";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
@@ -10,7 +10,7 @@ import { JOBS } from "src/shared/value-objects/queue.constants";
 import { SyncAccountJob } from "../../../interfaces/facebook-sync-jobs";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { AdChannelsService } from "src/domains/channels/ad-channels.service";
-import { CreateOrUpdateAdChannelDto } from "src/domains/channels/dto/create-or-update-ad-channel.dto";
+import { CreateOrUpdateAdChannelDto } from "src/domains/channels/application/dto/create-or-update-ad-channel.dto";
 import { FacebookAdAccount } from "src/domains/facebook-domain/facebook/types";
 import { AdChannelProviderEnum } from "src/domains/channels/types/ad-channel-provider.type";
 

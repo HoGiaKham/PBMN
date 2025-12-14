@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { ChannelsService } from "src/domains/channels/channels.service";
-import { Channel } from "src/domains/channels/entities/channel.entity";
+import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { ConversationAdClicksService } from "src/domains/conversation-ad-clicks/conversation-ad-clicks.service";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";

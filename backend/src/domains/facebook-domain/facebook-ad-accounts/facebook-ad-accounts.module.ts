@@ -4,8 +4,8 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
 import { FacebookAdAccountsController } from "./facebook-ad-accounts.controller";
 import { FacebookAdAccountsService } from "./facebook-ad-accounts.service";
-import { AdChannel } from "src/domains/channels/entities/ad-channel.entity";
-import { AccountAdChannel } from "src/domains/channels/entities/account-ad-channel.entity";
+import { AdChannel } from "src/domains/channels/domain/entities/ad-channel.entity";
+import { AccountAdChannel } from "src/domains/channels/domain/entities/account-ad-channel.entity";
 import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 
 @Module({
