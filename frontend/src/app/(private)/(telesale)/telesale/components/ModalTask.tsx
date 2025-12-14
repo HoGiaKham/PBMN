@@ -81,8 +81,8 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
   const sourceTypeOptions = useMemo(
     () => [
       { value: TelesalesTaskSourceType.FACEBOOK_PAGE, label: "Facebook Page" },
-      { value: TelesalesTaskSourceType.FACEBOOK_ADS, label: "Facebook Ads" },
-      { value: TelesalesTaskSourceType.FACEBOOK_POST, label: "Facebook Post" },
+      // { value: TelesalesTaskSourceType.FACEBOOK_ADS, label: "Facebook Ads" },
+      // { value: TelesalesTaskSourceType.FACEBOOK_POST, label: "Facebook Post" },
       { value: TelesalesTaskSourceType.LADI_PAGE, label: "Ladi Page" },
     ],
     [],

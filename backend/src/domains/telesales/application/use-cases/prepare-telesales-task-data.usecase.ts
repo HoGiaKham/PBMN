@@ -20,7 +20,7 @@ export class PrepareTelesalesTaskDataUseCase {
     private readonly taskRepository: ITelesalesTaskRepository,
     private readonly resolveUserPool: ResolveUserPoolUseCase,
     private readonly checkCustomerHasOrder: CheckCustomerHasOrderUseCase,
-  ) {}
+  ) { }
 
   /**
    * Helper function để so sánh xem hai ngày có cùng ngày hay không (chỉ so sánh năm, tháng, ngày, không so sánh giờ)
@@ -234,8 +234,7 @@ export class PrepareTelesalesTaskDataUseCase {
       // Kiểm tra xem existingTask có trùng page không => Nếu không thì sẽ tạo task mới nhưng assign cho người cũ
       const hasIdentityMismatch =
         normalize(existingMetadata.psid) !== normalize(psid) ||
-        normalize(existingMetadata.conversationId) !==
-          normalize(conversationId) ||
+        normalize(existingMetadata.conversationId) !== normalize(conversationId) ||
         normalize(existingMetadata.channelId) !== normalize(channelId) ||
         normalize(existingMetadata.providerId) !== normalize(providerId);
 

@@ -66,6 +66,9 @@ function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
       <td className="px-2 py-3 border-r border-b border-line">
         <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
       </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-24" />
+      </td>
       <td className="px-2 py-3 border-b border-line">
         <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
       </td>
@@ -126,18 +129,28 @@ export default function TelesalesTaskTable({
   )
 
   const handleAssigneeChange = useCallback(
-    async (task: TelesalesTask, newUserId?: string | null, newGroupId?: string | null) => {
+    async (
+      task: TelesalesTask,
+      newUserId?: string | null,
+      newGroupId?: string | null,
+      newFlowId?: string | null,
+    ) => {
       // Kiểm tra xem có thay đổi không
       const userIdChanged = newUserId !== task.assignedUserId
       const groupIdChanged = newGroupId !== task.groupUserId
+      const flowIdChanged = newFlowId !== task.flowId
 
-      if (!userIdChanged && !groupIdChanged) {
+      if (!userIdChanged && !groupIdChanged && !flowIdChanged) {
         return
       }
 
       setAssigneeLoadingMap((prev) => ({ ...prev, [task.id]: true }))
       try {
-        const updatePayload: { assignedUserId?: string; groupUserId?: string | null } = {}
+        const updatePayload: {
+          assignedUserId?: string
+          groupUserId?: string | null
+          flowId?: string | null
+        } = {}
 
         if (userIdChanged) {
           updatePayload.assignedUserId = newUserId ?? undefined
@@ -145,6 +158,10 @@ export default function TelesalesTaskTable({
 
         if (groupIdChanged) {
           updatePayload.groupUserId = newGroupId ?? undefined
+        }
+
+        if (flowIdChanged) {
+          updatePayload.flowId = newFlowId ?? undefined
         }
 
         const updated = await updateTelesalesTask(task.id, updatePayload)
@@ -206,8 +223,8 @@ export default function TelesalesTaskTable({
     [onTaskUpdated, updateTask],
   )
 
-  // Tổng số cột: # + Checkbox + Nguồn + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái + Hành động + Scheduled + Notes + Trạng thái vận đơn + Sản phẩm + Ngày tạo + Ngày cập nhật
-  const totalCols = 15
+  // Tổng số cột: # + Checkbox + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái + Hành động + Scheduled + Notes + Trạng thái vận đơn + Sản phẩm + Nguồn + Nhân viên quảng cáo + Ngày tạo + Ngày cập nhật
+  const totalCols = 16
 
   return (
     <div className="w-full bg-white overflow-hidden h-full">
@@ -231,6 +248,7 @@ export default function TelesalesTaskTable({
             <col style={{ width: "450px" }} />
             <col style={{ width: "200px" }} />
             <col style={{ width: "140px" }} />
+            <col style={{ width: "170px" }} />
             <col style={{ width: "140px" }} />
           </colgroup>
           <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.8rem] font-semibold tracking-tight">
@@ -265,6 +283,9 @@ export default function TelesalesTaskTable({
                 Sản phẩm trong đơn
               </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">Nguồn</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                Nhân viên quảng cáo
+              </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">Ngày tạo</th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">Ngày cập nhật</th>
             </tr>

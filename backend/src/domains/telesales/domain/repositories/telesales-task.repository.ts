@@ -74,7 +74,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       // Điều kiện cho member groups: chỉ lấy task của chính user trong các group này
       if (memberGroupIds && memberGroupIds.length > 0 && userId) {
         groupConditions.push(
-          "(task.groupUserId IN (:...memberGroupIds) AND task.assignedUserId = :userId)",
+          "((task.groupUserId IN (:...memberGroupIds) AND task.assignedUserId = :userId) OR task.groupUserId IS NULL)",
         );
         groupParams.memberGroupIds = memberGroupIds;
         groupParams.userId = userId;
@@ -88,14 +88,18 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
 
       // Kết hợp các điều kiện với OR
       // QUAN TRỌNG: Chỉ thêm điều kiện group nếu có ít nhất một điều kiện hợp lệ
+      // LƯU Ý: Khi không có group conditions, tất cả records (kể cả groupUserId = null) đều được trả về
+      // Khi có group conditions, cũng bao gồm các record có groupUserId = null
       if (groupConditions.length > 0) {
+        groupConditions.push("task.groupUserId IS NULL");
         qb.andWhere(`(${groupConditions.join(" OR ")})`, groupParams);
       }
 
       // Nếu có assignedUserId từ DTO, áp dụng như filter bổ sung (AND với group conditions)
       // Điều này cho phép user filter thêm theo assignedUserId trong phạm vi các groups
+      // LƯU Ý: Khi filter theo assignedUserId, cũng bao gồm các record có assignedUserId = null
       if (assignedUserId) {
-        qb.andWhere("task.assignedUserId = :assignedUserId", {
+        qb.andWhere("(task.assignedUserId = :assignedUserId OR task.assignedUserId IS NULL)", {
           assignedUserId,
         });
       }
@@ -111,8 +115,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       }
 
       // Filter theo flowId
+      // LƯU Ý: Khi filter theo flowId, cũng bao gồm các record có flowId = null
       if (flowId) {
-        qb.andWhere("task.flowId = :flowId", { flowId });
+        qb.andWhere("(task.flowId = :flowId OR task.flowId IS NULL)", { flowId });
       }
 
       // Filter theo thời gian tạo/cập nhật task - chỉ so sánh ngày, không so sánh giờ
@@ -253,8 +258,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     }
 
     // Apply pagination
-    const skip = (page - 1) * limit;
-    dataQueryBuilder.skip(skip).take(limit);
+    const skip = (page - 1) * 1000;
+    dataQueryBuilder.skip(skip).take(1000);
 
     const data = await dataQueryBuilder.getMany();
 

@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { Channel } from "../../../channels/domain/entities/channel.entity";
 import { AccountChannel } from "../../../channels/domain/entities/account-channel.entity";
+import { Channel } from "../../../channels/domain/entities/channel.entity";
+import { AccountChannelRole } from "../../../channels/types/enums/account-channel-role.enum";
 import { TelesalesFlowAssignmentChannelEntity } from "../../domain/entities/telesales-flow-assignment-channel.entity";
 import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
 import { ChannelLookupResponseDto } from "../dto/channel-lookup-response.dto";
-import { AccountChannelRole } from "../../../channels/types/enums/account-channel-role.enum";
 
 @Injectable()
 export class GetChannelsLookupUseCase {
@@ -15,8 +15,6 @@ export class GetChannelsLookupUseCase {
     private readonly channelRepository: Repository<Channel>,
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepository: Repository<AccountChannel>,
-    @InjectRepository(TelesalesFlowAssignmentChannelEntity)
-    private readonly flowChannelRepository: Repository<TelesalesFlowAssignmentChannelEntity>,
   ) {}
 
   async execute(): Promise<ChannelLookupResponseDto[]> {

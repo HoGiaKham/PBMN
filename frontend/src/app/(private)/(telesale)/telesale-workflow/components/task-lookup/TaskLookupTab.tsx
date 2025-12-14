@@ -142,7 +142,9 @@ export default function TaskLookupTab() {
 											<div
 												className={`text-[0.775rem] font-semibold truncate ${channel.isAvailable ? "text-amber-900" : "text-green-900"}`}
 											>
-												Người kết nối: {channel.ownerName || "-"}
+												{channel.ownerName ? `Người sở hữu: ${channel.ownerName}` :
+													channel.connectorName ? `Người kết nối: ${channel.connectorName}` : "Người sở hữu: -"
+												}
 											</div>
 										</div>
 									</div>

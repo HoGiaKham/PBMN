@@ -29,6 +29,7 @@ interface TaskTableRowProps {
     task: TelesalesTask,
     newUserId?: string | null,
     newGroupId?: string | null,
+    newFlowId?: string | null,
   ) => void
   onActionChange: (task: TelesalesTask, activityId?: string | null) => void
   onTaskUpdated?: (task: TelesalesTask) => void
@@ -58,6 +59,7 @@ export default function TaskTableRow({
   const [isEditingAssignee, setIsEditingAssignee] = useState(false)
   const [tempAssigneeValue, setTempAssigneeValue] = useState<string | null>(null)
   const [tempGroupValue, setTempGroupValue] = useState<string | null>(null)
+  const [tempFlowValue, setTempFlowValue] = useState<string | null>(null)
   const [phoneCopied, setPhoneCopied] = useState(false)
   const [executingSchedulerId, setExecutingSchedulerId] = useState<string | null>(null)
   const metadata = task.metadata as TelesalesTaskMessageMetadata | undefined
@@ -78,22 +80,38 @@ export default function TaskTableRow({
   const taskGroupId = (task as any).groupUserId || null
   const taskFlowId = task.flowId || null
 
+  // Lấy flowId hiện tại (temp hoặc task flowId)
+  const currentFlowId = isEditingAssignee
+    ? tempFlowValue !== null
+      ? tempFlowValue
+      : taskFlowId
+    : taskFlowId
+
+  // Lấy danh sách flows từ userSettings
+  const flowOptions = useMemo(() => {
+    if (!userSettings?.flows) return []
+    return userSettings.flows.map((flow) => ({
+      label: flow.flowName || `Flow ${flow.flowId}`,
+      value: flow.flowId,
+    }))
+  }, [userSettings?.flows])
+
   // Lấy tất cả groups trong flow
   const flowGroups = useMemo(() => {
-    if (!taskFlowId) {
+    if (!currentFlowId) {
       return []
     }
-    return getGroupsByFlowId(taskFlowId)
-  }, [taskFlowId, getGroupsByFlowId])
+    return getGroupsByFlowId(currentFlowId)
+  }, [currentFlowId, getGroupsByFlowId])
 
   // Kiểm tra số lượng groups trong flow
   const canEditAssignee = useMemo(() => {
-    if (!taskFlowId || !currentUser) {
+    if (!currentUser) {
       return false
     }
-    // Cho phép chỉnh sửa trong mọi trường hợp
+    // Cho phép chỉnh sửa trong mọi trường hợp (kể cả khi chưa có flowId)
     return true
-  }, [taskFlowId, currentUser])
+  }, [currentUser])
 
   // Lấy group options
   const groupOptions = useMemo(() => {
@@ -143,6 +161,13 @@ export default function TaskTableRow({
     return status?.label || statusId
   }
 
+  const handleFlowChange = (newFlowId?: string | null) => {
+    // Khi đổi flow, reset group và user về null
+    setTempFlowValue(newFlowId ?? null)
+    setTempGroupValue(null)
+    setTempAssigneeValue(null)
+  }
+
   const handleGroupChange = (newGroupId?: string | null) => {
     // Khi đổi group, reset user về null
     setTempGroupValue(newGroupId ?? null)
@@ -156,16 +181,23 @@ export default function TaskTableRow({
 
   const handleConfirmAssignee = () => {
     // Gọi API khi click check
-    onAssigneeChange(task, tempAssigneeValue ?? undefined, tempGroupValue ?? undefined)
+    onAssigneeChange(
+      task,
+      tempAssigneeValue ?? undefined,
+      tempGroupValue ?? undefined,
+      tempFlowValue ?? undefined,
+    )
     setIsEditingAssignee(false)
     setTempAssigneeValue(null)
     setTempGroupValue(null)
+    setTempFlowValue(null)
   }
 
   const handleCancelAssignee = () => {
     // Reset về giá trị ban đầu và đóng edit mode
     setTempAssigneeValue(null)
     setTempGroupValue(null)
+    setTempFlowValue(null)
     setIsEditingAssignee(false)
   }
 
@@ -174,8 +206,9 @@ export default function TaskTableRow({
     if (isEditingAssignee) {
       setTempAssigneeValue(task.assignedUserId ?? null)
       setTempGroupValue(taskGroupId)
+      setTempFlowValue(taskFlowId)
     }
-  }, [isEditingAssignee, task.assignedUserId, taskGroupId])
+  }, [isEditingAssignee, task.assignedUserId, taskGroupId, taskFlowId])
 
   // Đóng edit mode khi nhấn Escape
   useEffect(() => {
@@ -381,8 +414,27 @@ export default function TaskTableRow({
       <td className="px-2 py-2 border-b border-line align-top">
         {isEditingAssignee ? (
           <div className="flex flex-col gap-1.5">
-            {/* Chọn group trước */}
-            {canEditAssignee && groupOptions.length > 0 && (
+            {/* Chọn flow trước (nếu chưa có flowId) */}
+            {!taskFlowId && canEditAssignee && flowOptions.length > 0 && (
+              <DefaultSelectDropdown
+                options={flowOptions}
+                value={currentFlowId}
+                getLabel={(opt) => opt.label}
+                getValue={(opt) => opt.value}
+                onChange={(opt) => handleFlowChange(opt?.value)}
+                placeholder="Chọn nguồn"
+                searchable
+                disabled={assigneeLoading}
+                buttonClassName="!py-1 !px-2 !min-h-[28px] !h-auto w-full"
+                labelTextClassName="!text-[0.775rem]"
+                dropdownClassName="!w-auto !min-w-[250px]"
+                optionTextClassName="!text-[0.775rem]"
+                labelClassName="!py-1.5 !px-2"
+                usePortal={true}
+              />
+            )}
+            {/* Chọn group trước (chỉ hiển thị khi đã có flowId) */}
+            {currentFlowId && canEditAssignee && groupOptions.length > 0 && (
               <DefaultSelectDropdown
                 options={groupOptions}
                 value={selectedGroupId}
@@ -400,23 +452,30 @@ export default function TaskTableRow({
                 usePortal={true}
               />
             )}
-            {/* Chọn user sau */}
-            <DefaultSelectDropdown
-              options={groupUserOptions}
-              value={assigneeValue}
-              getLabel={(opt) => opt.label}
-              getValue={(opt) => opt.value}
-              onChange={(opt) => handleAssigneeChange(opt?.value)}
-              placeholder="Chọn người đảm nhận"
-              searchable
-              disabled={assigneeLoading || groupUserOptions.length === 0 || !selectedGroupId}
-              buttonClassName="!py-1 !px-2 !min-h-[28px] !h-auto w-full"
-              labelTextClassName="!text-[0.775rem]"
-              dropdownClassName="!w-auto !min-w-[250px]"
-              optionTextClassName="!text-[0.775rem]"
-              labelClassName="!py-1.5 !px-2"
-              usePortal={true}
-            />
+            {/* Chọn user sau (chỉ hiển thị khi đã có flowId và groupId) */}
+            {currentFlowId && (
+              <DefaultSelectDropdown
+                options={groupUserOptions}
+                value={assigneeValue}
+                getLabel={(opt) => opt.label}
+                getValue={(opt) => opt.value}
+                onChange={(opt) => handleAssigneeChange(opt?.value)}
+                placeholder="Chọn người đảm nhận"
+                searchable
+                disabled={
+                  assigneeLoading ||
+                  groupUserOptions.length === 0 ||
+                  !selectedGroupId ||
+                  !currentFlowId
+                }
+                buttonClassName="!py-1 !px-2 !min-h-[28px] !h-auto w-full"
+                labelTextClassName="!text-[0.775rem]"
+                dropdownClassName="!w-auto !min-w-[250px]"
+                optionTextClassName="!text-[0.775rem]"
+                labelClassName="!py-1.5 !px-2"
+                usePortal={true}
+              />
+            )}
             <div className="flex items-center justify-end gap-1.5">
               <button
                 type="button"
@@ -424,7 +483,11 @@ export default function TaskTableRow({
                   e.stopPropagation()
                   handleConfirmAssignee()
                 }}
-                disabled={assigneeLoading || groupUserOptions.length === 0 || !selectedGroupId}
+                disabled={
+                  assigneeLoading ||
+                  !currentFlowId ||
+                  (!!currentFlowId && (groupUserOptions.length === 0 || !selectedGroupId))
+                }
                 className="flex items-center justify-center text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded transition-colors disabled:opacity-50 disabled:cursor-not-allowed p-1"
                 title="Xác nhận"
               >
@@ -639,6 +702,12 @@ export default function TaskTableRow({
       </td>
       <td className="px-2 py-2 border-b border-line align-top">
         <SourceCell sourceType={task.sourceType} metadata={metadata} flow={task.flow} />
+      </td>
+      {/* Nhân viên quảng cáo */}
+      <td className="px-2 py-2 border-b border-line align-top">
+        <div className="text-[0.775rem] text-slate-700">
+          {task.adsUser?.fullName || task.adsUser?.username || "-"}
+        </div>
       </td>
       <td className="px-2 py-2 border-b border-line align-top">
         <div className="text-[0.75rem] text-slate-700 tracking-tight">
