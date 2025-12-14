@@ -26,6 +26,7 @@ export {
   calculateShippingFee,
   getShipmentsByOrderId,
   getShipmentById,
+  updateShipmentStatus,
 } from "./services/order-shipment.service"
 export {
   OrderType,

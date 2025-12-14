@@ -21,9 +21,11 @@ export enum OrderType {
  */
 export enum OrderStatus {
   NEW = "new", // Mới - Đơn hàng mới tạo
+  CONFIRMED = "confirmed", // Đã xác nhận - Đơn hàng được xác nhận - Bởi người tạo đơn không phải người vận đơn
   PENDING_SHIPMENT = "pending_shipment", // Đã tạo vận đơn - Chờ xử lý
-  CONFIRMED = "confirmed", // Đã xác nhận - Đơn hàng được xác nhận
   DELIVERED = "delivered", // Đã giao - Đã giao thành công
+  FAILED_DELIVERY = "failed_delivery", // Giao thất bại - Không giao được
+  RETURNED = "returned", // Đã hoàn - Đã hoàn về kho
   COMPLETED = "completed", // Hoàn tất - Đã hoàn tất đơn hàng
   CANCELLED = "cancelled", // Đã hủy
 }
@@ -34,15 +36,14 @@ export enum OrderStatus {
 export enum ShipmentStatus {
   DRAFT = "draft", // Nháp - Vận đơn mới tạo, chưa gửi sang provider
   PENDING = "pending", // Chờ xử lý - Vận đơn đã gửi sang provider
-  PICKING = "picking",
-  PICKED = "picked",
-  IN_TRANSIT = "in_transit",
-  OUT_FOR_DELIVERY = "out_for_delivery",
-  DELIVERED = "delivered",
-  FAILED_DELIVERY = "failed_delivery",
-  RETURNING = "returning",
-  RETURNED = "returned",
-  CANCELLED = "cancelled",
+  PICKING = "picking", // Đang lấy hàng - Shipper đang tới lấy
+  PICKED = "picked", // Đã lấy hàng - Đã lấy hàng thành công
+  DELIVERING = "delivering", // Đang vận chuyển/giao - Đang trên đường giao hoặc shipper đang giao
+  DELIVERED = "delivered", // Đã giao - Giao thành công
+  FAILED_DELIVERY = "failed_delivery", // Giao thất bại - Không giao được
+  RETURNING = "returning", // Đang hoàn - Đang hoàn hàng về
+  RETURNED = "returned", // Đã hoàn - Đã hoàn về kho
+  CANCELLED = "cancelled", // Đã hủy
 }
 
 /**
@@ -130,15 +131,10 @@ export const SHIPMENT_STATUS_CONFIG = {
     bgColor: "bg-cyan-100",
     textColor: "text-cyan-700",
   },
-  [ShipmentStatus.IN_TRANSIT]: {
-    label: "Đang vận chuyển",
+  [ShipmentStatus.DELIVERING]: {
+    label: "Đang vận chuyển/giao",
     bgColor: "bg-blue-100",
     textColor: "text-blue-700",
-  },
-  [ShipmentStatus.OUT_FOR_DELIVERY]: {
-    label: "Đang giao",
-    bgColor: "bg-indigo-100",
-    textColor: "text-indigo-700",
   },
   [ShipmentStatus.DELIVERED]: {
     label: "Đã giao",

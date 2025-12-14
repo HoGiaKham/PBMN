@@ -26,6 +26,7 @@ export interface AdvancedSearchFilters {
   groupId?: string // Group ID in the selected flow
   hasOrder?: boolean // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
   isPendingInteraction?: boolean // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
+  isUnassigned?: boolean // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupId đều null)
   search?: string // General search
   fromDate?: Date | null // Filter theo thời gian tạo task (từ ngày)
   toDate?: Date | null // Filter theo thời gian tạo task (đến ngày)
@@ -147,6 +148,7 @@ function HeaderSearchContent({
       localFilters.groupId ||
       localFilters.hasOrder !== undefined ||
       localFilters.isPendingInteraction !== undefined ||
+      localFilters.isUnassigned ||
       localSearchText ||
       (localFilters.timePreset && localFilters.timePreset !== "month"),
   )
@@ -612,6 +614,26 @@ function HeaderSearchContent({
                         allowClear
                         buttonClassName="h-9 !py-0 !text-sm"
                       />
+                    </div>
+
+                    {/* Tác nghiệp chưa được gán */}
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Tác nghiệp chưa được gán
+                      </label>
+                      <div className="flex items-center h-9">
+                        <input
+                          type="checkbox"
+                          checked={localFilters.isUnassigned || false}
+                          onChange={(e) =>
+                            handleLocalFilterChange("isUnassigned", e.target.checked || undefined)
+                          }
+                          className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary cursor-pointer"
+                        />
+                        <span className="ml-2 text-xs text-gray-700">
+                          Chỉ hiển thị task chưa được gán flow/nhóm/người đảm nhận
+                        </span>
+                      </div>
                     </div>
 
                     {/* Sắp xếp theo */}

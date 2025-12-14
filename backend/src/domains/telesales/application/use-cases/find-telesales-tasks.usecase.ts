@@ -82,6 +82,33 @@ export class FindTelesalesTasksUseCase {
       }
     }
 
+    // Nếu filter theo tác nghiệp chưa được gán, bỏ qua logic group filtering
+    // Vì chỉ cần lấy các task có flowId, assignedUserId, groupUserId đều null
+    if (dto.isUnassigned === true) {
+      // Không cần check group memberships, chỉ cần query với isUnassigned filter
+      return await this.taskRepository.findAll({
+        phone: dto.phone,
+        customerName: dto.customerName,
+        status: dto.status,
+        statusId: dto.statusId,
+        statusIds: dto.statusIds,
+        assignedUserId: dto.assignedUserId,
+        adsUserId: dto.adsUserId,
+        sourceType: dto.sourceType,
+        search: dto.search,
+        page: dto.page,
+        limit: dto.limit,
+        flowId: dto.flowId,
+        fromDate: dto.fromDate,
+        toDate: dto.toDate,
+        hasOrder: dto.hasOrder,
+        orderBy: dto.orderBy,
+        orderDirection: dto.orderDirection,
+        isPendingInteraction: dto.isPendingInteraction,
+        isUnassigned: dto.isUnassigned,
+      });
+    }
+
     if (memberGroupIds.size === 0 && leaderGroupIds.size === 0) {
       return {
         data: [],
@@ -121,6 +148,8 @@ export class FindTelesalesTasksUseCase {
       orderDirection: dto.orderDirection,
       // Filter theo isPendingInteraction
       isPendingInteraction: dto.isPendingInteraction,
+      // Filter theo tác nghiệp chưa được gán
+      isUnassigned: dto.isUnassigned,
     });
 
     return {

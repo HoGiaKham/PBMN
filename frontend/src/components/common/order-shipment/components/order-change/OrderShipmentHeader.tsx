@@ -2,10 +2,17 @@
 
 import type { IntegrationConfig } from "@/features/integration-config"
 import type { Order } from "@/features/orders"
-import { ORDER_STATUS_CONFIG, OrderStatus } from "@/features/orders"
+import {
+  ORDER_STATUS_CONFIG,
+  OrderStatus,
+  updateOrderStatus,
+  updateShipmentStatus,
+} from "@/features/orders"
 import { SHIPMENT_STATUS_CONFIG, ShipmentStatus } from "@/lib/shared/enums/order.enums"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { showToast } from "@/components/common/ToastMessage"
+import { useQueryClient } from "@tanstack/react-query"
 import clsx from "clsx"
 import { memo, useMemo, useState } from "react"
 import { IoWarningOutline } from "react-icons/io5"
@@ -24,6 +31,7 @@ interface OrderShipmentHeaderProps {
   onSendShipment: () => void
   onCancelShipment: () => void
   onShowHistory?: () => void
+  onOrderUpdated?: (order: Order) => void // Callback khi order được update
 }
 
 /**
@@ -42,7 +50,11 @@ export const OrderShipmentHeader = memo(
     onSendShipment,
     onCancelShipment,
     onShowHistory,
+    onOrderUpdated,
   }: OrderShipmentHeaderProps) => {
+    const queryClient = useQueryClient()
+    const [updatingOrderStatus, setUpdatingOrderStatus] = useState(false)
+    const [updatingShipmentStatus, setUpdatingShipmentStatus] = useState(false)
     // Local state cho dropdown (tạm thời chưa call API)
     const [localOrderStatus, setLocalOrderStatus] = useState<OrderStatus | null>(null)
     const [localShipmentStatus, setLocalShipmentStatus] = useState<ShipmentStatus | null>(null)
@@ -111,6 +123,69 @@ export const OrderShipmentHeader = memo(
       )
     }
 
+    // Handle update order status
+    const handleOrderStatusChange = async (newStatus: OrderStatus) => {
+      if (!order || updatingOrderStatus) return
+
+      try {
+        setUpdatingOrderStatus(true)
+        const updatedOrder = await updateOrderStatus(order.id, newStatus)
+        setLocalOrderStatus(null) // Reset local state
+        // Invalidate query để refresh order data
+        await queryClient.invalidateQueries({ queryKey: ["orders", order.id, "detail"] })
+        onOrderUpdated?.(updatedOrder)
+        showToast({
+          type: "SUCCESS",
+          status: "success",
+          title: "Đã cập nhật trạng thái đơn hàng",
+        })
+      } catch (error: any) {
+        setLocalOrderStatus(order.orderStatus) // Revert về status cũ
+        showToast({
+          type: "ERROR",
+          status: "failed",
+          title: "Không thể cập nhật trạng thái đơn hàng",
+          content: error?.message || "Vui lòng thử lại sau",
+        })
+      } finally {
+        setUpdatingOrderStatus(false)
+      }
+    }
+
+    // Handle update shipment status
+    const handleShipmentStatusChange = async (newStatus: ShipmentStatus) => {
+      if (!shipment || !order || updatingShipmentStatus) return
+
+      try {
+        setUpdatingShipmentStatus(true)
+        await updateShipmentStatus(shipment.id, newStatus)
+        setLocalShipmentStatus(null) // Reset local state
+        // Invalidate query để refresh order data
+        await queryClient.invalidateQueries({ queryKey: ["orders", order.id, "detail"] })
+        // Refetch order để có data mới nhất
+        const { getOrderById } = await import("@/features/orders")
+        const updatedOrder = await getOrderById(order.id)
+        // Update query cache
+        queryClient.setQueryData(["orders", order.id, "detail"], updatedOrder)
+        onOrderUpdated?.(updatedOrder)
+        showToast({
+          type: "SUCCESS",
+          status: "success",
+          title: "Đã cập nhật trạng thái vận đơn",
+        })
+      } catch (error: any) {
+        setLocalShipmentStatus(shipment.status) // Revert về status cũ
+        showToast({
+          type: "ERROR",
+          status: "failed",
+          title: "Không thể cập nhật trạng thái vận đơn",
+          content: error?.message || "Vui lòng thử lại sau",
+        })
+      } finally {
+        setUpdatingShipmentStatus(false)
+      }
+    }
+
     // Return null nếu chưa có order
     if (!order) {
       return null
@@ -130,11 +205,12 @@ export const OrderShipmentHeader = memo(
                 getLabel={(opt) => opt.label}
                 getValue={(opt) => opt.value}
                 onChange={(option) => {
-                  if (option) {
+                  if (option && option.value !== order.orderStatus) {
                     setLocalOrderStatus(option.value as OrderStatus)
-                    // TODO: Call API để update order status
+                    handleOrderStatusChange(option.value as OrderStatus)
                   }
                 }}
+                disabled={updatingOrderStatus}
                 buttonClassName="!py-0.5 !px-3 !text-[0.725rem] !h-auto !min-w-[150px]"
                 dropdownClassName="!min-w-[220px]"
               />
@@ -150,11 +226,12 @@ export const OrderShipmentHeader = memo(
                   getLabel={(opt) => opt.label}
                   getValue={(opt) => opt.value}
                   onChange={(option) => {
-                    if (option) {
+                    if (option && option.value !== shipment.status) {
                       setLocalShipmentStatus(option.value as ShipmentStatus)
-                      // TODO: Call API để update shipment status
+                      handleShipmentStatusChange(option.value as ShipmentStatus)
                     }
                   }}
+                  disabled={updatingShipmentStatus}
                   buttonClassName="!py-0.5 !px-3 !text-[0.725rem] !h-auto !min-w-[150px]"
                   dropdownClassName="!min-w-[220px]"
                 />

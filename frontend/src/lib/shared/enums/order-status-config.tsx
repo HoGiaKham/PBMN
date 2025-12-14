@@ -37,6 +37,22 @@ export const ORDER_STATUS_CONFIG = {
     borderColor: "border-green-600",
     icon: <FaBoxOpen className="w-3.5 h-3.5" />,
   },
+  [OrderStatus.FAILED_DELIVERY]: {
+    label: "Giao thất bại",
+    color: "bg-red-50 text-red-600",
+    badgeColor: "bg-red-100 text-red-700",
+    headerColor: "bg-red-600",
+    borderColor: "border-red-600",
+    icon: <FaTimesCircle className="w-3.5 h-3.5" />,
+  },
+  [OrderStatus.RETURNED]: {
+    label: "Đã hoàn",
+    color: "bg-purple-50 text-purple-600",
+    badgeColor: "bg-purple-100 text-purple-700",
+    headerColor: "bg-purple-600",
+    borderColor: "border-purple-600",
+    icon: <FaBoxOpen className="w-3.5 h-3.5" />,
+  },
   [OrderStatus.COMPLETED]: {
     label: "Hoàn tất",
     color: "bg-emerald-50 text-emerald-600",

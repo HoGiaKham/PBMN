@@ -28,6 +28,8 @@ export interface ITelesalesTaskRepository {
     orderDirection?: "ASC" | "DESC"; // Hướng sắp xếp: ASC, DESC
     // Filter theo isPendingInteraction
     isPendingInteraction?: boolean; // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
+    // Filter theo tác nghiệp chưa được gán
+    isUnassigned?: boolean; // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
   }): Promise<{
     data: TelesalesTaskEntity[];
     total: number;

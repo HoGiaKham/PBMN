@@ -300,6 +300,10 @@ const OrderShipmentForm = memo(
               onSendShipment={handleSendShipment}
               onCancelShipment={handleCancelShipment}
               onShowHistory={handleShowHistory}
+              onOrderUpdated={(updatedOrder) => {
+                // Update order trong query cache
+                queryClient.setQueryData(["orders", orderId, "detail"], updatedOrder)
+              }}
             />
 
             {/* Scrollable Content */}

@@ -33,6 +33,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     orderBy?: string; // Sắp xếp theo: assignedUser, createdAt, updatedAt
     orderDirection?: "ASC" | "DESC"; // Hướng sắp xếp: ASC, DESC
     isPendingInteraction?: boolean; // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
+    isUnassigned?: boolean; // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
   }): Promise<{
     data: TelesalesTaskEntity[];
     total: number;
@@ -61,6 +62,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       orderBy,
       orderDirection,
       isPendingInteraction,
+      isUnassigned,
     } = params;
 
     // Helper function để apply các điều kiện filter
@@ -166,6 +168,13 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         qb.andWhere("task.isPendingInteraction = :isPendingInteraction", {
           isPendingInteraction,
         });
+      }
+
+      // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
+      if (isUnassigned === true) {
+        qb.andWhere(
+          "task.flowId IS NULL AND task.assignedUserId IS NULL AND task.groupUserId IS NULL",
+        );
       }
 
       // General search - tìm trong phone, customerName, hoặc metadata
