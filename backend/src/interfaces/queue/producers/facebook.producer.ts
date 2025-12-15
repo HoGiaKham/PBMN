@@ -3,9 +3,9 @@ import { Injectable, Logger } from "@nestjs/common";
 import { FlowProducer, Queue } from "bullmq";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { formatTimestampKeyForQueue } from "src/common/helper/date-time.helper";
-import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
-import { AdCreatorJob, FacebookConversionPurchaseJob } from "../interfaces/facebook-jobs";
 import { FacebookWebhookJob } from "src/interfaces/queue-webhook/interfaces/facebook-webhook";
+import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
+import { AdCreatorJob } from "../interfaces/facebook-jobs";
 
 @Injectable()
 export class FacebookProducer {
@@ -60,26 +60,6 @@ export class FacebookProducer {
 
     return this.queue.add(JOBS.WEBHOOK_EVENT, payload, {
       jobId: `${JOBS.WEBHOOK_EVENT}:${jobId}:${timestamp}`,
-      delay: options?.delay ?? 0,
-      removeOnComplete: true,
-      removeOnFail: true,
-    });
-  }
-
-  /**
-   * Enqueue Facebook Conversion API event
-   */
-  async enqueueFacebookConversion(
-    payload: FacebookConversionPurchaseJob,
-    options?: { delay?: number },
-  ) { 
-    const timestamp = formatTimestampKeyForQueue();
-    const jobId = buildCacheKey("facebook:conversion:purchase", {
-      timestamp,
-    });
-
-    return this.queue.add(JOBS.FACEBOOK_CONVERSION_PURCHASE, payload, {
-      jobId: `${JOBS.FACEBOOK_CONVERSION_PURCHASE}:${jobId}:${timestamp}`,
       delay: options?.delay ?? 0,
       removeOnComplete: true,
       removeOnFail: true,

@@ -112,3 +112,10 @@ export async function getOrderDashboard(
   const query = params ? buildQueryParams(params) : undefined
   return httpRequest("/orders/dashboard", { method: "GET", query })
 }
+
+/**
+ * Lấy lịch sử đơn hàng và vận đơn
+ */
+export async function getOrderHistory(orderId: string): Promise<import("../types/order.types").OrderHistoryResponse> {
+  return httpRequest(`/orders/${orderId}/history`, { method: "GET" })
+}

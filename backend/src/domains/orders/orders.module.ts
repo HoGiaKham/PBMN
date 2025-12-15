@@ -5,12 +5,14 @@ import {
   OrderRepositoryToken,
   OrderShipmentHistoryRepositoryToken,
   OrderShipmentRepositoryToken,
+  OrderHistoryRepositoryToken,
   TelesalesTaskLogRepositoryToken,
 } from "src/shared/tokens/di.tokens";
 import { AddressModule } from "../address/address.module";
 import { CustomersModule } from "../customers/customers.module";
 import { CustomerEntity } from "../customers/domain/entities/customer.entity";
 import { IntegrationConfigModule } from "../integration-config/integration-config.module";
+import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
 import { TelesalesTaskLogEntity } from "../telesales/domain/entities/telesales-task-log.entity";
 import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
 import { TelesalesTaskLogRepository } from "../telesales/domain/repositories/telesales-task-log.repository";
@@ -33,6 +35,9 @@ import { UpdateOrderStatusUseCase } from "./application/use-cases/update-order-s
 import { FindShipmentByIdUseCase } from "./application/use-cases/find-shipment-by-id.usecase";
 import { FindShipmentsByOrderIdUseCase } from "./application/use-cases/find-shipments-by-order-id.usecase";
 import { UpdateShipmentStatusUseCase } from "./application/use-cases/update-shipment-status.usecase";
+import { UpdateShipmentStatusByWebhookUseCase } from "./application/use-cases/update-shipment-status-by-webhook.usecase";
+import { FindOrderHistoryUseCase } from "./application/use-cases/find-order-history.usecase";
+import { CreateOrderHistoryUseCase } from "./application/use-cases/create-order-history.usecase";
 import { OrderItemEntity } from "./domain/entities/order-item.entity";
 import { OrderShipmentHistoryEntity } from "./domain/entities/order-shipment-history.entity";
 import { OrderShipmentItemEntity } from "./domain/entities/order-shipment-item.entity";
@@ -43,6 +48,7 @@ import { OrderItemRepository } from "./domain/repositories/order-item.repository
 import { OrderShipmentHistoryRepository } from "./domain/repositories/order-shipment-history.repository";
 import { OrderShipmentRepository } from "./domain/repositories/order-shipment.repository";
 import { OrderRepository } from "./domain/repositories/order.repository";
+import { OrderHistoryRepository } from "./domain/repositories/order-history.repository";
 import { OrderShipmentsController } from "./interface/controllers/order-shipments.controller";
 import { OrdersController } from "./interface/controllers/orders.controller";
 
@@ -62,6 +68,7 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     CustomersModule,
     IntegrationConfigModule,
     AddressModule,
+    ProducersModule,
   ],
   controllers: [OrdersController, OrderShipmentsController],
   providers: [
@@ -80,6 +87,10 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     {
       provide: OrderShipmentHistoryRepositoryToken,
       useClass: OrderShipmentHistoryRepository,
+    },
+    {
+      provide: OrderHistoryRepositoryToken,
+      useClass: OrderHistoryRepository,
     },
     {
       provide: TelesalesTaskLogRepositoryToken,
@@ -104,6 +115,9 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     FindShipmentsByOrderIdUseCase,
     PrintShipmentLabelUseCase,
     UpdateShipmentStatusUseCase,
+    UpdateShipmentStatusByWebhookUseCase,
+    FindOrderHistoryUseCase,
+    CreateOrderHistoryUseCase,
   ],
   exports: [
     OrderRepositoryToken,
@@ -112,6 +126,8 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     FindOrderByIdUseCase,
     FindOrdersByCustomerIdUseCase,
     CheckCustomerHasOrderUseCase,
+    CreateOrderHistoryUseCase,
+    UpdateShipmentStatusByWebhookUseCase,
   ],
 })
 export class OrdersModule { }

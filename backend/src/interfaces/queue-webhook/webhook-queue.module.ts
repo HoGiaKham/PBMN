@@ -13,10 +13,12 @@ import { FacebookWebhookHandler } from "./processors/facebook/facebook-webhook.h
 import { FacebookWebhookDispatcherProcessor } from "./processors/webhook-facebook-dispatcher.processor";
 import { ShippingWebhookDispatcherProcessor } from "./processors/webhook-shipping-dispatcher.processor";
 import { GHNWebhookHandler } from "./processors/ghn/ghn-webhook.handler";
+import { GHNActionsModule } from "./processors/ghn/ghn-actions/ghn-actions.module";
 import { GHTKWebhookHandler } from "./processors/ghtk/ghtk-webhook.handler";
 import { SPXWebhookHandler } from "./processors/spx/spx-webhook.handler";
 import { ViettelPostWebhookHandler } from "./processors/viettel-post/viettel-post-webhook.handler";
 import { WebhookProducersModule } from "./producers/webhook-producers.module";
+import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
 import { JobWebhookRegistry } from "./registry/job-registry.service";
 
 @Module({
@@ -41,9 +43,11 @@ import { JobWebhookRegistry } from "./registry/job-registry.service";
     }),
     BullModule.registerQueue(...QueueConfigs),
     FacebookActionsModule,
+    GHNActionsModule,
     WebhookModule,
     WebhookProducersModule,
     OrdersModule,
+    ProducersModule,
   ],
   providers: [
     JobWebhookRegistry,

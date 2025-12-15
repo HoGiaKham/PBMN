@@ -15,6 +15,7 @@ export {
   deleteOrder,
   getOrderStatistics,
   getOrderDashboard,
+  getOrderHistory,
 } from "./services/order.service"
 
 export {

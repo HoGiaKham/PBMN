@@ -5,7 +5,10 @@ export interface IOrderRepository {
     page?: number;
     limit?: number;
     status?: string;
-    search?: string;
+    search?: string; // Deprecated: giữ lại để backward compatibility
+    customerSearch?: string; // Tìm kiếm theo tên khách hàng hoặc số điện thoại
+    orderSearch?: string; // Tìm kiếm theo mã đơn hàng, mã đơn ngoài, hoặc người tạo đơn
+    shipmentSearch?: string; // Tìm kiếm theo mã vận đơn
     hasShipment?: boolean; // true: đã vận đơn, false: chưa vận đơn, undefined: tất cả
     shippingProvider?: string; // Filter theo đơn vị vận chuyển
   }): Promise<{
@@ -34,7 +37,10 @@ export interface IOrderRepository {
   delete(id: string): Promise<void>;
 
   getStatistics(params: {
-    search?: string;
+    search?: string; // Deprecated: giữ lại để backward compatibility
+    customerSearch?: string;
+    orderSearch?: string;
+    shipmentSearch?: string;
   }): Promise<Array<{ status: string; count: string }>>;
 
   getDashboardStats(params: { start: Date; end: Date }): Promise<{

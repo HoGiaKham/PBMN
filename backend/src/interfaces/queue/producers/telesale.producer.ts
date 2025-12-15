@@ -5,6 +5,8 @@ import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 import {
   TelesaleTaskJob,
   TelesaleScheduledActionJob,
+  TelesaleTaskConversionOrderJob,
+  TelesaleTaskUpdateByOrderJob,
 } from "../interfaces/telesale-jobs";
 
 @Injectable()
@@ -40,7 +42,7 @@ export class TelesaleProducer {
     delayMs: number,
   ) {
     // Job ID unique cho mỗi scheduled action: taskId:activityId:actionId
-    const jobId = `telesale_scheduled_action:${payload.taskId}:${payload.activityId}:${payload.actionId}`;
+    const jobId = `${JOBS.TELESALE_SCHEDULED_ACTION}:${payload.taskId}:${payload.activityId}:${payload.actionId}`;
 
     return this.queue.add(JOBS.TELESALE_SCHEDULED_ACTION, payload, {
       jobId,
@@ -48,6 +50,34 @@ export class TelesaleProducer {
       attempts: 3, // Chỉ thử 1 lần (không retry)
       removeOnComplete: true, // Xóa job sau khi complete
       removeOnFail: true, // Xóa job sau khi fail
+    });
+  }
+
+  /**
+   * Enqueue conversion order job để gửi conversion event lên Facebook
+   */
+  async enqueueConversionOrder(payload: TelesaleTaskConversionOrderJob) {
+    const jobId = `${JOBS.TELESALE_TASK_CONVERSION_ORDER}:${payload.orderId}`;
+
+    return this.queue.add(JOBS.TELESALE_TASK_CONVERSION_ORDER, payload, {
+      jobId,
+      attempts: 3,
+      removeOnComplete: true,
+      removeOnFail: true,
+    });
+  }
+
+  /**
+   * Enqueue update task by order job (using orderId)
+   */
+  async enqueueUpdateTaskByOrder(payload: TelesaleTaskUpdateByOrderJob) {
+    const jobId = `${JOBS.TELESALE_TASK_UPDATE_BY_ORDER}:${payload.orderId}`;
+
+    return this.queue.add(JOBS.TELESALE_TASK_UPDATE_BY_ORDER, payload, {
+      jobId,
+      attempts: 3,
+      removeOnComplete: true,
+      removeOnFail: true,
     });
   }
 }

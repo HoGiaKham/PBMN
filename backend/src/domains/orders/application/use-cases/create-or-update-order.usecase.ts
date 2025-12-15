@@ -54,7 +54,7 @@ import { IntegrationConfigEntity } from "src/domains/integration-config/domain/e
 import {
   OrderHistoryAction,
   OrderHistoryLogMessage,
-  formatOrderHistoryMessage,
+  formatHistoryMessage,
 } from "../utils/order-history-log-messages.utils";
 import { FindOrderByIdUseCase } from "./find-order-by-id.usecase";
 
@@ -216,7 +216,7 @@ export class CreateOrUpdateOrderUseCase {
           action: OrderHistoryAction.CREATED,
           newStatus: order.orderStatus,
           description: orderWithNumber?.orderNumber
-            ? formatOrderHistoryMessage(
+            ? formatHistoryMessage(
               OrderHistoryLogMessage.ORDER_CREATED_WITH_NUMBER,
               {
                 orderNumber: orderWithNumber.orderNumber,
@@ -526,7 +526,7 @@ export class CreateOrUpdateOrderUseCase {
           oldStatus: order.orderStatus,
           newStatus: finalOrderStatus,
           description: orderWithNumber?.orderNumber
-            ? formatOrderHistoryMessage(
+            ? formatHistoryMessage(
               OrderHistoryLogMessage.ORDER_UPDATED_WITH_NUMBER,
               {
                 orderNumber: orderWithNumber.orderNumber,

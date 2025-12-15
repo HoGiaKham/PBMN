@@ -3,7 +3,7 @@ import { FacebookMessageService } from "src/domains/facebook-domain/facebook-mes
 import { FacebookWebhookProducer } from "src/interfaces/queue-webhook/producers/facebook-webhook.producer";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
-import { FacebookActionResult } from "./facebook-action-result.type";
+import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/webhook-action-result.type";
 
 @Injectable()
 export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
@@ -21,7 +21,7 @@ export class FacebookDeliveryExecutor implements IFacebookActionExecutor {
     entryId?: string;
     entryTime?: number;
     object?: string;
-  }): Promise<FacebookActionResult> {
+  }): Promise<WebhookActionResult> {
     const { messaging, entryId, entryTime, object } = payload;
     // Lấy retry từ payload (nếu được set từ retry job)
     const retry = payload.retry ?? 0;

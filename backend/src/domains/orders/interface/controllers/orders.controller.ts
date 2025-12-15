@@ -31,6 +31,7 @@ import { GetOrderDashboardUseCase } from "../../application/use-cases/get-order-
 import { GetOrderStatisticsUseCase } from "../../application/use-cases/get-order-statistics.usecase";
 import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.usecase";
 import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
+import { FindOrderHistoryUseCase } from "../../application/use-cases/find-order-history.usecase";
 
 /**
  * Controller quản lý các API endpoint liên quan đến đơn hàng
@@ -50,6 +51,7 @@ export class OrdersController {
     private readonly getOrderStatistics: GetOrderStatisticsUseCase,
     private readonly getOrderDashboard: GetOrderDashboardUseCase,
     private readonly createOrUpdateOrder: CreateOrUpdateOrderUseCase,
+    private readonly findOrderHistory: FindOrderHistoryUseCase,
   ) {}
 
   /**
@@ -170,6 +172,17 @@ export class OrdersController {
     @Body() dto: UpdateOrderStatusDto,
   ) {
     return this.updateOrderStatus.execute(id, user.id, dto);
+  }
+
+  /**
+   * Lấy lịch sử đơn hàng và vận đơn
+   * GET /orders/:id/history
+   * @param id - ID của đơn hàng
+   * @returns Lịch sử đơn hàng và vận đơn
+   */
+  @Get(":id/history")
+  async getHistory(@Param("id") id: string) {
+    return this.findOrderHistory.execute(id);
   }
 
   /**

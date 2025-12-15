@@ -20,7 +20,7 @@ import { UpdateConversationBatchUseCase } from "src/domains/facebook-domain/face
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
-import { FacebookActionResult } from "./facebook-action-result.type";
+import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/webhook-action-result.type";
 import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
 import {
   ensurePhoneNumberVariants,
@@ -74,7 +74,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
    *       ├── facebookConversationService.updateConversationBatch()
    *       └── sendSocketNotifications()
    */
-  async execute(payload: any): Promise<FacebookActionResult> {
+  async execute(payload: any): Promise<WebhookActionResult> {
     try {
       // Executor nhận trực tiếp 1 messaging item từ handler
       const messaging = payload?.messaging;

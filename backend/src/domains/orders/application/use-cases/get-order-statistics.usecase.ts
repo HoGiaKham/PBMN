@@ -19,6 +19,9 @@ export class GetOrderStatisticsUseCase {
   ): Promise<OrderStatisticsResponse> {
     const results = await this.orderRepository.getStatistics({
       search: payload.search,
+      customerSearch: payload.customerSearch,
+      orderSearch: payload.orderSearch,
+      shipmentSearch: payload.shipmentSearch,
     });
 
     const statistics: OrderStatisticsItem[] = results.map((item) => ({

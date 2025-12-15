@@ -330,6 +330,12 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
   importMetadata?: Record<string, any> | null;
 
+  @Column({ type: "jsonb", nullable: true, name: "conversion_metadata" })
+  conversionMetadata?: {
+    conversion: boolean;
+    date: string; // ISO date string
+  } | null;
+
   // ============ EDITABLE FLAG ============
   /**
    * Có thể chỉnh sửa đơn hàng tiếp không

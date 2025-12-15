@@ -22,6 +22,16 @@ export class OrderShipmentHistoryRepository
     });
   }
 
+  async findByOrderId(orderId: string): Promise<OrderShipmentHistoryEntity[]> {
+    // Lấy tất cả shipment history của các shipment thuộc order này
+    return this.repository
+      .createQueryBuilder("history")
+      .innerJoin("history.shipment", "shipment")
+      .where("shipment.orderId = :orderId", { orderId })
+      .orderBy("history.createdAt", "ASC")
+      .getMany();
+  }
+
   async create(
     entity: Partial<OrderShipmentHistoryEntity>,
   ): Promise<OrderShipmentHistoryEntity> {

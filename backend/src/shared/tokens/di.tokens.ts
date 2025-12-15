@@ -84,6 +84,7 @@ export const OrderShipmentRepositoryToken = Symbol("IOrderShipmentRepository");
 export const OrderShipmentHistoryRepositoryToken = Symbol(
   "IOrderShipmentHistoryRepository",
 );
+export const OrderHistoryRepositoryToken = Symbol("IOrderHistoryRepository");
 export const CustomerRepositoryToken = Symbol("ICustomerRepository");
 
 // Address module tokens

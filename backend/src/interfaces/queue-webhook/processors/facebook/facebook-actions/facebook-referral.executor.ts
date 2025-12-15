@@ -7,7 +7,7 @@ import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IConversationRepository } from "src/domains/conversation/domain/repositories/conversation.repository.interface";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
-import { FacebookActionResult } from "./facebook-action-result.type";
+import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/webhook-action-result.type";
 
 @Injectable()
 export class FacebookReferralExecutor implements IFacebookActionExecutor {
@@ -25,7 +25,7 @@ export class FacebookReferralExecutor implements IFacebookActionExecutor {
     messaging: any;
     webhookLogId: string;
     entryId: string;
-  }): Promise<FacebookActionResult> {
+  }): Promise<WebhookActionResult> {
     const { messaging, entryId } = payload;
     const referral = messaging.referral;
 

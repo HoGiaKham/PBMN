@@ -16,7 +16,7 @@ interface LabelLinksPanelProps {
  * Fixed ở bottom right
  */
 export const LabelLinksPanel = memo(({ links, onClose, onOpenLink }: LabelLinksPanelProps) => {
-  const [isCollapsed, setIsCollapsed] = useState(false)
+  const [isCollapsed, setIsCollapsed] = useState(true)
 
   // Tự động mở panel khi có links mới
   useEffect(() => {

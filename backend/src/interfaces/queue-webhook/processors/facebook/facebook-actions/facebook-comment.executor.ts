@@ -6,7 +6,7 @@ import { FacebookCommentsService } from "src/domains/facebook-domain/facebook-co
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
-import { FacebookActionResult } from "./facebook-action-result.type";
+import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/webhook-action-result.type";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { IConversationRepository } from "src/domains/conversation/domain/repositories/conversation.repository.interface";
 import { IMessageRepository } from "src/domains/message/domain/repositories/message.repository.interface";
@@ -49,7 +49,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
    *   }]
    * }
    */
-  async execute(payload: any): Promise<FacebookActionResult> {
+  async execute(payload: any): Promise<WebhookActionResult> {
     try {
       const { entryId, change } = payload;
 
@@ -97,7 +97,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
     change: any;
     channel: Channel;
     entryId: string;
-  }): Promise<FacebookActionResult> {
+  }): Promise<WebhookActionResult> {
     try {
       const { change, channel, entryId } = payload;
       const value = change.value;

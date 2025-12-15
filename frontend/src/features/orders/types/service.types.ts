@@ -1,6 +1,9 @@
 export interface GetAllOrdersParams {
   status?: string
-  search?: string
+  search?: string // Deprecated: giữ lại để backward compatibility
+  customerSearch?: string // Tìm kiếm theo tên khách hàng hoặc số điện thoại
+  orderSearch?: string // Tìm kiếm theo mã đơn hàng, mã đơn ngoài, hoặc người tạo đơn
+  shipmentSearch?: string // Tìm kiếm theo mã vận đơn
   hasShipment?: boolean // true: đã vận đơn, false: chưa vận đơn, undefined: tất cả
   shippingProvider?: string // Filter theo đơn vị vận chuyển
   page?: number
@@ -8,7 +11,10 @@ export interface GetAllOrdersParams {
 }
 
 export interface GetOrderStatisticsParams {
-  search?: string
+  search?: string // Deprecated: giữ lại để backward compatibility
+  customerSearch?: string
+  orderSearch?: string
+  shipmentSearch?: string
 }
 
 export interface OrderStatisticsItem {

@@ -316,3 +316,30 @@ export const PaymentMethodMap: Record<PaymentMethod, { label: string; value: Pay
   [PaymentMethod.CREDIT_CARD]: { label: "Thẻ tín dụng", value: PaymentMethod.CREDIT_CARD },
   [PaymentMethod.OTHER]: { label: "Khác", value: PaymentMethod.OTHER },
 } as const
+
+export interface OrderHistoryItem extends IdentifiableEntity, TimestampedEntity {
+  orderId: string
+  action: string
+  oldStatus?: string
+  newStatus?: string
+  description?: string
+  changes?: Record<string, any>
+  source?: string
+  changedBy?: string
+}
+
+export interface OrderShipmentHistoryItem extends IdentifiableEntity, TimestampedEntity {
+  shipmentId: string
+  action: string
+  oldStatus?: string
+  newStatus?: string
+  description?: string
+  changes?: Record<string, any>
+  source?: string
+  changedBy?: string
+}
+
+export interface OrderHistoryResponse {
+  orderHistory: OrderHistoryItem[]
+  shipmentHistory: OrderShipmentHistoryItem[]
+}

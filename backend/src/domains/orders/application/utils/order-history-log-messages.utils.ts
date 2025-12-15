@@ -1,5 +1,5 @@
 /**
- * Utility functions và constants cho các message log của Order History
+ * Utility functions và constants cho các message log của Order History và Webhook History
  * Quản lý tập trung tất cả các message và action types để dễ maintain và thống nhất
  */
 
@@ -69,10 +69,39 @@ export enum OrderHistoryLogMessage {
 }
 
 /**
- * Helper function để format message với các tham số
+ * Enum cho các message log từ webhook
  */
-export function formatOrderHistoryMessage(
-  message: OrderHistoryLogMessage,
+export enum WebhookHistoryLogMessage {
+  // ============================================
+  // SHIPMENT HISTORY MESSAGES
+  // ============================================
+  /** Trạng thái vận đơn được cập nhật từ webhook */
+  SHIPMENT_STATUS_UPDATED = "Trạng thái {statusLabel}",
+
+  /** Cập nhật từ provider (không có status mapping) */
+  SHIPMENT_UPDATED_FROM_PROVIDER = "Cập nhật từ {providerName}",
+
+  /** Cập nhật với provider status label */
+  SHIPMENT_UPDATED_WITH_PROVIDER_LABEL = "{providerStatusLabel}",
+
+  /** Cập nhật với provider status raw */
+  SHIPMENT_UPDATED_WITH_PROVIDER_STATUS = "{providerStatus}",
+
+  // ============================================
+  // ORDER HISTORY MESSAGES
+  // ============================================
+  /** Trạng thái đơn hàng được cập nhật từ webhook */
+  ORDER_STATUS_UPDATED_FROM_SHIPMENT = "{providerName} - Cập nhật trạng thái đơn hàng sang {newOrderStatus}",
+
+  /** Cập nhật đơn hàng từ webhook (không có order status change) */
+  ORDER_UPDATED_FROM_SHIPMENT = "{providerName} - {shipmentDescription}",
+}
+
+/**
+ * Helper function để format message với các tham số (dùng chung cho cả order và webhook history)
+ */
+export function formatHistoryMessage(
+  message: OrderHistoryLogMessage | WebhookHistoryLogMessage,
   params?: Record<string, string | number | null | undefined>,
 ): string {
   let formattedMessage: string = message;

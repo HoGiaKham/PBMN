@@ -33,3 +33,19 @@ export interface TelesaleScheduledActionJob {
   targetStatusId: string; // Trạng thái mục tiêu cần chuyển đến
   userId?: string; // ID của user thực hiện scheduled action
 }
+
+/**
+ * Job interface cho Update Task by Order
+ * Được enqueue khi có order được tạo/cập nhật và cần update task telesale
+ */
+export interface TelesaleTaskUpdateByOrderJob {
+  orderId: string; // ID của order cần update task telesale
+}
+
+/**
+ * Job interface cho Conversion Order
+ * Được enqueue khi order được confirm và cần gửi conversion event lên Facebook
+ */
+export interface TelesaleTaskConversionOrderJob {
+  orderId: string; // ID của order cần xử lý conversion
+}

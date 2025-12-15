@@ -48,16 +48,5 @@ export interface AdCreatorJob {
 }
 
 export interface FacebookConversionPurchaseJob {
-  accessToken: string;
-  businessPhoneNumberId: string;
-  userData?: {
-    pageId?: string;
-    pageScopedUserId?: string;
-    [key: string]: any;
-  };
-  customData?: {
-    currency?: string;
-    value?: number;
-    [key: string]: any;
-  };
+  orderId: string;
 }

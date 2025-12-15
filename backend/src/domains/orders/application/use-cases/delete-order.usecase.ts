@@ -1,25 +1,21 @@
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource } from "typeorm";
-import { OrderRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IOrderRepository } from "../../domain/repositories/order.repository.interface";
-import { OrderEntity } from "../../domain/entities/order.entity";
-import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 import { ShipmentHistorySource } from "src/shared/enums/order.enums";
+import { DataSource } from "typeorm";
+import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
+import { OrderEntity } from "../../domain/entities/order.entity";
 import {
   OrderHistoryAction,
   OrderHistoryLogMessage,
-  formatOrderHistoryMessage,
+  formatHistoryMessage,
 } from "../utils/order-history-log-messages.utils";
 
 @Injectable()
 export class DeleteOrderUseCase {
   constructor(
-    @Inject(OrderRepositoryToken)
-    private readonly orderRepository: IOrderRepository,
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async execute(id: string, userId?: string): Promise<void> {
     return this.dataSource.transaction(async (manager) => {
@@ -53,7 +49,7 @@ export class DeleteOrderUseCase {
             action: OrderHistoryAction.DELETED,
             oldStatus: undefined,
             newStatus: undefined,
-            description: formatOrderHistoryMessage(
+            description: formatHistoryMessage(
               OrderHistoryLogMessage.ORDER_DELETED,
               {
                 orderNumber: order.orderNumber,

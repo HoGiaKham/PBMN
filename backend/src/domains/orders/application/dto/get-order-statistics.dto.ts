@@ -8,5 +8,17 @@ import { IsOptional, IsString } from "class-validator";
 export class GetOrderStatisticsDto {
   @IsOptional()
   @IsString()
-  search?: string;
+  search?: string; // Deprecated: giữ lại để backward compatibility
+
+  @IsOptional()
+  @IsString()
+  customerSearch?: string; // Tìm kiếm theo tên khách hàng hoặc số điện thoại
+
+  @IsOptional()
+  @IsString()
+  orderSearch?: string; // Tìm kiếm theo mã đơn hàng, mã đơn ngoài, hoặc người tạo đơn
+
+  @IsOptional()
+  @IsString()
+  shipmentSearch?: string; // Tìm kiếm theo mã vận đơn
 }

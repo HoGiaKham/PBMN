@@ -2,13 +2,13 @@
 "use client"
 
 import { LabelLinksPanel } from "@/app/(private)/(management-layout)/orders/components/LabelLinksPanel"
+import OrderFilter from "@/app/(private)/(management-layout)/orders/components/OrderFilter"
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useTheme } from "@/context/ThemeContext"
@@ -50,8 +50,10 @@ import {
   LuTruck,
   LuRotateCcw as RotateCcw,
   LuTrash2 as Trash2,
+  LuHistory,
 } from "react-icons/lu"
 import OrderShippingModal from "./components/OrderShippingModal"
+import OrderHistoryModal from "./components/OrderHistoryModal"
 
 // StatusDropdownCell Component - Simple display only
 interface StatusDropdownCellProps {
@@ -158,6 +160,10 @@ export default function OrdersPage() {
   const [shippingConfigs, setShippingConfigs] = useState<IntegrationConfig[]>([])
   const [shippingConfigsLoading, setShippingConfigsLoading] = useState(false)
 
+  // History modal state
+  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false)
+  const [historyOrderId, setHistoryOrderId] = useState<string | null>(null)
+
   // Selected status tab
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
 
@@ -167,8 +173,10 @@ export default function OrdersPage() {
   // Provider filter
   const [providerFilter, setProviderFilter] = useState<ShippingProvider | "all">("all")
 
-  // Search filters
-  const [search, setSearch] = useState<string>("")
+  // Search filters - tách riêng
+  const [customerSearch, setCustomerSearch] = useState<string>("")
+  const [orderSearch, setOrderSearch] = useState<string>("")
+  const [shipmentSearch, setShipmentSearch] = useState<string>("")
 
   // Pagination
   const { page, limit, setPage, setLimit } = useTablePagination(1, 50)
@@ -186,18 +194,22 @@ export default function OrdersPage() {
   const queryParams: GetAllOrdersParams = useMemo(() => {
     const params: GetAllOrdersParams = { page, limit }
     if (selectedStatus) params.status = selectedStatus
-    if (search) params.search = search
+    if (customerSearch) params.customerSearch = customerSearch
+    if (orderSearch) params.orderSearch = orderSearch
+    if (shipmentSearch) params.shipmentSearch = shipmentSearch
     if (shipmentFilter !== "all") params.hasShipment = shipmentFilter === "has_shipment"
     if (providerFilter !== "all") params.shippingProvider = providerFilter
     return params
-  }, [selectedStatus, search, shipmentFilter, providerFilter, page, limit])
+  }, [selectedStatus, customerSearch, orderSearch, shipmentSearch, shipmentFilter, providerFilter, page, limit])
 
   // Build query params for statistics (same filters but no pagination/status)
   const statisticsParams: GetOrderStatisticsParams = useMemo(() => {
     const params: GetOrderStatisticsParams = {}
-    if (search) params.search = search
+    if (customerSearch) params.customerSearch = customerSearch
+    if (orderSearch) params.orderSearch = orderSearch
+    if (shipmentSearch) params.shipmentSearch = shipmentSearch
     return params
-  }, [search])
+  }, [customerSearch, orderSearch, shipmentSearch])
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
     queryKey: [ORDERS_KEY, queryParams],
@@ -249,6 +261,12 @@ export default function OrdersPage() {
     setPage(1) // Reset to first page when changing filter
   }
 
+  const handleSearchSubmit = useCallback(() => {
+    setPage(1)
+    refetch()
+    refetchStatistics()
+  }, [refetch, refetchStatistics])
+
   useEffect(() => {
     setHeaderSectionPage({
       title: "Quản lý đơn hàng",
@@ -289,6 +307,16 @@ export default function OrdersPage() {
   const closeShippingModal = useCallback(() => {
     setIsShippingModalOpen(false)
     setShippingOrderId(null)
+  }, [])
+
+  const openHistoryModal = useCallback((order: Order) => {
+    setHistoryOrderId(order.id)
+    setIsHistoryModalOpen(true)
+  }, [])
+
+  const closeHistoryModal = useCallback(() => {
+    setIsHistoryModalOpen(false)
+    setHistoryOrderId(null)
   }, [])
 
   const handleSubmitShipment = useCallback(async () => {
@@ -441,18 +469,16 @@ export default function OrdersPage() {
               />
             </div>
 
-            {/* Cột 4-6: Search Input */}
+            {/* Cột 4-6: Order Filter - 3 search inputs */}
             <div className="col-span-3">
-              <SearchInput
-                className="w-full"
-                placeholder="Tìm theo số đơn, mã đơn ngoài, tên khách hàng, số điện thoại hoặc tên nhân viên…"
-                onChange={(value) => setSearch(value)}
-                onSubmit={() => {
-                  setPage(1)
-                  refetch()
-                  refetchStatistics()
-                }}
-                debounceDelay={300}
+              <OrderFilter
+                customerSearch={customerSearch}
+                orderSearch={orderSearch}
+                shipmentSearch={shipmentSearch}
+                onCustomerSearchChange={setCustomerSearch}
+                onOrderSearchChange={setOrderSearch}
+                onShipmentSearchChange={setShipmentSearch}
+                onSearchSubmit={handleSearchSubmit}
               />
             </div>
           </div>
@@ -470,6 +496,7 @@ export default function OrdersPage() {
           setLimit={setLimit}
           onChangePage={handleChangePage}
           onShip={openShippingModal}
+          onViewHistory={openHistoryModal}
           selectedOrders={selectedOrders}
           onToggleSelect={toggleSelectOrder}
           onToggleSelectAll={toggleSelectAll}
@@ -483,6 +510,12 @@ export default function OrdersPage() {
         loadingConfigs={shippingConfigsLoading}
         onClose={closeShippingModal}
         onSubmit={handleSubmitShipment}
+      />
+
+      <OrderHistoryModal
+        open={isHistoryModalOpen}
+        orderId={historyOrderId}
+        onClose={closeHistoryModal}
       />
 
       {/* Label Links Panel - Fixed bottom right, luôn hiển thị */}
@@ -543,6 +576,7 @@ interface OrderTableProps {
   limit?: number
   onDelete: (order: Order) => void
   onShip: (order: Order) => void
+  onViewHistory: (order: Order) => void
   setLimit: (limit: number) => void
   onChangePage: (page: number) => void
   selectedOrders: Set<string>
@@ -558,6 +592,7 @@ const OrderTable = React.memo(function OrderTable({
   loading,
   onDelete,
   onShip,
+  onViewHistory,
   setLimit,
   onChangePage,
   selectedOrders,
@@ -601,6 +636,14 @@ const OrderTable = React.memo(function OrderTable({
               variant="primary"
               icon={<PencilLine size={14} />}
             /> */}
+
+            <SingleIconButton
+              tabIndex={-1}
+              onClick={() => onViewHistory(row)}
+              title="Xem lịch sử"
+              variant="primary"
+              icon={<LuHistory size={14} />}
+            />
 
             <SingleIconButton
               tabIndex={-1}
@@ -663,7 +706,7 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "shipmentStatus",
         label: "Trạng thái vận đơn",
-        className: "w-[140px] min-w-[140px] max-w-[140px]",
+        className: "w-[160px] min-w-[160px] max-w-[160px]",
         render: (_: any, row: Order) => {
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment
@@ -766,7 +809,7 @@ const OrderTable = React.memo(function OrderTable({
         ),
       },
     ],
-    [onDelete, onShip, selectedOrders, onToggleSelect, allSelected, onToggleSelectAll],
+    [onDelete, onShip, onViewHistory, selectedOrders, onToggleSelect, allSelected, onToggleSelectAll],
   )
 
   return (

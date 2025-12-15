@@ -22,7 +22,6 @@ export const JOBS = {
   SYNC_CAMPAIGNS: "campaign", // Job đồng bộ chiến dịch trong tài khoản quảng cáo
   AD_BATCH_CREATOR: "ad_batch_creator", // Job tạo quảng cáo
   AD_CREATOR: "ad_creator", // Job tạo quảng cáo
-  FACEBOOK_CONVERSION_PURCHASE: "facebook_conversion_purchase", // Job xử lý Facebook Conversion Purchase API
   WORKFLOW_AUTOMATION: "workflow_automation", // Job chạy tự động
   WORKFLOW_AUTOMATION_SCHEDULER: "workflow_automation_scheduler", // Job chạy tự động
   WORKFLOW_TREE: "workflow_tree", // Job parent sau khi chạy tự động được kích hoạt
@@ -37,6 +36,8 @@ export const JOBS = {
   SHIPPING_WEBHOOK_VIETTEL_POST: "shipping_webhook_viettel_post", // Job xử lý webhook từ Viettel Post
   TELESALE_TASK: "telesale_task", // Job tạo task telesale từ số điện thoại
   TELESALE_SCHEDULED_ACTION: "telesale_scheduled_action", // Job chạy scheduled action sau khi task telesale được chuyển trạng thái
+  TELESALE_TASK_UPDATE_BY_ORDER: "telesale_task_update_by_order", // Job update task telesale khi có order được tạo/cập nhật
+  TELESALE_TASK_CONVERSION_ORDER: "telesale_task_conversion_order", // Job xử lý conversion order khi order được confirm
 } as const;
 // Jobs trong queue
 
@@ -50,6 +51,11 @@ export const FACEBOOK_ACTIONS = {
   FACEBOOK_COMMENT: "facebook_comment",
   FACEBOOK_DELIVERY: "facebook_delivery",
   FACEBOOK_REFERRAL: "facebook_referral",
+} as const;
+
+export const GHN_ACTIONS = {
+  GHN_SWITCH_STATUS: "switch_status",
+  GHN_UPDATE_FEE: "update_fee",
 } as const;
 
 export type JobName = (typeof JOBS)[keyof typeof JOBS];

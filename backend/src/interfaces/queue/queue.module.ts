@@ -22,8 +22,10 @@ import { FacebookPagesModule } from "src/domains/facebook-domain/facebook-pages/
 import { FacebookVideosModule } from "src/domains/facebook-domain/facebook-videos/facebook-videos.module";
 import { FacebookWebhookModule } from "src/domains/facebook-domain/facebook-webhook/facebook-webhook.module";
 import { NotificationsModule } from "src/domains/notifications/notifications.module";
+import { OrderEntity } from "src/domains/orders/domain/entities/order.entity";
 import { ReportAdSpend } from "src/domains/report/domain/entities/report-ad-spend.entity";
 import { TelesalesFlowAssignmentModule } from "src/domains/telesale-flow/telesales-flow-assignment.module";
+import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { TelesalesModule } from "src/domains/telesales/telesales.module";
 import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
 import { UsersModule } from "src/domains/users/users.module";
@@ -46,9 +48,10 @@ import { FacebookSyncCampaignsHandler } from "./processors/handlers/facebook-syn
 import { FacebookSyncPageHandler } from "./processors/handlers/facebook-sync/facebook-sync-page.handler";
 import { FacebookAdBatchCreatorHandler } from "./processors/handlers/facebook/facebook-ad-bactch-creator.handler";
 import { FacebookAdCreatorHandler } from "./processors/handlers/facebook/facebook-ad-creator.handler";
-import { FacebookConversionPurchaseHandler } from "./processors/handlers/facebook/facebook-conversion-purchase.handler";
 import { ReportAutomationHandler } from "./processors/handlers/report/report-automation.handler";
 import { TelesaleScheduledActionHandler } from "./processors/handlers/telesale/telesale-scheduled-action.handler";
+import { TelesaleTaskConversionOrderHandler } from "./processors/handlers/telesale/telesale-task-conversion-order.handler";
+import { TelesaleTaskUpdateByOrderHandler } from "./processors/handlers/telesale/telesale-task-update-by-order.handler";
 import { TelesaleTaskHandler } from "./processors/handlers/telesale/telesale-task.handler";
 import { WorkflowActionProcessorHandler } from "./processors/handlers/workflow/workflow-action-processor.handler";
 import { WorkflowActionHandler } from "./processors/handlers/workflow/workflow-action.handler";
@@ -72,6 +75,8 @@ import { JobRegistry } from "./registry/job-registry.service";
       AdCampaignInsightDaily,
       ReportAdSpend,
       UserGroupMemberEntity,
+      TelesalesTaskEntity,
+      OrderEntity,
     ]),
     BullModule.forRootAsync(MAIN_QUEUE_CONNECTION, {
       inject: [ConfigService],
@@ -159,7 +164,6 @@ import { JobRegistry } from "./registry/job-registry.service";
     // Facebook Handlers
     FacebookAdCreatorHandler,
     FacebookAdBatchCreatorHandler,
-    FacebookConversionPurchaseHandler,
     // Workflow Handlers
     WorkflowAutomationHandler,
     WorkflowTreeHandler,
@@ -174,6 +178,8 @@ import { JobRegistry } from "./registry/job-registry.service";
     // Telesale Handlers
     TelesaleTaskHandler,
     TelesaleScheduledActionHandler,
+    TelesaleTaskUpdateByOrderHandler,
+    TelesaleTaskConversionOrderHandler,
 
     // Scheduler
     WorkflowScheduler,
@@ -189,7 +195,6 @@ export class QueueModule {
     facebookSyncCampaignHandler: FacebookSyncCampaignsHandler,
     facebookAdCreatorHandler: FacebookAdCreatorHandler,
     facebookAdBatchCreatorHandler: FacebookAdBatchCreatorHandler,
-    facebookConversionPurchaseHandler: FacebookConversionPurchaseHandler,
     workflowAutomationHandler: WorkflowAutomationHandler,
     workflowTreeHandler: WorkflowTreeHandler,
     workflowFacebookHandler: WorkflowFacebookHandler,
@@ -199,6 +204,8 @@ export class QueueModule {
     reportAutomationHandler: ReportAutomationHandler,
     telesaleTaskHandler: TelesaleTaskHandler,
     telesaleScheduledActionHandler: TelesaleScheduledActionHandler,
+    telesaleTaskUpdateByOrderHandler: TelesaleTaskUpdateByOrderHandler,
+    telesaleTaskConversionOrderHandler: TelesaleTaskConversionOrderHandler,
   ) {
     this.registry.register(facebookSyncAccountHandler);
     this.registry.register(facebookSyncAdAccountHandler);
@@ -206,7 +213,6 @@ export class QueueModule {
     this.registry.register(facebookSyncCampaignHandler);
     this.registry.register(facebookAdCreatorHandler);
     this.registry.register(facebookAdBatchCreatorHandler);
-    this.registry.register(facebookConversionPurchaseHandler);
     this.registry.register(workflowAutomationHandler);
     this.registry.register(workflowTreeHandler);
     this.registry.register(workflowFacebookHandler);
@@ -216,5 +222,7 @@ export class QueueModule {
     this.registry.register(reportAutomationHandler);
     this.registry.register(telesaleTaskHandler);
     this.registry.register(telesaleScheduledActionHandler);
+    this.registry.register(telesaleTaskUpdateByOrderHandler);
+    this.registry.register(telesaleTaskConversionOrderHandler);
   }
 }

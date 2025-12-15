@@ -16,7 +16,10 @@ export class OrderRepository implements IOrderRepository {
     page?: number;
     limit?: number;
     status?: string;
-    search?: string;
+    search?: string; // Deprecated: giữ lại để backward compatibility
+    customerSearch?: string; // Tìm kiếm theo tên khách hàng hoặc số điện thoại
+    orderSearch?: string; // Tìm kiếm theo mã đơn hàng, mã đơn ngoài, hoặc người tạo đơn
+    shipmentSearch?: string; // Tìm kiếm theo mã vận đơn
     hasShipment?: boolean; // true: đã vận đơn, false: chưa vận đơn, undefined: tất cả
     shippingProvider?: string; // Filter theo đơn vị vận chuyển
   }): Promise<{
@@ -25,7 +28,17 @@ export class OrderRepository implements IOrderRepository {
     page: number;
     limit: number;
   }> {
-    const { page = 1, limit = 20, status, search, hasShipment, shippingProvider } = params;
+    const {
+      page = 1,
+      limit = 20,
+      status,
+      search,
+      customerSearch,
+      orderSearch,
+      shipmentSearch,
+      hasShipment,
+      shippingProvider,
+    } = params;
     const skip = (page - 1) * limit;
 
     // Chỉ join customer và currentShipment để lấy tên, không join items để giảm tải
@@ -47,11 +60,36 @@ export class OrderRepository implements IOrderRepository {
       query.andWhere("order.orderStatus = :status", { status });
     }
 
+    // Backward compatibility: nếu có search thì dùng logic cũ
     if (search) {
       query.andWhere(
-        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR customer.name LIKE :search OR order.customerPhone LIKE :search OR EXISTS (SELECT 1 FROM jsonb_array_elements(customer.phones) AS phone_elem WHERE phone_elem->>'international' LIKE :search OR phone_elem->>'national' LIKE :search OR phone_elem->>'raw' LIKE :search))",
+        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR customer.name LIKE :search OR order.customerPhone LIKE :search OR EXISTS (SELECT 1 FROM jsonb_array_elements(customer.phones) AS phone_elem WHERE phone_elem->>'international' LIKE :search OR phone_elem->>'national' LIKE :search OR phone_elem->>'raw' LIKE :search) OR currentShipment.trackingNumber LIKE :search OR lastShipment.trackingNumber LIKE :search OR creator.fullName LIKE :search)",
         { search: `%${search}%` },
       );
+    } else {
+      // Tìm kiếm theo khách hàng (tên hoặc số điện thoại)
+      if (customerSearch) {
+        query.andWhere(
+          "(customer.name LIKE :customerSearch OR order.customerPhone LIKE :customerSearch OR EXISTS (SELECT 1 FROM jsonb_array_elements(customer.phones) AS phone_elem WHERE phone_elem->>'international' LIKE :customerSearch OR phone_elem->>'national' LIKE :customerSearch OR phone_elem->>'raw' LIKE :customerSearch))",
+          { customerSearch: `%${customerSearch}%` },
+        );
+      }
+
+      // Tìm kiếm theo đơn hàng (mã đơn hàng, mã đơn ngoài, người tạo đơn)
+      if (orderSearch) {
+        query.andWhere(
+          "(CAST(order.orderNumber AS TEXT) LIKE :orderSearch OR order.externalOrderId LIKE :orderSearch OR creator.fullName LIKE :orderSearch)",
+          { orderSearch: `%${orderSearch}%` },
+        );
+      }
+
+      // Tìm kiếm theo vận đơn (mã vận đơn)
+      if (shipmentSearch) {
+        query.andWhere(
+          "(currentShipment.trackingNumber LIKE :shipmentSearch OR lastShipment.trackingNumber LIKE :shipmentSearch)",
+          { shipmentSearch: `%${shipmentSearch}%` },
+        );
+      }
     }
 
     // Filter theo hasShipment: check currentShipment có trackingNumber hay không
@@ -226,23 +264,53 @@ export class OrderRepository implements IOrderRepository {
   }
 
   async getStatistics(params: {
-    search?: string;
+    search?: string; // Deprecated: giữ lại để backward compatibility
+    customerSearch?: string;
+    orderSearch?: string;
+    shipmentSearch?: string;
   }): Promise<Array<{ status: string; count: string }>> {
-    const { search } = params;
+    const { search, customerSearch, orderSearch, shipmentSearch } = params;
 
     const query = this.repository
       .createQueryBuilder("order")
       .leftJoin("order.creator", "creator")
       .leftJoin("order.customer", "customer")
+      .leftJoin("order.currentShipment", "currentShipment")
+      .leftJoin("order.lastShipment", "lastShipment")
       .select("order.orderStatus", "status")
       .addSelect("COUNT(order.id)", "count")
       .groupBy("order.orderStatus");
 
+    // Backward compatibility: nếu có search thì dùng logic cũ
     if (search) {
       query.andWhere(
-        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR creator.fullName LIKE :search OR order.customerPhone LIKE :search OR EXISTS (SELECT 1 FROM jsonb_array_elements(customer.phones) AS phone_elem WHERE phone_elem->>'international' LIKE :search OR phone_elem->>'national' LIKE :search OR phone_elem->>'raw' LIKE :search))",
+        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR creator.fullName LIKE :search OR order.customerPhone LIKE :search OR EXISTS (SELECT 1 FROM jsonb_array_elements(customer.phones) AS phone_elem WHERE phone_elem->>'international' LIKE :search OR phone_elem->>'national' LIKE :search OR phone_elem->>'raw' LIKE :search) OR currentShipment.trackingNumber LIKE :search OR lastShipment.trackingNumber LIKE :search)",
         { search: `%${search}%` },
       );
+    } else {
+      // Tìm kiếm theo khách hàng
+      if (customerSearch) {
+        query.andWhere(
+          "(customer.name LIKE :customerSearch OR order.customerPhone LIKE :customerSearch OR EXISTS (SELECT 1 FROM jsonb_array_elements(customer.phones) AS phone_elem WHERE phone_elem->>'international' LIKE :customerSearch OR phone_elem->>'national' LIKE :customerSearch OR phone_elem->>'raw' LIKE :customerSearch))",
+          { customerSearch: `%${customerSearch}%` },
+        );
+      }
+
+      // Tìm kiếm theo đơn hàng
+      if (orderSearch) {
+        query.andWhere(
+          "(CAST(order.orderNumber AS TEXT) LIKE :orderSearch OR order.externalOrderId LIKE :orderSearch OR creator.fullName LIKE :orderSearch)",
+          { orderSearch: `%${orderSearch}%` },
+        );
+      }
+
+      // Tìm kiếm theo vận đơn
+      if (shipmentSearch) {
+        query.andWhere(
+          "(currentShipment.trackingNumber LIKE :shipmentSearch OR lastShipment.trackingNumber LIKE :shipmentSearch)",
+          { shipmentSearch: `%${shipmentSearch}%` },
+        );
+      }
     }
 
     return query.getRawMany<{ status: string; count: string }>();

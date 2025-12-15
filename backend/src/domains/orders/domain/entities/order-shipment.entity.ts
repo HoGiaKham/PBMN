@@ -96,6 +96,20 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   printedAt?: Date | null;
 
   /**
+   * Lý do giao hàng thất bại
+   * Được cập nhật từ webhook khi delivery fail
+   */
+  @Column({ type: "text", nullable: true, name: "reason_delivery_failed" })
+  reasonDeliveryFailed?: string | null;
+
+  /**
+   * Trạng thái vận đơn từ provider (raw status từ GHN, GHTK, etc.)
+   * Lưu trữ trạng thái gốc từ provider để đối chiếu
+   */
+  @Column({ type: "varchar", length: 100, nullable: true, name: "provider_shipping_status" })
+  providerShippingStatus?: string | null;
+
+  /**
    * Thông tin người nhận & địa chỉ giao hàng (JSONB)
    */
   @Column({ type: "jsonb", name: "customer" })

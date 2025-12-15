@@ -16,14 +16,16 @@ import { UpdateOrderStatusDto } from "../dto/update-order-status.dto";
 import {
   OrderHistoryAction,
   OrderHistoryLogMessage,
-  formatOrderHistoryMessage,
+  formatHistoryMessage,
 } from "../utils/order-history-log-messages.utils";
+import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
 
 @Injectable()
 export class UpdateOrderStatusUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    private readonly telesaleProducer: TelesaleProducer,
   ) {}
 
   async execute(
@@ -78,7 +80,7 @@ export class UpdateOrderStatusUseCase {
           action: OrderHistoryAction.STATUS_CHANGED,
           oldStatus: order.orderStatus,
           newStatus: dto.orderStatus,
-          description: formatOrderHistoryMessage(
+          description: formatHistoryMessage(
             OrderHistoryLogMessage.STATUS_CHANGED,
             {
               oldStatus: order.orderStatus,
@@ -94,6 +96,20 @@ export class UpdateOrderStatusUseCase {
           source: ShipmentHistorySource.INTERNAL,
         }),
       );
+
+      // Enqueue conversion order job nếu status mới là CONFIRMED
+      if (dto.orderStatus === OrderStatus.CONFIRMED) {
+        try {
+          await this.telesaleProducer.enqueueConversionOrder({
+            orderId: id,
+          });
+        } catch (error: any) {
+          // Log error nhưng không throw để không làm gián đoạn flow chính
+          console.error(
+            `Failed to enqueue conversion order job for order ${id}: ${error.message}`,
+          );
+        }
+      }
 
       return updatedOrder;
     });
