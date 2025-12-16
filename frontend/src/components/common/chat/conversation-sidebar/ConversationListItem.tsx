@@ -3,7 +3,7 @@
 import type { FacebookConversation } from "@/features/conversation/types"
 import { formatMessageTime } from "@/lib/server"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
-import { FacebookProfilePicture } from "@/components/common/chat/conversation-sidebar/FacebookProfilePicture"
+import { ConversationFacebookProfilePicture } from "@/components/common/chat/conversation-sidebar/ConversationFacebookProfilePicture"
 import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
 import clsx from "clsx"
 import { memo, useEffect, useRef, useState } from "react"
@@ -20,8 +20,8 @@ interface ConversationListItemProps {
   accessToken?: string
 }
 
-// Memo để tránh rerender không cần thiết
-export const ConversationListItem = memo(function ConversationListItem({
+// Component function để có thể memo với comparison
+function ConversationListItemComponent({
   conversation,
   isSelected,
   onSelect,
@@ -116,7 +116,7 @@ export const ConversationListItem = memo(function ConversationListItem({
       )}
     >
       <div className="relative min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px]">
-        <FacebookProfilePicture
+        <ConversationFacebookProfilePicture
           psid={conversation.psid}
           accessToken={accessToken}
           enabled={shouldRenderMedia}
@@ -242,6 +242,76 @@ export const ConversationListItem = memo(function ConversationListItem({
       </div>
     </div>
   )
+}
+
+// Memo với comparison function để tránh re-render không cần thiết
+export const ConversationListItem = memo(ConversationListItemComponent, (prevProps, nextProps) => {
+  // Early return nếu các props cơ bản khác nhau
+  if (
+    prevProps.isSelected !== nextProps.isSelected ||
+    prevProps.accessToken !== nextProps.accessToken ||
+    prevProps.onSelect !== nextProps.onSelect
+  ) {
+    return false
+  }
+
+  // So sánh conversation object bằng các field quan trọng
+  const prevConv = prevProps.conversation
+  const nextConv = nextProps.conversation
+
+  // So sánh ID trước (nhanh nhất)
+  if (prevConv.id !== nextConv.id) {
+    return false
+  }
+
+  // So sánh các field đơn giản
+  if (
+    prevConv.isRead !== nextConv.isRead ||
+    prevConv.unreadCount !== nextConv.unreadCount ||
+    prevConv.userName !== nextConv.userName ||
+    prevConv.snippet !== nextConv.snippet ||
+    prevConv.lastMessageAt !== nextConv.lastMessageAt ||
+    prevConv.assignedUserId !== nextConv.assignedUserId ||
+    prevConv.conversationType !== nextConv.conversationType
+  ) {
+    return false
+  }
+
+  // So sánh assignedUser
+  if (prevConv.assignedUser?.fullName !== nextConv.assignedUser?.fullName) {
+    return false
+  }
+
+  // So sánh tags (chỉ so sánh length và IDs để tránh deep comparison)
+  const prevTagsLength = prevConv.tags?.length ?? 0
+  const nextTagsLength = nextConv.tags?.length ?? 0
+  if (prevTagsLength !== nextTagsLength) {
+    return false
+  }
+  if (prevTagsLength > 0 && prevConv.tags && nextConv.tags) {
+    for (let i = 0; i < prevTagsLength; i++) {
+      if (prevConv.tags[i]?.id !== nextConv.tags[i]?.id) {
+        return false
+      }
+    }
+  }
+
+  // So sánh phoneNumbers (tối ưu hơn JSON.stringify)
+  const prevPhoneLength = prevConv.phoneNumbers?.length ?? 0
+  const nextPhoneLength = nextConv.phoneNumbers?.length ?? 0
+  if (prevPhoneLength !== nextPhoneLength) {
+    return false
+  }
+  if (prevPhoneLength > 0 && prevConv.phoneNumbers && nextConv.phoneNumbers) {
+    for (let i = 0; i < prevPhoneLength; i++) {
+      if (prevConv.phoneNumbers[i] !== nextConv.phoneNumbers[i]) {
+        return false
+      }
+    }
+  }
+
+  // Tất cả đều giống nhau, không cần re-render
+  return true
 })
 
 const ConversationTypeBadge = ({

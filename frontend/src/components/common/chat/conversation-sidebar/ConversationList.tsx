@@ -5,7 +5,7 @@ import {
   ConversationListItemSkeleton,
 } from "@/components/common/chat/conversation-sidebar/ConversationListItem"
 import type { Channel } from "@/features/channel/types"
-import { memo, useCallback, useEffect, useRef } from "react"
+import { memo, useCallback, useEffect, useRef, useMemo } from "react"
 import { useConversationsContext } from "@/context/ConversationsContext"
 
 interface ConversationListProps {
@@ -64,12 +64,23 @@ export const ConversationList = memo(function ConversationList({
     return () => observer.disconnect()
   }, [hasNextPage, handleLoadMore])
 
+  // Memo hóa callback để tránh re-render không cần thiết
   const handleConversationSelect = useCallback(
     (id: string, metadata: any) => {
       setSelectedId(id, metadata)
     },
     [setSelectedId],
   )
+
+  // Memo hóa map của conversations với accessToken để tránh re-render
+  const conversationItemsData = useMemo(() => {
+    if (!conversations) return []
+    return conversations.map((conv) => {
+      const channel = conv.channelId ? channelMetadata?.[conv.channelId] : undefined
+      const accessToken = channel?.accountChannels?.[0]?.accessToken
+      return { conv, accessToken }
+    })
+  }, [conversations, channelMetadata])
 
   return (
     <div
@@ -87,20 +98,15 @@ export const ConversationList = memo(function ConversationList({
         )}
 
         {!isRefetching &&
-          conversations?.map((conv) => {
-            const channel = conv.channelId ? channelMetadata?.[conv.channelId] : undefined
-            const accessToken = channel?.accountChannels?.[0]?.accessToken
-
-            return (
-              <ConversationListItem
-                key={conv.id}
-                conversation={conv}
-                isSelected={conv.id === selectedId}
-                onSelect={handleConversationSelect}
-                accessToken={accessToken}
-              />
-            )
-          })}
+          conversationItemsData.map(({ conv, accessToken }) => (
+            <ConversationListItem
+              key={conv.id}
+              conversation={conv}
+              isSelected={conv.id === selectedId}
+              onSelect={handleConversationSelect}
+              accessToken={accessToken}
+            />
+          ))}
 
         {/* Load more skeleton */}
         {isFetchingNextPage && (
@@ -116,4 +122,8 @@ export const ConversationList = memo(function ConversationList({
       </div>
     </div>
   )
+}, (prevProps, nextProps) => {
+  // Chỉ re-render khi channelMetadata thay đổi
+  // conversations và các state khác được quản lý bởi context, không cần so sánh ở đây
+  return prevProps.channelMetadata === nextProps.channelMetadata
 })

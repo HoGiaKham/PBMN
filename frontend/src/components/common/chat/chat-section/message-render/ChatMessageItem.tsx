@@ -8,9 +8,9 @@ import MessageAttachments from "@/components/common/chat/chat-section/message-re
 import ReceiptTemplate from "@/components/common/chat/chat-section/message-render/ReceiptTemplate"
 import { LuLoader as Loader2, LuReply as Reply } from "react-icons/lu"
 import { memo, useMemo } from "react"
-import Image from "next/image"
 import { FiAlertCircle } from "react-icons/fi"
 import { useAttachmentsMetadataQuery } from "@/hooks/queries/useAttachmentsMetadataQuery"
+import { ChatFacebookProfilePicture } from "@/components/common/chat/chat-section/ChatFacebookProfilePicture"
 
 interface ChatMessageItemProps {
   message: FacebookMessage
@@ -117,24 +117,13 @@ const ChatMessageItem = memo(
           {/* Inbound: Header với avatar, tên và time */}
           {message.direction === "inbound" && isFirstInGroup && (
             <div className="flex items-center gap-2 mb-1 mt-4">
-              {profilePictureUrl ? (
-                <Image
-                  src={profilePictureUrl}
-                  alt={message.senderName || "User"}
-                  width={24}
-                  height={24}
-                  unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho API route (trả về image trực tiếp)
-                  onError={(e) => {
-                    const img = e.target as HTMLImageElement
-                    img.src = "/images/avatar-placeholder.png"
-                  }}
-                  className="w-6 h-6 rounded-full object-cover"
-                />
-              ) : (
-                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-slate-600 to-slate-700 flex items-center justify-center text-white text-xs font-bold shrink-0">
-                  {message.senderName?.charAt(0)?.toUpperCase() || "U"}
-                </div>
-              )}
+              <ChatFacebookProfilePicture
+                src={profilePictureUrl}
+                alt={message.senderName || "User"}
+                size={24}
+                className="w-6 h-6 shrink-0"
+                fallbackText={message.senderName}
+              />
               <div className="text-[0.725rem] text-slate-700 font-semibold">
                 {message.senderName}
               </div>

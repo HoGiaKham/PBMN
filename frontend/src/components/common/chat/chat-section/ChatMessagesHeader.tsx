@@ -4,13 +4,13 @@ import type { FacebookConversation } from "@/features/conversation/types"
 import { formatDate } from "@/lib/server"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import clsx from "clsx"
-import Image from "next/image"
 import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
 import { LuMessageCircle as MessageCircle } from "react-icons/lu"
 import { ConversationAssigneeSelector } from "../conversation-assignee"
 import { RiExpandLeftLine } from "react-icons/ri"
 import { MarkConversationAsUnreadButton } from "../conversation-actions/MarkConversationAsUnreadButton"
+import { ChatFacebookProfilePicture } from "./ChatFacebookProfilePicture"
 
 interface ChatHeaderProps {
   conversation?: FacebookConversation
@@ -34,17 +34,12 @@ export default function ChatMessageHeader({
       <div className="flex items-center gap-3">
         {/* Avatar */}
         <div className="relative">
-          <Image
-            src={profilePictureUrl || "/images/avatar-placeholder.png"}
+          <ChatFacebookProfilePicture
+            src={profilePictureUrl}
             alt={conversation?.userName || "User"}
-            width={44}
-            height={44}
-            unoptimized={!!profilePictureUrl} // Disable Next.js Image optimization cho API route (trả về image trực tiếp)
-            className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px] rounded-full object-cover"
-            onError={(e) => {
-              const img = e.target as HTMLImageElement
-              img.src = "/images/avatar-placeholder.png"
-            }}
+            size={44}
+            className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px]"
+            fallbackText={conversation?.userName}
           />
         </div>
 
