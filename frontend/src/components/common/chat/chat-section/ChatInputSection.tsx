@@ -153,39 +153,30 @@ export const ChatInputSection = memo(function ChatInputSection({
           </div>
         )}
 
-        {/* Reply Message Preview - Absolute positioned */}
-        {replyMessage && (
-          <div className="absolute -top-10 left-0 right-0 flex items-start gap-2 z-10 bg-slate-50 border border-slate-200 rounded-t-lg px-3 py-2">
-            <div className="flex items-center gap-2 shrink-0">
-              <Reply className="w-4 h-4 text-blue-600" />
-              <div className="h-8 w-px bg-slate-300" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-semibold text-slate-700">
-                  {replyMessage.senderName || "Người dùng"}
-                </span>
-                <span className="text-xs text-slate-500">
-                  {formatChatMessageTime(replyMessage.sentAt)}
-                </span>
-              </div>
-              <div className="text-xs text-slate-600 line-clamp-2">
-                {replyMessage.message || "Tin nhắn có file đính kèm"}
-              </div>
-            </div>
-            {onReplyCancel && (
-              <button
-                onClick={onReplyCancel}
-                className="p-1 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-md transition-all shrink-0"
-                title="Hủy trả lời"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        )}
-
         <div className="flex flex-col">
+          {/* Reply Message Preview - Compact inline */}
+          {replyMessage && (
+            <div className="mx-3 mt-2 px-2.5 py-2 bg-blue-50 border-l-2 border-blue-400 rounded flex items-center gap-2 text-xs">
+
+              <span className="text-slate-700 truncate">
+                <span className="font-semibold text-blue-700">
+                  Đang trả lời {replyMessage.senderName || "Người dùng"}:
+                </span>
+                {" "}
+                {replyMessage.message || "Tin nhắn có file đính kèm"}
+              </span>
+              {onReplyCancel && (
+                <button
+                  onClick={onReplyCancel}
+                  className="ml-auto p-0.5 text-slate-400 hover:text-red-600 transition-colors shrink-0"
+                  title="Hủy trả lời"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Textarea */}
           <div className="px-3 pt-3">
             <ChatTextarea

@@ -432,6 +432,13 @@ export default function ChatMessage({
   const handleSendClick = useCallback(async () => {
     setShouldAutoScroll(true) // Đảm bảo sẽ scroll khi message được add
 
+    // Check conversationType - chỉ cho phép gửi message vào inbox, không cho phép vào comment
+    if (selectedConversation?.conversationType === "comment") {
+      console.warn("Không thể gửi tin nhắn vào conversation loại comment")
+      // Có thể hiển thị toast/notification cho user ở đây
+      return
+    }
+
     // Nếu có template messages, gửi TẤT CẢ messages trong template (đã edit và có thể đã thêm file)
     if (templateMessages.length > 0) {
       if (!psid || !conversationId || !channelId || sending) return
@@ -551,6 +558,7 @@ export default function ChatMessage({
     handleSend,
     setSending,
     setShouldAutoScroll,
+    selectedConversation,
   ])
 
   return (

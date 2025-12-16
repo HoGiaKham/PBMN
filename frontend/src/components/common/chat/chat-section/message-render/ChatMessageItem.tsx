@@ -1,16 +1,17 @@
 "use client"
 
-import clsx from "clsx"
-import { formatChatMessageTime, isSystemMessage, extractSystemMessageLink } from "./messageUtils"
-import { type FacebookMessage } from "@/features/conversation/dtos"
-import { MessageType } from "@/lib/shared/enums/message.enum"
+import { ChatFacebookProfilePicture } from "@/components/common/chat/chat-section/ChatFacebookProfilePicture"
 import MessageAttachments from "@/components/common/chat/chat-section/message-render/MessageAttachments"
 import ReceiptTemplate from "@/components/common/chat/chat-section/message-render/ReceiptTemplate"
-import { LuLoader as Loader2, LuReply as Reply } from "react-icons/lu"
-import { memo, useMemo } from "react"
-import { FiAlertCircle } from "react-icons/fi"
+import { type FacebookMessage } from "@/features/conversation/dtos"
 import { useAttachmentsMetadataQuery } from "@/hooks/queries/useAttachmentsMetadataQuery"
-import { ChatFacebookProfilePicture } from "@/components/common/chat/chat-section/ChatFacebookProfilePicture"
+import { MessageType } from "@/lib/shared/enums/message.enum"
+import clsx from "clsx"
+import { memo, useMemo } from "react"
+import { FaReply } from "react-icons/fa"
+import { FiAlertCircle } from "react-icons/fi"
+import { LuLoader as Loader2, LuReply as Reply } from "react-icons/lu"
+import { extractSystemMessageLink, formatChatMessageTime, isSystemMessage } from "./messageUtils"
 
 interface ChatMessageItemProps {
   message: FacebookMessage
@@ -124,10 +125,10 @@ const ChatMessageItem = memo(
                 className="w-6 h-6 shrink-0"
                 fallbackText={message.senderName}
               />
-              <div className="text-[0.725rem] text-slate-700 font-semibold">
+              <div className="text-[0.725rem] text-slate-700 font-semibold leading-none">
                 {message.senderName}
               </div>
-              <div className="text-[0.7rem] font-medium text-slate-400">
+              <div className="text-[0.7rem] font-medium text-slate-400 leading-none">
                 {formatChatMessageTime(message.sentAt)}
               </div>
             </div>
@@ -143,6 +144,29 @@ const ChatMessageItem = memo(
               message.direction === "inbound" && "ml-8", // Căn dọc với tên (6 + 2 = 8)
             )}
           >
+            {/* Reply Preview */}
+            {message.replyTo && (
+              <div
+                className={clsx(
+                  "mb-1.5 px-3 py-1.5 rounded-md border-l-3 text-[0.8rem] max-w-full",
+                  message.direction === "outbound"
+                    ? "bg-blue-50 border-blue-400 text-blue-900"
+                    : "bg-gray-100 border-gray-400 text-gray-700",
+                )}
+                style={{ borderLeftWidth: "3px" }}
+              >
+                <div className="flex items-center gap-1.5 mb-0.5">
+                  <Reply className="w-3 h-3 flex-shrink-0" />
+                  <span className="font-semibold text-[0.75rem]">
+                    {message.direction === "outbound" ? "Trả lời" : "Đang trả lời"}
+                  </span>
+                </div>
+                <div className="line-clamp-2 text-[0.8rem] leading-tight">
+                  {message.replyTo.snippet}
+                </div>
+              </div>
+            )}
+
             {/* Bubble text với status indicator */}
             {hasText && (
               <div className="relative">
@@ -194,10 +218,10 @@ const ChatMessageItem = memo(
                           e.stopPropagation()
                           onReplyClick()
                         }}
-                        className="p-1.5 rounded-md bg-white border border-slate-200 hover:bg-blue-50 hover:border-blue-300 hover:text-blue-600 text-slate-600 transition-all shadow-sm"
+                        className="p-1 hover:text-blue-600 text-slate-500 transition-all"
                         title="Trả lời tin nhắn"
                       >
-                        <Reply className="w-3.5 h-3.5" />
+                        <FaReply  className="w-3.5 h-3.5" />
                       </button>
                     )}
                     <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">
@@ -325,6 +349,8 @@ const ChatMessageItem = memo(
       prevProps.message.sentAt === nextProps.message.sentAt &&
       prevProps.message.senderName === nextProps.message.senderName &&
       prevProps.message.internalUser?.id === nextProps.message.internalUser?.id &&
+      prevProps.message.replyTo?.id === nextProps.message.replyTo?.id &&
+      prevProps.message.replyTo?.snippet === nextProps.message.replyTo?.snippet &&
       prevProps.status === nextProps.status &&
       prevProps.errorMessage === nextProps.errorMessage &&
       prevProps.showDateSeparator === nextProps.showDateSeparator &&

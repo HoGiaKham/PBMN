@@ -74,8 +74,8 @@ export class MessageRepository
     const query = `
       INSERT INTO message (
         message_id, conversation_id, channel_id, sender_psid, sender_name,
-        message, attachments, templates, sent_at, direction, from_internal, internal_user_id, message_type, created_at
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NOW())
+        message, attachments, templates, sent_at, direction, from_internal, internal_user_id, message_type, reply_to, created_at
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, NOW())
       ON CONFLICT (message_id) 
       DO UPDATE SET
         message = EXCLUDED.message,
@@ -85,7 +85,8 @@ export class MessageRepository
         direction = EXCLUDED.direction,
         sender_psid = EXCLUDED.sender_psid,
         sender_name = EXCLUDED.sender_name,
-        message_type = EXCLUDED.message_type
+        message_type = EXCLUDED.message_type,
+        reply_to = EXCLUDED.reply_to
     `;
 
     const params = [
@@ -102,6 +103,7 @@ export class MessageRepository
       data.fromInternal || false,
       data.internalUserId || null,
       data.messageType || MessageType.MESSAGE,
+      data.replyTo ? JSON.stringify(data.replyTo) : null,
     ];
 
     await this.repository.query(query, params);

@@ -66,4 +66,11 @@ export class MessageEntity extends BaseSnowflakeEntity {
 
   @Column({ default: false, name: "is_sent" })
   isSent: boolean;
+
+  @Column({ type: "jsonb", nullable: true, name: "reply_to" })
+  replyTo?: {
+    id: string;
+    messageId: string;
+    snippet: string;
+  };
 }

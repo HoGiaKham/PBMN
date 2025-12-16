@@ -31,7 +31,7 @@ export class SendMessageToFacebookUseCase {
   constructor(
     private readonly httpService: HttpService,
     private readonly getOrUploadAttachmentUseCase: GetOrUploadAttachmentUseCase,
-  ) {}
+  ) { }
 
   async execute(
     psid: string,
@@ -56,15 +56,13 @@ export class SendMessageToFacebookUseCase {
         if (message) {
           const messagePayload: any = {
             recipient: { id: psid },
-            message: { text: message },
+            message: {
+              text: message,
+            },
+            ...(replyMessageId ? { reply_to: { mid: replyMessageId } } : {}),
             messaging_type: "MESSAGE_TAG",
             tag: "HUMAN_AGENT",
           };
-
-          // Add reply metadata if replyMessageId is provided
-          if (replyMessageId) {
-            messagePayload.message.metadata = `REPLY_TO_${replyMessageId}`;
-          }
 
           const textResponse = await firstValueFrom(
             this.httpService.post(
@@ -212,7 +210,10 @@ export class SendMessageToFacebookUseCase {
 
       const payload = {
         recipient: { id: psid },
-        message: { text: message },
+        message: {
+          text: message,
+        },
+        ...(replyMessageId ? { reply_to: { mid: replyMessageId } } : {}),
         messaging_type: "MESSAGE_TAG",
         tag: "HUMAN_AGENT",
       };

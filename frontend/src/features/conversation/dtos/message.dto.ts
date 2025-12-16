@@ -34,4 +34,9 @@ export interface FacebookMessage {
   attachments?: NormalizedAttachmentContainer
   internalUser?: InternalUser | null
   messageType?: MessageType
+  replyTo?: {
+    id: string
+    messageId: string
+    snippet: string
+  }
 }

@@ -1,16 +1,17 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
+import { generateReplySnippet } from "src/common/helper/generate-reply-snippet.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { AttachmentInfo } from "src/domains/facebook-domain/facebook-messages/application/dto/send-facebook-message.dto";
 import { SendMessageToFacebookUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/send-message-to-facebook.usecase";
-import { MessageEntity } from "../../domain/entities/message.entity";
 import { User } from "src/domains/users/entities/user.entity";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { Repository } from "typeorm";
+import { MessageEntity } from "../../domain/entities/message.entity";
 import { MessageService } from "../../message.service";
 import { SendMessageDto } from "../dto/send-message.dto";
 
@@ -25,7 +26,6 @@ import { SendMessageDto } from "../dto/send-message.dto";
  */
 @Injectable()
 export class SendMessageUseCase {
-  private readonly logger = new Logger(SendMessageUseCase.name);
 
   constructor(
     private readonly channelsService: ChannelsService,
@@ -35,7 +35,7 @@ export class SendMessageUseCase {
 
     @InjectRepository(ConversationEntity)
     private readonly conversationRepo: Repository<ConversationEntity>,
-  ) {}
+  ) { }
 
   async execute(user: User, dto: SendMessageDto): Promise<HttpResult> {
     try {
@@ -46,6 +46,7 @@ export class SendMessageUseCase {
         conversationId,
         channelId,
         attachments,
+        replyId,
         replyMessageId,
       } = dto;
 
@@ -69,16 +70,38 @@ export class SendMessageUseCase {
         };
       }
 
-      // 2. Gửi tin nhắn lên Facebook (chỉ gửi, không lưu DB)
+      // 1.5. Chạy song song: query reply message và gửi lên Facebook
       const pageId = channel.providerId; // Facebook Page ID
-      const fbResponse = await this.sendMessageToFacebookUseCase.execute(
-        psid,
-        message,
-        accessToken,
-        pageId,
-        attachments as AttachmentInfo[] | undefined,
-        replyMessageId,
-      );
+      
+      const [repliedMessage, fbResponse] = await Promise.all([
+        // Query message để build replyTo (nếu có replyId)
+        replyId && replyMessageId
+          ? this.messageService.getById(replyId)
+          : Promise.resolve(null),
+        // Gửi tin nhắn lên Facebook
+        this.sendMessageToFacebookUseCase.execute(
+          psid,
+          message,
+          accessToken,
+          pageId,
+          attachments as AttachmentInfo[] | undefined,
+          replyMessageId,
+        ),
+      ]);
+
+      // Build replyTo object từ repliedMessage (nếu có)
+      let replyTo: { id: string; messageId: string; snippet: string } | undefined;
+      if (repliedMessage && replyMessageId) {
+        const snippet = generateReplySnippet({
+          message: repliedMessage.message,
+          attachments: repliedMessage.attachments,
+        });
+        replyTo = {
+          id: repliedMessage.id,
+          messageId: replyMessageId,
+          snippet: snippet,
+        };
+      }
 
       const sentAt = new Date();
 
@@ -99,6 +122,7 @@ export class SendMessageUseCase {
           fromInternal: true,
           internalUserId: userId,
           direction: "outbound",
+          replyTo: replyTo,
         });
         if (textMsg) {
           insertedMessages.push(textMsg);
@@ -120,6 +144,7 @@ export class SendMessageUseCase {
             fromInternal: true,
             internalUserId: userId,
             direction: "outbound",
+            replyTo: replyTo,
           });
           if (attachmentMsg) {
             insertedMessages.push(attachmentMsg);

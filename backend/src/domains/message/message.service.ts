@@ -27,6 +27,10 @@ export class MessageService {
     return this.messageRepository.findByMessageId(messageId);
   }
 
+  getById(id: string): Promise<MessageEntity | null> {
+    return this.messageRepository.findById(id);
+  }
+
   createMessage(data: Partial<MessageEntity>): Promise<MessageEntity | null> {
     return this.messageRepository.upsertMessage(data);
   }
