@@ -267,7 +267,7 @@ export default function PreviewConversationModal({
 
   return (
     <Modal title="Nhắn tin riêng" isOpen={isOpen} onClose={onClose}>
-      <div className="min-h-[70vh] min-w-[60vw] flex flex-col">
+      <div className="h-[70vh] w-[60vw] flex flex-col">
         <div className="flex flex-col flex-1">
           {/* Messages area - hiển thị messages giống ChatMessage */}
           <div
