@@ -66,12 +66,45 @@ export function mergePhoneNumberVariants(
 }
 
 const PHONE_PATTERNS = [
+  // Patterns without spaces (exact match)
   /(\+84|84)[0-9]{9,10}/g, // +84xxxxxxxxx or 84xxxxxxxxx
   /0[0-9]{9,10}/g, // 0xxxxxxxxx
-  /(\+84|84)\s[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // +84 xxx xxx xxx
-  /0[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // 0xxx xxx xxx
   /\b[3-9][0-9]{8,9}\b/g, // xxxxxxxxx hoặc xxxxxxxxxx (9-10 số bắt đầu bằng 3-9, không có prefix)
+  
+  // Specific patterns with common spacing formats (more efficient for common cases)
+  // International format with spaces
+  /(\+84|84)\s[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // +84 xxx xxx xxx
+  /(\+84|84)\s[0-9]{3}\s[0-9]{3}\s[0-9]{4}/g, // +84 xxx xxx xxxx
+  
+  // National format with common spacing patterns
+  /0[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // 0xxx xxx xxx
+  /0[0-9]{2}\s[0-9]{3}\s[0-9]{4}/g, // 0xx xxx xxxx (e.g., "083 687 1535")
+  /0[0-9]{3}\s[0-9]{3}\s[0-9]{4}/g, // 0xxx xxx xxxx
+  /0\d{3,4}\s\d{6}/g, // 0xxx xxxxxx or 0xxxx xxxxxx (e.g., "0989 215799")
+  
+  // Patterns with flexible spaces - match digits with spaces anywhere (but not newlines)
+  // These patterns handle irregular spacing and user input errors
+  // International format: +84 or 84 followed by 9-10 digits with optional spaces/tabs
+  // Use [ \t]+ instead of \s+ to avoid matching across newlines
+  // Negative lookahead: not followed by space/tab+digit or digit (to prevent over-matching)
+  /(\+84|84)(?:[ \t]*\d){9,10}(?![ \t]*\d)(?!\d)/g, // +84 xxx xxx xxx or +84 x x x x x x x x x (flexible spacing)
+  
+  // National format starting with 0: 0 followed by 9-10 digits with optional spaces/tabs anywhere
+  // This pattern matches: 0 + (9-10 digits with spaces/tabs in between)
+  // Examples: "0 9 8 7 6 5 4 3 2 1", "09 12 34 56 78", "0987 654 321", "083 687 1535"
+  // Use [ \t]+ instead of \s+ to avoid matching across newlines
+  // Negative lookahead: not followed by space/tab+digit or digit (to prevent over-matching)
+  /0(?:[ \t]*\d){9,10}(?![ \t]*\d)(?!\d)/g, // 0 followed by 9-10 digits with flexible spacing, not followed by more digits
+  
+  // Patterns with dots or dashes
+  /0[0-9]{1,2}[-.][0-9]{3}[-.][0-9]{3}[-.][0-9]{3,4}/g, // 0.987.654.321 or 0-987-654-321
+  /0[-.][0-9]{3}[-.][0-9]{3}[-.][0-9]{3,4}/g, // 0.987.654.321 (starting with 0.)
+  
+  // Numbers without prefix, with specific spacing
   /[3-9][0-9]{2}\s[0-9]{3}\s[0-9]{3,4}/g, // xxx xxx xxx hoặc xxx xxx xxxx (có khoảng trắng, không có prefix)
+  
+  // Numbers without prefix, with flexible spaces (but not newlines)
+  /\b[3-9](?:[ \t]*\d){8,9}(?![ \t]*\d)(?!\d)\b/g, // xxx xxx xxx hoặc xxx xxx xxxx (có khoảng trắng linh hoạt, không có prefix)
 ];
 
 type PhoneFormatPair = {
@@ -80,7 +113,8 @@ type PhoneFormatPair = {
 };
 
 function sanitizePhoneCandidate(candidate: string): string {
-  return candidate.replace(/[\s\-.]/g, "");
+  // Remove leading dot and spaces, then remove all spaces, dots, and dashes
+  return candidate.replace(/^\.\s*/, "").replace(/[\s\-.]/g, "");
 }
 
 function derivePhoneFormats(candidate: string): PhoneFormatPair {
@@ -132,8 +166,24 @@ function derivePhoneFormats(candidate: string): PhoneFormatPair {
     };
   }
 
+  // For numbers without prefix (9-10 digits starting with 3-9)
+  // Only assume Vietnamese format if it matches Vietnamese phone number patterns
+  // Vietnamese mobile numbers start with 3, 5, 7, 8, 9 and have 9-10 digits
+  if (/^[3-9]\d{8,9}$/.test(sanitized)) {
+    const firstDigit = sanitized[0];
+    const isValidVNFormat = ['3', '5', '7', '8', '9'].includes(firstDigit) && 
+                            (sanitized.length === 9 || sanitized.length === 10);
+    
+    if (isValidVNFormat) {
+      return {
+        international: `+84${sanitized}`,
+        national: `0${sanitized}`,
+      };
+    }
+  }
+
   return {
-    international: `+${sanitized}`,
+    international: sanitized.startsWith("+") ? sanitized : undefined,
     national: sanitized,
   };
 }
@@ -210,8 +260,15 @@ export function extractPhoneNumbersWithVariants(text: string): {
 
   const working: PhoneNumberVariants = [];
 
+  // Normalize text: replace dot before numbers with space to help patterns match
+  // e.g., "dt .0989 215799" -> "dt  0989 215799" (patterns can now match "0989 215799")
+  // Important: replace ".0" or ". 0" with " 0" to preserve the leading zero
+  // Note: We keep original text for raw format, but normalize dots for better pattern matching
+  // Patterns with \s+ will handle multiple spaces flexibly
+  const normalizedText = text.replace(/\.\s*0/g, " 0").replace(/\.\s*(\d)/g, " $1");
+
   PHONE_PATTERNS.forEach((pattern) => {
-    const matches = text.match(pattern);
+    const matches = normalizedText.match(pattern);
     if (matches) {
       matches.forEach((rawPhone) => {
         addPhoneToVariants(working, rawPhone, rawPhone);

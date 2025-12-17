@@ -12,6 +12,7 @@ export type MessageWithStatus = FacebookMessage & {
   status?: "sending" | "sent" | "failed"
   tempId?: string
   errorMessage?: string
+  conversationId?: string
 }
 
 interface UseSendMessageProps {
@@ -31,13 +32,13 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
       attachments?: Array<MessageAttachment>,
       replyId?: string,
       replyMessageId?: string,
+      commentId?: string,
     ) => {
       // Validate: phải có message hoặc attachments
       if (
         ((!messageText || !messageText.trim()) && (!attachments || attachments.length === 0)) ||
         sending ||
         !psid ||
-        !conversationId ||
         !channelId ||
         !currentUser
       )
@@ -49,7 +50,7 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
       const optimisticMessage: MessageWithStatus = {
         id: "-1",
         tempId,
-        conversationId,
+        conversationId: conversationId || "",
         message: messageText || "",
         senderPsid: psid,
         direction: "outbound",
@@ -71,12 +72,13 @@ export function useSendMessage({ conversationId, channelId, psid }: UseSendMessa
         const response = await sendMessage({
           provider: "facebook",
           psid,
-          conversationId,
+          // conversationId,
           channelId,
           message: messageText,
           attachments, // MessageAttachment format = Backend AttachmentInfo format
           replyId, // Internal message ID
           replyMessageId, // Facebook message ID (mid)
+          commentId, // Facebook comment ID (for private reply to comment)
         })
 
         if (response.success) {

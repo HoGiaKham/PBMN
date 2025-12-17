@@ -14,6 +14,7 @@ import {
 } from "./application/dto/channel-settings-response.dto";
 import { CreateOrUpdateChannelDto } from "./application/dto/create-or-update-channel.dto";
 import { UpdateAccountChannelRolesDto } from "./application/dto/update-account-channel-roles.dto";
+import { GetChannelByIdUseCase } from "./application/use-cases/get-channel-by-id.usecase";
 import { AccountChannel } from "./domain/entities/account-channel.entity";
 import { Channel } from "./domain/entities/channel.entity";
 import { ChannelProviderEnum } from "./types/channel-provider.type";
@@ -29,6 +30,7 @@ export class ChannelsService {
     private readonly accountChannelRepo: Repository<AccountChannel>,
     private readonly tagsService: ConversationTagsService,
     private readonly findTemplatesByChannelIdsUseCase: FindTemplatesByChannelIdsUseCase,
+    private readonly getChannelByIdUseCase: GetChannelByIdUseCase,
   ) {}
 
   async getAll(
@@ -56,20 +58,7 @@ export class ChannelsService {
   }
 
   async getById(userId: string, channelId: string): Promise<Channel> {
-    const channel = await this.channelRepo
-      .createQueryBuilder("channel")
-      .leftJoinAndSelect("channel.accountChannels", "accountChannel")
-      .where("channel.id = :channelId", { channelId })
-      .andWhere("accountChannel.userId = :userId", { userId })
-      .getOne();
-
-    if (!channel) {
-      throw new NotFoundException(
-        "Channel không tồn tại hoặc không thuộc về người dùng",
-      );
-    }
-
-    return channel;
+    return await this.getChannelByIdUseCase.execute(userId, channelId);
   }
 
   /**

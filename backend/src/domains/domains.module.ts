@@ -30,6 +30,9 @@ import { UserGroupsModule } from "./user-groups/user-groups.module";
 import { TelesalesFlowAssignmentModule } from "./telesale-flow/telesales-flow-assignment.module";
 import { IntegrationConfigModule } from "./integration-config/integration-config.module";
 import { AddressModule } from "./address/address.module";
+import { LadiPageModule } from "./ladi-page/ladi-page.module";
+import { CommentModule } from "./comments/comment.module";
+import { BlacklistModule } from "./blacklist/blacklist.module";
 
 @Module({
   imports: [
@@ -64,6 +67,9 @@ import { AddressModule } from "./address/address.module";
     TelesalesFlowAssignmentModule,
     IntegrationConfigModule,
     AddressModule,
+    LadiPageModule,
+    CommentModule,
+    BlacklistModule,
   ],
 })
 export class DomainsModule {}

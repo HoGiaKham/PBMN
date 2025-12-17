@@ -1,12 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { FindOptionsWhere, Repository } from "typeorm";
 import { BaseRepository } from "src/common/base/base.repository";
+import { buildPhoneSearchVariants } from "src/common/helper/handle-phone-number.helper";
+import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
+import { Repository } from "typeorm";
+import { GetConversationsSearchDto } from "../../application/dtos/get-conversations-search.dto";
 import { ConversationEntity } from "../entities/conversation.entity";
 import { IConversationRepository } from "./conversation.repository.interface";
-import { GetConversationsSearchDto } from "../../application/dtos/get-conversations-search.dto";
-import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
-import { buildPhoneSearchVariants } from "src/common/helper/handle-phone-number.helper";
 
 /**
  * TypeORM implementation của IConversationRepository
@@ -32,25 +32,6 @@ export class ConversationRepository
       .leftJoinAndSelect("conversation.assignedByUser", "assignedByUser")
       .where("conversation.id = :id", { id })
       .getOne();
-  }
-
-  async upsertByConditions(
-    where: FindOptionsWhere<ConversationEntity>,
-    payload: Partial<ConversationEntity>,
-  ): Promise<ConversationEntity> {
-    const existing = await this.repository.findOne({ where });
-
-    if (existing) {
-      const merged = this.repository.merge(existing, payload);
-      return this.repository.save(merged);
-    }
-
-    const entity = this.repository.create({
-      ...where,
-      ...payload,
-    } as ConversationEntity);
-
-    return this.repository.save(entity);
   }
 
   async unassign(conversationId: string): Promise<void> {

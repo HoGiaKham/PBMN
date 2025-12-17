@@ -34,9 +34,15 @@ const isTrue = (v?: string) => String(v).toLowerCase() === "true";
           synchronize: isTrue(config.get("DB_SYNC") ?? "true"),
           logging: isTrue(config.get("DB_LOGGING") ?? "false"),
           namingStrategy: new SnakeNamingStrategy(),
+          extra: {
+            max: 10,
+            min: 3,
+            idleTimeoutMillis: 30000,
+            connectionTimeoutMillis: 2000,
+          }
         };
       },
     }),
   ],
 })
-export class DatabaseModule {}
+export class DatabaseModule { }

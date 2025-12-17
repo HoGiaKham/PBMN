@@ -1,9 +1,8 @@
-import { FindOptionsWhere } from "typeorm";
 
 import { IBaseRepository } from "src/common/base/base.repository.interface";
-import { ConversationEntity } from "../entities/conversation.entity";
-import { GetConversationsSearchDto } from "../../application/dtos/get-conversations-search.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
+import { GetConversationsSearchDto } from "../../application/dtos/get-conversations-search.dto";
+import { ConversationEntity } from "../entities/conversation.entity";
 
 /**
  * Interface cho Conversation Repository
@@ -15,15 +14,6 @@ export interface IConversationRepository
    * Tìm conversation theo ID với các relations
    */
   findByIdWithRelations(id: string): Promise<ConversationEntity | null>;
-
-  /**
-   * Upsert conversation theo điều kiện tùy biến (vd: psid, conversationId, conversationType)
-   * Nếu tìm thấy record thỏa điều kiện thì cập nhật, ngược lại tạo mới.
-   */
-  upsertByConditions(
-    where: FindOptionsWhere<ConversationEntity>,
-    payload: Partial<ConversationEntity>,
-  ): Promise<ConversationEntity>;
 
   /**
    * Bỏ gán conversation (unassign) - set assignedUserId và assignedByUserId về null
@@ -40,3 +30,4 @@ export interface IConversationRepository
 }
 
 export { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
+

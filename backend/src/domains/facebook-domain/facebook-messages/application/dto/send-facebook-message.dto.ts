@@ -72,3 +72,17 @@ export class SendFacebookMessageDto {
   @Type(() => AttachmentInfo)
   attachments?: AttachmentInfo[]; // Facebook attachment với ID và type
 }
+
+/**
+ * Payload interface cho SendMessageToFacebookUseCase
+ * Không dùng class-validator vì đây là internal interface, không phải DTO từ client
+ */
+export interface SendMessageToFacebookPayload {
+  psid: string;
+  message?: string;
+  accessToken: string;
+  pageId: string;
+  attachments?: Array<AttachmentInfo>;
+  replyMessageId?: string;
+  commentId?: string; // Dùng khi type là comment nếu có thì sẽ gửi tin nhắn riêng recipient có comment_id
+}

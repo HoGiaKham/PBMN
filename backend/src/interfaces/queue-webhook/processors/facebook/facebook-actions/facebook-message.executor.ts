@@ -104,7 +104,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       if (result.success) {
         return {
           success: true,
-          description: "Message processed successfully",
+          description: result.message || "Message processed successfully",
           metadata,
         };
       } else {
@@ -178,17 +178,16 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     entryId: string,
     metadata: Record<string, any>,
     webhookLogId?: string,
-  ): Promise<{ success: boolean }> {
+  ): Promise<{ success: boolean, message?: string }> {
     const clientId = process.env.FACEBOOK_CLIENT_ID;
+    // Nếu is_echo là true và app_id matches client_id thì tức là tin nhắn này được gửi từ hệ thống của tôi
     if (
       msg.message?.is_echo === true &&
       msg.message?.app_id &&
       clientId &&
       msg.message?.app_id == clientId
     ) {
-      throw new Error(
-        `Skipping echo message with app_id=${msg.message?.app_id} (matches client_id)`,
-      );
+      return { success: true, message: "Skipping echo message with app_id (matches client_id)" };
     }
 
     // Trích xuất sender ID và recipient ID từ message payload
@@ -198,7 +197,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     // Bước 1: Xác định hướng message (inbound/outbound) và tìm channel tương ứng
     const { direction, channel } = await this.determineDirectionAndChannel(
       senderId,
-      recipientId,
       entryId,
     );
     if (!channel) {
@@ -382,6 +380,20 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       }
     }
 
+    // Tin nhắn echo không cập nhật unreadCount và isRead
+    // Echo từ app mình thì bỏ qua từ trước
+    // Echo từ app khác không ảnh hưởng app mình
+    if (direction === "outbound" && Boolean(msg.message?.is_echo)) {
+      conversationUpdateData.isRead = undefined;
+      conversationUpdateData.unreadCount = undefined;
+      conversationUpdateData.lastInboundMessageAt = undefined;
+      conversationUpdateData.phoneNumbers = undefined;
+      conversationUpdateData.extractedPhoneVariants = undefined;
+      conversationUpdateData.hasNewPhoneNumbers = undefined;
+      conversationUpdateData.newPhoneNumbers = undefined;
+      conversationUpdateData.newPhoneVariants = undefined;
+    }
+
     // Bước 8: Cập nhật conversation với dữ liệu mới (snippet, lastMessageAt, unreadCount)
     const updatedConversation =
       await this.updateConversationBatchUseCase.execute(conversation.id, {
@@ -392,13 +404,15 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       });
 
     // Bước 9: Gửi thông báo real-time qua websocket cho các client đang kết nối
-    this.sendSocketNotifications(
-      channel.id,
-      newMessage,
-      updatedConversation,
-      msg.message?.is_echo,
-      msg.message?.app_id,
-    );
+    if (direction === "inbound") {
+      this.sendSocketNotifications(
+        channel.id,
+        newMessage,
+        updatedConversation,
+        msg.message?.is_echo,
+        msg.message?.app_id,
+      );
+    }
 
     // Track completion time
     metadata.endTime = Date.now();
@@ -416,7 +430,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
    */
   private async determineDirectionAndChannel(
     senderId: string,
-    recipientId: string,
     entryId: string,
   ): Promise<{
     direction: "inbound" | "outbound";
@@ -465,7 +478,11 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     metadata: Record<string, any>,
   ): Promise<{ conversation: any; userName: string | undefined }> {
     // Kiểm tra conversation đã tồn tại trong database chưa
-    let conversation = await this.getConversationByPsidUseCase.execute(psid);
+    let conversation = await this.getConversationByPsidUseCase.execute({
+      psid: psid,
+      channelId: channel.id,
+      conversationType: "inbox",
+    });
 
     let userName: string | undefined = undefined;
 
@@ -532,7 +549,6 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
     if (!fbConv) {
       // Nếu không tìm thấy conversation trên Facebook, log warning và trả về null
-      this.logger.warn(`Facebook conversation not found for PSID ${psid}`);
       return {
         conversation: null,
         userName: undefined,
@@ -617,6 +633,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       userName: userName,
       snippet: snippet,
       unreadCount: lastMessage.direction === "inbound" ? inboundCount : 0,
+      direction: lastMessage.direction,
       lastMessageAt: new Date(lastMessage.created_time),
       channelId: conversation.channelId,
     });
@@ -638,7 +655,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     userName: string | undefined,
     conversation: ConversationEntity,
     date: Date,
-    referral?: any,
+    referral?: any, // referral từ Facebook Graph API => Convert sang referral trong conversation entity
   ): {
     snippet?: string;
     lastMessageAt?: Date;
@@ -652,6 +669,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       source?: string;
       adId?: string;
       postId?: string;
+      createdTime: Date;
     }[];
     lastInboundMessageAt?: Date;
     unreadCount?: number;
@@ -679,6 +697,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
         source?: string;
         adId?: string;
         postId?: string;
+        createdTime: Date;
       }[];
       lastInboundMessageAt?: Date;
       unreadCount?: number;
@@ -695,6 +714,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
           adId: referral.ad_id,
           source: referral.source,
           postId: referral.ads_context_data?.post_id,
+          createdTime: new Date(referral.created_time),
         },
       ];
     }

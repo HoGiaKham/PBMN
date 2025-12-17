@@ -1,35 +1,34 @@
 import {
   Body,
   Controller,
-  Delete,
   Get,
   Param,
   Post,
   Query,
-  UseGuards,
+  UseGuards
 } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
-import { User } from "src/domains/users/entities/user.entity";
-import { MessageService } from "../../message.service";
 import { GetMessagesDto } from "src/domains/facebook-domain/facebook-messages/application/dto/get-messages.dto";
-import { SendMessageDto } from "../../application/dto/send-message.dto";
 import { SendReceiptTemplateDto } from "src/domains/facebook-domain/facebook-messages/application/dto/send-receipt-template.dto";
-import { MessageEntity } from "../../domain/entities/message.entity";
 import { SyncMessagesFromFacebookUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/sync-messages-from-facebook.usecase";
+import { User } from "src/domains/users/entities/user.entity";
+import { SendMessageDto } from "../../application/dto/send-message.dto";
+import { GetMessagesByConversationPaginatedUseCase } from "../../application/use-cases/get-messages-by-conversation-paginated.usecase";
 import { SendMessageUseCase } from "../../application/use-cases/send-message.usecase";
 import { SendReceiptTemplateUseCase } from "../../application/use-cases/send-receipt-template.usecase";
+import { MessageEntity } from "../../domain/entities/message.entity";
 
 @UseGuards(JwtAuthGuard)
 @Controller("messages")
 export class MessageController {
   constructor(
-    private readonly messageService: MessageService,
     private readonly syncMessagesFromFacebookUseCase: SyncMessagesFromFacebookUseCase,
     private readonly sendMessageUseCase: SendMessageUseCase,
     private readonly sendReceiptTemplateUseCase: SendReceiptTemplateUseCase,
-  ) {}
+    private readonly getMessagesByConversationPaginatedUseCase: GetMessagesByConversationPaginatedUseCase,
+  ) { }
 
   // GET /messages/conversations/:conversationId
   @Get("conversations/:conversationId")
@@ -37,25 +36,11 @@ export class MessageController {
     @Param("conversationId") conversationId: string,
     @Query() query: GetMessagesDto,
   ): Promise<{ messages: MessageEntity[]; hasMore: boolean }> {
-    return this.messageService.getMessagesByConversationPaginated(
+    return this.getMessagesByConversationPaginatedUseCase.execute(
       conversationId,
       query.limit,
       query.cursor,
     );
-  }
-
-  // GET /messages/:messageId
-  @Get(":messageId")
-  async getByMessageId(
-    @Param("messageId") messageId: string,
-  ): Promise<MessageEntity | null> {
-    return this.messageService.getByMessageId(messageId);
-  }
-
-  // DELETE /messages/:id
-  @Delete(":id")
-  async remove(@Param("id") id: string) {
-    return this.messageService.deleteMessage(id);
   }
 
   // POST /messages/send

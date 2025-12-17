@@ -4,6 +4,10 @@ import { type FacebookMessage } from "@/features/conversation/dtos"
 // TYPES & INTERFACES
 // ============================================================================
 
+export interface MessageWithTempId extends FacebookMessage {
+  tempId?: string
+}
+
 export interface GroupedMessage extends FacebookMessage {
   status?: "sending" | "sent" | "failed"
   tempId?: string
@@ -217,6 +221,30 @@ function isFirstMessageInGroup(
   const previousTime = previousDate.getTime()
 
   return currentTime - previousTime > threshold
+}
+
+// ============================================================================
+// MESSAGE KEY GENERATION
+// ============================================================================
+
+/**
+ * Generate unique key for React component from message
+ * Strategy:
+ * 1. Optimistic messages: use tempId
+ * 2. Real messages: use ID
+ * 3. Fallback: use index (should not happen)
+ */
+export function getMessageUniqueKey(
+  msg: MessageWithTempId,
+  index: number,
+): string {
+  if (msg.tempId) {
+    return `temp-${msg.tempId}`
+  }
+  if (msg.id) {
+    return `msg-${msg.id}`
+  }
+  return `fallback-${index}`
 }
 
 // ============================================================================

@@ -39,4 +39,7 @@ export interface FacebookMessage {
     messageId: string
     snippet: string
   }
+  canReply?: boolean
+  isDeleted?: boolean
+  deletedByUser?: InternalUser | null
 }

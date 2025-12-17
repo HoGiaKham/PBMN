@@ -18,4 +18,5 @@ export interface WebhookLog {
     }> // Danh sách lỗi
   } // Metadata từ webhook processing
   createdAt: string // ISO string (FE sẽ nhận dưới dạng string từ JSON)
+  updatedAt: string // ISO string (FE sẽ nhận dưới dạng string từ JSON)
 }

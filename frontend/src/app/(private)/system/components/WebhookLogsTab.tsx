@@ -244,106 +244,105 @@ export default function WebhookLogsTab() {
   }
 
   return (
-    <div className="flex">
+    <div className="flex h-[calc(100vh-102px)]">
       {/* 🧭 Cột trái */}
-      <div className="w-2/5 flex flex-col bg-[#0e141b] text-[#d4d4d4] border border-[#2b3240] rounded-l-md max-h-[85vh]">
+      <div className="flex flex-col bg-[#0e141b] text-[#d4d4d4] border-r border-[#2b3240] max-h-full w-[700px] flex-shrink-0">
         {/* 🔁 Thanh refetch */}
-        <div className="bg-[#141a22] border-b border-[#2b3240] px-3 py-2 sticky top-0 z-20">
-          <div className="flex items-center justify-between mb-3">
-            <p className="text-[0.9rem] font-semibold text-[#e5e7eb]">Webhook Logs</p>
-            <div className="flex items-center gap-2">
-              {/* Nút submit form */}
-              <button
-                type="submit"
-                disabled={isFetching || isRefetching}
-                className={clsx(
-                  "h-[32px] w-[36px] rounded-sm relative",
-                  isFetching || isRefetching
-                    ? "bg-gray-300 cursor-not-allowed"
-                    : "bg-gray-50 hover:bg-gray-200",
-                  "text-slate-700 font-semibold flex items-center justify-center gap-2",
-                  "transition-colors",
-                )}
-                title="Tìm kiếm (Enter)"
-              >
-                <LuSearch size={18} />
-              </button>
+        <div className="bg-[#141a22] border-b border-[#2b3240] px-2 py-2 sticky top-0 z-20">
+
+          {/* Search form */}
+          <form onSubmit={handleFormSubmit} className="flex gap-2">
+            <div className="flex-1 grid grid-cols-2 gap-2">
+              <div>
+                <input
+                  ref={searchInputRef}
+                  type="text"
+                  placeholder="Tìm kiếm theo nội dung..."
+                  defaultValue={search}
+                  name="search"
+                  className="w-full px-2.5 py-1.5 text-xs bg-[#1c222b] border border-[#2b3240] rounded 
+                text-[#d4d4d4] placeholder-[#6b7280] 
+                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
+                transition-colors"
+                />
+              </div>
+              <div>
+                <input
+                  ref={sourceInputRef}
+                  type="text"
+                  placeholder="Lọc theo source..."
+                  defaultValue={source}
+                  name="source"
+                  className="w-full px-2.5 py-1.5 text-xs bg-[#1c222b] border border-[#2b3240] rounded 
+                text-[#d4d4d4] placeholder-[#6b7280] 
+                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
+                transition-colors"
+                />
+              </div>
+              <div>
+                <input
+                  ref={eventInputRef}
+                  type="text"
+                  placeholder="Lọc theo event..."
+                  defaultValue={event}
+                  name="event"
+                  className="w-full px-2.5 py-1.5 text-xs bg-[#1c222b] border border-[#2b3240] rounded 
+                text-[#d4d4d4] placeholder-[#6b7280] 
+                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
+                transition-colors"
+                />
+              </div>
+              <div>
+                <input
+                  ref={eventsInputRef}
+                  type="text"
+                  placeholder="Lọc theo events..."
+                  defaultValue={events}
+                  name="events"
+                  className="w-full px-2.5 py-1.5 text-xs bg-[#1c222b] border border-[#2b3240] rounded 
+                text-[#d4d4d4] placeholder-[#6b7280] 
+                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
+                transition-colors"
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
               {/* Nút reload - reset và refetch từ page đầu */}
               <button
                 type="button"
                 onClick={handleReload}
                 disabled={isFetching || isRefetching}
                 className={clsx(
-                  "h-[32px] w-[36px] rounded-sm relative",
+                  "h-[30px] w-[32px] rounded-sm relative",
                   isFetching || isRefetching
                     ? "bg-gray-300 cursor-not-allowed"
                     : "bg-gray-50 hover:bg-gray-200",
-                  "text-slate-700 font-semibold flex items-center justify-center gap-2",
+                  "text-slate-700 font-semibold flex items-center justify-center",
                   "transition-colors",
                 )}
                 title="Reload lại dữ liệu từ đầu"
               >
                 <LuRefreshCw
-                  size={18}
+                  size={16}
                   className={clsx(isFetching || isRefetching ? "animate-spin" : "")}
                 />
               </button>
-            </div>
-          </div>
-
-          {/* Search form */}
-          <form onSubmit={handleFormSubmit} className="grid grid-cols-2 gap-2">
-            <div>
-              <input
-                ref={searchInputRef}
-                type="text"
-                placeholder="Tìm kiếm theo nội dung... (Enter để tìm)"
-                defaultValue={search}
-                name="search"
-                className="w-full px-3 py-1.5 text-sm bg-[#1c222b] border border-[#2b3240] rounded 
-                text-[#d4d4d4] placeholder-[#6b7280] 
-                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
-                transition-colors"
-              />
-            </div>
-            <div>
-              <input
-                ref={sourceInputRef}
-                type="text"
-                placeholder="Lọc theo source... (Enter để tìm)"
-                defaultValue={source}
-                name="source"
-                className="w-full px-3 py-1.5 text-sm bg-[#1c222b] border border-[#2b3240] rounded 
-                text-[#d4d4d4] placeholder-[#6b7280] 
-                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
-                transition-colors"
-              />
-            </div>
-            <div>
-              <input
-                ref={eventInputRef}
-                type="text"
-                placeholder="Lọc theo event... (Enter để tìm)"
-                defaultValue={event}
-                name="event"
-                className="w-full px-3 py-1.5 text-sm bg-[#1c222b] border border-[#2b3240] rounded 
-                text-[#d4d4d4] placeholder-[#6b7280] 
-                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
-                transition-colors"
-              />
-            </div>
-            <div>
-              <input
-                ref={eventsInputRef}
-                type="text"
-                placeholder="Lọc theo events (metadata)... (Enter để tìm)"
-                defaultValue={events}
-                name="events"
-                className="w-full px-3 py-1.5 text-sm bg-[#1c222b] border border-[#2b3240] rounded 
-                text-[#d4d4d4] placeholder-[#6b7280] 
-                focus:outline-none focus:border-[#007acc] focus:ring-1 focus:ring-[#007acc]
-                transition-colors"
-              />
+              {/* Nút submit form */}
+              <button
+                type="submit"
+                disabled={isFetching || isRefetching}
+                className={clsx(
+                  "h-[30px] w-[32px] rounded-sm relative",
+                  isFetching || isRefetching
+                    ? "bg-gray-300 cursor-not-allowed"
+                    : "bg-gray-50 hover:bg-gray-200",
+                  "text-slate-700 font-semibold flex items-center justify-center",
+                  "transition-colors",
+                )}
+                title="Tìm kiếm (Enter)"
+              >
+                <LuSearch size={16} />
+              </button>
             </div>
           </form>
         </div>
@@ -352,26 +351,29 @@ export default function WebhookLogsTab() {
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar"
+          className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar-thin"
         >
           {visibleLoading ? (
             <div className="text-center text-gray-400 py-10">Đang tải dữ liệu...</div>
           ) : !visibleLoading && !isFetching && !isLoading && logs.length === 0 ? (
             <div className="text-center text-gray-400 py-10">Không có log nào</div>
           ) : (
-            <table className="min-w-full text-[0.8rem]">
+            <table className="min-w-full text-[0.75rem]">
               <thead className="bg-[#1c222b] sticky top-0 z-10">
                 <tr>
-                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[150px] min-w-[150px]">
-                    Thời gian
+                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[140px] min-w-[140px]">
+                    Ngày tạo
                   </th>
-                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[150px] min-w-[150px]">
+                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[140px] min-w-[140px]">
+                    Ngày cập nhật
+                  </th>
+                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[120px] min-w-[120px]">
                     Source
                   </th>
-                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[150px] min-w-[150px]">
+                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[120px] min-w-[120px]">
                     Event
                   </th>
-                  <th className="px-3 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4]">
+                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4]">
                     Events
                   </th>
                 </tr>
@@ -381,17 +383,19 @@ export default function WebhookLogsTab() {
                   <tr
                     key={log.id}
                     onClick={() => setSelectedLog(log)}
-                    className={`cursor-pointer transition-colors ${
-                      selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
-                    }`}
+                    className={`cursor-pointer transition-colors ${selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
+                      }`}
                   >
-                    <td className="px-3 py-1.5 text-[#cccccc]">
+                    <td className="px-2.5 py-1.5 text-[#cccccc]">
                       {formatDate(log.createdAt, "HH:mm:ss dd/MM/yyyy")}
                     </td>
-                    <td className="px-3 py-1.5 truncate">
+                    <td className="px-2.5 py-1.5 text-[#cccccc]">
+                      {formatDate(log.updatedAt, "HH:mm:ss dd/MM/yyyy")}
+                    </td>
+                    <td className="px-2.5 py-1.5 truncate">
                       <span className="text-[#569cd6]">{log.source}</span>
                     </td>
-                    <td className="px-3 py-1.5 truncate">
+                    <td className="px-2.5 py-1.5 truncate">
                       <span
                         className={clsx(
                           "font-medium",
@@ -404,7 +408,7 @@ export default function WebhookLogsTab() {
                         {log.event}
                       </span>
                     </td>
-                    <td className="px-3 py-1.5 text-[#e5e7eb] truncate">
+                    <td className="px-2.5 py-1.5 text-[#e5e7eb] truncate">
                       {log.metadata?.events && log.metadata.events.length > 0 ? (
                         <div className="flex flex-wrap gap-1">
                           {log.metadata.events.map((eventType: string, idx: number) => (
@@ -430,22 +434,20 @@ export default function WebhookLogsTab() {
             <div className="text-center text-gray-400 py-3">Đang tải thêm...</div>
           )}
         </div>
-      </div>
 
-      {/* 📜 Cột phải */}
-      <div className="w-3/5 border border-[#2b3240] border-l-0 rounded-r-md p-4 bg-[#0e141b] text-[#d4d4d4] max-h-[85vh] overflow-auto custom-scrollbar">
-        {selectedLog ? (
-          <>
-            <div className="mb-3 flex justify-between items-center">
-              <h4 className="text-[0.85rem] font-semibold text-[#cccccc]">ID: {selectedLog.id}</h4>
-              <h4 className="text-[0.85rem] font-semibold text-[#cccccc]">
-                Time: {formatDate(selectedLog.createdAt, "HH:mm:ss dd/MM/yyyy")}
+        {/* Selected Log Info */}
+        {selectedLog && (
+          <div className="border-t border-[#2b3240] p-3 bg-[#141a22]">
+            <div className="mb-2.5 flex justify-between items-center">
+              <h4 className="text-[0.8rem] font-semibold text-[#cccccc] truncate">ID: {selectedLog.id}</h4>
+              <h4 className="text-[0.8rem] font-semibold text-[#cccccc]">
+                {formatDate(selectedLog.createdAt, "HH:mm:ss dd/MM/yyyy")}
               </h4>
             </div>
             {/* Events */}
             {selectedLog.metadata?.events && selectedLog.metadata.events.length > 0 && (
-              <div className="mb-3">
-                <h4 className="text-[0.85rem] font-medium text-[#cccccc] mb-2">Events:</h4>
+              <div className="mb-2.5">
+                <h4 className="text-[0.8rem] font-medium text-[#cccccc] mb-1.5">Events:</h4>
                 <div className="flex flex-wrap gap-1">
                   {selectedLog.metadata.events.map((eventType: string, idx: number) => (
                     <span
@@ -461,9 +463,9 @@ export default function WebhookLogsTab() {
 
             {/* Descriptions */}
             {selectedLog.metadata?.descriptions && selectedLog.metadata.descriptions.length > 0 && (
-              <div className="mb-3">
-                <h4 className="text-[0.85rem] font-medium text-[#cccccc] mb-2">Descriptions:</h4>
-                <div className="space-y-2">
+              <div className="mb-2.5">
+                <h4 className="text-[0.8rem] font-medium text-[#cccccc] mb-1.5">Descriptions:</h4>
+                <div className="space-y-1.5">
                   {selectedLog.metadata.descriptions.map((desc: any, idx: number) => (
                     <div
                       key={idx}
@@ -480,62 +482,69 @@ export default function WebhookLogsTab() {
                 </div>
               </div>
             )}
-            <div className="grid grid-cols-2 gap-4">
-              {/* Metadata Section */}
-              {selectedLog.metadata && (
-                <div className="mb-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="text-[0.9rem] font-semibold text-[#e5e7eb]">Metadata</h3>
-                    <button
-                      type="button"
-                      onClick={handleCopyMetadata}
-                      className={clsx(
-                        "flex items-center gap-1 px-2 py-1 text-xs rounded transition-colors",
-                        copiedMetadata
-                          ? "text-green-400 bg-green-500/20 hover:bg-green-500/30"
-                          : "text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e]",
-                      )}
-                      title="Copy metadata"
-                    >
-                      {copiedMetadata ? <TbCheck size={16} /> : <TbCopy size={16} />}
-                      <span>{copiedMetadata ? "Đã copy" : "Copy"}</span>
-                    </button>
-                  </div>
-                  {/* JSON Preview */}
-                  <pre className="text-xs whitespace-pre-wrap break-all bg-[#1c222b] border border-[#2b3240] rounded p-3 overflow-y-auto overflow-x-hidden custom-scrollbar h-[60vh] text-[#e5e7eb]">
-                    {JSON.stringify(selectedLog.metadata, null, 2)}
-                  </pre>
-                </div>
-              )}
+          </div>
+        )}
+      </div>
 
-              {/* Payload Section */}
-              <div className="relative">
-                <div className="flex items-center justify-between mb-2">
-                  <h3 className="text-[0.9rem] font-semibold text-[#e5e7eb]">Payload</h3>
+      {/* 📜 Cột phải */}
+      <div className="flex-1 bg-[#0e141b] text-[#d4d4d4] max-h-full flex flex-col overflow-hidden">
+        {selectedLog ? (
+          <div className="flex flex-col h-full">
+            {/* Payload Section */}
+            <div className="bg-[#1c222b] flex flex-col flex-1 border border-[#2b3240] rounded m-2 min-h-0 relative">
+              <div className="p-2 flex items-center justify-between z-10 pointer-events-none border-b border-[#2b3240]">
+                <h3 className="text-[0.8rem] font-semibold text-[#e5e7eb]">Payload</h3>
+                <button
+                  type="button"
+                  onClick={handleCopyPayload}
+                  className={clsx(
+                    "flex items-center gap-1 px-2 py-1 text-xs rounded transition-colors pointer-events-auto",
+                    copiedPayload
+                      ? "text-green-400 bg-green-500/20 hover:bg-green-500/30"
+                      : "text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e]",
+                  )}
+                  title="Copy payload"
+                >
+                  {copiedPayload ? <TbCheck size={13} /> : <TbCopy size={13} />}
+                  <span className="text-[0.7rem]">{copiedPayload ? "Đã copy" : "Copy"}</span>
+                </button>
+              </div>
+              <pre className="p-2 flex-1 text-xs whitespace-pre-wrap break-all bg-[#1c222b] overflow-y-auto overflow-x-hidden custom-scrollbar-thin text-[#e5e7eb] min-h-0">
+                {JSON.stringify(selectedLog.payload, null, 2)}
+              </pre>
+            </div>
+
+            {/* Metadata Section */}
+            {selectedLog.metadata && (
+              <div className="bg-[#1c222b] flex flex-col flex-1 border border-[#2b3240] rounded m-2 mt-0 min-h-0 relative">
+                <div className="p-2 flex items-center justify-between z-10 pointer-events-none border-b border-[#2b3240]">
+                  <h3 className="text-[0.8rem] font-semibold text-[#e5e7eb]">Metadata</h3>
                   <button
                     type="button"
-                    onClick={handleCopyPayload}
+                    onClick={handleCopyMetadata}
                     className={clsx(
-                      "flex items-center gap-1 px-2 py-1 text-xs rounded transition-colors",
-                      copiedPayload
+                      "flex items-center gap-1 px-2 py-1 text-xs rounded transition-colors pointer-events-auto",
+                      copiedMetadata
                         ? "text-green-400 bg-green-500/20 hover:bg-green-500/30"
                         : "text-[#d4d4d4] hover:text-[#4fd1c5] hover:bg-[#2a2d2e]",
                     )}
-                    title="Copy payload"
+                    title="Copy metadata"
                   >
-                    {copiedPayload ? <TbCheck size={16} /> : <TbCopy size={16} />}
-                    <span>{copiedPayload ? "Đã copy" : "Copy"}</span>
+                    {copiedMetadata ? <TbCheck size={13} /> : <TbCopy size={13} />}
+                    <span className="text-[0.7rem]">{copiedMetadata ? "Đã copy" : "Copy"}</span>
                   </button>
                 </div>
-                <pre className="text-xs whitespace-pre-wrap break-all bg-[#1c222b] border border-[#2b3240] rounded p-3 overflow-y-auto overflow-x-hidden custom-scrollbar h-[60vh] text-[#e5e7eb]">
-                  {JSON.stringify(selectedLog.payload, null, 2)}
+                <pre className="p-2 flex-1 text-xs whitespace-pre-wrap break-all bg-[#1c222b] overflow-y-auto overflow-x-hidden custom-scrollbar-thin text-[#e5e7eb] min-h-0">
+                  {JSON.stringify(selectedLog.metadata, null, 2)}
                 </pre>
               </div>
-            </div>
-          </>
+            )}
+          </div>
         ) : (
-          <div className="text-gray-500 text-sm text-center pt-10">
-            Chọn một log ở bên trái để xem chi tiết metadata và payload
+          <div className="flex items-center justify-center h-full">
+            <div className="text-gray-500 text-[0.75rem] text-center px-4">
+              Chọn một log ở bên trái để xem chi tiết metadata và payload
+            </div>
           </div>
         )}
       </div>

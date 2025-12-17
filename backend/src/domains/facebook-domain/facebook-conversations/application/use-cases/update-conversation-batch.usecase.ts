@@ -20,7 +20,7 @@ export class UpdateConversationBatchUseCase {
     @InjectRepository(ConversationEntity)
     private readonly conversationRepo: Repository<ConversationEntity>,
     private readonly getConversationByIdUseCase: GetConversationByIdUseCase,
-  ) {}
+  ) { }
 
   async execute(
     conversationId: string,
@@ -52,26 +52,19 @@ export class UpdateConversationBatchUseCase {
     if (updateData.direction !== undefined)
       updateFields.direction = updateData.direction;
     if (updateData.phoneNumbers !== undefined)
-      updateFields.phoneNumbers = ensurePhoneNumberVariants(
-        updateData.phoneNumbers,
-      );
+      updateFields.phoneNumbers = ensurePhoneNumberVariants(updateData.phoneNumbers);
     if (updateData.referral !== undefined)
       updateFields.referral = updateData.referral;
     if (updateData.lastInboundMessageAt !== undefined)
       updateFields.lastInboundMessageAt = updateData.lastInboundMessageAt;
-    // Tin nhắn echo không cập nhật unreadCount và isRead
-    // Echo từ app mình thì bỏ qua từ trước
-    // Echo từ app khác không ảnh hưởng app mình
-    if (updateData.unreadCount !== undefined && updateData.isEcho !== true)
+    if (updateData.unreadCount !== undefined)
       updateFields.unreadCount = updateData.unreadCount;
-    if (updateData.isRead !== undefined && updateData.isEcho !== true)
+    if (updateData.isRead !== undefined)
       updateFields.isRead = updateData.isRead;
     if (updateData.conversationId !== undefined)
       updateFields.conversationId = updateData.conversationId;
     if (updateData.userName !== undefined)
       updateFields.userName = updateData.userName;
-    if (updateData.referral !== undefined)
-      updateFields.referral = updateData.referral;
 
     try {
       // Single update query

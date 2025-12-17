@@ -5,6 +5,7 @@ import clsx from "clsx"
 import Image from "next/image"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useState } from "react"
+import { LuLink as LinkIcon } from "react-icons/lu"
 
 export function AccountTabSwitcher({
   onTabChange,
@@ -59,14 +60,14 @@ export function AccountTabSwitcher({
         <button
           className={clsx(
             "pl-2.5 pr-4 py-2 text-[0.85rem] flex items-center gap-2.5 rounded-df transition font-semibold",
-            activeTab === ChannelProviderEnum.GOOGLE
+            activeTab === ChannelProviderEnum.LADI_PAGE
               ? "bg-primary-bg text-primary"
               : "text-gray-700 hover:bg-slate-50 hover:text-primary",
           )}
-          onClick={() => handleTabClick(ChannelProviderEnum.GOOGLE)}
+          onClick={() => handleTabClick(ChannelProviderEnum.LADI_PAGE)}
         >
-          <Image src="/images/google.png" alt="Google" width={22} height={22} />
-          Tài khoản Google
+          <LinkIcon size={22} />
+          Quản lý Ladi Page
         </button>
       </div>
     </div>

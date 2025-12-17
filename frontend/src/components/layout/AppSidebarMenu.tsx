@@ -170,6 +170,12 @@ export const menuItems: MenuItem[] = [
         icon: <FolderCog size={sizeIcon} />,
         permission: "main.media",
       },
+      {
+        label: "Quản lý blacklist",
+        href: "/blacklist" as Route,
+        icon: <FolderCog size={sizeIcon} />,
+        permission: "main.media",
+      },
     ],
   },
   {

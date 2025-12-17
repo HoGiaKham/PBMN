@@ -1,5 +1,5 @@
 import { HttpService } from "@nestjs/axios";
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { firstValueFrom } from "rxjs";
 import {
   FacebookMessageSendFailedException,
@@ -8,7 +8,10 @@ import {
 } from "src/common/exceptions";
 import { AttachmentType } from "src/shared/enums/attachment.enums";
 import { FACEBOOK_SEND_MESSAGE_ENDPOINT } from "src/shared/value-objects/facebook.constants";
-import { AttachmentInfo } from "../dto/send-facebook-message.dto";
+import {
+  AttachmentInfo,
+  SendMessageToFacebookPayload,
+} from "../dto/send-facebook-message.dto";
 import { NormalizedAttachment } from "src/domains/message/domain/types/normalized-attachment.type";
 import { GetOrUploadAttachmentUseCase } from "./get-or-upload-attachment.usecase";
 
@@ -26,211 +29,241 @@ import { GetOrUploadAttachmentUseCase } from "./get-or-upload-attachment.usecase
  */
 @Injectable()
 export class SendMessageToFacebookUseCase {
-  private readonly logger = new Logger(SendMessageToFacebookUseCase.name);
-
   constructor(
     private readonly httpService: HttpService,
     private readonly getOrUploadAttachmentUseCase: GetOrUploadAttachmentUseCase,
   ) { }
 
   async execute(
-    psid: string,
-    message: string | undefined,
-    accessToken: string,
-    pageId: string,
-    attachments?: Array<AttachmentInfo>,
-    replyMessageId?: string,
+    payload: SendMessageToFacebookPayload,
   ): Promise<{
     message_id: string;
     attachments?: NormalizedAttachment[];
   }> {
+    const {
+      psid,
+      message,
+      accessToken,
+      pageId,
+      attachments,
+      replyMessageId,
+      commentId,
+    } = payload;
+
     const params = { access_token: accessToken };
 
-    // Nếu có attachments, gửi từng attachment riêng lẻ
-    if (attachments && attachments.length > 0) {
-      try {
-        let mainMessageId: string | undefined;
-        const attachmentsMetadata: NormalizedAttachment[] = [];
+    // Validate: phải có message hoặc attachments
+    if (!message && (!attachments || attachments.length === 0)) {
+      throw new ValidationException("Phải có message hoặc attachments để gửi");
+    }
 
-        // Gửi text message trước (nếu có)
-        if (message) {
-          const messagePayload: any = {
-            recipient: { id: psid },
-            message: {
-              text: message,
-            },
-            ...(replyMessageId ? { reply_to: { mid: replyMessageId } } : {}),
-            messaging_type: "MESSAGE_TAG",
-            tag: "HUMAN_AGENT",
-          };
+    const recipient = commentId ? { comment_id: commentId } : { id: psid };
 
-          const textResponse = await firstValueFrom(
+    try {
+      let mainMessageId: string | undefined;
+      const attachmentsMetadata: NormalizedAttachment[] = [];
+
+      // 1. Gửi text message trước (nếu có) - luôn set mainMessageId từ text message
+      if (message) {
+        const messagePayload: any = {
+          recipient,
+          message: {
+            text: message,
+          },
+          ...(replyMessageId ? { reply_to: { mid: replyMessageId } } : {}),
+          messaging_type: "MESSAGE_TAG",
+          tag: "HUMAN_AGENT",
+        };
+        console.log(FACEBOOK_SEND_MESSAGE_ENDPOINT);
+        console.log(messagePayload);
+        console.log(params);
+        try {
+          const response = await firstValueFrom(
             this.httpService.post(
               FACEBOOK_SEND_MESSAGE_ENDPOINT,
               messagePayload,
               { params },
             ),
           );
-          mainMessageId = textResponse.data.message_id;
-        }
-
-        // Gửi từng attachment với ĐÚNG TYPE
-        for (let i = 0; i < attachments.length; i++) {
-          const attachment = attachments[i];
-          let attachmentId: string | undefined = attachment.attachmentId;
-          let attachmentMsgId: string | undefined;
-
-          // Chỉ IMAGE mới có attachmentId trong entity upload_files
-          // VIDEO/FILE/AUDIO không có attachmentId vì không thể reusable lâu dài
-          if (attachment.type === AttachmentType.IMAGE && attachmentId) {
-            // IMAGE với attachmentId → dùng payload với attachment_id
-            const payload = {
+          mainMessageId = response.data.message_id;
+        } catch (error) {
+          // Nếu gửi với commentId fail, retry với recipient là psid
+          if (commentId) {
+            const retryPayload: any = {
               recipient: { id: psid },
               message: {
-                attachment: {
-                  type: attachment.type,
-                  payload: {
-                    attachment_id: attachmentId,
-                  },
-                },
+                text: message,
               },
+              ...(replyMessageId ? { reply_to: { mid: replyMessageId } } : {}),
+              messaging_type: "MESSAGE_TAG",
+              tag: "HUMAN_AGENT",
             };
-
-            const response = await firstValueFrom(
-              this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
-                params,
-              }),
+            const retryResponse = await firstValueFrom(
+              this.httpService.post(
+                FACEBOOK_SEND_MESSAGE_ENDPOINT,
+                retryPayload,
+                { params },
+              ),
             );
-
-            attachmentMsgId = response.data.message_id;
-
-            // Nếu không có text message, dùng message_id của attachment đầu tiên
-            if (!mainMessageId && i === 0) {
-              mainMessageId = attachmentMsgId;
-            }
+            mainMessageId = retryResponse.data.message_id;
           } else {
-            // VIDEO/FILE/AUDIO hoặc IMAGE không có attachmentId → upload trong lúc gửi
-            attachmentId = await this.getOrUploadAttachmentUseCase.execute(
-              pageId,
-              attachment.id,
-              attachment.type,
-              accessToken,
-              attachment.url, // URL từ DTO = relativePath
-              attachment.name, // Tên file từ DTO
-              attachment.mimeType, // MIME type từ DTO
-            );
-
-            if (!attachmentId) {
-              throw new FacebookMessageSendFailedException(
-                `Không thể upload attachment ${attachment.id} lên Facebook`,
-                psid,
-              );
-            }
-
-            // Gửi với attachment_id vừa upload
-            const payload = {
-              recipient: { id: psid },
-              message: {
-                attachment: {
-                  type: attachment.type,
-                  payload: {
-                    attachment_id: attachmentId,
-                  },
-                },
-              },
-            };
-
-            const response = await firstValueFrom(
-              this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
-                params,
-              }),
-            );
-
-            attachmentMsgId = response.data.message_id;
-
-            // Nếu không có text message, dùng message_id của attachment đầu tiên
-            if (!mainMessageId && i === 0) {
-              mainMessageId = attachmentMsgId;
-            }
-          }
-
-          // Lưu metadata cho attachment này với message_id (mid) từ response
-          if (attachmentMsgId) {
-            // Build URL từ bucket và relativePath nếu có
-            let attachmentUrl: string | null = null;
-            if (attachment.url) {
-              const firstSlashIndex = attachment.url.indexOf("/");
-              if (firstSlashIndex > 0) {
-                const bucket = attachment.url.substring(0, firstSlashIndex);
-                const relativePath = attachment.url.substring(
-                  firstSlashIndex + 1,
-                );
-                attachmentUrl = `${bucket}/${relativePath}`;
-              } else {
-                attachmentUrl = attachment.url;
-              }
-            }
-
-            attachmentsMetadata.push({
-              id: attachmentMsgId, // Message ID (mid) - ID của message từ Facebook response
-              type: attachment.type as NormalizedAttachment["type"],
-              size: attachment.size || null,
-              url: attachmentUrl,
-              mimeType: attachment.mimeType || null,
-              name: attachment.name || null,
-              attachmentId: attachmentId || null, // Facebook attachment_id
-            });
+            // Nếu không có commentId, throw error ngay
+            throw error;
           }
         }
-
-        if (!mainMessageId) {
-          throw new FacebookMessageSendFailedException(
-            "Không nhận được message_id từ Facebook",
-            psid,
-          );
-        }
-
-        // Return message_id và attachments metadata với đầy đủ mid và attachmentId
-        return {
-          message_id: mainMessageId,
-          attachments:
-            attachmentsMetadata.length > 0 ? attachmentsMetadata : undefined,
-        };
-      } catch (error) {
-        this.logger.error(`Failed to send message to ${psid}`, error.stack);
-        throwFacebookException(error, "Không thể gửi tin nhắn");
       }
-    } else {
-      // Gửi text message thông thường
-      if (!message) {
-        throw new ValidationException(
-          "Phải có message hoặc attachments để gửi",
+
+      // 2. Gửi attachments (nếu có) - chỉ set mainMessageId nếu chưa có từ text message
+      if (attachments && attachments.length > 0) {
+        const attachmentsResult = await this.sendAttachments(
+          psid,
+          pageId,
+          accessToken,
+          attachments,
+          params,
+          mainMessageId,
         );
+        mainMessageId = attachmentsResult.mainMessageId || mainMessageId;
+        attachmentsMetadata.push(...attachmentsResult.metadata);
       }
 
-      const payload = {
-        recipient: { id: psid },
-        message: {
-          text: message,
-        },
-        ...(replyMessageId ? { reply_to: { mid: replyMessageId } } : {}),
-        messaging_type: "MESSAGE_TAG",
-        tag: "HUMAN_AGENT",
-      };
+      if (!mainMessageId) {
+        throw new FacebookMessageSendFailedException("Không nhận được message_id từ Facebook", psid);
+      }
 
-      try {
+      // Return message_id và attachments metadata với đầy đủ mid và attachmentId
+      return {
+        message_id: mainMessageId,
+        attachments: attachmentsMetadata.length > 0 ? attachmentsMetadata : undefined,
+      };
+    } catch (error) {
+      throwFacebookException(error, "Không thể gửi tin nhắn");
+    }
+  }
+
+  /**
+   * Gửi attachments lên Facebook và trả về metadata
+   */
+  private async sendAttachments(
+    psid: string,
+    pageId: string,
+    accessToken: string,
+    attachments: Array<AttachmentInfo>,
+    params: { access_token: string },
+    existingMainMessageId?: string,
+  ): Promise<{
+    mainMessageId?: string;
+    metadata: NormalizedAttachment[];
+  }> {
+    let mainMessageId: string | undefined = existingMainMessageId;
+    const attachmentsMetadata: NormalizedAttachment[] = [];
+
+    for (let i = 0; i < attachments.length; i++) {
+      const attachment = attachments[i];
+      let attachmentId: string | undefined = attachment.attachmentId;
+      let attachmentMsgId: string | undefined;
+
+      // Chỉ IMAGE mới có attachmentId trong entity upload_files
+      // VIDEO/FILE/AUDIO không có attachmentId vì không thể reusable lâu dài
+      if (attachment.type === AttachmentType.IMAGE && attachmentId) {
+        // IMAGE với attachmentId → dùng payload với attachment_id
+        const payload = {
+          recipient: { id: psid },
+          message: {
+            attachment: {
+              type: attachment.type,
+              payload: {
+                attachment_id: attachmentId,
+              },
+            },
+          },
+        };
+
         const response = await firstValueFrom(
           this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
             params,
           }),
         );
 
-        return {
-          message_id: response.data.message_id,
+        attachmentMsgId = response.data.message_id;
+      } else {
+        // VIDEO/FILE/AUDIO hoặc IMAGE không có attachmentId → upload trong lúc gửi
+        attachmentId = await this.getOrUploadAttachmentUseCase.execute(
+          pageId,
+          attachment.id,
+          attachment.type,
+          accessToken,
+          attachment.url, // URL từ DTO = relativePath
+          attachment.name, // Tên file từ DTO
+          attachment.mimeType, // MIME type từ DTO
+        );
+
+        if (!attachmentId) {
+          throw new FacebookMessageSendFailedException(
+            `Không thể upload attachment ${attachment.id} lên Facebook`,
+            psid,
+          );
+        }
+
+        // Gửi với attachment_id vừa upload
+        const payload = {
+          recipient: { id: psid },
+          message: {
+            attachment: {
+              type: attachment.type,
+              payload: {
+                attachment_id: attachmentId,
+              },
+            },
+          },
         };
-      } catch (error) {
-        throwFacebookException(error, "Không thể gửi tin nhắn");
+
+        const response = await firstValueFrom(
+          this.httpService.post(FACEBOOK_SEND_MESSAGE_ENDPOINT, payload, {
+            params,
+          }),
+        );
+
+        attachmentMsgId = response.data.message_id;
+      }
+
+      // Nếu chưa có mainMessageId (không có text message), dùng message_id của attachment đầu tiên
+      if (!mainMessageId && i === 0) {
+        mainMessageId = attachmentMsgId;
+      }
+
+      // Lưu metadata cho attachment này với message_id (mid) từ response
+      if (attachmentMsgId) {
+        // Build URL từ bucket và relativePath nếu có
+        let attachmentUrl: string | null = null;
+        if (attachment.url) {
+          const firstSlashIndex = attachment.url.indexOf("/");
+          if (firstSlashIndex > 0) {
+            const bucket = attachment.url.substring(0, firstSlashIndex);
+            const relativePath = attachment.url.substring(
+              firstSlashIndex + 1,
+            );
+            attachmentUrl = `${bucket}/${relativePath}`;
+          } else {
+            attachmentUrl = attachment.url;
+          }
+        }
+
+        attachmentsMetadata.push({
+          id: attachmentMsgId, // Message ID (mid) - ID của message từ Facebook response
+          type: attachment.type as NormalizedAttachment["type"],
+          size: attachment.size || null,
+          url: attachmentUrl,
+          mimeType: attachment.mimeType || null,
+          name: attachment.name || null,
+          attachmentId: attachmentId || null, // Facebook attachment_id
+        });
       }
     }
+
+    return {
+      mainMessageId,
+      metadata: attachmentsMetadata,
+    };
   }
 }

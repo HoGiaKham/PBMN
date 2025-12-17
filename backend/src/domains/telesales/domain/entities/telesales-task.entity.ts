@@ -34,21 +34,22 @@ export interface ScheduledActionMetadata {
   scheduler: string; // actionId
 
   /**
-   * Job ID từ BullMQ để có thể cancel job này sau
+   * Job ID từ BullMQ để có thể cancel job này sau (time-based)
+   * Với order_status actions sẽ không có jobId
    */
-  jobId: string;
+  jobId?: string;
 
   /**
-   * Thời gian sẽ thực hiện (ISO string)
+   * Thời gian sẽ thực hiện (ISO string) - chỉ với time-based actions
    * Tính từ: current time + delayMs
    * Ví dụ: 11h20 + delay 10 phút = 11h30
    */
-  time: string;
+  time?: string;
 
   /**
-   * Thời gian delay (milliseconds)
+   * Thời gian delay (milliseconds) - chỉ với time-based actions
    */
-  delayMs: number;
+  delayMs?: number;
 
   /**
    * ID của activity khi schedule
@@ -59,6 +60,11 @@ export interface ScheduledActionMetadata {
    * ID của action (actionId từ ScheduledAction)
    */
   actionId: string;
+
+  /**
+   * Loại scheduled action: "time" hoặc "order_status"
+   */
+  actionType?: string;
 
   /**
    * Trạng thái khi schedule (fromStatusId sau khi chuyển)

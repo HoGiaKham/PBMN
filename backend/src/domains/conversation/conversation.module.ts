@@ -17,6 +17,7 @@ import { OrderEntity } from "../orders/domain/entities/order.entity";
 import { ConversationTagsModule } from "../conversation-tags/conversation-tags.module";
 import { UsersModule } from "../users/users.module";
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
+import { GetConversationByPsidUseCase } from "../facebook-domain/facebook-conversations/application/use-cases/get-conversation-by-psid.usecase";
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
     SearchConversationsUseCase,
     AssignConversationUseCase,
     UnassignConversationUseCase,
+    GetConversationByPsidUseCase,
   ],
   exports: [ConversationRepositoryToken],
 })

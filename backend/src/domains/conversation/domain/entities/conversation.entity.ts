@@ -90,11 +90,13 @@ export class ConversationEntity extends BaseSnowflakeEntity {
   })
   phoneNumbers?: PhoneNumberVariants | null;
 
-  @Column({ type: "json", nullable: true, name: "referral" })
+  @Column({ type: "jsonb", nullable: true, name: "referral", default: [] })
   referral?: {
     source?: string;
     adId?: string;
     postId?: string;
+    commentId?: string;
+    createdTime?: Date;
   }[];
 
   @Column({ type: "uuid", nullable: true, name: "assigned_user_id" })

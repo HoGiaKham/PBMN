@@ -23,6 +23,7 @@ interface ChatMessageItemProps {
   profilePictureUrl?: string
   accessToken?: string
   onReplyClick?: () => void
+  variant?: "default" | "modal" // Variant để phân biệt styling
 }
 
 // Memo component để chỉ rerender khi props thay đổi
@@ -37,6 +38,7 @@ const ChatMessageItem = memo(
     profilePictureUrl,
     accessToken,
     onReplyClick,
+    variant = "default",
   }: ChatMessageItemProps) {
     // Memoize các giá trị tính toán để tránh tính lại không cần thiết
     const hasText = useMemo(() => Boolean(message.message?.trim()), [message.message])
@@ -117,18 +119,34 @@ const ChatMessageItem = memo(
         >
           {/* Inbound: Header với avatar, tên và time */}
           {message.direction === "inbound" && isFirstInGroup && (
-            <div className="flex items-center gap-2 mb-1 mt-4">
+            <div className={clsx(
+              "flex items-center gap-2 mb-1",
+              variant === "modal" ? "mt-2" : "mt-4"
+            )}>
               <ChatFacebookProfilePicture
                 src={profilePictureUrl}
                 alt={message.senderName || "User"}
-                size={24}
-                className="w-6 h-6 shrink-0"
+                size={variant === "modal" ? 20 : 24}
+                className={clsx(
+                  "shrink-0",
+                  variant === "modal" ? "w-5 h-5" : "w-6 h-6"
+                )}
                 fallbackText={message.senderName}
               />
-              <div className="text-[0.725rem] text-slate-700 font-semibold leading-none">
+              <div className={clsx(
+                "font-semibold leading-none",
+                variant === "modal" 
+                  ? "text-[0.7rem] text-gray-700" 
+                  : "text-[0.725rem] text-slate-700"
+              )}>
                 {message.senderName}
               </div>
-              <div className="text-[0.7rem] font-medium text-slate-400 leading-none">
+              <div className={clsx(
+                "font-medium leading-none",
+                variant === "modal"
+                  ? "text-[0.65rem] text-gray-500"
+                  : "text-[0.7rem] text-slate-400"
+              )}>
                 {formatChatMessageTime(message.sentAt)}
               </div>
             </div>
@@ -234,11 +252,16 @@ const ChatMessageItem = memo(
                 <div
                   className={clsx(
                     "px-4 py-2.5 rounded-md font-medium transition-opacity break-words words-break whitespace-pre-wrap",
-                    message.direction === "outbound"
-                      ? "bg-blue-600 text-white rounded-br-sm"
-                      : "bg-gray-200 text-gray-900 rounded-tl-sm",
+                    variant === "modal"
+                      ? message.direction === "outbound"
+                        ? "bg-indigo-500 text-white rounded-br-sm shadow-sm"
+                        : "bg-white text-gray-900 rounded-tl-sm border border-gray-300 shadow-sm"
+                      : message.direction === "outbound"
+                        ? "bg-blue-600 text-white rounded-br-sm"
+                        : "bg-gray-200 text-gray-900 rounded-tl-sm",
                     status === "sending" && "opacity-70",
                     status === "failed" && "opacity-50",
+                    variant === "modal" && status === "sending" && "ring-2 ring-indigo-300 ring-opacity-50",
                   )}
                 >
                   {message.message}
@@ -358,7 +381,8 @@ const ChatMessageItem = memo(
       prevProps.isFirstInGroup === nextProps.isFirstInGroup &&
       prevProps.profilePictureUrl === nextProps.profilePictureUrl &&
       prevProps.accessToken === nextProps.accessToken &&
-      prevProps.onReplyClick === nextProps.onReplyClick
+      prevProps.onReplyClick === nextProps.onReplyClick &&
+      prevProps.variant === nextProps.variant
     )
   },
 )

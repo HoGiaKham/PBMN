@@ -2,21 +2,34 @@
 
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { ChannelProviderEnum } from "@/lib/shared/enums"
-import { LuHistory as History, LuWallet as Wallet } from "react-icons/lu"
+import { LuHistory as History, LuWallet as Wallet, LuLink as LinkIcon } from "react-icons/lu"
 import { useEffect, useState } from "react"
 import { AccountTabSwitcher } from "./components/AccountTabSwitcher"
 import FacebookAccountContainer from "./components/facebook-account/FacebookAccountContainer"
+import LadiPageContainer from "./components/ladi-page/LadiPageContainer"
 
 export default function AccountPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
   const [currentTab, setCurrentTab] = useState<ChannelProviderEnum>(ChannelProviderEnum.FACEBOOK)
 
   useEffect(() => {
+    const title = currentTab === ChannelProviderEnum.LADI_PAGE 
+      ? "Quản lý Ladi Page" 
+      : "Quản lý tài khoản"
+    
+    const subTitle = currentTab === ChannelProviderEnum.LADI_PAGE
+      ? "Quản lý các trang Ladi Page của bạn"
+      : "Quản lý thông tin và hoạt động của tài khoản"
+
+    const icon = currentTab === ChannelProviderEnum.LADI_PAGE
+      ? <LinkIcon className="text-primary" />
+      : <Wallet className="text-primary" />
+
     setHeaderSectionPage({
-      title: "Quản lý tài khoản",
-      subTitle: "Quản lý thông tin và hoạt động của tài khoản",
-      icon: <Wallet className="text-primary" />,
-      actions: [
+      title,
+      subTitle,
+      icon,
+      actions: currentTab === ChannelProviderEnum.FACEBOOK ? [
         {
           label: "Xem lịch sử hoạt động",
           variant: "secondary",
@@ -25,9 +38,9 @@ export default function AccountPage() {
           },
           icon: <History size={18} />,
         },
-      ],
+      ] : [],
     })
-  }, [setHeaderSectionPage])
+  }, [setHeaderSectionPage, currentTab])
 
   return (
     <main>
@@ -35,11 +48,7 @@ export default function AccountPage() {
       <div className="p-content">
         {currentTab === ChannelProviderEnum.FACEBOOK && <FacebookAccountContainer />}
 
-        {currentTab === ChannelProviderEnum.GOOGLE && (
-          <div className="text-gray-500 italic font-medium text-center">
-            Tính năng Google đang phát triển...
-          </div>
-        )}
+        {currentTab === ChannelProviderEnum.LADI_PAGE && <LadiPageContainer />}
       </div>
     </main>
   )

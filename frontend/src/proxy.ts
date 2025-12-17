@@ -50,6 +50,7 @@ const routePermissionMap: Record<string, string> = {
   "/workflow-logs": "admin.log.workflow",
   "/report/orders": "main.order.report",
   "/report/user-chat-statistic": "main.report.user-chat-statistic",
+  "/blacklist": "main.media",
 }
 
 function getRequiredPermission(pathname: string): string | null {

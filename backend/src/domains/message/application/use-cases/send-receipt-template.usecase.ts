@@ -1,17 +1,16 @@
-import { Inject, Injectable, Logger } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { HttpResult } from "src/shared/dtos/http-result.dto";
-import { User } from "src/domains/users/entities/user.entity";
+import { ChannelsService } from "src/domains/channels/channels.service";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
-import { MessageEntity } from "../../domain/entities/message.entity";
-import { ChannelsService } from "src/domains/channels/channels.service";
-import { MessageService } from "../../message.service";
-import { SendReceiptTemplateToFacebookUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/send-receipt-template-to-facebook.usecase";
-import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
-import { MessageType } from "src/shared/enums/message.enums";
 import { SendReceiptTemplateDto } from "src/domains/facebook-domain/facebook-messages/application/dto/send-receipt-template.dto";
+import { SendReceiptTemplateToFacebookUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/send-receipt-template-to-facebook.usecase";
+import { User } from "src/domains/users/entities/user.entity";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { MessageType } from "src/shared/enums/message.enums";
+import { Repository } from "typeorm";
+import { CreateMessageUseCase } from "./create-message.usecase";
 
 /**
  * Use case: Gửi receipt template
@@ -28,7 +27,7 @@ export class SendReceiptTemplateUseCase {
 
   constructor(
     private readonly channelsService: ChannelsService,
-    private readonly messageService: MessageService,
+    private readonly createMessageUseCase: CreateMessageUseCase,
     private readonly sendReceiptTemplateToFacebookUseCase: SendReceiptTemplateToFacebookUseCase,
     private readonly notificationGateway: NotificationGateway,
 
@@ -123,7 +122,7 @@ export class SendReceiptTemplateUseCase {
       const sentAt = new Date();
 
       // 4. Lưu tin nhắn vào database
-      const newMsg = await this.messageService.createMessage({
+      const newMsg = await this.createMessageUseCase.execute({
         messageId: fbResponse.message_id,
         conversationId,
         channelId,

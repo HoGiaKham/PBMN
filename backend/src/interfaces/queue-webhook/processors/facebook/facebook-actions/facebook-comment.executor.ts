@@ -1,20 +1,30 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { normalizeTimestampToDate } from "src/common/helper/date-time.helper";
+import {
+  ensurePhoneNumberVariants,
+  extractPhoneNumbersWithVariants,
+  mergePhoneNumberVariants,
+  PhoneNumberVariants,
+} from "src/common/helper/handle-phone-number.helper";
 import { ChannelsService } from "src/domains/channels/channels.service";
-import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
-import { FacebookCommentsService } from "src/domains/facebook-domain/facebook-comments/facebook-comments.service";
-import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
-import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
-import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
-import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/webhook-action-result.type";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
+import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
 import { IConversationRepository } from "src/domains/conversation/domain/repositories/conversation.repository.interface";
+import { CreateOrUpdateCommentFromWebhookUseCase } from "src/domains/facebook-domain/facebook-comments/application/use-cases/create-or-update-comment-from-webhook.usecase";
+import { GetConversationByPsidUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/get-conversation-by-psid.usecase";
+import { UpsertConversationUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/upsert-conversation.usecase";
+import { MessageEntity } from "src/domains/message/domain/entities/message.entity";
 import { IMessageRepository } from "src/domains/message/domain/repositories/message.repository.interface";
+import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/webhook-action-result.type";
+import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
+import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
+import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 import {
   ConversationRepositoryToken,
   MessageRepositoryToken,
 } from "src/shared/tokens/di.tokens";
-import { MessageEntity } from "src/domains/message/domain/entities/message.entity";
+import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
+import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 
 @Injectable()
 export class FacebookCommentExecutor implements IFacebookActionExecutor {
@@ -28,8 +38,11 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
     private readonly conversationRepository: IConversationRepository,
     @Inject(MessageRepositoryToken)
     private readonly messageRepository: IMessageRepository,
-    private readonly facebookCommentsService: FacebookCommentsService,
-  ) {}
+    private readonly getConversationByPsidUseCase: GetConversationByPsidUseCase,
+    private readonly createOrUpdateCommentFromWebhookUseCase: CreateOrUpdateCommentFromWebhookUseCase,
+    private readonly upsertConversationUseCase: UpsertConversationUseCase,
+    private readonly telesaleProducer: TelesaleProducer,
+  ) { }
 
   /**
    * Xử lý Facebook Comment webhook
@@ -51,7 +64,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
    */
   async execute(payload: any): Promise<WebhookActionResult> {
     try {
-      const { entryId, change } = payload;
+      const { entryId, change, webhookLogId } = payload;
 
       // Tìm channel theo page ID (providerId)
       const channel = await this.channelsService
@@ -70,8 +83,9 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
           ],
         };
       }
+
       if (change.value?.verb === "add") {
-        return await this.handleAddComment({ change, channel, entryId });
+        return await this.handleAddComment({ change, channel, entryId, webhookLogId });
       }
 
       return {
@@ -97,9 +111,10 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
     change: any;
     channel: Channel;
     entryId: string;
+    webhookLogId: string;
   }): Promise<WebhookActionResult> {
     try {
-      const { change, channel, entryId } = payload;
+      const { change, channel, entryId, webhookLogId } = payload;
       const value = change.value;
       const commentId = value.comment_id;
       const postId = value.post_id;
@@ -111,7 +126,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
       const postData = value.post;
 
       // Lưu comment vào database
-      const comment = await this.facebookCommentsService.createOrUpdateComment({
+      const comment = await this.createOrUpdateCommentFromWebhookUseCase.execute({
         commentId,
         postId,
         parentId,
@@ -121,37 +136,51 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
         message,
         createdTime,
         postData,
-        rawPayload: value, // Lưu toàn bộ value để debug
+        rawPayload: value,
       });
 
-      const isPageComment = Boolean(
-        fromId && entryId && fromId.toString() === entryId.toString(),
-      );
-      // if (isPageComment) {
+      const isPageComment = Boolean(fromId && entryId && fromId.toString() === entryId.toString());
 
-      // }
-      const direction: "inbound" | "outbound" = isPageComment
-        ? "outbound"
-        : "inbound";
+      const direction: "inbound" | "outbound" = isPageComment ? "outbound" : "inbound";
       const psid = isPageComment ? undefined : fromId;
-      const conversationId = `comment_${commentId}`;
+      const conversationId = `${psid}_${postId}`; // Unique vì psid chỉ comment trên duy nhất 1 post. nếu customer comment post khác thì tạo conversation khác
 
-      await this.conversationRepository.upsertByConditions(
-        {
-          conversationId,
-          channelId: channel.id,
-        },
-        {
-          psid,
-          userName: fromName,
-          snippet: message ?? "",
-          unreadCount: direction === "inbound" ? 1 : 0,
-          isRead: direction === "inbound" ? false : true,
-          lastMessageAt: createdTime,
-          conversationType: "comment",
-          direction,
-        },
+      // Tìm conversation hiện có để lấy phone numbers
+      const conversation = await this.getConversationByPsidUseCase.execute({
+        psid: psid,
+        conversationId: conversationId,
+        channelId: channel.id,
+        conversationType: "comment",
+      });
+
+      // Xử lý phone numbers nếu là inbound message
+      const phoneData = await this.extractAndMergePhoneNumbers(
+        message,
+        direction,
+        conversation,
       );
+      
+      console.log(phoneData);
+
+      await this.upsertConversationUseCase.execute({
+        conversationId: conversationId,
+        psid: psid,
+        userName: fromName,
+        snippet: message ?? "",
+        unreadCount: direction === "inbound" ? 1 : 0,
+        direction: direction,
+        lastMessageAt: createdTime,
+        channelId: channel.id,
+        conversationType: "comment",
+        ...(direction === "inbound" && { lastInboundMessageAt: createdTime }),
+        referral: [{
+          source: "COMMENT",
+          commentId: commentId,
+          postId: postId,
+          createdTime: createdTime,
+        }],
+        phoneNumbers: phoneData.mergedPhoneNumbers,
+      }); 
 
       const updatedConversation = await this.conversationRepository.findOne({
         conversationId,
@@ -173,6 +202,21 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
           fromInternal: false,
         });
 
+        // Enqueue telesale task nếu có phone numbers mới
+        if (direction === "inbound" && phoneData.hasNewPhones) {
+          await this.enqueueTelesaleTaskIfNeeded(
+            commentId,
+            channel,
+            conversationId,
+            psid,
+            fromName,
+            message,
+            createdTime,
+            webhookLogId,
+            phoneData,
+          );
+        }
+
         this.sendSocketNotifications(
           channel.id,
           savedMessage ?? {
@@ -183,10 +227,6 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
           direction === "outbound",
         );
       }
-
-      this.logger.log(
-        `Comment saved: ${comment.id} on post ${postId} from ${fromName}`,
-      );
 
       return {
         success: true,
@@ -203,6 +243,121 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
           },
         ],
       };
+    }
+  }
+
+  /**
+   * Extract và merge phone numbers từ message text
+   */
+  private async extractAndMergePhoneNumbers(
+    message: string | undefined,
+    direction: "inbound" | "outbound",
+    existingConversation: any,
+  ): Promise<{
+    extractedPhoneVariants: PhoneNumberVariants;
+    mergedPhoneNumbers?: PhoneNumberVariants;
+    hasNewPhones: boolean;
+  }> {
+    if (direction !== "inbound" || !message) {
+      return {
+        extractedPhoneVariants: [],
+        hasNewPhones: false,
+      };
+    }
+
+    // Extract phone numbers từ message
+    const { variants: extractedPhoneVariants, normalized: normalizedPhones } =
+      extractPhoneNumbersWithVariants(message);
+
+    if (extractedPhoneVariants.length === 0) {
+      return {
+        extractedPhoneVariants: [],
+        hasNewPhones: false,
+      };
+    }
+
+    // Lấy phone numbers hiện có từ conversation
+    const existingPhoneNumbers = ensurePhoneNumberVariants(
+      existingConversation?.phoneNumbers,
+    );
+
+    // Tìm số điện thoại mới (chưa có trong conversation)
+    const existingSet = new Set(
+      existingPhoneNumbers.map((p) => p.international).filter(Boolean),
+    );
+    const newPhoneNumbers = normalizedPhones.filter(
+      (phone) => !existingSet.has(phone),
+    );
+
+    // Merge phone numbers
+    const mergedPhoneNumbers = mergePhoneNumberVariants(
+      existingPhoneNumbers,
+      extractedPhoneVariants,
+    );
+
+    return {
+      extractedPhoneVariants,
+      mergedPhoneNumbers,
+      hasNewPhones: newPhoneNumbers.length > 0,
+    };
+  }
+
+  /**
+   * Enqueue telesale task nếu có phone numbers mới
+   */
+  private async enqueueTelesaleTaskIfNeeded(
+    commentId: string,
+    channel: Channel,
+    conversationId: string,
+    psid: string,
+    fromName: string | undefined,
+    message: string | undefined,
+    createdTime: Date,
+    webhookLogId: string,
+    phoneData: {
+      extractedPhoneVariants: PhoneNumberVariants;
+      mergedPhoneNumbers?: PhoneNumberVariants;
+      hasNewPhones: boolean;
+    },
+  ): Promise<void> {
+    if (!phoneData.hasNewPhones || phoneData.extractedPhoneVariants.length === 0) {
+      return;
+    }
+
+    try {
+      const extractedPhones = ensurePhoneNumberVariants(
+        phoneData.extractedPhoneVariants,
+      );
+      const allPhones = phoneData.mergedPhoneNumbers
+        ? ensurePhoneNumberVariants(phoneData.mergedPhoneNumbers)
+        : extractedPhones;
+
+      await this.telesaleProducer.enqueueTelesaleTask({
+        webhookLogId: webhookLogId,
+        allPhoneNumbers: allPhones,
+        newPhoneNumbers: extractedPhones,
+        sourceType: TelesalesTaskSourceType.FACEBOOK_POST,
+        metadata: {
+          messageId: commentId,
+          channelId: channel.id,
+          providerId: channel.providerId,
+          providerName: channel.providerName,
+          conversationId,
+          psid: psid, // Comment không có PSID
+          text: message,
+          senderName: fromName,
+          receivedAt: createdTime.toISOString(),
+        },
+      });
+
+      this.logger.debug(
+        `Enqueued telesale task for comment ${commentId} with ${extractedPhones.length} phone numbers`,
+      );
+    } catch (error: any) {
+      this.logger.error(
+        `Failed to enqueue telesale task for comment ${commentId}: ${error.message}`,
+      );
+      // Không throw error để không làm gián đoạn xử lý comment
     }
   }
 

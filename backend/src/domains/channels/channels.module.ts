@@ -21,6 +21,7 @@ import { ChannelSyncLogService } from "./channel-sync-log.service";
 import { ChannelSyncLogController } from "./channel-sync-log.controller";
 import { User } from "../users/entities/user.entity";
 import { FindUserOwnerChannelUseCase } from "./application/use-cases/find-user-owner-channel.usecase";
+import { GetChannelByIdUseCase } from "./application/use-cases/get-channel-by-id.usecase";
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { FindUserOwnerChannelUseCase } from "./application/use-cases/find-user-o
     AdChannelWorkflowsService,
     ChannelSyncLogService,
     FindUserOwnerChannelUseCase,
+    GetChannelByIdUseCase,
     {
       provide: ChannelSyncLogRepositoryToken,
       useClass: ChannelSyncLogRepository,

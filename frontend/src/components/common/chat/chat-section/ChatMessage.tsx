@@ -2,7 +2,12 @@
 
 import { ChatInputSection } from "@/components/common/chat/chat-section/ChatInputSection"
 import ChatMessageItem from "@/components/common/chat/chat-section/message-render/ChatMessageItem"
-import { groupMessagesByTime } from "@/components/common/chat/chat-section/message-render/messageUtils"
+import ChatCommentItem from "@/components/common/chat/chat-section/message-render/ChatCommentItem"
+import { ChatPostDetail } from "@/components/common/chat/chat-section/message-render/ChatPostDetail"
+import {
+  groupMessagesByTime,
+  getMessageUniqueKey,
+} from "@/components/common/chat/chat-section/message-render/messageUtils"
 import MessageSkeleton from "@/components/common/chat/chat-section/MessageSkeleton"
 import { useConversationsContext } from "@/context/ConversationsContext"
 import { useMessageContext } from "@/context/MessageContext"
@@ -16,6 +21,7 @@ import type { FacebookMessage } from "@/features/conversation/dtos"
 import { useMessagesInfiniteQuery } from "@/hooks/queries/useMessagesQuery"
 import { useChatScroll } from "@/hooks/useChatScroll"
 import { type MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
+import { useFacebookPostForComment } from "@/hooks/useFacebookPostForComment"
 import { MessageType } from "@/lib/shared/enums/message.enum"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { FiAlertCircle } from "react-icons/fi"
@@ -102,6 +108,12 @@ export default function ChatMessage({
     useMessageContext()
 
   const { selectedConversation } = useConversationsContext()
+
+  // Fetch post detail cho comment conversations
+  const { data: postDetail, isLoading: isLoadingPost } = useFacebookPostForComment({
+    conversation: selectedConversation || ({} as any),
+    channelMetadata,
+  })
 
   // Merge messages - loại bỏ optimistic messages đã có trong real messages
   const displayMessages = useMemo<MessageWithStatus[]>(() => {
@@ -464,7 +476,7 @@ export default function ChatMessage({
               const response = await sendMessage({
                 provider: "facebook",
                 psid,
-                conversationId,
+                // conversationId,
                 channelId,
                 message: templateMsg.text?.trim() || undefined,
                 attachments: msgAttachments.length > 0 ? msgAttachments : undefined,
@@ -593,21 +605,40 @@ export default function ChatMessage({
               </div>
             )}
 
+            {/* Render post detail cho comment conversations - ở đầu cuộc hội thoại, bên trái */}
+            {selectedConversation?.conversationType === "comment" && (
+              <ChatPostDetail postDetail={postDetail} isLoading={isLoadingPost} />
+            )}
+
             {groupedMessages.map((msg, index) => {
-              // Unique key strategy:
-              // 1. Optimistic messages: use tempId
-              // 2. Real messages: use ID
-              // 3. Fallback: use index (không nên xảy ra)
-              const uniqueKey = msg.tempId
-                ? `temp-${msg.tempId}`
-                : msg.id
-                  ? `msg-${msg.id}`
-                  : `fallback-${index}`
+              const uniqueKey = getMessageUniqueKey(msg, index)
 
               // Lấy accessToken từ channelMetadata
-              const currentChannel =
-                channelId && channelMetadata ? channelMetadata[channelId] : undefined
+              const currentChannel = channelId && channelMetadata ? channelMetadata[channelId] : undefined
               const accessToken = currentChannel?.accountChannels?.[0]?.accessToken
+
+              // Sử dụng ChatCommentItem nếu conversationType === "comment"
+              const isCommentConversation = selectedConversation?.conversationType === "comment"
+
+              if (isCommentConversation) {
+                return (
+                  <ChatCommentItem
+                    key={uniqueKey}
+                    message={msg}
+                    status={msg.status}
+                    errorMessage={msg.errorMessage}
+                    showDateSeparator={msg.showDateSeparator}
+                    dateSeparatorText={msg.dateSeparatorText}
+                    isFirstInGroup={msg.isFirstInGroup}
+                    profilePictureUrl={selectedConversation?.profilePictureUrl}
+                    accessToken={accessToken}
+                    channelId={channelId}
+                    postId={selectedConversation?.conversationId}
+                    channelMetadata={channelMetadata}
+                    canReply={msg.canReply}
+                  />
+                )
+              }
 
               return (
                 <ChatMessageItem

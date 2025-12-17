@@ -11,9 +11,21 @@ export class GetConversationByPsidUseCase {
   constructor(
     @InjectRepository(ConversationEntity)
     private readonly conversationRepo: Repository<ConversationEntity>,
-  ) {}
+  ) { }
 
-  async execute(psid: string): Promise<ConversationEntity | null> {
-    return this.conversationRepo.findOne({ where: { psid } });
+  async execute(data: {
+    conversationId?: string;
+    psid?: string;
+    channelId: string;
+    conversationType?: "inbox" | "comment";
+  }): Promise<ConversationEntity | null> {
+    return this.conversationRepo.findOne({
+      where: {
+        channelId: data.channelId,
+        ...(data.conversationId && { conversationId: data.conversationId }),
+        ...(data.psid && { psid: data.psid }),
+        ...(data.conversationType && { conversationType: data.conversationType }),
+      },
+    });
   }
 }

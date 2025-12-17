@@ -7,19 +7,20 @@ import SchedulerJobs from "./components/SchedulerJobs"
 import SystemLinks from "./components/SystemLinks"
 import WebhookLogsTab from "./components/WebhookLogsTab"
 import IntegrationsTab from "./components/IntegrationsTab"
+import clsx from "clsx"
 
 export default function SystemPage() {
   const [tab, setTab] = useState<TabKey>("integrations")
 
   return (
     <section>
-      <div className="px-content pt-2.5 flex border-b border-line bg-slate-50">
+      <div className="px-content pt-2.5 flex border-b border-line bg-slate-50 h-[44px]">
         {tabs.map(({ key, label }) => (
           <TabButton key={key} active={tab === key} onClick={() => setTab(key)} label={label} />
         ))}
       </div>
 
-      <div className="p-content">
+      <div className={clsx(tab !== "webhook" && "p-content")}>
         {/* Tab content */}
         {tab === "webhook" && <WebhookLogsTab />}
         {tab === "jobs" && <SchedulerJobs />}

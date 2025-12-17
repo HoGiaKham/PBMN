@@ -54,9 +54,9 @@ export class SendMessageDto {
   @IsOptional()
   message?: string;
 
-  @IsString()
-  @IsNotEmpty()
-  conversationId: string;
+  // @IsString()
+  // @IsNotEmpty()
+  // conversationId: string;
 
   @IsString()
   @IsNotEmpty()
@@ -75,4 +75,12 @@ export class SendMessageDto {
   @ValidateNested({ each: true })
   @Type(() => AttachmentInfo)
   attachments?: AttachmentInfo[];
+
+  @IsString()
+  @IsOptional()
+  commentId?: string; // Facebook comment ID (for private reply to comment)
+
+  @IsString()
+  @IsOptional()
+  threadId?: string; // Facebook thread ID (for subsequent messages in private reply thread)
 }

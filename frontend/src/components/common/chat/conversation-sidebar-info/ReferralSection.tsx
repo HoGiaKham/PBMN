@@ -28,11 +28,13 @@ export default function ReferralSection({ conversation, metadataAds = [] }: Prop
     // Thêm referrals từ conversation
     if (conversation?.referral && conversation.referral.length > 0) {
       conversation.referral.forEach((ref) => {
-        referrals.push({
-          adId: ref.adId,
-          postId: ref.postId,
-          source: ref.source,
-        })
+        if (ref.source === "ADS") {
+          referrals.push({
+            adId: ref.adId,
+            postId: ref.postId,
+            source: ref.source,
+          })
+        }
       })
     }
 

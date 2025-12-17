@@ -73,4 +73,20 @@ export class MessageEntity extends BaseSnowflakeEntity {
     messageId: string;
     snippet: string;
   };
+
+  @Column({ default: false, name: "is_hide" })
+  isHide: boolean;
+
+  @Column({ default: false, name: "is_deleted" })
+  isDeleted: boolean;
+
+  @Column({ type: "uuid", nullable: true, name: "deleted_by" })
+  deletedBy?: string;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "deleted_by" })
+  deletedByUser?: User;
+
+  @Column({ default: true, name: "can_reply" })
+  canReply: boolean;
 }

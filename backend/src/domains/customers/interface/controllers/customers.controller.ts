@@ -9,16 +9,16 @@ import {
   Query,
   UseGuards,
 } from "@nestjs/common";
-import { CreateCustomerDto } from "./application/dto/create-customer.dto";
-import { UpdateCustomerDto } from "./application/dto/update-customer.dto";
-import { GetCustomerDto } from "./application/dto/get-customer.dto";
-import { LookupCustomerDto } from "./application/dto/lookup-customer.dto";
-import { LookupCustomerUseCase } from "./application/use-cases/lookup-customer.usecase";
-import { FindCustomersUseCase } from "./application/use-cases/find-customers.usecase";
-import { FindCustomerByIdUseCase } from "./application/use-cases/find-customer-by-id.usecase";
-import { CreateCustomerUseCase } from "./application/use-cases/create-customer.usecase";
-import { UpdateCustomerUseCase } from "./application/use-cases/update-customer.usecase";
-import { DeleteCustomerUseCase } from "./application/use-cases/delete-customer.usecase";
+import { CreateCustomerDto } from "../../application/dto/create-customer.dto";
+import { UpdateCustomerDto } from "../../application/dto/update-customer.dto";
+import { GetCustomerDto } from "../../application/dto/get-customer.dto";
+import { LookupCustomerDto } from "../../application/dto/lookup-customer.dto";
+import { LookupCustomerUseCase } from "../../application/use-cases/lookup-customer.usecase";
+import { FindCustomersUseCase } from "../../application/use-cases/find-customers.usecase";
+import { FindCustomerByIdUseCase } from "../../application/use-cases/find-customer-by-id.usecase";
+import { CreateCustomerUseCase } from "../../application/use-cases/create-customer.usecase";
+import { UpdateCustomerUseCase } from "../../application/use-cases/update-customer.usecase";
+import { DeleteCustomerUseCase } from "../../application/use-cases/delete-customer.usecase";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 
 /**

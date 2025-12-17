@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { CustomersController } from "./customers.controller";
+import { CustomersController } from "./interface/controllers/customers.controller";
 import { CustomerEntity } from "./domain/entities/customer.entity";
 import { CustomerRepository } from "./domain/repositories/customer.repository";
 import { CUSTOMER_REPOSITORY_TOKEN } from "./domain/repositories/customer.repository.interface";

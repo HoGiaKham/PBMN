@@ -33,7 +33,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     const { data } = job;
     const { webhookLogId } = data;
     const startTime = Date.now();
-    
+    this.logger.log(`Telesale task job started for webhook log ${webhookLogId}`);
     // Lấy webhook log trước khi xử lý để merge metadata sau
     let webhookLog: any = null;
     if (webhookLogId) {

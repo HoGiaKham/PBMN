@@ -10,8 +10,7 @@ import { IMessageRepository } from "./message.repository.interface";
 @Injectable()
 export class MessageRepository
   extends BaseRepository<MessageEntity>
-  implements IMessageRepository
-{
+  implements IMessageRepository {
   constructor(
     @InjectRepository(MessageEntity)
     protected readonly repository: Repository<MessageEntity>,
@@ -27,7 +26,15 @@ export class MessageRepository
     const qb = this.repository
       .createQueryBuilder("message")
       .leftJoinAndSelect("message.internalUser", "user")
-      .select(["message", "user.id", "user.username", "user.fullName"])
+      .leftJoinAndSelect("message.deletedByUser", "deletedByUser")
+      .select([
+        "message",
+        "user.id",
+        "user.username",
+        "user.fullName",
+        "deletedByUser.id",
+        "deletedByUser.fullName",
+      ])
       .where("message.conversationId = :conversationId", { conversationId });
 
     if (cursor) {

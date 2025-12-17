@@ -48,7 +48,7 @@ export class UpdateTelesalesTaskStatusUseCase {
     private readonly telesaleProducer: TelesaleProducer,
     @InjectQueue(QUEUES.TELESALE)
     private readonly telesaleQueue: Queue,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Cập nhật trạng thái task (workflow)
@@ -134,15 +134,15 @@ export class UpdateTelesalesTaskStatusUseCase {
 
     const description = dto.description
       ? formatLogMessage(
-          TelesalesTaskLogMessage.ACTION_EXECUTED_WITH_DESCRIPTION,
-          {
-            actionLabel,
-            description: dto.description,
-          },
-        )
-      : formatLogMessage(TelesalesTaskLogMessage.ACTION_EXECUTED, {
+        TelesalesTaskLogMessage.ACTION_EXECUTED_WITH_DESCRIPTION,
+        {
           actionLabel,
-        });
+          description: dto.description,
+        },
+      )
+      : formatLogMessage(TelesalesTaskLogMessage.ACTION_EXECUTED, {
+        actionLabel,
+      });
 
     await this.logRepository.create({
       taskId: id,
@@ -153,16 +153,16 @@ export class UpdateTelesalesTaskStatusUseCase {
       description,
       metadata: isSchedule
         ? {
-            isSchedule: isSchedule,
-            fromStatusLabel,
-            toStatusLabel,
-            actionLabel,
-          }
+          isSchedule: isSchedule,
+          fromStatusLabel,
+          toStatusLabel,
+          actionLabel,
+        }
         : {
-            fromStatusLabel,
-            toStatusLabel,
-            actionLabel,
-          },
+          fromStatusLabel,
+          toStatusLabel,
+          actionLabel,
+        },
     });
 
     // Schedule các actions tự động nếu activity có scheduledActions trong metadata
@@ -170,58 +170,67 @@ export class UpdateTelesalesTaskStatusUseCase {
     if (activity.metadata?.scheduledActions) {
       const scheduledActions = activity.metadata.scheduledActions.filter(
         (action: ScheduledAction) =>
-          action.isActive !== false && action.type === "time",
+          action.isActive !== false &&
+          (action.type === "time" || action.type === "order_status"),
       );
 
       if (scheduledActions.length > 0) {
         const currentTime = new Date();
-        // Enqueue từng scheduled action với delay tương ứng và lưu vào schedulerMetadata
+        // Enqueue từng scheduled action với delay tương ứng (time) hoặc chỉ lưu metadata (order_status)
         for (const scheduledAction of scheduledActions) {
-          // Type guard: chỉ xử lý time-based actions
-          if (scheduledAction.type !== "time") {
-            continue;
-          }
+          if (scheduledAction.type === "time") {
+            try {
+              // Enqueue và lấy job object để lấy jobId
+              const job = await this.telesaleProducer.enqueueScheduledAction(
+                {
+                  taskId: id,
+                  activityId: activity.id,
+                  actionId: scheduledAction.id,
+                  fromStatusId: activity.toStatusId, // Trạng thái mới sau khi chuyển
+                  targetStatusId: scheduledAction.targetStatusId,
+                  userId: userId,
+                },
+                scheduledAction.delayMs,
+              );
 
-          try {
-            // Enqueue và lấy job object để lấy jobId
-            const job = await this.telesaleProducer.enqueueScheduledAction(
-              {
-                taskId: id,
+              // Lấy jobId từ job object
+              const jobId =
+                job.id?.toString() ||
+                `telesale_scheduled_action:${id}:${activity.id}:${scheduledAction.id}`;
+
+              // Tính toán thời gian sẽ thực hiện (current time + delayMs)
+              const scheduledTime = new Date(
+                currentTime.getTime() + scheduledAction.delayMs,
+              );
+
+              // Lưu vào schedulerMetadata với jobId
+              schedulerMetadata.push({
+                scheduler: scheduledAction.id, // actionId
+                jobId, // Job ID từ BullMQ để có thể cancel sau
+                time: scheduledTime.toISOString(),
+                delayMs: scheduledAction.delayMs,
                 activityId: activity.id,
                 actionId: scheduledAction.id,
-                fromStatusId: activity.toStatusId, // Trạng thái mới sau khi chuyển
+                fromStatusId: activity.toStatusId,
                 targetStatusId: scheduledAction.targetStatusId,
-                userId: userId,
-              },
-              scheduledAction.delayMs,
-            );
-
-            // Lấy jobId từ job object
-            const jobId =
-              job.id?.toString() ||
-              `telesale_scheduled_action:${id}:${activity.id}:${scheduledAction.id}`;
-
-            // Tính toán thời gian sẽ thực hiện (current time + delayMs)
-            const scheduledTime = new Date(
-              currentTime.getTime() + scheduledAction.delayMs,
-            );
-
-            // Lưu vào schedulerMetadata với jobId
+                actionType: scheduledAction.type,
+              });
+            } catch (error: any) {
+              // Log error nhưng không throw để không ảnh hưởng đến việc update status chính
+              console.error(
+                `Failed to schedule action ${scheduledAction.id} for task ${id}: ${error.message}`,
+              );
+            }
+          } else if (scheduledAction.type === "order_status") {
+            // Không enqueue job, chỉ lưu metadata để tracking
             schedulerMetadata.push({
-              scheduler: scheduledAction.id, // actionId
-              jobId, // Job ID từ BullMQ để có thể cancel sau
-              time: scheduledTime.toISOString(),
-              delayMs: scheduledAction.delayMs,
+              scheduler: scheduledAction.id,
               activityId: activity.id,
               actionId: scheduledAction.id,
               fromStatusId: activity.toStatusId,
               targetStatusId: scheduledAction.targetStatusId,
+              actionType: scheduledAction.type,
             });
-          } catch (error: any) {
-            // Log error nhưng không throw để không ảnh hưởng đến việc update status chính
-            console.error(
-              `Failed to schedule action ${scheduledAction.id} for task ${id}: ${error.message}`,
-            );
           }
         }
       }

@@ -26,7 +26,7 @@ export class FacebookPostsService {
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly channelsService: ChannelsService,
-  ) {}
+  ) { }
 
   // ===== Page Posts ==========================================================
   async getPagePosts(
@@ -158,7 +158,6 @@ export class FacebookPostsService {
       return data;
     } catch (error) {
       handleFacebookApiError(error);
-      return null;
     }
   }
 }

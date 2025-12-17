@@ -27,6 +27,7 @@ import { ReportAdSpend } from "src/domains/report/domain/entities/report-ad-spen
 import { TelesalesFlowAssignmentModule } from "src/domains/telesale-flow/telesales-flow-assignment.module";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { TelesalesModule } from "src/domains/telesales/telesales.module";
+import { OrdersModule } from "src/domains/orders/orders.module";
 import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
 import { UsersModule } from "src/domains/users/users.module";
 import { WebhookModule } from "src/domains/webhook/webhook.module";
@@ -115,6 +116,7 @@ import { JobRegistry } from "./registry/job-registry.service";
     ProducersModule,
     TelesalesModule,
     TelesalesFlowAssignmentModule,
+    OrdersModule,
     UsersModule,
     CustomersModule,
   ],

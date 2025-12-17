@@ -64,3 +64,22 @@ export async function getConversationMetadata(
     query,
   })
 }
+
+/**
+ * Lấy inbox preview từ psid (optional - không bắt buộc)
+ */
+export async function getInboxPreview(
+  psid: string,
+  channelId: string,
+): Promise<FacebookConversation | null> {
+  const query = buildQueryParams({
+    psid,
+    conversationType: "inbox",
+    channelId,
+  })
+
+  return await httpRequest(`/conversations/inbox-preview`, {
+    method: "GET",
+    query,
+  })
+}

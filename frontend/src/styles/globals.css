@@ -276,6 +276,34 @@
     display: none;
   }
 
+  /* Custom scrollbar nhỏ hơn - cho WebhookLogsTab */
+  .custom-scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.slate.300') transparent;
+  }
+
+  .custom-scrollbar-thin::-webkit-scrollbar {
+    width: 2px;
+  }
+
+  .custom-scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .custom-scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: theme('colors.slate.300');
+    border-radius: 2px;
+    border: none;
+  }
+
+  .custom-scrollbar-thin::-webkit-scrollbar-thumb:hover {
+    background-color: theme('colors.slate.400');
+  }
+
+  .custom-scrollbar-thin::-webkit-scrollbar-button {
+    display: none;
+  }
+
   .custom-placeholder::placeholder {
     font-size: 0.8rem;
     line-height: none;

@@ -1,29 +1,27 @@
-import { Injectable, Logger, NotFoundException, Inject } from "@nestjs/common";
 import { InjectQueue } from "@nestjs/bullmq";
+import { Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { Queue } from "bullmq";
-import { QUEUES } from "src/shared/value-objects/queue.constants";
-import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
-import {
-  TelesalesTaskRepositoryToken,
-  TelesalesTaskLogRepositoryToken,
-} from "src/shared/tokens/di.tokens";
-import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
-import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
-import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
-import { FindTelesalesTaskByIdUseCase } from "./find-telesales-task-by-id.usecase";
-import { FindTelesalesTaskActivityByIdUseCase } from "./find-telesales-task-activity-by-id.usecase";
-import { DeleteScheduledActionFromMetadataUseCase } from "./delete-scheduled-action-from-metadata.usecase";
-import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "./update-telesales-task-status-by-scheduler.usecase";
-import { CreateScheduledActionLogUseCase } from "./create-scheduled-action-log.usecase";
-import { CreateFollowUpTelesalesTaskUseCase } from "./create-follow-up-telesales-task.usecase";
-import { ExecuteScheduledActionImmediatelyDto } from "../dto/execute-scheduled-action-immediately.dto";
-import { ScheduledActionMetadata } from "../../domain/entities/telesales-task.entity";
 import { TelesaleScheduledActionJob } from "src/interfaces/queue/interfaces/telesale-jobs";
+import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
+import {
+  TelesalesTaskLogRepositoryToken,
+  TelesalesTaskRepositoryToken,
+} from "src/shared/tokens/di.tokens";
+import { QUEUES } from "src/shared/value-objects/queue.constants";
 import {
   TelesalesTaskLogMessage,
   formatLogMessage,
 } from "../../constants/telesales-task-log-messages.constants";
-import { TimeBasedScheduledAction } from "../../domain/entities/telesales-task-activity.entity";
+import { ScheduledActionMetadata, TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
+import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
+import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
+import { ExecuteScheduledActionImmediatelyDto } from "../dto/execute-scheduled-action-immediately.dto";
+import { CreateFollowUpTelesalesTaskUseCase } from "./create-follow-up-telesales-task.usecase";
+import { CreateScheduledActionLogUseCase } from "./create-scheduled-action-log.usecase";
+import { DeleteScheduledActionFromMetadataUseCase } from "./delete-scheduled-action-from-metadata.usecase";
+import { FindTelesalesTaskActivityByIdUseCase } from "./find-telesales-task-activity-by-id.usecase";
+import { FindTelesalesTaskByIdUseCase } from "./find-telesales-task-by-id.usecase";
+import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "./update-telesales-task-status-by-scheduler.usecase";
 
 @Injectable()
 export class ExecuteScheduledActionImmediatelyUseCase {
@@ -44,7 +42,7 @@ export class ExecuteScheduledActionImmediatelyUseCase {
     private readonly updateTaskStatusBySchedulerUseCase: UpdateTelesalesTaskStatusBySchedulerUseCase,
     private readonly createScheduledActionLogUseCase: CreateScheduledActionLogUseCase,
     private readonly createFollowUpTaskUseCase: CreateFollowUpTelesalesTaskUseCase,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Thực thi scheduled action ngay lập tức
@@ -122,7 +120,7 @@ export class ExecuteScheduledActionImmediatelyUseCase {
 
     // 5. Kiểm tra điều kiện requireStatusUnchanged (chỉ áp dụng cho time-based actions)
     if (scheduledActionConfig.type === "time") {
-      const timeBasedAction = scheduledActionConfig as TimeBasedScheduledAction;
+      const timeBasedAction = scheduledActionConfig;
       const requireStatusUnchanged =
         timeBasedAction.conditions?.requireStatusUnchanged !== false; // Mặc định true
 

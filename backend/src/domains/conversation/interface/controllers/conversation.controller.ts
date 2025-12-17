@@ -24,6 +24,7 @@ import { ConversationEntity } from "../../domain/entities/conversation.entity";
 import { ConversationMetadataResponseDto } from "../../application/dtos/conversation-metadata-response.dto";
 import { GetConversationsSearchDto } from "../../application/dtos/get-conversations-search.dto";
 import { AssignConversationDto } from "src/domains/facebook-domain/facebook-conversations/application/dto/assign-conversation.dto";
+import { GetConversationByPsidUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/get-conversation-by-psid.usecase";
 
 /**
  * Controller quản lý conversations
@@ -39,7 +40,8 @@ export class ConversationController {
     private readonly searchConversationsUseCase: SearchConversationsUseCase,
     private readonly assignConversationUseCase: AssignConversationUseCase,
     private readonly unassignConversationUseCase: UnassignConversationUseCase,
-  ) {}
+    private readonly getConversationByPsidUseCase: GetConversationByPsidUseCase,
+  ) { }
 
   /**
    * Tìm kiếm conversations
@@ -51,6 +53,23 @@ export class ConversationController {
     @Body() body: GetConversationsSearchDto,
   ): Promise<PaginatedResult<ConversationEntity>> {
     return this.searchConversationsUseCase.execute(userId, body);
+  }
+
+  /**
+   * Lấy inbox preview từ PSID (optional - không bắt buộc)
+   * GET /conversations/inbox-preview?psid=xxx&channelId=xxx
+   * Phải đặt trước route :id để tránh conflict
+   */
+  @Get("inbox-preview")
+  async getInboxPreview(
+    @Query("psid") psid: string,
+    @Query("channelId") channelId: string,
+  ): Promise<ConversationEntity | null> {
+    return this.getConversationByPsidUseCase.execute({
+      psid,
+      channelId,
+      conversationType: "inbox",
+    });
   }
 
   /**
