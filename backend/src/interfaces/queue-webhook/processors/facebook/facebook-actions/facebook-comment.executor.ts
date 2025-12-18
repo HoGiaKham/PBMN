@@ -11,9 +11,9 @@ import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
 import { IConversationRepository } from "src/domains/conversation/domain/repositories/conversation.repository.interface";
 import { CreateOrUpdateCommentFromWebhookUseCase } from "src/domains/facebook-domain/facebook-comments/application/use-cases/create-or-update-comment-from-webhook.usecase";
+import { GetCommentByCommentIdUseCase } from "src/domains/facebook-domain/facebook-comments/application/use-cases/get-comment-by-comment-id.usecase";
 import { GetConversationByPsidUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/get-conversation-by-psid.usecase";
 import { UpsertConversationUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/upsert-conversation.usecase";
-import { MessageEntity } from "src/domains/message/domain/entities/message.entity";
 import { IMessageRepository } from "src/domains/message/domain/repositories/message.repository.interface";
 import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/webhook-action-result.type";
 import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
@@ -40,6 +40,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
     private readonly messageRepository: IMessageRepository,
     private readonly getConversationByPsidUseCase: GetConversationByPsidUseCase,
     private readonly createOrUpdateCommentFromWebhookUseCase: CreateOrUpdateCommentFromWebhookUseCase,
+    private readonly getCommentByCommentIdUseCase: GetCommentByCommentIdUseCase,
     private readonly upsertConversationUseCase: UpsertConversationUseCase,
     private readonly telesaleProducer: TelesaleProducer,
   ) { }
@@ -142,12 +143,58 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
       const isPageComment = Boolean(fromId && entryId && fromId.toString() === entryId.toString());
 
       const direction: "inbound" | "outbound" = isPageComment ? "outbound" : "inbound";
-      const psid = isPageComment ? undefined : fromId;
-      const conversationId = `${psid}_${postId}`; // Unique vì psid chỉ comment trên duy nhất 1 post. nếu customer comment post khác thì tạo conversation khác
+
+      // Khởi tạo psid và conversationId với logic cơ bản
+      let psid: string | undefined = isPageComment ? undefined : fromId;
+      let conversationId: string = `${psid || ""}_${postId}`;
+
+      // Nếu là page comment, tìm parent comment để lấy psid và postId từ comment gốc
+      if (isPageComment) {
+        if (!parentId) {
+          throw new Error(
+            `Cannot determine psid for page comment ${commentId}: missing parentId`,
+          );
+        }
+
+        const parentComment = await this.getCommentByCommentIdUseCase.execute(parentId);
+
+        if (!parentComment) {
+          throw new Error(
+            `Cannot determine psid for page comment ${commentId}: parent comment ${parentId} not found`,
+          );
+        }
+
+        // Nếu parent comment cũng là từ page, không thể xác định psid
+        if (parentComment.fromId === entryId.toString()) {
+          throw new Error(
+            `Cannot determine psid for page comment ${commentId}: parent comment ${parentId} is also from page ${entryId}`,
+          );
+        }
+
+        // Cập nhật psid và conversationId từ parent comment
+        psid = parentComment.fromId;
+        conversationId = `${psid}_${parentComment.postId}`;
+      }
+
+      // Validation cuối cùng: psid và conversationId phải có giá trị hợp lệ
+      if (!psid || psid.trim() === "") {
+        throw new Error(
+          `Invalid psid for comment ${commentId}: psid is required but was empty or undefined`,
+        );
+      }
+
+      if (!conversationId || conversationId.trim() === "") {
+        throw new Error(
+          `Invalid conversationId for comment ${commentId}: conversationId is required but was empty or undefined`,
+        );
+      }
+
+      // Sau validation, psid chắc chắn là string hợp lệ
+      const validPsid: string = psid;
 
       // Tìm conversation hiện có để lấy phone numbers
       const conversation = await this.getConversationByPsidUseCase.execute({
-        psid: psid,
+        psid: validPsid,
         conversationId: conversationId,
         channelId: channel.id,
         conversationType: "comment",
@@ -159,12 +206,10 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
         direction,
         conversation,
       );
-      
-      console.log(phoneData);
 
-      await this.upsertConversationUseCase.execute({
+      const updatedConversation = await this.upsertConversationUseCase.execute({
         conversationId: conversationId,
-        psid: psid,
+        psid: validPsid,
         userName: fromName,
         snippet: message ?? "",
         unreadCount: direction === "inbound" ? 1 : 0,
@@ -180,53 +225,51 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
           createdTime: createdTime,
         }],
         phoneNumbers: phoneData.mergedPhoneNumbers,
-      }); 
-
-      const updatedConversation = await this.conversationRepository.findOne({
-        conversationId,
-        channelId: channel.id,
       });
 
-      let savedMessage: MessageEntity | null = null;
-
-      if (updatedConversation) {
-        savedMessage = await this.messageRepository.upsertMessage({
-          messageId: commentId,
-          conversationId: updatedConversation.id,
-          channelId: channel.id,
-          senderPsid: fromId ?? psid,
-          senderName: fromName,
-          message: message ?? null,
-          sentAt: createdTime,
-          direction,
-          fromInternal: false,
-        });
-
-        // Enqueue telesale task nếu có phone numbers mới
-        if (direction === "inbound" && phoneData.hasNewPhones) {
-          await this.enqueueTelesaleTaskIfNeeded(
-            commentId,
-            channel,
-            conversationId,
-            psid,
-            fromName,
-            message,
-            createdTime,
-            webhookLogId,
-            phoneData,
-          );
-        }
-
-        this.sendSocketNotifications(
-          channel.id,
-          savedMessage ?? {
-            ...comment,
-            direction,
-          },
-          updatedConversation,
-          direction === "outbound",
+      // Validate conversationId và channelId khớp với yêu cầu
+      if (updatedConversation.conversationId !== conversationId || updatedConversation.channelId !== channel.id) {
+        throw new Error(
+          `Conversation mismatch: expected conversationId=${conversationId}, channelId=${channel.id}, but got conversationId=${updatedConversation.conversationId}, channelId=${updatedConversation.channelId}`,
         );
       }
+
+      const savedMessage = await this.messageRepository.upsertMessage({
+        messageId: commentId,
+        conversationId: updatedConversation.id,
+        channelId: channel.id,
+        senderPsid: fromId,
+        senderName: fromName,
+        message: message ?? null,
+        sentAt: createdTime,
+        direction,
+        fromInternal: false,
+      });
+
+      // Enqueue telesale task nếu có phone numbers mới
+      if (direction === "inbound" && phoneData.hasNewPhones) {
+        await this.enqueueTelesaleTaskIfNeeded(
+          commentId,
+          channel,
+          conversationId,
+          validPsid,
+          fromName,
+          message,
+          createdTime,
+          webhookLogId,
+          phoneData,
+        );
+      }
+
+      this.sendSocketNotifications(
+        channel.id,
+        savedMessage ?? {
+          ...comment,
+          direction,
+        },
+        updatedConversation,
+        direction === "outbound",
+      );
 
       return {
         success: true,

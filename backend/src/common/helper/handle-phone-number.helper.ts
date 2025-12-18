@@ -79,8 +79,11 @@ const PHONE_PATTERNS = [
   // National format with common spacing patterns
   /0[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // 0xxx xxx xxx
   /0[0-9]{2}\s[0-9]{3}\s[0-9]{4}/g, // 0xx xxx xxxx (e.g., "083 687 1535")
+  /0[0-9]{2}\s[0-9]{6}/g, // 0xx xxxxxx (e.g., "038 851630")
   /0[0-9]{3}\s[0-9]{3}\s[0-9]{4}/g, // 0xxx xxx xxxx
   /0\d{3,4}\s\d{6}/g, // 0xxx xxxxxx or 0xxxx xxxxxx (e.g., "0989 215799")
+  // NEW pattern for mixed separators (0xx xxx xxx format) - with negative lookahead to avoid matching partial 10-digit numbers
+  /0[0-9]{2}\s[0-9]{3}\s[0-9]{3}(?![0-9])/g, // 0xx xxx xxx (e.g., "038 851 630", not followed by digit to avoid matching "083 687 153" in "083 687 1535")
   
   // Patterns with flexible spaces - match digits with spaces anywhere (but not newlines)
   // These patterns handle irregular spacing and user input errors
@@ -96,9 +99,9 @@ const PHONE_PATTERNS = [
   // Negative lookahead: not followed by space/tab+digit or digit (to prevent over-matching)
   /0(?:[ \t]*\d){9,10}(?![ \t]*\d)(?!\d)/g, // 0 followed by 9-10 digits with flexible spacing, not followed by more digits
   
-  // Patterns with dots or dashes
-  /0[0-9]{1,2}[-.][0-9]{3}[-.][0-9]{3}[-.][0-9]{3,4}/g, // 0.987.654.321 or 0-987-654-321
-  /0[-.][0-9]{3}[-.][0-9]{3}[-.][0-9]{3,4}/g, // 0.987.654.321 (starting with 0.)
+  // Patterns with dots, dashes, or underscores (before normalization)
+  /0[0-9]{1,2}[-._][0-9]{3}[-._][0-9]{3}[-._][0-9]{3,4}/g, // 0.987.654.321 or 0-987-654-321 or 0_987_654_321
+  /0[-._][0-9]{3}[-._][0-9]{3}[-._][0-9]{3,4}/g, // 0.987.654.321 (starting with 0.)
   
   // Numbers without prefix, with specific spacing
   /[3-9][0-9]{2}\s[0-9]{3}\s[0-9]{3,4}/g, // xxx xxx xxx hoặc xxx xxx xxxx (có khoảng trắng, không có prefix)
@@ -113,8 +116,8 @@ type PhoneFormatPair = {
 };
 
 function sanitizePhoneCandidate(candidate: string): string {
-  // Remove leading dot and spaces, then remove all spaces, dots, and dashes
-  return candidate.replace(/^\.\s*/, "").replace(/[\s\-.]/g, "");
+  // Remove leading dot and spaces, then remove all spaces, dots, dashes, asterisks, and underscores
+  return candidate.replace(/^\.\s*/, "").replace(/[\s\-.*_]/g, "");
 }
 
 function derivePhoneFormats(candidate: string): PhoneFormatPair {
@@ -260,12 +263,19 @@ export function extractPhoneNumbersWithVariants(text: string): {
 
   const working: PhoneNumberVariants = [];
 
-  // Normalize text: replace dot before numbers with space to help patterns match
+  // Normalize text: replace dot, asterisk, dash, and underscore before numbers with space to help patterns match
   // e.g., "dt .0989 215799" -> "dt  0989 215799" (patterns can now match "0989 215799")
+  // e.g., "038*851630" -> "038 851630" (patterns can now match "038 851630")
+  // e.g., "038-851.630" -> "038 851 630" (patterns can now match "038 851 630")
+  // e.g., "038_851 630" -> "038 851 630" (patterns can now match "038 851 630")
   // Important: replace ".0" or ". 0" with " 0" to preserve the leading zero
-  // Note: We keep original text for raw format, but normalize dots for better pattern matching
+  // Note: We keep original text for raw format, but normalize separators for better pattern matching
   // Patterns with \s+ will handle multiple spaces flexibly
-  const normalizedText = text.replace(/\.\s*0/g, " 0").replace(/\.\s*(\d)/g, " $1");
+  const normalizedText = text
+    .replace(/\.\s*0/g, " 0")
+    .replace(/\.\s*(\d)/g, " $1")
+    .replace(/\*\s*(\d)/g, " $1")
+    .replace(/[-_]\s*(\d)/g, " $1");
 
   PHONE_PATTERNS.forEach((pattern) => {
     const matches = normalizedText.match(pattern);

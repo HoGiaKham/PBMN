@@ -32,7 +32,7 @@ export interface VTPCreateOrderResponse {
 
 @Injectable()
 export class CreateOrderUseCase {
-  constructor(private client: ViettelPostClient) {}
+  constructor(private client: ViettelPostClient) { }
 
   async execute(input: CreateOrderDto): Promise<ShipmentResult> {
     if (!input.providerMetadata?.token) {
@@ -60,8 +60,6 @@ export class CreateOrderUseCase {
       payload,
       token,
     )) as VTPCreateOrderResponse;
-
-    console.log("response", response);
 
     // Check response success
     if (

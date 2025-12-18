@@ -101,6 +101,86 @@ const testCases: TestCase[] = [
     expectedPhones: ["+84987654321"],
     description: "Phone with dashes",
   },
+  {
+    input: "038*851630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with asterisk separator",
+  },
+  {
+    input: "Số: 038*851630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with asterisk in context",
+  },
+  {
+    input: "038-851.630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with dash and dot mixed",
+  },
+  {
+    input: "038_851_630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with underscores",
+  },
+  {
+    input: "038-851 630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with dash and space mixed",
+  },
+  {
+    input: "038.851-630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with dot and dash mixed",
+  },
+  {
+    input: "038_851.630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with underscore and dot mixed",
+  },
+  {
+    input: "038-851_630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with dash and underscore mixed",
+  },
+  {
+    input: "038 851-630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with space and dash mixed",
+  },
+  {
+    input: "038.851 630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with dot and space mixed",
+  },
+  {
+    input: "038_851 630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with underscore and space mixed",
+  },
+  {
+    input: "038-851.630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with dash and dot all mixed (9 digits)",
+  },
+  {
+    input: "038_851-630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with underscore and dash all mixed (9 digits)",
+  },
+  {
+    input: "0987-654.321",
+    expectedPhones: ["+84987654321"],
+    description: "10-digit phone with dash and dot mixed",
+  },
+  {
+    input: "Số: 038-851.630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with dash and dot in context",
+  },
+  {
+    input: "Liên hệ: 038_851 630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with underscore and space in context",
+  },
 
   // Multiple phones in one message
   {

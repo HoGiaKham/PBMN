@@ -14,7 +14,7 @@ export class CreateOrderUseCase {
     private client: GHTKClient,
     @Inject(IntegrationConfigRepositoryToken)
     private integrationConfigRepository: IIntegrationConfigRepository,
-  ) {}
+  ) { }
 
   /**
    * Response từ API GHTK khi tạo đơn hàng thành công
@@ -77,8 +77,6 @@ export class CreateOrderUseCase {
       body: payload,
       metadata: { token, partnerCode },
     });
-
-    console.log("response", response);
 
     if (response.success && response.order?.tracking_id) {
       return {

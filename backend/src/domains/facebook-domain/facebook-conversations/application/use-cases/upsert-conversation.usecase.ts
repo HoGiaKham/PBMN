@@ -34,7 +34,7 @@ export class UpsertConversationUseCase {
       createdTime: Date;
     }[];
     phoneNumbers?: PhoneNumberVariants;
-  }): Promise<void> {
+  }): Promise<ConversationEntity> {
     const existing = await this.conversationRepo.findOne({
       where: {
         conversationId: data.conversationId,
@@ -62,8 +62,21 @@ export class UpsertConversationUseCase {
           ...(data.phoneNumbers && { phoneNumbers: data.phoneNumbers }),
         },
       );
+
+      // Reload entity sau khi update để có dữ liệu mới nhất
+      const updated = await this.conversationRepo.findOne({
+        where: { id: existing.id },
+      });
+
+      if (!updated) {
+        throw new Error(
+          `Failed to reload conversation after update: ${existing.id}`,
+        );
+      }
+
+      return updated;
     } else {
-      await this.conversationRepo.insert({
+      const insertResult = await this.conversationRepo.insert({
         conversationId: data.conversationId,
         psid: data.psid,
         userName: data.userName,
@@ -77,6 +90,19 @@ export class UpsertConversationUseCase {
         referral: data.referral, 
         phoneNumbers: data.phoneNumbers,
       });
+
+      // Query lại để lấy entity đã insert
+      const inserted = await this.conversationRepo.findOne({
+        where: { id: insertResult.identifiers[0].id },
+      });
+
+      if (!inserted) {
+        throw new Error(
+          `Failed to find conversation after insert: ${insertResult.identifiers[0].id}`,
+        );
+      }
+
+      return inserted;
     }
   }
 }
