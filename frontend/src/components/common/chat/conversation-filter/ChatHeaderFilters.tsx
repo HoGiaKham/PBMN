@@ -4,8 +4,9 @@ import type { ConversationsContextValue } from "@/context/ConversationsContext"
 import ConversationTimeFilter from "@/components/common/chat/conversation-filter/ConversationTimeFilter"
 import ConversationTagsFilter from "@/components/common/chat/conversation-tag/ConversationTagsFilter"
 import ConversationAdIdFilter from "@/components/common/chat/conversation-filter/ConversationAdIdFilter"
+import ConversationTypeFilter from "@/components/common/chat/conversation-filter/ConversationTypeFilter"
+import ConversationQuickFilters from "@/components/common/chat/conversation-filter/ConversationQuickFilters"
 import { useCallback, useContext, useMemo } from "react"
-import { LuPhone, LuPhoneMissed, LuView, LuBell } from "react-icons/lu"
 import clsx from "clsx"
 import { ConversationsContext } from "@/context/ConversationsContext"
 
@@ -22,25 +23,18 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
   // Lấy danh sách adIds hiện tại từ filters
   const currentAdIds = useMemo(() => (filters.adIds || []) as string[], [filters.adIds])
 
-  const handleFilterUnread = useCallback(() => {
-    if (!context) return
-    updateFilters({ unread: filters.unread ? undefined : true })
-  }, [context, filters?.unread, updateFilters])
-
-  const handleFilterHasPhone = useCallback(() => {
-    if (!context) return
-    updateFilters({ hasPhone: filters.hasPhone === true ? undefined : true })
-  }, [context, filters?.hasPhone, updateFilters])
-
-  const handleFilterNoPhone = useCallback(() => {
-    if (!context) return
-    updateFilters({ hasPhone: filters.hasPhone === false ? undefined : false })
-  }, [context, filters?.hasPhone, updateFilters])
-
-  const handleFilterReadByMe = useCallback(() => {
-    if (!context) return
-    updateFilters({ readByMe: filters.readByMe ? undefined : true })
-  }, [context, filters?.readByMe, updateFilters])
+  const handleQuickFiltersChange = useCallback(
+    (updates: {
+      unread?: boolean | undefined
+      hasPhone?: boolean | undefined
+      readByMe?: boolean | undefined
+      assignedToMe?: boolean | undefined
+    }) => {
+      if (!context) return
+      updateFilters(updates)
+    },
+    [context, updateFilters],
+  )
 
   const handleTimeRangeChange = useCallback(
     (preset: any, from: Date | null, to: Date | null) => {
@@ -66,87 +60,32 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
     [context, updateFilters],
   )
 
+  const handleConversationTypeChange = useCallback(
+    (conversationType: "inbox" | "comment" | undefined) => {
+      if (!context) return
+      updateFilters({ conversationType })
+    },
+    [context, updateFilters],
+  )
+
   // Early return sau khi đã gọi tất cả hooks
   if (!context) {
     return null
   }
 
   return (
-    <div className="flex items-center gap-2">
-      {/* Nút tin nhắn chưa đọc */}
-      <div className="relative group">
-        <button
-          onClick={handleFilterUnread}
-          className={clsx(
-            "w-[38px] h-[38px] border rounded-md flex items-center justify-center transition-colors",
-            filters.unread
-              ? "bg-blue-100 text-blue-900 border-blue-200 hover:bg-blue-200"
-              : "bg-white text-slate-700 border-line hover:bg-slate-50",
-          )}
-        >
-          <LuBell className="w-[18px] h-[18px]" />
-        </button>
-        <p className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-slate-900 text-white text-[0.75rem] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
-          {filters.unread ? "Hiển thị tất cả" : "Chỉ hiện chưa đọc"}
-        </p>
-      </div>
-
-      {/* Nút hội thoại có phone */}
-      <div className="relative group">
-        <button
-          onClick={handleFilterHasPhone}
-          className={clsx(
-            "w-[38px] h-[38px] border rounded-md flex items-center justify-center transition-colors",
-            filters.hasPhone === true
-              ? "bg-blue-100 text-blue-900 border-blue-200 hover:bg-blue-200"
-              : "bg-white text-slate-700 border-line hover:bg-slate-50",
-          )}
-        >
-          <LuPhone className="w-[18px] h-[18px]" />
-        </button>
-        <p className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-slate-900 text-white text-[0.75rem] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
-          {filters.hasPhone === true ? "Hiển thị tất cả" : "Chỉ có số điện thoại"}
-        </p>
-      </div>
-
-      {/* Nút không có phone */}
-      <div className="relative group">
-        <button
-          onClick={handleFilterNoPhone}
-          className={clsx(
-            "w-[38px] h-[38px] border rounded-md flex items-center justify-center transition-colors",
-            filters.hasPhone === false
-              ? "bg-blue-100 text-blue-900 border-blue-200 hover:bg-blue-200"
-              : "bg-white text-slate-700 border-line hover:bg-slate-50",
-          )}
-        >
-          <LuPhoneMissed className="w-[18px] h-[18px]" />
-        </button>
-        <p className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-slate-900 text-white text-[0.75rem] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
-          {filters.hasPhone === false ? "Hiển thị tất cả" : "Không có số điện thoại"}
-        </p>
-      </div>
-
-      {/* Nút tin nhắn tôi đã xem */}
-      <div className="relative group">
-        <button
-          onClick={handleFilterReadByMe}
-          className={clsx(
-            "w-[38px] h-[38px] border rounded-md flex items-center justify-center transition-colors",
-            filters.readByMe
-              ? "bg-blue-100 text-blue-900 border-blue-200 hover:bg-blue-200"
-              : "bg-white text-slate-700 border-line hover:bg-slate-50",
-          )}
-        >
-          <LuView className="w-[18px] h-[18px]" />
-        </button>
-        <p className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-slate-900 text-white text-[0.75rem] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
-          {filters.readByMe ? "Hiển thị tất cả" : "Tin nhắn tôi đã xem"}
-        </p>
-      </div>
+    <div className="flex items-center gap-2 relative z-[999]">
+      {/* Bộ lọc nhanh (gộp unread, hasPhone, readByMe, assignedToMe) */}
+      <ConversationQuickFilters filters={filters} onFilterChange={handleQuickFiltersChange} />
 
       {/* Bộ lọc theo Ad ID */}
       <ConversationAdIdFilter selectedAdIds={currentAdIds} onAdIdsChange={handleAdIdsChange} />
+
+      {/* Bộ lọc theo loại hội thoại */}
+      <ConversationTypeFilter
+        selectedType={filters.conversationType || null}
+        onTypeChange={handleConversationTypeChange}
+      />
 
       {/* Bộ lọc theo thời gian */}
       <ConversationTimeFilter

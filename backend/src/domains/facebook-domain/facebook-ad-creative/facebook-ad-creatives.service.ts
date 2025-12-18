@@ -12,7 +12,7 @@ import {
   FacebookAdCreative,
   FacebookResponse,
 } from "src/domains/facebook-domain/facebook/types";
-import { NotificationService } from "src/domains/notifications/notifications.service";
+import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { ListFacebookCreativesParams } from "./dto";
 import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
@@ -32,7 +32,7 @@ export class FacebookAdCreativesService {
   private readonly logger = new Logger(FacebookAdCreativesService.name);
 
   constructor(
-    private readonly notificationService: NotificationService,
+    private readonly notifyUserUseCase: NotifyUserUseCase,
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
     private readonly fbAdAccountsService: FacebookAdAccountsService,

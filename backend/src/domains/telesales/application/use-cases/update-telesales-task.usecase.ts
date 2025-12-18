@@ -5,7 +5,7 @@ import {
   TelesalesTaskLogRepositoryToken,
   TelesalesTaskRepositoryToken,
 } from "src/shared/tokens/di.tokens";
-import { TelesalesTaskLogMessage } from "../../constants/telesales-task-log-messages.constants";
+import { TelesalesTaskLogMessage } from "../shared/constants/telesales-task-log-messages.constants";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
 import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";

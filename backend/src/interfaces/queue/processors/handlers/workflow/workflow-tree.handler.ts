@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { FlowProducer, Job } from "bullmq";
-import { AdChannelsService } from "src/domains/channels/ad-channels.service";
+import { GetAdChannelsForAutomationUseCase } from "src/domains/channels/application/use-cases/get-ad-channels-for-automation.usecase";
 import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
 import { WorkflowProducer } from "src/interfaces/queue/producers/workflow.producer";
 import { JOBS } from "src/shared/value-objects/queue.constants";
@@ -18,7 +18,7 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
   constructor(
     private readonly workflowProducer: WorkflowProducer,
     private readonly flowProducer: FlowProducer,
-    private readonly adChannelService: AdChannelsService,
+    private readonly getAdChannelsForAutomationUseCase: GetAdChannelsForAutomationUseCase,
     private readonly logs: WorkflowLogsService,
   ) {}
 
@@ -34,7 +34,7 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
     if (!node?.id) return { ok: false, reason: "No root node id" };
 
     // Lấy danh sách tài khoản chạy quảng cáo theo workflowId
-    const adChannels = await this.adChannelService.getAllForAutomation({
+    const adChannels = await this.getAdChannelsForAutomationUseCase.execute({
       workflowId,
       isActive: true,
     });

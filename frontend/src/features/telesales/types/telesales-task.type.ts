@@ -54,6 +54,8 @@ export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {
   adsUser?: User | null
   statusId?: string | null
   status?: TelesalesTaskStatus | null
+  previousStatusId?: string | null
+  previousStatus?: TelesalesTaskStatus | null
   actionId?: string | null
   action?: TelesalesTaskAction | null
   isPendingInteraction?: boolean

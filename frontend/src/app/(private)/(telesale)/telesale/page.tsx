@@ -9,7 +9,8 @@ import ModalCustomer from "./components/ModalCustomer"
 import ModalNote from "./components/ModalNote"
 import ModalOrder from "./components/ModalOrder"
 import ModalTask from "./components/ModalTask"
-import TaskLogsModal from "./components/task-table/TaskLogsModal"
+import ModalTaskLog from "./components/ModalTaskLog"
+import RecentActivitiesButton from "./components/RecentActivitiesButton"
 import TelesaleHeaderSearch from "./components/TelesaleHeaderSearch"
 import TelesalesTaskTable from "./components/TelesalesTaskTable"
 import { TelesalesModalsProvider, useTelesalesModals } from "./contexts/TelesalesModalsContext"
@@ -129,14 +130,8 @@ function TelesalePageContent() {
 
           {/* Right side: Actions */}
           <div className="flex items-center gap-3">
-            {/* Create Task Button */}
-            <button
-              type="button"
-              tabIndex={-1}
-              className="outline-none flex items-center gap-1.5 px-3 py-2 border border-line bg-white text-slate-800 rounded-df transition-colors font-semibold shadow-sm text-[0.8rem]"
-            >
-              <span>Hoạt động gần đây</span>
-            </button>
+            {/* Recent Activities Button */}
+            <RecentActivitiesButton />
             <button
               type="button"
               tabIndex={-1}
@@ -172,7 +167,7 @@ function TelesalePageContent() {
       <ModalNote />
 
       {/* Task Logs Modal */}
-      <TaskLogsModal />
+      <ModalTaskLog />
     </div>
   )
 }

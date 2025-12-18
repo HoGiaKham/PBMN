@@ -4,7 +4,7 @@ import { BaseRepository } from "src/common/base/base.repository";
 import { buildPhoneSearchVariants } from "src/common/helper/handle-phone-number.helper";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { Repository } from "typeorm";
-import { GetConversationsSearchDto } from "../../application/dtos/get-conversations-search.dto";
+import { GetConversationsSearchDto } from "../../application/dto/get-conversations-search.dto";
 import { ConversationEntity } from "../entities/conversation.entity";
 import { IConversationRepository } from "./conversation.repository.interface";
 
@@ -82,6 +82,8 @@ export class ConversationRepository
       fromDate,
       toDate,
       adIds,
+      conversationType,
+      assignedToMe,
     } = query;
 
     const qb = this.repository
@@ -184,6 +186,16 @@ export class ConversationRepository
         `(c.referral IS NOT NULL AND jsonb_typeof(c.referral::jsonb) = 'array' AND EXISTS (SELECT 1 FROM jsonb_array_elements(c.referral::jsonb) AS ref_elem WHERE ref_elem->>'adId' IN (:...adIds)))`,
         { adIds },
       );
+    }
+
+    // Xử lý filter theo conversationType
+    if (conversationType) {
+      qb.andWhere("c.conversation_type = :conversationType", { conversationType });
+    }
+
+    // Xử lý filter assignedToMe
+    if (assignedToMe === true) {
+      qb.andWhere("c.assigned_user_id = :userId", { userId });
     }
 
     // Optimized sorting

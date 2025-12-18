@@ -26,4 +26,9 @@ export interface TelesalesTaskLog {
     label: string
     code?: string | null
   } | null
+  task?: {
+    id: string
+    customerName?: string | null
+    phone?: string | null
+  } | null
 }

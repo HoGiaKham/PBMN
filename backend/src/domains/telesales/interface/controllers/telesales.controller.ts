@@ -20,6 +20,8 @@ import { LookupTelesalesTaskUseCase } from "../../application/use-cases/lookup-t
 import { GetTelesalesUserSettingsUseCase } from "../../application/use-cases/get-telesales-user-settings.usecase";
 import { GetTelesalesTaskStatisticsUseCase } from "../../application/use-cases/get-telesales-task-statistics.usecase";
 import { ExecuteScheduledActionImmediatelyUseCase } from "../../application/use-cases/execute-scheduled-action-immediately.usecase";
+import { RevertTelesalesTaskToPreviousStatusUseCase } from "../../application/use-cases/revert-telesales-task-to-previous-status.usecase";
+import { FindUserRecentActivitiesUseCase } from "../../application/use-cases/find-user-recent-activities.usecase";
 import { SearchTelesalesTaskDto } from "../../application/dto/search-telesales-task.dto";
 import { CreateTelesalesTaskDto } from "../../application/dto/create-telesales-task.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
@@ -48,6 +50,8 @@ export class TelesalesController {
     private readonly userSettingsUseCase: GetTelesalesUserSettingsUseCase,
     private readonly taskStatisticsUseCase: GetTelesalesTaskStatisticsUseCase,
     private readonly executeScheduledActionImmediatelyUseCase: ExecuteScheduledActionImmediatelyUseCase,
+    private readonly revertToPreviousStatusUseCase: RevertTelesalesTaskToPreviousStatusUseCase,
+    private readonly findUserRecentActivitiesUseCase: FindUserRecentActivitiesUseCase,
   ) {}
 
   /**
@@ -84,6 +88,20 @@ export class TelesalesController {
     @CurrentUserId() userId: string,
   ): Promise<TelesalesUserSettingsResponseDto> {
     return this.userSettingsUseCase.execute(userId);
+  }
+
+  /**
+   * Lấy hoạt động gần đây của user hiện tại
+   * GET /telesales/recent-activities
+   * Phải đặt trước route :id để tránh conflict
+   */
+  @Get("recent-activities")
+  async getRecentActivities(
+    @CurrentUserId() userId: string,
+    @Query("limit") limit?: string,
+  ) {
+    const limitNumber = limit ? parseInt(limit, 10) : 20;
+    return this.findUserRecentActivitiesUseCase.execute(userId, limitNumber);
   }
 
   /**
@@ -178,5 +196,17 @@ export class TelesalesController {
       { ...dto, taskId },
       userId,
     );
+  }
+
+  /**
+   * Back về trạng thái trước đó
+   * POST /telesales/:id/revert-status
+   */
+  @Post(":id/revert-status")
+  async revertToPreviousStatus(
+    @Param("id") taskId: string,
+    @CurrentUserId() userId: string,
+  ): Promise<TelesalesTaskEntity> {
+    return this.revertToPreviousStatusUseCase.execute(taskId, userId);
   }
 }

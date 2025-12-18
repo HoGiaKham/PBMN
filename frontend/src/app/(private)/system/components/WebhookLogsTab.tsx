@@ -8,7 +8,7 @@ import { formatDate, queryClientParams } from "@/lib/server"
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query"
 import clsx from "clsx"
 import { useEffect, useRef, useState, type FormEvent } from "react"
-import { TbCopy, TbCheck } from "react-icons/tb"
+import { TbCopy, TbCheck, TbClock } from "react-icons/tb"
 import { LuSearch, LuRefreshCw } from "react-icons/lu"
 import { showToast } from "@/components/common/ToastMessage"
 
@@ -243,6 +243,18 @@ export default function WebhookLogsTab() {
     }
   }
 
+  // Tính thời gian xử lý (ms)
+  const getProcessingDuration = (createdAt: string, updatedAt: string): number => {
+    const created = new Date(createdAt).getTime()
+    const updated = new Date(updatedAt).getTime()
+    return updated - created
+  }
+
+  // Format duration thành giây
+  const formatDuration = (ms: number): string => {
+    return (ms / 1000).toFixed(3) + "s"
+  }
+
   return (
     <div className="flex h-[calc(100vh-102px)]">
       {/* 🧭 Cột trái */}
@@ -361,19 +373,22 @@ export default function WebhookLogsTab() {
             <table className="min-w-full text-[0.75rem]">
               <thead className="bg-[#1c222b] sticky top-0 z-10">
                 <tr>
-                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[140px] min-w-[140px]">
+                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[120px] min-w-[120px]">
                     Ngày tạo
                   </th>
-                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[140px] min-w-[140px]">
+                  {/* <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[110px] min-w-[110px]">
                     Ngày cập nhật
+                  </th> */}
+                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[60px] min-w-[60px]">
+                    <TbClock size={14} />
                   </th>
-                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[120px] min-w-[120px]">
+                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[80px] min-w-[80px]">
                     Source
                   </th>
                   <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[120px] min-w-[120px]">
                     Event
                   </th>
-                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4]">
+                  <th className="px-2.5 py-1.5 border-b border-[#2d2d2d] text-left font-semibold text-[#d4d4d4] w-[150px] min-w-[150px]">
                     Events
                   </th>
                 </tr>
@@ -389,13 +404,33 @@ export default function WebhookLogsTab() {
                     <td className="px-2.5 py-1.5 text-[#cccccc]">
                       {formatDate(log.createdAt, "HH:mm:ss dd/MM/yyyy")}
                     </td>
-                    <td className="px-2.5 py-1.5 text-[#cccccc]">
+                    {/* <td className="px-2.5 py-1.5 text-[#cccccc]">
                       {formatDate(log.updatedAt, "HH:mm:ss dd/MM/yyyy")}
+                    </td> */}
+                    <td className="px-2.5 py-1.5 text-[#cccccc]">
+                      {(() => {
+                        const duration = getProcessingDuration(log.createdAt, log.updatedAt);
+                        const isLong = duration > 10000; // > 10s thì đỏ
+                        return (
+                          <span
+                            className={clsx(
+                              "flex items-center gap-1",
+                              isLong ? "text-red-400" : "text-yellow-400"
+                            )}
+                            title={`Thời gian xử lý: ${formatDuration(duration)}`}
+                          >
+                            <TbClock size={14} />
+                            <span className="text-xs">
+                              {formatDuration(duration)}
+                            </span>
+                          </span>
+                        );
+                      })()}
                     </td>
                     <td className="px-2.5 py-1.5 truncate">
                       <span className="text-[#569cd6]">{log.source}</span>
                     </td>
-                    <td className="px-2.5 py-1.5 truncate">
+                    <td className="px-2.5 py-1.5 text-[#e5e7eb] truncate">
                       <span
                         className={clsx(
                           "font-medium",

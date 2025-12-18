@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
-import { NotificationService } from "src/domains/notifications/notifications.service";
+import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
 import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
 import { In, Repository } from "typeorm";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
@@ -16,7 +16,7 @@ export class CreateNewTelesalesTaskUseCase {
   constructor(
     private readonly createTask: CreateTelesalesTaskUseCase,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
-    private readonly notificationService: NotificationService,
+    private readonly notifyUserUseCase: NotifyUserUseCase,
     @InjectRepository(UserGroupMemberEntity)
     private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
   ) {}
@@ -139,7 +139,7 @@ export class CreateNewTelesalesTaskUseCase {
     // ============================================
     if (assignedUserId) {
       try {
-        await this.notificationService.notifyUser(assignedUserId, {
+        await this.notifyUserUseCase.execute(assignedUserId, {
           type: NotificationType.INFO,
           status: NotificationStatus.DEFAULT,
           title: "Tác nghiệp telesale",

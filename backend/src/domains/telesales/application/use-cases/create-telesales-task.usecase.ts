@@ -13,7 +13,7 @@ import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import {
   TelesalesTaskLogMessage,
   formatLogMessage,
-} from "../../constants/telesales-task-log-messages.constants";
+} from "../shared/constants/telesales-task-log-messages.constants";
 import { DataSource, In } from "typeorm";
 import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment.entity";

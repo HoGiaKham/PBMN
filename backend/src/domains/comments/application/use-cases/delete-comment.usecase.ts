@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetChannelByIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-id.usecase";
 import { DeleteCommentFromFacebookUseCase } from "src/domains/facebook-domain/facebook-comments/application/use-cases/delete-comment-from-facebook.usecase";
 import { UpdateMessageByMessageIdUseCase } from "src/domains/message/application/use-cases/update-message-by-message-id.usecase";
 import { User } from "src/domains/users/entities/user.entity";
@@ -19,7 +19,7 @@ export class DeleteCommentUseCase {
 	private readonly logger = new Logger(DeleteCommentUseCase.name);
 
 	constructor(
-		private readonly channelsService: ChannelsService,
+		private readonly getChannelByIdUseCase: GetChannelByIdUseCase,
 		private readonly deleteCommentFromFacebookUseCase: DeleteCommentFromFacebookUseCase,
 		private readonly updateMessageByMessageIdUseCase: UpdateMessageByMessageIdUseCase,
 	) { }
@@ -30,7 +30,7 @@ export class DeleteCommentUseCase {
 			const { commentId, channelId } = dto;
 
 			// 1. Validate channel access
-			const channel = await this.channelsService.getById(userId, channelId);
+			const channel = await this.getChannelByIdUseCase.execute(userId, channelId);
 			const accessToken = channel.accountChannels?.find(
 				(ac) => ac.userId === userId,
 			)?.accessToken;

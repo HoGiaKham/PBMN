@@ -2,16 +2,16 @@ import { HttpService } from "@nestjs/axios";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { AxiosResponse } from "axios";
 import { Job } from "bullmq";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetChannelByProviderIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-provider-id.usecase";
 import {
   ChannelSyncLogEntity,
   SyncLogStatus,
 } from "src/domains/channels/domain/entities/channel-sync-log.entity";
 import { IChannelSyncLogRepository } from "src/domains/channels/domain/repositories/channel-sync-log.repository.interface";
-import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
-import { ChannelSyncStatusEnum } from "src/domains/channels/types/enums/channel-sync-status.enum";
+import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
+import { ChannelSyncStatusEnum } from "src/domains/channels/application/shared/types/enums/channel-sync-status.enum";
 import { UpsertManyConversationsUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/upsert-many-conversations.usecase";
-import { FacebookPagesService } from "src/domains/facebook-domain/facebook-pages/facebook-pages.service";
+import { UpdateSyncStatusUseCase } from "src/domains/facebook-domain/facebook-pages/application/use-cases/update-sync-status.usecase";
 import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
 import {
   FACEBOOK_CONVERSATION_FIELDS_BASE,
@@ -42,8 +42,8 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
 
   constructor(
     private readonly http: HttpService,
-    private readonly facebookPagesService: FacebookPagesService,
-    private readonly channelService: ChannelsService,
+    private readonly updateSyncStatusUseCase: UpdateSyncStatusUseCase,
+    private readonly getChannelByProviderIdUseCase: GetChannelByProviderIdUseCase,
     private readonly producer: FacebookSyncProducer,
     @Inject(ChannelSyncLogRepositoryToken)
     private readonly syncLogRepo: IChannelSyncLogRepository,
@@ -74,7 +74,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     }
 
     try {
-      const channel = await this.channelService.getByProviderId(
+      const channel = await this.getChannelByProviderIdUseCase.execute(
         pageId,
         ChannelProviderEnum.FACEBOOK,
       );
@@ -468,7 +468,7 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
     options?: { updateLastSyncedAt?: boolean; lastSyncedAt?: Date },
   ): Promise<void> {
     try {
-      await this.facebookPagesService.updateSyncStatus({
+      await this.updateSyncStatusUseCase.execute({
         channelId,
         status,
         userId,

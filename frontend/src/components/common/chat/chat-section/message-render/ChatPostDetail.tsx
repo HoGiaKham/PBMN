@@ -24,7 +24,7 @@ export function ChatPostDetail({ postDetail, isLoading }: ChatPostDetailProps) {
 	}
 
 	return (
-		<div className="flex flex-col gap-2 max-w-[70%] mb-4">
+		<div className="flex flex-col gap-2 max-w-[40%] mb-4">
 			{/* Post content */}
 			<div className="bg-white rounded-lg border border-slate-200 p-3">
 				{postDetail.message && (
@@ -35,27 +35,13 @@ export function ChatPostDetail({ postDetail, isLoading }: ChatPostDetailProps) {
 
 				{postDetail.full_picture && (
 					<div className="rounded-md overflow-hidden mb-2">
-						<Image
+						<img
 							src={postDetail.full_picture}
 							alt="Post image"
-							className="w-full h-auto object-cover"
-							unoptimized
+							className="max-h-64"
 						/>
 					</div>
 				)}
-
-				{/* Post stats */}
-				<div className="flex items-center gap-4 text-xs text-slate-500 pt-2 border-t border-slate-100">
-					{postDetail.reactions?.summary?.total_count !== undefined && (
-						<div>{postDetail.reactions.summary.total_count} lượt thích</div>
-					)}
-					{postDetail.comments?.summary?.total_count !== undefined && (
-						<div>{postDetail.comments.summary.total_count} bình luận</div>
-					)}
-					{postDetail.shares?.count !== undefined && (
-						<div>{postDetail.shares.count} lượt chia sẻ</div>
-					)}
-				</div>
 
 				{/* Post link */}
 				{postDetail.permalink_url && (

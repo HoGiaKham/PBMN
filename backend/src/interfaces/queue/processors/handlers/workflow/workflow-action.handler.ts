@@ -1,17 +1,15 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { FlowProducer, Job } from "bullmq";
-import { JOBS } from "src/shared/value-objects/queue.constants";
-import { AdChannelsService } from "src/domains/channels/ad-channels.service";
-import { WorkflowService } from "src/domains/workflow/workflow.service";
-import { IJobHandler } from "../../../interfaces/job-handler.interface";
+import { Job } from "bullmq";
+import { FacebookAd } from "src/domains/facebook-domain/facebook/types";
+import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/types/enums/workflow-log.enums";
+import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
 import {
   WorkflowActionJob,
   WorkflowActionProcessJob,
 } from "src/interfaces/queue/interfaces/workflow-jobs";
-import { FacebookAd } from "src/domains/facebook-domain/facebook/types";
-import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
-import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/types/enums/workflow-log.enums";
 import { WorkflowProducer } from "src/interfaces/queue/producers/workflow.producer";
+import { JOBS } from "src/shared/value-objects/queue.constants";
+import { IJobHandler } from "../../../interfaces/job-handler.interface";
 
 @Injectable()
 export class WorkflowActionHandler implements IJobHandler<WorkflowActionJob> {
@@ -19,12 +17,9 @@ export class WorkflowActionHandler implements IJobHandler<WorkflowActionJob> {
   readonly key = JOBS.WORKFLOW_ACTION;
 
   constructor(
-    private readonly flowProducer: FlowProducer,
     private readonly workflowProducer: WorkflowProducer,
-    private readonly workflowService: WorkflowService,
-    private readonly adChannelService: AdChannelsService,
     private readonly logs: WorkflowLogsService,
-  ) {}
+  ) { }
 
   async handle(job: Job<WorkflowActionJob>) {
     const { _ctx } = job.data;

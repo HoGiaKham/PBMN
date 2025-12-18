@@ -1,31 +1,25 @@
-import { Injectable, Inject, Logger } from "@nestjs/common";
+import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
 import { ViettelPostWebhookJob } from "src/interfaces/queue-webhook/interfaces/shipping-webhook";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { JOBS } from "src/shared/value-objects/queue.constants";
-import { OrderShipmentRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IOrderShipmentRepository } from "src/domains/orders/domain/repositories/order-shipment.repository.interface";
+import { mapShippingProviderStatus } from "src/domains/orders/application/utils/status-mapping.utils";
+import { ProcessShippingWebhookUseCase } from "src/domains/orders/application/use-cases/process-shipping-webhook.usecase";
 import {
-  mapViettelPostStatusToShipmentStatus,
-  getShipmentStatusLabel,
-} from "src/domains/orders/application/utils/status-mapping.utils";
-import { UpdateShipmentStatusByWebhookUseCase } from "src/domains/orders/application/use-cases/update-shipment-status-by-webhook.usecase";
-import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
-import { ShipmentStatus } from "src/shared/enums/order.enums";
+  ShippingWebhookHandlerService,
+  ShippingWebhookHandlerContext,
+} from "src/interfaces/queue-webhook/services/shipping-webhook-handler.service";
 
 @Injectable()
 export class ViettelPostWebhookHandler
-  implements IJobHandler<ViettelPostWebhookJob>
-{
+  implements IJobHandler<ViettelPostWebhookJob> {
   private readonly logger = new Logger(ViettelPostWebhookHandler.name);
   readonly key = JOBS.SHIPPING_WEBHOOK_VIETTEL_POST;
 
   constructor(
-    @Inject(OrderShipmentRepositoryToken)
-    private readonly shipmentRepository: IOrderShipmentRepository,
-    private readonly updateShipmentStatusByWebhook: UpdateShipmentStatusByWebhookUseCase,
-    private readonly telesaleProducer: TelesaleProducer,
-  ) {}
+    private readonly processShippingWebhook: ProcessShippingWebhookUseCase,
+    private readonly handlerService: ShippingWebhookHandlerService,
+  ) { }
 
   /**
    * Job handler - Xử lý webhook từ Viettel Post
@@ -70,36 +64,58 @@ export class ViettelPostWebhookHandler
   }
    */
   async handle(job: Job<ViettelPostWebhookJob>) {
+    const { payload, webhookLogId } = job.data;
+    const data = payload.DATA;
+    const startTime = Date.now();
+    const trackingNumber = data.ORDER_NUMBER;
+
+    // Lấy webhook log
+    const webhookLog = await this.handlerService.getWebhookLog(webhookLogId);
+
+    // Khởi tạo context
+    const context: ShippingWebhookHandlerContext = {
+      webhookLogId,
+      startTime,
+      provider: "viettel_post",
+      trackingNumber,
+      payload: {
+        ORDER_NUMBER: data.ORDER_NUMBER,
+        ORDER_REFERENCE: data.ORDER_REFERENCE,
+        ORDER_STATUSDATE: data.ORDER_STATUSDATE,
+        ORDER_STATUS: data.ORDER_STATUS,
+        STATUS_NAME: data.STATUS_NAME,
+        NOTE: data.NOTE,
+        LOCATION_CURRENTLY: data.LOCALION_CURRENTLY || data.LOCATION_CURRENTLY,
+        REASON_CODE: data.REASON_CODE,
+        EMPLOYEE_NAME: data.EMPLOYEE_NAME,
+        EMPLOYEE_PHONE: data.EMPLOYEE_PHONE,
+        IS_RETURNING: data.IS_RETURNING,
+      },
+    };
+
     try {
-      const { payload, webhookLogId } = job.data;
-      const data = payload.DATA;
-
-      // Kiểm tra shipment có tồn tại không (use case sẽ xử lý, nhưng để trả về error message rõ ràng hơn)
-      const shipment = await this.shipmentRepository.findByTrackingNumber(
-        data.ORDER_NUMBER,
-      );
-
+      // Tìm shipment
+      const shipment = await this.handlerService.findShipment(trackingNumber);
       if (!shipment) {
-        return {
-          ok: false,
-          error: `Shipment not found for tracking number: ${data.ORDER_NUMBER}`,
-          provider: "viettel_post",
-          orderNumber: data.ORDER_NUMBER,
-          status: data.ORDER_STATUS,
-        };
+        await this.handlerService.finalizeWebhookProcessingWithNotFound(
+          context,
+          webhookLog,
+        );
+        return { ok: false };
       }
 
-      // Map Viettel Post status sang internal status
-      const mappedStatus = mapViettelPostStatusToShipmentStatus(
-        data.ORDER_STATUS,
-      );
-      const mappedStatusLabel = mappedStatus ? getShipmentStatusLabel(mappedStatus) : (data.STATUS_NAME || null);
+      context.shipment = shipment;
+
+      // Map status
+      const statusMapping = mapShippingProviderStatus("viettel_post", data.ORDER_STATUS, data.STATUS_NAME);
+
+      context.mappedStatus = statusMapping.mappedStatus;
+      context.providerStatus = String(data.ORDER_STATUS);
+      context.providerStatusLabel = statusMapping.providerStatusLabel;
 
       // Parse time
-      const webhookTime =
-        data.ORDER_STATUSDATE && typeof data.ORDER_STATUSDATE === "string"
-          ? new Date(data.ORDER_STATUSDATE.replace(" ", "T"))
-          : new Date();
+      const webhookTime = this.handlerService.parseWebhookTime("viettel_post", data.ORDER_STATUSDATE);
+      context.webhookTime = webhookTime;
 
       // Build reason delivery failed
       const reasonDeliveryFailed =
@@ -107,50 +123,44 @@ export class ViettelPostWebhookHandler
           ? String(data.REASON_CODE)
           : data.NOTE || null;
 
-      // Gọi use case để update status
-      const result = await this.updateShipmentStatusByWebhook.execute({
-        trackingNumber: data.ORDER_NUMBER,
+      // Process webhook (update status + enqueue telesale job nếu cần)
+      const result = await this.processShippingWebhook.execute({
+        trackingNumber,
         providerName: "Viettel Post",
         providerStatus: String(data.ORDER_STATUS),
-        providerStatusLabel: mappedStatusLabel,
-        mappedStatus,
+        providerStatusLabel: statusMapping.mappedStatusLabel,
+        mappedStatus: statusMapping.mappedStatus,
         webhookTime,
         webhookLogId,
         webhookMetadata: this.buildMetadata(data),
         reasonDeliveryFailed,
       });
 
-      // Nếu update thành công và status là DELIVERED -> enqueue job cập nhật task theo order
-      if (result.success && result.orderId && mappedStatus === ShipmentStatus.DELIVERED) {
-        try {
-          await this.telesaleProducer.enqueueUpdateTaskByOrder({
-            orderId: result.orderId,
-          });
-        } catch (err: any) {
-          this.logger.warn(
-            `Failed to enqueue telesale update by order for ${result.orderId}: ${err.message}`,
-          );
-        }
-      }
+      // Finalize: tự động cập nhật context và ghi log
+      await this.handlerService.finalizeWebhookProcessing(
+        context,
+        webhookLog,
+        result,
+        `ORDER_STATUS_${data.ORDER_STATUS}`,
+      );
 
-      return {
-        ok: result.ok,
-        success: result.success,
-        error: result.error,
-        provider: "viettel_post",
-        orderNumber: data.ORDER_NUMBER,
-        status: data.ORDER_STATUS,
-        mappedStatus,
-        message: result.message || result.skippedReason,
-      };
+      return { ok: result.ok };
     } catch (error: any) {
       this.logger.error(
         `Failed to process Viettel Post webhook: ${error.message}`,
         error.stack,
       );
-      return { ok: false, error: error?.message || "Unknown error" };
+
+      await this.handlerService.finalizeWebhookProcessingWithError(
+        context,
+        webhookLog,
+        error,
+      );
+
+      return { ok: false };
     }
   }
+
 
   private buildMetadata(data: ViettelPostWebhookJob["payload"]["DATA"]) {
     return {
@@ -180,3 +190,4 @@ export class ViettelPostWebhookHandler
     };
   }
 }
+

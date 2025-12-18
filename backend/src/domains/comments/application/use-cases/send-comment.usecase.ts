@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetChannelByIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-id.usecase";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { CreateCommentToFacebookUseCase } from "src/domains/facebook-domain/facebook-comments/application/use-cases/create-comment-to-facebook.usecase";
 import { User } from "src/domains/users/entities/user.entity";
@@ -19,7 +19,7 @@ export class SendCommentUseCase {
   private readonly logger = new Logger(SendCommentUseCase.name);
 
   constructor(
-    private readonly channelsService: ChannelsService,
+    private readonly getChannelByIdUseCase: GetChannelByIdUseCase,
     private readonly createCommentToFacebookUseCase: CreateCommentToFacebookUseCase,
     private readonly notificationGateway: NotificationGateway,
   ) {}
@@ -30,7 +30,7 @@ export class SendCommentUseCase {
       const { postId, message, channelId, parentId } = dto;
 
       // 1. Xác thực user có quyền truy cập channel
-      const channel: Channel = await this.channelsService.getById(
+      const channel: Channel = await this.getChannelByIdUseCase.execute(
         userId,
         channelId,
       );

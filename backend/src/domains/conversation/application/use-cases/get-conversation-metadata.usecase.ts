@@ -6,7 +6,7 @@ import { IConversationRepository } from "../../domain/repositories/conversation.
 import { ConversationAdClickEntity } from "src/domains/conversation-ad-clicks/entities/conversation-ad-click.entity";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { OrderEntity } from "src/domains/orders/domain/entities/order.entity";
-import { ConversationMetadataResponseDto } from "../dtos/conversation-metadata-response.dto";
+import { ConversationMetadataResponseDto } from "../dto/conversation-metadata-response.dto";
 
 @Injectable()
 export class GetConversationMetadataUseCase {

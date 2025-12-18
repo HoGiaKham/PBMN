@@ -6,9 +6,9 @@ import {
   mergePhoneNumberVariants,
   PhoneNumberVariants,
 } from "src/common/helper/handle-phone-number.helper";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetChannelByProviderIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-provider-id.usecase";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
-import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
+import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
 import { IConversationRepository } from "src/domains/conversation/domain/repositories/conversation.repository.interface";
 import { CreateOrUpdateCommentFromWebhookUseCase } from "src/domains/facebook-domain/facebook-comments/application/use-cases/create-or-update-comment-from-webhook.usecase";
 import { GetConversationByPsidUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/get-conversation-by-psid.usecase";
@@ -33,7 +33,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
 
   constructor(
     private readonly notificationGateway: NotificationGateway,
-    private readonly channelsService: ChannelsService,
+    private readonly getChannelByProviderIdUseCase: GetChannelByProviderIdUseCase,
     @Inject(ConversationRepositoryToken)
     private readonly conversationRepository: IConversationRepository,
     @Inject(MessageRepositoryToken)
@@ -67,8 +67,8 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
       const { entryId, change, webhookLogId } = payload;
 
       // Tìm channel theo page ID (providerId)
-      const channel = await this.channelsService
-        .getByProviderId(entryId, ChannelProviderEnum.FACEBOOK)
+      const channel = await this.getChannelByProviderIdUseCase
+        .execute(entryId, ChannelProviderEnum.FACEBOOK)
         .catch(() => undefined);
 
       if (!channel) {

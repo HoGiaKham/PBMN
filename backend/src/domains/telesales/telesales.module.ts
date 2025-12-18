@@ -45,6 +45,7 @@ import { DeleteTelesalesTaskActivityUseCase } from "./application/use-cases/dele
 import { DeleteTelesalesTaskStatusUseCase } from "./application/use-cases/delete-telesales-task-status.usecase";
 import { DetermineInitialStatusUseCase } from "./application/use-cases/determine-initial-status.usecase";
 import { ExecuteScheduledActionImmediatelyUseCase } from "./application/use-cases/execute-scheduled-action-immediately.usecase";
+import { RevertTelesalesTaskToPreviousStatusUseCase } from "./application/use-cases/revert-telesales-task-to-previous-status.usecase";
 import { FindNextUserForRoundRobinUseCase } from "./application/use-cases/find-next-user-for-round-robin.usecase";
 import { FindTelesalesTaskActionsUseCase } from "./application/use-cases/find-telesales-task-actions.usecase";
 import { FindTelesalesTaskActivitiesByFromStatusIdUseCase } from "./application/use-cases/find-telesales-task-activities-by-from-status-id.usecase";
@@ -52,6 +53,7 @@ import { FindTelesalesTaskActivitiesUseCase } from "./application/use-cases/find
 import { FindTelesalesTaskActivityByIdUseCase } from "./application/use-cases/find-telesales-task-activity-by-id.usecase";
 import { FindTelesalesTaskByIdUseCase } from "./application/use-cases/find-telesales-task-by-id.usecase";
 import { FindTelesalesTaskLogsUseCase } from "./application/use-cases/find-telesales-task-logs.usecase";
+import { FindUserRecentActivitiesUseCase } from "./application/use-cases/find-user-recent-activities.usecase";
 import { FindTelesalesTaskStatusByCodeUseCase } from "./application/use-cases/find-telesales-task-status-by-code.usecase";
 import { FindTelesalesTaskStatusByIdUseCase } from "./application/use-cases/find-telesales-task-status-by-id.usecase";
 import { FindTelesalesTaskStatusesWithoutPaginationUseCase } from "./application/use-cases/find-telesales-task-statuses-without-pagination.usecase";
@@ -133,6 +135,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     CreateTelesalesTaskNoteUseCase,
     FindTelesalesTaskByIdUseCase,
     FindTelesalesTaskLogsUseCase,
+    FindUserRecentActivitiesUseCase,
     DeleteScheduledActionFromMetadataUseCase,
     UpdateTelesalesTaskStatusBySchedulerUseCase,
     CreateScheduledActionLogUseCase,
@@ -140,6 +143,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     CreateTelesalesTaskLogUseCase,
     CreateFollowUpTelesalesTaskUseCase,
     ExecuteScheduledActionImmediatelyUseCase,
+    RevertTelesalesTaskToPreviousStatusUseCase,
     FindTelesalesTaskActivityByIdUseCase,
     FindNextUserForRoundRobinUseCase,
     PrepareTelesalesTaskDataUseCase,

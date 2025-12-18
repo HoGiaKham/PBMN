@@ -8,7 +8,8 @@ import {
 } from "./types/enums/ad-action-log.enum";
 import { FacebookAd } from "../facebook/types";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
-import { NotificationService } from "src/domains/notifications/notifications.service";
+import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
+import { NotifyAllUseCase } from "src/domains/notifications/application/use-cases/notify-all.usecase";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 
@@ -19,7 +20,8 @@ export class FacebookAdPauseService {
   constructor(
     private readonly http: HttpService,
     private readonly adActionLogService: AdActionLogService,
-    private readonly notificationService: NotificationService,
+    private readonly notifyUserUseCase: NotifyUserUseCase,
+    private readonly notifyAllUseCase: NotifyAllUseCase,
   ) {}
 
   async pauseAds(ads: FacebookAd[], adAccountId: string, accessToken: string) {
@@ -60,7 +62,7 @@ export class FacebookAdPauseService {
         execResults.push({ id: ad.id, status: "SUCCESS", response: data });
         this.logger.log(`[PauseAdsService] Paused ad ${ad.id} successfully`);
 
-        await this.notificationService.notifyAll({
+        await this.notifyAllUseCase.execute({
           status: NotificationStatus.SUCCESS,
           type: NotificationType.SYSTEM,
           title: "Tạm dừng quảng cáo thành công",
@@ -73,7 +75,7 @@ export class FacebookAdPauseService {
 
         this.logger.error(`[PauseAdsService] Failed to pause ad ${ad.id}`, err);
 
-        await this.notificationService.notifyAll({
+        await this.notifyAllUseCase.execute({
           status: NotificationStatus.FAILED,
           type: NotificationType.SYSTEM,
           title: "Tạm dừng quảng cáo thất bại",

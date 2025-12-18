@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
 import { generateReplySnippet } from "src/common/helper/generate-reply-snippet.helper";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetChannelByIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-id.usecase";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { GetConversationsFromFacebookByPageIdUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/get-conversations-from-facebook-by-page-id.usecase";
@@ -32,7 +32,7 @@ import { UpdateMessageByMessageIdUseCase } from "./update-message-by-message-id.
 export class SendMessageUseCase {
 
   constructor(
-    private readonly channelsService: ChannelsService,
+    private readonly getChannelByIdUseCase: GetChannelByIdUseCase,
     private readonly sendMessageToFacebookUseCase: SendMessageToFacebookUseCase,
     private readonly notificationGateway: NotificationGateway,
     private readonly updateMessageByMessageIdUseCase: UpdateMessageByMessageIdUseCase,
@@ -58,7 +58,7 @@ export class SendMessageUseCase {
       } = dto;
 
       // 1. Xác thực user có quyền truy cập channel
-      const channel: Channel = await this.channelsService.getById(
+      const channel: Channel = await this.getChannelByIdUseCase.execute(
         userId,
         channelId,
       );

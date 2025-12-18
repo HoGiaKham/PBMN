@@ -20,6 +20,7 @@ import { ViettelPostWebhookHandler } from "./processors/viettel-post/viettel-pos
 import { WebhookProducersModule } from "./producers/webhook-producers.module";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
 import { JobWebhookRegistry } from "./registry/job-registry.service";
+import { ShippingWebhookHandlerService } from "./services/shipping-webhook-handler.service";
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { JobWebhookRegistry } from "./registry/job-registry.service";
   ],
   providers: [
     JobWebhookRegistry,
+    ShippingWebhookHandlerService,
     FacebookWebhookHandler,
     FacebookWebhookDispatcherProcessor,
     ShippingWebhookDispatcherProcessor,
@@ -59,6 +61,7 @@ import { JobWebhookRegistry } from "./registry/job-registry.service";
     SPXWebhookHandler,
     ViettelPostWebhookHandler,
   ],
+  exports: [ShippingWebhookHandlerService],
 })
 export class WebhookQueueModule {
   constructor(

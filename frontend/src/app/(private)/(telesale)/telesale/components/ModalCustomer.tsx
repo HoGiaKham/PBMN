@@ -7,6 +7,9 @@ import { lookupCustomerAndTasks } from "@/features/telesales/services/telesales-
 import type { Order } from "@/features/orders/types/order.types"
 import { showToast } from "@/components/common/ToastMessage"
 import { formatDate, formatMoney } from "@/lib/server"
+import Badge from "@/components/common/Badge"
+import clsx from "clsx"
+import { LuPackage, LuPhone, LuUser } from "react-icons/lu"
 
 interface ModalCustomerProps {
   task: TelesalesTask | null
@@ -114,33 +117,38 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
       <div className="w-[1400px] max-w-[90vw] h-[85vh] flex flex-col overflow-hidden">
         {task ? (
           loading ? (
-            <div className="flex-1 flex items-center justify-center p-6">
+            <div className="flex-1 flex items-center justify-center p-4">
               <div className="text-center text-sm text-slate-500">
                 Đang tra cứu thông tin khách hàng...
               </div>
             </div>
           ) : result ? (
-            <div className="flex-1 overflow-y-auto custom-scrollbar min-h-0 p-6">
-              <div className="grid grid-cols-2 gap-6">
+            <div className="flex-1 overflow-y-auto custom-scrollbar h-full">
+              <div className="grid grid-cols-2 h-full">
                 {/* Cột trái: Customer */}
-                <div className="space-y-4">
-                  <h3 className="text-lg font-semibold text-slate-800 border-b border-slate-200 pb-2">
-                    Thông tin khách hàng
-                  </h3>
-                  <div>
-                    {task.phones?.map((phone, index) => (
-                      <p key={index}>{phone.national || phone.international || phone.raw}</p>
-                    ))}
+                <div className="py-4 px-4 h-full space-y-4 border-r border-line overflow-y-auto custom-scrollbar">
+                  <div className="flex items-center justify-between border-b border-line pb-3 mb-4">
+                    <h3 className="text-[0.85rem] font-semibold text-slate-800">
+                      Thông tin khách hàng
+                    </h3>
+                    <div className="text-[0.75rem] text-slate-600">
+                      Tìm kiếm theo:{" "}
+                      {task.phones?.map((phone, index) => (
+                        <span key={index} className="ml-1">
+                          {phone.national || phone.international || phone.raw}
+                          {index < (task.phones?.length || 0) - 1 && ", "}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                   {/* Customer từ ID */}
                   {result.customerById && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                      <h4 className="text-sm font-semibold text-blue-900 mb-2">Khách hàng từ ID</h4>
+                    <div className="bg-blue-50 border border-blue-200 rounded-lg overflow-hidden">
+                      <h4 className="text-sm font-semibold text-blue-900 bg-blue-100/50 px-4 py-2.5 border-b border-blue-200">
+                        Khách hàng từ ID
+                      </h4>
+                      <div className="p-4">
                       <div className="space-y-1 text-sm">
-                        <div>
-                          <span className="font-medium text-slate-700">ID:</span>{" "}
-                          <span className="text-slate-600">{result.customerById.id}</span>
-                        </div>
                         {result.customerById.name && (
                           <div>
                             <span className="font-medium text-slate-700">Tên:</span>{" "}
@@ -192,20 +200,18 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                           </div>
                         )}
                       </div>
+                      </div>
                     </div>
                   )}
 
                   {/* Customer từ tìm kiếm */}
                   {result.customerBySearch && (
-                    <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                      <h4 className="text-sm font-semibold text-green-900 mb-2">
+                    <div className="bg-green-50 border border-green-200 rounded-lg overflow-hidden">
+                      <h4 className="text-sm font-semibold text-green-900 bg-green-100/50 px-4 py-2.5 border-b border-green-200">
                         Khách hàng từ tìm kiếm
                       </h4>
+                      <div className="p-4">
                       <div className="space-y-1 text-sm">
-                        <div>
-                          <span className="font-medium text-slate-700">ID:</span>{" "}
-                          <span className="text-slate-600">{result.customerBySearch.id}</span>
-                        </div>
                         {result.customerBySearch.name && (
                           <div>
                             <span className="font-medium text-slate-700">Tên:</span>{" "}
@@ -258,17 +264,17 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                           </div>
                         )}
                       </div>
+                      </div>
                     </div>
                   )}
 
                   {/* Thông báo khớp */}
                   {result.customerById && result.customerBySearch && (
                     <div
-                      className={`p-3 rounded-lg ${
-                        result.isSameCustomer
-                          ? "bg-green-100 border border-green-300"
-                          : "bg-yellow-100 border border-yellow-300"
-                      }`}
+                      className={`p-3 rounded-lg ${result.isSameCustomer
+                        ? "bg-green-100 border border-green-300"
+                        : "bg-yellow-100 border border-yellow-300"
+                        }`}
                     >
                       <p className="text-sm font-medium">
                         {result.isSameCustomer
@@ -286,11 +292,11 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                 </div>
 
                 {/* Cột phải: Orders và Tasks */}
-                <div className="space-y-4">
+                <div className="p-4 h-full space-y-4 overflow-y-auto custom-scrollbar">
                   {/* Orders từ lookup */}
                   {ordersMap.has("lookup") && (
-                    <div className="space-y-2">
-                      <h3 className="text-lg font-semibold text-slate-800 border-b border-slate-200 pb-2">
+                    <div className="space-y-3 pb-4 border-b border-line">
+                      <h3 className="text-[0.85rem] font-semibold text-slate-800">
                         Đơn hàng tìm thấy ({ordersMap.get("lookup")?.length || 0})
                       </h3>
                       {ordersMap.get("lookup")?.length === 0 ? (
@@ -336,59 +342,134 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                     </div>
                   )}
 
-                  <h3 className="text-lg font-semibold text-slate-800 border-b border-slate-200 pb-2">
-                    Danh sách tasks ({result.tasks.length})
-                  </h3>
+                  <div className="space-y-3">
+                    <h3 className="text-[0.85rem] font-semibold text-slate-800">
+                      Danh sách tasks ({result.tasks.length})
+                    </h3>
 
-                  {result.tasks.length > 0 ? (
-                    <div className="space-y-2 max-h-[600px] overflow-y-auto custom-scrollbar">
-                      {result.tasks.map((t) => (
-                        <div
-                          key={t.id}
-                          className="bg-slate-50 border border-slate-200 rounded-lg p-3 hover:bg-slate-100 transition-colors"
-                        >
-                          <div className="space-y-1 text-sm">
-                            <div className="flex items-center justify-between">
-                              <span className="font-medium text-slate-700">Task ID:</span>
-                              <span className="text-slate-600 font-mono text-xs">{t.id}</span>
+                    {result.tasks.length > 0 ? (
+                      <div className="space-y-2">
+                      {result.tasks.map((t) => {
+                        const statusLabel = t.status?.label || "Chưa có trạng thái"
+                        const assignedUserName =
+                          t.assignedUser?.fullName || t.assignedUser?.username || "Chưa phân công"
+                        const orderNumber = t.order?.orderNumber
+
+                        return (
+                          <div
+                            key={t.id}
+                            className={clsx(
+                              "border rounded-md bg-white transition-colors",
+                              t.isPendingInteraction
+                                ? "border-yellow-300 bg-yellow-50/30"
+                                : "border-line",
+                            )}
+                          >
+                            <div className="p-2.5 space-y-1.5">
+                              {/* Header: Status badges và flags */}
+                              <div className="flex items-center justify-between gap-1.5">
+                                <Badge colorClasses="bg-slate-50 text-slate-700 ring-1 ring-slate-200">
+                                  {statusLabel}
+                                </Badge>
+                                <div className="flex items-center gap-1.5">
+                                  {t.isComplete && (
+                                    <span className="px-1.5 py-0.5 text-[0.65rem] font-medium bg-green-100 text-green-700 rounded">
+                                      Hoàn tất
+                                    </span>
+                                  )}
+                                  {t.isPendingInteraction && (
+                                    <span className="px-1.5 py-0.5 text-[0.65rem] font-medium bg-yellow-100 text-yellow-700 rounded">
+                                      Chờ tương tác
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Customer Info - Grid 2 cột */}
+                              {(t.customerName || t.phone) && (
+                                <div className="grid grid-cols-2 gap-2 text-[0.75rem]">
+                                  {t.customerName && (
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                      <LuUser className="w-3 h-3 text-slate-500 flex-shrink-0" />
+                                      <span className="text-slate-900 truncate">{t.customerName}</span>
+                                    </div>
+                                  )}
+                                  {t.phone && (
+                                    <div className="flex items-center gap-1.5 min-w-0">
+                                      <LuPhone className="w-3 h-3 text-slate-500 flex-shrink-0" />
+                                      <span className="text-slate-900 truncate">{t.phone}</span>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
+
+                              {/* User Info - Phụ trách */}
+                              <div className="text-[0.7rem] text-slate-600">
+                                <span className="font-medium">Phụ trách:</span> {assignedUserName}
+                              </div>
+
+                              {/* Order, Flow, Provider - Với background đậm hơn */}
+                              <div className="flex items-center gap-2 text-[0.7rem] flex-wrap">
+                                {orderNumber && (
+                                  <div className="flex items-center gap-1 px-2 py-0.5 bg-blue-100 rounded border border-blue-300">
+                                    <LuPackage className="w-3 h-3 text-blue-700 flex-shrink-0" />
+                                    <span className="text-blue-800 font-semibold">#{orderNumber}</span>
+                                  </div>
+                                )}
+                                {(t.flow?.name || t.metadata?.flowName) && (
+                                  <div className="px-2 py-0.5 bg-purple-100 rounded border border-purple-300">
+                                    <span className="text-purple-800 font-semibold truncate">
+                                      {t.flow?.name || t.metadata?.flowName}
+                                    </span>
+                                  </div>
+                                )}
+                                {t.metadata?.providerName && (
+                                  <div
+                                    className="px-2 py-0.5 bg-indigo-100 rounded border border-indigo-300"
+                                    title={t.metadata.providerName}
+                                  >
+                                    <span className="text-indigo-800 font-semibold truncate">
+                                      {t.metadata.providerName}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+
+                              {/* Created At và Updated By - Cuối cùng */}
+                              <div
+                                className={clsx(
+                                  "text-[0.7rem] text-slate-400 space-y-0.5 pt-1 border-t border-dashed",
+                                  t.isPendingInteraction ? "border-yellow-300" : "border-slate-300",
+                                )}
+                              >
+                                {t.createdAt && (
+                                  <div className="pt-2">
+                                    Tạo: {formatDate(t.createdAt, "HH:mm dd/MM/yyyy")}
+                                  </div>
+                                )}
+                                {t.updatedByUser && (
+                                  <div>
+                                    Cập nhật lần cuối bởi{" "}
+                                    <span className="font-medium text-slate-500">
+                                      {t.updatedByUser.fullName || t.updatedByUser.username || "N/A"}
+                                    </span>
+                                    {t.updatedAt && (
+                                      <> lúc {formatDate(t.updatedAt, "HH:mm dd/MM/yyyy")}</>
+                                    )}
+                                  </div>
+                                )}
+                              </div>
                             </div>
-                            {t.customerName && (
-                              <div>
-                                <span className="font-medium text-slate-700">Khách hàng:</span>{" "}
-                                <span className="text-slate-600">{t.customerName}</span>
-                              </div>
-                            )}
-                            {t.phone && (
-                              <div>
-                                <span className="font-medium text-slate-700">Số điện thoại:</span>{" "}
-                                <span className="text-slate-600">{t.phone}</span>
-                              </div>
-                            )}
-                            {t.status && (
-                              <div>
-                                <span className="font-medium text-slate-700">Trạng thái:</span>{" "}
-                                <span className="text-slate-600">
-                                  {t.status.label || t.statusId}
-                                </span>
-                              </div>
-                            )}
-                            {t.createdAt && (
-                              <div>
-                                <span className="font-medium text-slate-700">Ngày tạo:</span>{" "}
-                                <span className="text-slate-600">
-                                  {formatDate(t.createdAt, "dd/MM/yyyy HH:mm")}
-                                </span>
-                              </div>
-                            )}
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-sm text-slate-500 text-center py-4">
-                      Không tìm thấy task nào
-                    </div>
-                  )}
+                        )
+                      })}
+                      </div>
+                    ) : (
+                      <div className="text-sm text-slate-500 text-center py-4">
+                        Không tìm thấy task nào
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -400,6 +481,15 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
             </div>
           </div>
         )}
+      </div>
+      <div className="border-t border-line px-4 py-3 flex items-center justify-end bg-slate-50/50">
+        <button
+          type="button"
+          onClick={onClose}
+          className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-line rounded-md hover:bg-slate-50 transition-colors"
+        >
+          Đóng
+        </button>
       </div>
     </Modal>
   )

@@ -13,7 +13,7 @@ import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import {
   TelesalesTaskLogMessage,
   formatLogMessage,
-} from "../../constants/telesales-task-log-messages.constants";
+} from "../shared/constants/telesales-task-log-messages.constants";
 import {
   TelesalesTaskActivityRepositoryToken,
   TelesalesTaskLogRepositoryToken,
@@ -106,6 +106,14 @@ export class UpdateTelesalesTaskStatusUseCase {
         `Status with id ${activity.toStatusId} not found`,
       );
     }
+
+    // Xử lý previousStatusId:
+    // Use case này chỉ đi lên (forward), không bao giờ back về
+    // Luôn lưu currentStatusId vào previousStatusId khi chuyển trạng thái
+    // (trừ khi currentStatusId là null - tức là task chưa có trạng thái)
+    // Lý do: Có thể trong cùng status A, thực hiện action A chuyển sang status A tiếp,
+    // nhưng vẫn có scheduler chạy và lúc này sẽ cho phép revert dù prev và cur status giống nhau
+    const newPreviousStatusId: string | null = currentStatusId || null;
 
     // Reset schedulerMetadata và cancel các scheduled actions cũ khi user update status thủ công
     if (task.schedulerMetadata && task.schedulerMetadata.length > 0) {
@@ -244,6 +252,7 @@ export class UpdateTelesalesTaskStatusUseCase {
       isComplete: activity.metadata?.isCompleteAction === true,
       updatedBy: userId,
       schedulerMetadata,
+      previousStatusId: newPreviousStatusId,
     });
 
     return updatedTask;

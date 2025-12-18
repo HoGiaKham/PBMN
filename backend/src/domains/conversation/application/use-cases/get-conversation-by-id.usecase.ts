@@ -1,11 +1,10 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
-import { ConversationEntity } from "../../domain/entities/conversation.entity";
-import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IConversationRepository } from "../../domain/repositories/conversation.repository.interface";
 import { ConversationAdClickEntity } from "src/domains/conversation-ad-clicks/entities/conversation-ad-click.entity";
-import { ConversationWithAdClicks } from "../dtos/conversation-with-ad-clicks.dto";
+import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
+import { Repository } from "typeorm";
+import { IConversationRepository } from "../../domain/repositories/conversation.repository.interface";
+import { ConversationWithAdClicks } from "../dto/conversation-with-ad-clicks.dto";
 
 /**
  * Use case: Lấy conversation theo ID với các thông tin liên quan

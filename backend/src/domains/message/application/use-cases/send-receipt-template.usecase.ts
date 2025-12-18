@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetChannelByIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-id.usecase";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { SendReceiptTemplateDto } from "src/domains/facebook-domain/facebook-messages/application/dto/send-receipt-template.dto";
@@ -26,7 +26,7 @@ export class SendReceiptTemplateUseCase {
   private readonly logger = new Logger(SendReceiptTemplateUseCase.name);
 
   constructor(
-    private readonly channelsService: ChannelsService,
+    private readonly getChannelByIdUseCase: GetChannelByIdUseCase,
     private readonly createMessageUseCase: CreateMessageUseCase,
     private readonly sendReceiptTemplateToFacebookUseCase: SendReceiptTemplateToFacebookUseCase,
     private readonly notificationGateway: NotificationGateway,
@@ -52,7 +52,7 @@ export class SendReceiptTemplateUseCase {
       } = dto;
 
       // 1. Xác thực user có quyền truy cập channel
-      const channel: Channel = await this.channelsService.getById(
+      const channel: Channel = await this.getChannelByIdUseCase.execute(
         userId,
         channelId,
       );

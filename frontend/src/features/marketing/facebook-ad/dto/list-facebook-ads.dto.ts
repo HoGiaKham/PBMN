@@ -29,4 +29,10 @@ export interface ListFacebookAdsDto {
 
   /** Từ khoá tìm theo tên ad (filter phía BE) */
   search?: string
+
+  /** Filter theo status (ACTIVE, PAUSED, DELETED, ARCHIVED) */
+  status?: string
+
+  /** Filter theo effective_status */
+  effective_status?: string
 }

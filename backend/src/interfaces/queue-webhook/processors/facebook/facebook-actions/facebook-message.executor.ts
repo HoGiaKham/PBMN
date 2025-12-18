@@ -5,9 +5,9 @@ import {
 } from "src/common/helper/extract-message-webhook.helper";
 import { generateConversationSnippet } from "src/common/helper/generate-conversation-snippet.helper";
 import { extractPhoneNumbersWithVariants } from "src/common/helper/handle-phone-number.helper";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetChannelByProviderIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-provider-id.usecase";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
-import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
+import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
 import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { FacebookMessageService } from "src/domains/facebook-domain/facebook-messages/facebook-message.service";
 import { FormatMessageForDatabaseUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/format-message-for-database.usecase";
@@ -36,7 +36,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
   constructor(
     private readonly notificationGateway: NotificationGateway,
-    private readonly channelsService: ChannelsService,
+    private readonly getChannelByProviderIdUseCase: GetChannelByProviderIdUseCase,
     private readonly facebookMessageService: FacebookMessageService,
     private readonly telesaleProducer: TelesaleProducer,
     private readonly formatMessageForDatabaseUseCase: FormatMessageForDatabaseUseCase,
@@ -387,6 +387,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       conversationUpdateData.isRead = undefined;
       conversationUpdateData.unreadCount = undefined;
       conversationUpdateData.lastInboundMessageAt = undefined;
+      conversationUpdateData.lastMessageAt = undefined;
       conversationUpdateData.phoneNumbers = undefined;
       conversationUpdateData.extractedPhoneVariants = undefined;
       conversationUpdateData.hasNewPhoneNumbers = undefined;
@@ -440,7 +441,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       // Khởi tạo direction mặc định là inbound
       const direction: "inbound" | "outbound" =
         entryId === senderId ? "outbound" : "inbound";
-      const channel = await this.channelsService.getByProviderId(
+      const channel = await this.getChannelByProviderIdUseCase.execute(
         entryId,
         ChannelProviderEnum.FACEBOOK,
       );

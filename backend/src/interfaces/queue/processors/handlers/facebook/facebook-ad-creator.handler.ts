@@ -2,14 +2,12 @@ import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
 import { randomInt } from "src/common/helper/random";
 import { FacebookAdsCreatorService } from "src/domains/facebook-domain/facebook-ads-creator/facebook-ads-creator.service";
-import { CreateFacebookAdDto } from "src/domains/facebook-domain/facebook-ads/dto";
-import { FacebookAdsService } from "src/domains/facebook-domain/facebook-ads/facebook-ads.service";
+import { CreateFacebookAdDto } from "src/domains/facebook-domain/facebook-ads/application/dto";
+import { CreateAdUseCase } from "src/domains/facebook-domain/facebook-ads/application/use-cases/create-ad.usecase";
 import { CreateFacebookAdsetDto } from "src/domains/facebook-domain/facebook-adsets/dto";
 import { FacebookAdsetsService } from "src/domains/facebook-domain/facebook-adsets/facebook-adsets.service";
 import { CreateFacebookCampaignDto } from "src/domains/facebook-domain/facebook-campaigns/dto";
 import { FacebookCampaignsService } from "src/domains/facebook-domain/facebook-campaigns/facebook-campaigns.service";
-import { FacebookImagesService } from "src/domains/facebook-domain/facebook-images/facebook-images.service";
-import { FacebookVideosService } from "src/domains/facebook-domain/facebook-videos/facebook-videos.service";
 import {
   AdsetStatus,
   AdStatus,
@@ -17,7 +15,7 @@ import {
 } from "src/domains/facebook-domain/facebook/types";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
-import { NotificationService } from "src/domains/notifications/notifications.service";
+import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
 import { AdCreatorJob } from "src/interfaces/queue/interfaces/facebook-jobs";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { JOBS } from "src/shared/value-objects/queue.constants";
@@ -29,13 +27,11 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
   readonly key = JOBS.AD_CREATOR;
 
   constructor(
-    private readonly notificationService: NotificationService,
+    private readonly notifyUserUseCase: NotifyUserUseCase,
     private adsCreatorService: FacebookAdsCreatorService,
     private campaignService: FacebookCampaignsService,
     private adsetService: FacebookAdsetsService,
-    private adService: FacebookAdsService,
-    private videoService: FacebookVideosService,
-    private imageService: FacebookImagesService,
+    private createAdUseCase: CreateAdUseCase,
   ) {}
 
   /**
@@ -222,7 +218,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         metadata.jobId,
         "CREATE_AD",
         async () => {
-          return this.adService.createAd(userId, {
+          return this.createAdUseCase.execute(userId, {
             accountId,
             adChannelId,
             providerAdChannelId,
@@ -259,7 +255,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
         status: "succeeded",
       });
 
-      await this.notificationService.notifyUser(userId, {
+      await this.notifyUserUseCase.execute(userId, {
         status: NotificationStatus.SUCCESS,
         type: NotificationType.SUCCESS,
         title: "Tạo quảng cáo thành công",
@@ -271,7 +267,7 @@ export class FacebookAdCreatorHandler implements IJobHandler<AdCreatorJob> {
     } catch (error: any) {
       console.error("Job error:", error);
 
-      await this.notificationService.notifyUser(userId, {
+      await this.notifyUserUseCase.execute(userId, {
         status: NotificationStatus.FAILED,
         type: NotificationType.ERROR,
         title: "Tạo quảng cáo thất bại",

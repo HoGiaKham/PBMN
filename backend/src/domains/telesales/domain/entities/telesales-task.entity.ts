@@ -189,6 +189,16 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "status_id" })
   status?: TelesalesTaskStatusEntity | null;
 
+  @Column({ type: "uuid", nullable: true, name: "previous_status_id" })
+  previousStatusId?: string | null; // Trạng thái trước đó (chỉ lưu 1 lần, dùng để back về)
+
+  @ManyToOne(() => TelesalesTaskStatusEntity, {
+    nullable: true,
+    onDelete: "RESTRICT",
+  })
+  @JoinColumn({ name: "previous_status_id" })
+  previousStatus?: TelesalesTaskStatusEntity | null;
+
   @Column({ type: "uuid", nullable: true, name: "action_id" })
   actionId?: string | null;
 

@@ -1,7 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { ReportAdSpend } from "./domain/entities/report-ad-spend.entity";
-import { ReportService } from "./report.service";
 import { ReportController } from "./interface/controllers/report.controller";
 import { AccountAdChannel } from "../channels/domain/entities/account-ad-channel.entity";
 import { ProducersModule } from "src/interfaces/queue/producers/producers.module";
@@ -17,6 +16,12 @@ import { GetChannelsUseCase } from "./application/use-cases/get-channels.usecase
 import { GetTelesalesTaskStatisticUseCase } from "./application/use-cases/get-telesales-task-statistic.usecase";
 import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
 import { TelesalesFlowAssignmentEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment.entity";
+import { GetDashboardDataUseCase } from "./application/use-cases/get-dashboard-data.usecase";
+import { GetAdSpendUsersReportUseCase } from "./application/use-cases/get-ad-spend-users-report.usecase";
+import { GetAdSpendChannelsReportUseCase } from "./application/use-cases/get-ad-spend-channels-report.usecase";
+import { GetDailyRevenueReportUseCase } from "./application/use-cases/get-daily-revenue-report.usecase";
+import { UpdateAdSpendReportUseCase } from "./application/use-cases/update-ad-spend-report.usecase";
+import { ReportHelperService } from "./application/services/report-helper.service";
 
 @Module({
   imports: [
@@ -36,12 +41,16 @@ import { TelesalesFlowAssignmentEntity } from "../telesale-flow/domain/entities/
   ],
   controllers: [ReportController],
   providers: [
-    ReportService,
+    ReportHelperService,
+    GetDashboardDataUseCase,
+    GetAdSpendUsersReportUseCase,
+    GetAdSpendChannelsReportUseCase,
+    GetDailyRevenueReportUseCase,
+    UpdateAdSpendReportUseCase,
     GetStatisticUserChatUseCase,
     GetGroupsUseCase,
     GetChannelsUseCase,
     GetTelesalesTaskStatisticUseCase,
   ],
-  exports: [ReportService],
 })
 export class ReportModule {}

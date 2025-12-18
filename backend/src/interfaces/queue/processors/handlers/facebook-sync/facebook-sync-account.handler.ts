@@ -1,18 +1,20 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetAllChannelsUseCase } from "src/domains/channels/application/use-cases/get-all-channels.usecase";
+import { CreateOrUpdateChannelsUseCase } from "src/domains/channels/application/use-cases/create-or-update-channels.usecase";
 import { CreateOrUpdateChannelDto } from "src/domains/channels/application/dto/create-or-update-channel.dto";
-import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
+import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
 import { FacebookPage } from "src/domains/facebook-domain/facebook/types/facebook-page.type";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { SyncAccountJob } from "../../../interfaces/facebook-sync-jobs";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
-import { AdChannelsService } from "src/domains/channels/ad-channels.service";
+import { GetAllAdChannelsUseCase } from "src/domains/channels/application/use-cases/get-all-ad-channels.usecase";
+import { CreateOrUpdateAdChannelsUseCase } from "src/domains/channels/application/use-cases/create-or-update-ad-channels.usecase";
 import { CreateOrUpdateAdChannelDto } from "src/domains/channels/application/dto/create-or-update-ad-channel.dto";
 import { FacebookAdAccount } from "src/domains/facebook-domain/facebook/types";
-import { AdChannelProviderEnum } from "src/domains/channels/types/ad-channel-provider.type";
+import { AdChannelProviderEnum } from "src/domains/channels/application/shared/types/ad-channel-provider.type";
 
 @Injectable()
 export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
@@ -21,8 +23,10 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
 
   constructor(
     private readonly http: HttpService,
-    private readonly channelService: ChannelsService,
-    private readonly adChannelService: AdChannelsService,
+    private readonly getAllChannelsUseCase: GetAllChannelsUseCase,
+    private readonly createOrUpdateChannelsUseCase: CreateOrUpdateChannelsUseCase,
+    private readonly getAllAdChannelsUseCase: GetAllAdChannelsUseCase,
+    private readonly createOrUpdateAdChannelsUseCase: CreateOrUpdateAdChannelsUseCase,
   ) {}
 
   async handle(job: Job<SyncAccountJob>) {
@@ -42,7 +46,7 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
     accessToken: string,
     expiresAt: Date,
   ) {
-    const existingChannels = await this.channelService.getAll(
+    const existingChannels = await this.getAllChannelsUseCase.execute(
       userId,
       accountId,
       true,
@@ -58,7 +62,7 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
     );
 
     if (channels.length > 0) {
-      await this.channelService.createOrUpdateMany(channels);
+      await this.createOrUpdateChannelsUseCase.execute(channels);
     }
   }
 
@@ -67,7 +71,7 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
     accountId: string,
     accessToken: string,
   ) {
-    const existingAdChannels = await this.adChannelService.getAll(
+    const existingAdChannels = await this.getAllAdChannelsUseCase.execute(
       userId,
       accountId,
       true,
@@ -83,7 +87,7 @@ export class FacebookSyncAccountHandler implements IJobHandler<SyncAccountJob> {
     );
 
     if (accounts.length > 0) {
-      await this.adChannelService.createOrUpdateMany(accounts);
+      await this.createOrUpdateAdChannelsUseCase.execute(accounts);
     }
   }
 

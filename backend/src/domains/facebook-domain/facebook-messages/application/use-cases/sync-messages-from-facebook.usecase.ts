@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ResourceNotFoundException } from "src/common/exceptions";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetAccessTokenForUserChannelUseCase } from "src/domains/channels/application/use-cases/get-access-token-for-user-channel.usecase";
 import { IConversationRepository } from "src/domains/conversation/domain/repositories/conversation.repository.interface";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
@@ -15,7 +15,7 @@ export class SyncMessagesFromFacebookUseCase {
   constructor(
     @Inject(ConversationRepositoryToken)
     private readonly conversationRepository: IConversationRepository,
-    private readonly channelsService: ChannelsService,
+    private readonly getAccessTokenForUserChannelUseCase: GetAccessTokenForUserChannelUseCase,
     private readonly syncConversationMessagesUseCase: SyncConversationMessagesUseCase,
   ) {}
 
@@ -28,7 +28,7 @@ export class SyncMessagesFromFacebookUseCase {
     }
 
     const pageAccessToken =
-      await this.channelsService.getAccessTokenForUserChannel(
+      await this.getAccessTokenForUserChannelUseCase.execute(
         userId,
         conv.channelId,
       );

@@ -2,49 +2,16 @@ import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { ReportAdSpend } from "../../domain/entities/report-ad-spend.entity";
-import { AccountAdChannel } from "src/domains/channels/domain/entities/account-ad-channel.entity";
 import { formatDateToYMD } from "src/common/helper/date-time.helper";
-import { AccountAdChannelRole } from "src/domains/channels/types/enums/account-ad-channel-role.enum";
+import { ReportHelperService } from "../services/report-helper.service";
 
 @Injectable()
 export class GetDashboardDataUseCase {
   constructor(
     @InjectRepository(ReportAdSpend)
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
-    @InjectRepository(AccountAdChannel)
-    private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
+    private readonly reportHelperService: ReportHelperService,
   ) {}
-
-  private async resolveEffectiveAdChannelIds(): Promise<string[] | undefined> {
-    const rows = await this.accountAdChannelRepo
-      .createQueryBuilder("aac")
-      .select("aac.ad_channel_id", "adChannelId")
-      .addSelect("aac.roles", "roles")
-      .andWhere("aac.is_active = :isActive", { isActive: true })
-      .getRawMany<{
-        adChannelId: string;
-        roles: AccountAdChannelRole[] | null;
-      }>();
-
-    const channelSet = new Set<string>();
-
-    rows.forEach((row) => {
-      const id = row.adChannelId?.toString();
-      if (!id) {
-        return;
-      }
-
-      const roleList = Array.isArray(row.roles) ? row.roles : [];
-
-      if (!roleList.includes(AccountAdChannelRole.COST_OWNER)) {
-        return;
-      }
-
-      channelSet.add(id);
-    });
-
-    return Array.from(channelSet);
-  }
 
   async execute(): Promise<{
     today: number;
@@ -54,7 +21,8 @@ export class GetDashboardDataUseCase {
     thisMonth: number;
     previousMonth: number;
   }> {
-    const effectiveAdChannelIds = await this.resolveEffectiveAdChannelIds();
+    const effectiveAdChannelIds =
+      await this.reportHelperService.resolveEffectiveAdChannelIds();
 
     if (effectiveAdChannelIds && effectiveAdChannelIds.length === 0) {
       return {

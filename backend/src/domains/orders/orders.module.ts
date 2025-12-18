@@ -36,6 +36,7 @@ import { FindShipmentByIdUseCase } from "./application/use-cases/find-shipment-b
 import { FindShipmentsByOrderIdUseCase } from "./application/use-cases/find-shipments-by-order-id.usecase";
 import { UpdateShipmentStatusUseCase } from "./application/use-cases/update-shipment-status.usecase";
 import { UpdateShipmentStatusByWebhookUseCase } from "./application/use-cases/update-shipment-status-by-webhook.usecase";
+import { ProcessShippingWebhookUseCase } from "./application/use-cases/process-shipping-webhook.usecase";
 import { FindOrderHistoryUseCase } from "./application/use-cases/find-order-history.usecase";
 import { CreateOrderHistoryUseCase } from "./application/use-cases/create-order-history.usecase";
 import { OrderItemEntity } from "./domain/entities/order-item.entity";
@@ -116,6 +117,7 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     PrintShipmentLabelUseCase,
     UpdateShipmentStatusUseCase,
     UpdateShipmentStatusByWebhookUseCase,
+    ProcessShippingWebhookUseCase,
     FindOrderHistoryUseCase,
     CreateOrderHistoryUseCase,
   ],
@@ -128,6 +130,7 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     CheckCustomerHasOrderUseCase,
     CreateOrderHistoryUseCase,
     UpdateShipmentStatusByWebhookUseCase,
+    ProcessShippingWebhookUseCase,
   ],
 })
 export class OrdersModule { }

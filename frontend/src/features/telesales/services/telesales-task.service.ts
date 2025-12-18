@@ -86,6 +86,16 @@ export async function getTaskLogs(taskId: string): Promise<TelesalesTaskLog[]> {
 }
 
 /**
+ * Lấy hoạt động gần đây của user hiện tại
+ */
+export async function getUserRecentActivities(
+  limit?: number,
+): Promise<TelesalesTaskLog[]> {
+  const query = limit ? { limit: limit.toString() } : undefined
+  return httpRequest("/telesales/recent-activities", { method: "GET", query })
+}
+
+/**
  * Tạo task mới
  */
 export async function createTelesalesTask(payload: {
@@ -148,5 +158,16 @@ export async function executeScheduledActionImmediately(
   return httpRequest(`/telesales/${taskId}/execute-scheduled-action`, {
     method: "POST",
     body: { jobId },
+  })
+}
+
+/**
+ * Back về trạng thái trước đó
+ */
+export async function revertToPreviousStatus(
+  taskId: string,
+): Promise<TelesalesTask> {
+  return httpRequest(`/telesales/${taskId}/revert-status`, {
+    method: "POST",
   })
 }

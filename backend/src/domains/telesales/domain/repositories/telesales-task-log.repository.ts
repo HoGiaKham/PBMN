@@ -19,6 +19,18 @@ export class TelesalesTaskLogRepository implements ITelesalesTaskLogRepository {
     });
   }
 
+  async findByUserId(
+    userId: string,
+    limit: number = 20,
+  ): Promise<TelesalesTaskLogEntity[]> {
+    return this.repository.find({
+      where: { userId },
+      relations: ["user", "fromStatus", "toStatus", "task"],
+      order: { createdAt: "DESC" },
+      take: limit,
+    });
+  }
+
   async create(
     data: Partial<TelesalesTaskLogEntity>,
   ): Promise<TelesalesTaskLogEntity> {

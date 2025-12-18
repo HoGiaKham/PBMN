@@ -1,15 +1,11 @@
 import { Injectable, Logger } from "@nestjs/common";
-import {
-  mapGHNStatusToShipmentStatus,
-  getShipmentStatusLabel,
-} from "src/domains/orders/application/utils/status-mapping.utils";
-import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
-import { ShipmentStatus } from "src/shared/enums/order.enums";
+import { mapShippingProviderStatus } from "src/domains/orders/application/utils/status-mapping.utils";
 import { GHNWebhookJob } from "src/interfaces/queue-webhook/interfaces/shipping-webhook";
 import { GHN_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IGHNActionExecutor } from "../ghn-actions/ghn-action-executor.interface";
 import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/webhook-action-result.type";
-import { UpdateShipmentStatusByWebhookUseCase } from "src/domains/orders/application/use-cases/update-shipment-status-by-webhook.usecase";
+import { ProcessShippingWebhookUseCase } from "src/domains/orders/application/use-cases/process-shipping-webhook.usecase";
+import { ShippingWebhookHandlerService } from "src/interfaces/queue-webhook/services/shipping-webhook-handler.service";
 import { OrderShipmentEntity } from "src/domains/orders/domain/entities/order-shipment.entity";
 
 
@@ -37,8 +33,8 @@ export class GHNSwitchStatusExecutor implements IGHNActionExecutor {
 	readonly type = GHN_ACTIONS.GHN_SWITCH_STATUS;
 
 	constructor(
-		private readonly updateShipmentStatusByWebhook: UpdateShipmentStatusByWebhookUseCase,
-		private readonly telesaleProducer: TelesaleProducer,
+		private readonly processShippingWebhook: ProcessShippingWebhookUseCase,
+		private readonly handlerService: ShippingWebhookHandlerService,
 	) { }
 
 	async execute(payload: {
@@ -68,11 +64,10 @@ export class GHNSwitchStatusExecutor implements IGHNActionExecutor {
 			}
 
 			// Map GHN status sang internal status
-			const mappedStatus = mapGHNStatusToShipmentStatus(ghnPayload.Status);
-			const mappedStatusLabel = mappedStatus ? getShipmentStatusLabel(mappedStatus) : null;
+			const statusMapping = mapShippingProviderStatus("ghn", ghnPayload.Status);
 
 			// Parse time từ webhook
-			const webhookTime = ghnPayload.Time ? new Date(ghnPayload.Time) : new Date();
+			const webhookTime = this.handlerService.parseWebhookTime("ghn", ghnPayload.Time);
 
 			// Build webhook metadata
 			const webhookMetadata = {
@@ -89,30 +84,17 @@ export class GHNSwitchStatusExecutor implements IGHNActionExecutor {
 				ghnCODAmount: ghnPayload.CODAmount,
 			};
 
-			// Gọi use case để update status
-			const result = await this.updateShipmentStatusByWebhook.execute({
+			// Process webhook (update status + enqueue telesale job nếu cần)
+			const result = await this.processShippingWebhook.execute({
 				trackingNumber: ghnPayload.OrderCode,
 				providerName: "GHN",
 				providerStatus: ghnPayload.Status,
-				providerStatusLabel: mappedStatusLabel,
-				mappedStatus,
+				providerStatusLabel: statusMapping.mappedStatusLabel,
+				mappedStatus: statusMapping.mappedStatus,
 				webhookTime,
 				webhookLogId,
 				webhookMetadata,
 			});
-
-			// Nếu update thành công và status là DELIVERED -> enqueue job cập nhật task theo order
-			if (result.success && result.orderId && mappedStatus === ShipmentStatus.DELIVERED) {
-				try {
-					await this.telesaleProducer.enqueueUpdateTaskByOrder({
-						orderId: result.orderId,
-					});
-				} catch (err: any) {
-					this.logger.warn(
-						`Failed to enqueue telesale update by order for ${result.orderId}: ${err.message}`,
-					);
-				}
-			}
 
 			// Convert result sang WebhookActionResult
 			if (!result.ok) {
@@ -138,13 +120,16 @@ export class GHNSwitchStatusExecutor implements IGHNActionExecutor {
 				success: true,
 				description: result.message || result.skippedReason || "Status updated successfully",
 				metadata: {
-					action: result.skippedReason ? `skipped_${result.skippedReason.toLowerCase().replace(/\s+/g, "_")}` : "updated",
+					action: result.skippedReason
+						? `skipped_${result.skippedReason.toLowerCase().replace(/\s+/g, "_")}`
+						: "updated",
 					trackingNumber: ghnPayload.OrderCode,
 					shipmentId: result.shipmentId,
 					orderId: result.orderId,
 					statusUpdated: result.statusUpdated,
 					orderStatusUpdated: result.orderStatusUpdated,
 					mappedOrderStatus: result.mappedOrderStatus,
+					telesaleJobEnqueued: result.telesaleJobEnqueued,
 				},
 			};
 		} catch (error: any) {

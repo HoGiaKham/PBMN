@@ -1,4 +1,4 @@
-import { Injectable, Inject, Logger } from "@nestjs/common";
+import { Injectable, Inject } from "@nestjs/common";
 import {
   AddressMappingRepositoryToken,
   ProvinceRepositoryToken,
@@ -12,6 +12,7 @@ import { IWardRepository } from "../../domain/repositories/ward.repository.inter
 import { AddressCacheService } from "../../domain/services/address-cache.service";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
 import { AddressType } from "../../domain/entities/address-mapping.entity";
+import { CacheService } from "src/infrastructure/cache/cache.service";
 
 /**
  * Use case để warm up cache - load toàn bộ address data và mappings vào cache
@@ -19,7 +20,7 @@ import { AddressType } from "../../domain/entities/address-mapping.entity";
  */
 @Injectable()
 export class WarmupAddressCacheUseCase {
-  private readonly logger = new Logger(WarmupAddressCacheUseCase.name);
+  private readonly prefix = "address";
 
   constructor(
     @Inject(ProvinceRepositoryToken)
@@ -31,56 +32,50 @@ export class WarmupAddressCacheUseCase {
     @Inject(AddressMappingRepositoryToken)
     private readonly addressMappingRepository: IAddressMappingRepository,
     private readonly addressCacheService: AddressCacheService,
+    private readonly cacheService: CacheService,
   ) {}
 
   /**
    * Warm up toàn bộ cache: address data + mappings
    */
   async execute(): Promise<void> {
-    try {
-      this.logger.log("Starting address cache warmup...");
-
-      // Load address data (provinces, districts, wards)
-      await this.loadAddressData();
-
-      // Load mappings cho tất cả providers
-      await this.loadMappings();
-
-      this.logger.log("Address cache warmup completed successfully");
-    } catch (err) {
-      this.logger.error(`Failed to warmup address cache: ${String(err)}`, err);
-      throw err;
-    }
+    await this.loadAddressData();
+    await this.loadMappings();
   }
 
   /**
    * Load address data vào cache
    */
   private async loadAddressData(): Promise<void> {
-    this.logger.log("Loading address data into cache...");
+    // Check provinces cache
+    const provincesListKey = `${this.prefix}:provinces:list`;
+    const provincesList = await this.cacheService.get(provincesListKey);
+    if (!provincesList) {
+      const provinces = await this.provinceRepository.findAll();
+      await this.addressCacheService.setProvinces(provinces);
+    }
 
-    // Load provinces
-    const provinces = await this.provinceRepository.findAll();
-    await this.addressCacheService.setProvinces(provinces);
-    this.logger.log(`Loaded ${provinces.length} provinces into cache`);
+    // Check districts cache
+    const districtsMapKey = `${this.prefix}:districts:map`;
+    const districtsMap = await this.cacheService.get(districtsMapKey);
+    if (!districtsMap) {
+      const districts = await this.districtRepository.findAll();
+      await this.addressCacheService.setDistricts(districts);
+    }
 
-    // Load districts
-    const districts = await this.districtRepository.findAll();
-    await this.addressCacheService.setDistricts(districts);
-    this.logger.log(`Loaded ${districts.length} districts into cache`);
-
-    // Load wards
-    const wards = await this.wardRepository.findAll();
-    await this.addressCacheService.setWards(wards);
-    this.logger.log(`Loaded ${wards.length} wards into cache`);
+    // Check wards cache
+    const wardsMapKey = `${this.prefix}:wards:map`;
+    const wardsMap = await this.cacheService.get(wardsMapKey);
+    if (!wardsMap) {
+      const wards = await this.wardRepository.findAll();
+      await this.addressCacheService.setWards(wards);
+    }
   }
 
   /**
    * Load mappings cho tất cả providers vào cache
    */
   private async loadMappings(): Promise<void> {
-    this.logger.log("Loading address mappings into cache...");
-
     const providers = Object.values(IntegrationProvider);
     const addressTypes = [
       AddressType.PROVINCE,
@@ -89,25 +84,27 @@ export class WarmupAddressCacheUseCase {
     ];
 
     for (const provider of providers) {
-      // Chỉ load mappings cho shipping providers
       if (provider === IntegrationProvider.MISA) continue;
 
       for (const addressType of addressTypes) {
-        const mappings =
-          await this.addressMappingRepository.findByProvider(provider);
-        const filteredMappings = mappings.filter(
-          (m) => m.addressType === addressType,
-        );
+        const typeKey = `${addressType}s`;
+        const mappingKey = `${this.prefix}:mappings:${provider}:${typeKey}`;
+        const existingMappings = await this.cacheService.get(mappingKey);
 
-        if (filteredMappings.length > 0) {
-          await this.addressCacheService.loadMappingsToCache(
-            provider,
-            addressType,
-            filteredMappings,
+        if (!existingMappings) {
+          const mappings =
+            await this.addressMappingRepository.findByProvider(provider);
+          const filteredMappings = mappings.filter(
+            (m) => m.addressType === addressType,
           );
-          this.logger.log(
-            `Loaded ${filteredMappings.length} ${addressType} mappings for ${provider} into cache`,
-          );
+
+          if (filteredMappings.length > 0) {
+            await this.addressCacheService.loadMappingsToCache(
+              provider,
+              addressType,
+              filteredMappings,
+            );
+          }
         }
       }
     }

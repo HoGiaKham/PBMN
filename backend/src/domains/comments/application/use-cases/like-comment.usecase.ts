@@ -1,7 +1,7 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { firstValueFrom } from "rxjs";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetChannelByIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-id.usecase";
 import { throwFacebookException } from "src/common/exceptions";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { LikeCommentDto } from "../dto/like-comment.dto";
@@ -18,7 +18,7 @@ export class LikeCommentUseCase {
 
   constructor(
     private readonly httpService: HttpService,
-    private readonly channelsService: ChannelsService,
+    private readonly getChannelByIdUseCase: GetChannelByIdUseCase,
   ) {}
 
   async execute(user: User, dto: LikeCommentDto): Promise<HttpResult> {
@@ -27,7 +27,7 @@ export class LikeCommentUseCase {
       const { commentId, channelId } = dto;
 
       // Validate channel access
-      const channel = await this.channelsService.getById(userId, channelId);
+      const channel = await this.getChannelByIdUseCase.execute(userId, channelId);
       const accessToken = channel.accountChannels?.find(
         (ac) => ac.userId === userId,
       )?.accessToken;

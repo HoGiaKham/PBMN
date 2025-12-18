@@ -4,7 +4,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Job } from "bullmq";
 import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
 import { AdChannel } from "src/domains/channels/domain/entities/ad-channel.entity";
-import { ChannelProviderEnum } from "src/domains/channels/types/channel-provider.type";
+import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { ReportAdSpend } from "src/domains/report/domain/entities/report-ad-spend.entity";

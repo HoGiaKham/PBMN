@@ -36,6 +36,8 @@ export interface ConversationFilters {
   toDate?: Date | null
   timePreset?: TimePreset | null
   adIds?: string[]
+  conversationType?: "inbox" | "comment"
+  assignedToMe?: boolean
 }
 
 interface UseConversationsProps {
@@ -183,6 +185,8 @@ export function useConversations({
       fromDate: filters.fromDate || undefined, // Convert null to undefined
       toDate: filters.toDate || undefined, // Convert null to undefined
       adIds: filters.adIds && filters.adIds.length > 0 ? filters.adIds : undefined,
+      conversationType: filters.conversationType,
+      assignedToMe: filters.assignedToMe,
       limit: 50,
       page: 1,
     }
@@ -849,6 +853,10 @@ function doesConversationMatchFilters(
   if (filters.toDate) {
     const lastMsgTime = new Date(conv.lastMessageAt || conv.createdAt || 0).getTime()
     if (lastMsgTime > filters.toDate.getTime()) return false
+  }
+
+  if (filters.conversationType && conv.conversationType !== filters.conversationType) {
+    return false
   }
 
   return true

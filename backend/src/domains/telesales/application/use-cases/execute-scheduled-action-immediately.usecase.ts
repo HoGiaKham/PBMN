@@ -11,7 +11,7 @@ import { QUEUES } from "src/shared/value-objects/queue.constants";
 import {
   TelesalesTaskLogMessage,
   formatLogMessage,
-} from "../../constants/telesales-task-log-messages.constants";
+} from "../shared/constants/telesales-task-log-messages.constants";
 import { ScheduledActionMetadata, TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
 import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";

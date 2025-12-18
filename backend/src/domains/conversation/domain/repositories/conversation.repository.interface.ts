@@ -1,7 +1,7 @@
 
 import { IBaseRepository } from "src/common/base/base.repository.interface";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
-import { GetConversationsSearchDto } from "../../application/dtos/get-conversations-search.dto";
+import { GetConversationsSearchDto } from "../../application/dto/get-conversations-search.dto";
 import { ConversationEntity } from "../entities/conversation.entity";
 
 /**

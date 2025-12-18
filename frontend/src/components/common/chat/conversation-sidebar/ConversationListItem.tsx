@@ -1,17 +1,17 @@
 "use client"
 
+import { ConversationFacebookProfilePicture } from "@/components/common/chat/conversation-sidebar/ConversationFacebookProfilePicture"
 import type { FacebookConversation } from "@/features/conversation/types"
+import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
 import { formatMessageTime } from "@/lib/server"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
-import { ConversationFacebookProfilePicture } from "@/components/common/chat/conversation-sidebar/ConversationFacebookProfilePicture"
-import { useFacebookProfilePicture } from "@/hooks/queries/useFacebookProfilePicture"
 import clsx from "clsx"
 import { memo, useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { FaSquarePhone } from "react-icons/fa6"
-import { IoMdMail } from "react-icons/io"
-import { LuMessageCircle as MessageCircle } from "react-icons/lu"
-import { IoMdArrowDropright } from "react-icons/io"
+import { IoMdArrowDropright, IoMdMail } from "react-icons/io"
+import { TbMessageCircleFilled } from "react-icons/tb"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 
 interface ConversationListItemProps {
   conversation: FacebookConversation
@@ -37,6 +37,8 @@ function ConversationListItemComponent({
   const [hasBeenVisible, setHasBeenVisible] = useState(false)
   const phoneNumbers = flattenPhoneNumberVariants(conversation.phoneNumbers)
   const shouldRenderMedia = hasBeenVisible || isSelected
+  const { currentUser } = useAuthStore()
+  const isAssignedToMe = conversation.assignedUserId === currentUser?.id
 
   // Lấy profilePictureData để truyền vào onSelect callback
   const { data: profilePictureData } = useFacebookProfilePicture(conversation.psid, accessToken, {
@@ -141,14 +143,6 @@ function ConversationListItemComponent({
             >
               {conversation.userName || "Người dùng ẩn danh"}
             </div>
-            {isAssigned && conversation.assignedUser && (
-              <div className="flex items-center gap-1">
-                <IoMdArrowDropright className="text-slate-600" />
-                <div className="text-nowrap max-w-[60px] text-[0.7rem] truncate leading-none font-semibold text-slate-600">
-                  {conversation.assignedUser.fullName}
-                </div>
-              </div>
-            )}
           </div>
           {conversation.lastMessageAt && (
             <div
@@ -177,6 +171,18 @@ function ConversationListItemComponent({
         <div className="flex items-center justify-between mt-2">
           {/* Tags */}
           <div className="flex flex-1 gap-1.5 items-center flex-wrap">
+            {isAssigned && conversation.assignedUser && (
+              <div
+                className={clsx(
+                  "text-nowrap max-w-[100px] px-2 pt-[4px] pb-[3.5px] text-[0.65rem] truncate font-medium text-white leading-none rounded-full",
+                  isAssignedToMe
+                    ? "bg-gradient-to-r from-purple-500 to-indigo-600"
+                    : "bg-gradient-to-r from-orange-500 to-pink-600",
+                )}
+              >
+                {conversation.assignedUser.fullName}
+              </div>
+            )}
             {conversation.tags && conversation.tags.length > 0 && (
               <>
                 {conversation.tags.slice(0, 2).map((tag) => (
@@ -327,14 +333,14 @@ const ConversationTypeBadge = ({
     <div className="flex items-center justify-center gap-1.5">
       {phoneNumbers.length > 0 && (
         <div className="text-green-700">
-          <FaSquarePhone className="w-[18px] h-[17px]" />
+          <FaSquarePhone className="w-[16px] h-[16px]" />
         </div>
       )}
       <div className={clsx("", hasUnread ? "text-red-700" : "text-slate-400")}>
         {conversationType === "inbox" ? (
           <IoMdMail className="w-[18px] h-[18px]" />
         ) : (
-          <MessageCircle className="h-4.5" />
+          <TbMessageCircleFilled className="w-[18px] h-[18px]" />
         )}
       </div>
     </div>

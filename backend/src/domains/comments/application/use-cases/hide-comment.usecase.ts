@@ -1,7 +1,7 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { firstValueFrom } from "rxjs";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetChannelByIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-id.usecase";
 import { throwFacebookException } from "src/common/exceptions";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { HideCommentDto } from "../dto/hide-comment.dto";
@@ -23,17 +23,16 @@ export class HideCommentUseCase {
 
   constructor(
     private readonly httpService: HttpService,
-    private readonly channelsService: ChannelsService,
+    private readonly getChannelByIdUseCase: GetChannelByIdUseCase,
     private readonly updateMessageByMessageIdUseCase: UpdateMessageByMessageIdUseCase,
-  ) {}
+  ) { }
 
   async execute(user: User, dto: HideCommentDto): Promise<HttpResult> {
     try {
       const { id: userId } = user;
       const { commentId, channelId, isHidden } = dto;
-console.log(userId, channelId)
       // Validate channel access
-      const channel = await this.channelsService.getById(userId, channelId);
+      const channel = await this.getChannelByIdUseCase.execute(userId, channelId);
       const accessToken = channel.accountChannels?.find(
         (ac) => ac.userId === userId,
       )?.accessToken;
@@ -50,7 +49,6 @@ console.log(userId, channelId)
       // Endpoint: POST /{comment-id}
       const url = `${FACEBOOK_GRAPH_API_URL}/${commentId}`;
 
-      this.logger.debug(`${isHidden ? "Hiding" : "Unhiding"} comment ${commentId}`);
 
       const response = await firstValueFrom(
         this.httpService.post(
@@ -70,23 +68,13 @@ console.log(userId, channelId)
       const success = response.data?.success === true || response.status === 200;
 
       if (success) {
-        this.logger.log(
-          `Comment ${isHidden ? "hidden" : "unhidden"} successfully: ${commentId}`,
-        );
 
         // Update message entity (isHide = true/false)
         try {
           await this.updateMessageByMessageIdUseCase.execute(commentId, {
             isHide: isHidden,
           });
-          this.logger.debug(
-            `Updated message entity isHide=${isHidden} for commentId: ${commentId}`,
-          );
-        } catch (error) {
-          this.logger.warn(
-            `Failed to update message entity for commentId: ${commentId}`,
-            error,
-          );
+        } catch {
           // Không throw error vì đã hide/unhide thành công trên Facebook
         }
       }
@@ -97,10 +85,6 @@ console.log(userId, channelId)
         data: { commentId, isHidden },
       };
     } catch (error) {
-      this.logger.error(
-        `Failed to ${dto.isHidden ? "hide" : "unhide"} comment ${dto.commentId}`,
-        error,
-      );
       throwFacebookException(
         error,
         `Không thể ${dto.isHidden ? "ẩn" : "hiện"} comment trên Facebook`,

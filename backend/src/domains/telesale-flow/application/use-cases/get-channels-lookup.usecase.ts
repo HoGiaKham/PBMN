@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { AccountChannel } from "../../../channels/domain/entities/account-channel.entity";
 import { Channel } from "../../../channels/domain/entities/channel.entity";
-import { AccountChannelRole } from "../../../channels/types/enums/account-channel-role.enum";
+import { AccountChannelRole } from "../../../channels/application/shared/types/enums/account-channel-role.enum";
 import { TelesalesFlowAssignmentChannelEntity } from "../../domain/entities/telesales-flow-assignment-channel.entity";
 import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
 import { ChannelLookupResponseDto } from "../dto/channel-lookup-response.dto";

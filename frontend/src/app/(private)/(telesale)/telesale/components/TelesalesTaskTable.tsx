@@ -230,9 +230,9 @@ export default function TelesalesTaskTable({
     <div className="w-full bg-white overflow-hidden h-full">
       <div
         ref={scrollContainerRef}
-        className="overflow-x-auto overflow-y-auto custom-scrollbar h-full"
+        className="overflow-x-scroll overflow-y-scroll custom-scrollbar h-full"
       >
-        <table className="w-full border-separate table-fixed border-spacing-0">
+        <table className="w-full border-separate table-fixed border-spacing-0 h-full">
           <colgroup>
             <col style={{ width: "48px" }} />
             <col style={{ width: "48px" }} />

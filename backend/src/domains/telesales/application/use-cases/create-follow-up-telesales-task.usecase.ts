@@ -6,7 +6,7 @@ import { TelesalesTaskRepositoryToken } from "src/shared/tokens/di.tokens";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
 import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-robin.usecase";
-import { NotificationService } from "src/domains/notifications/notifications.service";
+import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
 import { FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase } from "src/domains/customers/application/use-cases/find-and-update-customer-by-phones-or-psid-or-conversation-id.usecase";
@@ -27,7 +27,7 @@ export class CreateFollowUpTelesalesTaskUseCase {
     private readonly taskRepository: ITelesalesTaskRepository,
     private readonly resolveUserPool: ResolveUserPoolUseCase,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
-    private readonly notificationService: NotificationService,
+    private readonly notifyUserUseCase: NotifyUserUseCase,
     private readonly findAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase: FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase,
     @InjectRepository(UserGroupMemberEntity)
     private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
@@ -264,7 +264,7 @@ export class CreateFollowUpTelesalesTaskUseCase {
     // ============================================
     if (assignedUserId) {
       try {
-        await this.notificationService.notifyUser(assignedUserId, {
+        await this.notifyUserUseCase.execute(assignedUserId, {
           type: NotificationType.INFO,
           status: NotificationStatus.DEFAULT,
           title: "Tác nghiệp telesale",

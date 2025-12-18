@@ -13,7 +13,7 @@ import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import {
   TelesalesTaskLogMessage,
   formatLogMessage,
-} from "../../constants/telesales-task-log-messages.constants";
+} from "../shared/constants/telesales-task-log-messages.constants";
 
 @Injectable()
 export class CreateTelesalesTaskNoteUseCase {

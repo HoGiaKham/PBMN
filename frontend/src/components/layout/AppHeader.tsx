@@ -124,7 +124,7 @@ export default function AppHeader() {
     <>
       <header
         className={clsx(
-          "fixed h-[var(--header-height)] right-0 flex justify-between px-content border-b border-line bg-white z-[101]",
+          "fixed h-[var(--header-height)] right-0 flex justify-between px-content border-b border-line bg-white z-[103]",
           "transition-all duration-300 ease-in-out",
           sidebarCollapsed
             ? "left-[var(--sidebar-width-collapsed)]"

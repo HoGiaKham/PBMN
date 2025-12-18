@@ -11,4 +11,6 @@ export interface GetConversationsSearchDto extends PaginatedQuery {
   fromDate?: Date
   toDate?: Date
   adIds?: string[]
+  conversationType?: "inbox" | "comment"
+  assignedToMe?: boolean
 }

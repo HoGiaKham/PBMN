@@ -12,7 +12,7 @@ import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
-import { ConversationWithAdClicks } from "../../application/dtos/conversation-with-ad-clicks.dto";
+import { ConversationWithAdClicks } from "../../application/dto/conversation-with-ad-clicks.dto";
 import { MarkConversationAsUnreadUseCase } from "../../application/use-cases/mark-conversation-as-unread.usecase";
 import { GetConversationMetadataUseCase } from "../../application/use-cases/get-conversation-metadata.usecase";
 import { GetConversationByIdUseCase } from "../../application/use-cases/get-conversation-by-id.usecase";
@@ -21,8 +21,8 @@ import { MarkConversationAsReadUseCase } from "../../application/use-cases/mark-
 import { AssignConversationUseCase } from "../../application/use-cases/assign-conversation.usecase";
 import { UnassignConversationUseCase } from "../../application/use-cases/unassign-conversation.usecase";
 import { ConversationEntity } from "../../domain/entities/conversation.entity";
-import { ConversationMetadataResponseDto } from "../../application/dtos/conversation-metadata-response.dto";
-import { GetConversationsSearchDto } from "../../application/dtos/get-conversations-search.dto";
+import { ConversationMetadataResponseDto } from "../../application/dto/conversation-metadata-response.dto";
+import { GetConversationsSearchDto } from "../../application/dto/get-conversations-search.dto";
 import { AssignConversationDto } from "src/domains/facebook-domain/facebook-conversations/application/dto/assign-conversation.dto";
 import { GetConversationByPsidUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/get-conversation-by-psid.usecase";
 

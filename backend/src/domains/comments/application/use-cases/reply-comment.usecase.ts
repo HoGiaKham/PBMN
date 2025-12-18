@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { ChannelsService } from "src/domains/channels/channels.service";
+import { GetChannelByIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-id.usecase";
 import { CreateCommentToFacebookUseCase } from "src/domains/facebook-domain/facebook-comments/application/use-cases/create-comment-to-facebook.usecase";
 import { User } from "src/domains/users/entities/user.entity";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
@@ -18,7 +18,7 @@ export class ReplyCommentUseCase {
   private readonly logger = new Logger(ReplyCommentUseCase.name);
 
   constructor(
-    private readonly channelsService: ChannelsService,
+    private readonly getChannelByIdUseCase: GetChannelByIdUseCase,
     private readonly createCommentToFacebookUseCase: CreateCommentToFacebookUseCase,
     private readonly notificationGateway: NotificationGateway,
   ) {}
@@ -29,7 +29,7 @@ export class ReplyCommentUseCase {
       const { commentId, message, channelId, postId } = dto;
 
       // 1. Validate channel access
-      const channel = await this.channelsService.getById(userId, channelId);
+      const channel = await this.getChannelByIdUseCase.execute(userId, channelId);
       const accessToken = channel.accountChannels?.find(
         (ac) => ac.userId === userId,
       )?.accessToken;

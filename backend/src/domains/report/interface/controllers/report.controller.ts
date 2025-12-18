@@ -7,7 +7,6 @@ import {
   AdSpendUsersReportResponseDto,
 } from "../../application/dto/ad-spend-report.dto";
 import { DailyRevenueResponseDto } from "../../application/dto/daily-revenue.dto";
-import { ReportService } from "../../report.service";
 import { CurrentUserId } from "src/common/decorators";
 import { GetStatisticUserChatUseCase } from "../../application/use-cases/get-statistic-user-chat.usecase";
 import {
@@ -23,12 +22,21 @@ import {
   TelesalesTaskStatisticRequestDto,
   TelesalesTaskStatisticResponseDto,
 } from "../../application/dto/telesales-task-statistic.dto";
+import { GetDashboardDataUseCase } from "../../application/use-cases/get-dashboard-data.usecase";
+import { GetAdSpendUsersReportUseCase } from "../../application/use-cases/get-ad-spend-users-report.usecase";
+import { GetAdSpendChannelsReportUseCase } from "../../application/use-cases/get-ad-spend-channels-report.usecase";
+import { GetDailyRevenueReportUseCase } from "../../application/use-cases/get-daily-revenue-report.usecase";
+import { UpdateAdSpendReportUseCase } from "../../application/use-cases/update-ad-spend-report.usecase";
 
 @UseGuards(JwtAuthGuard)
 @Controller("report")
 export class ReportController {
   constructor(
-    private readonly reportService: ReportService,
+    private readonly getDashboardDataUseCase: GetDashboardDataUseCase,
+    private readonly getAdSpendUsersReportUseCase: GetAdSpendUsersReportUseCase,
+    private readonly getAdSpendChannelsReportUseCase: GetAdSpendChannelsReportUseCase,
+    private readonly getDailyRevenueReportUseCase: GetDailyRevenueReportUseCase,
+    private readonly updateAdSpendReportUseCase: UpdateAdSpendReportUseCase,
     private readonly getStatisticUserChatUseCase: GetStatisticUserChatUseCase,
     private readonly getGroupsUseCase: GetGroupsUseCase,
     private readonly getChannelsUseCase: GetChannelsUseCase,
@@ -51,35 +59,35 @@ export class ReportController {
     thisMonth: number;
     previousMonth: number;
   }> {
-    return this.reportService.getDashboardData();
+    return this.getDashboardDataUseCase.execute();
   }
 
   @Post("ad-spend")
   async getAdSpendReport(
     @Body() body: AdSpendReportRequestDto,
   ): Promise<AdSpendUsersReportResponseDto> {
-    return this.reportService.getAdSpendUsersReport(body);
+    return this.getAdSpendUsersReportUseCase.execute(body);
   }
 
   @Post("ad-spend/users")
   async getAdSpendByUsers(
     @Body() body: AdSpendReportRequestDto,
   ): Promise<AdSpendUsersReportResponseDto> {
-    return this.reportService.getAdSpendUsersReport(body);
+    return this.getAdSpendUsersReportUseCase.execute(body);
   }
 
   @Post("ad-spend/channels")
   async getAdSpendByChannels(
     @Body() body: AdSpendReportRequestDto,
   ): Promise<AdSpendChannelsReportResponseDto> {
-    return this.reportService.getAdSpendAdChannelsReport(body);
+    return this.getAdSpendChannelsReportUseCase.execute(body);
   }
 
   @Post("ad-spend/update")
   async updateAdSpendReport(
     @CurrentUserId() userId: string,
   ): Promise<HttpResult> {
-    return this.reportService.updateAdSpendReport(userId);
+    return this.updateAdSpendReportUseCase.execute(userId);
   }
 
   /**
@@ -90,7 +98,7 @@ export class ReportController {
   async getDailyRevenueReport(
     @Body() body: AdSpendReportRequestDto,
   ): Promise<DailyRevenueResponseDto> {
-    return this.reportService.getDailyRevenueReport(body);
+    return this.getDailyRevenueReportUseCase.execute(body);
   }
 
   /**

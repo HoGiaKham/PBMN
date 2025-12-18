@@ -4,7 +4,8 @@ import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-er
 import { randomInt } from "src/common/helper/random";
 import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
-import { NotificationService } from "src/domains/notifications/notifications.service";
+import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
+import { NotifyAllUseCase } from "src/domains/notifications/application/use-cases/notify-all.usecase";
 import { FacebookAdsConfig } from "src/domains/workflow/dto";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
@@ -133,7 +134,8 @@ export class FacebookAdScaleService {
   };
 
   constructor(
-    private readonly notificationService: NotificationService,
+    private readonly notifyUserUseCase: NotifyUserUseCase,
+    private readonly notifyAllUseCase: NotifyAllUseCase,
     private readonly notificationGateway: NotificationGateway,
     private readonly cacheService: CacheService,
     private readonly http: HttpService,
@@ -481,7 +483,7 @@ export class FacebookAdScaleService {
                   // const adRes = { id: "{ad_id}" }; // mock
                   ad.result = { status: "SUCCESS", id: adRes.id };
                   if (adRes.id) {
-                    await this.notificationService.notifyAll({
+                    await this.notifyAllUseCase.execute({
                       status: NotificationStatus.SUCCESS,
                       type: NotificationType.SYSTEM,
                       title: "Tạo bản sao quảng cáo thành công",
