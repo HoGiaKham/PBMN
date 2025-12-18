@@ -14,7 +14,7 @@ const publicPaths = [
   "/api/env",
   "/static", 
   "/assets",
-  "/images",
+  "/images", 
 ]
 
 const isPublic = (p: string) => publicPaths.some((x) => p.startsWith(x))
