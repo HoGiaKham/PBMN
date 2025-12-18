@@ -91,7 +91,7 @@ export async function getTaskLogs(taskId: string): Promise<TelesalesTaskLog[]> {
 export async function getUserRecentActivities(
   limit?: number,
 ): Promise<TelesalesTaskLog[]> {
-  const query = limit ? { limit: limit.toString() } : undefined
+  const query = limit ? buildQueryParams({ limit }) : undefined
   return httpRequest("/telesales/recent-activities", { method: "GET", query })
 }
 
