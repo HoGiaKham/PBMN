@@ -116,8 +116,11 @@ type PhoneFormatPair = {
 };
 
 function sanitizePhoneCandidate(candidate: string): string {
+  // Replace letter O (uppercase) that comes before digits with 0 (people often type O instead of 0)
+  // This handles cases like "O339611394" -> "0339611394"
+  const withZero = candidate.replace(/(^|\s|\.|-|_|\*)O(\d)/g, "$10$2");
   // Remove leading dot and spaces, then remove all spaces, dots, dashes, asterisks, and underscores
-  return candidate.replace(/^\.\s*/, "").replace(/[\s\-.*_]/g, "");
+  return withZero.replace(/^\.\s*/, "").replace(/[\s\-.*_]/g, "");
 }
 
 function derivePhoneFormats(candidate: string): PhoneFormatPair {
@@ -270,9 +273,13 @@ export function extractPhoneNumbersWithVariants(text: string): {
   // e.g., "038-851.630" -> "038 851 630" (patterns can now match "038 851 630")
   // e.g., "038_851 630" -> "038 851 630" (patterns can now match "038 851 630")
   // Important: replace ".0" or ". 0" with " 0" to preserve the leading zero
-  // Note: We keep original text for raw format, but normalize separators for better pattern matching
+  // Also replace letter O (uppercase) that comes before digits with 0 (people often type O instead of 0)
+  // e.g., "O339611394" -> "0339611394", "O987 654 321" -> "0987 654 321", "dt .O989 215799" -> "dt  0989 215799"
+  // Note: We keep original text for raw format, but normalize separators and letter O for better pattern matching
   // Patterns with \s+ will handle multiple spaces flexibly
+  // Use word boundary (\b) to avoid matching O in words like "OK", "ON", but allow O at start of line or after whitespace/punctuation
   const normalizedText = text
+    .replace(/(^|\s|\.|-|_|\*)O(\d)/g, "$10$2") // Replace O before digits when preceded by start, whitespace, or separators
     .replace(/\.\s*0/g, " 0")
     .replace(/\.\s*(\d)/g, " $1")
     .replace(/\*\s*(\d)/g, " $1")

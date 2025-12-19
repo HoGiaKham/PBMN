@@ -406,6 +406,98 @@ const testCases: TestCase[] = [
     expectedPhones: ["+84987654321", "+84836871535"],
     description: "Multiple phones with double spaces",
   },
+
+  // Cases with letter O replacing zero (0)
+  {
+    input: "O339611394",
+    expectedPhones: ["+84339611394"],
+    description: "Phone starting with letter O instead of zero",
+  },
+  {
+    input: "Số: O339611394",
+    expectedPhones: ["+84339611394"],
+    description: "Phone with letter O in context",
+  },
+  {
+    input: "Liên hệ: O987654321",
+    expectedPhones: ["+84987654321"],
+    description: "10-digit phone with letter O instead of zero",
+  },
+  {
+    input: "O987 654 321",
+    expectedPhones: ["+84987654321"],
+    description: "Phone with letter O and spaces",
+  },
+  {
+    input: "SĐT: O989 215799",
+    expectedPhones: ["+84989215799"],
+    description: "Phone with letter O and spaces (format like 0989 215799)",
+  },
+  {
+    input: "O83 687 1535",
+    expectedPhones: ["+84836871535"],
+    description: "Phone 083 687 1535 with letter O instead of zero",
+  },
+  {
+    input: "O38-851.630",
+    expectedPhones: ["+8438851630"],
+    description: "Phone with letter O and mixed separators",
+  },
+  {
+    input: "Số 1: O987654321, Số 2: 0912345678",
+    expectedPhones: ["+84987654321", "+84912345678"],
+    description: "Multiple phones, one with letter O and one with zero",
+  },
+  {
+    input: "dt .O989 215799",
+    expectedPhones: ["+84989215799"],
+    description: "Phone with letter O, dot prefix and spaces",
+  },
+  {
+    input: "O987654321 hoặc O912345678",
+    expectedPhones: ["+84987654321", "+84912345678"],
+    description: "Multiple phones both with letter O",
+  },
+  {
+    input: "Vui lòng gọi O987654321 để được hỗ trợ",
+    expectedPhones: ["+84987654321"],
+    description: "Phone with letter O in Vietnamese sentence",
+  },
+  {
+    input: "Contact: O987 654 321 or call 0912345678",
+    expectedPhones: ["+84987654321", "+84912345678"],
+    description: "Mixed formats with letter O and zero in English context",
+  },
+  {
+    input: "O987-654-321",
+    expectedPhones: ["+84987654321"],
+    description: "Phone with letter O and dashes",
+  },
+  {
+    input: "O987.654.321",
+    expectedPhones: ["+84987654321"],
+    description: "Phone with letter O and dots",
+  },
+  {
+    input: "O987_654_321",
+    expectedPhones: ["+84987654321"],
+    description: "Phone with letter O and underscores",
+  },
+  {
+    input: "Số điện thoại của tôi: O987654321. Nếu không được thì thử O912345678",
+    expectedPhones: ["+84987654321", "+84912345678"],
+    description: "Long message with multiple phones using letter O",
+  },
+  {
+    input: "O83  687  1535",
+    expectedPhones: ["+84836871535"],
+    description: "Phone 083 687 1535 with letter O and multiple spaces",
+  },
+  {
+    input: "📞 O987654321 hoặc O912345678",
+    expectedPhones: ["+84987654321", "+84912345678"],
+    description: "Message with emoji and phones using letter O",
+  },
 ];
 
 /**

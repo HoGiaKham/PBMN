@@ -42,20 +42,22 @@ export class ColumnGroupRepository implements IColumnGroupRepository {
       }
 
       if (sources?.length) {
-        // Build dynamic OR conditions bằng JSON_CONTAINS
-        const orWhere = sources
-          .map((_, i) => `JSON_CONTAINS(column.sources, :src${i})`)
-          .join(" OR ");
+        // Build dynamic OR conditions using PostgreSQL JSONB array elements
+        // PostgreSQL: Check if any element in the JSON array matches the source value
+        // Cast column.sources to jsonb first since the column type is json
+        const conditions: string[] = [];
+        const params: Record<string, string> = {};
 
-        const params = sources.reduce(
-          (acc, s, i) => ({
-            ...acc,
-            [`src${i}`]: JSON.stringify(s), // phải stringify để thành '"campaigns"'
-          }),
-          {},
-        );
+        sources.forEach((s, index) => {
+          const paramKey = `source${index}`;
+          params[paramKey] = s;
+          // Cast to jsonb first, then use jsonb_array_elements_text to extract array elements as text and compare
+          conditions.push(
+            `EXISTS (SELECT 1 FROM jsonb_array_elements_text(column.sources::jsonb) AS elem WHERE elem = :${paramKey})`,
+          );
+        });
 
-        qb.andWhere(`(${orWhere})`, params);
+        qb.andWhere(`(${conditions.join(" OR ")})`, params);
       }
     }
 

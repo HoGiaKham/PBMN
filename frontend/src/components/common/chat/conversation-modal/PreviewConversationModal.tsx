@@ -267,73 +267,71 @@ export default function PreviewConversationModal({
 
   return (
     <Modal title="Nhắn tin riêng" isOpen={isOpen} onClose={onClose}>
-      <div className="h-[70vh] w-[60vw] flex flex-col">
-        <div className="flex flex-col flex-1">
-          {/* Messages area - hiển thị messages giống ChatMessage */}
-          <div
-            ref={messagesContainerRef}
-            className="flex-1 overflow-y-auto mb-4 p-4 bg-slate-100 custom-scrollbar"
-          >
-            {loading || messagesLoading ? (
-              <div className="flex items-center justify-center h-full">
-                <Loader className="w-6 h-6 animate-spin text-blue-600" />
-              </div>
-            ) : displayMessages.length === 0 ? (
-              <div className="text-slate-700 text-[1rem] text-center mt-10 font-semibold">
-                {inboxConversation
-                  ? `Nhắn tin riêng với ${inboxConversation.userName || psid}`
-                  : "Bắt đầu cuộc trò chuyện mới"}
-              </div>
-            ) : (
-              <div className="space-y-2">
-                {groupedMessages.map((msg, index) => {
-                  const uniqueKey = getMessageUniqueKey(msg, index)
+      <div className="h-[70vh] w-[60vw] flex flex-col flex-1">
+        {/* Messages area - hiển thị messages giống ChatMessage */}
+        <div
+          ref={messagesContainerRef}
+          className="flex-1 overflow-y-auto mb-4 p-4 bg-slate-100 custom-scrollbar"
+        >
+          {loading || messagesLoading ? (
+            <div className="flex items-center justify-center h-full">
+              <Loader className="w-6 h-6 animate-spin text-blue-600" />
+            </div>
+          ) : displayMessages.length === 0 ? (
+            <div className="text-slate-700 text-[1rem] text-center mt-10 font-semibold">
+              {inboxConversation
+                ? `Nhắn tin riêng với ${inboxConversation.userName || psid}`
+                : "Bắt đầu cuộc trò chuyện mới"}
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {groupedMessages.map((msg, index) => {
+                const uniqueKey = getMessageUniqueKey(msg, index)
 
-                  // Lấy accessToken từ channelMetadata
-                  const currentChannel =
-                    channelId && channelMetadata ? channelMetadata[channelId] : undefined
-                  const accessToken = currentChannel?.accountChannels?.[0]?.accessToken
+                // Lấy accessToken từ channelMetadata
+                const currentChannel =
+                  channelId && channelMetadata ? channelMetadata[channelId] : undefined
+                const accessToken = currentChannel?.accountChannels?.[0]?.accessToken
 
-                  return (
-                    <ChatMessageItem
-                      key={uniqueKey}
-                      message={msg}
-                      status={msg.status}
-                      errorMessage={msg.errorMessage}
-                      showDateSeparator={msg.showDateSeparator}
-                      dateSeparatorText={msg.dateSeparatorText}
-                      isFirstInGroup={msg.isFirstInGroup}
-                      profilePictureUrl={inboxConversation?.profilePictureUrl}
-                      accessToken={accessToken}
-                      variant="modal"
-                    />
-                  )
-                })}
-                <div ref={messagesEndRef} />
-              </div>
-            )}
-          </div>
-
-          {/* Chat input - luôn hiển thị, cho phép nhắn tin ngay cả khi chưa có conversation */}
-          <ChatInputSection
-            input={input}
-            setInput={setInput}
-            sending={sending}
-            onSend={handleSendClick}
-            onAttachmentsSelected={handleAttachmentsSelected}
-            selectedAttachments={selectedAttachments}
-            onRemoveAttachment={handleRemoveAttachment}
-            templateAttachments={[]}
-            templateMessages={[]}
-            currentMessageIndex={0}
-            onTemplateSelect={() => {}}
-            onTemplateClear={() => {}}
-            onTemplateNext={() => {}}
-            onTemplatePrev={() => {}}
-            channelId={channelId}
-            channelMetadata={channelMetadata}
-          />
+                return (
+                  <ChatMessageItem
+                    key={uniqueKey}
+                    message={msg}
+                    status={msg.status}
+                    errorMessage={msg.errorMessage}
+                    showDateSeparator={msg.showDateSeparator}
+                    dateSeparatorText={msg.dateSeparatorText}
+                    isFirstInGroup={msg.isFirstInGroup}
+                    profilePictureUrl={inboxConversation?.profilePictureUrl}
+                    accessToken={accessToken}
+                    variant="modal"
+                  />
+                )
+              })}
+              <div ref={messagesEndRef} />
+            </div>
+          )}
         </div>
+
+        {/* Chat input - luôn hiển thị, cho phép nhắn tin ngay cả khi chưa có conversation */}
+        <ChatInputSection
+          input={input}
+          setInput={setInput}
+          sending={sending}
+          onSend={handleSendClick}
+          onAttachmentsSelected={handleAttachmentsSelected}
+          selectedAttachments={selectedAttachments}
+          onRemoveAttachment={handleRemoveAttachment}
+          templateAttachments={[]}
+          templateMessages={[]}
+          currentMessageIndex={0}
+          onTemplateSelect={() => { }}
+          onTemplateClear={() => { }}
+          onTemplateNext={() => { }}
+          onTemplatePrev={() => { }}
+          channelId={channelId}
+          channelMetadata={channelMetadata}
+        />
       </div>
     </Modal>
   )
