@@ -1,9 +1,9 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
-import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { NotificationStatus } from "src/domains/notifications/application/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
 import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
-import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
+import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
 import { In, Repository } from "typeorm";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { CreateNewTaskDto } from "../dto/create-new-telesales-task.dto";
@@ -19,7 +19,7 @@ export class CreateNewTelesalesTaskUseCase {
     private readonly notifyUserUseCase: NotifyUserUseCase,
     @InjectRepository(UserGroupMemberEntity)
     private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Tạo task mới
@@ -35,7 +35,9 @@ export class CreateNewTelesalesTaskUseCase {
       metadata,
       userPool,
       preferredAssignedUserId,
+      adsUserId,
     } = dto;
+
     const {
       targetUserIds,
       roundRobinKey,
@@ -62,9 +64,7 @@ export class CreateNewTelesalesTaskUseCase {
     // 2. ASSIGN USER THEO ROUND ROBIN
     // ============================================
     // Nếu có user pool (targetUserIds và roundRobinKey), thực hiện round robin assignment
-    const eligibleTargetUserIds = Array.isArray(targetUserIds)
-      ? targetUserIds
-      : [];
+    const eligibleTargetUserIds = Array.isArray(targetUserIds) ? targetUserIds : [];
     const hasEligibleUserPool = eligibleTargetUserIds.length > 0;
 
     if (
@@ -129,6 +129,7 @@ export class CreateNewTelesalesTaskUseCase {
         isOldCustomer,
         statusId,
         sourceType,
+        adsUserId,
         metadata: taskMetadata,
       },
       assignedUserId || null,

@@ -1,6 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { TelesalesTaskEntity } from "./telesales-task.entity";
 import { TelesalesTaskStatusEntity } from "./telesales-task-status.entity";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";

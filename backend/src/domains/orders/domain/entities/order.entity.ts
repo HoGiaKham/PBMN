@@ -2,7 +2,7 @@ import { CustomerEntity } from "src/domains/customers/domain/entities/customer.e
 import { ProvinceEntity } from "src/domains/address/domain/entities/province.entity";
 import { DistrictEntity } from "src/domains/address/domain/entities/district.entity";
 import { WardEntity } from "src/domains/address/domain/entities/ward.entity";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import {
   OrderStatus,

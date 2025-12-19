@@ -5,7 +5,7 @@ import { GetChannelByIdUseCase } from "src/domains/channels/application/use-case
 import { throwFacebookException } from "src/common/exceptions";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { LikeCommentDto } from "../dto/like-comment.dto";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 
 /**

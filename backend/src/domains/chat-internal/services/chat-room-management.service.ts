@@ -19,7 +19,7 @@ import {
   RemoveParticipantsDto,
 } from "../dto/modify-participants.dto";
 import { InjectRepository } from "@nestjs/typeorm";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { Repository } from "typeorm";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 

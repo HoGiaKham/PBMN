@@ -1,5 +1,5 @@
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import {
   Column,
   Entity,

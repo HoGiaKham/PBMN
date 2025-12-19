@@ -125,6 +125,8 @@ export interface TelesalesTaskOrder {
  * Scheduled Action Metadata - Thông tin về các scheduled actions đã được lên lịch
  */
 export interface ScheduledActionMetadata {
+  actionType: "order_status" | "time"
+
   /**
    * ID của scheduled action (actionId từ ScheduledAction)
    */

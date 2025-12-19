@@ -6,6 +6,7 @@ import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import { useProviderConfig } from "../../hooks/useProviderConfig"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { parseGHTKAddress } from "@/components/common/order-telesale/components/provider-configs/GHTKConfigSection"
 
 /**
  * GHTK-specific configuration section
@@ -18,30 +19,39 @@ const GHTKConfigSection = memo(() => {
     formState: { errors },
   } = useFormContext<OrderShipmentFormData>()
   const { selectedConfig } = useOrderShipmentContext()
-  const { shops } = useProviderConfig(selectedConfig)
+  const { shops, loading: loadingShops } = useProviderConfig(selectedConfig)
 
   const codAmount = watch("codAmount")
   const codFailedAmount = watch("codFailedAmount")
   const shopId = watch("providerConfig.shopId")
 
-  // Track shopId đã xử lý để tránh xử lý lại
-  const processedShopIdRef = useRef<string | null>(null)
+  // Track shopId đã auto-fill để tránh auto-fill lại
+  const autoFilledShopIdRef = useRef<string | null>(null)
 
-  // Auto-fill pick address khi chọn (chỉ khi pickAddressId thay đổi, không phải do setValue)
+  // Auto-fill pick address khi shops load xong và có shopId trong form
   useEffect(() => {
-    if (shopId && shops.length > 0 && shopId !== processedShopIdRef.current) {
-      const selected = shops.find((inv) => inv.id === shopId)
-      setValue("pick.name", selected?.name || "")
-      setValue("pick.phone", selected?.phone || "")
-      setValue("pick.address", selected?.address || "")
-      setValue("pick.providerProvinceId", selected?.provinceId || "")
-      setValue("pick.providerDistrictId", selected?.districtId || "")
-      setValue("pick.providerWardId", selected?.wardId || "")
-      processedShopIdRef.current = shopId
+    if (!loadingShops && shops.length > 0 && shopId && shopId !== autoFilledShopIdRef.current) {
+      const selectedShop = shops.find((shop) => shop.id === shopId)
+      if (selectedShop) {
+        // Auto-fill pick address từ shop data
+        setValue("pick.name", selectedShop.name || "")
+        setValue("pick.phone", selectedShop.phone || "")
+        setValue("pick.address", selectedShop.address || "")
+        // setValue("pick.providerProvinceId", selectedShop.provinceId || "")
+        // setValue("pick.providerDistrictId", selectedShop.districtId || "")
+        // setValue("pick.providerWardId", selectedShop.wardId || "")
+        // Parse address để lấy provinceId và districtId cho GHTK
+        const { provinceId, districtId } = parseGHTKAddress(selectedShop.address || "")
+        setValue("pick.providerProvinceId", provinceId)
+        setValue("pick.providerDistrictId", districtId)
+        setValue("pick.providerWardId", selectedShop.wardId || "")
+        autoFilledShopIdRef.current = shopId
+      }
     } else if (!shopId) {
-      processedShopIdRef.current = null
+      // Reset khi shopId bị xóa
+      autoFilledShopIdRef.current = null
     }
-  }, [shopId, shops, setValue])
+  }, [shops, loadingShops, shopId, setValue])
 
   return (
     <div className="space-y-3">

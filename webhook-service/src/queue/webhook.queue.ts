@@ -90,8 +90,8 @@ export async function enqueueLadiPageWebhook(
 	const timestamp = formatTimestampKeyForQueue();
 	const jobId = buildJobName(payload);
 
-	return ladiPageQueue.add(JOBS.LADI_PAGE_WEBHOOK_EVENT, payload, {
-		jobId: `${JOBS.LADI_PAGE_WEBHOOK_EVENT}:${jobId}:${timestamp}`,
+	return ladiPageQueue.add(JOBS.LADI_PAGE_WEBHOOK, payload, {
+		jobId: `${JOBS.LADI_PAGE_WEBHOOK}:${jobId}:${timestamp}`,
 		delay: options?.delay ?? 0,
 		removeOnComplete: true,
 		removeOnFail: true,

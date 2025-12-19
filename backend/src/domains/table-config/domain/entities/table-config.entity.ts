@@ -1,4 +1,4 @@
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { ColumnDef } from "./column.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";

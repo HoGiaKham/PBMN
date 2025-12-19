@@ -1,5 +1,5 @@
 import { AdChannel } from "src/domains/channels/domain/entities/ad-channel.entity";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 import { Account } from "../../../accounts/entities/account.entity";
 import { AccountAdChannelRole } from "../../types/enums/account-ad-channel-role.enum";

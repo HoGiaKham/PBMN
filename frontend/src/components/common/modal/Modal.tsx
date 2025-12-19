@@ -101,7 +101,7 @@ export default function Modal({ title, isOpen, onClose, children }: ModalProps) 
             >
               {/* Header */}
               <div className="flex items-center justify-between w-full border-b border-line pl-4 pr-3 py-3.5">
-                <h3 className="text-md font-bold leading-none">{title}</h3>
+                <h3 className="text-[0.95rem] tracking-tight font-bold leading-none">{title}</h3>
                 <button
                   type="button"
                   onClick={onClose}

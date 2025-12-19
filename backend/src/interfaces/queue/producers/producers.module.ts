@@ -8,6 +8,7 @@ import { WorkflowProducer } from "./workflow.producer";
 import { FacebookProducer } from "./facebook.producer";
 import { ReportProducer } from "./report.producer";
 import { TelesaleProducer } from "./telesale.producer";
+import { NotificationProducer } from "./notification.producer";
 
 @Module({
   imports: [BullModule.registerQueue(...QueueConfigs)],
@@ -28,6 +29,7 @@ import { TelesaleProducer } from "./telesale.producer";
     WorkflowProducer,
     ReportProducer,
     TelesaleProducer,
+    NotificationProducer,
   ],
   exports: [
     FlowProducer,
@@ -36,6 +38,7 @@ import { TelesaleProducer } from "./telesale.producer";
     WorkflowProducer,
     ReportProducer,
     TelesaleProducer,
+    NotificationProducer,
   ],
 })
 export class ProducersModule {}

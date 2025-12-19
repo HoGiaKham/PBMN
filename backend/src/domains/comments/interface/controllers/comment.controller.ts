@@ -10,7 +10,7 @@ import {
 } from "@nestjs/common";
 import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { HideCommentDto } from "../../application/dto/hide-comment.dto";
 import { LikeCommentDto } from "../../application/dto/like-comment.dto";
 import { ReplyCommentDto } from "../../application/dto/reply-comment.dto";

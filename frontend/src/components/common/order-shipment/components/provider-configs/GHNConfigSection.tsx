@@ -23,15 +23,16 @@ const GHNConfigSection = memo(() => {
   const { shops, loading: loadingShops } = useProviderConfig(selectedConfig)
 
   const shopId = watch("providerConfig.shopId")
+
   const codAmount = watch("codAmount")
   const codFailedAmount = watch("codFailedAmount")
 
-  // Track shopId đã xử lý để tránh xử lý lại
-  const processedShopIdRef = useRef<string | null>(null)
+  // Track shopId đã auto-fill để tránh auto-fill lại
+  const autoFilledShopIdRef = useRef<string | null>(null)
 
-  // Auto-fill pick address khi shop thay đổi (chỉ khi shopId thay đổi, không phải do setValue)
+  // Auto-fill pick address khi shops load xong và có shopId trong form
   useEffect(() => {
-    if (shopId && shops.length > 0 && shopId !== processedShopIdRef.current) {
+    if (!loadingShops && shops.length > 0 && shopId && shopId !== autoFilledShopIdRef.current) {
       const selectedShop = shops.find((shop) => shop.id === shopId)
       if (selectedShop) {
         // Auto-fill pick address từ shop data
@@ -41,13 +42,13 @@ const GHNConfigSection = memo(() => {
         setValue("pick.providerProvinceId", selectedShop.provinceId || "")
         setValue("pick.providerDistrictId", selectedShop.districtId || "")
         setValue("pick.providerWardId", selectedShop.wardId || "")
-        processedShopIdRef.current = shopId
+        autoFilledShopIdRef.current = shopId
       }
     } else if (!shopId) {
       // Reset khi shopId bị xóa
-      processedShopIdRef.current = null
+      autoFilledShopIdRef.current = null
     }
-  }, [shopId, shops, setValue])
+  }, [shops, loadingShops, shopId, setValue])
 
   return (
     <div className="space-y-3">

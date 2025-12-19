@@ -1,7 +1,7 @@
 import { Injectable, Inject } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
+import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
 import { TelesalesTaskStatusEntity } from "../../domain/entities/telesales-task-status.entity";
 import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
 import { TelesalesTaskRepositoryToken } from "src/shared/tokens/di.tokens";

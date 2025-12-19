@@ -8,7 +8,7 @@ import { ConversationEntity } from "src/domains/conversation/domain/entities/con
 import { GetConversationsFromFacebookByPageIdUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/get-conversations-from-facebook-by-page-id.usecase";
 import { AttachmentInfo } from "src/domains/facebook-domain/facebook-messages/application/dto/send-facebook-message.dto";
 import { SendMessageToFacebookUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/send-message-to-facebook.usecase";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { Repository } from "typeorm";

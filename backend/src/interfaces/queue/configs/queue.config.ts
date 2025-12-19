@@ -58,10 +58,23 @@ export const TELESALE_QUEUE_CONFIG: RegisterQueueOptions = {
   streams: { events: { maxLen: 1000 } },
 };
 
+export const NOTIFICATION_QUEUE_CONFIG: RegisterQueueOptions = {
+  name: QUEUES.NOTIFICATION,
+  configKey: MAIN_QUEUE_CONNECTION,
+  defaultJobOptions: {
+    removeOnComplete: true,
+    removeOnFail: true,
+    attempts: 3,
+    backoff: { type: "exponential", delay: 1000 },
+  },
+  streams: { events: { maxLen: 1000 } },
+};
+
 export const QueueConfigs = [
   FACEBOOK_SYNC_QUEUE_CONFIG,
   FACEBOOK_QUEUE_CONFIG,
   WORKFLOW_QUEUE_CONFIG,
   REPORT_QUEUE_CONFIG,
   TELESALE_QUEUE_CONFIG,
+  NOTIFICATION_QUEUE_CONFIG,
 ] satisfies RegisterQueueOptions[];

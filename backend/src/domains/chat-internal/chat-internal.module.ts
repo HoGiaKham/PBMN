@@ -10,7 +10,7 @@ import { ChatParticipantRepository } from "./repositories/chat-participant.repos
 import { ChatMessageRepository } from "./repositories/chat-message.repository";
 import { ChatMessageReceiptRepository } from "./repositories/chat-message-receipt.repository";
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
-import { User } from "../users/entities/user.entity";
+import { User } from "../users/domain/entities/user.entity";
 import { ChatMembersService } from "./services/chat-members.service";
 import { ChatRoomManagementService } from "./services/chat-room-management.service";
 import { ChatConversationService } from "./services/chat-conversation.service";

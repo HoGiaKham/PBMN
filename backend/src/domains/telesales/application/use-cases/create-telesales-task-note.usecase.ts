@@ -6,7 +6,7 @@ import {
   UserRepositoryToken,
 } from "src/shared/tokens/di.tokens";
 import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
-import { IUserRepository } from "../../../users/repositories/user.repository.interface";
+import { IUserRepository } from "../../../users/domain/repositories/user.repository.interface";
 import { AddTaskNoteDto } from "../dto/add-task-note.dto";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";

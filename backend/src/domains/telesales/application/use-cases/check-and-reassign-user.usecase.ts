@@ -1,7 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
-import { IUserRepository } from "src/domains/users/repositories/user.repository.interface";
+import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
+import { IUserRepository } from "src/domains/users/domain/repositories/user.repository.interface";
 import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
 import { In, Repository } from "typeorm";
 import { ResolvedUserPool } from "../shared/types/assignment.types";

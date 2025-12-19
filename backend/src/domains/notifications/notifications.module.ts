@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { Notification } from "./entities/notification.entity";
+import { Notification } from "./domain/entities/notification.entity";
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
 import { NotificationController } from "./interface/controllers/notifications.controller";
 import { GetNotificationsUseCase } from "./application/use-cases/get-notifications.usecase";

@@ -9,7 +9,7 @@ import { DataSource, Repository, In } from "typeorm";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
 import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
-import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
+import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
 
 @Injectable()
 export class UpdateFlowUserAssignmentUseCase {

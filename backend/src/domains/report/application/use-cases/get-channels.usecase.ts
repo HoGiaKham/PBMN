@@ -1,7 +1,7 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
-import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
+import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
 import { AccountChannel } from "src/domains/channels/domain/entities/account-channel.entity";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { GetChannelsResponseDto } from "../dto/user-chat-statistic.dto";

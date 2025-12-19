@@ -10,8 +10,8 @@ import { FacebookAd } from "../facebook/types";
 import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
 import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
 import { NotifyAllUseCase } from "src/domains/notifications/application/use-cases/notify-all.usecase";
-import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
-import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { NotificationStatus } from "src/domains/notifications/application/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
 
 @Injectable()
 export class FacebookAdPauseService {

@@ -5,7 +5,7 @@ import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 import { SendReceiptTemplateDto } from "src/domains/facebook-domain/facebook-messages/application/dto/send-receipt-template.dto";
 import { SendReceiptTemplateToFacebookUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/send-receipt-template-to-facebook.usecase";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { MessageType } from "src/shared/enums/message.enums";

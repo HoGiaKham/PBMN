@@ -1,7 +1,7 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { TelesalesFlowAssignmentEntity } from "./telesales-flow-assignment.entity";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 
 @Entity("telesales_flow_assignment_user")
 @Index("uq_telesales_flow_assignment_user", ["flowId", "userId"], {

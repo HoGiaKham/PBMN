@@ -13,8 +13,8 @@ import {
   AdStatus,
   CampaignStatus,
 } from "src/domains/facebook-domain/facebook/types";
-import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
-import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { NotificationStatus } from "src/domains/notifications/application/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
 import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
 import { AdCreatorJob } from "src/interfaces/queue/interfaces/facebook-jobs";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";

@@ -1,49 +1,29 @@
-import { Injectable, Logger } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
+import { Injectable } from "@nestjs/common";
 import { Job } from "bullmq";
-import { Repository } from "typeorm";
-import { User } from "src/domains/users/entities/user.entity";
 import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
-import { IJobHandler } from "../../../interfaces/job-handler.interface";
+import { FindUsersByPermissionUseCase } from "src/domains/users/application/use-cases/find-users-by-permission.usecase";
 import { JOBS } from "src/shared/value-objects/queue.constants";
+import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { NotificationByPermissionJob } from "../../../interfaces/notification-jobs";
 
 @Injectable()
 export class NotificationByPermissionHandler
-  implements IJobHandler<NotificationByPermissionJob>
-{
-  private readonly logger = new Logger(NotificationByPermissionHandler.name);
+  implements IJobHandler<NotificationByPermissionJob> {
   readonly key = JOBS.NOTIFICATION_BY_PERMISSION;
 
   constructor(
-    @InjectRepository(User)
-    private readonly userRepository: Repository<User>,
+    private readonly findUsersByPermissionUseCase: FindUsersByPermissionUseCase,
     private readonly notifyUserUseCase: NotifyUserUseCase,
-  ) {}
+  ) { }
 
   async handle(job: Job<NotificationByPermissionJob>): Promise<any> {
     const { permission, payload } = job.data;
 
-    this.logger.log(
-      `Processing notification by permission: ${permission}`,
-    );
-
     try {
-      // Query users có permission này
-      // Join: User -> Role -> Permission và filter theo permission.action
-      const users = await this.userRepository
-        .createQueryBuilder("user")
-        .innerJoin("user.roles", "role")
-        .innerJoin("role.permissions", "permission")
-        .where("user.isActive = :isActive", { isActive: true })
-        .andWhere("user.deletedAt IS NULL")
-        .andWhere("permission.action = :permission", { permission })
-        .getMany();
+      // Query users có permission này thông qua use case
+      const users = await this.findUsersByPermissionUseCase.execute(permission);
 
       if (users.length === 0) {
-        this.logger.warn(
-          `No users found with permission: ${permission}`,
-        );
         return {
           success: true,
           message: `No users found with permission: ${permission}`,
@@ -51,10 +31,6 @@ export class NotificationByPermissionHandler
           failed: 0,
         };
       }
-
-      this.logger.log(
-        `Found ${users.length} users with permission: ${permission}`,
-      );
 
       // Gửi thông báo đến từng user
       const results = await Promise.allSettled(
@@ -66,18 +42,6 @@ export class NotificationByPermissionHandler
       const success = results.filter((r) => r.status === "fulfilled").length;
       const failed = results.filter((r) => r.status === "rejected").length;
 
-      if (failed > 0) {
-        const errors = results
-          .filter((r) => r.status === "rejected")
-          .map((r) => (r as PromiseRejectedResult).reason?.message ?? "unknown");
-        this.logger.error(
-          `Failed to notify ${failed} users: ${JSON.stringify(errors)}`,
-        );
-      }
-
-      this.logger.log(
-        `Notification completed: ${success} succeeded, ${failed} failed`,
-      );
 
       return {
         success: true,
@@ -87,11 +51,12 @@ export class NotificationByPermissionHandler
         total: users.length,
       };
     } catch (error) {
-      this.logger.error(
-        `Error processing notification by permission: ${error.message}`,
-        error.stack,
-      );
-      throw error;
+      return {
+        success: false,
+        message: `Error processing notification by permission: ${error.message}`,
+        notified: 0,
+        failed: 0,
+      };
     }
   }
 }

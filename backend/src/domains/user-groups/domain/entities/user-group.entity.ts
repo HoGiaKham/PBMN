@@ -7,7 +7,7 @@ import {
   OneToMany,
 } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { UserGroupType } from "src/shared/enums/user-group.enums";
 import { UserGroupMemberEntity } from "./user-group-member.entity";
 

@@ -2,7 +2,7 @@ import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { Repository } from "typeorm";
-import { Notification } from "../../entities/notification.entity";
+import { Notification } from "../../domain/entities/notification.entity";
 
 @Injectable()
 export class RemoveNotificationUseCase {

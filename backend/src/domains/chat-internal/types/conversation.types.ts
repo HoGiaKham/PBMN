@@ -1,5 +1,5 @@
 import { ChatRoom } from "../entities/chat-room.entity";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 
 export interface ConversationListItem {
   room: ChatRoom;

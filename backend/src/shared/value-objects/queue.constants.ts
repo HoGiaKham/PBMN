@@ -9,8 +9,10 @@ export const QUEUES = {
   FACEBOOK: "facebook",
   FACEBOOK_WEBHOOK: "facebook_webhook",
   SHIPPING_WEBHOOK: "shipping_webhook",
+  LADI_PAGE_WEBHOOK: "ladi_page_webhook",
   WORKFLOW: "workflow",
   TELESALE: "telesale",
+  NOTIFICATION: "notification",
 } as const;
 
 // Jobs trong queue
@@ -34,6 +36,7 @@ export const JOBS = {
   SHIPPING_WEBHOOK_GHTK: "shipping_webhook_ghtk", // Job xử lý webhook từ GHTK
   SHIPPING_WEBHOOK_SPX: "shipping_webhook_spx", // Job xử lý webhook từ SPX
   SHIPPING_WEBHOOK_VIETTEL_POST: "shipping_webhook_viettel_post", // Job xử lý webhook từ Viettel Post
+  LADI_PAGE_WEBHOOK: "ladi_page_webhook", // Job xử lý webhook từ Ladi Page
   TELESALE_TASK: "telesale_task", // Job tạo task telesale từ số điện thoại
   TELESALE_SCHEDULED_ACTION: "telesale_scheduled_action", // Job chạy scheduled action sau khi task telesale được chuyển trạng thái
   TELESALE_TASK_UPDATE_BY_ORDER: "telesale_task_update_by_order", // Job update task telesale khi có order được tạo/cập nhật

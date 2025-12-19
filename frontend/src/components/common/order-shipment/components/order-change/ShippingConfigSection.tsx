@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useMemo, useEffect } from "react"
+import { memo, useMemo, useEffect, useRef } from "react"
 import { useFormContext } from "react-hook-form"
 import { IntegrationProvider, getProviderName } from "@/lib/shared/enums/integration.enums"
 import { ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums/order.enums"
@@ -41,11 +41,21 @@ const ShippingConfigSection = memo(() => {
     }
   }, [isInternalSelected, configId, setValue])
 
-  // Auto-reset providerConfig khi configId thay đổi
+  // Track configId đã xử lý để chỉ reset khi user thay đổi config (không phải lần đầu load)
+  const previousConfigIdRef = useRef<string | null>(null)
+
+  // Auto-reset providerConfig khi configId thay đổi (chỉ khi user thay đổi, không phải lần đầu load)
   useEffect(() => {
     if (canUpdateProvider && configId && selectedConfig) {
-      // Reset providerConfig về default values khi chọn config mới
-      setValue("providerConfig.shopId", "")
+      // Chỉ reset khi configId thực sự thay đổi (không phải lần đầu tiên set từ metadata)
+      if (previousConfigIdRef.current !== null && previousConfigIdRef.current !== configId) {
+        // User đã thay đổi config, reset shopId
+        setValue("providerConfig.shopId", "")
+      }
+      previousConfigIdRef.current = configId
+    } else if (!configId) {
+      // Reset khi configId bị clear
+      previousConfigIdRef.current = null
     }
   }, [configId, selectedConfig, canUpdateProvider, setValue])
 

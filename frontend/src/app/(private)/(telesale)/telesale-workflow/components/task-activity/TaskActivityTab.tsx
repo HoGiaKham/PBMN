@@ -136,7 +136,11 @@ const normalizeMetadata = (
         }
         return false
       })
+      
+      console.log(metadata.scheduledActions);
 
+      console.log(sanitized);
+      
     if (sanitized.length > 0) {
       next.scheduledActions = sanitized
     }
@@ -419,6 +423,8 @@ export default function TaskActivityTab() {
 
       try {
         const metadata = normalizeMetadata(target.metadata)
+        console.log(metadata);
+        
         const payload = {
           fromStatusId: target.fromStatusId ?? null,
           toStatusId: target.toStatusId,

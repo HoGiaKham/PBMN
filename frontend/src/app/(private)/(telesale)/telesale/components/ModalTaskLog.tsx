@@ -8,6 +8,7 @@ import { LuLoader } from "react-icons/lu"
 import clsx from "clsx"
 import Modal from "@/components/common/modal/Modal"
 import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
+import Button from "@/components/common/button/Button"
 
 export default function ModalTaskLog() {
   const { activeLogsTask, closeLogsModal } = useTelesalesModals()
@@ -56,9 +57,9 @@ export default function ModalTaskLog() {
     <Modal
       isOpen={!!activeLogsTask}
       onClose={closeLogsModal}
-      title={`Lịch sử xử lý - ${activeLogsTask.customerName || activeLogsTask.phone || ""}`}
+      title={`Lịch sử xử lý - ${activeLogsTask.customerName || ""} - ${activeLogsTask.phone || ""}`}
     >
-      <div className="w-[60vw] h-[50vh] p-4 overflow-y-auto custom-scrollbar">
+      <div className="w-[60vw] h-[60vh] p-4 overflow-y-auto custom-scrollbar">
         {/* Loading */}
         {loading ? (
           <div className="flex items-center justify-center py-10">
@@ -84,7 +85,7 @@ export default function ModalTaskLog() {
         ) : (
           // Table UI
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-[0.725rem] border border-line">
               <thead>
                 <tr className="border-b border-line">
                   <th className="px-3 py-2 text-left font-semibold text-gray-700">Thời gian</th>
@@ -131,6 +132,11 @@ export default function ModalTaskLog() {
             </table>
           </div>
         )}
+      </div>
+      <div className="flex items-center justify-end gap-2 p-4 border-t border-line">
+        <Button variant="outline" onClick={closeLogsModal}>
+          Đóng
+        </Button>
       </div>
     </Modal>
   )

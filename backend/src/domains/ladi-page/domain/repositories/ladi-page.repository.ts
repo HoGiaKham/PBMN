@@ -93,6 +93,33 @@ export class LadiPageRepository implements ILadiPageRepository {
       .getOne();
   }
 
+  async findActiveByLink(link: string): Promise<LadiPageEntity | null> {
+    return this.repository
+      .createQueryBuilder("ladi_page")
+      .where("ladi_page.link = :link", { link })
+      .andWhere("ladi_page.isActive = :isActive", { isActive: true })
+      .andWhere("ladi_page.approved = :approved", { approved: true })
+      .getOne();
+  }
+
+  async findActiveByLinkAndFlowId(
+    link: string,
+    flowId: string,
+    excludeId?: string,
+  ): Promise<LadiPageEntity | null> {
+    const queryBuilder = this.repository
+      .createQueryBuilder("ladi_page")
+      .where("ladi_page.link = :link", { link })
+      .andWhere("ladi_page.flowId = :flowId", { flowId })
+      .andWhere("ladi_page.isActive = :isActive", { isActive: true });
+
+    if (excludeId) {
+      queryBuilder.andWhere("ladi_page.id != :excludeId", { excludeId });
+    }
+
+    return queryBuilder.getOne();
+  }
+
   async create(data: Partial<LadiPageEntity>): Promise<LadiPageEntity> {
     const ladiPage = this.repository.create(data);
     return this.repository.save(ladiPage);

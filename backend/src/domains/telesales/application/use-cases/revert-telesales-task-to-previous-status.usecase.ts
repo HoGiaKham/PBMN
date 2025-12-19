@@ -64,37 +64,37 @@ export class RevertTelesalesTaskToPreviousStatusUseCase {
 
     // 3. Tìm activity phù hợp để chuyển từ currentStatusId về previousStatusId
     const currentStatusId = task.statusId ?? null;
-    const activities = await this.activityRepository.findByFromStatusId(
-      currentStatusId,
-    );
+    // const activities = await this.activityRepository.findByFromStatusId(
+    //   currentStatusId,
+    // );
 
-    // Tìm activity có toStatusId === previousStatusId
-    const revertActivity = activities.find(
-      (activity) => activity.toStatusId === task.previousStatusId,
-    );
+    // // Tìm activity có toStatusId === previousStatusId
+    // const revertActivity = activities.find(
+    //   (activity) => activity.toStatusId === task.previousStatusId,
+    // );
 
-    if (!revertActivity) {
-      const currentStatusLabel =
-        task.status?.label || "chưa có trạng thái";
-      const previousStatusLabel =
-        task.previousStatus?.label || task.previousStatusId;
-      throw new BadRequestException(
-        `Không tìm thấy hành động hợp lệ để quay lại trạng thái "${previousStatusLabel}" từ trạng thái "${currentStatusLabel}"`,
-      );
-    }
+    // if (!revertActivity) {
+    //   const currentStatusLabel =
+    //     task.status?.label || "chưa có trạng thái";
+    //   const previousStatusLabel =
+    //     task.previousStatus?.label || task.previousStatusId;
+    //   throw new BadRequestException(
+    //     `  trạng thái "${previousStatusLabel}" từ trạng thái "${currentStatusLabel}"`,
+    //   );
+    // }
 
-    // 4. Lấy target status
-    const targetStatus =
-      revertActivity.toStatus ||
-      (await this.statusRepository.findOne({
-        where: { id: revertActivity.toStatusId },
-      }));
+    // // 4. Lấy target status
+    // const targetStatus =
+    //   revertActivity.toStatus ||
+    //   (await this.statusRepository.findOne({
+    //     where: { id: revertActivity.toStatusId },
+    //   }));
 
-    if (!targetStatus) {
-      throw new NotFoundException(
-        `Status with id ${revertActivity.toStatusId} not found`,
-      );
-    }
+    // if (!targetStatus) {
+    //   throw new NotFoundException(
+    //     `Status with id ${revertActivity.toStatusId} not found`,
+    //   );
+    // }
 
     // 5. Clear các scheduled jobs (remove cùng lúc, không await trong vòng lặp)
     if (task.schedulerMetadata && task.schedulerMetadata.length > 0) {
@@ -115,14 +115,14 @@ export class RevertTelesalesTaskToPreviousStatusUseCase {
     }
 
     // 6. Tạo log
-    const actionLabel = revertActivity.action?.label || "không xác định";
+    // const actionLabel = task.previousStatus?.action?.label || "không xác định";
     const fromStatusLabel = task.status?.label || "chưa có trạng thái";
-    const toStatusLabel = targetStatus.label || "không xác định";
+    const toStatusLabel = task.previousStatus?.label || "không xác định";
 
     const description = formatLogMessage(
       TelesalesTaskLogMessage.ACTION_EXECUTED,
       {
-        actionLabel: `Quay lại: ${actionLabel}`,
+        actionLabel: `Quay lại: ${toStatusLabel}`,
       },
     );
 
@@ -131,21 +131,21 @@ export class RevertTelesalesTaskToPreviousStatusUseCase {
       activityType: TelesalesActivityType.STATUS_TRANSITION,
       userId,
       fromStatusId: currentStatusId || undefined,
-      toStatusId: revertActivity.toStatusId,
+      toStatusId: task.previousStatusId,
       description,
       metadata: {
         fromStatusLabel,
         toStatusLabel,
-        actionLabel: `Quay lại: ${actionLabel}`,
+        actionLabel: `Quay lại: ${toStatusLabel}`,
         isRevert: true,
       },
     });
 
     // 7. Update task: chuyển về previousStatusId và clear previousStatusId
     const updatedTask = await this.taskRepository.update(id, {
-      statusId: revertActivity.toStatusId,
-      actionId: revertActivity.actionId,
-      isPendingInteraction: false,
+      statusId: task.previousStatusId,
+      actionId: null,
+      isPendingInteraction: true,
       isComplete: false,
       updatedBy: userId,
       schedulerMetadata: [], // Clear schedulerMetadata

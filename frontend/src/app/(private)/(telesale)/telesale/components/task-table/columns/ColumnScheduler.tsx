@@ -31,6 +31,7 @@ function ColumnScheduler({ task, userSettings, onTaskUpdated }: ColumnSchedulerP
     }
     return task.schedulerMetadata.map((scheduler) => ({
       jobId: scheduler.jobId,
+      actionType: scheduler.actionType,
       time: scheduler.time,
       targetStatusLabel: getStatusLabel(scheduler.targetStatusId),
       targetStatusId: scheduler.targetStatusId,
@@ -71,25 +72,63 @@ function ColumnScheduler({ task, userSettings, onTaskUpdated }: ColumnSchedulerP
         <div className="flex flex-col gap-1">
           {schedulerInfo.map((info, idx) => {
             const isExecuting = executingSchedulerId === info.jobId
+            const isTimeAction = info.actionType === "time"
+            const isOrderStatusAction = info.actionType === "order_status"
+            const isDisabled = isExecuting || !isTimeAction
+            
             return (
               <button
                 key={idx}
                 type="button"
-                onClick={() => handleExecuteScheduledAction(info.jobId)}
-                disabled={isExecuting}
+                onClick={() => isTimeAction && handleExecuteScheduledAction(info.jobId)}
+                disabled={isDisabled}
                 className={clsx(
-                  "flex items-center gap-2 text-[0.7rem] text-slate-700 bg-blue-50 border border-blue-200 rounded px-2 py-1",
-                  "hover:bg-blue-100 hover:border-blue-300 transition-colors",
-                  "disabled:opacity-50 disabled:cursor-not-allowed",
-                  "cursor-pointer outline-none",
+                  "flex items-center gap-2 text-[0.715rem] rounded px-2 py-1",
+                  "transition-colors disabled:cursor-not-allowed",
+                  isTimeAction ? "cursor-pointer" : "cursor-default",
+                  "outline-none",
+                  // Time action - màu vàng
+                  isTimeAction && [
+                    "text-slate-700 bg-yellow-50 border border-yellow-200",
+                    "hover:bg-yellow-100 hover:border-yellow-300",
+                  ],
+                  // Order status action - màu xanh
+                  isOrderStatusAction && [
+                    "text-slate-700 bg-blue-50 border border-blue-200",
+                    "hover:bg-blue-100 hover:border-blue-300",
+                  ],
                 )}
                 title={`Click để thực thi ngay: Chuyển sang "${info.targetStatusLabel}" (Dự kiến: ${formatDate(info.time, "HH:mm dd/MM/yyyy")})`}
               >
-                <div className="font-medium text-blue-900 whitespace-nowrap">
-                  {isExecuting ? "Đang xử lý..." : formatDate(info.time, "HH:mm dd/MM")}
+                {info.time &&
+                  <div className={clsx(
+                    "font-semibold whitespace-nowrap",
+                    isTimeAction && "text-yellow-900",
+                    isOrderStatusAction && "text-blue-900",
+                  )}>
+                    {isExecuting ? "Đang xử lý..." : formatDate(info.time, "HH:mm dd/MM")}
+                  </div>
+                }
+                {isOrderStatusAction && (
+                  <div className="font-semibold text-blue-900 whitespace-nowrap">
+                    Đơn hàng
+                  </div>
+                )}
+                <MdChevronRight 
+                  size={16} 
+                  className={clsx(
+                    "inline-flex",
+                    isTimeAction && "text-yellow-900",
+                    isOrderStatusAction && "text-blue-900",
+                  )} 
+                />
+                <div className={clsx(
+                  "truncate font-semibold",
+                  isTimeAction && "text-yellow-900",
+                  isOrderStatusAction && "text-blue-900",
+                )}>
+                  {info.targetStatusLabel}
                 </div>
-                <MdChevronRight size={16} className="inline-flex text-blue-900" />
-                <div className="text-blue-800 truncate">{info.targetStatusLabel}</div>
               </button>
             )
           })}

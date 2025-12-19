@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { TelesalesRoundRobinStateEntity } from "../../domain/entities/telesales-round-robin-state.entity";
 import { FindNextUserForRoundRobinDto } from "../dto/find-next-user-for-round-robin.dto";
 

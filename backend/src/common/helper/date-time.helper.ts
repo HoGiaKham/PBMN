@@ -63,3 +63,23 @@ export function normalizeTimestampToDate(
 
   return new Date();
 }
+
+/**
+ * Parse message_time từ timestamp string (milliseconds) sang ISO string
+ * @param messageTime Timestamp string (milliseconds) hoặc null/undefined
+ * @returns ISO string của date, fallback về current time nếu không hợp lệ
+ */
+export function parseMessageTimeToISO(messageTime?: string | null): string {
+  if (!messageTime) {
+    return new Date().toISOString();
+  }
+  try {
+    const timestamp = parseInt(messageTime);
+    if (isNaN(timestamp)) {
+      return new Date().toISOString();
+    }
+    return new Date(timestamp).toISOString();
+  } catch {
+    return new Date().toISOString();
+  }
+}

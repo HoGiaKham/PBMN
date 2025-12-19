@@ -1,11 +1,11 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, In } from "typeorm";
-import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
+import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentProductEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-product.entity";
 import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment.entity";
-import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
+import { UserGroupEntity } from "../../../user-groups/domain/entities/user-group.entity";
 import { TelesalesTaskStatusEntity } from "../../domain/entities/telesales-task-status.entity";
 import { TelesalesTaskActivityEntity } from "../../domain/entities/telesales-task-activity.entity";
 import { TelesalesUserSettingsResponseDto } from "../dto/telesales-user-settings-response.dto";

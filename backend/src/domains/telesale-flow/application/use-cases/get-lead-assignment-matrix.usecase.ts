@@ -8,8 +8,8 @@ import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tok
 import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "../../domain/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
-import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
-import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
+import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
+import { UserGroupEntity } from "../../../user-groups/domain/entities/user-group.entity";
 
 @Injectable()
 export class GetLeadAssignmentMatrixUseCase {

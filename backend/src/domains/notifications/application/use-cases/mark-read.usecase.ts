@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { Repository } from "typeorm";
 import { UpdateNotifcationDto } from "../dto/update-notification.dto";
-import { Notification } from "../../entities/notification.entity";
+import { Notification } from "../../domain/entities/notification.entity";
 
 @Injectable()
 export class MarkReadUseCase {

@@ -1,5 +1,5 @@
 import { Permission } from "src/domains/permissions/entities/permission.entity";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { Column, Entity, JoinTable, ManyToMany } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 

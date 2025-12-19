@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { GetChannelByIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-id.usecase";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { CreateCommentToFacebookUseCase } from "src/domains/facebook-domain/facebook-comments/application/use-cases/create-comment-to-facebook.usecase";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { SendCommentDto } from "../dto/send-comment.dto";

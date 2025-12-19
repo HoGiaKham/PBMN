@@ -13,7 +13,7 @@ import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { GetMessagesDto } from "src/domains/facebook-domain/facebook-messages/application/dto/get-messages.dto";
 import { SendReceiptTemplateDto } from "src/domains/facebook-domain/facebook-messages/application/dto/send-receipt-template.dto";
 import { SyncMessagesFromFacebookUseCase } from "src/domains/facebook-domain/facebook-messages/application/use-cases/sync-messages-from-facebook.usecase";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { SendMessageDto } from "../../application/dto/send-message.dto";
 import { GetMessagesByConversationPaginatedUseCase } from "../../application/use-cases/get-messages-by-conversation-paginated.usecase";
 import { SendMessageUseCase } from "../../application/use-cases/send-message.usecase";

@@ -1,24 +1,22 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
-import { JOBS } from "src/shared/value-objects/queue.constants";
-import { TelesaleScheduledActionJob } from "src/interfaces/queue/interfaces/telesale-jobs";
-import { FindTelesalesTaskByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-by-id.usecase";
-import { DeleteScheduledActionFromMetadataUseCase } from "src/domains/telesales/application/use-cases/delete-scheduled-action-from-metadata.usecase";
-import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "src/domains/telesales/application/use-cases/update-telesales-task-status-by-scheduler.usecase";
+import { CreateFollowUpTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-follow-up-telesales-task.usecase";
 import { CreateScheduledActionLogUseCase } from "src/domains/telesales/application/use-cases/create-scheduled-action-log.usecase";
+import { DeleteScheduledActionFromMetadataUseCase } from "src/domains/telesales/application/use-cases/delete-scheduled-action-from-metadata.usecase";
+import { FindTelesalesTaskActivityByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-activity-by-id.usecase";
+import { FindTelesalesTaskByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-by-id.usecase";
+import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "src/domains/telesales/application/use-cases/update-telesales-task-status-by-scheduler.usecase";
 import {
-  ScheduledAction,
-  TimeBasedScheduledAction,
+  ScheduledAction
 } from "src/domains/telesales/domain/entities/telesales-task-activity.entity";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
-import { CreateFollowUpTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-follow-up-telesales-task.usecase";
-import { FindTelesalesTaskActivityByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-activity-by-id.usecase";
+import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
+import { TelesaleScheduledActionJob } from "src/interfaces/queue/interfaces/telesale-jobs";
+import { JOBS } from "src/shared/value-objects/queue.constants";
 
 @Injectable()
 export class TelesaleScheduledActionHandler
-  implements IJobHandler<TelesaleScheduledActionJob>
-{
+  implements IJobHandler<TelesaleScheduledActionJob> {
   private readonly logger = new Logger(TelesaleScheduledActionHandler.name);
 
   readonly key = JOBS.TELESALE_SCHEDULED_ACTION;
@@ -30,7 +28,7 @@ export class TelesaleScheduledActionHandler
     private readonly createScheduledActionLogUseCase: CreateScheduledActionLogUseCase,
     private readonly findActivityByIdUseCase: FindTelesalesTaskActivityByIdUseCase,
     private readonly createFollowUpTaskUseCase: CreateFollowUpTelesalesTaskUseCase,
-  ) {}
+  ) { }
 
   /**
    * Handler xử lý scheduled action
@@ -99,7 +97,7 @@ export class TelesaleScheduledActionHandler
 
       // 3. Kiểm tra điều kiện requireStatusUnchanged (chỉ áp dụng cho time-based actions)
       if (scheduledAction.type === "time") {
-        const timeBasedAction = scheduledAction as TimeBasedScheduledAction;
+        const timeBasedAction = scheduledAction;
         const requireStatusUnchanged =
           timeBasedAction.conditions?.requireStatusUnchanged !== false; // Mặc định true
 

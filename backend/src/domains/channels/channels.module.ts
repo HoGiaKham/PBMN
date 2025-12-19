@@ -15,7 +15,7 @@ import { ChannelSyncLogEntity } from "./domain/entities/channel-sync-log.entity"
 import { ChannelSyncLogRepository } from "./domain/repositories/channel-sync-log.repository";
 import { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import { ChannelSyncLogController } from "./interface/controllers/channel-sync-log.controller";
-import { User } from "../users/entities/user.entity";
+import { User } from "../users/domain/entities/user.entity";
 import { FindUserOwnerChannelUseCase } from "./application/use-cases/find-user-owner-channel.usecase";
 import { GetChannelByIdUseCase } from "./application/use-cases/get-channel-by-id.usecase";
 import { GetAllAdChannelsUseCase } from "./application/use-cases/get-all-ad-channels.usecase";

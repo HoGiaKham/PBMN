@@ -16,8 +16,8 @@ import { TelesalesFlowAssignmentProductEntity } from "../../domain/entities/tele
 import { CreateTelesalesFlowAssignmentDto } from "../dto/create-telesales-flow-assignment.dto";
 import { TelesalesFlowAssignmentDetailDto } from "../dto/telesales-flow-assignment-response.dto";
 import { TelesalesFlowAssignmentHelper } from "../helpers/telesales-flow-assignment.helper";
-import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
-import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
+import { UserGroupEntity } from "../../../user-groups/domain/entities/user-group.entity";
+import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
 import { ProductEntity } from "../../../products/domain/entities/product.entity";
 import { Channel } from "../../../channels/domain/entities/channel.entity";
 

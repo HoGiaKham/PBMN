@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { Repository } from "typeorm";
 import { GetNotificationsDto } from "../dto/get-notifications.dto";
-import { Notification } from "../../entities/notification.entity";
+import { Notification } from "../../domain/entities/notification.entity";
 
 @Injectable()
 export class GetNotificationsUseCase {

@@ -21,6 +21,22 @@ export interface ILadiPageRepository {
 
   findById(id: string): Promise<LadiPageEntity | null>;
 
+  /**
+   * Tìm LadiPage đang active và approved theo link
+   * Dùng để lấy flowId từ link trong webhook
+   */
+  findActiveByLink(link: string): Promise<LadiPageEntity | null>;
+
+  /**
+   * Tìm LadiPage đang active với cùng link và flowId (trừ id hiện tại)
+   * Dùng để check conflict trước khi approve
+   */
+  findActiveByLinkAndFlowId(
+    link: string,
+    flowId: string,
+    excludeId?: string,
+  ): Promise<LadiPageEntity | null>;
+
   create(data: Partial<LadiPageEntity>): Promise<LadiPageEntity>;
 
   update(id: string, data: Partial<LadiPageEntity>): Promise<LadiPageEntity>;

@@ -4,9 +4,9 @@ import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { NotificationPayload } from "src/shared/types/notification.type";
 import { Repository } from "typeorm";
-import { Notification } from "../../entities/notification.entity";
-import { NotificationStatus } from "../../enums/notification-status.enum";
-import { NotificationType } from "../../enums/notification-type.enum";
+import { Notification } from "../../domain/entities/notification.entity";
+import { NotificationStatus } from "../enums/notification-status.enum";
+import { NotificationType } from "../enums/notification-type.enum";
 
 @Injectable()
 export class NotifyAllUseCase {

@@ -17,9 +17,9 @@ import {
 import { DataSource, In } from "typeorm";
 import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment.entity";
-import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
-import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
-import { User } from "../../../users/entities/user.entity";
+import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
+import { UserGroupEntity } from "../../../user-groups/domain/entities/user-group.entity";
+import { User } from "../../../users/domain/entities/user.entity";
 import { TelesalesTaskLogEntity } from "../../domain/entities/telesales-task-log.entity";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { CreateTelesalesTaskDto } from "../dto/create-telesales-task.dto";
@@ -46,9 +46,7 @@ export class CreateTelesalesTaskUseCase {
     return this.dataSource.transaction(async (manager) => {
       const taskRepo = manager.getRepository(TelesalesTaskEntity);
       const flowRepo = manager.getRepository(TelesalesFlowAssignmentEntity);
-      const flowGroupRepo = manager.getRepository(
-        TelesalesFlowAssignmentGroupEntity,
-      );
+      const flowGroupRepo = manager.getRepository(TelesalesFlowAssignmentGroupEntity);
       const groupRepo = manager.getRepository(UserGroupEntity);
       const groupMemberRepo = manager.getRepository(UserGroupMemberEntity);
       const userRepo = manager.getRepository(User);

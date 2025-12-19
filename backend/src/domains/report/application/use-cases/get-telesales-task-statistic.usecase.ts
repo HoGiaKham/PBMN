@@ -2,8 +2,8 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
-import { User } from "src/domains/users/entities/user.entity";
-import { UserGroupEntity } from "src/domains/user-groups/entities/user-group.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
+import { UserGroupEntity } from "src/domains/user-groups/domain/entities/user-group.entity";
 import { TelesalesFlowAssignmentEntity } from "src/domains/telesale-flow/domain/entities/telesales-flow-assignment.entity";
 import { formatDateToYMD } from "src/common/helper/date-time.helper";
 import {

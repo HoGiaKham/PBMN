@@ -11,6 +11,7 @@ import type {
 import { OrderStatus } from "@/lib/shared/enums/order.enums"
 import { useEffect, useState } from "react"
 import ScheduledActionsSection from "./ScheduledActionsSection"
+import { ORDER_STATUS_CONFIG } from "@/features/orders"
 
 type LocalActivity = {
   id: string
@@ -36,7 +37,7 @@ interface MetadataConfigModalProps {
 
 const orderStatusOptions = Object.values(OrderStatus).map((status) => ({
   id: status,
-  label: status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, " "),
+  label: ORDER_STATUS_CONFIG[status]?.label,
 }))
 
 const normalizeMetadata = (
@@ -209,36 +210,40 @@ export default function MetadataConfigModal({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Cấu hình metadata - Hành động tự động">
-      <div className="p-4 h-[60vh] w-[50vw] overflow-y-scroll custom-scrollbar">
-        <div className="space-y-4">
-          <div className="flex items-center justify-between gap-4 rounded border border-gray-200 bg-gray-50 p-3">
-            <div>
-              <p className="text-sm font-medium text-gray-800">
-                Hoàn tất task sau khi chuyển trạng thái
-              </p>
-              <p className="text-xs text-gray-500 mt-1">
-                Khi bật, task sẽ được đánh dấu hoàn tất. Scheduler vẫn có thể tạo task mới dựa trên
-                cấu hình bên dưới.
-              </p>
+      <div className="h-[60vh] w-[50vw] overflow-y-scroll custom-scrollbar">
+        <div className="border-r border-line h-full">
+          <div className="p-4">
+            <div className="flex items-center justify-between gap-4 rounded border border-gray-200 bg-gray-50 p-3">
+              <div>
+                <p className="text-sm font-medium text-gray-800">
+                  Hoàn tất task sau khi chuyển trạng thái
+                </p>
+                <p className="text-xs text-gray-500 mt-1">
+                  Khi bật, task sẽ được đánh dấu hoàn tất. Scheduler vẫn có thể tạo task mới dựa trên
+                  cấu hình bên dưới.
+                </p>
+              </div>
+              <Checkbox
+                checked={metadata?.isCompleteAction ?? false}
+                onChange={handleToggleCompleteAction}
+                size="md"
+                color="green"
+              />
             </div>
-            <Checkbox
-              checked={metadata?.isCompleteAction ?? false}
-              onChange={handleToggleCompleteAction}
-              size="md"
-              color="green"
-            />
           </div>
 
-          <ScheduledActionsSection
-            statusOptions={statusOptions}
-            orderStatusOptions={orderStatusOptions}
-            scheduledActions={scheduledActions}
-            dropdownButtonClass={dropdownButtonClass}
-            onAdd={handleAddScheduledAction}
-            onRemove={handleRemoveScheduledAction}
-            onUpdate={handleUpdateScheduledAction}
-            onUpdateOrderStatuses={handleUpdateOrderStatuses}
-          />
+          <div className="p-4 border-t border-line">
+            <ScheduledActionsSection
+              statusOptions={statusOptions}
+              orderStatusOptions={orderStatusOptions}
+              scheduledActions={scheduledActions}
+              dropdownButtonClass={dropdownButtonClass}
+              onAdd={handleAddScheduledAction}
+              onRemove={handleRemoveScheduledAction}
+              onUpdate={handleUpdateScheduledAction}
+              onUpdateOrderStatuses={handleUpdateOrderStatuses}
+            />
+          </div>
         </div>
       </div>
       <div className="flex items-center justify-end gap-2 p-4 border-t border-line">

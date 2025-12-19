@@ -168,7 +168,7 @@ export default function MultiSelectDropdown<T>({
               </div>
             )}
 
-            <div className="max-h-72 overflow-auto custom-scrollbar p-1">
+            <div className="max-h-60 overflow-auto custom-scrollbar p-1">
               {filteredOptions.length === 0 ? (
                 <p className="px-3 py-6 text-center text-sm text-slate-500">{noResultsText}</p>
               ) : (

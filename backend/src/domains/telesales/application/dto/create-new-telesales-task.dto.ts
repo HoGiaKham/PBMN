@@ -12,5 +12,6 @@ export interface CreateNewTaskDto {
   sourceType: TelesalesTaskSourceType;
   metadata: TelesalesTaskMetadata;
   userPool: ResolvedUserPool;
+  adsUserId?: string;
   preferredAssignedUserId?: string | null;
 }

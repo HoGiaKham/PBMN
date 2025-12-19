@@ -33,7 +33,6 @@ export default function ScheduledActionsSection({
   return (
     <div>
       <div className="flex items-center justify-between mb-2">
-        <label className="text-sm font-medium text-gray-700">Hành động tự động (Scheduled Actions)</label>
         <div className="flex gap-2">
           <button
             type="button"
@@ -53,18 +52,24 @@ export default function ScheduledActionsSection({
       </div>
 
       {scheduledActions.length === 0 ? (
-        <div className="text-xs text-gray-400 italic p-4 border border-dashed rounded">
+        <div className="text-xs text-slate-400 italic p-4 border border-dashed rounded">
           Chưa có hành động tự động nào
         </div>
       ) : (
         <div className="space-y-3">
           {scheduledActions.map((action) => (
-            <div key={action.id} className="p-3 border border-gray-200 rounded bg-gray-50 space-y-2">
+            <div key={action.id} className="p-3 border border-gray-200 rounded bg-gray-50 space-y-2.5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs px-2 py-0.5 rounded bg-blue-100 text-blue-700">
-                    {action.type === "time" ? "Theo thời gian" : "Theo đơn hàng"}
-                  </span>
+                <div className="flex items-center gap-4">
+                  <label className="flex items-center gap-1.5 text-xs text-slate-600">
+                    <Checkbox
+                      checked={action.isActive !== false}
+                      onChange={(checked) => onUpdate(action.id, "isActive", checked)}
+                      size="sm"
+                      color="green"
+                    />
+                    Kích hoạt - {action.type === "time" ? "Theo thời gian" : "Theo đơn hàng"}
+                  </label>
                 </div>
                 <button
                   type="button"
@@ -93,18 +98,6 @@ export default function ScheduledActionsSection({
                   onUpdateOrderStatuses={onUpdateOrderStatuses}
                 />
               )}
-
-              <div className="flex items-center gap-4">
-                <label className="flex items-center gap-1.5 text-xs text-gray-600">
-                  <Checkbox
-                    checked={action.isActive !== false}
-                    onChange={(checked) => onUpdate(action.id, "isActive", checked)}
-                    size="sm"
-                    color="green"
-                  />
-                  Kích hoạt
-                </label>
-              </div>
             </div>
           ))}
         </div>

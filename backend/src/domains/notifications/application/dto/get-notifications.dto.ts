@@ -2,8 +2,8 @@
 import { Type } from "class-transformer";
 import { IsBoolean, IsEnum, IsOptional, IsString } from "class-validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
-import { NotificationStatus } from "../../enums/notification-status.enum";
-import { NotificationType } from "../../enums/notification-type.enum";
+import { NotificationStatus } from "../enums/notification-status.enum";
+import { NotificationType } from "../enums/notification-type.enum";
 
 export class GetNotificationsDto extends PaginatedQuery {
   @IsOptional()

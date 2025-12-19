@@ -1,16 +1,14 @@
-import { Injectable, Logger } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { NotificationPayload } from "src/shared/types/notification.type";
 import { Repository } from "typeorm";
-import { Notification } from "../../entities/notification.entity";
-import { NotificationStatus } from "../../enums/notification-status.enum";
-import { NotificationType } from "../../enums/notification-type.enum";
+import { Notification } from "../../domain/entities/notification.entity";
+import { NotificationStatus } from "../enums/notification-status.enum";
+import { NotificationType } from "../enums/notification-type.enum";
 
 @Injectable()
 export class NotifyUserUseCase {
-  private readonly logger = new Logger(NotifyUserUseCase.name);
-
   constructor(
     @InjectRepository(Notification)
     private readonly notificationRepo: Repository<Notification>,

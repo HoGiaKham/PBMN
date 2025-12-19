@@ -232,7 +232,7 @@ export default function TelesalesTaskTable({
         ref={scrollContainerRef}
         className="overflow-x-scroll overflow-y-scroll custom-scrollbar h-full"
       >
-        <table className="w-full border-separate table-fixed border-spacing-0 h-full">
+        <table className="w-full border-separate table-fixed border-spacing-0">
           <colgroup>
             <col style={{ width: "48px" }} />
             <col style={{ width: "48px" }} />

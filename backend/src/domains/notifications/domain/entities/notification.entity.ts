@@ -1,7 +1,7 @@
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
-import { NotificationStatus } from "../enums/notification-status.enum";
-import { NotificationType } from "../enums/notification-type.enum";
+import { NotificationStatus } from "../../application/enums/notification-status.enum";
+import { NotificationType } from "../../application/enums/notification-type.enum";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("notification")

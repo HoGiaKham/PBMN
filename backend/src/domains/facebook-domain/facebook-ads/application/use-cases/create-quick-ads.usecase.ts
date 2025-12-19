@@ -3,7 +3,7 @@ import { BadRequestException } from "@nestjs/common";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { CreateFacebookCampaignDto } from "src/domains/facebook-domain/facebook-campaigns/dto";
 import { FacebookCampaignsService } from "src/domains/facebook-domain/facebook-campaigns/facebook-campaigns.service";
-import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
 import { FacebookAdAccountsService } from "src/domains/facebook-domain/facebook-ad-accounts/facebook-ad-accounts.service";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { HttpResult } from "src/shared/dtos/http-result.dto";

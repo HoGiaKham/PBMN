@@ -158,7 +158,7 @@ export function ToastMessage({ id, status, title, content, toastType }: ToastMes
           </p>
         )}
         {content && (
-          <p className="line-clamp-1 w-full text-[0.8rem] tracking-tight !font-semibold text-slate-700 select-none">
+          <p className="truncate w-full text-[0.8rem] tracking-tight !font-semibold text-slate-700 select-none">
             {content}
           </p>
         )}

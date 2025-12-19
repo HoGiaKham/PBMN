@@ -4,7 +4,7 @@ import { In, Repository } from "typeorm";
 import { TelesalesFlowAssignmentUserEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment.entity";
 import { FindFlowByChannelIdUseCase } from "../../../telesale-flow/application/use-cases/find-flow-by-channel-id.usecase";
-import { UserGroupMemberEntity } from "../../../user-groups/entities/user-group-member.entity";
+import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
 import { ResolveUserPoolDto } from "../dto/resolve-user-pool.dto";
 import { ResolvedUserPool } from "../shared/types/assignment.types";
 import { DetermineInitialStatusUseCase } from "./determine-initial-status.usecase";

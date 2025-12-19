@@ -205,14 +205,13 @@ const OrderShipmentItemsSection = memo(() => {
                           type="text"
                           value={item.title || ""}
                           onChange={(e) => setValue(`items.${index}.title`, e.target.value)}
-                          className={`w-full min-w-[300px] text-xs font-medium text-slate-900 rounded border px-1.5 py-2 outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
-                            errors.items?.[index]?.title ? "border-red-500" : "border-line"
-                          }`}
+                          className={`w-full min-w-[300px] text-xs font-medium text-slate-900 rounded border px-1.5 py-2 outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.title ? "border-red-500" : "border-line"
+                            }`}
                           placeholder="Tên sản phẩm"
                         />
-                        {item.orderItemId && (
+                        {/* {item.orderItemId && (
                           <div className="text-[10px] text-slate-400 mt-0.5">Từ đơn hàng</div>
-                        )}
+                        )} */}
                       </td>
 
                       {/* Price */}
@@ -228,9 +227,8 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 0),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
-                            errors.items?.[index]?.price ? "border-red-500" : "border-line"
-                          }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.price ? "border-red-500" : "border-line"
+                            }`}
                           placeholder="0"
                         />
                       </td>
@@ -248,9 +246,8 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 1),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
-                            errors.items?.[index]?.quantity ? "border-red-500" : "border-line"
-                          }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.quantity ? "border-red-500" : "border-line"
+                            }`}
                         />
                       </td>
 
@@ -267,9 +264,8 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 100),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
-                            errors.items?.[index]?.weight ? "border-red-500" : "border-line"
-                          }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.weight ? "border-red-500" : "border-line"
+                            }`}
                           placeholder="100"
                         />
                       </td>
@@ -287,9 +283,8 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 10),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
-                            errors.items?.[index]?.length ? "border-red-500" : "border-line"
-                          }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.length ? "border-red-500" : "border-line"
+                            }`}
                           placeholder="10"
                         />
                       </td>
@@ -307,9 +302,8 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 10),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
-                            errors.items?.[index]?.width ? "border-red-500" : "border-line"
-                          }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.width ? "border-red-500" : "border-line"
+                            }`}
                           placeholder="10"
                         />
                       </td>
@@ -327,9 +321,8 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 10),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
-                            errors.items?.[index]?.height ? "border-red-500" : "border-line"
-                          }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.height ? "border-red-500" : "border-line"
+                            }`}
                           placeholder="10"
                         />
                       </td>
@@ -370,15 +363,18 @@ const OrderShipmentItemsSection = memo(() => {
                   <td className="px-1 py-2 text-right text-xs font-semibold text-slate-900">
                     {items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0)}
                   </td>
-                  <td colSpan={4}></td>
-                  <td className="px-1 py-2 text-right text-xs font-semibold text-slate-900">
-                    {formatViCurrency(
-                      items.reduce((sum, item) => {
-                        const price = Number(item.price) || 0
-                        const quantity = Number(item.quantity) || 0
-                        return sum + price * quantity
-                      }, 0),
-                    )}
+                  <td colSpan={6} className="px-1 py-2 text-xs font-semibold text-slate-900">
+                    <div className="flex items-center justify-end w-full">
+                      <div className="max-w-[250px] truncate">
+                        {formatViCurrency(
+                          items.reduce((sum, item) => {
+                            const price = Number(item.price) || 0
+                            const quantity = Number(item.quantity) || 0
+                            return sum + price * quantity
+                          }, 0),
+                        )}
+                      </div>
+                    </div>
                   </td>
                 </tr>
               </tfoot>

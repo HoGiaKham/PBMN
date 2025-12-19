@@ -5,7 +5,7 @@ import {
   FlowInitialStatusConfig,
 } from "../../domain/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentSummaryDto } from "../dto/telesales-flow-assignment-response.dto";
-import { UserGroupEntity } from "../../../user-groups/entities/user-group.entity";
+import { UserGroupEntity } from "../../../user-groups/domain/entities/user-group.entity";
 
 export class TelesalesFlowAssignmentHelper {
   static mapFlowToSummary(

@@ -1,4 +1,4 @@
-import { Type } from "class-transformer";
+import { Type, Transform } from "class-transformer";
 import {
   IsArray,
   IsBoolean,
@@ -83,9 +83,21 @@ class ActivityMetadataDto {
   @IsOptional()
   @IsArray()
   @ValidateNested({ each: true })
-  scheduledActions?: Array<
-    TimeBasedScheduledActionDto | OrderStatusBasedScheduledActionDto
-  >;
+  @Transform(({ value }) => {
+    if (!Array.isArray(value)) {
+      return value;
+    }
+    return value.map((item: any) => {
+      if (item.type === "time") {
+        return Object.assign(new TimeBasedScheduledActionDto(), item);
+      } else if (item.type === "order_status") {
+        return Object.assign(new OrderStatusBasedScheduledActionDto(), item);
+      }
+      return item;
+    });
+  })
+  @Type(() => Object)
+  scheduledActions?: Array<TimeBasedScheduledActionDto | OrderStatusBasedScheduledActionDto>;
 }
 
 export class UpdateTelesalesTaskActivityDto {

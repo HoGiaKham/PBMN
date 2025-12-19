@@ -7,9 +7,9 @@ import { TelesalesFlowAssignmentGroupEntity } from "./domain/entities/telesales-
 import { TelesalesFlowAssignmentUserEntity } from "./domain/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentProductEntity } from "./domain/entities/telesales-flow-assignment-product.entity";
 import { Channel } from "../channels/domain/entities/channel.entity";
-import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
-import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
-import { User } from "../users/entities/user.entity";
+import { UserGroupEntity } from "../user-groups/domain/entities/user-group.entity";
+import { UserGroupMemberEntity } from "../user-groups/domain/entities/user-group-member.entity";
+import { User } from "../users/domain/entities/user.entity";
 import { ProductEntity } from "../products/domain/entities/product.entity";
 import { TelesalesFlowAssignmentRepository } from "./domain/repositories/telesales-flow-assignment.repository";
 import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tokens";

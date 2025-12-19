@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from "typeorm";
 import { ChatMessage } from "./chat-message.entity";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { BaseTimestampEntity } from "src/shared/entities/base-timestamp.entity";
 
 @Entity({ name: "chat_message_receipt" })

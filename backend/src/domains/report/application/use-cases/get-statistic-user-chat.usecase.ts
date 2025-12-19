@@ -2,9 +2,9 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 import { MessageEntity } from "src/domains/message/domain/entities/message.entity";
-import { User } from "src/domains/users/entities/user.entity";
-import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
-import { UserGroupEntity } from "src/domains/user-groups/entities/user-group.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
+import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
+import { UserGroupEntity } from "src/domains/user-groups/domain/entities/user-group.entity";
 import { formatDateToYMD } from "src/common/helper/date-time.helper";
 import {
   UserChatStatisticRequestDto,

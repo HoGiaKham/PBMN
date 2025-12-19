@@ -15,7 +15,7 @@ import {
   ShippingMethod,
   ShipmentStatus,
 } from "src/shared/enums/order.enums";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 
 /**
  * Entity cho Order Shipment (Vận đơn)

@@ -7,10 +7,10 @@ import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity
 import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
 import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-robin.usecase";
 import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
-import { NotificationStatus } from "src/domains/notifications/enums/notification-status.enum";
-import { NotificationType } from "src/domains/notifications/enums/notification-type.enum";
+import { NotificationStatus } from "src/domains/notifications/application/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
 import { FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase } from "src/domains/customers/application/use-cases/find-and-update-customer-by-phones-or-psid-or-conversation-id.usecase";
-import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
+import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
 
 interface CreateFollowUpTaskParams {
   sourceTask: TelesalesTaskEntity;

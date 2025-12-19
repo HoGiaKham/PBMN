@@ -1,6 +1,6 @@
 import { Column, Entity, Index, ManyToOne, JoinColumn } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
-import { User } from "src/domains/users/entities/user.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 
 /**
  * Entity cho BlacklistPhone

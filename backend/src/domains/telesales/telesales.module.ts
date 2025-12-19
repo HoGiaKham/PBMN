@@ -23,10 +23,10 @@ import { TelesalesFlowAssignmentProductEntity } from "../telesale-flow/domain/en
 import { TelesalesFlowAssignmentUserEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentModule } from "../telesale-flow/telesales-flow-assignment.module";
-import { UserGroupMemberEntity } from "../user-groups/entities/user-group-member.entity";
-import { UserGroupEntity } from "../user-groups/entities/user-group.entity";
+import { UserGroupMemberEntity } from "../user-groups/domain/entities/user-group-member.entity";
+import { UserGroupEntity } from "../user-groups/domain/entities/user-group.entity";
 import { UserGroupsModule } from "../user-groups/user-groups.module";
-import { User } from "../users/entities/user.entity";
+import { User } from "../users/domain/entities/user.entity";
 import { UsersModule } from "../users/users.module";
 import { ChannelsModule } from "../channels/channels.module";
 import { CheckAndReassignUserUseCase } from "./application/use-cases/check-and-reassign-user.usecase";

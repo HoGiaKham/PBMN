@@ -16,7 +16,7 @@ import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { NotificationPayload } from "src/shared/types/notification.type";
 import { GetNotificationsDto } from "../../application/dto/get-notifications.dto";
 import { UpdateNotifcationDto } from "../../application/dto/update-notification.dto";
-import { Notification } from "../../entities/notification.entity";
+import { Notification } from "../../domain/entities/notification.entity";
 import { GetNotificationsUseCase } from "../../application/use-cases/get-notifications.usecase";
 import { MarkReadUseCase } from "../../application/use-cases/mark-read.usecase";
 import { RemoveNotificationUseCase } from "../../application/use-cases/remove-notification.usecase";
