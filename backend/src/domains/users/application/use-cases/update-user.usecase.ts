@@ -4,7 +4,7 @@ import * as bcrypt from "bcryptjs";
 import { In, Repository } from "typeorm";
 import { User } from "../../domain/entities/user.entity";
 import { UpdateUserDto } from "../dto/update-user.dto";
-import { Role } from "../../../roles/entities/role.entity";
+import { Role } from "../../../roles/domain/entities/role.entity";
 
 @Injectable()
 export class UpdateUserUseCase {
@@ -45,4 +45,3 @@ export class UpdateUserUseCase {
     return this.userRepo.save(user);
   }
 }
-

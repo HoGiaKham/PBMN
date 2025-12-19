@@ -4,4 +4,3 @@ export enum AccountAdChannelRole {
 
 export const ACCOUNT_AD_CHANNEL_ROLE_VALUES =
   Object.values(AccountAdChannelRole);
-

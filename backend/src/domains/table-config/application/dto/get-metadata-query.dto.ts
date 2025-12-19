@@ -1,6 +1,6 @@
 import { Transform } from "class-transformer";
 import { IsEnum, IsOptional } from "class-validator";
-import { DataSource } from "../../enums";
+import { DataSource } from "../enums";
 
 export class GetMetadataQueryDto {
   @IsOptional()
@@ -39,4 +39,3 @@ export class GetMetadataQueryDto {
   })
   sources?: DataSource[];
 }
-

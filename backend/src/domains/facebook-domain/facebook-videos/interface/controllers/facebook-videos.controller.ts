@@ -50,4 +50,3 @@ export class FacebookVideosController {
     return this.getVideosUseCase.execute(userId, q);
   }
 }
-

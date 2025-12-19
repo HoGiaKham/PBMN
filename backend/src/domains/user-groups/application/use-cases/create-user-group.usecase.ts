@@ -39,4 +39,3 @@ export class CreateUserGroupUseCase {
     return group;
   }
 }
-

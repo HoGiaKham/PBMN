@@ -2,19 +2,16 @@ import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 
 // Entities
-import { TagEntity } from "./entities/tag.entity";
-import { ConversationTagPivotEntity } from "./entities/conversation-tag-pivot.entity";
+import { TagEntity } from "./domain/entities/tag.entity";
+import { ConversationTagPivotEntity } from "./domain/entities/conversation-tag-pivot.entity";
 import { ConversationEntity } from "src/domains/conversation/domain/entities/conversation.entity";
 
-// Service
-import { ConversationTagsService } from "./conversation-tags.service";
-
 // Controller
-import { ConversationTagsController } from "./conversation-tags.controller";
+import { ConversationTagsController } from "./interface/controllers/conversation-tags.controller";
 
 // Repositories
-import { TagRepository } from "./repositories/tag.repository";
-import { ConversationTagPivotRepository } from "./repositories/conversation-tag-pivot.repository";
+import { TagRepository } from "./domain/repositories/tag.repository";
+import { ConversationTagPivotRepository } from "./domain/repositories/conversation-tag-pivot.repository";
 import {
   TagRepositoryToken,
   ConversationTagPivotRepositoryToken,
@@ -22,6 +19,20 @@ import {
 
 // WebSocket
 import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
+
+// Services
+import { TagSlugService } from "./application/services/tag-slug.service";
+
+// Use cases
+import { GetTagsByChannelIdUseCase } from "./application/use-cases/get-tags-by-channel-id.usecase";
+import { GetTagsByChannelIdsUseCase } from "./application/use-cases/get-tags-by-channel-ids.usecase";
+import { CreateTagUseCase } from "./application/use-cases/create-tag.usecase";
+import { UpdateTagUseCase } from "./application/use-cases/update-tag.usecase";
+import { DeleteTagUseCase } from "./application/use-cases/delete-tag.usecase";
+import { GetConversationTagsUseCase } from "./application/use-cases/get-conversation-tags.usecase";
+import { AssignTagUseCase } from "./application/use-cases/assign-tag.usecase";
+import { UnassignTagUseCase } from "./application/use-cases/unassign-tag.usecase";
+import { SyncTagsUseCase } from "./application/use-cases/sync-tags.usecase";
 
 @Module({
   imports: [
@@ -34,7 +45,7 @@ import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
   ],
   controllers: [ConversationTagsController],
   providers: [
-    ConversationTagsService,
+    // Repositories
     {
       provide: TagRepositoryToken,
       useClass: TagRepository,
@@ -43,10 +54,30 @@ import { WebsocketModule } from "src/interfaces/websocket/websocket.module";
       provide: ConversationTagPivotRepositoryToken,
       useClass: ConversationTagPivotRepository,
     },
+    // Helper services
+    TagSlugService,
+    // Use cases
+    GetTagsByChannelIdUseCase,
+    GetTagsByChannelIdsUseCase,
+    CreateTagUseCase,
+    UpdateTagUseCase,
+    DeleteTagUseCase,
+    GetConversationTagsUseCase,
+    AssignTagUseCase,
+    UnassignTagUseCase,
+    SyncTagsUseCase,
   ],
   exports: [
-    ConversationTagsService,
-    ConversationTagPivotRepositoryToken, // Export để modules khác có thể inject repository
+    ConversationTagPivotRepositoryToken,
+    GetTagsByChannelIdUseCase,
+    GetTagsByChannelIdsUseCase,
+    CreateTagUseCase,
+    UpdateTagUseCase,
+    DeleteTagUseCase,
+    GetConversationTagsUseCase,
+    AssignTagUseCase,
+    UnassignTagUseCase,
+    SyncTagsUseCase,
   ],
 })
 export class ConversationTagsModule {}

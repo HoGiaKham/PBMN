@@ -14,4 +14,3 @@ export class ListPageWelcomeMessageQueryDto {
   @Min(1)
   limit?: number = 20;
 }
-

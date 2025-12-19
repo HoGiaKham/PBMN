@@ -135,4 +135,4 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     ProcessShippingWebhookUseCase,
   ],
 })
-export class OrdersModule { }
+export class OrdersModule {}

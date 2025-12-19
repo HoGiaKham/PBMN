@@ -17,4 +17,3 @@ export class GetLatestSyncLogUseCase {
     return this.syncLogRepo.getLatestByChannelId(channelId);
   }
 }
-

@@ -1,7 +1,4 @@
-import {
-  ShipmentStatus,
-  OrderStatus,
-} from "src/shared/enums/order.enums";
+import { ShipmentStatus, OrderStatus } from "src/shared/enums/order.enums";
 
 /**
  * Utility functions để map trạng thái shipment sang trạng thái order
@@ -10,7 +7,7 @@ import {
 
 /**
  * Mapping từ ShipmentStatus sang OrderStatus
- * 
+ *
  * Logic mapping:
  * - DRAFT: Giữ nguyên order status (không đổi)
  * - PENDING, PICKING, PICKED, DELIVERING: PENDING_SHIPMENT (đang trong quá trình vận chuyển)
@@ -19,7 +16,7 @@ import {
  * - FAILED_DELIVERY: FAILED_DELIVERY (giao thất bại)
  * - RETURNING: Giữ nguyên order status (có thể xử lý riêng nếu cần)
  * - RETURNED: RETURNED (đã hoàn về kho)
- * 
+ *
  * @param shipmentStatus - Trạng thái vận đơn
  * @returns OrderStatus tương ứng hoặc null nếu không cần thay đổi order status
  */
@@ -54,4 +51,3 @@ export function mapShipmentStatusToOrderStatus(
 
   return statusMap[shipmentStatus] ?? null;
 }
-

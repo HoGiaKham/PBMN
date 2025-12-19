@@ -54,4 +54,3 @@ export class ColumnsController {
     return this.removeColumnUseCase.execute(id);
   }
 }
-

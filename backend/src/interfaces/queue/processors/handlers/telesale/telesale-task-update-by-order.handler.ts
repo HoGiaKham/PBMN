@@ -7,7 +7,10 @@ import { DeleteScheduledActionFromMetadataUseCase } from "src/domains/telesales/
 import { FindTelesalesTaskActivityByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-activity-by-id.usecase";
 import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "src/domains/telesales/application/use-cases/update-telesales-task-status-by-scheduler.usecase";
 import { OrderStatusBasedScheduledAction } from "src/domains/telesales/domain/entities/telesales-task-activity.entity";
-import { ScheduledActionMetadata, TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
+import {
+  ScheduledActionMetadata,
+  TelesalesTaskEntity,
+} from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { TelesaleTaskUpdateByOrderJob } from "src/interfaces/queue/interfaces/telesale-jobs";
 import { OrderRepositoryToken } from "src/shared/tokens/di.tokens";
@@ -133,7 +136,8 @@ export class TelesaleTaskUpdateByOrderHandler
           }
 
           // 4.6. Thực thi scheduled action (tương tự execute-scheduled-action-immediately.usecase.ts 167-184)
-          const allowFollowUpCreation = activity.metadata?.isCompleteAction === true;
+          const allowFollowUpCreation =
+            activity.metadata?.isCompleteAction === true;
 
           if (task.isComplete && allowFollowUpCreation) {
             // Tạo task mới với trạng thái targetStatusId
@@ -195,4 +199,3 @@ export class TelesaleTaskUpdateByOrderHandler
     }
   }
 }
-

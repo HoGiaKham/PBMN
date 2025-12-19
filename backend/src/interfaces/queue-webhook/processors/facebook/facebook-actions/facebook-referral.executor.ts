@@ -20,7 +20,7 @@ export class FacebookReferralExecutor implements IFacebookActionExecutor {
     @Inject(ConversationRepositoryToken)
     private readonly conversationRepository: IConversationRepository,
     private readonly facebookProducer: FacebookWebhookProducer,
-  ) { }
+  ) {}
 
   async execute(payload: {
     messaging: any;

@@ -3,8 +3,11 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { TTL_DEFAULT } from "src/shared/value-objects/cache.constants";
 import { IsNull, Repository } from "typeorm";
-import { TableConfig, TableConfigScope } from "../../domain/entities/table-config.entity";
-import { TableConfigSource } from "../../enums";
+import {
+  TableConfig,
+  TableConfigScope,
+} from "../../domain/entities/table-config.entity";
+import { TableConfigSource } from "../enums";
 
 @Injectable()
 export class GetAllConfigsUseCase {
@@ -51,4 +54,3 @@ export class GetAllConfigsUseCase {
     return data;
   }
 }
-

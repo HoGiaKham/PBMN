@@ -1,4 +1,4 @@
-import { TagEntity } from "src/domains/conversation-tags/entities/tag.entity";
+import { TagEntity } from "src/domains/conversation-tags/domain/entities/tag.entity";
 import { QuickReplyTemplateEntity } from "src/domains/quick-reply-template/domain/entities/quick-reply-template.entity";
 import { User } from "src/domains/users/domain/entities/user.entity";
 

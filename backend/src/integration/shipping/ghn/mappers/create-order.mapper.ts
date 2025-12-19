@@ -14,7 +14,10 @@ export class CreateOrderMapper {
     const toWardCode = input.customer.providerWardId;
 
     // Tính tổng kích thước từ items hoặc dùng default
-    const totalWeight = input.items.reduce((sum, item) => sum + (item.weight || 0) * item.quantity, 0);
+    const totalWeight = input.items.reduce(
+      (sum, item) => sum + (item.weight || 0) * item.quantity,
+      0,
+    );
     const firstItem = input.items[0];
 
     return {

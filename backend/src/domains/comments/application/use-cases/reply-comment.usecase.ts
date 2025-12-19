@@ -29,7 +29,10 @@ export class ReplyCommentUseCase {
       const { commentId, message, channelId, postId } = dto;
 
       // 1. Validate channel access
-      const channel = await this.getChannelByIdUseCase.execute(userId, channelId);
+      const channel = await this.getChannelByIdUseCase.execute(
+        userId,
+        channelId,
+      );
       const accessToken = channel.accountChannels?.find(
         (ac) => ac.userId === userId,
       )?.accessToken;
@@ -62,13 +65,17 @@ export class ReplyCommentUseCase {
 
       // 3. Emit socket events
       const roomId = `channel:${channelId}`;
-      this.notificationGateway.sendToGroup(roomId, `channel:${channelId}:new_comment`, {
-        commentId: fbResponse.id,
-        postId,
-        message,
-        parentId: commentId,
-        channelId,
-      });
+      this.notificationGateway.sendToGroup(
+        roomId,
+        `channel:${channelId}:new_comment`,
+        {
+          commentId: fbResponse.id,
+          postId,
+          message,
+          parentId: commentId,
+          channelId,
+        },
+      );
 
       return {
         success: true,
@@ -86,5 +93,3 @@ export class ReplyCommentUseCase {
     }
   }
 }
-
-

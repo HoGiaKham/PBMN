@@ -1,5 +1,5 @@
 import { FacebookAd } from "src/domains/facebook-domain/facebook/types";
-import { FacebookAdsConfig } from "src/domains/workflow/dto";
+import { FacebookAdsConfig } from "src/domains/workflow/application/dto";
 import { ScheduleType } from "src/domains/workflow/types";
 
 export interface WorkflowAutomationJob {

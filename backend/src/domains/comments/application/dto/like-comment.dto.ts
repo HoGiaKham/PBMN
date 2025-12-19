@@ -9,5 +9,3 @@ export class LikeCommentDto {
   @IsNotEmpty()
   channelId: string;
 }
-
-

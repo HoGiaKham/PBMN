@@ -82,4 +82,3 @@ export class FindAllColumnsUseCase {
     return { data, total, page, limit };
   }
 }
-

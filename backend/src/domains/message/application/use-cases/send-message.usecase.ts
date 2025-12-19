@@ -30,7 +30,6 @@ import { UpdateMessageByMessageIdUseCase } from "./update-message-by-message-id.
  */
 @Injectable()
 export class SendMessageUseCase {
-
   constructor(
     private readonly getChannelByIdUseCase: GetChannelByIdUseCase,
     private readonly sendMessageToFacebookUseCase: SendMessageToFacebookUseCase,
@@ -42,7 +41,7 @@ export class SendMessageUseCase {
 
     @InjectRepository(ConversationEntity)
     private readonly conversationRepo: Repository<ConversationEntity>,
-  ) { }
+  ) {}
 
   async execute(user: User, dto: SendMessageDto): Promise<HttpResult> {
     try {
@@ -80,17 +79,30 @@ export class SendMessageUseCase {
       // 1.5. Chạy song song: query reply message, tìm inbox conversation và gửi lên Facebook
       const pageId = channel.providerId; // Facebook Page ID
 
-      const [repliedMessage, inboxConversation, commentConversation, fbResponse] = await Promise.all([
+      const [
+        repliedMessage,
+        inboxConversation,
+        commentConversation,
+        fbResponse,
+      ] = await Promise.all([
         // Query message để build replyTo (nếu có replyId)
-        replyId && replyMessageId ? this.getMessageByIdUseCase.execute(replyId) : Promise.resolve(null),
+        replyId && replyMessageId
+          ? this.getMessageByIdUseCase.execute(replyId)
+          : Promise.resolve(null),
         // Tìm conversation: hoặc theo conversationId + channelId, hoặc theo psid + type inbox
         this.conversationRepo.findOne({
           where: {
-            psid, conversationType: "inbox", channelId
-          }
+            psid,
+            conversationType: "inbox",
+            channelId,
+          },
         }),
         // Tìm conversation comment để lấy userName (chỉ khi có commentId)
-        commentId ? this.conversationRepo.findOne({ where: { psid, conversationType: "comment", channelId } }) : Promise.resolve(null),
+        commentId
+          ? this.conversationRepo.findOne({
+              where: { psid, conversationType: "comment", channelId },
+            })
+          : Promise.resolve(null),
         // Gửi tin nhắn lên Facebook
         this.sendMessageToFacebookUseCase.execute({
           psid,
@@ -125,7 +137,9 @@ export class SendMessageUseCase {
         }
 
         if (!conversation) {
-          throw new Error("Không thể tìm thấy hoặc tạo conversation cho private reply");
+          throw new Error(
+            "Không thể tìm thấy hoặc tạo conversation cho private reply",
+          );
         }
       }
 
@@ -194,13 +208,19 @@ export class SendMessageUseCase {
   ): Promise<ConversationEntity | null> {
     try {
       // Gọi Facebook API để lấy thread_id từ mid
-      const conversationData = await this.getConversationsFromFacebookByPageIdUseCase.execute({ accessToken, mid });
+      const conversationData =
+        await this.getConversationsFromFacebookByPageIdUseCase.execute({
+          accessToken,
+          mid,
+        });
 
       const conversationId = conversationData?.id;
       const finalUserName = userName || conversationData?.senders?.[0]?.name;
 
       // Tìm conversation 1 lần duy nhất
-      let conversation = await this.conversationRepo.findOne({ where: { conversationId, channelId } });
+      let conversation = await this.conversationRepo.findOne({
+        where: { conversationId, channelId },
+      });
 
       if (!conversation) {
         // Nếu không có, tạo entity mới trực tiếp từ data Facebook
@@ -231,7 +251,10 @@ export class SendMessageUseCase {
 
       return conversation;
     } catch (error) {
-      console.error(`Failed to sync and create inbox conversation: ${error.message}`, error);
+      console.error(
+        `Failed to sync and create inbox conversation: ${error.message}`,
+        error,
+      );
       // Fallback: tạo với inboxConversationId
       const inboxConversationId = `temp_${psid}`;
       let conversation = await this.conversationRepo.findOne({

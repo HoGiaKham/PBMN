@@ -6,9 +6,7 @@ import { DeleteScheduledActionFromMetadataUseCase } from "src/domains/telesales/
 import { FindTelesalesTaskActivityByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-activity-by-id.usecase";
 import { FindTelesalesTaskByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-by-id.usecase";
 import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "src/domains/telesales/application/use-cases/update-telesales-task-status-by-scheduler.usecase";
-import {
-  ScheduledAction
-} from "src/domains/telesales/domain/entities/telesales-task-activity.entity";
+import { ScheduledAction } from "src/domains/telesales/domain/entities/telesales-task-activity.entity";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { TelesaleScheduledActionJob } from "src/interfaces/queue/interfaces/telesale-jobs";
@@ -16,7 +14,8 @@ import { JOBS } from "src/shared/value-objects/queue.constants";
 
 @Injectable()
 export class TelesaleScheduledActionHandler
-  implements IJobHandler<TelesaleScheduledActionJob> {
+  implements IJobHandler<TelesaleScheduledActionJob>
+{
   private readonly logger = new Logger(TelesaleScheduledActionHandler.name);
 
   readonly key = JOBS.TELESALE_SCHEDULED_ACTION;
@@ -28,7 +27,7 @@ export class TelesaleScheduledActionHandler
     private readonly createScheduledActionLogUseCase: CreateScheduledActionLogUseCase,
     private readonly findActivityByIdUseCase: FindTelesalesTaskActivityByIdUseCase,
     private readonly createFollowUpTaskUseCase: CreateFollowUpTelesalesTaskUseCase,
-  ) { }
+  ) {}
 
   /**
    * Handler xử lý scheduled action

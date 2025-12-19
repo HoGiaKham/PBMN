@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { ResourceNotFoundException } from "src/common/exceptions";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
-import { UploadFile } from "src/domains/upload/entities/upload-file.entity";
+import { UploadFile } from "src/domains/upload/domain/entities/upload-file.entity";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { AttachmentType } from "src/shared/enums/attachment.enums";
 import { FACEBOOK_ATTACHMENTS_QUERY } from "src/shared/value-objects/cache.constants";

@@ -33,7 +33,11 @@ export class AdChannelsController {
     @Query("isActive") isActive?: string,
   ): Promise<AdChannel[]> {
     const active = isActive !== undefined ? isActive === "true" : undefined;
-    return await this.getAllAdChannelsUseCase.execute(userId, accountId, active);
+    return await this.getAllAdChannelsUseCase.execute(
+      userId,
+      accountId,
+      active,
+    );
   }
 
   @Get("all")

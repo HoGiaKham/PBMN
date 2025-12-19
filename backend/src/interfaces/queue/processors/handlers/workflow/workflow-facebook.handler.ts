@@ -1,8 +1,9 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { FlowProducer, Job } from "bullmq";
 import { GetAdsForWorkflowUseCase } from "src/domains/facebook-domain/facebook-ads/application/use-cases/get-ads-for-workflow.usecase";
-import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/types/enums/workflow-log.enums";
-import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
+import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/application/enums/workflow-log.enums";
+import { LogAdsFetchedUseCase } from "src/domains/workflow-logs/application/use-cases/log-ads-fetched.usecase";
+import { FinishWorkflowAccountRunUseCase } from "src/domains/workflow-logs/application/use-cases/finish-workflow-account-run.usecase";
 import { JOBS, QUEUES } from "src/shared/value-objects/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import {
@@ -21,7 +22,8 @@ export class WorkflowFacebookHandler
   constructor(
     private readonly flowProducer: FlowProducer,
     private readonly getAdsForWorkflowUseCase: GetAdsForWorkflowUseCase,
-    private readonly logs: WorkflowLogsService,
+    private readonly logAdsFetchedUseCase: LogAdsFetchedUseCase,
+    private readonly finishWorkflowAccountRunUseCase: FinishWorkflowAccountRunUseCase,
   ) {}
 
   async handle(job: Job<WorkflowFacebookJob>) {
@@ -47,7 +49,7 @@ export class WorkflowFacebookHandler
       });
 
       // 2) LOG tất cả ads fetch
-      await this.logs.adsFetched(
+      await this.logAdsFetchedUseCase.execute(
         {
           batchId: _ctx.batchId,
           workflowRunId: _ctx.workflowRunId,
@@ -90,7 +92,7 @@ export class WorkflowFacebookHandler
       return { ok: true, flow };
     } catch (e: any) {
       // Nếu fetch ads lỗi: mark account run FAILED
-      await this.logs.finishWorkflowAccountRun(
+      await this.finishWorkflowAccountRunUseCase.execute(
         _ctx.workflowAccountRunId,
         WorkflowAccountRunStatus.FAILED,
         { error: String(e?.message ?? e) },

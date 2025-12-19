@@ -9,13 +9,13 @@ import { FACEBOOK_PAGES_QUERY } from "src/shared/value-objects/cache.constants";
 import { In, Repository } from "typeorm";
 import { FacebookWebhookService } from "../../../facebook-webhook/facebook-webhook.service";
 import { FacebookPageWithStatus } from "../dto/facebook-page-with-status.dto";
-import { GroupChannelChatService } from "src/domains/group-channel-chat/group-channel-chat.service";
+import { RemoveChannelsFromAllGroupsUseCase } from "src/domains/group-channel-chat/application/use-cases/remove-channels-from-all-groups.usecase";
 
 @Injectable()
 export class DisconnectPagesUseCase {
   constructor(
     private readonly cacheService: CacheService,
-    private readonly groupChannelChatService: GroupChannelChatService,
+    private readonly removeChannelsFromAllGroupsUseCase: RemoveChannelsFromAllGroupsUseCase,
     private readonly facebookWebhookService: FacebookWebhookService,
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
@@ -145,11 +145,10 @@ export class DisconnectPagesUseCase {
       // 9. Remove channels from all user's groups
       let groupCleanup;
       try {
-        groupCleanup =
-          await this.groupChannelChatService.removeChannelsFromAllGroups(
-            userId,
-            channelIds,
-          );
+        groupCleanup = await this.removeChannelsFromAllGroupsUseCase.execute(
+          userId,
+          channelIds,
+        );
       } catch (error) {
         groupCleanup = { error: error.message };
       }
@@ -172,4 +171,3 @@ export class DisconnectPagesUseCase {
     }
   }
 }
-

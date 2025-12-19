@@ -1,7 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import {
-  AdAccountWebhookBatchResponse,
-} from "./application/dto/webhook-subscription.dto";
+import { AdAccountWebhookBatchResponse } from "./application/dto/webhook-subscription.dto";
 import { BatchSubscribePagesWebhookUseCase } from "./application/use-cases/batch-subscribe-pages-webhook.usecase";
 import { BatchUnsubscribePagesWebhookUseCase } from "./application/use-cases/batch-unsubscribe-pages-webhook.usecase";
 import { SubscribeAdAccountsFromJobUseCase } from "./application/use-cases/subscribe-ad-accounts-from-job.usecase";

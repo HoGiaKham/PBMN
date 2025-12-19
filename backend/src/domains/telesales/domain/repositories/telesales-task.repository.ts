@@ -101,9 +101,12 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       // Điều này cho phép user filter thêm theo assignedUserId trong phạm vi các groups
       // LƯU Ý: Khi filter theo assignedUserId, cũng bao gồm các record có assignedUserId = null
       if (assignedUserId) {
-        qb.andWhere("(task.assignedUserId = :assignedUserId OR task.assignedUserId IS NULL)", {
-          assignedUserId,
-        });
+        qb.andWhere(
+          "(task.assignedUserId = :assignedUserId OR task.assignedUserId IS NULL)",
+          {
+            assignedUserId,
+          },
+        );
       }
 
       // Search theo nhân viên ads (filter theo ID, không cần join)
@@ -119,7 +122,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       // Filter theo flowId
       // LƯU Ý: Khi filter theo flowId, cũng bao gồm các record có flowId = null
       if (flowId) {
-        qb.andWhere("(task.flowId = :flowId OR task.flowId IS NULL)", { flowId });
+        qb.andWhere("(task.flowId = :flowId OR task.flowId IS NULL)", {
+          flowId,
+        });
       }
 
       // Filter theo thời gian tạo/cập nhật task - chỉ so sánh ngày, không so sánh giờ

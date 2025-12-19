@@ -19,7 +19,7 @@ export class CreateNewTelesalesTaskUseCase {
     private readonly notifyUserUseCase: NotifyUserUseCase,
     @InjectRepository(UserGroupMemberEntity)
     private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
-  ) { }
+  ) {}
 
   /**
    * Execute use case: Tạo task mới
@@ -64,7 +64,9 @@ export class CreateNewTelesalesTaskUseCase {
     // 2. ASSIGN USER THEO ROUND ROBIN
     // ============================================
     // Nếu có user pool (targetUserIds và roundRobinKey), thực hiện round robin assignment
-    const eligibleTargetUserIds = Array.isArray(targetUserIds) ? targetUserIds : [];
+    const eligibleTargetUserIds = Array.isArray(targetUserIds)
+      ? targetUserIds
+      : [];
     const hasEligibleUserPool = eligibleTargetUserIds.length > 0;
 
     if (

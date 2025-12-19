@@ -58,10 +58,7 @@ export class LadiPageController {
    * GET /ladi-pages?search=example.com
    */
   @Get()
-  async findAll(
-    @Query() dto: GetLadiPageDto,
-    @CurrentUserId() userId: string,
-  ) {
+  async findAll(@Query() dto: GetLadiPageDto, @CurrentUserId() userId: string) {
     return this.findLadiPagesUseCase.execute(dto, userId);
   }
 
@@ -160,10 +157,7 @@ export class LadiPageController {
    * DELETE /ladi-pages/uuid-123
    */
   @Delete(":id")
-  async delete(
-    @Param("id") id: string,
-    @CurrentUserId() userId: string,
-  ) {
+  async delete(@Param("id") id: string, @CurrentUserId() userId: string) {
     await this.deleteLadiPageUseCase.execute(id, userId);
     return { success: true };
   }
@@ -207,4 +201,3 @@ export class LadiPageController {
     return this.approveLadiPageUseCase.execute(id, dto, userId);
   }
 }
-

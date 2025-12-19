@@ -13,4 +13,3 @@ export class PageWelcomeMessage extends BaseSnowflakeEntity {
   @Column({ type: "json", name: "config" })
   config: Record<string, any>;
 }
-

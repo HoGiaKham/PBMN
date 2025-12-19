@@ -1,7 +1,7 @@
 import { HttpModule } from "@nestjs/axios";
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
+import { AccountUser } from "src/domains/accounts/domain/entities/account-user.entity";
 import { AccountChannel } from "src/domains/channels/domain/entities/account-channel.entity";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { ChannelSyncLogEntity } from "src/domains/channels/domain/entities/channel-sync-log.entity";
@@ -46,9 +46,6 @@ import { UpdateWebhookStatusUseCase } from "./application/use-cases/update-webho
       useClass: ChannelSyncLogRepository,
     },
   ],
-  exports: [
-    UpdateSyncStatusUseCase,
-    UpdateWebhookStatusUseCase,
-  ],
+  exports: [UpdateSyncStatusUseCase, UpdateWebhookStatusUseCase],
 })
 export class FacebookPagesModule {}

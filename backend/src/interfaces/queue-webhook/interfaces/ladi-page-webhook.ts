@@ -27,4 +27,3 @@ export interface LadiPageWebhookJob {
   payload: LadiPageWebhookPayload;
   webhookLogId?: string;
 }
-

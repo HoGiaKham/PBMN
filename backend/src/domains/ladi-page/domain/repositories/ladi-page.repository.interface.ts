@@ -43,6 +43,9 @@ export interface ILadiPageRepository {
 
   delete(id: string): Promise<void>;
 
-  approve(id: string, flowId: string, approvedBy: string): Promise<LadiPageEntity>;
+  approve(
+    id: string,
+    flowId: string,
+    approvedBy: string,
+  ): Promise<LadiPageEntity>;
 }
-

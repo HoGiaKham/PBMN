@@ -2,9 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource, EntityManager } from "typeorm";
 import { GHNWebhookJob } from "src/interfaces/queue-webhook/interfaces/shipping-webhook";
-import {
-  ShipmentHistorySource,
-} from "src/shared/enums/order.enums";
+import { ShipmentHistorySource } from "src/shared/enums/order.enums";
 import { OrderShipmentEntity } from "src/domains/orders/domain/entities/order-shipment.entity";
 import { OrderShipmentHistoryEntity } from "src/domains/orders/domain/entities/order-shipment-history.entity";
 import { OrderHistoryEntity } from "src/domains/orders/domain/entities/order-history.entity";
@@ -130,4 +128,3 @@ export class GHNUpdateFeeExecutor implements IGHNActionExecutor {
     }
   }
 }
-

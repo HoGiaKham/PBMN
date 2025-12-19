@@ -9,7 +9,9 @@ import { NotificationGateway } from "src/interfaces/websocket/gateways/notificat
 
 @Injectable()
 export class BatchUnsubscribePagesWebhookUseCase {
-  private readonly logger = new Logger(BatchUnsubscribePagesWebhookUseCase.name);
+  private readonly logger = new Logger(
+    BatchUnsubscribePagesWebhookUseCase.name,
+  );
 
   constructor(
     private readonly http: HttpService,
@@ -284,4 +286,3 @@ export class BatchUnsubscribePagesWebhookUseCase {
     }
   }
 }
-

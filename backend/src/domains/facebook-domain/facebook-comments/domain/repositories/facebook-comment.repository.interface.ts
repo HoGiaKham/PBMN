@@ -25,4 +25,3 @@ export interface IFacebookCommentRepository {
 
   save(entity: FacebookCommentEntity): Promise<FacebookCommentEntity>;
 }
-

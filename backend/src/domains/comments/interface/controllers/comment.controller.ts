@@ -6,7 +6,7 @@ import {
   Post,
   Put,
   Query,
-  UseGuards
+  UseGuards,
 } from "@nestjs/common";
 import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
@@ -30,29 +30,41 @@ export class CommentController {
     private readonly replyCommentUseCase: ReplyCommentUseCase,
     private readonly hideCommentUseCase: HideCommentUseCase,
     private readonly deleteCommentUseCase: DeleteCommentUseCase,
-  ) { }
+  ) {}
 
   // POST /comments/send
   @Post("send")
-  async sendComment(@CurrentUserInfo() user: User, @Body() dto: SendCommentDto) {
+  async sendComment(
+    @CurrentUserInfo() user: User,
+    @Body() dto: SendCommentDto,
+  ) {
     return this.sendCommentUseCase.execute(user, dto);
   }
 
   // POST /comments/like
   @Post("like")
-  async likeComment(@CurrentUserInfo() user: User, @Body() dto: LikeCommentDto) {
+  async likeComment(
+    @CurrentUserInfo() user: User,
+    @Body() dto: LikeCommentDto,
+  ) {
     return this.likeCommentUseCase.execute(user, dto);
   }
 
   // POST /comments/reply
   @Post("reply")
-  async replyComment(@CurrentUserInfo() user: User, @Body() dto: ReplyCommentDto) {
+  async replyComment(
+    @CurrentUserInfo() user: User,
+    @Body() dto: ReplyCommentDto,
+  ) {
     return this.replyCommentUseCase.execute(user, dto);
   }
 
   // PUT /comments/hide
   @Put("hide")
-  async hideComment(@CurrentUserInfo() user: User, @Body() dto: HideCommentDto) {
+  async hideComment(
+    @CurrentUserInfo() user: User,
+    @Body() dto: HideCommentDto,
+  ) {
     return this.hideCommentUseCase.execute(user, dto);
   }
 
@@ -66,5 +78,3 @@ export class CommentController {
     return this.deleteCommentUseCase.execute(user, { commentId, channelId });
   }
 }
-
-

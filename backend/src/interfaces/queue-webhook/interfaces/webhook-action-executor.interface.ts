@@ -8,4 +8,3 @@ export interface IWebhookActionExecutor {
   readonly type: string;
   execute(payload: any): Promise<WebhookActionResult>;
 }
-

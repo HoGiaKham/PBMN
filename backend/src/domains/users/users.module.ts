@@ -1,11 +1,10 @@
 import { Module } from "@nestjs/common";
-import { UsersService } from "./users.service";
 import { UsersController } from "./interface/controllers/users.controller";
 import { CommonModule } from "src/common/common.module";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { User } from "./domain/entities/user.entity";
 import { RolesModule } from "../roles/roles.module";
-import { Role } from "../roles/entities/role.entity";
+import { Role } from "../roles/domain/entities/role.entity";
 import { UserRepository } from "./domain/repositories/user.repository";
 import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
 import { TelesalesRoundRobinStateEntity } from "../telesales/domain/entities/telesales-round-robin-state.entity";
@@ -32,7 +31,6 @@ import { ValidatePasswordUseCase } from "./application/use-cases/validate-passwo
   ],
   controllers: [UsersController],
   providers: [
-    UsersService,
     {
       provide: UserRepositoryToken,
       useClass: UserRepository,
@@ -47,7 +45,6 @@ import { ValidatePasswordUseCase } from "./application/use-cases/validate-passwo
     ValidatePasswordUseCase,
   ],
   exports: [
-    UsersService,
     UserRepositoryToken,
     FindUsersByPermissionUseCase,
     FindUsersUseCase,

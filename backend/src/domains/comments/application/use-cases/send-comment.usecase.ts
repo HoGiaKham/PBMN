@@ -59,13 +59,17 @@ export class SendCommentUseCase {
 
       // 3. Emit socket events để clients nhận real-time update
       const roomId = `channel:${channelId}`;
-      this.notificationGateway.sendToGroup(roomId, `channel:${channelId}:new_comment`, {
-        commentId: fbResponse.id,
-        postId,
-        message,
-        parentId,
-        channelId,
-      });
+      this.notificationGateway.sendToGroup(
+        roomId,
+        `channel:${channelId}:new_comment`,
+        {
+          commentId: fbResponse.id,
+          postId,
+          message,
+          parentId,
+          channelId,
+        },
+      );
 
       return {
         success: true,
@@ -85,5 +89,3 @@ export class SendCommentUseCase {
     }
   }
 }
-
-

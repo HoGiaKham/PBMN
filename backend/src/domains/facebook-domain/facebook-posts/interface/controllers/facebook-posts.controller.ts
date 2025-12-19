@@ -49,4 +49,3 @@ export class FacebookPostsController {
     return this.getPagePostDetailUseCase.execute(userId, postId, query);
   }
 }
-

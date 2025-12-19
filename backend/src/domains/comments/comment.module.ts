@@ -33,5 +33,4 @@ import { DeleteCommentUseCase } from "./application/use-cases/delete-comment.use
   ],
   exports: [],
 })
-export class CommentModule { }
-
+export class CommentModule {}

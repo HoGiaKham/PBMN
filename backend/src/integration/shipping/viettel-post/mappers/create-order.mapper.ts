@@ -15,10 +15,10 @@ export class CreateOrderMapper {
     const itemDimensions =
       firstItem && firstItem.length && firstItem.width && firstItem.height
         ? {
-          length: firstItem.length,
-          width: firstItem.width,
-          height: firstItem.height,
-        }
+            length: firstItem.length,
+            width: firstItem.width,
+            height: firstItem.height,
+          }
         : { length: 20, width: 20, height: 20 };
 
     return {
@@ -53,8 +53,12 @@ export class CreateOrderMapper {
       // Product information (dùng item đầu tiên làm đại diện)
       PRODUCT_NAME: firstItem?.title || "Hàng hóa",
       PRODUCT_DESCRIPTION: "",
-      PRODUCT_QUANTITY: Math.floor(input.items.reduce((sum, item) => sum + item.quantity, 0)),
-      PRODUCT_PRICE: Math.floor(input.items.reduce((sum, item) => sum + item.price * item.quantity, 0)),
+      PRODUCT_QUANTITY: Math.floor(
+        input.items.reduce((sum, item) => sum + item.quantity, 0),
+      ),
+      PRODUCT_PRICE: Math.floor(
+        input.items.reduce((sum, item) => sum + item.price * item.quantity, 0),
+      ),
       PRODUCT_WEIGHT: Math.floor(totalWeight),
       PRODUCT_LENGTH: Math.floor(itemDimensions.length),
       PRODUCT_WIDTH: Math.floor(itemDimensions.width),

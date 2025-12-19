@@ -10,7 +10,7 @@ import {
   ValidateNested,
 } from "class-validator";
 import { TableConfigScope } from "../../domain/entities/table-config.entity";
-import { TableConfigSource } from "../../enums";
+import { TableConfigSource } from "../enums";
 
 class TableConfigColumnDto {
   @IsString()
@@ -35,4 +35,3 @@ export class UpsertTableConfigDto {
   @Type(() => TableConfigColumnDto)
   columns: TableConfigColumnDto[];
 }
-

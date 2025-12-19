@@ -4,7 +4,7 @@ import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IConversationRepository } from "../../domain/repositories/conversation.repository.interface";
 import { GetConversationsSearchDto } from "../dto/get-conversations-search.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
-import { IConversationTagPivotRepository } from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
+import { IConversationTagPivotRepository } from "src/domains/conversation-tags/domain/repositories/conversation-tag-pivot.repository.interface";
 import { ConversationTagPivotRepositoryToken } from "src/shared/tokens/di.tokens";
 
 /**

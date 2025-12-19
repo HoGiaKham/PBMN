@@ -12,14 +12,15 @@ import {
 
 @Injectable()
 export class ViettelPostWebhookHandler
-  implements IJobHandler<ViettelPostWebhookJob> {
+  implements IJobHandler<ViettelPostWebhookJob>
+{
   private readonly logger = new Logger(ViettelPostWebhookHandler.name);
   readonly key = JOBS.SHIPPING_WEBHOOK_VIETTEL_POST;
 
   constructor(
     private readonly processShippingWebhook: ProcessShippingWebhookUseCase,
     private readonly handlerService: ShippingWebhookHandlerService,
-  ) { }
+  ) {}
 
   /**
    * Job handler - Xử lý webhook từ Viettel Post
@@ -107,14 +108,21 @@ export class ViettelPostWebhookHandler
       context.shipment = shipment;
 
       // Map status
-      const statusMapping = mapShippingProviderStatus("viettel_post", data.ORDER_STATUS, data.STATUS_NAME);
+      const statusMapping = mapShippingProviderStatus(
+        "viettel_post",
+        data.ORDER_STATUS,
+        data.STATUS_NAME,
+      );
 
       context.mappedStatus = statusMapping.mappedStatus;
       context.providerStatus = String(data.ORDER_STATUS);
       context.providerStatusLabel = statusMapping.providerStatusLabel;
 
       // Parse time
-      const webhookTime = this.handlerService.parseWebhookTime("viettel_post", data.ORDER_STATUSDATE);
+      const webhookTime = this.handlerService.parseWebhookTime(
+        "viettel_post",
+        data.ORDER_STATUSDATE,
+      );
       context.webhookTime = webhookTime;
 
       // Build reason delivery failed
@@ -161,7 +169,6 @@ export class ViettelPostWebhookHandler
     }
   }
 
-
   private buildMetadata(data: ViettelPostWebhookJob["payload"]["DATA"]) {
     return {
       orderNumber: data.ORDER_NUMBER,
@@ -190,4 +197,3 @@ export class ViettelPostWebhookHandler
     };
   }
 }
-

@@ -1,6 +1,6 @@
 /**
  * Shipping Webhook Interfaces
- * 
+ *
  * Tập trung tất cả các interfaces và types liên quan đến shipping webhook
  */
 
@@ -31,5 +31,5 @@ export interface ShippingWebhookJob<T = any> {
 export type GHNWebhookJob = ShippingWebhookJob<GHNWebhookPayload>;
 export type GHTKWebhookJob = ShippingWebhookJob<GHTKWebhookPayload>;
 export type SPXWebhookJob = ShippingWebhookJob<SPXWebhookPayload>;
-export type ViettelPostWebhookJob = ShippingWebhookJob<ViettelPostWebhookPayload>;
-
+export type ViettelPostWebhookJob =
+  ShippingWebhookJob<ViettelPostWebhookPayload>;

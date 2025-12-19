@@ -39,4 +39,3 @@ export interface ViettelPostWebhookPayload {
   };
   TOKEN: string;
 }
-

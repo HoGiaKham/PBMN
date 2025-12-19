@@ -5,7 +5,7 @@ import {
   Param,
   Post,
   Query,
-  UseGuards
+  UseGuards,
 } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
@@ -28,7 +28,7 @@ export class MessageController {
     private readonly sendMessageUseCase: SendMessageUseCase,
     private readonly sendReceiptTemplateUseCase: SendReceiptTemplateUseCase,
     private readonly getMessagesByConversationPaginatedUseCase: GetMessagesByConversationPaginatedUseCase,
-  ) { }
+  ) {}
 
   // GET /messages/conversations/:conversationId
   @Get("conversations/:conversationId")

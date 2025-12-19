@@ -7,7 +7,7 @@ import { CreateOrderMapper } from "../mappers/create-order.mapper";
 
 @Injectable()
 export class CreateOrderUseCase {
-  constructor(private client: GHNClient) { }
+  constructor(private client: GHNClient) {}
 
   async execute(input: CreateOrderDto): Promise<ShipmentResult> {
     // Validate required metadata
@@ -39,8 +39,8 @@ export class CreateOrderUseCase {
 
       throw new Error(
         response.message ||
-        response.code_message ||
-        "Failed to create shipment in GHN",
+          response.code_message ||
+          "Failed to create shipment in GHN",
       );
     } catch (error) {
       console.error("error", error);

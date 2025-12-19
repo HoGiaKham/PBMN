@@ -10,7 +10,8 @@ import { IMessageRepository } from "./message.repository.interface";
 @Injectable()
 export class MessageRepository
   extends BaseRepository<MessageEntity>
-  implements IMessageRepository {
+  implements IMessageRepository
+{
   constructor(
     @InjectRepository(MessageEntity)
     protected readonly repository: Repository<MessageEntity>,

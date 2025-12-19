@@ -13,10 +13,7 @@ export class GetAllAdChannelsWithoutUserFilterUseCase {
     private readonly adChannelRepo: Repository<AdChannel>,
   ) {}
 
-  async execute(
-    accountId?: string,
-    isActive?: boolean,
-  ): Promise<AdChannel[]> {
+  async execute(accountId?: string, isActive?: boolean): Promise<AdChannel[]> {
     const qb = this.adChannelRepo
       .createQueryBuilder("adChannel")
       .leftJoinAndSelect("adChannel.accountAdChannels", "acc");
@@ -34,4 +31,3 @@ export class GetAllAdChannelsWithoutUserFilterUseCase {
     return qb.getMany();
   }
 }
-

@@ -93,7 +93,7 @@ export function mapViettelPostStatusToShipmentStatus(
 /**
  * Mapping từ GHTK status (status_id) sang ShipmentStatus nội bộ
  * Nếu status không có trong mapping, trả về null (không update)
- * 
+ *
  * GHTK Status Reference:
  * -1: Hủy đơn hàng
  * 1: Chưa tiếp nhận
@@ -216,9 +216,7 @@ export function mapShippingProviderStatus(
   // Map status dựa trên provider
   switch (provider) {
     case "viettel_post":
-      mappedStatus = mapViettelPostStatusToShipmentStatus(
-        status as number,
-      );
+      mappedStatus = mapViettelPostStatusToShipmentStatus(status as number);
       finalProviderStatusLabel = providerStatusLabel || null;
       break;
 
@@ -247,4 +245,3 @@ export function mapShippingProviderStatus(
     providerStatusLabel: finalProviderStatusLabel,
   };
 }
-

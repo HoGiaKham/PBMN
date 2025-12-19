@@ -41,7 +41,7 @@ export class TelesalesFlowAssignmentController {
     private readonly getLeadAssignmentMatrixUseCase: GetLeadAssignmentMatrixUseCase,
     private readonly updateFlowUserAssignmentUseCase: UpdateFlowUserAssignmentUseCase,
     private readonly getChannelsLookupUseCase: GetChannelsLookupUseCase,
-  ) { }
+  ) {}
 
   @Get()
   findAll() {

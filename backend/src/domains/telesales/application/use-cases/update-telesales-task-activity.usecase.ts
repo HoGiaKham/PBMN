@@ -20,7 +20,7 @@ export class UpdateTelesalesTaskActivityUseCase {
     private readonly statusRepository: ITelesalesTaskStatusRepository,
     @Inject(TelesalesTaskActionRepositoryToken)
     private readonly actionRepository: ITelesalesTaskActionRepository,
-  ) { }
+  ) {}
 
   /**
    * Execute use case: Cập nhật một activity
@@ -29,33 +29,42 @@ export class UpdateTelesalesTaskActivityUseCase {
     id: string,
     data: UpdateTelesalesTaskActivityDto,
   ): Promise<TelesalesTaskActivityEntity> {
-    
     console.log(JSON.stringify(data, null, 2));
 
     const activity = await this.activityRepository.findById(id);
     if (!activity) {
-      throw new NotFoundException(`TelesalesTaskActivity with id ${id} not found`);
+      throw new NotFoundException(
+        `TelesalesTaskActivity with id ${id} not found`,
+      );
     }
 
     if (data.fromStatusId !== undefined && data.fromStatusId) {
-      const fromStatus = await this.statusRepository.findById(data.fromStatusId);
+      const fromStatus = await this.statusRepository.findById(
+        data.fromStatusId,
+      );
 
       if (!fromStatus) {
-        throw new NotFoundException(`Status with id ${data.fromStatusId} not found`);
+        throw new NotFoundException(
+          `Status with id ${data.fromStatusId} not found`,
+        );
       }
     }
 
     if (data.toStatusId) {
       const toStatus = await this.statusRepository.findById(data.toStatusId);
       if (!toStatus) {
-        throw new NotFoundException(`Status with id ${data.toStatusId} not found`);
+        throw new NotFoundException(
+          `Status with id ${data.toStatusId} not found`,
+        );
       }
     }
 
     if (data.actionId) {
       const action = await this.actionRepository.findById(data.actionId);
       if (!action) {
-        throw new NotFoundException(`Action with id ${data.actionId} not found`);
+        throw new NotFoundException(
+          `Action with id ${data.actionId} not found`,
+        );
       }
     }
 

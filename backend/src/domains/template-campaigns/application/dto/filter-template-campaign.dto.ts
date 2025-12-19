@@ -6,4 +6,3 @@ export default class FilterTemplateCampaignDto extends PaginatedQuery {
   @IsString()
   name?: string;
 }
-

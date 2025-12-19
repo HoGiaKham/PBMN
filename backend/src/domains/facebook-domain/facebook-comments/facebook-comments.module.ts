@@ -14,10 +14,7 @@ import { CreateCommentToFacebookUseCase } from "./application/use-cases/create-c
 import { DeleteCommentFromFacebookUseCase } from "./application/use-cases/delete-comment-from-facebook.usecase";
 
 @Module({
-  imports: [
-    TypeOrmModule.forFeature([FacebookCommentEntity]),
-    HttpModule,
-  ],
+  imports: [TypeOrmModule.forFeature([FacebookCommentEntity]), HttpModule],
   // controllers: [FacebookCommentsController],
   providers: [
     {

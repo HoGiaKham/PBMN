@@ -83,4 +83,3 @@ export class UpdateUserGroupPermissionUseCase {
     return permission;
   }
 }
-

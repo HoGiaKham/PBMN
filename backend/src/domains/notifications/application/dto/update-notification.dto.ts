@@ -6,4 +6,3 @@ export class UpdateNotifcationDto {
   @Type(() => Boolean)
   isRead: boolean = true;
 }
-

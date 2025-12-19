@@ -17,7 +17,7 @@ export class GetChannelByIdUseCase {
 
   async execute(userId: string, channelId: string): Promise<Channel> {
     const cacheKey = `channel:userId_${userId}:channelId_${channelId}`;
-    const ttlSeconds = 3600; 
+    const ttlSeconds = 3600;
 
     return await this.cacheService.getOrSet(
       cacheKey,
@@ -41,5 +41,3 @@ export class GetChannelByIdUseCase {
     );
   }
 }
-
-

@@ -5,7 +5,9 @@ import { PageWelcomeMessage } from "../../domain/entities/page-welcome-message.e
 
 @Injectable()
 export class CreateOrUpdatePageWelcomeMessageUseCase {
-  private readonly logger = new Logger(CreateOrUpdatePageWelcomeMessageUseCase.name);
+  private readonly logger = new Logger(
+    CreateOrUpdatePageWelcomeMessageUseCase.name,
+  );
 
   constructor(
     @InjectRepository(PageWelcomeMessage)
@@ -43,4 +45,3 @@ export class CreateOrUpdatePageWelcomeMessageUseCase {
     return this.repo.save(entity);
   }
 }
-

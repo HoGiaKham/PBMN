@@ -40,7 +40,7 @@ export class UpdateLadiPageUseCase {
 
     // Logic: Nếu user set isActive về false, tự động set needApprove = true, approved = false, approveDate = null
     const updateData: Partial<LadiPageEntity> = { ...dto };
-    
+
     if (dto.isActive === false && ladiPage.isActive === true) {
       // Nhân viên đang tắt isActive từ true về false
       updateData.needApprove = true;
@@ -51,4 +51,3 @@ export class UpdateLadiPageUseCase {
     return this.ladiPageRepository.update(id, updateData);
   }
 }
-

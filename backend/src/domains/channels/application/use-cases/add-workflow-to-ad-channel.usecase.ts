@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { AdChannelWorkflow } from "../../domain/entities/ad-channel-workflow.entity";
 import { AdChannel } from "../../domain/entities/ad-channel.entity";
-import { Workflow } from "../../../workflow/entities/workflow.entity";
+import { Workflow } from "../../../workflow/domain/entities/workflow.entity";
 
 /**
  * Use case: Gán một workflow vào adChannel cho đúng user
@@ -53,4 +53,3 @@ export class AddWorkflowToAdChannelUseCase {
     return this.acwRepo.save(relation);
   }
 }
-

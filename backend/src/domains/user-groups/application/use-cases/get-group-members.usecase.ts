@@ -25,4 +25,3 @@ export class GetGroupMembersUseCase {
     return this.memberRepository.findByGroupId(groupId);
   }
 }
-

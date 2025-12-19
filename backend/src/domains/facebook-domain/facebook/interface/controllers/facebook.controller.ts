@@ -19,4 +19,3 @@ export class FacebookController {
     return this.connectFacebookAccountUseCase.execute(userId, code);
   }
 }
-

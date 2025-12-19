@@ -14,7 +14,7 @@ export class UpsertConversationUseCase {
   constructor(
     @InjectRepository(ConversationEntity)
     private readonly conversationRepo: Repository<ConversationEntity>,
-  ) { }
+  ) {}
 
   async execute(data: {
     psid: string;
@@ -87,7 +87,7 @@ export class UpsertConversationUseCase {
         channelId: data.channelId,
         conversationType: data.conversationType || "inbox",
         direction: data.direction || "inbound",
-        referral: data.referral, 
+        referral: data.referral,
         phoneNumbers: data.phoneNumbers,
       });
 

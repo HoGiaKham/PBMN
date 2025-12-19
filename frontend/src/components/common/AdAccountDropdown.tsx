@@ -73,7 +73,7 @@ export default function AdAccountDropdown({
         onClick={() => setOpen((x) => !x)}
         className="inline-flex items-center gap-3 px-3 rounded-sm border border-line bg-white text-sm hover:bg-gray-50"
       >
-        <p className="pr-3 border-r-2 border-gray-200">
+        <p className="pr-3 border-r-2 border-line">
           <Image
             src={avatarUrl}
             alt="Facebook Acocunt"
@@ -104,12 +104,13 @@ export default function AdAccountDropdown({
             ref={popRef}
             onTransitionEnd={onTransitionEnd}
             className={clsx(
-              "presence-slide-top absolute z-50 mt-2 w-[900px] max-w-[95vw] rounded-md border border-gray-200 bg-white shadow-lg",
+              "presence-slide-top absolute z-50 mt-2 w-[900px] max-w-[95vw] rounded-md border border-line shadow bg-white flex flex-col",
+              "max-h-[40vh]",
               state === "enter" && "presence-slide-top--enter",
               state === "exit" && "presence-slide-top--exit",
             )}
           >
-            <div className="p-3 border-b border-gray-200">
+            <div className="p-3 border-b border-line shrink-0">
               <input
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
@@ -118,73 +119,89 @@ export default function AdAccountDropdown({
               />
             </div>
 
-            <div className="flex overflow-hidden h-full">
-              <div className="w-[45%] flex flex-col p-4 bg-primary-bg min-h-[500px]">
-                <h2 className="font-bold text-md mb-2">Tài khoản của bạn</h2>
-                {accounts?.map((account) => (
-                  <button
-                    key={account.id}
-                    type="button"
-                    tabIndex={-1}
-                    onClick={() => setActiveAccoutId(account.id)}
-                    className={clsx(
-                      "p-2 py-2.5 w-full flex items-center justify-between rounded-md transition-all duration-100",
-                      account.id === activeAccountId ? "bg-[#283943] text-white" : "text-gray-700",
-                    )}
-                  >
-                    <div className="flex gap-2.5">
-                      <Image
-                        alt="account"
-                        src={account.providerAccountAvatarUrl || ""}
-                        width={40}
-                        height={40}
-                        className="rounded-df"
-                      />
-                      <div className="flex-1 text-left h-[40px] max-h-[40px]">
-                        <p className="font-semibold text-sm">{account.providerAccountName}</p>
-                        <span className="text-[13px] font-medium leading-none">
-                          {account.accountAdChannels.length} tài khoản quảng cáo
-                        </span>
-                      </div>
-                    </div>
-                    <ChevronRight
+            <div className="flex overflow-hidden flex-1 min-h-0">
+              <div className="w-[45%] flex flex-col bg-primary-bg min-h-0">
+                <div className="p-3 border-b border-line shrink-0">
+                  <h2 className="font-bold text-sm">Tài khoản của bạn</h2>
+                </div>
+                <div className="custom-scrollbar flex-1 overflow-y-auto p-3 min-h-0">
+                  {accounts?.map((account) => (
+                    <button
+                      key={account.id}
+                      type="button"
+                      tabIndex={-1}
+                      onClick={() => setActiveAccoutId(account.id)}
                       className={clsx(
-                        "text-white transition-all duration-100",
-                        account.id === activeAccountId ? "opacity-100" : "opacity-0",
+                        "p-2 py-2 w-full flex items-center justify-between rounded-md transition-all duration-100 mb-1",
+                        account.id === activeAccountId ? "bg-[#283943] text-white" : "text-gray-700",
                       )}
-                    />
-                  </button>
-                ))}
+                    >
+                      <div className="flex gap-2">
+                        <Image
+                          alt="account"
+                          src={account.providerAccountAvatarUrl || ""}
+                          width={40}
+                          height={40}
+                          className="rounded w-[40px] h-[40px] shrink-0"
+                        />
+                        <div className="flex-1 text-left min-w-0">
+                          <p className="font-semibold text-[0.8rem] truncate">{account.providerAccountName}</p>
+                          <span className={clsx(
+                            "text-[0.75rem] font-medium leading-tight",
+                            account.id === activeAccountId ? "text-white" : "text-slate-500",
+                          )}>
+                            {account.accountAdChannels.length} tài khoản quảng cáo
+                          </span>
+                        </div>
+                      </div>
+                      <ChevronRight
+                        size={14}
+                        className={clsx(
+                          "transition-all duration-100 shrink-0",
+                          account.id === activeAccountId ? "opacity-100 text-white" : "opacity-0",
+                        )}
+                      />
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="shadow-lg flex-1 flex flex-col p-4 bg-white">
-                <h2 className="font-bold text-md mb-2">
-                  {activeAccount?.accountAdChannels.length || 0} tài khoản quảng cáo
-                </h2>
-                {activeAccount?.accountAdChannels.map((ac) => (
-                  <button
-                    key={ac.id}
-                    type="button"
-                    tabIndex={-1}
-                    onClick={() => {
-                      onSelectChannel(ac.adChannel.id, ac.accountId)
-                      setOpen(false)
-                    }}
-                    className={clsx(
-                      "p-2.5 flex items-center justify-start w-full text-left rounded-df transition duration-200 hover:bg-primary-bg",
-                      selectedChannelId === ac.adChannel.id ? "bg-primary-bg" : "text-gray-700",
-                    )}
-                  >
-                    <p className="bg-white border border-line p-2 rounded-full mr-4">
-                      <FolderKanban size={18} />
-                    </p>
-                    <div className="font-medium text-base ">
-                      <p className="text-md">{ac.adChannel.adProviderName}</p>
-                      <p className="text-sm text-gray-600">
-                        {ac.adChannel.adProviderId.replace("act_", "")}
-                      </p>
-                    </div>
-                  </button>
-                ))}
+              <div className="shadow-lg flex-1 flex flex-col bg-white min-h-0">
+                <div className="p-3 border-b border-line shrink-0">
+                  <h2 className="font-bold text-sm">
+                    {activeAccount?.accountAdChannels.length || 0} tài khoản quảng cáo
+                  </h2>
+                </div>
+                <div className="custom-scrollbar flex-1 overflow-y-auto p-3 min-h-0">
+                  {activeAccount?.accountAdChannels.map((ac) => {
+                    const isSelected =
+                      selectedChannelId === ac.adChannel?.id || selectedChannelId === ac.adChannelId
+                    return (
+                      <button
+                        key={ac.id}
+                        type="button"
+                        tabIndex={-1}
+                        onClick={() => {
+                          onSelectChannel(ac.adChannel.id, ac.accountId)
+                          setOpen(false)
+                        }}
+                        className={clsx(
+                          "p-2 flex items-center justify-start w-full text-left rounded-df transition duration-200 hover:bg-primary-bg mb-1",
+                          isSelected ? "bg-primary-bg" : "text-gray-700",
+                        )}
+                      >
+                        <p className="bg-white border border-line p-1.5 rounded-full mr-3 shrink-0">
+                          <FolderKanban size={14} />
+                        </p>
+                        <div className="font-medium min-w-0 flex-1">
+                          <p className="text-xs font-semibold truncate">{ac.adChannel.adProviderName}</p>
+                          <p className="text-[11px] text-gray-600 leading-tight">
+                            {ac.adChannel.adProviderId.replace("act_", "")}
+                          </p>
+                        </div>
+                      </button>
+                    )
+                  })}
+                </div>
               </div>
             </div>
           </div>

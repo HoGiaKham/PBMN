@@ -9,4 +9,3 @@ export class DeleteCommentFromFacebookDto {
   @IsNotEmpty()
   accessToken: string; // Facebook page access token
 }
-

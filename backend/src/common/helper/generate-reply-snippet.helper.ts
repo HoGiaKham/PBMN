@@ -49,4 +49,3 @@ export function generateReplySnippet(
   // Fallback
   return "";
 }
-

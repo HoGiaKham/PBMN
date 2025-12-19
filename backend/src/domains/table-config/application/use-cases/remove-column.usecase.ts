@@ -24,4 +24,3 @@ export class RemoveColumnUseCase {
     return { success: true };
   }
 }
-

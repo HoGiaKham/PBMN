@@ -1,5 +1,5 @@
 import { Column, Entity, Index, OneToMany } from "typeorm";
-import { ColumnGroupCode } from "../../enums";
+import { ColumnGroupCode } from "../../application/enums";
 import { ColumnDef } from "./column.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
@@ -18,4 +18,3 @@ export class ColumnGroup extends BaseSnowflakeEntity {
   @OneToMany(() => ColumnDef, (col) => col.group)
   columns: ColumnDef[];
 }
-

@@ -35,4 +35,3 @@ export class FindAllColumnGroupsUseCase {
     return { data, total, page, limit };
   }
 }
-

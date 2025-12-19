@@ -2,7 +2,7 @@ import { HttpModule } from "@nestjs/axios";
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { ChannelsModule } from "src/domains/channels/channels.module";
-import { UploadFile } from "src/domains/upload/entities/upload-file.entity";
+import { UploadFile } from "src/domains/upload/domain/entities/upload-file.entity";
 import { StorageModule } from "src/infrastructure/minio/minio.module";
 import { ConversationModule } from "src/domains/conversation/conversation.module";
 import { FacebookMessageService } from "./facebook-message.service";

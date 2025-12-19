@@ -25,4 +25,3 @@ export class GetGroupLogsUseCase {
     return this.logRepository.findByGroupId(groupId);
   }
 }
-

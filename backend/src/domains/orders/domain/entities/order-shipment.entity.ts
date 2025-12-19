@@ -106,7 +106,12 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
    * Trạng thái vận đơn từ provider (raw status từ GHN, GHTK, etc.)
    * Lưu trữ trạng thái gốc từ provider để đối chiếu
    */
-  @Column({ type: "varchar", length: 100, nullable: true, name: "provider_shipping_status" })
+  @Column({
+    type: "varchar",
+    length: 100,
+    nullable: true,
+    name: "provider_shipping_status",
+  })
   providerShippingStatus?: string | null;
 
   /**

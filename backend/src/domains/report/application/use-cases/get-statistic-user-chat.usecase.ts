@@ -154,7 +154,10 @@ export class GetStatisticUserChatUseCase {
         : [];
 
     const channelMap = new Map(
-      channels.map((c) => [c.id, { providerId: c.providerId, providerName: c.providerName }]),
+      channels.map((c) => [
+        c.id,
+        { providerId: c.providerId, providerName: c.providerName },
+      ]),
     );
 
     // Tính message statistics cho mỗi user và channel
@@ -209,32 +212,34 @@ export class GetStatisticUserChatUseCase {
       });
 
       // Tính channel statistics cho group
-      const groupChannelStats = Array.from(groupChannelIds).map((channelId) => {
-        const channelInfo = channelMap.get(channelId);
-        if (!channelInfo) {
-          return null;
-        }
+      const groupChannelStats = Array.from(groupChannelIds)
+        .map((channelId) => {
+          const channelInfo = channelMap.get(channelId);
+          if (!channelInfo) {
+            return null;
+          }
 
-        // Tính tổng message count của channel trong group này
-        let channelMessageCount = 0;
-        groupUserIds.forEach((userId) => {
-          const key = `${userId}:${channelId}`;
-          channelMessageCount += messageStats.get(key) || 0;
-        });
+          // Tính tổng message count của channel trong group này
+          let channelMessageCount = 0;
+          groupUserIds.forEach((userId) => {
+            const key = `${userId}:${channelId}`;
+            channelMessageCount += messageStats.get(key) || 0;
+          });
 
-        return {
-          channelId,
-          providerId: channelInfo.providerId,
-          providerName: channelInfo.providerName,
-          messageCount: channelMessageCount,
-        };
-      }).filter((c): c is NonNullable<typeof c> => c !== null);
+          return {
+            channelId,
+            providerId: channelInfo.providerId,
+            providerName: channelInfo.providerName,
+            messageCount: channelMessageCount,
+          };
+        })
+        .filter((c): c is NonNullable<typeof c> => c !== null);
 
       // Tính user statistics với channel details
       const groupUsers = groupUserIds
         .map((userId) => {
           const fullName = userMap.get(userId) || `User ${userId}`;
-          
+
           // Tính tổng message count của user (trong các channel được filter)
           let totalUserMessages = 0;
           const userChannelStats: Array<{

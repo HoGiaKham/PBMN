@@ -42,11 +42,7 @@ export class FacebookAdAccountsController {
     @Body() adAccounts: FacebookAdAccountWithStatus[],
   ): Promise<HttpResult> {
     const toConnect = adAccounts.filter((account) => account.isConnected);
-    await this.connectAdAccountsUseCase.execute(
-      userId,
-      accountId,
-      toConnect,
-    );
+    await this.connectAdAccountsUseCase.execute(userId, accountId, toConnect);
     const toDisconnect = adAccounts.filter((account) => !account.isConnected);
     await this.disconnectAdAccountsUseCase.execute(
       userId,
@@ -60,4 +56,3 @@ export class FacebookAdAccountsController {
     };
   }
 }
-

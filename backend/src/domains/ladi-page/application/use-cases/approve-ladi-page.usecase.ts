@@ -1,6 +1,11 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { NotificationStatus } from 'src/domains/notifications/application/enums/notification-status.enum';
-import { NotificationType } from 'src/domains/notifications/application/enums/notification-type.enum';
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
+import { NotificationStatus } from "src/domains/notifications/application/enums/notification-status.enum";
+import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
 import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
 import { LadiPageEntity } from "../../domain/entities/ladi-page.entity";
 import {
@@ -18,9 +23,13 @@ export class ApproveLadiPageUseCase {
     @Inject(LADI_PAGE_REPOSITORY_TOKEN)
     private readonly ladiPageRepository: ILadiPageRepository,
     private readonly notifyUserUseCase: NotifyUserUseCase,
-  ) { }
+  ) {}
 
-  async execute(id: string, dto: ApproveLadiPageDto, approvedBy: string): Promise<LadiPageEntity> {
+  async execute(
+    id: string,
+    dto: ApproveLadiPageDto,
+    approvedBy: string,
+  ): Promise<LadiPageEntity> {
     const ladiPage = await this.ladiPageRepository.findById(id);
     if (!ladiPage) {
       throw new NotFoundException(`LadiPage with id ${id} not found`);
@@ -31,11 +40,12 @@ export class ApproveLadiPageUseCase {
     }
 
     // Check nếu đã tồn tại LadiPage khác với cùng link, flowId và isActive = true
-    const conflictingPage = await this.ladiPageRepository.findActiveByLinkAndFlowId(
-      ladiPage.link,
-      dto.flowId,
-      id,
-    );
+    const conflictingPage =
+      await this.ladiPageRepository.findActiveByLinkAndFlowId(
+        ladiPage.link,
+        dto.flowId,
+        id,
+      );
 
     if (conflictingPage) {
       throw new BadRequestException(
@@ -43,7 +53,11 @@ export class ApproveLadiPageUseCase {
       );
     }
 
-    const result = await this.ladiPageRepository.approve(id, dto.flowId, approvedBy);
+    const result = await this.ladiPageRepository.approve(
+      id,
+      dto.flowId,
+      approvedBy,
+    );
 
     await this.notifyUserUseCase.execute(ladiPage.userId, {
       title: `LadiPage ${ladiPage.name} đã được phê duyệt`,
@@ -55,4 +69,3 @@ export class ApproveLadiPageUseCase {
     return result;
   }
 }
-

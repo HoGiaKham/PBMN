@@ -1,8 +1,9 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
 import { FacebookAd } from "src/domains/facebook-domain/facebook/types";
-import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/types/enums/workflow-log.enums";
-import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
+import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/application/enums/workflow-log.enums";
+import { FinishWorkflowAccountRunUseCase } from "src/domains/workflow-logs/application/use-cases/finish-workflow-account-run.usecase";
+import { TryFinalizeWorkflowRunUseCase } from "src/domains/workflow-logs/application/use-cases/try-finalize-workflow-run.usecase";
 import {
   WorkflowActionJob,
   WorkflowActionProcessJob,
@@ -18,8 +19,9 @@ export class WorkflowActionHandler implements IJobHandler<WorkflowActionJob> {
 
   constructor(
     private readonly workflowProducer: WorkflowProducer,
-    private readonly logs: WorkflowLogsService,
-  ) { }
+    private readonly finishWorkflowAccountRunUseCase: FinishWorkflowAccountRunUseCase,
+    private readonly tryFinalizeWorkflowRunUseCase: TryFinalizeWorkflowRunUseCase,
+  ) {}
 
   async handle(job: Job<WorkflowActionJob>) {
     const { _ctx } = job.data;
@@ -106,14 +108,14 @@ export class WorkflowActionHandler implements IJobHandler<WorkflowActionJob> {
         ? WorkflowAccountRunStatus.COMPLETED
         : WorkflowAccountRunStatus.FAILED;
 
-    await this.logs.finishWorkflowAccountRun(
+    await this.finishWorkflowAccountRunUseCase.execute(
       _ctx.workflowAccountRunId,
       accountStatus,
       { actionSuccess, actionFailed },
     );
 
     // Nếu tất cả account của workflow run đã xong → finalize workflow run
-    await this.logs.tryFinalizeWorkflowRun(_ctx.workflowRunId);
+    await this.tryFinalizeWorkflowRunUseCase.execute(_ctx.workflowRunId);
 
     this.logger.debug(
       `Action summary accountRun=${_ctx.workflowAccountRunId}: ok=${actionSuccess}, fail=${actionFailed}`,

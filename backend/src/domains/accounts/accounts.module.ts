@@ -4,10 +4,13 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 import { CommonModule } from "src/common/common.module";
 import { AccountAdChannel } from "../channels/domain/entities/account-ad-channel.entity";
 import { AccountChannel } from "../channels/domain/entities/account-channel.entity";
-import { AccountsController } from "./accounts.controller";
-import { AccountsService } from "./accounts.service";
-import { AccountUser } from "./entities/account-user.entity";
-import { Account } from "./entities/account.entity";
+import { AccountsController } from "./interface/controllers/accounts.controller";
+import { AccountUser } from "./domain/entities/account-user.entity";
+import { Account } from "./domain/entities/account.entity";
+import { GetAllAccountsUseCase } from "./application/use-cases/get-all-accounts.usecase";
+import { GetAccountsWithAdChannelsByUserUseCase } from "./application/use-cases/get-accounts-with-ad-channels-by-user.usecase";
+import { CreateOrUpdateAccountUseCase } from "./application/use-cases/create-or-update-account.usecase";
+import { LogoutAccountUseCase } from "./application/use-cases/logout-account.usecase";
 
 @Module({
   imports: [
@@ -20,8 +23,18 @@ import { Account } from "./entities/account.entity";
     CommonModule,
     HttpModule,
   ],
-  providers: [AccountsService],
+  providers: [
+    GetAllAccountsUseCase,
+    GetAccountsWithAdChannelsByUserUseCase,
+    CreateOrUpdateAccountUseCase,
+    LogoutAccountUseCase,
+  ],
   controllers: [AccountsController],
-  exports: [AccountsService],
+  exports: [
+    GetAllAccountsUseCase,
+    GetAccountsWithAdChannelsByUserUseCase,
+    CreateOrUpdateAccountUseCase,
+    LogoutAccountUseCase,
+  ],
 })
 export class AccountsModule {}

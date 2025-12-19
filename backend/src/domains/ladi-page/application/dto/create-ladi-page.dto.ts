@@ -22,4 +22,3 @@ export class CreateLadiPageDto {
   @IsBoolean()
   isActive?: boolean; // Trạng thái hoạt động (default: true)
 }
-

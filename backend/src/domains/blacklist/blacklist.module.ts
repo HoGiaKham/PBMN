@@ -23,9 +23,6 @@ import { DeleteBlacklistPhoneUseCase } from "./application/use-cases/delete-blac
     UpdateBlacklistPhoneUseCase,
     DeleteBlacklistPhoneUseCase,
   ],
-  exports: [
-    BLACKLIST_PHONE_REPOSITORY_TOKEN,
-  ],
+  exports: [BLACKLIST_PHONE_REPOSITORY_TOKEN],
 })
 export class BlacklistModule {}
-

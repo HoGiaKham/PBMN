@@ -129,5 +129,4 @@ export class GHNWebhookHandler implements IJobHandler<GHNWebhookJob> {
       return { ok: false };
     }
   }
-
 }

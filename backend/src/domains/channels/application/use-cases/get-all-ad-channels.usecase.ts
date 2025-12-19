@@ -33,7 +33,11 @@ export class GetAllAdChannelsUseCase {
           ...(accountId !== undefined ? { accountId } : {}),
         },
       )
-      .leftJoin("ad_channel_workflows", "acw", "acw.ad_channel_id = adChannel.id")
+      .leftJoin(
+        "ad_channel_workflows",
+        "acw",
+        "acw.ad_channel_id = adChannel.id",
+      )
       .leftJoin("workflows", "wf", "wf.id = acw.workflow_id")
       .addSelect(["wf.id", "wf.name"])
       .orderBy("adChannel.createdAt", "DESC");
@@ -41,4 +45,3 @@ export class GetAllAdChannelsUseCase {
     return qb.getMany();
   }
 }
-

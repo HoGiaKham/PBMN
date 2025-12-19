@@ -26,10 +26,21 @@ export class LadiPageRepository implements ILadiPageRepository {
     page: number;
     limit: number;
   }> {
-    const { search, isActive, flowId, approved, needApprove, userId, page = 1, limit = 20 } = params;
+    const {
+      search,
+      isActive,
+      flowId,
+      approved,
+      needApprove,
+      userId,
+      page = 1,
+      limit = 20,
+    } = params;
 
     // Helper function to apply filters
-    const applyFilters = (qb: ReturnType<typeof this.repository.createQueryBuilder>) => {
+    const applyFilters = (
+      qb: ReturnType<typeof this.repository.createQueryBuilder>,
+    ) => {
       if (isActive !== undefined) {
         qb.andWhere("ladi_page.isActive = :isActive", { isActive });
       }
@@ -63,7 +74,8 @@ export class LadiPageRepository implements ILadiPageRepository {
     const total = await countQueryBuilder.getCount();
 
     // Data query (with join for user info)
-    const dataQueryBuilder = this.repository.createQueryBuilder("ladi_page")
+    const dataQueryBuilder = this.repository
+      .createQueryBuilder("ladi_page")
       .leftJoin("ladi_page.user", "user")
       .addSelect(["user.id", "user.fullName"]);
     applyFilters(dataQueryBuilder);
@@ -146,7 +158,11 @@ export class LadiPageRepository implements ILadiPageRepository {
     await this.repository.delete(id);
   }
 
-  async approve(id: string, flowId: string, approvedBy: string): Promise<LadiPageEntity> {
+  async approve(
+    id: string,
+    flowId: string,
+    approvedBy: string,
+  ): Promise<LadiPageEntity> {
     await this.repository.update(id, {
       flowId,
       isActive: true,
@@ -167,4 +183,3 @@ export class LadiPageRepository implements ILadiPageRepository {
     return ladiPage;
   }
 }
-

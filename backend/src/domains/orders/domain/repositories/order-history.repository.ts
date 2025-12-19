@@ -18,9 +18,10 @@ export class OrderHistoryRepository implements IOrderHistoryRepository {
     });
   }
 
-  async create(entity: Partial<OrderHistoryEntity>): Promise<OrderHistoryEntity> {
+  async create(
+    entity: Partial<OrderHistoryEntity>,
+  ): Promise<OrderHistoryEntity> {
     const newEntity = this.repository.create(entity);
     return this.repository.save(newEntity);
   }
 }
-

@@ -44,4 +44,3 @@ export class TelesalesTaskStatisticResponseDto {
   };
   groups: TelesalesTaskStatisticGroupDto[];
 }
-

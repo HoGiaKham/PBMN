@@ -70,12 +70,12 @@ const PHONE_PATTERNS = [
   /(\+84|84)[0-9]{9,10}/g, // +84xxxxxxxxx or 84xxxxxxxxx
   /0[0-9]{9,10}/g, // 0xxxxxxxxx
   /\b[3-9][0-9]{8,9}\b/g, // xxxxxxxxx hoặc xxxxxxxxxx (9-10 số bắt đầu bằng 3-9, không có prefix)
-  
+
   // Specific patterns with common spacing formats (more efficient for common cases)
   // International format with spaces
   /(\+84|84)\s[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // +84 xxx xxx xxx
   /(\+84|84)\s[0-9]{3}\s[0-9]{3}\s[0-9]{4}/g, // +84 xxx xxx xxxx
-  
+
   // National format with common spacing patterns
   /0[0-9]{3}\s[0-9]{3}\s[0-9]{3}/g, // 0xxx xxx xxx
   /0[0-9]{2}\s[0-9]{3}\s[0-9]{4}/g, // 0xx xxx xxxx (e.g., "083 687 1535")
@@ -84,28 +84,28 @@ const PHONE_PATTERNS = [
   /0\d{3,4}\s\d{6}/g, // 0xxx xxxxxx or 0xxxx xxxxxx (e.g., "0989 215799")
   // NEW pattern for mixed separators (0xx xxx xxx format) - with negative lookahead to avoid matching partial 10-digit numbers
   /0[0-9]{2}\s[0-9]{3}\s[0-9]{3}(?![0-9])/g, // 0xx xxx xxx (e.g., "038 851 630", not followed by digit to avoid matching "083 687 153" in "083 687 1535")
-  
+
   // Patterns with flexible spaces - match digits with spaces anywhere (but not newlines)
   // These patterns handle irregular spacing and user input errors
   // International format: +84 or 84 followed by 9-10 digits with optional spaces/tabs
   // Use [ \t]+ instead of \s+ to avoid matching across newlines
   // Negative lookahead: not followed by space/tab+digit or digit (to prevent over-matching)
   /(\+84|84)(?:[ \t]*\d){9,10}(?![ \t]*\d)(?!\d)/g, // +84 xxx xxx xxx or +84 x x x x x x x x x (flexible spacing)
-  
+
   // National format starting with 0: 0 followed by 9-10 digits with optional spaces/tabs anywhere
   // This pattern matches: 0 + (9-10 digits with spaces/tabs in between)
   // Examples: "0 9 8 7 6 5 4 3 2 1", "09 12 34 56 78", "0987 654 321", "083 687 1535"
   // Use [ \t]+ instead of \s+ to avoid matching across newlines
   // Negative lookahead: not followed by space/tab+digit or digit (to prevent over-matching)
   /0(?:[ \t]*\d){9,10}(?![ \t]*\d)(?!\d)/g, // 0 followed by 9-10 digits with flexible spacing, not followed by more digits
-  
+
   // Patterns with dots, dashes, or underscores (before normalization)
   /0[0-9]{1,2}[-._][0-9]{3}[-._][0-9]{3}[-._][0-9]{3,4}/g, // 0.987.654.321 or 0-987-654-321 or 0_987_654_321
   /0[-._][0-9]{3}[-._][0-9]{3}[-._][0-9]{3,4}/g, // 0.987.654.321 (starting with 0.)
-  
+
   // Numbers without prefix, with specific spacing
   /[3-9][0-9]{2}\s[0-9]{3}\s[0-9]{3,4}/g, // xxx xxx xxx hoặc xxx xxx xxxx (có khoảng trắng, không có prefix)
-  
+
   // Numbers without prefix, with flexible spaces (but not newlines)
   /\b[3-9](?:[ \t]*\d){8,9}(?![ \t]*\d)(?!\d)\b/g, // xxx xxx xxx hoặc xxx xxx xxxx (có khoảng trắng linh hoạt, không có prefix)
 ];
@@ -174,9 +174,10 @@ function derivePhoneFormats(candidate: string): PhoneFormatPair {
   // Vietnamese mobile numbers start with 3, 5, 7, 8, 9 and have 9-10 digits
   if (/^[3-9]\d{8,9}$/.test(sanitized)) {
     const firstDigit = sanitized[0];
-    const isValidVNFormat = ['3', '5', '7', '8', '9'].includes(firstDigit) && 
-                            (sanitized.length === 9 || sanitized.length === 10);
-    
+    const isValidVNFormat =
+      ["3", "5", "7", "8", "9"].includes(firstDigit) &&
+      (sanitized.length === 9 || sanitized.length === 10);
+
     if (isValidVNFormat) {
       return {
         international: `+84${sanitized}`,

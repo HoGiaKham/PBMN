@@ -10,7 +10,7 @@ import {
 } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
-import { TemplateCampaign } from "../../entities/template-campaign.entity";
+import { TemplateCampaign } from "../../domain/entities/template-campaign.entity";
 import FilterTemplateCampaignDto from "../../application/dto/filter-template-campaign.dto";
 import { CreateOrUpdateTemplateCampaignUseCase } from "../../application/use-cases/create-or-update-template-campaign.usecase";
 import { FindAllTemplateCampaignsUseCase } from "../../application/use-cases/find-all-template-campaigns.usecase";
@@ -72,4 +72,3 @@ export class TemplateCampaignController {
     return { success: true };
   }
 }
-

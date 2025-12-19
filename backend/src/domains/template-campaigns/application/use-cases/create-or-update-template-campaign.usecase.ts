@@ -1,11 +1,13 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { TemplateCampaign } from "../../entities/template-campaign.entity";
+import { TemplateCampaign } from "../../domain/entities/template-campaign.entity";
 
 @Injectable()
 export class CreateOrUpdateTemplateCampaignUseCase {
-  private readonly logger = new Logger(CreateOrUpdateTemplateCampaignUseCase.name);
+  private readonly logger = new Logger(
+    CreateOrUpdateTemplateCampaignUseCase.name,
+  );
 
   constructor(
     @InjectRepository(TemplateCampaign)
@@ -45,4 +47,3 @@ export class CreateOrUpdateTemplateCampaignUseCase {
     return this.repo.save(entity);
   }
 }
-

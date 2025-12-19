@@ -22,6 +22,11 @@ import { UpdateColumnUseCase } from "./application/use-cases/update-column.useca
 import { RemoveColumnUseCase } from "./application/use-cases/remove-column.usecase";
 import { FindAllColumnGroupsUseCase } from "./application/use-cases/find-all-column-groups.usecase";
 import { FindOneColumnGroupUseCase } from "./application/use-cases/find-one-column-group.usecase";
+import {
+  IColumnGroupRepository,
+  COLUMN_GROUP_REPOSITORY_TOKEN,
+} from "./domain/repositories/column-group.repository.interface";
+import { ColumnGroupRepository } from "./domain/repositories/column-group.repository";
 
 @Module({
   imports: [
@@ -38,6 +43,12 @@ import { FindOneColumnGroupUseCase } from "./application/use-cases/find-one-colu
     ColumnGroupsController,
   ],
   providers: [
+    // Repository
+    {
+      provide: COLUMN_GROUP_REPOSITORY_TOKEN,
+      useClass: ColumnGroupRepository,
+    },
+    // Use cases
     GetMetadataUseCase,
     GetAllConfigsUseCase,
     CreateConfigUseCase,
@@ -54,6 +65,6 @@ import { FindOneColumnGroupUseCase } from "./application/use-cases/find-one-colu
     FindAllColumnGroupsUseCase,
     FindOneColumnGroupUseCase,
   ],
-  exports: [],
+  exports: [COLUMN_GROUP_REPOSITORY_TOKEN],
 })
 export class TableConfigModule {}

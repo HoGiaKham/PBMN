@@ -96,7 +96,9 @@ export class OrderRepository implements IOrderRepository {
     if (hasShipment !== undefined) {
       if (hasShipment) {
         // Đã vận đơn: currentShipment có trackingNumber
-        query.andWhere("currentShipment.trackingNumber IS NOT NULL AND currentShipment.trackingNumber != ''");
+        query.andWhere(
+          "currentShipment.trackingNumber IS NOT NULL AND currentShipment.trackingNumber != ''",
+        );
       } else {
         // Chưa vận đơn: currentShipment không có trackingNumber hoặc null
         query.andWhere(
@@ -107,7 +109,9 @@ export class OrderRepository implements IOrderRepository {
 
     // Filter theo shippingProvider
     if (shippingProvider) {
-      query.andWhere("currentShipment.shippingProvider = :shippingProvider", { shippingProvider });
+      query.andWhere("currentShipment.shippingProvider = :shippingProvider", {
+        shippingProvider,
+      });
     }
 
     const total = await query.getCount();

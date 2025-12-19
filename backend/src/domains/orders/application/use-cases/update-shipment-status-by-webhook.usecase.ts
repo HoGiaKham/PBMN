@@ -40,7 +40,8 @@ export class UpdateShipmentStatusByWebhookUseCase {
     const normalizedProviderStatus = providerStatus ?? null;
     const normalizedProviderStatusLabel = providerStatusLabel ?? null;
 
-    const shipment = await this.shipmentRepo.findByTrackingNumber(trackingNumber);
+    const shipment =
+      await this.shipmentRepo.findByTrackingNumber(trackingNumber);
     if (!shipment) {
       return {
         ok: false,
@@ -59,7 +60,10 @@ export class UpdateShipmentStatusByWebhookUseCase {
 
     const effectiveWebhookTime = webhookTime || new Date();
 
-    if (shipment.statusChangedAt && effectiveWebhookTime < shipment.statusChangedAt) {
+    if (
+      shipment.statusChangedAt &&
+      effectiveWebhookTime < shipment.statusChangedAt
+    ) {
       await this.createOrderHistory.execute({
         shipment,
         trackingNumber,
@@ -141,7 +145,8 @@ export class UpdateShipmentStatusByWebhookUseCase {
     const shouldUpdateOrderStatus =
       shouldUpdateOrder &&
       mappedOrderStatus !== null &&
-      (!order?.statusChangedAt || effectiveWebhookTime >= order.statusChangedAt);
+      (!order?.statusChangedAt ||
+        effectiveWebhookTime >= order.statusChangedAt);
 
     await this.dataSource.transaction(async (manager: EntityManager) => {
       const oldStatus = shipment.status;
@@ -187,4 +192,3 @@ export class UpdateShipmentStatusByWebhookUseCase {
     };
   }
 }
-

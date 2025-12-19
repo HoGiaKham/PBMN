@@ -6,22 +6,21 @@ import { GHNActionType } from "src/interfaces/queue-webhook/interfaces/webhook-a
 
 @Injectable()
 export class GHNActionExecutorRegistry {
-	private readonly executors = new Map<GHNActionType, IGHNActionExecutor>();
+  private readonly executors = new Map<GHNActionType, IGHNActionExecutor>();
 
-	constructor(
-		private readonly ghnSwitchStatusExecutor: GHNSwitchStatusExecutor,
-		private readonly ghnUpdateFeeExecutor: GHNUpdateFeeExecutor,
-	) {
-		this.executors.set("switch_status", ghnSwitchStatusExecutor);
-		this.executors.set("update_fee", ghnUpdateFeeExecutor);
-	}
+  constructor(
+    private readonly ghnSwitchStatusExecutor: GHNSwitchStatusExecutor,
+    private readonly ghnUpdateFeeExecutor: GHNUpdateFeeExecutor,
+  ) {
+    this.executors.set("switch_status", ghnSwitchStatusExecutor);
+    this.executors.set("update_fee", ghnUpdateFeeExecutor);
+  }
 
-	register(executor: IGHNActionExecutor) {
-		this.executors.set(executor.type as GHNActionType, executor);
-	}
+  register(executor: IGHNActionExecutor) {
+    this.executors.set(executor.type as GHNActionType, executor);
+  }
 
-	get(type: string): IGHNActionExecutor | undefined {
-		return this.executors.get(type as GHNActionType);
-	}
+  get(type: string): IGHNActionExecutor | undefined {
+    return this.executors.get(type as GHNActionType);
+  }
 }
-

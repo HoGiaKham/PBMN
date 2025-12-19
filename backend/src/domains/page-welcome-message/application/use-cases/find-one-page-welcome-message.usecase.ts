@@ -25,4 +25,3 @@ export class FindOnePageWelcomeMessageUseCase {
     return entity;
   }
 }
-

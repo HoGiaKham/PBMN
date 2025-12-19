@@ -41,7 +41,7 @@ export class ConversationController {
     private readonly assignConversationUseCase: AssignConversationUseCase,
     private readonly unassignConversationUseCase: UnassignConversationUseCase,
     private readonly getConversationByPsidUseCase: GetConversationByPsidUseCase,
-  ) { }
+  ) {}
 
   /**
    * Tìm kiếm conversations

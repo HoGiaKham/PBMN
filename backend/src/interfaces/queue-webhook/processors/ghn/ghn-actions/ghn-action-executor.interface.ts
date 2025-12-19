@@ -8,4 +8,3 @@ import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/web
 export interface IGHNActionExecutor extends IWebhookActionExecutor {
   execute(payload: any): Promise<WebhookActionResult>;
 }
-

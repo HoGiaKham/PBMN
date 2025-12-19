@@ -15,4 +15,3 @@ export const ChannelSyncStatusLabel: Record<ChannelSyncStatusEnum, string> = {
   [ChannelSyncStatusEnum.FAILED]: "Đồng bộ thất bại",
   [ChannelSyncStatusEnum.PARTIAL_ERROR]: "Đồng bộ một phần",
 };
-

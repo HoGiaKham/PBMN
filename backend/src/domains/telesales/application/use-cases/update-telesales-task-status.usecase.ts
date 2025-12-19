@@ -48,7 +48,7 @@ export class UpdateTelesalesTaskStatusUseCase {
     private readonly telesaleProducer: TelesaleProducer,
     @InjectQueue(QUEUES.TELESALE)
     private readonly telesaleQueue: Queue,
-  ) { }
+  ) {}
 
   /**
    * Execute use case: Cập nhật trạng thái task (workflow)
@@ -79,7 +79,9 @@ export class UpdateTelesalesTaskStatusUseCase {
 
     // Kiểm tra task có thể được edit hay không
     if (task.isEditable === false) {
-      throw new BadRequestException("Task này không thể được chỉnh sửa vì đã bị khóa");
+      throw new BadRequestException(
+        "Task này không thể được chỉnh sửa vì đã bị khóa",
+      );
     }
 
     // Tìm cấu hình luồng quy trình xử lý phù hợp
@@ -147,15 +149,15 @@ export class UpdateTelesalesTaskStatusUseCase {
 
     const description = dto.description
       ? formatLogMessage(
-        TelesalesTaskLogMessage.ACTION_EXECUTED_WITH_DESCRIPTION,
-        {
-          actionLabel,
-          description: dto.description,
-        },
-      )
+          TelesalesTaskLogMessage.ACTION_EXECUTED_WITH_DESCRIPTION,
+          {
+            actionLabel,
+            description: dto.description,
+          },
+        )
       : formatLogMessage(TelesalesTaskLogMessage.ACTION_EXECUTED, {
-        actionLabel,
-      });
+          actionLabel,
+        });
 
     await this.logRepository.create({
       taskId: id,
@@ -166,16 +168,16 @@ export class UpdateTelesalesTaskStatusUseCase {
       description,
       metadata: isSchedule
         ? {
-          isSchedule: isSchedule,
-          fromStatusLabel,
-          toStatusLabel,
-          actionLabel,
-        }
+            isSchedule: isSchedule,
+            fromStatusLabel,
+            toStatusLabel,
+            actionLabel,
+          }
         : {
-          fromStatusLabel,
-          toStatusLabel,
-          actionLabel,
-        },
+            fromStatusLabel,
+            toStatusLabel,
+            actionLabel,
+          },
     });
 
     // Schedule các actions tự động nếu activity có scheduledActions trong metadata

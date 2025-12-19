@@ -1,7 +1,7 @@
 import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { TemplateCampaign } from "../../entities/template-campaign.entity";
+import { TemplateCampaign } from "../../domain/entities/template-campaign.entity";
 
 @Injectable()
 export class FindOneTemplateCampaignUseCase {
@@ -25,4 +25,3 @@ export class FindOneTemplateCampaignUseCase {
     return entity;
   }
 }
-

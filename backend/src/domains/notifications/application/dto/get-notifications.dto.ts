@@ -29,4 +29,3 @@ export class UpdateReadDto {
   @Type(() => Boolean)
   isRead: boolean = true;
 }
-

@@ -24,7 +24,14 @@ export class GetAdsForWorkflowUseCase {
     after?: string;
     before?: string;
   }): Promise<FacebookResponse<FacebookAd>> {
-    const { accessToken, providerChannelId, fields, limit = 50, after, before } = params;
+    const {
+      accessToken,
+      providerChannelId,
+      fields,
+      limit = 50,
+      after,
+      before,
+    } = params;
 
     if (!accessToken) {
       throw new BadRequestException("Missing Facebook access token");
@@ -52,7 +59,9 @@ export class GetAdsForWorkflowUseCase {
     if (before) requestParams.before = before;
 
     try {
-      const { data } = await this.http.axiosRef.get<FacebookResponse<FacebookAd>>(url, {
+      const { data } = await this.http.axiosRef.get<
+        FacebookResponse<FacebookAd>
+      >(url, {
         params: requestParams,
         headers: { "Cache-Control": "no-store" },
       });
@@ -62,4 +71,3 @@ export class GetAdsForWorkflowUseCase {
     }
   }
 }
-

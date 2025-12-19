@@ -4,4 +4,3 @@ export interface FacebookAdAccountWithStatus extends FacebookAdAccount {
   isConnected?: boolean;
   initialConnected?: boolean;
 }
-

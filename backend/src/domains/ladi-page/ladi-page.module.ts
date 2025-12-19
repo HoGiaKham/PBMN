@@ -36,10 +36,6 @@ import { LadiPageController } from "./interface/controllers/ladi-page.controller
     ApproveLadiPageUseCase,
     RequestApprovalLadiPageUseCase,
   ],
-  exports: [
-    LADI_PAGE_REPOSITORY_TOKEN,
-    FindLadiPageByIdUseCase,
-  ],
+  exports: [LADI_PAGE_REPOSITORY_TOKEN, FindLadiPageByIdUseCase],
 })
-export class LadiPageModule { }
-
+export class LadiPageModule {}

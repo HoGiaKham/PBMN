@@ -16,7 +16,7 @@ import { OrderEntity } from "../../domain/entities/order.entity";
 import { CreateOrUpdateShipmentDto } from "../dto/create-or-update-shipment.dto";
 import {
   ShipmentHistoryAction,
-  ShipmentHistoryLogMessage
+  ShipmentHistoryLogMessage,
 } from "../utils/shipment-history-log-messages.utils";
 
 /**
@@ -29,9 +29,12 @@ export class CreateOrUpdateShipmentUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
-  async execute(userId: string, dto: CreateOrUpdateShipmentDto): Promise<OrderShipmentEntity> {
+  async execute(
+    userId: string,
+    dto: CreateOrUpdateShipmentDto,
+  ): Promise<OrderShipmentEntity> {
     return this.dataSource.transaction(async (manager) => {
       const orderRepo = manager.getRepository(OrderEntity);
       const shipmentRepo = manager.getRepository(OrderShipmentEntity);
@@ -171,7 +174,9 @@ export class CreateOrUpdateShipmentUseCase {
       await shipmentItemRepo.save(shipmentItemsToCreate);
 
       // 8. Create history entry
-      const action = isUpdate ? ShipmentHistoryAction.UPDATED : ShipmentHistoryAction.CREATED;
+      const action = isUpdate
+        ? ShipmentHistoryAction.UPDATED
+        : ShipmentHistoryAction.CREATED;
       const description = isUpdate
         ? ShipmentHistoryLogMessage.SHIPMENT_UPDATED_DRAFT
         : ShipmentHistoryLogMessage.SHIPMENT_CREATED_DRAFT;

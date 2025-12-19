@@ -8,13 +8,14 @@ import { NotificationByPermissionJob } from "../../../interfaces/notification-jo
 
 @Injectable()
 export class NotificationByPermissionHandler
-  implements IJobHandler<NotificationByPermissionJob> {
+  implements IJobHandler<NotificationByPermissionJob>
+{
   readonly key = JOBS.NOTIFICATION_BY_PERMISSION;
 
   constructor(
     private readonly findUsersByPermissionUseCase: FindUsersByPermissionUseCase,
     private readonly notifyUserUseCase: NotifyUserUseCase,
-  ) { }
+  ) {}
 
   async handle(job: Job<NotificationByPermissionJob>): Promise<any> {
     const { permission, payload } = job.data;
@@ -34,14 +35,11 @@ export class NotificationByPermissionHandler
 
       // Gửi thông báo đến từng user
       const results = await Promise.allSettled(
-        users.map((user) =>
-          this.notifyUserUseCase.execute(user.id, payload),
-        ),
+        users.map((user) => this.notifyUserUseCase.execute(user.id, payload)),
       );
 
       const success = results.filter((r) => r.status === "fulfilled").length;
       const failed = results.filter((r) => r.status === "rejected").length;
-
 
       return {
         success: true,
@@ -60,4 +58,3 @@ export class NotificationByPermissionHandler
     }
   }
 }
-

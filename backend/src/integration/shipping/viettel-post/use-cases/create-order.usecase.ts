@@ -8,7 +8,7 @@ import { VIETTEL_POST_API_ENDPOINTS } from "../constants/viettel-post-api.consta
 
 @Injectable()
 export class CreateOrderUseCase {
-  constructor(private client: ViettelPostClient) { }
+  constructor(private client: ViettelPostClient) {}
 
   async execute(input: CreateOrderDto): Promise<ShipmentResult> {
     if (!input.providerMetadata?.token) {
@@ -39,7 +39,11 @@ export class CreateOrderUseCase {
       )) as VTPCreateOrderResponse;
 
       // Check response success
-      if (response.status === 200 && !response.error && response.data?.ORDER_NUMBER) {
+      if (
+        response.status === 200 &&
+        !response.error &&
+        response.data?.ORDER_NUMBER
+      ) {
         return {
           trackingCode: response.data.ORDER_NUMBER,
           fee: response.data.MONEY_TOTAL_FEE,

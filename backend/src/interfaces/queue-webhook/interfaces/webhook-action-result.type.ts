@@ -26,5 +26,10 @@ export type WebhookActionResult =
 /**
  * GHN Action Types
  */
-export type GHNActionType = "create" | "update_cod" | "switch_status" | "cod" | "update_weight" | "update_fee";
-
+export type GHNActionType =
+  | "create"
+  | "update_cod"
+  | "switch_status"
+  | "cod"
+  | "update_weight"
+  | "update_fee";

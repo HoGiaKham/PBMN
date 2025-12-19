@@ -152,7 +152,10 @@ export class CreateQuickAdsUseCase {
       } as any);
 
       adPayload.validateOnly = false;
-      const { id: adId } = await this.createAdUseCase.execute(userId, adPayload);
+      const { id: adId } = await this.createAdUseCase.execute(
+        userId,
+        adPayload,
+      );
 
       this.notificationGateway.sendToUser(userId, "create-ad", {
         type: NotificationType.SUCCESS,
@@ -182,4 +185,3 @@ export class CreateQuickAdsUseCase {
     }
   }
 }
-

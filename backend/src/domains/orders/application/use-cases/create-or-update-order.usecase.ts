@@ -70,7 +70,7 @@ export class CreateOrUpdateOrderUseCase {
     private readonly dataSource: DataSource,
     private readonly syncCustomerFromOrderUseCase: SyncCustomerFromOrderUseCase,
     private readonly findOrderById: FindOrderByIdUseCase,
-  ) { }
+  ) {}
 
   async execute(
     userId: string,
@@ -100,7 +100,9 @@ export class CreateOrUpdateOrderUseCase {
       const logRepo = manager.getRepository(TelesalesTaskLogEntity);
       const configRepo = manager.getRepository(IntegrationConfigEntity);
       const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
-      const flowChannelRepo = manager.getRepository(TelesalesFlowAssignmentChannelEntity);
+      const flowChannelRepo = manager.getRepository(
+        TelesalesFlowAssignmentChannelEntity,
+      );
 
       // Chỉ tìm config nếu không phải INTERNAL và có configId
       let config: IntegrationConfigEntity | null = null;
@@ -122,7 +124,12 @@ export class CreateOrUpdateOrderUseCase {
 
       // Tìm flow từ channelId để lấy sourceCode (chỉ lấy flow đang active)
       let sourceOrderCode: string | undefined = undefined;
-      const finalChannelId = dto.channelId && typeof dto.channelId === "string" && dto.channelId.trim() !== "" ? dto.channelId : null;
+      const finalChannelId =
+        dto.channelId &&
+        typeof dto.channelId === "string" &&
+        dto.channelId.trim() !== ""
+          ? dto.channelId
+          : null;
       if (finalChannelId) {
         const flowChannel = await flowChannelRepo
           .createQueryBuilder("fc")
@@ -172,7 +179,12 @@ export class CreateOrUpdateOrderUseCase {
           orderType: dto.orderType || OrderType.INBOX,
           conversationId: dto.conversationId,
           sourcePlatformId: dto.sourcePlatformId,
-          channelId: dto.channelId && typeof dto.channelId === "string" && dto.channelId.trim() !== "" ? dto.channelId : null,
+          channelId:
+            dto.channelId &&
+            typeof dto.channelId === "string" &&
+            dto.channelId.trim() !== ""
+              ? dto.channelId
+              : null,
           customerId: finalCustomerId,
           customerPhone: dto.customerPhone,
           orderStatus: OrderStatus.NEW,
@@ -217,11 +229,11 @@ export class CreateOrUpdateOrderUseCase {
           newStatus: order.orderStatus,
           description: orderWithNumber?.orderNumber
             ? formatHistoryMessage(
-              OrderHistoryLogMessage.ORDER_CREATED_WITH_NUMBER,
-              {
-                orderNumber: orderWithNumber.orderNumber,
-              },
-            )
+                OrderHistoryLogMessage.ORDER_CREATED_WITH_NUMBER,
+                {
+                  orderNumber: orderWithNumber.orderNumber,
+                },
+              )
             : OrderHistoryLogMessage.ORDER_CREATED,
           changes: {
             orderType: order.orderType,
@@ -527,11 +539,11 @@ export class CreateOrUpdateOrderUseCase {
           newStatus: finalOrderStatus,
           description: orderWithNumber?.orderNumber
             ? formatHistoryMessage(
-              OrderHistoryLogMessage.ORDER_UPDATED_WITH_NUMBER,
-              {
-                orderNumber: orderWithNumber.orderNumber,
-              },
-            )
+                OrderHistoryLogMessage.ORDER_UPDATED_WITH_NUMBER,
+                {
+                  orderNumber: orderWithNumber.orderNumber,
+                },
+              )
             : OrderHistoryLogMessage.ORDER_UPDATED,
           changes,
           changedBy: userId,
@@ -1085,13 +1097,13 @@ export class CreateOrUpdateOrderUseCase {
 
       let addresses:
         | Array<{
-          address?: string;
-          provinceId?: string;
-          districtId?: string;
-          wardId?: string;
-          country?: string;
-          isDefault?: boolean;
-        }>
+            address?: string;
+            provinceId?: string;
+            districtId?: string;
+            wardId?: string;
+            country?: string;
+            isDefault?: boolean;
+          }>
         | undefined = undefined;
 
       if (shippingDestination) {

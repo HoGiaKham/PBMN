@@ -38,4 +38,3 @@ export class RemoveWorkflowFromAdChannelUseCase {
     return { success: true };
   }
 }
-

@@ -9,7 +9,7 @@ import {
   Length,
   Min,
 } from "class-validator";
-import { ColumnFormat, DataSource } from "../../enums";
+import { ColumnFormat, DataSource } from "../enums";
 import { Type } from "class-transformer";
 
 export class UpsertColumnDto {
@@ -53,4 +53,3 @@ export class UpsertColumnDto {
   @IsString({ each: true })
   keys?: string[];
 }
-

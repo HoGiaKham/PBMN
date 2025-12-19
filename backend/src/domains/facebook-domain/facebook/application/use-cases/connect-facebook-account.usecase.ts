@@ -1,7 +1,7 @@
 import { HttpService } from "@nestjs/axios";
 import { Injectable } from "@nestjs/common";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
-import { AccountsService } from "src/domains/accounts/accounts.service";
+import { CreateOrUpdateAccountUseCase } from "src/domains/accounts/application/use-cases/create-or-update-account.usecase";
 import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
 import { NotificationStatus } from "src/domains/notifications/application/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
@@ -14,7 +14,7 @@ import { FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.consta
 export class ConnectFacebookAccountUseCase {
   constructor(
     private readonly http: HttpService,
-    private readonly accountService: AccountsService,
+    private readonly createOrUpdateAccountUseCase: CreateOrUpdateAccountUseCase,
     private readonly notifyUserUseCase: NotifyUserUseCase,
     private readonly facebookSyncProducer: FacebookSyncProducer,
   ) {}
@@ -59,7 +59,7 @@ export class ConnectFacebookAccountUseCase {
       const accessToken = longLivedData.access_token;
       const profile = await this.getFacebookProfile(accessToken);
 
-      const account = await this.accountService.createOrUpdate({
+      const account = await this.createOrUpdateAccountUseCase.execute({
         userId,
         provider: ChannelProviderEnum.FACEBOOK,
         accessToken,
@@ -109,4 +109,3 @@ export class ConnectFacebookAccountUseCase {
     return data;
   }
 }
-

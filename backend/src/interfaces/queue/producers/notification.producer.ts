@@ -10,9 +10,7 @@ export class NotificationProducer {
     @InjectQueue(QUEUES.NOTIFICATION) private readonly queue: Queue,
   ) {}
 
-  async enqueueNotificationByPermission(
-    payload: NotificationByPermissionJob,
-  ) {
+  async enqueueNotificationByPermission(payload: NotificationByPermissionJob) {
     return this.queue.add(JOBS.NOTIFICATION_BY_PERMISSION, payload, {
       jobId: `${JOBS.NOTIFICATION_BY_PERMISSION}:${payload.permission}:${Date.now()}`,
       removeOnComplete: true,
@@ -20,4 +18,3 @@ export class NotificationProducer {
     });
   }
 }
-

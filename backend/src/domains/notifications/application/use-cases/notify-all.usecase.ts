@@ -50,4 +50,3 @@ export class NotifyAllUseCase {
     return { success: true, message: "Notify Success" };
   }
 }
-

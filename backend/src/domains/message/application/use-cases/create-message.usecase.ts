@@ -18,4 +18,3 @@ export class CreateMessageUseCase {
     return this.messageRepository.upsertMessage(data);
   }
 }
-

@@ -12,14 +12,14 @@ import {
 
 /**
  * GHTK Webhook Handler
- * 
+ *
  * Quy chuẩn xử lý shipping webhook:
  * 1. Lấy webhook log từ webhookLogId (nếu có)
  * 2. Tìm shipment/order bằng tracking code từ payload (label_id hoặc tracking_id)
  * 3. Map status từ provider sang internal ShipmentStatus
  * 4. Update shipment status nếu có mapping
  * 5. Ghi metadata và update webhook log trong quá trình xử lý
- * 
+ *
  * GHTK Webhook Payload Structure:
  * {
  *   "label_id": "S21178843.BO.MT17-04-N03.1619615140",
@@ -35,7 +35,7 @@ import {
  *   "return_part_package": 0,
  *   "return_fee": 0
  * }
- * 
+ *
  * GHTK Status Mapping:
  * -1: Hủy đơn hàng -> CANCELLED
  * 1: Chưa tiếp nhận -> PENDING
@@ -69,7 +69,7 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
   constructor(
     private readonly processShippingWebhook: ProcessShippingWebhookUseCase,
     private readonly handlerService: ShippingWebhookHandlerService,
-  ) { }
+  ) {}
 
   /**
    * Job handler - Xử lý webhook từ GHTK
@@ -132,7 +132,10 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
       context.providerStatusLabel = statusMapping.providerStatusLabel;
 
       // Parse time
-      const webhookTime = this.handlerService.parseWebhookTime("ghtk", payload.action_time);
+      const webhookTime = this.handlerService.parseWebhookTime(
+        "ghtk",
+        payload.action_time,
+      );
       context.webhookTime = webhookTime;
 
       // Build reason delivery failed
@@ -177,7 +180,6 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
     }
   }
 
-
   /**
    * Build metadata từ GHTK payload để lưu vào shipment history
    */
@@ -197,5 +199,4 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
       returnFee: payload.return_fee,
     };
   }
-
 }

@@ -52,7 +52,9 @@ export class BlacklistPhoneRepository implements IBlacklistPhoneRepository {
     };
   }
 
-  async create(data: Partial<BlacklistPhoneEntity>): Promise<BlacklistPhoneEntity> {
+  async create(
+    data: Partial<BlacklistPhoneEntity>,
+  ): Promise<BlacklistPhoneEntity> {
     const blacklistPhone = this.repository.create(data);
     const saved = await this.repository.save(blacklistPhone);
     // Load relations after save
@@ -63,7 +65,9 @@ export class BlacklistPhoneRepository implements IBlacklistPhoneRepository {
       .where("blacklist_phone.id = :id", { id: saved.id })
       .getOne();
     if (!result) {
-      throw new Error(`BlacklistPhone with id ${saved.id} not found after creation`);
+      throw new Error(
+        `BlacklistPhone with id ${saved.id} not found after creation`,
+      );
     }
     return result;
   }
@@ -89,4 +93,3 @@ export class BlacklistPhoneRepository implements IBlacklistPhoneRepository {
     await this.repository.delete(id);
   }
 }
-

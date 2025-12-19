@@ -50,4 +50,3 @@ export class LadiPageEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "approved_by", nullable: true })
   approvedBy?: string | null; // ID của user đã phê duyệt trang này
 }
-

@@ -46,7 +46,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     private readonly createOrUpdateConversationUseCase: CreateOrUpdateConversationUseCase,
     private readonly upsertConversationUseCase: UpsertConversationUseCase,
     private readonly updateConversationBatchUseCase: UpdateConversationBatchUseCase,
-  ) { }
+  ) {}
 
   /**
    * Luồng xử lý chính cho Facebook Message Webhook:
@@ -99,7 +99,12 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
 
       // Xử lý một message đơn lẻ
       // Metadata được set trực tiếp vào object được truyền vào
-      const result = await this.processMessage(messaging, entryId, metadata, webhookLogId);
+      const result = await this.processMessage(
+        messaging,
+        entryId,
+        metadata,
+        webhookLogId,
+      );
 
       if (result.success) {
         return {
@@ -178,7 +183,7 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
     entryId: string,
     metadata: Record<string, any>,
     webhookLogId?: string,
-  ): Promise<{ success: boolean, message?: string }> {
+  ): Promise<{ success: boolean; message?: string }> {
     const clientId = process.env.FACEBOOK_CLIENT_ID;
     // Nếu is_echo là true và app_id matches client_id thì tức là tin nhắn này được gửi từ hệ thống của tôi
     if (
@@ -187,7 +192,10 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       clientId &&
       msg.message?.app_id == clientId
     ) {
-      return { success: true, message: "Skipping echo message with app_id (matches client_id)" };
+      return {
+        success: true,
+        message: "Skipping echo message with app_id (matches client_id)",
+      };
     }
 
     // Trích xuất sender ID và recipient ID từ message payload
@@ -293,13 +301,13 @@ export class FacebookMessageExecutor implements IFacebookActionExecutor {
       attachments: normalizedAttachments,
       templates: referral
         ? [
-          {
-            type: "referral",
-            adId: referral.ad_id,
-            source: referral.source,
-            postId: referral.ads_context_data?.post_id,
-          },
-        ]
+            {
+              type: "referral",
+              adId: referral.ad_id,
+              source: referral.source,
+              postId: referral.ads_context_data?.post_id,
+            },
+          ]
         : null,
       sentAt: date,
       direction: direction,

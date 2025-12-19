@@ -5,7 +5,7 @@ import { TableConfigSourceEnum } from "@/features/table-config/types"
 import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import type { Route } from "next"
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
 
 type Ctx = {
   // data
@@ -66,9 +66,7 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
   const [selectedProviderChannelId, setSelectedProviderChannelId] = useState<string | null>(null)
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null)
   const [selectedAdsetId, setSelectedAdsetId] = useState<string | null>(null)
-  const [selectedTab, setSelectedTab] = useState<TableConfigSourceEnum>(
-    TableConfigSourceEnum.CAMPAIGNS,
-  )
+  const [selectedTab, setSelectedTab] = useState<TableConfigSourceEnum>(TableConfigSourceEnum.CAMPAIGNS)
   const [refreshTick, setRefreshTick] = useState<number>(0)
   const triggerRefresh = useCallback(() => setRefreshTick((t) => t + 1), [])
 
@@ -116,7 +114,16 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
     [router, pathname, searchParams],
   )
 
-  // Đồng bộ state từ URL + dữ liệu; normalize URL nếu cần
+  // Lưu updateQuery vào ref để tránh vòng lặp trong useEffect
+  const updateQueryRef = useRef(updateQuery)
+  useEffect(() => {
+    updateQueryRef.current = updateQuery
+  }, [updateQuery])
+
+  // Track xem đã normalize lần đầu chưa (chỉ normalize 1 lần lúc render)
+  const hasNormalizedRef = useRef(false)
+
+  // Đồng bộ state từ URL + dữ liệu; normalize URL chỉ 1 lần lúc render
   useEffect(() => {
     if (!accounts?.length) return
 
@@ -138,13 +145,17 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
       setSelectedCampaignId(null)
       setSelectedAdsetId(null)
       setSelectedTab(qpTab)
-      updateQuery({
-        accountId: null,
-        channelId: null,
-        campaignId: null,
-        adsetId: null,
-        tab: qpTab,
-      })
+      // Chỉ normalize 1 lần lúc render
+      if (!hasNormalizedRef.current) {
+        hasNormalizedRef.current = true
+        updateQueryRef.current({
+          accountId: null,
+          channelId: null,
+          campaignId: null,
+          adsetId: null,
+          tab: qpTab,
+        })
+      }
       return
     }
 
@@ -168,23 +179,30 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
     setSelectedAdsetId(adsetId)
     setSelectedTab(qpTab)
 
-    const needNormalize =
-      (qpAccountId ?? null) !== acc.id ||
-      (qpChannelId ?? null) !== (ch?.id ?? null) ||
-      parseTab(searchParams.get("tab")) !== qpTab ||
-      (qpCampaignId ?? null) !== campaignId ||
-      (qpAdsetId ?? null) !== adsetId
+    // Chỉ normalize 1 lần lúc render, những lần sau chỉ sync state từ URL
+    if (!hasNormalizedRef.current) {
+      const needNormalize =
+        (qpAccountId ?? null) !== acc.id ||
+        (qpChannelId ?? null) !== (ch?.id ?? null) ||
+        parseTab(searchParams.get("tab")) !== qpTab ||
+        (qpCampaignId ?? null) !== campaignId ||
+        (qpAdsetId ?? null) !== adsetId
 
-    if (needNormalize) {
-      updateQuery({
-        accountId: acc.id,
-        channelId: ch?.id ?? null,
-        campaignId,
-        adsetId,
-        tab: qpTab,
-      })
+      if (needNormalize) {
+        hasNormalizedRef.current = true
+        updateQueryRef.current({
+          accountId: acc.id,
+          channelId: ch?.id ?? null,
+          campaignId,
+          adsetId,
+          tab: qpTab,
+        })
+      } else {
+        hasNormalizedRef.current = true
+      }
     }
-  }, [accounts, searchParams, updateQuery])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accounts, searchParams])
 
   // const setAccount = useCallback(
   // 	(accountId: number | null) => {

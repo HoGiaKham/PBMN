@@ -99,7 +99,7 @@ export class GetConversationMetadataUseCase {
     }
 
     queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
-    
+
     // Thêm relations cho creator, updater, assignee (chỉ lấy id và fullName)
     queryBuilder
       .leftJoin("task.assignedUser", "assignedUser")
@@ -111,7 +111,7 @@ export class GetConversationMetadataUseCase {
       .leftJoinAndSelect("task.status", "status")
       .leftJoin("task.flow", "flow")
       .addSelect(["flow.id", "flow.name"]);
-    
+
     queryBuilder.orderBy("task.createdAt", "DESC");
 
     return queryBuilder.getMany();

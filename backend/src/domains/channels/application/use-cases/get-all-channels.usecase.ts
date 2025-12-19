@@ -37,4 +37,3 @@ export class GetAllChannelsUseCase {
     return await queryBuilder.getMany();
   }
 }
-

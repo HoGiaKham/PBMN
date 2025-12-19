@@ -1,4 +1,9 @@
-import { ForbiddenException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import {
   ILadiPageRepository,
   LADI_PAGE_REPOSITORY_TOKEN,
@@ -28,4 +33,3 @@ export class DeleteLadiPageUseCase {
     await this.ladiPageRepository.delete(id);
   }
 }
-

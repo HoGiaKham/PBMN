@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { ConversationTagsService } from "../../../conversation-tags/conversation-tags.service";
+import { GetTagsByChannelIdsUseCase } from "../../../conversation-tags/application/use-cases/get-tags-by-channel-ids.usecase";
 import { FindTemplatesByChannelIdsUseCase } from "../../../quick-reply-template/application/use-cases/templates/find-templates-by-channel-ids.usecase";
 import { AccountChannel } from "../../domain/entities/account-channel.entity";
 import {
@@ -18,7 +18,7 @@ export class GetChannelSettingsUseCase {
   constructor(
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
-    private readonly tagsService: ConversationTagsService,
+    private readonly getTagsByChannelIdsUseCase: GetTagsByChannelIdsUseCase,
     private readonly findTemplatesByChannelIdsUseCase: FindTemplatesByChannelIdsUseCase,
   ) {}
 
@@ -32,7 +32,7 @@ export class GetChannelSettingsUseCase {
 
     // Fetch tags, templates, và users đã kết nối channel song song
     const [tags, templates, connectedUsers] = await Promise.all([
-      this.tagsService.getTagsByChannelIds(channelIds),
+      this.getTagsByChannelIdsUseCase.execute(channelIds),
       this.findTemplatesByChannelIdsUseCase.execute(channelIds),
       // Lấy danh sách user đã kết nối tới các channel (từ account_channel)
       this.accountChannelRepo
@@ -100,4 +100,3 @@ export class GetChannelSettingsUseCase {
     return { settings: settingsMap };
   }
 }
-

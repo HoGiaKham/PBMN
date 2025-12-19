@@ -65,4 +65,3 @@ export class NotificationController {
     return this.notifyAllUseCase.execute(dto);
   }
 }
-

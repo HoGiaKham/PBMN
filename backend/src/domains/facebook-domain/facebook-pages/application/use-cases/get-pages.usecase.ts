@@ -61,12 +61,11 @@ export class GetPagesUseCase {
 
       // Nếu chưa có cache, gọi Facebook API
       if (!fbResponse) {
-        const params: Record<string, string | number | string[] | undefined> =
-          {
-            access_token: dto.accessToken,
-            fields: dto.fields ?? FACEBOOK_PAGES_FIELDS,
-            limit: dto.limit ?? FACEBOOK_DEFAULT_LIMIT,
-          };
+        const params: Record<string, string | number | string[] | undefined> = {
+          access_token: dto.accessToken,
+          fields: dto.fields ?? FACEBOOK_PAGES_FIELDS,
+          limit: dto.limit ?? FACEBOOK_DEFAULT_LIMIT,
+        };
 
         if (dto.after) params.after = dto.after;
         if (dto.before) params.before = dto.before;
@@ -186,4 +185,3 @@ export class GetPagesUseCase {
     }
   }
 }
-

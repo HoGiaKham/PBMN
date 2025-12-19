@@ -18,9 +18,7 @@ export class CreateCommentToFacebookUseCase {
 
   constructor(private readonly httpService: HttpService) {}
 
-  async execute(
-    dto: CreateCommentToFacebookDto,
-  ): Promise<{ id: string }> {
+  async execute(dto: CreateCommentToFacebookDto): Promise<{ id: string }> {
     const { postId, message, parentId, accessToken } = dto;
 
     try {
@@ -65,4 +63,3 @@ export class CreateCommentToFacebookUseCase {
     }
   }
 }
-

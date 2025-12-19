@@ -32,4 +32,3 @@ export class GetChannelByProviderIdUseCase {
     return channel;
   }
 }
-

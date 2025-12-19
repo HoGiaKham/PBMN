@@ -1,6 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
+import { LogAdValidatedUseCase } from "src/domains/workflow-logs/application/use-cases/log-ad-validated.usecase";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { WorkflowValidateJob } from "../../../interfaces/workflow-jobs";
@@ -33,7 +33,7 @@ export class WorkflowValidateHandler
   private readonly logger = new Logger(WorkflowValidateHandler.name);
   readonly key = JOBS.WORKFLOW_VALIDATE;
 
-  constructor(private readonly logs: WorkflowLogsService) {}
+  constructor(private readonly logAdValidatedUseCase: LogAdValidatedUseCase) {}
 
   async handle(job: Job<WorkflowValidateJob>) {
     const { ad, metadata, currentNodeId, _ctx } = job.data;
@@ -117,7 +117,7 @@ export class WorkflowValidateHandler
     // console.log(JSON.stringify(traversalLogs, null, 2));
 
     // Lưu log tổng hợp 1 lần (gồm cả eval tree của từng condition node)
-    await this.logs.adValidated(
+    await this.logAdValidatedUseCase.execute(
       {
         batchId: _ctx.batchId,
         workflowRunId: _ctx.workflowRunId,

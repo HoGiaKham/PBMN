@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { TemplateCampaign } from "./entities/template-campaign.entity";
+import { TemplateCampaign } from "./domain/entities/template-campaign.entity";
 import { TemplateCampaignController } from "./interface/controllers/template-campaigns.controller";
 import { CreateOrUpdateTemplateCampaignUseCase } from "./application/use-cases/create-or-update-template-campaign.usecase";
 import { FindAllTemplateCampaignsUseCase } from "./application/use-cases/find-all-template-campaigns.usecase";

@@ -3,7 +3,10 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { In, Repository } from "typeorm";
 import { ColumnDef } from "../../domain/entities/column.entity";
-import { TableConfig, TableConfigScope } from "../../domain/entities/table-config.entity";
+import {
+  TableConfig,
+  TableConfigScope,
+} from "../../domain/entities/table-config.entity";
 import { UpsertTableConfigDto } from "../dto/upsert-table-config.dto";
 
 @Injectable()
@@ -25,7 +28,10 @@ export class CreateConfigUseCase {
    * @param dto - UpsertTableConfigDto
    * @returns Bản ghi TableConfig sau khi lưu.
    */
-  async execute(userId: string, dto: UpsertTableConfigDto): Promise<TableConfig> {
+  async execute(
+    userId: string,
+    dto: UpsertTableConfigDto,
+  ): Promise<TableConfig> {
     await this.cacheService.deleteKeysByTag(`table_config:user`);
     await this.validateColumnIds(dto.columns?.map((c) => c.columnId) ?? []);
     const normalized = this.normalizeColumns(dto.columns);
@@ -68,4 +74,3 @@ export class CreateConfigUseCase {
     }
   }
 }
-

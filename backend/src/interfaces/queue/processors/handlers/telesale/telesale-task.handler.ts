@@ -6,7 +6,8 @@ import { JOBS } from "src/shared/value-objects/queue.constants";
 import { PrepareTelesalesTaskDataUseCase } from "src/domains/telesales/application/use-cases/prepare-telesales-task-data.usecase";
 import { UpdateExistingTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/update-existing-telesales-task.usecase";
 import { CreateNewTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-new-telesales-task.usecase";
-import { WebhookService } from "src/domains/webhook/webhook.service";
+import { GetWebhookLogByIdUseCase } from "src/domains/webhook/application/use-cases/get-webhook-log-by-id.usecase";
+import { UpdateWebhookLogUseCase } from "src/domains/webhook/application/use-cases/update-webhook-log.usecase";
 
 @Injectable()
 export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
@@ -18,7 +19,8 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     private readonly prepareTaskData: PrepareTelesalesTaskDataUseCase,
     private readonly updateExistingTask: UpdateExistingTelesalesTaskUseCase,
     private readonly createNewTask: CreateNewTelesalesTaskUseCase,
-    private readonly webhookService: WebhookService,
+    private readonly getWebhookLogByIdUseCase: GetWebhookLogByIdUseCase,
+    private readonly updateWebhookLogUseCase: UpdateWebhookLogUseCase,
   ) {}
 
   /**
@@ -33,14 +35,18 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     const { data } = job;
     const { webhookLogId } = data;
     const startTime = Date.now();
-    this.logger.log(`Telesale task job started for webhook log ${webhookLogId}`);
+    this.logger.log(
+      `Telesale task job started for webhook log ${webhookLogId}`,
+    );
     // Lấy webhook log trước khi xử lý để merge metadata sau
     let webhookLog: any = null;
     if (webhookLogId) {
       try {
-        webhookLog = await this.webhookService.getWebhookLogById(webhookLogId);
+        webhookLog = await this.getWebhookLogByIdUseCase.execute(webhookLogId);
       } catch (error: any) {
-        this.logger.warn(`Failed to get webhook log ${webhookLogId}: ${error.message}`);
+        this.logger.warn(
+          `Failed to get webhook log ${webhookLogId}: ${error.message}`,
+        );
       }
     }
 
@@ -55,9 +61,8 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         metadata: data.metadata,
       },
     };
-    
-    try {
 
+    try {
       // ============================================
       // STEP 1: CHUẨN BỊ VÀ VALIDATE DỮ LIỆU
       // ============================================
@@ -168,7 +173,8 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
 
         // Log kết quả update vào metadata
         telesalesExecutorMetadata.endTime = Date.now();
-        telesalesExecutorMetadata.duration = telesalesExecutorMetadata.endTime - startTime;
+        telesalesExecutorMetadata.duration =
+          telesalesExecutorMetadata.endTime - startTime;
         telesalesExecutorMetadata.success = true;
         telesalesExecutorMetadata.action = "updated";
         telesalesExecutorMetadata.taskId = updatedTask.id;
@@ -179,7 +185,11 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         };
 
         // Update webhook log với metadata
-        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, telesalesExecutorMetadata);
+        await this.updateWebhookLogMetadata(
+          webhookLogId,
+          webhookLog,
+          telesalesExecutorMetadata,
+        );
 
         return {
           ok: true,
@@ -221,11 +231,13 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
 
           // Log kết quả không tạo được task vào metadata
           telesalesExecutorMetadata.endTime = Date.now();
-          telesalesExecutorMetadata.duration = telesalesExecutorMetadata.endTime - startTime;
+          telesalesExecutorMetadata.duration =
+            telesalesExecutorMetadata.endTime - startTime;
           telesalesExecutorMetadata.success = false;
           telesalesExecutorMetadata.action = "created";
           telesalesExecutorMetadata.taskId = null;
-          telesalesExecutorMetadata.error = "Task không được tạo (không có user pool hoặc điều kiện không thỏa mãn)";
+          telesalesExecutorMetadata.error =
+            "Task không được tạo (không có user pool hoặc điều kiện không thỏa mãn)";
           telesalesExecutorMetadata.result = {
             taskId: null,
             phone: lastPhone,
@@ -233,7 +245,11 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
           };
 
           // Update webhook log với metadata
-          await this.updateWebhookLogMetadata(webhookLogId, webhookLog, telesalesExecutorMetadata);
+          await this.updateWebhookLogMetadata(
+            webhookLogId,
+            webhookLog,
+            telesalesExecutorMetadata,
+          );
 
           return {
             ok: true,
@@ -256,7 +272,8 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
 
         // Log kết quả tạo task thành công vào metadata
         telesalesExecutorMetadata.endTime = Date.now();
-        telesalesExecutorMetadata.duration = telesalesExecutorMetadata.endTime - startTime;
+        telesalesExecutorMetadata.duration =
+          telesalesExecutorMetadata.endTime - startTime;
         telesalesExecutorMetadata.success = true;
         telesalesExecutorMetadata.action = "created";
         telesalesExecutorMetadata.taskId = task.id;
@@ -269,7 +286,11 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         };
 
         // Update webhook log với metadata
-        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, telesalesExecutorMetadata);
+        await this.updateWebhookLogMetadata(
+          webhookLogId,
+          webhookLog,
+          telesalesExecutorMetadata,
+        );
 
         return {
           ok: true,
@@ -293,14 +314,19 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
 
       // Log lỗi vào metadata
       telesalesExecutorMetadata.endTime = Date.now();
-      telesalesExecutorMetadata.duration = telesalesExecutorMetadata.endTime - startTime;
+      telesalesExecutorMetadata.duration =
+        telesalesExecutorMetadata.endTime - startTime;
       telesalesExecutorMetadata.success = false;
       telesalesExecutorMetadata.error = true;
       telesalesExecutorMetadata.errorMessage = error.message;
       telesalesExecutorMetadata.errorStack = error.stack;
 
       // Update webhook log với metadata lỗi
-      await this.updateWebhookLogMetadata(webhookLogId, webhookLog, telesalesExecutorMetadata);
+      await this.updateWebhookLogMetadata(
+        webhookLogId,
+        webhookLog,
+        telesalesExecutorMetadata,
+      );
 
       return {
         ok: false,
@@ -342,10 +368,11 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
       }
 
       // Thêm telesales-executor metadata vào executorMetadata
-      currentMetadata.executorMetadata["telesales-executor"] = telesalesExecutorMetadata;
+      currentMetadata.executorMetadata["telesales-executor"] =
+        telesalesExecutorMetadata;
 
       // Update webhook log
-      await this.webhookService.updateWebhookLog(webhookLogId, {
+      await this.updateWebhookLogUseCase.execute(webhookLogId, {
         metadata: currentMetadata,
       });
     } catch (error: any) {

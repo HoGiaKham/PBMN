@@ -77,4 +77,3 @@ export class UpdateMemberAssignmentUseCase {
     return updatedMember;
   }
 }
-

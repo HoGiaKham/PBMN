@@ -53,10 +53,12 @@ describe("FindFlowByChannelIdUseCase", () => {
     console.log("✅ Database connected:", database);
 
     // Tạo use case với repositories thật
-    const flowChannelRepository =
-      dataSource.getRepository(TelesalesFlowAssignmentChannelEntity);
-    const flowUserRepository =
-      dataSource.getRepository(TelesalesFlowAssignmentUserEntity);
+    const flowChannelRepository = dataSource.getRepository(
+      TelesalesFlowAssignmentChannelEntity,
+    );
+    const flowUserRepository = dataSource.getRepository(
+      TelesalesFlowAssignmentUserEntity,
+    );
 
     useCase = new FindFlowByChannelIdUseCase(
       flowChannelRepository,
@@ -87,7 +89,10 @@ describe("FindFlowByChannelIdUseCase", () => {
         console.log("      - Flow Name:", result.name);
         console.log("      - Is Active:", result.isActive);
         console.log("      - Assigned User IDs:", result.assignedUserIds);
-        console.log("      - Assigned Users Count:", result.assignedUserIds?.length || 0);
+        console.log(
+          "      - Assigned Users Count:",
+          result.assignedUserIds?.length || 0,
+        );
 
         expect(result).not.toBeNull();
         expect(result.id).toBeDefined();

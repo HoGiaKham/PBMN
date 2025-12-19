@@ -1,10 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import {
-  FACEBOOK_AD_ACCOUNT_WEBHOOK_DEFAULT_FIELDS,
-} from "src/shared/value-objects/facebook.constants";
-import {
-  AdAccountWebhookBatchResponse,
-} from "../dto/webhook-subscription.dto";
+import { FACEBOOK_AD_ACCOUNT_WEBHOOK_DEFAULT_FIELDS } from "src/shared/value-objects/facebook.constants";
+import { AdAccountWebhookBatchResponse } from "../dto/webhook-subscription.dto";
 import { SubscribeAdAccountsWebhookUseCase } from "./subscribe-ad-accounts-webhook.usecase";
 
 @Injectable()
@@ -35,4 +31,3 @@ export class SubscribeAdAccountsFromJobUseCase {
     });
   }
 }
-

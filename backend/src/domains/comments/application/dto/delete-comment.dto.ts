@@ -9,5 +9,3 @@ export class DeleteCommentDto {
   @IsNotEmpty()
   channelId: string;
 }
-
-

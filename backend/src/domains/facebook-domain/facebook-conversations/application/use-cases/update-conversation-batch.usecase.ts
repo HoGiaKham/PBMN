@@ -20,7 +20,7 @@ export class UpdateConversationBatchUseCase {
     @InjectRepository(ConversationEntity)
     private readonly conversationRepo: Repository<ConversationEntity>,
     private readonly getConversationByIdUseCase: GetConversationByIdUseCase,
-  ) { }
+  ) {}
 
   async execute(
     conversationId: string,
@@ -52,7 +52,9 @@ export class UpdateConversationBatchUseCase {
     if (updateData.direction !== undefined)
       updateFields.direction = updateData.direction;
     if (updateData.phoneNumbers !== undefined)
-      updateFields.phoneNumbers = ensurePhoneNumberVariants(updateData.phoneNumbers);
+      updateFields.phoneNumbers = ensurePhoneNumberVariants(
+        updateData.phoneNumbers,
+      );
     if (updateData.referral !== undefined)
       updateFields.referral = updateData.referral;
     if (updateData.lastInboundMessageAt !== undefined)

@@ -1,4 +1,9 @@
-import { Inject, Injectable, NotFoundException, ConflictException } from "@nestjs/common";
+import {
+  Inject,
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from "@nestjs/common";
 import {
   IBlacklistPhoneRepository,
   BLACKLIST_PHONE_REPOSITORY_TOKEN,
@@ -46,4 +51,3 @@ export class UpdateBlacklistPhoneUseCase {
     }
   }
 }
-

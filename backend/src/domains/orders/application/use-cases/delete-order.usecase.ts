@@ -15,7 +15,7 @@ export class DeleteOrderUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) { }
+  ) {}
 
   async execute(id: string, userId?: string): Promise<void> {
     return this.dataSource.transaction(async (manager) => {

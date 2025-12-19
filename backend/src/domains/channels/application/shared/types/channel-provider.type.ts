@@ -6,4 +6,3 @@ export enum ChannelProviderEnum {
   GOOGLE = "google",
   ZALO = "zalo",
 }
-

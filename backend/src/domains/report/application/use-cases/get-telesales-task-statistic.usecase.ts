@@ -88,7 +88,9 @@ export class GetTelesalesTaskStatisticUseCase {
       (id): id is string => id !== null,
     );
     const flowIds = Array.from(
-      new Set(results.map((r) => r.flowId).filter((id): id is string => id !== null)),
+      new Set(
+        results.map((r) => r.flowId).filter((id): id is string => id !== null),
+      ),
     );
     const userIds = Array.from(new Set(results.map((r) => r.userId))).filter(
       (id): id is string => id !== null,
@@ -124,7 +126,9 @@ export class GetTelesalesTaskStatisticUseCase {
       flowEntities.map((f) => [f.id, f.name] as [string, string]),
     );
     const userMap = new Map<string, string>(
-      userEntities.map((u) => [u.id, u.fullName || `User ${u.id}`] as [string, string]),
+      userEntities.map(
+        (u) => [u.id, u.fullName || `User ${u.id}`] as [string, string],
+      ),
     );
 
     // Group results theo groupId
@@ -140,7 +144,10 @@ export class GetTelesalesTaskStatisticUseCase {
             flowId: string;
             flowName: string;
             totalTasks: number;
-            users: Map<string, { userId: string; fullName: string; taskCount: number }>;
+            users: Map<
+              string,
+              { userId: string; fullName: string; taskCount: number }
+            >;
           }
         >;
       }
@@ -250,4 +257,3 @@ export class GetTelesalesTaskStatisticUseCase {
     };
   }
 }
-

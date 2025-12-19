@@ -2,7 +2,7 @@
 import { Type } from "class-transformer";
 import { IsBoolean, IsEnum, IsOptional, IsString } from "class-validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
-import { ColumnFormat, DataSource } from "../../enums";
+import { ColumnFormat, DataSource } from "../enums";
 
 export class FilterColumnDto extends PaginatedQuery {
   @IsOptional()
@@ -36,4 +36,3 @@ export class FilterColumnDto extends PaginatedQuery {
   @IsEnum(DataSource)
   source?: DataSource;
 }
-

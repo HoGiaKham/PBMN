@@ -39,10 +39,10 @@ const isTrue = (v?: string) => String(v).toLowerCase() === "true";
             min: 3,
             idleTimeoutMillis: 30000,
             connectionTimeoutMillis: 2000,
-          }
+          },
         };
       },
     }),
   ],
 })
-export class DatabaseModule { }
+export class DatabaseModule {}

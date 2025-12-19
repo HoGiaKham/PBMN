@@ -2,8 +2,8 @@ import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { ConversationEntity } from "../../domain/entities/conversation.entity";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IConversationRepository } from "../../domain/repositories/conversation.repository.interface";
-import { UsersService } from "src/domains/users/users.service";
-import { IConversationTagPivotRepository } from "src/domains/conversation-tags/repositories/conversation-tag-pivot.repository.interface";
+import { FindUserByIdUseCase } from "src/domains/users/application/use-cases/find-user-by-id.usecase";
+import { IConversationTagPivotRepository } from "src/domains/conversation-tags/domain/repositories/conversation-tag-pivot.repository.interface";
 import { ConversationTagPivotRepositoryToken } from "src/shared/tokens/di.tokens";
 
 /**
@@ -14,7 +14,7 @@ export class MarkConversationAsReadUseCase {
   constructor(
     @Inject(ConversationRepositoryToken)
     private readonly conversationRepository: IConversationRepository,
-    private readonly userService: UsersService,
+    private readonly findUserByIdUseCase: FindUserByIdUseCase,
     @Inject(ConversationTagPivotRepositoryToken)
     private readonly tagPivotRepository: IConversationTagPivotRepository,
   ) {}
@@ -23,7 +23,7 @@ export class MarkConversationAsReadUseCase {
     userId: string,
     conversationId: string,
   ): Promise<ConversationEntity> {
-    const user = await this.userService.findOne(userId);
+    const user = await this.findUserByIdUseCase.execute(userId);
 
     if (!user) {
       throw new NotFoundException("User not found");

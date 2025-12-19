@@ -20,4 +20,3 @@ export class GetSyncLogsByChannelIdUseCase {
     return this.syncLogRepo.findByChannelId(channelId, limit);
   }
 }
-

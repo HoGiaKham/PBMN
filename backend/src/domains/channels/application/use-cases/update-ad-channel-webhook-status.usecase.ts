@@ -31,4 +31,3 @@ export class UpdateAdChannelWebhookStatusUseCase {
     return await this.adChannelRepo.save(channel);
   }
 }
-

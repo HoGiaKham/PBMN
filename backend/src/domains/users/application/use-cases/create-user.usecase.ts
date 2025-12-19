@@ -5,7 +5,7 @@ import { DbUtilsService } from "src/common/services/db-utils.service";
 import { In, Repository } from "typeorm";
 import { User } from "../../domain/entities/user.entity";
 import { CreateUserDto } from "../dto/create-user.dto";
-import { Role } from "../../../roles/entities/role.entity";
+import { Role } from "../../../roles/domain/entities/role.entity";
 
 @Injectable()
 export class CreateUserUseCase {

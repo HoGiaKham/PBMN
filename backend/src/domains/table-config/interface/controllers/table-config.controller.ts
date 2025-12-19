@@ -16,7 +16,7 @@ import { GetActiveConfigQueryDto } from "../../application/dto/get-active-config
 import { GetMetadataQueryDto } from "../../application/dto/get-metadata-query.dto";
 import { SetActiveConfigDto } from "../../application/dto/set-active-config.dto";
 import { UpsertTableConfigDto } from "../../application/dto/upsert-table-config.dto";
-import { TableConfigSource } from "../../enums";
+import { TableConfigSource } from "../../application/enums";
 import { GetMetadataUseCase } from "../../application/use-cases/get-metadata.usecase";
 import { GetAllConfigsUseCase } from "../../application/use-cases/get-all-configs.usecase";
 import { CreateConfigUseCase } from "../../application/use-cases/create-config.usecase";
@@ -102,4 +102,3 @@ export class TableConfigController {
     return this.setActiveConfigUseCase.execute(userId, dto);
   }
 }
-

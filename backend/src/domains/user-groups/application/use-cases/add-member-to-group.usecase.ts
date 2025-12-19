@@ -66,4 +66,3 @@ export class AddMemberToGroupUseCase {
     return member;
   }
 }
-

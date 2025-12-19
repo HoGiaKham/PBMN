@@ -18,9 +18,7 @@ import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/web
 import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
-import {
-  MessageRepositoryToken
-} from "src/shared/tokens/di.tokens";
+import { MessageRepositoryToken } from "src/shared/tokens/di.tokens";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
 
@@ -39,7 +37,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
     private readonly getCommentByCommentIdUseCase: GetCommentByCommentIdUseCase,
     private readonly upsertConversationUseCase: UpsertConversationUseCase,
     private readonly telesaleProducer: TelesaleProducer,
-  ) { }
+  ) {}
 
   /**
    * Xử lý Facebook Comment webhook
@@ -82,7 +80,12 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
       }
 
       if (change.value?.verb === "add") {
-        return await this.handleAddComment({ change, channel, entryId, webhookLogId });
+        return await this.handleAddComment({
+          change,
+          channel,
+          entryId,
+          webhookLogId,
+        });
       }
 
       return {
@@ -123,22 +126,27 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
       const postData = value.post;
 
       // Lưu comment vào database
-      const comment = await this.createOrUpdateCommentFromWebhookUseCase.execute({
-        commentId,
-        postId,
-        parentId,
-        channelId: channel.id,
-        fromId,
-        fromName,
-        message,
-        createdTime,
-        postData,
-        rawPayload: value,
-      });
+      const comment =
+        await this.createOrUpdateCommentFromWebhookUseCase.execute({
+          commentId,
+          postId,
+          parentId,
+          channelId: channel.id,
+          fromId,
+          fromName,
+          message,
+          createdTime,
+          postData,
+          rawPayload: value,
+        });
 
-      const isPageComment = Boolean(fromId && entryId && fromId.toString() === entryId.toString());
+      const isPageComment = Boolean(
+        fromId && entryId && fromId.toString() === entryId.toString(),
+      );
 
-      const direction: "inbound" | "outbound" = isPageComment ? "outbound" : "inbound";
+      const direction: "inbound" | "outbound" = isPageComment
+        ? "outbound"
+        : "inbound";
 
       // Khởi tạo psid và conversationId với logic cơ bản
       let psid: string | undefined = isPageComment ? undefined : fromId;
@@ -152,7 +160,8 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
           );
         }
 
-        const parentComment = await this.getCommentByCommentIdUseCase.execute(parentId);
+        const parentComment =
+          await this.getCommentByCommentIdUseCase.execute(parentId);
 
         if (!parentComment) {
           throw new Error(
@@ -214,17 +223,22 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
         channelId: channel.id,
         conversationType: "comment",
         ...(direction === "inbound" && { lastInboundMessageAt: createdTime }),
-        referral: [{
-          source: "COMMENT",
-          commentId: commentId,
-          postId: postId,
-          createdTime: createdTime,
-        }],
+        referral: [
+          {
+            source: "COMMENT",
+            commentId: commentId,
+            postId: postId,
+            createdTime: createdTime,
+          },
+        ],
         phoneNumbers: phoneData.mergedPhoneNumbers,
       });
 
       // Validate conversationId và channelId khớp với yêu cầu
-      if (updatedConversation.conversationId !== conversationId || updatedConversation.channelId !== channel.id) {
+      if (
+        updatedConversation.conversationId !== conversationId ||
+        updatedConversation.channelId !== channel.id
+      ) {
         throw new Error(
           `Conversation mismatch: expected conversationId=${conversationId}, channelId=${channel.id}, but got conversationId=${updatedConversation.conversationId}, channelId=${updatedConversation.channelId}`,
         );
@@ -359,7 +373,10 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
       hasNewPhones: boolean;
     },
   ): Promise<void> {
-    if (!phoneData.hasNewPhones || phoneData.extractedPhoneVariants.length === 0) {
+    if (
+      !phoneData.hasNewPhones ||
+      phoneData.extractedPhoneVariants.length === 0
+    ) {
       return;
     }
 

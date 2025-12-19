@@ -1,10 +1,11 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
 import { JOBS } from "src/shared/value-objects/queue.constants";
-import { WorkflowService } from "src/domains/workflow/workflow.service";
+import { FindWorkflowsByRunningUseCase } from "src/domains/workflow/application/use-cases/find-workflows-by-running.usecase";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 import { WorkflowProducer } from "../../../producers/workflow.producer";
-import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
+import { GetOrCreateBatchUseCase } from "src/domains/workflow-logs/application/use-cases/get-or-create-batch.usecase";
+import { StartWorkflowRunUseCase } from "src/domains/workflow-logs/application/use-cases/start-workflow-run.usecase";
 import { WorkflowAutomationJob } from "src/interfaces/queue/interfaces/workflow-jobs";
 
 @Injectable()
@@ -16,9 +17,10 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
   ];
 
   constructor(
-    private readonly workflowService: WorkflowService,
+    private readonly findWorkflowsByRunningUseCase: FindWorkflowsByRunningUseCase,
     private readonly workflowProducer: WorkflowProducer,
-    private readonly logs: WorkflowLogsService,
+    private readonly getOrCreateBatchUseCase: GetOrCreateBatchUseCase,
+    private readonly startWorkflowRunUseCase: StartWorkflowRunUseCase,
   ) {}
 
   async handle(job: Job<WorkflowAutomationJob>) {
@@ -30,11 +32,11 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
       )
       .filter((value) => value.length > 0);
 
-    const batch = await this.logs.getOrCreateBatch();
+    const batch = await this.getOrCreateBatchUseCase.execute();
     // Lấy danh sách workflows đủ điều kiện chạy (có trong ids hoặc là run_imediately)
     // Nếu ids = undefined => Chỉ lấy những workflow RUN_IMEDIATELY
     // Nếu có ids => Chỉ lấy những workflows thuộc ids đó
-    const workflows = await this.workflowService.findAllByRunning({
+    const workflows = await this.findWorkflowsByRunningUseCase.execute({
       trigger,
       ids,
       scheduleType,
@@ -54,10 +56,15 @@ export class WorkflowAutomationHandler implements IJobHandler<any> {
     // Workflow sẽ chuyển sang workflow-tree.handler xử lý
     const results = await Promise.allSettled(
       workflows.map(async (wf) => {
-        const run = await this.logs.startWorkflowRun(batch.id, wf.id, wf.name, {
-          triggerJobId: job.id,
-          workflowId: wf.id,
-        });
+        const run = await this.startWorkflowRunUseCase.execute(
+          batch.id,
+          wf.id,
+          wf.name,
+          {
+            triggerJobId: job.id,
+            workflowId: wf.id,
+          },
+        );
         // Đính kèm _ctx cho các handler phía sau
         await this.workflowProducer.enqueueTree({
           metadata: wf.metadata,

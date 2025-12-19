@@ -20,4 +20,3 @@ export class FindUserRecentActivitiesUseCase {
     return this.logRepository.findByUserId(userId, limit);
   }
 }
-

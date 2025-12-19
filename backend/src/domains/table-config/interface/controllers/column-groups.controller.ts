@@ -22,4 +22,3 @@ export class ColumnGroupsController {
     return this.findOneColumnGroupUseCase.execute(id);
   }
 }
-

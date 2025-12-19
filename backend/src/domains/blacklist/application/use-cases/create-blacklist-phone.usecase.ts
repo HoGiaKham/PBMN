@@ -35,4 +35,3 @@ export class CreateBlacklistPhoneUseCase {
     return this.blacklistPhoneRepository.create(dto);
   }
 }
-

@@ -18,11 +18,10 @@ export interface CreateConversationAdClickDto {
 
 @Injectable()
 export class ConversationAdClicksService {
-
   constructor(
     @InjectRepository(ConversationAdClickEntity)
     private readonly repo: Repository<ConversationAdClickEntity>,
-  ) { }
+  ) {}
 
   /**
    * Tạo conversation ad click mới

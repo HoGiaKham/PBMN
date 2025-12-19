@@ -47,4 +47,3 @@ export interface GHNWebhookPayload {
   Weight: number;
   Width: number;
 }
-

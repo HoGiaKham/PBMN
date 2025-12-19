@@ -46,4 +46,3 @@ export class CreateOrUpdateCommentFromWebhookUseCase {
     return await this.commentRepository.create(data);
   }
 }
-

@@ -3,7 +3,10 @@ import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { FacebookAdImage } from "src/domains/facebook-domain/facebook/types/facebook-image.type";
 import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
-import { FacebookRequestDto, FacebookUploadAssetDto } from "../../../facebook/dto";
+import {
+  FacebookRequestDto,
+  FacebookUploadAssetDto,
+} from "../../../facebook/dto";
 import { GetImagesUseCase } from "../../application/use-cases/get-images.usecase";
 import { UploadImageUseCase } from "../../application/use-cases/upload-image.usecase";
 
@@ -49,4 +52,3 @@ export class FacebookImagesController {
     return this.getImagesUseCase.execute(userId, q);
   }
 }
-

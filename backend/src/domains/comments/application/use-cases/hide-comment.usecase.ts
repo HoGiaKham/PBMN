@@ -25,14 +25,17 @@ export class HideCommentUseCase {
     private readonly httpService: HttpService,
     private readonly getChannelByIdUseCase: GetChannelByIdUseCase,
     private readonly updateMessageByMessageIdUseCase: UpdateMessageByMessageIdUseCase,
-  ) { }
+  ) {}
 
   async execute(user: User, dto: HideCommentDto): Promise<HttpResult> {
     try {
       const { id: userId } = user;
       const { commentId, channelId, isHidden } = dto;
       // Validate channel access
-      const channel = await this.getChannelByIdUseCase.execute(userId, channelId);
+      const channel = await this.getChannelByIdUseCase.execute(
+        userId,
+        channelId,
+      );
       const accessToken = channel.accountChannels?.find(
         (ac) => ac.userId === userId,
       )?.accessToken;
@@ -49,7 +52,6 @@ export class HideCommentUseCase {
       // Endpoint: POST /{comment-id}
       const url = `${FACEBOOK_GRAPH_API_URL}/${commentId}`;
 
-
       const response = await firstValueFrom(
         this.httpService.post(
           url,
@@ -65,10 +67,10 @@ export class HideCommentUseCase {
       );
 
       // Facebook API trả về { success: true } hoặc chỉ có data
-      const success = response.data?.success === true || response.status === 200;
+      const success =
+        response.data?.success === true || response.status === 200;
 
       if (success) {
-
         // Update message entity (isHide = true/false)
         try {
           await this.updateMessageByMessageIdUseCase.execute(commentId, {
@@ -92,4 +94,3 @@ export class HideCommentUseCase {
     }
   }
 }
-

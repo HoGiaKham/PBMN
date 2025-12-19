@@ -23,7 +23,7 @@ import {
 } from "src/shared/value-objects/facebook.constants";
 import { Readable } from "stream";
 import { In, Repository } from "typeorm";
-import { UploadFile } from "../../upload/entities/upload-file.entity";
+import { UploadFile } from "../../upload/domain/entities/upload-file.entity";
 
 /**
  * Service quản lý upload attachments lên Facebook
@@ -119,7 +119,6 @@ export class FacebookAttachmentsService {
         file.size,
         { "Content-Type": file.mimetype },
       );
-
     } catch (error) {
       this.logger.error(
         `Failed to upload to MinIO: ${file.originalname}`,
@@ -169,7 +168,6 @@ export class FacebookAttachmentsService {
         );
 
         attachmentId = response.data.attachment_id;
-
       } catch (error) {
         this.logger.error(
           `Failed to upload attachment to Facebook: ${file.originalname}`,

@@ -3,7 +3,7 @@ import { HttpModule } from "@nestjs/axios";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { FacebookAttachmentsService } from "./facebook-attachments.service";
 import { FacebookAttachmentsController } from "./facebook-attachments.controller";
-import { UploadFile } from "../../upload/entities/upload-file.entity";
+import { UploadFile } from "../../upload/domain/entities/upload-file.entity";
 import { StorageModule } from "src/infrastructure/minio/minio.module";
 
 /**

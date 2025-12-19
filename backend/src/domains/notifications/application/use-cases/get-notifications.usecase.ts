@@ -72,4 +72,3 @@ export class GetNotificationsUseCase {
     return { total, page, limit, data };
   }
 }
-

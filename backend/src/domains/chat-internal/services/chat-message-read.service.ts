@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { In } from "typeorm";
-import { ChatMessageReceiptRepository } from "../repositories/chat-message-receipt.repository";
-import { ChatMessageRepository } from "../repositories/chat-message.repository";
+import { ChatMessageReceiptRepository } from "../domain/repositories/chat-message-receipt.repository";
+import { ChatMessageRepository } from "../domain/repositories/chat-message.repository";
 
 interface MarkMessagesAsReadOptions {
   messageIds?: string[];

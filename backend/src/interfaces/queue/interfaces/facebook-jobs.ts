@@ -1,6 +1,6 @@
 import { DevicePlatform } from "src/domains/facebook-domain/facebook/types";
 import { PageWelcomeMessage } from "src/domains/page-welcome-message/domain/entities/page-welcome-message.entity";
-import { TemplateCampaign } from "src/domains/template-campaigns/entities/template-campaign.entity";
+import { TemplateCampaign } from "src/domains/template-campaigns/domain/entities/template-campaign.entity";
 
 export interface AdCreatorJob {
   jobId: string;

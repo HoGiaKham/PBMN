@@ -23,4 +23,3 @@ export class GetCommentByIdUseCase {
     return comment;
   }
 }
-

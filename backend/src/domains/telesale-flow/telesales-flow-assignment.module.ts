@@ -26,7 +26,7 @@ import { GetLeadAssignmentMatrixUseCase } from "./application/use-cases/get-lead
 import { UpdateFlowUserAssignmentUseCase } from "./application/use-cases/update-flow-user-assignment.usecase";
 import { GetChannelsLookupUseCase } from "./application/use-cases/get-channels-lookup.usecase";
 import { AccountChannel } from "../channels/domain/entities/account-channel.entity";
-import { Account } from "../accounts/entities/account.entity";
+import { Account } from "../accounts/domain/entities/account.entity";
 
 @Module({
   imports: [

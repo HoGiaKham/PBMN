@@ -58,4 +58,3 @@ export class UpdateMemberRoleUseCase {
     return updatedMember;
   }
 }
-

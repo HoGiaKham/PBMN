@@ -103,4 +103,3 @@ export class FacebookWebhookController {
     return this.subscribeAdAccountsWebhookUseCase.execute(userId, dto);
   }
 }
-

@@ -14,11 +14,9 @@ import { DeleteCommentFromFacebookDto } from "../dto/delete-comment-from-faceboo
  */
 @Injectable()
 export class DeleteCommentFromFacebookUseCase {
-  private readonly logger = new Logger(
-    DeleteCommentFromFacebookUseCase.name,
-  );
+  private readonly logger = new Logger(DeleteCommentFromFacebookUseCase.name);
 
-  constructor(private readonly httpService: HttpService) { }
+  constructor(private readonly httpService: HttpService) {}
 
   async execute(
     dto: DeleteCommentFromFacebookDto,
@@ -46,4 +44,3 @@ export class DeleteCommentFromFacebookUseCase {
     }
   }
 }
-

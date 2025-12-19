@@ -67,4 +67,3 @@ export class CreateOrUpdateAdChannelsUseCase {
     return results;
   }
 }
-

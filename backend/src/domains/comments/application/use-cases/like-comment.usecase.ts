@@ -27,7 +27,10 @@ export class LikeCommentUseCase {
       const { commentId, channelId } = dto;
 
       // Validate channel access
-      const channel = await this.getChannelByIdUseCase.execute(userId, channelId);
+      const channel = await this.getChannelByIdUseCase.execute(
+        userId,
+        channelId,
+      );
       const accessToken = channel.accountChannels?.find(
         (ac) => ac.userId === userId,
       )?.accessToken;
@@ -59,7 +62,8 @@ export class LikeCommentUseCase {
       );
 
       // Facebook API trả về { success: true } hoặc chỉ có data
-      const success = response.data?.success === true || response.status === 200;
+      const success =
+        response.data?.success === true || response.status === 200;
 
       if (success) {
         this.logger.log(`Comment liked successfully: ${commentId}`);
@@ -76,4 +80,3 @@ export class LikeCommentUseCase {
     }
   }
 }
-

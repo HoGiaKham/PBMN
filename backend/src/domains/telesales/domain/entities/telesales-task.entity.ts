@@ -95,7 +95,10 @@ export interface ScheduledActionMetadata {
 @Index("idx_telesales_task_created_at", ["createdAt"]) // Order/filter theo ngày tạo
 @Index("idx_telesales_task_updated_at", ["updatedAt"]) // Order/filter theo ngày cập nhật
 @Index("idx_telesales_task_group_user_id", ["groupUserId"]) // Filter theo group nhanh hơn
-@Index("idx_telesales_task_pending_updated", ["isPendingInteraction", "updatedAt"]) // Ưu tiên order mặc định
+@Index("idx_telesales_task_pending_updated", [
+  "isPendingInteraction",
+  "updatedAt",
+]) // Ưu tiên order mặc định
 @Index("idx_telesales_task_status_user", ["statusId", "assignedUserId"]) // Composite index cho query theo status và user
 @Index("idx_telesales_task_phone_status", ["phone", "statusId"]) // Composite index cho query theo phone và status
 export class TelesalesTaskEntity extends BaseSnowflakeEntity {

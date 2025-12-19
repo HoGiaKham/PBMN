@@ -29,4 +29,3 @@ export class GetAccessTokenForUserChannelUseCase {
     return record.accessToken;
   }
 }
-

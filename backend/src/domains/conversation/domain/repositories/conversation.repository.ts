@@ -190,7 +190,9 @@ export class ConversationRepository
 
     // Xử lý filter theo conversationType
     if (conversationType) {
-      qb.andWhere("c.conversation_type = :conversationType", { conversationType });
+      qb.andWhere("c.conversation_type = :conversationType", {
+        conversationType,
+      });
     }
 
     // Xử lý filter assignedToMe

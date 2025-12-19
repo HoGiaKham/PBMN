@@ -37,16 +37,21 @@ export class CreateTelesalesTaskUseCase {
     private readonly determineInitialStatus: DetermineInitialStatusUseCase,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
     private readonly findUserOwnerChannel: FindUserOwnerChannelUseCase,
-  ) { }
+  ) {}
 
   /**
    * Execute use case: Tạo task mới với transaction và validation flow/group
    */
-  async execute(dto: CreateTelesalesTaskDto, userId: string | null): Promise<TelesalesTaskEntity> {
+  async execute(
+    dto: CreateTelesalesTaskDto,
+    userId: string | null,
+  ): Promise<TelesalesTaskEntity> {
     return this.dataSource.transaction(async (manager) => {
       const taskRepo = manager.getRepository(TelesalesTaskEntity);
       const flowRepo = manager.getRepository(TelesalesFlowAssignmentEntity);
-      const flowGroupRepo = manager.getRepository(TelesalesFlowAssignmentGroupEntity);
+      const flowGroupRepo = manager.getRepository(
+        TelesalesFlowAssignmentGroupEntity,
+      );
       const groupRepo = manager.getRepository(UserGroupEntity);
       const groupMemberRepo = manager.getRepository(UserGroupMemberEntity);
       const userRepo = manager.getRepository(User);
@@ -211,25 +216,26 @@ export class CreateTelesalesTaskUseCase {
         });
         userInfo = user
           ? {
-            fullName: user.fullName || undefined,
-            username: user.username || undefined,
-          }
+              fullName: user.fullName || undefined,
+              username: user.username || undefined,
+            }
           : null;
       }
 
       // Xử lý notes nếu có note ban đầu
       // Chỉ tạo note nếu có userId (vì createdBy bắt buộc phải có)
-      const notes = dto.note && userId
-        ? [
-          {
-            content: dto.note,
-            createdAt: new Date().toISOString(),
-            createdBy: userId,
-            fullName: userInfo?.fullName,
-            username: userInfo?.username,
-          },
-        ]
-        : [];
+      const notes =
+        dto.note && userId
+          ? [
+              {
+                content: dto.note,
+                createdAt: new Date().toISOString(),
+                createdBy: userId,
+                fullName: userInfo?.fullName,
+                username: userInfo?.username,
+              },
+            ]
+          : [];
 
       // Loại bỏ field 'note' khỏi dto vì nó không phải field của entity
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -264,8 +270,8 @@ export class CreateTelesalesTaskUseCase {
           : "";
         const taskCreatedMessage = dto.note
           ? formatLogMessage(TelesalesTaskLogMessage.TASK_CREATED_WITH_NOTE, {
-            note: notePreview,
-          })
+              note: notePreview,
+            })
           : TelesalesTaskLogMessage.TASK_CREATED;
 
         await logRepo.save(
@@ -285,9 +291,12 @@ export class CreateTelesalesTaskUseCase {
               taskId: task.id,
               activityType: TelesalesActivityType.NOTE_ADDED,
               userId,
-              description: formatLogMessage(TelesalesTaskLogMessage.NOTE_ADDED, {
-                note: notePreview,
-              }),
+              description: formatLogMessage(
+                TelesalesTaskLogMessage.NOTE_ADDED,
+                {
+                  note: notePreview,
+                },
+              ),
             }),
           );
         }

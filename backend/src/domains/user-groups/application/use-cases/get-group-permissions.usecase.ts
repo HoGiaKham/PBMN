@@ -25,4 +25,3 @@ export class GetGroupPermissionsUseCase {
     return this.permissionRepository.findByGroupId(groupId);
   }
 }
-

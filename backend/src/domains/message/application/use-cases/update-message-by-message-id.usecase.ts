@@ -27,4 +27,3 @@ export class UpdateMessageByMessageIdUseCase {
     return result.affected || 0;
   }
 }
-

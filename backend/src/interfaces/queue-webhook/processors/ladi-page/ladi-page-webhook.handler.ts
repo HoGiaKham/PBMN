@@ -14,7 +14,8 @@ import { ILadiPageRepository } from "src/domains/ladi-page/domain/repositories/l
 import { PrepareTelesalesTaskDataUseCase } from "src/domains/telesales/application/use-cases/prepare-telesales-task-data.usecase";
 import { CreateNewTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-new-telesales-task.usecase";
 import { ResolveUserPoolUseCase } from "src/domains/telesales/application/use-cases/resolve-user-pool.usecase";
-import { WebhookService } from "src/domains/webhook/webhook.service";
+import { GetWebhookLogByIdUseCase } from "src/domains/webhook/application/use-cases/get-webhook-log-by-id.usecase";
+import { UpdateWebhookLogUseCase } from "src/domains/webhook/application/use-cases/update-webhook-log.usecase";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 
 @Injectable()
@@ -29,8 +30,9 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
     private readonly prepareTaskData: PrepareTelesalesTaskDataUseCase,
     private readonly createNewTask: CreateNewTelesalesTaskUseCase,
     private readonly resolveUserPool: ResolveUserPoolUseCase,
-    private readonly webhookService: WebhookService,
-  ) { }
+    private readonly getWebhookLogByIdUseCase: GetWebhookLogByIdUseCase,
+    private readonly updateWebhookLogUseCase: UpdateWebhookLogUseCase,
+  ) {}
 
   /**
    * Job handler xử lý LadiPage webhook
@@ -52,9 +54,11 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
     let webhookLog: any = null;
     if (webhookLogId) {
       try {
-        webhookLog = await this.webhookService.getWebhookLogById(webhookLogId);
+        webhookLog = await this.getWebhookLogByIdUseCase.execute(webhookLogId);
       } catch (error: any) {
-        this.logger.warn(`Failed to get webhook log ${webhookLogId}: ${error.message}`);
+        this.logger.warn(
+          `Failed to get webhook log ${webhookLogId}: ${error.message}`,
+        );
       }
     }
 
@@ -82,8 +86,13 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         executorMetadata.endTime = Date.now();
         executorMetadata.duration = executorMetadata.endTime - startTime;
         executorMetadata.success = false;
-        executorMetadata.error = "No active LadiPage found for link or flowId is missing";
-        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, executorMetadata);
+        executorMetadata.error =
+          "No active LadiPage found for link or flowId is missing";
+        await this.updateWebhookLogMetadata(
+          webhookLogId,
+          webhookLog,
+          executorMetadata,
+        );
         return {
           ok: true,
           result: {
@@ -110,15 +119,23 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
       const combinedText = `${nameText} ${messageText} ${phoneText}`.trim();
 
       const phoneExtraction = extractPhoneNumbersWithVariants(combinedText);
-      const extractedPhones = ensurePhoneNumberVariants(phoneExtraction.variants);
+      const extractedPhones = ensurePhoneNumberVariants(
+        phoneExtraction.variants,
+      );
 
       if (extractedPhones.length === 0) {
-        this.logger.warn(`No phone numbers extracted from LadiPage webhook payload`);
+        this.logger.warn(
+          `No phone numbers extracted from LadiPage webhook payload`,
+        );
         executorMetadata.endTime = Date.now();
         executorMetadata.duration = executorMetadata.endTime - startTime;
         executorMetadata.success = false;
         executorMetadata.error = "No phone numbers extracted";
-        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, executorMetadata);
+        await this.updateWebhookLogMetadata(
+          webhookLogId,
+          webhookLog,
+          executorMetadata,
+        );
         return {
           ok: true,
           result: {
@@ -151,7 +168,11 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         executorMetadata.duration = executorMetadata.endTime - startTime;
         executorMetadata.success = false;
         executorMetadata.error = "No user pool found for flowId";
-        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, executorMetadata);
+        await this.updateWebhookLogMetadata(
+          webhookLogId,
+          webhookLog,
+          executorMetadata,
+        );
         return {
           ok: true,
           result: {
@@ -209,7 +230,9 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
       });
 
       if (!updatedUserPool || !updatedUserPool.flow) {
-        throw new Error("Failed to resolve user pool with customer information");
+        throw new Error(
+          "Failed to resolve user pool with customer information",
+        );
       }
 
       // Log thông tin prepared data vào metadata
@@ -238,9 +261,10 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
           eligibleGroupIds: updatedUserPool.eligibleGroupIds || [],
           initialStatusResult: updatedUserPool.initialStatusResult
             ? {
-              statusId: updatedUserPool.initialStatusResult.statusId,
-              groupTypes: updatedUserPool.initialStatusResult.groupTypes || [],
-            }
+                statusId: updatedUserPool.initialStatusResult.statusId,
+                groupTypes:
+                  updatedUserPool.initialStatusResult.groupTypes || [],
+              }
             : null,
         },
       };
@@ -264,7 +288,7 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
       // ============================================
       // STEP 5: TẠO TASK MỚI
       // ============================================
-      // LadiPage webhook luôn tạo task mới, không update existing task 
+      // LadiPage webhook luôn tạo task mới, không update existing task
 
       const task = await this.createNewTask.execute({
         lastPhone: preparedLastPhone,
@@ -289,14 +313,19 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         executorMetadata.success = false;
         executorMetadata.action = "created";
         executorMetadata.taskId = null;
-        executorMetadata.error = "Task không được tạo (không có user pool hoặc điều kiện không thỏa mãn)";
+        executorMetadata.error =
+          "Task không được tạo (không có user pool hoặc điều kiện không thỏa mãn)";
         executorMetadata.result = {
           taskId: null,
           phone: preparedLastPhone,
           phones: preparedAllPhones,
         };
 
-        await this.updateWebhookLogMetadata(webhookLogId, webhookLog, executorMetadata);
+        await this.updateWebhookLogMetadata(
+          webhookLogId,
+          webhookLog,
+          executorMetadata,
+        );
 
         return {
           ok: true,
@@ -330,7 +359,11 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         assignedUserId: task.assignedUserId,
       };
 
-      await this.updateWebhookLogMetadata(webhookLogId, webhookLog, executorMetadata);
+      await this.updateWebhookLogMetadata(
+        webhookLogId,
+        webhookLog,
+        executorMetadata,
+      );
 
       return {
         ok: true,
@@ -358,7 +391,11 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
       executorMetadata.errorMessage = error.message;
       executorMetadata.errorStack = error.stack;
 
-      await this.updateWebhookLogMetadata(webhookLogId, webhookLog, executorMetadata);
+      await this.updateWebhookLogMetadata(
+        webhookLogId,
+        webhookLog,
+        executorMetadata,
+      );
 
       return {
         ok: false,
@@ -399,7 +436,7 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
       currentMetadata.executorMetadata["ladi-page-webhook"] = executorMetadata;
       currentMetadata.events.push("handle_task");
 
-      await this.webhookService.updateWebhookLog(webhookLogId, {
+      await this.updateWebhookLogUseCase.execute(webhookLogId, {
         event: "handle_task",
         metadata: currentMetadata,
       });

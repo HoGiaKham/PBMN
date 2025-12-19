@@ -63,4 +63,3 @@ export class SetActiveConfigUseCase {
     return this.activeRepo.save(rec);
   }
 }
-

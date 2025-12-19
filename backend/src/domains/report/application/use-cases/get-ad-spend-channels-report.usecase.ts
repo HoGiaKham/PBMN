@@ -80,8 +80,7 @@ export class GetAdSpendChannelsReportUseCase {
       }
 
       const normalizedDate =
-        this.reportHelperService.normalizeDateValue(row.date) ||
-        range.fromDate;
+        this.reportHelperService.normalizeDateValue(row.date) || range.fromDate;
       if (!totalsMap.has(normalizedDate)) {
         return;
       }
@@ -131,4 +130,3 @@ export class GetAdSpendChannelsReportUseCase {
     };
   }
 }
-

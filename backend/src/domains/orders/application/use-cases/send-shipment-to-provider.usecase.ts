@@ -31,7 +31,7 @@ export class SendShipmentToProviderUseCase {
     private readonly dataSource: DataSource,
     @Inject(ShippingProviderFactory)
     private readonly shippingFactory: ShippingProviderFactory,
-  ) { }
+  ) {}
 
   /**
    * Map shipment entity sang CreateShipmentPayload
@@ -118,7 +118,9 @@ export class SendShipmentToProviderUseCase {
 
       // 3. Check shipment status
       if (shipment.status !== ShipmentStatus.DRAFT) {
-        throw new Error(`Shipment with id ${shipment.id} is not in DRAFT status. Current status: ${shipment.status}`);
+        throw new Error(
+          `Shipment with id ${shipment.id} is not in DRAFT status. Current status: ${shipment.status}`,
+        );
       }
 
       // 4. Get integration config (không cần cho INTERNAL)
@@ -126,7 +128,9 @@ export class SendShipmentToProviderUseCase {
       if (shipment.shippingProvider !== ShippingProvider.INTERNAL) {
         const configId = shipment.metadata?.configId;
         if (!configId) {
-          throw new Error(`Config ID is required for provider ${shipment.shippingProvider}`);
+          throw new Error(
+            `Config ID is required for provider ${shipment.shippingProvider}`,
+          );
         }
         config = await configRepo.findOne({ where: { id: configId } });
         if (!config) {
@@ -141,7 +145,9 @@ export class SendShipmentToProviderUseCase {
       let finalStatus = ShipmentStatus.PENDING;
 
       if (shipment.shippingProvider !== ShippingProvider.INTERNAL) {
-        const shippingProvider = this.shippingFactory.getProviderByEnum(shipment.shippingProvider!);
+        const shippingProvider = this.shippingFactory.getProviderByEnum(
+          shipment.shippingProvider!,
+        );
         if (!shippingProvider) {
           throw new Error(
             `Shipping provider ${shipment.shippingProvider} is not available`,
@@ -164,7 +170,9 @@ export class SendShipmentToProviderUseCase {
       });
 
       if (!updatedShipment) {
-        throw new Error(`Shipment with id ${shipment.id} not found after update`);
+        throw new Error(
+          `Shipment with id ${shipment.id} not found after update`,
+        );
       }
 
       // 7. Create history entry
@@ -175,11 +183,11 @@ export class SendShipmentToProviderUseCase {
         newStatus: finalStatus,
         description: shipmentResult?.trackingCode
           ? formatShipmentHistoryMessage(
-            ShipmentHistoryLogMessage.SHIPMENT_CREATED_AND_SENT,
-            {
-              trackingCode: shipmentResult.trackingCode,
-            },
-          )
+              ShipmentHistoryLogMessage.SHIPMENT_CREATED_AND_SENT,
+              {
+                trackingCode: shipmentResult.trackingCode,
+              },
+            )
           : ShipmentHistoryLogMessage.SHIPMENT_CREATED_DRAFT,
         changes: {
           trackingNumber: shipmentResult?.trackingCode,
@@ -197,10 +205,7 @@ export class SendShipmentToProviderUseCase {
 
       // 8. Update telesales tasks: set isEditable = false cho tất cả tasks liên quan đến order này
       const taskRepo = manager.getRepository(TelesalesTaskEntity);
-      await taskRepo.update(
-        { orderId: order.id },
-        { isEditable: false },
-      );
+      await taskRepo.update({ orderId: order.id }, { isEditable: false });
 
       // 9. Update order status
       const orderUpdates: any = {
@@ -218,4 +223,3 @@ export class SendShipmentToProviderUseCase {
     });
   }
 }
-

@@ -24,4 +24,3 @@ export interface UpdateShipmentStatusByWebhookResult {
   mappedOrderStatus?: OrderStatus | null;
   skippedReason?: string;
 }
-

@@ -18,4 +18,3 @@ export class GetMessageByIdUseCase {
     return this.messageRepository.findById(id);
   }
 }
-

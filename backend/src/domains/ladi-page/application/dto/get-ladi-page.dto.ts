@@ -4,7 +4,7 @@ import {
   IsNumber,
   IsOptional,
   IsString,
-  Min
+  Min,
 } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
@@ -46,4 +46,3 @@ export class GetLadiPageDto extends PaginatedQuery {
   @Min(1)
   override limit: number = 20;
 }
-

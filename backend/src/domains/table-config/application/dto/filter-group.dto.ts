@@ -22,4 +22,3 @@ export class FilterGroupDto {
   @Min(1)
   page = 1;
 }
-

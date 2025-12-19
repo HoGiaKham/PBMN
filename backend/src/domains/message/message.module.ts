@@ -45,4 +45,4 @@ import { GetMessagesByConversationPaginatedUseCase } from "./application/use-cas
     GetMessagesByConversationPaginatedUseCase,
   ],
 })
-export class MessageModule { }
+export class MessageModule {}

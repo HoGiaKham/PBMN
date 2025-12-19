@@ -29,7 +29,7 @@ export class GetAccessTokenByIdUseCase {
     adChannelId?: string,
   ): Promise<string | undefined> {
     try {
-      const cacheKey = `ad-account:access-token:${userId}:${accountId}:${adChannelId || 'ad-channel-all'}`;
+      const cacheKey = `ad-account:access-token:${userId}:${accountId}:${adChannelId || "ad-channel-all"}`;
 
       // Kiểm tra cache
       const cached = await this.cacheService.get<string | undefined>(cacheKey);
@@ -60,4 +60,3 @@ export class GetAccessTokenByIdUseCase {
     }
   }
 }
-

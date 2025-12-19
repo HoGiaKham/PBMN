@@ -11,7 +11,7 @@ export class GetConversationByPsidUseCase {
   constructor(
     @InjectRepository(ConversationEntity)
     private readonly conversationRepo: Repository<ConversationEntity>,
-  ) { }
+  ) {}
 
   async execute(data: {
     conversationId?: string;
@@ -24,7 +24,9 @@ export class GetConversationByPsidUseCase {
         channelId: data.channelId,
         ...(data.conversationId && { conversationId: data.conversationId }),
         ...(data.psid && { psid: data.psid }),
-        ...(data.conversationType && { conversationType: data.conversationType }),
+        ...(data.conversationType && {
+          conversationType: data.conversationType,
+        }),
       },
     });
   }

@@ -18,4 +18,3 @@ export class FindUserGroupByIdUseCase {
     return group;
   }
 }
-

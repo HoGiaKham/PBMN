@@ -23,4 +23,3 @@ export class FindLadiPageByIdUseCase {
     return ladiPage;
   }
 }
-

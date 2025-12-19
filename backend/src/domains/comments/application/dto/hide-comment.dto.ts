@@ -13,5 +13,3 @@ export class HideCommentDto {
   @IsNotEmpty()
   isHidden: boolean; // true = hide, false = unhide
 }
-
-

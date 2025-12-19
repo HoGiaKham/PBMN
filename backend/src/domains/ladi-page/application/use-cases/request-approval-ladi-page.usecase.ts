@@ -1,4 +1,9 @@
-import { Inject, Injectable, NotFoundException, ForbiddenException } from "@nestjs/common";
+import {
+  Inject,
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from "@nestjs/common";
 import { LadiPageEntity } from "../../domain/entities/ladi-page.entity";
 import {
   ILadiPageRepository,
@@ -19,7 +24,7 @@ export class RequestApprovalLadiPageUseCase {
     private readonly ladiPageRepository: ILadiPageRepository,
 
     private readonly notificationProducer: NotificationProducer,
-  ) { }
+  ) {}
 
   async execute(id: string, userId: string): Promise<LadiPageEntity> {
     const ladiPage = await this.ladiPageRepository.findById(id);
@@ -48,7 +53,6 @@ export class RequestApprovalLadiPageUseCase {
       },
     });
 
-    return result
+    return result;
   }
 }
-

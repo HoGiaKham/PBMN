@@ -1,12 +1,16 @@
 import { Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
-import { UsersService } from "../users/users.service";
+import { FindUserByUsernameUseCase } from "../users/application/use-cases/find-user-by-username.usecase";
+import { FindUserByIdUseCase } from "../users/application/use-cases/find-user-by-id.usecase";
+import { ValidatePasswordUseCase } from "../users/application/use-cases/validate-password.usecase";
 import { LoginDto } from "./dto/login.dto";
 
 @Injectable()
 export class AuthService {
   constructor(
-    private usersService: UsersService,
+    private readonly findUserByUsernameUseCase: FindUserByUsernameUseCase,
+    private readonly findUserByIdUseCase: FindUserByIdUseCase,
+    private readonly validatePasswordUseCase: ValidatePasswordUseCase,
     private jwtService: JwtService,
   ) {}
 
@@ -17,13 +21,15 @@ export class AuthService {
    * @throws UnauthorizedException if the credentials are invalid.
    */
   async login(loginDto: LoginDto) {
-    const user = await this.usersService.findByUsername(loginDto.username);
+    const user = await this.findUserByUsernameUseCase.execute(
+      loginDto.username,
+    );
 
     if (!user || !user.isActive) {
       throw new UnauthorizedException("Invalid credentials");
     }
 
-    const passwordValid = await this.usersService.validatePassword(
+    const passwordValid = await this.validatePasswordUseCase.execute(
       loginDto.password,
       user.password,
     );
@@ -33,7 +39,7 @@ export class AuthService {
     }
 
     // Load user with roles and permissions for JWT payload
-    const userWithRoles = await this.usersService.findOne(user.id);
+    const userWithRoles = await this.findUserByIdUseCase.execute(user.id);
     if (!userWithRoles) {
       throw new UnauthorizedException("User not found");
     }
@@ -59,7 +65,7 @@ export class AuthService {
   }
 
   async getProfile(userId: string) {
-    const user = await this.usersService.findOne(userId);
+    const user = await this.findUserByIdUseCase.execute(userId);
 
     if (!user) {
       throw new UnauthorizedException("User not found");

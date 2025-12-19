@@ -21,7 +21,8 @@ import {
  * Không phải Injectable vì được tạo động bởi factory
  */
 export class ConfigurableShippingProviderAdapter
-  implements ShippingProviderPort {
+  implements ShippingProviderPort
+{
   readonly code: string;
 
   constructor(private readonly baseProvider: ShippingProviderPort) {

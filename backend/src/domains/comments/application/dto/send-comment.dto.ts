@@ -25,5 +25,3 @@ export class SendCommentDto {
   @IsOptional()
   conversationId?: string; // Conversation ID (optional)
 }
-
-

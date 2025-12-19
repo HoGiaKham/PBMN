@@ -21,6 +21,10 @@ export class FacebookAdAccountsService {
     accountId: string,
     adChannelId?: string,
   ): Promise<string | undefined> {
-    return this.getAccessTokenByIdUseCase.execute(userId, accountId, adChannelId);
+    return this.getAccessTokenByIdUseCase.execute(
+      userId,
+      accountId,
+      adChannelId,
+    );
   }
 }

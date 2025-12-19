@@ -36,4 +36,3 @@ export class FindAllPageWelcomeMessagesUseCase {
     return { data, total, page, limit };
   }
 }
-

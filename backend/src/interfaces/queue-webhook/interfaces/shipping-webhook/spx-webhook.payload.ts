@@ -4,4 +4,3 @@
 export interface SPXWebhookPayload {
   [key: string]: any;
 }
-

@@ -40,8 +40,8 @@ export class PrintLabelUseCase {
 
     if (!config.config?.token) {
       throw new Error("GHTK token is required in config");
-    } 
-    
+    }
+
     // GHTK API để lấy link in mã vận đơn
     // Endpoint: /services/label/{orderCode}
     // API trả về PDF stream (content-type: application/pdf)
@@ -138,7 +138,10 @@ export class PrintLabelUseCase {
       for (let i = 0; i < pdfBuffers.length; i++) {
         const pdfBuffer = pdfBuffers[i];
         const pdfDoc = await PDFDocument.load(pdfBuffer);
-        const pages = await mergedPdf.copyPages(pdfDoc, pdfDoc.getPageIndices());
+        const pages = await mergedPdf.copyPages(
+          pdfDoc,
+          pdfDoc.getPageIndices(),
+        );
         pages.forEach((page) => mergedPdf.addPage(page));
       }
 
@@ -161,7 +164,10 @@ export class PrintLabelUseCase {
       };
     } catch (error) {
       console.error("Error merging PDFs:", error);
-      throw new Error("Failed to merge PDFs: " + (error instanceof Error ? error.message : String(error)));
+      throw new Error(
+        "Failed to merge PDFs: " +
+          (error instanceof Error ? error.message : String(error)),
+      );
     }
   }
 }

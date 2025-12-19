@@ -20,4 +20,3 @@ import { WebhookQueueModule } from "../../../webhook-queue.module";
   exports: [GHNActionExecutorRegistry],
 })
 export class GHNActionsModule {}
-

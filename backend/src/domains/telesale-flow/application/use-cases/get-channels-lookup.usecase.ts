@@ -71,7 +71,10 @@ export class GetChannelsLookupUseCase {
       .getMany();
 
     // Tạo map channelId -> owner user
-    const ownerMap = new Map<string, { id: string; fullName: string; username: string }>();
+    const ownerMap = new Map<
+      string,
+      { id: string; fullName: string; username: string }
+    >();
     for (const ac of ownerQueryResult) {
       if (ac.user && !ownerMap.has(ac.channelId)) {
         ownerMap.set(ac.channelId, {
@@ -134,4 +137,3 @@ export class GetChannelsLookupUseCase {
     return Array.from(channelMap.values());
   }
 }
-

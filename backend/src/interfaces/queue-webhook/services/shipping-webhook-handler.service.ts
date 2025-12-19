@@ -1,8 +1,9 @@
 import { Injectable, Logger, Inject } from "@nestjs/common";
 import { OrderShipmentRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IOrderShipmentRepository } from "src/domains/orders/domain/repositories/order-shipment.repository.interface";
-import { WebhookService } from "src/domains/webhook/webhook.service";
-import { WebhookLog } from "src/domains/webhook/models/webhook-log.model";
+import { GetWebhookLogByIdUseCase } from "src/domains/webhook/application/use-cases/get-webhook-log-by-id.usecase";
+import { UpdateWebhookLogUseCase } from "src/domains/webhook/application/use-cases/update-webhook-log.usecase";
+import { WebhookLog } from "src/domains/webhook/domain/models/webhook-log.model";
 import { OrderShipmentEntity } from "src/domains/orders/domain/entities/order-shipment.entity";
 import { ShipmentStatus } from "src/shared/enums/order.enums";
 import { ProcessShippingWebhookResult } from "src/domains/orders/application/dto/process-shipping-webhook.dto";
@@ -42,7 +43,8 @@ export class ShippingWebhookHandlerService {
   constructor(
     @Inject(OrderShipmentRepositoryToken)
     private readonly shipmentRepository: IOrderShipmentRepository,
-    private readonly webhookService: WebhookService,
+    private readonly getWebhookLogByIdUseCase: GetWebhookLogByIdUseCase,
+    private readonly updateWebhookLogUseCase: UpdateWebhookLogUseCase,
   ) {}
 
   /**
@@ -54,7 +56,7 @@ export class ShippingWebhookHandlerService {
     }
 
     try {
-      return await this.webhookService.getWebhookLogById(webhookLogId);
+      return await this.getWebhookLogByIdUseCase.execute(webhookLogId);
     } catch (error: any) {
       this.logger.warn(
         `Failed to get webhook log ${webhookLogId}: ${error.message}`,
@@ -66,7 +68,9 @@ export class ShippingWebhookHandlerService {
   /**
    * Tìm shipment theo tracking number
    */
-  async findShipment(trackingNumber: string): Promise<OrderShipmentEntity | null> {
+  async findShipment(
+    trackingNumber: string,
+  ): Promise<OrderShipmentEntity | null> {
     return await this.shipmentRepository.findByTrackingNumber(trackingNumber);
   }
 
@@ -108,7 +112,9 @@ export class ShippingWebhookHandlerService {
   /**
    * Build handler metadata từ context
    */
-  buildHandlerMetadata(context: ShippingWebhookHandlerContext): Record<string, any> {
+  buildHandlerMetadata(
+    context: ShippingWebhookHandlerContext,
+  ): Record<string, any> {
     const metadata: Record<string, any> = {
       startTime: context.startTime,
       webhookLogId: context.webhookLogId,
@@ -279,7 +285,7 @@ export class ShippingWebhookHandlerService {
       }
 
       // Update webhook log với event field riêng và metadata
-      await this.webhookService.updateWebhookLog(context.webhookLogId, {
+      await this.updateWebhookLogUseCase.execute(context.webhookLogId, {
         event: context.eventIdentifier || undefined,
         metadata: currentMetadata,
       });
@@ -302,4 +308,3 @@ export class ShippingWebhookHandlerService {
     await this.updateWebhookLogMetadata(context, webhookLog, false);
   }
 }
-

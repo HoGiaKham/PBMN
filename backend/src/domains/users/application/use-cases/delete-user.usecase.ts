@@ -20,4 +20,3 @@ export class DeleteUserUseCase {
     return !!result?.affected;
   }
 }
-

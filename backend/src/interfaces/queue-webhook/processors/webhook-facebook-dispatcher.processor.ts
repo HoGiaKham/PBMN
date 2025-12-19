@@ -10,7 +10,7 @@ import { JobWebhookRegistry } from "../registry/job-registry.service";
 @Injectable()
 @Processor(
   { name: QUEUES.FACEBOOK_WEBHOOK, configKey: WEBHOOK_QUEUE_CONNECTION },
-  { concurrency: 50 },
+  { concurrency: 100 },
 )
 export class FacebookWebhookDispatcherProcessor extends WorkerHost {
   private readonly logger = new Logger(FacebookWebhookDispatcherProcessor.name);

@@ -81,4 +81,3 @@ export class FacebookCommentRepository implements IFacebookCommentRepository {
     return await this.repository.save(entity);
   }
 }
-

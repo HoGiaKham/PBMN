@@ -58,8 +58,10 @@ export class GetAdsUseCase {
     if (dto.effective_status) {
       // Tạo filtering array cho Facebook API
       // Hỗ trợ nhiều giá trị cách nhau bằng dấu phẩy (ví dụ: "ACTIVE,PAUSED")
-      const statusValues = dto.effective_status.split(",").map((s) => s.trim().toUpperCase());
-      
+      const statusValues = dto.effective_status
+        .split(",")
+        .map((s) => s.trim().toUpperCase());
+
       params.filtering = JSON.stringify([
         {
           field: "effective_status",
@@ -118,4 +120,3 @@ export class GetAdsUseCase {
     }
   }
 }
-

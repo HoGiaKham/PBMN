@@ -1,6 +1,7 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
-import { WebhookService } from "src/domains/webhook/webhook.service";
+import { GetWebhookLogByIdUseCase } from "src/domains/webhook/application/use-cases/get-webhook-log-by-id.usecase";
+import { UpdateWebhookLogUseCase } from "src/domains/webhook/application/use-cases/update-webhook-log.usecase";
 import { FacebookWebhookJob } from "src/interfaces/queue-webhook/interfaces/facebook-webhook";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import {
@@ -17,7 +18,8 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
 
   constructor(
     private readonly executorRegistry: FacebookActionExecutorRegistry,
-    private readonly webhookService: WebhookService,
+    private readonly getWebhookLogByIdUseCase: GetWebhookLogByIdUseCase,
+    private readonly updateWebhookLogUseCase: UpdateWebhookLogUseCase,
   ) {}
 
   /**
@@ -28,7 +30,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
       const { source, payload, webhookLogId } = job.data;
 
       const existingLog =
-        await this.webhookService.getWebhookLogById(webhookLogId);
+        await this.getWebhookLogByIdUseCase.execute(webhookLogId);
       if (!existingLog) {
         throw new Error(`Webhook log ${webhookLogId} not found`);
       }
@@ -270,7 +272,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
     }
 
     // Update webhook log với event (facebook_unknown hoặc facebook_page) và metadata
-    await this.webhookService.updateWebhookLog(webhookLogId, {
+    await this.updateWebhookLogUseCase.execute(webhookLogId, {
       event: baseEvent,
       metadata,
     });
@@ -303,7 +305,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
     try {
       // Lấy webhook log hiện tại
       const existingLog =
-        await this.webhookService.getWebhookLogById(webhookLogId);
+        await this.getWebhookLogByIdUseCase.execute(webhookLogId);
       if (!existingLog) {
         this.logger.warn(`Webhook log ${webhookLogId} not found`);
         return;
@@ -344,7 +346,7 @@ export class FacebookWebhookHandler implements IJobHandler<FacebookWebhookJob> {
       });
 
       // Update webhook log
-      await this.webhookService.updateWebhookLog(webhookLogId, {
+      await this.updateWebhookLogUseCase.execute(webhookLogId, {
         metadata,
       });
     } catch (updateError) {

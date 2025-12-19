@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
+import { AccountUser } from "src/domains/accounts/domain/entities/account-user.entity";
 import { AccountChannel } from "src/domains/channels/domain/entities/account-channel.entity";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
@@ -276,4 +276,3 @@ export class ConnectPagesUseCase {
     }
   }
 }
-

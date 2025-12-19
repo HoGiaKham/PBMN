@@ -6,7 +6,7 @@ import { NotificationStatus } from "src/domains/notifications/application/enums/
 import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
 import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
 import { NotifyAllUseCase } from "src/domains/notifications/application/use-cases/notify-all.usecase";
-import { FacebookAdsConfig } from "src/domains/workflow/dto";
+import { FacebookAdsConfig } from "src/domains/workflow/application/dto";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import {

@@ -1,5 +1,5 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
-import { ColumnFormat, DataSource } from "../../enums";
+import { ColumnFormat, DataSource } from "../../application/enums";
 import { ColumnGroup } from "./column-group.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
@@ -41,4 +41,3 @@ export class ColumnDef extends BaseSnowflakeEntity {
   @JoinColumn({ name: "group_id" })
   group: ColumnGroup;
 }
-

@@ -29,4 +29,3 @@ export class NotificationDispatcherProcessor extends WorkerHost {
     return handler.handle(job);
   }
 }
-

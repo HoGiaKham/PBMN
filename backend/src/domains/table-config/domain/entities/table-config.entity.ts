@@ -46,4 +46,3 @@ export class TableConfig extends BaseSnowflakeEntity {
   @Column({ name: "source" })
   source: string;
 }
-

@@ -42,7 +42,12 @@ export class OrderEntity extends BaseSnowflakeEntity {
   })
   orderNumber: number; // Số thứ tự tăng dần hiển thị trên UI
 
-  @Column({ type: "varchar", length: 100, nullable: true, name: "source_order_code" })
+  @Column({
+    type: "varchar",
+    length: 100,
+    nullable: true,
+    name: "source_order_code",
+  })
   sourceOrderCode?: string;
 
   // ============ SOURCE INFORMATION ============

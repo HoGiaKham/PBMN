@@ -1,4 +1,3 @@
-
 import { IBaseRepository } from "src/common/base/base.repository.interface";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { GetConversationsSearchDto } from "../../application/dto/get-conversations-search.dto";
@@ -30,4 +29,3 @@ export interface IConversationRepository
 }
 
 export { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
-

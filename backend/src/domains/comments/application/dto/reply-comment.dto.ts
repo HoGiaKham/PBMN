@@ -17,5 +17,3 @@ export class ReplyCommentDto {
   @IsOptional()
   postId?: string; // Post ID (optional, có thể lấy từ comment)
 }
-
-

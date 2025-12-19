@@ -32,11 +32,9 @@ export class SendMessageToFacebookUseCase {
   constructor(
     private readonly httpService: HttpService,
     private readonly getOrUploadAttachmentUseCase: GetOrUploadAttachmentUseCase,
-  ) { }
+  ) {}
 
-  async execute(
-    payload: SendMessageToFacebookPayload,
-  ): Promise<{
+  async execute(payload: SendMessageToFacebookPayload): Promise<{
     message_id: string;
     attachments?: NormalizedAttachment[];
   }> {
@@ -74,7 +72,7 @@ export class SendMessageToFacebookUseCase {
           messaging_type: "MESSAGE_TAG",
           tag: "HUMAN_AGENT",
         };
-        
+
         try {
           const response = await firstValueFrom(
             this.httpService.post(
@@ -126,13 +124,17 @@ export class SendMessageToFacebookUseCase {
       }
 
       if (!mainMessageId) {
-        throw new FacebookMessageSendFailedException("Không nhận được message_id từ Facebook", psid);
+        throw new FacebookMessageSendFailedException(
+          "Không nhận được message_id từ Facebook",
+          psid,
+        );
       }
 
       // Return message_id và attachments metadata với đầy đủ mid và attachmentId
       return {
         message_id: mainMessageId,
-        attachments: attachmentsMetadata.length > 0 ? attachmentsMetadata : undefined,
+        attachments:
+          attachmentsMetadata.length > 0 ? attachmentsMetadata : undefined,
       };
     } catch (error) {
       throwFacebookException(error, "Không thể gửi tin nhắn");
@@ -238,9 +240,7 @@ export class SendMessageToFacebookUseCase {
           const firstSlashIndex = attachment.url.indexOf("/");
           if (firstSlashIndex > 0) {
             const bucket = attachment.url.substring(0, firstSlashIndex);
-            const relativePath = attachment.url.substring(
-              firstSlashIndex + 1,
-            );
+            const relativePath = attachment.url.substring(firstSlashIndex + 1);
             attachmentUrl = `${bucket}/${relativePath}`;
           } else {
             attachmentUrl = attachment.url;

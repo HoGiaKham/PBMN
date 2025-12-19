@@ -12,7 +12,9 @@ export class FindUserGroupsUseCase {
     private readonly groupRepository: IUserGroupRepository,
   ) {}
 
-  async execute(dto: GetUserGroupDto): Promise<PaginatedResult<UserGroupEntity>> {
+  async execute(
+    dto: GetUserGroupDto,
+  ): Promise<PaginatedResult<UserGroupEntity>> {
     const result = await this.groupRepository.findAll({
       type: dto.type,
       isActive: dto.isActive,
@@ -29,4 +31,3 @@ export class FindUserGroupsUseCase {
     };
   }
 }
-

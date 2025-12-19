@@ -2,10 +2,13 @@ import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, IsNull, Repository } from "typeorm";
 import { ColumnDef } from "../../domain/entities/column.entity";
-import { TableConfig, TableConfigScope } from "../../domain/entities/table-config.entity";
+import {
+  TableConfig,
+  TableConfigScope,
+} from "../../domain/entities/table-config.entity";
 import { TableConfigActive } from "../../domain/entities/table-config-active.entity";
 import { GetActiveConfigQueryDto } from "../dto/get-active-config.dto";
-import { TableConfigWithColumnMetas } from "../../types/table-config-with-column-metas.type";
+import { TableConfigWithColumnMetas } from "../types/table-config-with-column-metas.type";
 import { GetAllowedConfigsUseCase } from "./get-allowed-configs.usecase";
 
 @Injectable()
@@ -75,4 +78,3 @@ export class GetActiveConfigUseCase {
     return configWithMetas;
   }
 }
-

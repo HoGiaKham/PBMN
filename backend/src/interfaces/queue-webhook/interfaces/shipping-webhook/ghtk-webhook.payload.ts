@@ -29,4 +29,3 @@ export interface GHTKWebhookPayload {
   return_part_package: number; // Số phần hàng trả lại
   return_fee: number; // Phí trả hàng
 }
-

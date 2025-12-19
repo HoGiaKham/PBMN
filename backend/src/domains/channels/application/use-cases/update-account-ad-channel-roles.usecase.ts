@@ -126,4 +126,3 @@ export class UpdateAccountAdChannelRolesUseCase {
     return { updated: updatedEntities.length };
   }
 }
-

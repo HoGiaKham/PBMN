@@ -41,4 +41,3 @@ export class GetAdChannelsForAutomationUseCase {
     return qb.getMany();
   }
 }
-

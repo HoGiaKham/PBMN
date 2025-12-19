@@ -12,7 +12,10 @@ import {
   TelesalesTaskLogMessage,
   formatLogMessage,
 } from "../shared/constants/telesales-task-log-messages.constants";
-import { ScheduledActionMetadata, TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
+import {
+  ScheduledActionMetadata,
+  TelesalesTaskEntity,
+} from "../../domain/entities/telesales-task.entity";
 import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
 import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
 import { ExecuteScheduledActionImmediatelyDto } from "../dto/execute-scheduled-action-immediately.dto";
@@ -42,7 +45,7 @@ export class ExecuteScheduledActionImmediatelyUseCase {
     private readonly updateTaskStatusBySchedulerUseCase: UpdateTelesalesTaskStatusBySchedulerUseCase,
     private readonly createScheduledActionLogUseCase: CreateScheduledActionLogUseCase,
     private readonly createFollowUpTaskUseCase: CreateFollowUpTelesalesTaskUseCase,
-  ) { }
+  ) {}
 
   /**
    * Execute use case: Thực thi scheduled action ngay lập tức

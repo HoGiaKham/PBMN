@@ -6,7 +6,7 @@ import { FacebookAdAccountsController } from "./interface/controllers/facebook-a
 import { FacebookAdAccountsService } from "./facebook-ad-accounts.service";
 import { AdChannel } from "src/domains/channels/domain/entities/ad-channel.entity";
 import { AccountAdChannel } from "src/domains/channels/domain/entities/account-ad-channel.entity";
-import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
+import { AccountUser } from "src/domains/accounts/domain/entities/account-user.entity";
 import { GetAdAccountsUseCase } from "./application/use-cases/get-ad-accounts.usecase";
 import { ConnectAdAccountsUseCase } from "./application/use-cases/connect-ad-accounts.usecase";
 import { DisconnectAdAccountsUseCase } from "./application/use-cases/disconnect-ad-accounts.usecase";

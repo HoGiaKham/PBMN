@@ -1,5 +1,5 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
-import { TableConfigSource } from "../../enums/table-config-context.enum";
+import { TableConfigSource } from "../../application/enums/table-config-context.enum";
 import { TableConfig } from "./table-config.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
@@ -19,4 +19,3 @@ export class TableConfigActive extends BaseSnowflakeEntity {
   @JoinColumn({ name: "config_id" })
   config: TableConfig;
 }
-

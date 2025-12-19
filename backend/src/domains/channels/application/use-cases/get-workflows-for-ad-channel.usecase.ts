@@ -3,7 +3,7 @@ import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { AdChannelWorkflow } from "../../domain/entities/ad-channel-workflow.entity";
 import { AdChannel } from "../../domain/entities/ad-channel.entity";
-import { Workflow } from "../../../workflow/entities/workflow.entity";
+import { Workflow } from "../../../workflow/domain/entities/workflow.entity";
 
 /**
  * Use case: Lấy danh sách workflows được gán vào một adChannel cho đúng user
@@ -36,4 +36,3 @@ export class GetWorkflowsForAdChannelUseCase {
     return relations.map((r) => r.workflow);
   }
 }
-

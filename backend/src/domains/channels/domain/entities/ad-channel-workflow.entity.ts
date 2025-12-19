@@ -1,4 +1,4 @@
-import { Workflow } from "src/domains/workflow/entities/workflow.entity";
+import { Workflow } from "src/domains/workflow/domain/entities/workflow.entity";
 import { Column, Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
 import { AdChannel } from "./ad-channel.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";

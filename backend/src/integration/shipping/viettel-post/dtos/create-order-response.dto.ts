@@ -22,4 +22,3 @@ export interface VTPCreateOrderResponse {
     RECEIVER_WARDS: number;
   };
 }
-

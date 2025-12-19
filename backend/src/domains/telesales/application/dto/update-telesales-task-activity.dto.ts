@@ -97,7 +97,9 @@ class ActivityMetadataDto {
     });
   })
   @Type(() => Object)
-  scheduledActions?: Array<TimeBasedScheduledActionDto | OrderStatusBasedScheduledActionDto>;
+  scheduledActions?: Array<
+    TimeBasedScheduledActionDto | OrderStatusBasedScheduledActionDto
+  >;
 }
 
 export class UpdateTelesalesTaskActivityDto {

@@ -23,4 +23,3 @@ export interface ChannelLookupResponseDto {
   // Flag để biết channel có available (chưa được gán vào flow) không
   isAvailable: boolean;
 }
-

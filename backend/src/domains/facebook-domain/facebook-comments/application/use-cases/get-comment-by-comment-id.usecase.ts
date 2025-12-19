@@ -16,4 +16,3 @@ export class GetCommentByCommentIdUseCase {
     return await this.commentRepository.findByCommentId(commentId);
   }
 }
-

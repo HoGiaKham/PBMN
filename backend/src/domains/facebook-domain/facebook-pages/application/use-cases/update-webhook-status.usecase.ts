@@ -24,4 +24,3 @@ export class UpdateWebhookStatusUseCase {
     await this.channelRepo.update({ id }, { webhookStatus });
   }
 }
-

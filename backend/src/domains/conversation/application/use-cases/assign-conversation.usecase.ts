@@ -2,7 +2,7 @@ import { Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { ConversationEntity } from "../../domain/entities/conversation.entity";
 import { ConversationRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IConversationRepository } from "../../domain/repositories/conversation.repository.interface";
-import { UsersService } from "src/domains/users/users.service";
+import { FindUserByIdUseCase } from "src/domains/users/application/use-cases/find-user-by-id.usecase";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 
 /**
@@ -13,7 +13,7 @@ export class AssignConversationUseCase {
   constructor(
     @Inject(ConversationRepositoryToken)
     private readonly conversationRepository: IConversationRepository,
-    private readonly userService: UsersService,
+    private readonly findUserByIdUseCase: FindUserByIdUseCase,
     private readonly notificationGateway: NotificationGateway,
   ) {}
 
@@ -29,13 +29,14 @@ export class AssignConversationUseCase {
     }
 
     // Validate assigned user exists
-    const assignedUser = await this.userService.findOne(assignedUserId);
+    const assignedUser = await this.findUserByIdUseCase.execute(assignedUserId);
     if (!assignedUser) {
       throw new NotFoundException("User", assignedUserId);
     }
 
     // Validate assignedBy user exists
-    const assignedByUser = await this.userService.findOne(assignedByUserId);
+    const assignedByUser =
+      await this.findUserByIdUseCase.execute(assignedByUserId);
     if (!assignedByUser) {
       throw new NotFoundException("User", assignedByUserId);
     }

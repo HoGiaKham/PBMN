@@ -1,4 +1,4 @@
-import { Role } from "src/domains/roles/entities/role.entity";
+import { Role } from "src/domains/roles/domain/entities/role.entity";
 import {
   Entity,
   Column,

@@ -4,4 +4,3 @@ export enum ChannelWebhookStatusEnum {
   ERROR = "ERROR",
   UNKNOWN = "UNKNOWN",
 }
-

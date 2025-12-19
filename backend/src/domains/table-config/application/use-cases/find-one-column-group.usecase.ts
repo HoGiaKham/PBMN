@@ -22,4 +22,3 @@ export class FindOneColumnGroupUseCase {
     return this.groupRepo.findOne({ where: { id } });
   }
 }
-

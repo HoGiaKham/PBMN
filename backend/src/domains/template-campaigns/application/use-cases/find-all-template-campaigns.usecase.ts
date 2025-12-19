@@ -2,7 +2,7 @@ import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { Repository } from "typeorm";
-import { TemplateCampaign } from "../../entities/template-campaign.entity";
+import { TemplateCampaign } from "../../domain/entities/template-campaign.entity";
 import FilterTemplateCampaignDto from "../dto/filter-template-campaign.dto";
 
 @Injectable()
@@ -43,4 +43,3 @@ export class FindAllTemplateCampaignsUseCase {
     return { data, total, page, limit };
   }
 }
-

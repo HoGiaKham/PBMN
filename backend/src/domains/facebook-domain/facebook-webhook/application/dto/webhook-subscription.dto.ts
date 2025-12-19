@@ -64,4 +64,3 @@ export class WebhookSubscriptionResponse {
   }>;
   activeConnections?: number; // Number of active account_channel connections
 }
-

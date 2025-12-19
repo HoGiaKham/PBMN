@@ -1,7 +1,8 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { FlowProducer, Job } from "bullmq";
 import { GetAdChannelsForAutomationUseCase } from "src/domains/channels/application/use-cases/get-ad-channels-for-automation.usecase";
-import { WorkflowLogsService } from "src/domains/workflow-logs/workflow-logs.service";
+import { StartWorkflowAccountRunUseCase } from "src/domains/workflow-logs/application/use-cases/start-workflow-account-run.usecase";
+import { FinishWorkflowAccountRunUseCase } from "src/domains/workflow-logs/application/use-cases/finish-workflow-account-run.usecase";
 import { WorkflowProducer } from "src/interfaces/queue/producers/workflow.producer";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
@@ -9,7 +10,7 @@ import {
   WorkflowFacebookJob,
   WorkflowTreeJob,
 } from "../../../interfaces/workflow-jobs";
-import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/types/enums/workflow-log.enums";
+import { WorkflowAccountRunStatus } from "src/domains/workflow-logs/application/enums/workflow-log.enums";
 
 @Injectable()
 export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
@@ -19,7 +20,8 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
     private readonly workflowProducer: WorkflowProducer,
     private readonly flowProducer: FlowProducer,
     private readonly getAdChannelsForAutomationUseCase: GetAdChannelsForAutomationUseCase,
-    private readonly logs: WorkflowLogsService,
+    private readonly startWorkflowAccountRunUseCase: StartWorkflowAccountRunUseCase,
+    private readonly finishWorkflowAccountRunUseCase: FinishWorkflowAccountRunUseCase,
   ) {}
 
   async handle(job: Job<WorkflowTreeJob>) {
@@ -54,7 +56,7 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
         const acc = accChannel.accountAdChannels[0];
 
         // 1) Bắt đầu ghi logs workflow account
-        const accRun = await this.logs.startWorkflowAccountRun(
+        const accRun = await this.startWorkflowAccountRunUseCase.execute(
           _ctx.batchId,
           _ctx.workflowRunId,
           "facebook",
@@ -84,7 +86,7 @@ export class WorkflowTreeHandler implements IJobHandler<WorkflowTreeJob> {
           return { ok: true, workflowAccountRunId: accRun.id };
         } catch (e: any) {
           // Log fail: mark account run FAILED
-          await this.logs.finishWorkflowAccountRun(
+          await this.finishWorkflowAccountRunUseCase.execute(
             accRun.id,
             WorkflowAccountRunStatus.FAILED,
             { error: String(e?.message ?? e) },

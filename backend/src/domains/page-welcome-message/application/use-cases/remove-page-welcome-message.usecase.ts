@@ -22,8 +22,10 @@ export class RemovePageWelcomeMessageUseCase {
    * @returns void
    */
   async execute(id: string, userId: string): Promise<void> {
-    const entity = await this.findOnePageWelcomeMessageUseCase.execute(id, userId);
+    const entity = await this.findOnePageWelcomeMessageUseCase.execute(
+      id,
+      userId,
+    );
     await this.repo.remove(entity);
   }
 }
-

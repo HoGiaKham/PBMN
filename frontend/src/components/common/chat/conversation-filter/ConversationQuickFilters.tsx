@@ -1,6 +1,6 @@
 "use client"
 
-import { LuPhone, LuPhoneMissed, LuView, LuBell, LuUser, LuFilter } from "react-icons/lu"
+import { LuPhone, LuPhoneMissed, LuView, LuBell, LuUser, LuFilter, LuCheck } from "react-icons/lu"
 import { useState, useRef, useEffect, useMemo } from "react"
 import clsx from "clsx"
 
@@ -46,7 +46,8 @@ export default function ConversationQuickFilters({
   // Đếm số lượng filter đang active
   const activeCount = useMemo(() => {
     let count = 0
-    if (filters.unread) count++
+    if (filters.unread === true) count++
+    if (filters.unread === false) count++
     if (filters.hasPhone === true) count++
     if (filters.hasPhone === false) count++
     if (filters.readByMe) count++
@@ -57,7 +58,11 @@ export default function ConversationQuickFilters({
   const hasActiveFilter = activeCount > 0
 
   const handleToggleUnread = () => {
-    onFilterChange({ unread: filters.unread ? undefined : true })
+    onFilterChange({ unread: filters.unread === true ? undefined : true })
+  }
+
+  const handleToggleRead = () => {
+    onFilterChange({ unread: filters.unread === false ? undefined : false })
   }
 
   const handleToggleHasPhone = () => {
@@ -122,14 +127,32 @@ export default function ConversationQuickFilters({
               onClick={handleToggleUnread}
               className={clsx(
                 "w-full flex items-center gap-2 px-3 py-2 text-left rounded-md transition-colors text-[0.85rem]",
-                filters.unread
+                filters.unread === true
                   ? "bg-blue-50 text-blue-900 font-medium"
                   : "text-slate-700 hover:bg-slate-50",
               )}
             >
               <LuBell className="w-4 h-4 shrink-0" />
               <span className="flex-1">Chưa đọc</span>
-              {filters.unread && (
+              {filters.unread === true && (
+                <span className="w-2 h-2 bg-blue-600 rounded-full shrink-0" />
+              )}
+            </button>
+
+            {/* Đã đọc */}
+            <button
+              type="button"
+              onClick={handleToggleRead}
+              className={clsx(
+                "w-full flex items-center gap-2 px-3 py-2 text-left rounded-md transition-colors text-[0.85rem] mt-1",
+                filters.unread === false
+                  ? "bg-blue-50 text-blue-900 font-medium"
+                  : "text-slate-700 hover:bg-slate-50",
+              )}
+            >
+              <LuCheck className="w-4 h-4 shrink-0" />
+              <span className="flex-1">Đã đọc</span>
+              {filters.unread === false && (
                 <span className="w-2 h-2 bg-blue-600 rounded-full shrink-0" />
               )}
             </button>

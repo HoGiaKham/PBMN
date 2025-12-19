@@ -85,7 +85,10 @@ export class ChannelSyncLogController {
     }
 
     // Get all logs for account
-    const logs = await this.getSyncLogsByAccountIdUseCase.execute(accountId, 100);
+    const logs = await this.getSyncLogsByAccountIdUseCase.execute(
+      accountId,
+      100,
+    );
 
     // Calculate statistics
     const stats = {
@@ -145,7 +148,10 @@ export class ChannelSyncLogController {
       };
     }
 
-    const logs = await this.getSyncLogsByAccountIdUseCase.execute(accountId, 50);
+    const logs = await this.getSyncLogsByAccountIdUseCase.execute(
+      accountId,
+      50,
+    );
 
     const retryable = logs
       .filter(

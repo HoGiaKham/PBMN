@@ -87,7 +87,9 @@ export class GetConversationsSearchDto extends PaginatedQuery {
 
   @IsOptional()
   @Transform(({ value }) =>
-    value === undefined || value === null || value === "" ? undefined : value.toString(),
+    value === undefined || value === null || value === ""
+      ? undefined
+      : value.toString(),
   )
   @IsString()
   @IsIn(["inbox", "comment"])

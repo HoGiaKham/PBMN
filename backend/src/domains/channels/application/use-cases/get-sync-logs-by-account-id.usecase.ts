@@ -20,4 +20,3 @@ export class GetSyncLogsByAccountIdUseCase {
     return this.syncLogRepo.findByAccountId(accountId, limit);
   }
 }
-

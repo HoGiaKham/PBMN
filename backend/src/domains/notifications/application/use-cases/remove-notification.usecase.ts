@@ -28,4 +28,3 @@ export class RemoveNotificationUseCase {
     return { success: true, message: "Deleted" };
   }
 }
-

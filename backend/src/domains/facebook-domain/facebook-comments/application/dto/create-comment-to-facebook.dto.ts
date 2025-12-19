@@ -17,4 +17,3 @@ export class CreateCommentToFacebookDto {
   @IsNotEmpty()
   accessToken: string; // Facebook page access token
 }
-

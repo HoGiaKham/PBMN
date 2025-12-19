@@ -19,4 +19,3 @@ export class GetCommentsByPostIdUseCase {
     return await this.commentRepository.findByPostId(postId, channelId);
   }
 }
-

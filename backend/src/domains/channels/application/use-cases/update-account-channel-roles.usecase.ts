@@ -120,4 +120,3 @@ export class UpdateAccountChannelRolesUseCase {
     return { updated: updatedEntities.length };
   }
 }
-

@@ -2,13 +2,14 @@ import { HttpService } from "@nestjs/axios";
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Job } from "bullmq";
-import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
+import { AccountUser } from "src/domains/accounts/domain/entities/account-user.entity";
 import { AdChannel } from "src/domains/channels/domain/entities/ad-channel.entity";
 import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
 import { NotificationStatus } from "src/domains/notifications/application/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
 import { ReportAdSpend } from "src/domains/report/domain/entities/report-ad-spend.entity";
-import { WebhookService } from "src/domains/webhook/webhook.service";
+import { GetWebhookLogByIdUseCase } from "src/domains/webhook/application/use-cases/get-webhook-log-by-id.usecase";
+import { UpdateWebhookLogUseCase } from "src/domains/webhook/application/use-cases/update-webhook-log.usecase";
 import { DefaultJob } from "src/interfaces/queue/interfaces/default-job";
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { NotificationPayload } from "src/shared/types/notification.type";
@@ -39,7 +40,6 @@ export class ReportAutomationHandler implements IJobHandler<DefaultJob> {
     private readonly adChannelRepo: Repository<AdChannel>,
     @InjectRepository(ReportAdSpend)
     private readonly reportAdSpendRepo: Repository<ReportAdSpend>,
-    private readonly webhookService: WebhookService,
   ) {}
 
   async handle(_job: Job<DefaultJob>) {

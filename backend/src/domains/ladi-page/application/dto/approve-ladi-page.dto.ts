@@ -6,4 +6,3 @@ export class ApproveLadiPageDto {
   @IsUUID7()
   flowId: string; // ID của flow cần gán cho LadiPage
 }
-

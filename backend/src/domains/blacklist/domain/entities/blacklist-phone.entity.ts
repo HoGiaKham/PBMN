@@ -29,4 +29,3 @@ export class BlacklistPhoneEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "updated_by" })
   updater?: User; // Quan hệ với User cập nhật
 }
-

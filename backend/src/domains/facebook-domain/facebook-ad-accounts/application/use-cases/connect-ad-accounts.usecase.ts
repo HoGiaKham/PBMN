@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { AccountUser } from "src/domains/accounts/entities/account-user.entity";
+import { AccountUser } from "src/domains/accounts/domain/entities/account-user.entity";
 import { AdChannelStatus } from "src/domains/channels/application/shared/types/ad-channel-status.type";
 import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
 import { AccountAdChannel } from "src/domains/channels/domain/entities/account-ad-channel.entity";
@@ -145,4 +145,3 @@ export class ConnectAdAccountsUseCase {
     };
   }
 }
-

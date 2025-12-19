@@ -33,4 +33,3 @@ export class DeleteConfigUseCase {
     return { success: true, message: "Delete successfully" };
   }
 }
-

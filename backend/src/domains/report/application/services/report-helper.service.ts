@@ -47,10 +47,7 @@ export class ReportHelperService {
     return Array.from(channelSet);
   }
 
-  buildDateRange(payload: {
-    fromDate: string;
-    toDate: string;
-  }): {
+  buildDateRange(payload: { fromDate: string; toDate: string }): {
     range: AdSpendReportRangeDto;
     dateList: string[];
     start: Date;
@@ -226,4 +223,3 @@ export class ReportHelperService {
       .getRawMany();
   }
 }
-

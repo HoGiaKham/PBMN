@@ -3,7 +3,10 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
 import { FacebookResponse } from "src/domains/facebook-domain/facebook/types/facebook-response.type";
 import { FacebookAd } from "src/domains/facebook-domain/facebook/types";
-import { FACEBOOK_ADS_FIELDS_DETAILED, FACEBOOK_GRAPH_API_URL } from "src/shared/value-objects/facebook.constants";
+import {
+  FACEBOOK_ADS_FIELDS_DETAILED,
+  FACEBOOK_GRAPH_API_URL,
+} from "src/shared/value-objects/facebook.constants";
 
 /**
  * Use case: Lấy chi tiết nhiều ads theo danh sách IDs
@@ -49,4 +52,3 @@ export class GetDetailAdsUseCase {
     }
   }
 }
-
