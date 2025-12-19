@@ -9,6 +9,7 @@ import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 interface OrderShippingModalProps {
   open: boolean
   orderId: string | null
+  orderNumber: number | null
   configs: IntegrationConfig[]
   loadingConfigs: boolean
   onClose: () => void
@@ -18,6 +19,7 @@ interface OrderShippingModalProps {
 export default function OrderShippingModal({
   open,
   orderId,
+  orderNumber,
   configs,
   loadingConfigs,
   onClose,
@@ -31,10 +33,10 @@ export default function OrderShippingModal({
   // Title mặc định, sẽ được cập nhật trong OrderShipmentForm dựa trên order data
   const title = useMemo(() => {
     if (!orderId) {
-      return "Tạo vận đơn"
+      return `Tạo vận đơn cho đơn hàng - #${orderNumber}`
     }
-    return "Vận đơn"
-  }, [orderId])
+    return `Vận đơn cho đơn hàng - #${orderNumber}`
+  }, [orderId, orderNumber])
 
   if (!orderId) {
     return null

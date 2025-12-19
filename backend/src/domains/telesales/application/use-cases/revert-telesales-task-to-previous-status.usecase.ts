@@ -43,7 +43,7 @@ export class RevertTelesalesTaskToPreviousStatusUseCase {
     private readonly statusRepository: Repository<TelesalesTaskStatusEntity>,
     @InjectQueue(QUEUES.TELESALE)
     private readonly telesaleQueue: Queue,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Back về trạng thái trước đó
@@ -53,6 +53,11 @@ export class RevertTelesalesTaskToPreviousStatusUseCase {
     const task = await this.taskRepository.findById(id);
     if (!task) {
       throw new NotFoundException(`TelesalesTask with id ${id} not found`);
+    }
+
+    // Kiểm tra task có thể được edit hay không
+    if (task.isEditable === false) {
+      throw new BadRequestException("Task này không thể được chỉnh sửa vì đã bị khóa");
     }
 
     // 2. Kiểm tra xem có previousStatusId không

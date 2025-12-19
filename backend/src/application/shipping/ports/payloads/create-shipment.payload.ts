@@ -7,6 +7,7 @@ export interface CreateShipmentPayload<
   TMetadata extends BaseProviderMetadata = BaseProviderMetadata,
 > {
   orderId: string;
+  orderNumber: string;
   items: Array<{
     title: string;
     quantity: number;

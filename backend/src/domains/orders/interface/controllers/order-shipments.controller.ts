@@ -11,6 +11,7 @@ import { CalculateMultipleShippingFeeUseCase } from "../../application/use-cases
 import { CalculateShippingFeeUseCase } from "../../application/use-cases/calculate-shipping-fee.usecase";
 import { CancelShipmentUseCase } from "../../application/use-cases/cancel-shipment.usecase";
 import { CreateOrUpdateShipmentUseCase } from "../../application/use-cases/create-or-update-shipment.usecase";
+import { SendShipmentToProviderUseCase } from "../../application/use-cases/send-shipment-to-provider.usecase";
 import { FindShipmentByIdUseCase } from "../../application/use-cases/find-shipment-by-id.usecase";
 import { FindShipmentsByOrderIdUseCase } from "../../application/use-cases/find-shipments-by-order-id.usecase";
 import { PrintShipmentLabelUseCase } from "../../application/use-cases/print-shipment-label.usecase";
@@ -28,6 +29,7 @@ export class OrderShipmentsController {
     private readonly calculateMultipleShippingFee: CalculateMultipleShippingFeeUseCase,
     private readonly cancelShipment: CancelShipmentUseCase,
     private readonly createOrUpdateShipment: CreateOrUpdateShipmentUseCase,
+    private readonly sendShipmentToProvider: SendShipmentToProviderUseCase,
     private readonly findShipmentById: FindShipmentByIdUseCase,
     private readonly findShipmentsByOrderId: FindShipmentsByOrderIdUseCase,
     private readonly printShipmentLabel: PrintShipmentLabelUseCase,
@@ -35,7 +37,7 @@ export class OrderShipmentsController {
   ) {}
 
   /**
-   * Tạo mới hoặc cập nhật vận đơn
+   * Tạo mới hoặc cập nhật vận đơn (chỉ lưu, không gửi provider)
    * POST /orders/shipments
    * @param userId - ID của người dùng hiện tại
    * @param dto - Dữ liệu vận đơn cần tạo hoặc cập nhật
@@ -47,6 +49,21 @@ export class OrderShipmentsController {
     @Body() dto: CreateOrUpdateShipmentDto,
   ) {
     return this.createOrUpdateShipment.execute(userId, dto);
+  }
+
+  /**
+   * Gửi vận đơn sang provider (chỉ cần orderId)
+   * POST /orders/shipments/send
+   * @param userId - ID của người dùng hiện tại
+   * @param body - Chỉ cần orderId
+   * @returns Vận đơn đã được gửi sang provider
+   */
+  @Post("send")
+  async sendToProvider(
+    @CurrentUserId() userId: string,
+    @Body() body: { orderId: string },
+  ) {
+    return this.sendShipmentToProvider.execute(body.orderId, userId);
   }
 
   /**

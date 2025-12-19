@@ -15,12 +15,14 @@ interface ColumnAssigneeProps {
     newGroupId?: string | null,
     newFlowId?: string | null,
   ) => void
+  disabled?: boolean
 }
 
 function ColumnAssignee({
   task,
   assigneeLoading,
   onAssigneeChange,
+  disabled = false,
 }: ColumnAssigneeProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const { currentUser } = useAuthStore()
@@ -54,11 +56,11 @@ function ColumnAssignee({
   }, [currentFlowId, getGroupsByFlowId])
 
   const canEditAssignee = useMemo(() => {
-    if (!currentUser) {
+    if (!currentUser || disabled) {
       return false
     }
     return true
-  }, [currentUser])
+  }, [currentUser, disabled])
 
   const groupOptions = useMemo(() => {
     return flowGroups.map((group) => ({

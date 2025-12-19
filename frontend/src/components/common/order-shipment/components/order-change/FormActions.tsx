@@ -14,7 +14,14 @@ const FormActions = memo(() => {
   const {
     formState: { errors },
   } = useFormContext<OrderShipmentFormData>()
-  const { onSubmit, onCancel, submitting, order } = useOrderShipmentContext()
+  const {
+    onSubmit,
+    onCancel,
+    onResetToDefault,
+    submitting,
+    hasChanges,
+    order,
+  } = useOrderShipmentContext()
 
   const submitButtonText = useMemo(() => {
     if (submitting) return "Đang xử lý..."
@@ -52,6 +59,16 @@ const FormActions = memo(() => {
 
       {/* Right: Action Buttons */}
       <div className="flex items-center gap-2">
+        {hasChanges && (
+          <button
+            type="button"
+            className="px-3 py-1.5 rounded border border-orange-300 text-[0.775rem] font-medium text-orange-700 hover:bg-orange-50 transition"
+            onClick={onResetToDefault}
+            disabled={submitting}
+          >
+            Quay lại
+          </button>
+        )}
         <button
           type="button"
           className="px-3 py-1.5 rounded border border-line text-[0.775rem] font-medium text-slate-600 hover:bg-slate-50 transition"

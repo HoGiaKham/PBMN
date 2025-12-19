@@ -11,9 +11,10 @@ interface ColumnSchedulerProps {
   task: TelesalesTask
   userSettings?: TelesalesUserSettings | null
   onTaskUpdated?: (task: TelesalesTask) => void
+  disabled?: boolean
 }
 
-function ColumnScheduler({ task, userSettings, onTaskUpdated }: ColumnSchedulerProps) {
+function ColumnScheduler({ task, userSettings, onTaskUpdated, disabled = false }: ColumnSchedulerProps) {
   const [executingSchedulerId, setExecutingSchedulerId] = useState<string | null>(null)
 
   const getStatusLabel = useCallback(
@@ -76,29 +77,36 @@ function ColumnScheduler({ task, userSettings, onTaskUpdated }: ColumnSchedulerP
             const isOrderStatusAction = info.actionType === "order_status"
             const isDisabled = isExecuting || !isTimeAction
             
+            const isActuallyDisabled = isDisabled || disabled
+
             return (
               <button
                 key={idx}
                 type="button"
-                onClick={() => isTimeAction && handleExecuteScheduledAction(info.jobId)}
-                disabled={isDisabled}
+                onClick={() => isTimeAction && !disabled && handleExecuteScheduledAction(info.jobId)}
+                disabled={isActuallyDisabled}
                 className={clsx(
                   "flex items-center gap-2 text-[0.715rem] rounded px-2 py-1",
                   "transition-colors disabled:cursor-not-allowed",
-                  isTimeAction ? "cursor-pointer" : "cursor-default",
+                  isTimeAction && !disabled ? "cursor-pointer" : "cursor-default",
                   "outline-none",
                   // Time action - màu vàng
                   isTimeAction && [
-                    "text-slate-700 bg-yellow-50 border border-yellow-200",
-                    "hover:bg-yellow-100 hover:border-yellow-300",
+                    disabled
+                      ? "text-slate-500 bg-gray-100 border border-gray-200"
+                      : "text-slate-700 bg-yellow-50 border border-yellow-200 hover:bg-yellow-100 hover:border-yellow-300",
                   ],
                   // Order status action - màu xanh
                   isOrderStatusAction && [
-                    "text-slate-700 bg-blue-50 border border-blue-200",
-                    "hover:bg-blue-100 hover:border-blue-300",
+                    disabled
+                      ? "text-slate-500 bg-gray-100 border border-gray-200"
+                      : "text-slate-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 hover:border-blue-300",
                   ],
                 )}
-                title={`Click để thực thi ngay: Chuyển sang "${info.targetStatusLabel}" (Dự kiến: ${formatDate(info.time, "HH:mm dd/MM/yyyy")})`}
+                title={disabled
+                  ? "Task đã bị khóa"
+                  : `Click để thực thi ngay: Chuyển sang "${info.targetStatusLabel}" (Dự kiến: ${formatDate(info.time, "HH:mm dd/MM/yyyy")})`
+                }
               >
                 {info.time &&
                   <div className={clsx(

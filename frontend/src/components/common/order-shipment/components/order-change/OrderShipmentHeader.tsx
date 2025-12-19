@@ -27,6 +27,8 @@ interface OrderShipmentHeaderProps {
   calculatingFee: boolean
   cancelling: boolean
   submitting: boolean
+  sending: boolean
+  hasChanges: boolean
   onCalculateFee: () => void
   onSendShipment: () => void
   onCancelShipment: () => void
@@ -46,6 +48,8 @@ export const OrderShipmentHeader = memo(
     calculatingFee,
     cancelling,
     submitting,
+    sending,
+    hasChanges,
     onCalculateFee,
     onSendShipment,
     onCancelShipment,
@@ -290,9 +294,10 @@ export const OrderShipmentHeader = memo(
                 type="button"
                 className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
                 onClick={onSendShipment}
-                disabled={submitting || cancelling}
+                disabled={sending || cancelling || hasChanges}
+                title={hasChanges ? "Vui lòng cập nhật vận đơn trước khi gửi" : ""}
               >
-                {submitting ? "Đang gửi..." : "Gửi vận đơn"}
+                {sending ? "Đang gửi..." : "Gửi vận đơn"}
               </button>
             )}
 

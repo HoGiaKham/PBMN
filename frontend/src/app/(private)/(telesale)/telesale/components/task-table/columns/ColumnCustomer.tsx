@@ -9,9 +9,10 @@ import type { TelesalesTask, TelesalesTaskMessageMetadata } from "@/features/tel
 interface ColumnCustomerProps {
   task: TelesalesTask
   onOpenCustomerLookup?: (task: TelesalesTask) => void
+  disabled?: boolean
 }
 
-function ColumnCustomer({ task, onOpenCustomerLookup }: ColumnCustomerProps) {
+function ColumnCustomer({ task, onOpenCustomerLookup, disabled = false }: ColumnCustomerProps) {
   const [phoneCopied, setPhoneCopied] = useState(false)
 
   const handleCopyPhone = useCallback(async () => {
@@ -70,9 +71,13 @@ function ColumnCustomer({ task, onOpenCustomerLookup }: ColumnCustomerProps) {
         <button
           type="button"
           tabIndex={-1}
-          onClick={() => onOpenCustomerLookup(task)}
-          className="outline-none absolute top-1 right-1 flex items-center justify-center text-gray-400 hover:text-primary transition-colors p-0.5 z-10"
-          title="Tra cứu khách hàng"
+          onClick={() => !disabled && onOpenCustomerLookup(task)}
+          disabled={disabled}
+          className={disabled
+            ? "outline-none absolute top-1 right-1 flex items-center justify-center text-gray-300 cursor-not-allowed p-0.5 z-10"
+            : "outline-none absolute top-1 right-1 flex items-center justify-center text-gray-400 hover:text-primary transition-colors p-0.5 z-10"
+          }
+          title={disabled ? "Task đã bị khóa" : "Tra cứu khách hàng"}
         >
           <LuSearch size={14} />
         </button>
@@ -89,9 +94,13 @@ function ColumnCustomer({ task, onOpenCustomerLookup }: ColumnCustomerProps) {
         <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={handleCopyPhone}
-            className="text-[0.75rem] text-blue-700 font-semibold hover:text-blue-800 transition-colors flex items-center gap-1"
-            title="Click để copy số điện thoại"
+            onClick={disabled ? undefined : handleCopyPhone}
+            disabled={disabled}
+            className={disabled
+              ? "text-[0.75rem] text-gray-500 font-semibold flex items-center gap-1 cursor-not-allowed"
+              : "text-[0.75rem] text-blue-700 font-semibold hover:text-blue-800 transition-colors flex items-center gap-1"
+            }
+            title={disabled ? "Task đã bị khóa" : "Click để copy số điện thoại"}
           >
             {task.phone || "-"}
             <MdContentCopy size={13} className={phoneCopied ? "text-green-800" : ""} />

@@ -19,27 +19,32 @@ export class CreateOrderUseCase {
       throw new Error("GHN shopId is required in providerMetadata");
     }
 
-    const payload = CreateOrderMapper.toGHN(input);
+    try {
+      const payload = CreateOrderMapper.toGHN({ ...input });
 
-    const response = await this.client.post(
-      GHN_API_ENDPOINTS.CREATE_ORDER,
-      payload,
-      input.providerMetadata,
-    );
+      const response = await this.client.post(
+        GHN_API_ENDPOINTS.CREATE_ORDER,
+        payload,
+        input.providerMetadata,
+      );
 
-    // Map response từ GHN sang ShipmentResult
-    if (response.code === 200 && response.data?.order_code) {
-      return {
-        trackingCode: response.data.order_code,
-        fee: response.data.total_fee,
-        raw: response,
-      };
+      // Map response từ GHN sang ShipmentResult
+      if (response.code === 200 && response.data?.order_code) {
+        return {
+          trackingCode: response.data.order_code,
+          fee: response.data.total_fee,
+          raw: response,
+        };
+      }
+
+      throw new Error(
+        response.message ||
+        response.code_message ||
+        "Failed to create shipment in GHN",
+      );
+    } catch (error) {
+      console.error("error", error);
+      throw error;
     }
-
-    throw new Error(
-      response.message ||
-      response.code_message ||
-      "Failed to create shipment in GHN",
-    );
   }
 }

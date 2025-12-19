@@ -37,7 +37,11 @@ export interface OrderShipmentContextValue {
 
   // Submit
   submitting: boolean
+  sending: boolean
+  hasChanges: boolean
   onSubmit: () => Promise<void>
+  onSendToProvider: () => Promise<void>
+  onResetToDefault: () => void
   onCancel: () => void
 
   // Cancel Shipment

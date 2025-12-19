@@ -1,25 +1,22 @@
-import { Injectable, Inject } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource } from "typeorm";
-import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
-import {
-  ShippingMethod,
-  OrderStatus,
-  ShipmentStatus,
-  ShippingProvider,
-  ShipmentHistorySource,
-} from "src/shared/enums/order.enums";
-import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
-import { OrderShipmentItemEntity } from "../../domain/entities/order-shipment-item.entity";
-import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment-history.entity";
-import { OrderEntity } from "../../domain/entities/order.entity";
 import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
+import {
+  OrderStatus,
+  ShipmentHistorySource,
+  ShipmentStatus,
+  ShippingMethod,
+  ShippingProvider,
+} from "src/shared/enums/order.enums";
+import { DataSource } from "typeorm";
+import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment-history.entity";
+import { OrderShipmentItemEntity } from "../../domain/entities/order-shipment-item.entity";
+import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
+import { OrderEntity } from "../../domain/entities/order.entity";
 import { CreateOrUpdateShipmentDto } from "../dto/create-or-update-shipment.dto";
-import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
 import {
   ShipmentHistoryAction,
-  ShipmentHistoryLogMessage,
-  formatShipmentHistoryMessage,
+  ShipmentHistoryLogMessage
 } from "../utils/shipment-history-log-messages.utils";
 
 /**
@@ -32,37 +29,9 @@ export class CreateOrUpdateShipmentUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-    @Inject(ShippingProviderFactory)
-    private readonly shippingFactory: ShippingProviderFactory,
-  ) {}
+  ) { }
 
-  /**
-   * Map CreateOrUpdateShipmentDto sang CreateShipmentPayload
-   */
-  private mapDtoToPayload(
-    dto: CreateOrUpdateShipmentDto,
-  ): CreateShipmentPayload {
-    return {
-      orderId: dto.orderId,
-      items: dto.items,
-      customer: dto.customer,
-      pick: dto.pick,
-      codAmount: dto.codAmount,
-      codFailedAmount: dto.codFailedAmount,
-      isFreeShip: dto.isFreeShip,
-      transport: dto.transport,
-      pickOption: dto.pickOption,
-      pickDate: dto.pickDate,
-      note: dto.note,
-      providerMetadata: dto.providerMetadata,
-      configId: dto.configId,
-    };
-  }
-
-  async execute(
-    userId: string,
-    dto: CreateOrUpdateShipmentDto,
-  ): Promise<OrderShipmentEntity> {
+  async execute(userId: string, dto: CreateOrUpdateShipmentDto): Promise<OrderShipmentEntity> {
     return this.dataSource.transaction(async (manager) => {
       const orderRepo = manager.getRepository(OrderEntity);
       const shipmentRepo = manager.getRepository(OrderShipmentEntity);
@@ -124,35 +93,17 @@ export class CreateOrUpdateShipmentUseCase {
         //   }
       }
 
-      // 4. Map DTO to Payload (for future use when sending to provider)
-      // const payload = this.mapDtoToPayload(dto);
-
-      // 5. Send to provider if flag is set (skip cho INTERNAL)
-      let shipmentResult: { trackingCode: string; fee?: number } | null = null;
+      // 4. Create or update shipment entity (KHÔNG gửi sang provider ở đây)
+      // Việc gửi sang provider sẽ được xử lý bởi SendShipmentToProviderUseCase riêng
       let finalStatus = ShipmentStatus.DRAFT;
-
-      if (dto.isSendProvider && dto.provider !== ShippingProvider.INTERNAL) {
-        const shippingProvider = this.shippingFactory.getProviderByEnum(
-          dto.provider,
-        );
-        if (!shippingProvider) {
-          throw new Error(`Shipping provider ${dto.provider} is not available`);
-        }
-        const payload = this.mapDtoToPayload(dto);
-        shipmentResult = await shippingProvider.createShipment(payload);
+      if (dto.provider === ShippingProvider.INTERNAL) {
         finalStatus = ShipmentStatus.PENDING;
-      } else if (dto.provider === ShippingProvider.INTERNAL) {
-        // INTERNAL không cần gửi sang provider, status mặc định là DRAFT
-        finalStatus = ShipmentStatus.DRAFT;
       }
 
-      // 6. Create or update shipment entity
+      // 5. Create or update shipment entity
       const shipmentData = {
         orderId: dto.orderId,
-        trackingNumber:
-          shipmentResult?.trackingCode ||
-          existingShipment?.trackingNumber ||
-          undefined,
+        trackingNumber: existingShipment?.trackingNumber || undefined,
         shippingProvider: dto.provider,
         shippingMethod: dto.shippingMethod || ShippingMethod.STANDARD,
         status: finalStatus,
@@ -163,6 +114,12 @@ export class CreateOrUpdateShipmentUseCase {
           configId: dto.configId || undefined,
           configName: config?.name || undefined,
           shopId: dto.providerMetadata?.shopId,
+          codAmount: dto.codAmount,
+          codFailedAmount: dto.codFailedAmount,
+          isFreeShip: dto.isFreeShip,
+          transport: dto.transport,
+          pickOption: dto.pickOption,
+          pickDate: dto.pickDate,
         },
         needCheck: false,
       };
@@ -214,30 +171,10 @@ export class CreateOrUpdateShipmentUseCase {
       await shipmentItemRepo.save(shipmentItemsToCreate);
 
       // 8. Create history entry
-      const action = isUpdate
-        ? ShipmentHistoryAction.UPDATED
-        : ShipmentHistoryAction.CREATED;
-      let description: string;
-
-      if (dto.isSendProvider && shipmentResult?.trackingCode) {
-        description = isUpdate
-          ? formatShipmentHistoryMessage(
-              ShipmentHistoryLogMessage.SHIPMENT_UPDATED_AND_SENT,
-              {
-                trackingCode: shipmentResult.trackingCode,
-              },
-            )
-          : formatShipmentHistoryMessage(
-              ShipmentHistoryLogMessage.SHIPMENT_CREATED_AND_SENT,
-              {
-                trackingCode: shipmentResult.trackingCode,
-              },
-            );
-      } else {
-        description = isUpdate
-          ? ShipmentHistoryLogMessage.SHIPMENT_UPDATED_DRAFT
-          : ShipmentHistoryLogMessage.SHIPMENT_CREATED_DRAFT;
-      }
+      const action = isUpdate ? ShipmentHistoryAction.UPDATED : ShipmentHistoryAction.CREATED;
+      const description = isUpdate
+        ? ShipmentHistoryLogMessage.SHIPMENT_UPDATED_DRAFT
+        : ShipmentHistoryLogMessage.SHIPMENT_CREATED_DRAFT;
 
       const historyEntry = historyRepo.create({
         shipmentId: shipment.id,
@@ -246,37 +183,22 @@ export class CreateOrUpdateShipmentUseCase {
         newStatus: finalStatus,
         description,
         changes: {
-          trackingNumber:
-            shipmentResult?.trackingCode || existingShipment?.trackingNumber,
+          trackingNumber: existingShipment?.trackingNumber,
           provider: dto.provider,
           configId: dto.configId,
           shopId: dto.providerMetadata?.shopId,
-          fee: shipmentResult?.fee,
-          isSendProvider: dto.isSendProvider,
           itemsCount: dto.items.length,
         },
         source: ShipmentHistorySource.INTERNAL,
       });
+
       await historyRepo.save(historyEntry);
 
-      // 9. Update order's currentShipmentId and status (CHỈ update status, KHÔNG update order items)
-      const orderUpdates: any = {
+      // 9. Update order's currentShipmentId (CHỈ update currentShipmentId, KHÔNG update order status)
+      // Order status sẽ được update khi gửi sang provider
+      await orderRepo.update(dto.orderId, {
         currentShipmentId: shipment.id,
-        orderStatus: OrderStatus.CONFIRMED, // trả về trạng thái confirm gốc
-      };
-
-      if (dto.isSendProvider) {
-        // Nếu gửi sang provider, update order status
-        // Khi order status là CONFIRMED hoặc CANCELLED → chuyển sang PENDING_SHIPMENT
-        if (
-          order.orderStatus === OrderStatus.CONFIRMED ||
-          order.orderStatus === OrderStatus.CANCELLED
-        ) {
-          orderUpdates.orderStatus = OrderStatus.PENDING_SHIPMENT;
-        }
-      }
-
-      await orderRepo.update(dto.orderId, orderUpdates);
+      });
 
       // 10. Return shipment with items
       const shipmentWithItems = await shipmentRepo.findOne({

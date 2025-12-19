@@ -9,9 +9,10 @@ interface ColumnStatusProps {
   task: TelesalesTask
   onOpenLogsModal: (taskId: string) => void
   onTaskUpdated?: (task: TelesalesTask) => void
+  disabled?: boolean
 }
 
-function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated }: ColumnStatusProps) {
+function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }: ColumnStatusProps) {
   const [isReverting, setIsReverting] = useState(false)
 
   const handleRevertToPreviousStatus = useCallback(async () => {
@@ -65,14 +66,22 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated }: ColumnStatusProp
             type="button"
             onClick={(e) => {
               e.stopPropagation()
-              handleRevertToPreviousStatus()
+              if (!disabled) {
+                handleRevertToPreviousStatus()
+              }
             }}
-            disabled={isReverting}
+            disabled={isReverting || disabled}
             className={clsx(
-              "inline-flex items-center gap-1 text-[0.7rem] font-semibold text-blue-700 hover:text-blue-800 transition-colors",
-              "disabled:opacity-50 disabled:cursor-not-allowed",
+              "inline-flex items-center gap-1 text-[0.7rem] font-semibold transition-colors",
+              disabled
+                ? "text-gray-400 cursor-not-allowed"
+                : "text-blue-700 hover:text-blue-800",
+              "disabled:cursor-not-allowed",
             )}
-            title={`Quay lại trạng thái: ${task.previousStatus?.label || task.previousStatusId}`}
+            title={disabled
+              ? "Task đã bị khóa"
+              : `Quay lại trạng thái: ${task.previousStatus?.label || task.previousStatusId}`
+            }
           >
             <MdUndo size={12} />
             {isReverting ? "Đang xử lý..." : "Quay lại"}
@@ -84,10 +93,16 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated }: ColumnStatusProp
           type="button"
           onClick={(e) => {
             e.stopPropagation()
-            onOpenLogsModal(task.id)
+            if (!disabled) {
+              onOpenLogsModal(task.id)
+            }
           }}
-          className="outline-none flex items-center justify-center text-gray-400 hover:text-primary transition-colors p-0.5"
-          title="Xem lịch sử xử lý"
+          disabled={disabled}
+          className={disabled
+            ? "outline-none flex items-center justify-center text-gray-300 cursor-not-allowed p-0.5"
+            : "outline-none flex items-center justify-center text-gray-400 hover:text-primary transition-colors p-0.5"
+          }
+          title={disabled ? "Task đã bị khóa" : "Xem lịch sử xử lý"}
         >
           <MdSchedule size={14} />
         </button>

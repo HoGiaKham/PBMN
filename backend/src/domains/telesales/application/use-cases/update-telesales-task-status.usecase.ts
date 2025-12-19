@@ -77,6 +77,11 @@ export class UpdateTelesalesTaskStatusUseCase {
       throw new NotFoundException(`TelesalesTask with id ${id} not found`);
     }
 
+    // Kiểm tra task có thể được edit hay không
+    if (task.isEditable === false) {
+      throw new BadRequestException("Task này không thể được chỉnh sửa vì đã bị khóa");
+    }
+
     // Tìm cấu hình luồng quy trình xử lý phù hợp
     const activity = await this.activityRepository.findById(dto.activityId);
     if (!activity) {

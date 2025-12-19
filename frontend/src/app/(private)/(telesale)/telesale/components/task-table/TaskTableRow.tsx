@@ -59,6 +59,7 @@ function TaskTableRow({
   actionUpdating,
 }: TaskTableRowProps) {
   const { userSettings } = useTelesalesUserSettings()
+  const isEditable = task.isEditable !== false // Default true nếu không có
 
   return (
     <tr
@@ -69,28 +70,48 @@ function TaskTableRow({
       )}
     >
       <ColumnIndex index={index} />
-      <ColumnCheckbox isSelected={isSelected} onToggleSelect={() => onToggleSelect(task.id)} />
-      <ColumnOrder task={task} onOpenOrderModal={onOpenOrderModal} />
-      <ColumnCustomer task={task} onOpenCustomerLookup={onOpenCustomerLookup} />
+      <ColumnCheckbox
+        isSelected={isSelected}
+        onToggleSelect={() => onToggleSelect(task.id)}
+        disabled={!isEditable}
+      />
+      <ColumnOrder task={task} onOpenOrderModal={onOpenOrderModal} disabled={!isEditable} />
+      <ColumnCustomer
+        task={task}
+        onOpenCustomerLookup={onOpenCustomerLookup}
+        disabled={!isEditable}
+      />
       <ColumnMessage task={task} />
       <ColumnAssignee
         task={task}
         assigneeLoading={assigneeLoading}
         onAssigneeChange={onAssigneeChange}
+        disabled={!isEditable}
       />
       <ColumnStatus
         task={task}
         onOpenLogsModal={onOpenLogsModal}
         onTaskUpdated={onTaskUpdated}
+        disabled={!isEditable}
       />
       <ColumnAction
         task={task}
         activityOptions={activityOptions}
         actionUpdating={actionUpdating}
         onActionChange={onActionChange}
+        disabled={!isEditable}
       />
-      <ColumnScheduler task={task} userSettings={userSettings} onTaskUpdated={onTaskUpdated} />
-      <ColumnNotes task={task} onOpenNotesModal={onOpenNotesModal} />
+      <ColumnScheduler
+        task={task}
+        userSettings={userSettings}
+        onTaskUpdated={onTaskUpdated}
+        disabled={!isEditable}
+      />
+      <ColumnNotes
+        task={task}
+        onOpenNotesModal={onOpenNotesModal}
+        disabled={!isEditable}
+      />
       <ColumnOrderStatus orderStatus={task.order?.orderStatus} />
       <ColumnOrderItems items={task.order?.items} />
       <ColumnSource

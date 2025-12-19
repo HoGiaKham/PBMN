@@ -246,7 +246,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoinAndSelect("task.order", "order")
       .leftJoinAndSelect("order.items", "orderItems")
       .leftJoin("task.flow", "flow")
-      .addSelect(["flow.id", "flow.name"]);
+      .addSelect(["flow.id", "flow.name", "flow.sourceCode"]);
 
     // Apply order by - phải apply trước skip/take
     // LUÔN LUÔN order theo isPendingInteraction trước (ưu tiên task chưa tương tác)

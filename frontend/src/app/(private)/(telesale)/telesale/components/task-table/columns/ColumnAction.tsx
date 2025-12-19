@@ -8,6 +8,7 @@ interface ColumnActionProps {
   activityOptions: ActivityByStatus[]
   actionUpdating: boolean
   onActionChange: (task: TelesalesTask, activityId?: string | null) => void
+  disabled?: boolean
 }
 
 function ColumnAction({
@@ -15,6 +16,7 @@ function ColumnAction({
   activityOptions,
   actionUpdating,
   onActionChange,
+  disabled = false,
 }: ColumnActionProps) {
   const actionPlaceholder = task.action?.label || "Chọn hành động"
 
@@ -25,10 +27,10 @@ function ColumnAction({
         value={task.actionId ?? null}
         getLabel={(opt) => opt.action?.label ?? ""}
         getValue={(opt) => opt.id}
-        onChange={(opt) => onActionChange(task, opt?.id)}
+        onChange={(opt) => !disabled && onActionChange(task, opt?.id)}
         placeholder={activityOptions.length === 0 ? "Không có hành động" : actionPlaceholder}
         searchable={false}
-        disabled={actionUpdating || activityOptions.length === 0}
+        disabled={disabled || actionUpdating || activityOptions.length === 0}
         buttonClassName="!py-1 !px-2 !min-h-[28px] !h-auto"
         labelTextClassName="!text-[0.775rem]"
         dropdownClassName="!w-auto !min-w-[250px]"

@@ -9,9 +9,10 @@ interface ColumnNotesContentProps {
     username?: string
   }> | null
   onOpen: () => void
+  disabled?: boolean
 }
 
-function ColumnNotesContent({ notes, onOpen }: ColumnNotesContentProps) {
+function ColumnNotesContent({ notes, onOpen, disabled = false }: ColumnNotesContentProps) {
   const latestNote = useMemo(() => {
     if (!notes || notes.length === 0) return ""
     const sorted = [...notes].sort(
@@ -24,22 +25,26 @@ function ColumnNotesContent({ notes, onOpen }: ColumnNotesContentProps) {
     <div className="p-0 h-full">
       <div
         role="button"
-        tabIndex={0}
-        onClick={onOpen}
+        tabIndex={disabled ? -1 : 0}
+        onClick={() => !disabled && onOpen()}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
+          if (!disabled && (e.key === "Enter" || e.key === " ")) {
             e.preventDefault()
             onOpen()
           }
         }}
-        className="cursor-pointer"
+        className={disabled ? "cursor-not-allowed" : "cursor-pointer"}
       >
         <textarea
           readOnly
           value={latestNote}
           rows={2}
           placeholder="Chưa có ghi chú"
-          className="w-full bg-gray-50 border border-gray-200 rounded text-xs text-gray-700 px-2 py-1.5 resize-none focus:outline-none cursor-pointer"
+          disabled={disabled}
+          className={disabled
+            ? "w-full bg-gray-100 border border-gray-200 rounded text-xs text-gray-500 px-2 py-1.5 resize-none focus:outline-none cursor-not-allowed"
+            : "w-full bg-gray-50 border border-gray-200 rounded text-xs text-gray-700 px-2 py-1.5 resize-none focus:outline-none cursor-pointer"
+          }
         />
       </div>
     </div>

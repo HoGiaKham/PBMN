@@ -49,6 +49,7 @@ export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {
   flow?: {
     id: string
     name: string
+    sourceCode?: string
   } | null
   adsUserId?: string | null
   adsUser?: User | null
@@ -60,6 +61,7 @@ export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {
   action?: TelesalesTaskAction | null
   isPendingInteraction?: boolean
   isComplete?: boolean
+  isEditable?: boolean
   sourceType?: TelesalesTaskSourceType | null
   metadata?: TelesalesTaskMessageMetadata | null
   notes?: Array<{

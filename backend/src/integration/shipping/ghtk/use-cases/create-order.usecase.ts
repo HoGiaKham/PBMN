@@ -53,9 +53,8 @@ export class CreateOrderUseCase {
       throw new Error("Config ID is required");
     }
 
-    const integrationConfig = await this.integrationConfigRepository.findById(
-      input.configId,
-    );
+    const integrationConfig = await this.integrationConfigRepository.findById(input.configId);
+    
     if (!integrationConfig) {
       throw new Error(`Integration config with id ${input.configId} not found`);
     }

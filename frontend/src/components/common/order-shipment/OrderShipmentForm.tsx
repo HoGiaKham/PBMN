@@ -1,12 +1,13 @@
 "use client"
 
-import { memo, useMemo, useCallback } from "react"
+import { memo, useMemo, useCallback, useEffect } from "react"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { FormProvider } from "react-hook-form"
 import { getOrderById, OrderStatus } from "@/features/orders"
 import { showToast } from "@/components/common/ToastMessage"
 import { OrderShipmentProvider } from "./context/OrderShipmentContext"
 import { useOrderShipmentForm } from "./hooks/useOrderShipmentForm"
+import { useOrderShipmentSubmit } from "./hooks/useOrderShipmentSubmit"
 import OrderSummarySection from "./components/order-default/OrderSummarySection"
 import CustomerDisplaySection from "./components/order-default/CustomerDisplaySection"
 import CustomerInfoSection from "./components/order-change/CustomerInfoSection"
@@ -115,14 +116,31 @@ const OrderShipmentForm = memo(
       calculatingFee,
       feeResult,
       handleCalculateFee,
-      handleFormSubmit,
       handleCancelShipment,
-      submitting,
       cancelling,
       isCreateMode,
       isUpdateMode,
       isInitializing,
     } = useOrderShipmentForm(order || null, configs, wrappedCallback)
+
+    // Submit hook (xử lý submit và track changes)
+    const {
+      submitting,
+      sending,
+      hasChanges,
+      setDefaultSchema,
+      resetToDefault,
+      handleSubmit,
+      handleSendToProvider,
+    } = useOrderShipmentSubmit(form, order || null, selectedConfig)
+
+    // Set default schema sau khi form được initialize
+    useEffect(() => {
+      if (!isInitializing && form.formState.isDirty === false) {
+        const currentValues = form.getValues()
+        setDefaultSchema(currentValues)
+      }
+    }, [isInitializing, form, setDefaultSchema])
 
     // Handle submit (chỉ update, không gửi vận đơn)
     const onSubmit = useCallback(async () => {
@@ -143,46 +161,22 @@ const OrderShipmentForm = memo(
       }
 
       try {
-        // Gọi handleFormSubmit với forceSendProvider = false (chỉ update)
-        await form.handleSubmit((data) => handleFormSubmit(data, false))()
+        await form.handleSubmit(handleSubmit)()
+        await wrappedCallback()
       } catch (error) {
         console.error("=== SUBMIT ERROR ===", error)
       }
-    }, [form, handleFormSubmit])
+    }, [form, handleSubmit, wrappedCallback])
 
-    // Handle send shipment (vừa update vừa gửi vận đơn)
+    // Handle send shipment (chỉ gửi, không update)
     const handleSendShipment = useCallback(async () => {
-      const errors = form.formState.errors
-      if (Object.keys(errors).length > 0) {
-        console.error("=== VALIDATION ERRORS ===", errors)
-
-        // Show validation errors
-        const firstError = Object.values(errors)[0]
-        const errorMessage = firstError?.message || "Vui lòng kiểm tra lại thông tin"
-
-        showToast({
-          status: "failed",
-          title: "Thiếu thông tin",
-          content: String(errorMessage),
-        })
-        return
-      }
-
       try {
-        // Gọi handleFormSubmit với forceSendProvider = true (vừa update vừa gửi vận đơn)
-        await form.handleSubmit((data) => handleFormSubmit(data, true))()
-      } catch (error: any) {
-        // handleFormSubmit đã show toast rồi, nhưng nếu error không có message thì show generic message
-        if (!error?.message && !error?.response?.data?.message) {
-          showToast({
-            status: "failed",
-            title: "Gửi vận đơn thất bại",
-            content: "Đã có lỗi xảy ra khi gửi vận đơn. Vui lòng thử lại.",
-          })
-        }
-        // Nếu đã có message thì handleFormSubmit đã show toast rồi, không cần show lại
+        await handleSendToProvider()
+        await wrappedCallback()
+      } catch (error) {
+        console.error("=== SEND ERROR ===", error)
       }
-    }, [form, handleFormSubmit])
+    }, [handleSendToProvider, wrappedCallback])
 
     // Handle calculate fee with validation
     const onCalculateFee = useCallback(async () => {
@@ -219,7 +213,11 @@ const OrderShipmentForm = memo(
         feeResult,
         onCalculateFee,
         submitting,
+        sending,
+        hasChanges,
         onSubmit,
+        onSendToProvider: handleSendShipment,
+        onResetToDefault: resetToDefault,
         onCancel,
         onCancelShipment: handleCancelShipment,
         cancelling,
@@ -242,7 +240,11 @@ const OrderShipmentForm = memo(
         feeResult,
         onCalculateFee,
         submitting,
+        sending,
+        hasChanges,
         onSubmit,
+        handleSendShipment,
+        resetToDefault,
         onCancel,
         handleCancelShipment,
         cancelling,
@@ -296,6 +298,8 @@ const OrderShipmentForm = memo(
               calculatingFee={calculatingFee}
               cancelling={cancelling}
               submitting={submitting}
+              sending={sending}
+              hasChanges={hasChanges}
               onCalculateFee={onCalculateFee}
               onSendShipment={handleSendShipment}
               onCancelShipment={handleCancelShipment}

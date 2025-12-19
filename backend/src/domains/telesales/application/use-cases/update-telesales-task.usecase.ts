@@ -1,4 +1,4 @@
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { ensurePhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
 import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import {
@@ -18,7 +18,7 @@ export class UpdateTelesalesTaskUseCase {
     private readonly taskRepository: ITelesalesTaskRepository,
     @Inject(TelesalesTaskLogRepositoryToken)
     private readonly logRepository: ITelesalesTaskLogRepository,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Cập nhật task
@@ -31,6 +31,11 @@ export class UpdateTelesalesTaskUseCase {
     const task = await this.taskRepository.findById(id);
     if (!task) {
       throw new NotFoundException(`TelesalesTask with id ${id} not found`);
+    }
+
+    // Kiểm tra task có thể được edit hay không
+    if (task.isEditable === false) {
+      throw new BadRequestException("Task này không thể được chỉnh sửa vì đã bị khóa");
     }
 
     // PhoneNumberVariants đã là array format

@@ -14,10 +14,7 @@ export class CreateOrderMapper {
     const toWardCode = input.customer.providerWardId;
 
     // Tính tổng kích thước từ items hoặc dùng default
-    const totalWeight = input.items.reduce(
-      (sum, item) => sum + (item.weight || 0) * item.quantity,
-      0,
-    );
+    const totalWeight = input.items.reduce((sum, item) => sum + (item.weight || 0) * item.quantity, 0);
     const firstItem = input.items[0];
 
     return {
@@ -32,17 +29,17 @@ export class CreateOrderMapper {
       to_district_id: toDistrictId,
       cod_amount: input.codAmount,
       cod_failed_amount: input.codFailedAmount,
-      weight: totalWeight,
-      length: firstItem.length,
-      width: firstItem.width,
-      height: firstItem.height,
+      weight: Math.floor(totalWeight),
+      length: Math.floor(firstItem.length || 0),
+      width: Math.floor(firstItem.width || 0),
+      height: Math.floor(firstItem.height || 0),
       items: input.items.map((item) => ({
         name: item.title,
-        quantity: item.quantity,
-        weight: item.weight,
-        length: item.length,
-        width: item.width,
-        height: item.height,
+        quantity: Math.floor(item.quantity),
+        weight: Math.floor(item.weight || 0),
+        length: Math.floor(item.length || 0),
+        width: Math.floor(item.width || 0),
+        height: Math.floor(item.height || 0),
         code: item.sku,
       })),
     };

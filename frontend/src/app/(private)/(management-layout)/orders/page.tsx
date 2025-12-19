@@ -21,9 +21,7 @@ import {
   type GetOrderStatisticsParams,
   type Order,
   type OrderStatisticsItem,
-  type PrintShipmentLabelDto,
-  updateOrderStatus,
-  updateShipmentStatus,
+  type PrintShipmentLabelDto
 } from "@/features/orders"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import { useTablePagination } from "@/hooks/useTablePagination"
@@ -39,21 +37,20 @@ import {
   ShippingProviderNameMap,
 } from "@/lib/shared/enums"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { ImPrinter } from "react-icons/im"
 import {
   LuColumns3 as Columns3,
-  LuChevronRight,
+  LuHistory,
   LuLoader,
   LuTruck,
   LuRotateCcw as RotateCcw,
-  LuTrash2 as Trash2,
-  LuHistory,
+  LuTrash2 as Trash2
 } from "react-icons/lu"
-import OrderShippingModal from "./components/OrderShippingModal"
 import OrderHistoryModal from "./components/OrderHistoryModal"
+import OrderShippingModal from "./components/OrderShippingModal"
 
 // StatusDropdownCell Component - Simple display only
 interface StatusDropdownCellProps {
@@ -157,6 +154,7 @@ export default function OrdersPage() {
   const { sidebarCollapsed } = useTheme()
   const [isShippingModalOpen, setIsShippingModalOpen] = useState(false)
   const [shippingOrderId, setShippingOrderId] = useState<string | null>(null)
+  const [orderNumber, setOrderNumber] = useState<number | null>(null)
   const [shippingConfigs, setShippingConfigs] = useState<IntegrationConfig[]>([])
   const [shippingConfigsLoading, setShippingConfigsLoading] = useState(false)
 
@@ -288,6 +286,7 @@ export default function OrdersPage() {
 
   const openShippingModal = useCallback(async (order: Order) => {
     setShippingOrderId(order.id)
+    setOrderNumber(order.orderNumber)
     setIsShippingModalOpen(true)
     setShippingConfigsLoading(true)
     try {
@@ -506,6 +505,7 @@ export default function OrdersPage() {
       <OrderShippingModal
         open={isShippingModalOpen}
         orderId={shippingOrderId}
+        orderNumber={orderNumber}
         configs={shippingConfigs}
         loadingConfigs={shippingConfigsLoading}
         onClose={closeShippingModal}
