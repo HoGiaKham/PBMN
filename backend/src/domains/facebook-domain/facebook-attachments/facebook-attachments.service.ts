@@ -120,9 +120,6 @@ export class FacebookAttachmentsService {
         { "Content-Type": file.mimetype },
       );
 
-      this.logger.log(
-        `Uploaded to MinIO: ${file.originalname} → ${minioBucket}/${minioKey}`,
-      );
     } catch (error) {
       this.logger.error(
         `Failed to upload to MinIO: ${file.originalname}`,
@@ -173,9 +170,6 @@ export class FacebookAttachmentsService {
 
         attachmentId = response.data.attachment_id;
 
-        this.logger.log(
-          `Uploaded to Facebook: ${file.originalname} → attachment_id: ${attachmentId}`,
-        );
       } catch (error) {
         this.logger.error(
           `Failed to upload attachment to Facebook: ${file.originalname}`,
@@ -209,10 +203,6 @@ export class FacebookAttachmentsService {
       } as Partial<UploadFile>);
 
       const savedEntity = await this.uploadFileRepo.save(uploadEntity);
-
-      this.logger.log(
-        `Saved metadata: ${file.originalname} (DB: ${savedEntity.id}, FB: ${attachmentId})`,
-      );
 
       // Return metadata - frontend sẽ construct URL từ bucket + relativePath
       return {
@@ -406,9 +396,6 @@ export class FacebookAttachmentsService {
       attachments: any[];
     }>(cacheKey);
     if (cached) {
-      this.logger.debug(
-        `Get attachments metadata from cache for messageId: ${messageId}`,
-      );
       return cached;
     }
 

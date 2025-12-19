@@ -6,10 +6,9 @@ import {
   mergePhoneNumberVariants,
   PhoneNumberVariants,
 } from "src/common/helper/handle-phone-number.helper";
+import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
 import { GetChannelByProviderIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-provider-id.usecase";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
-import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
-import { IConversationRepository } from "src/domains/conversation/domain/repositories/conversation.repository.interface";
 import { CreateOrUpdateCommentFromWebhookUseCase } from "src/domains/facebook-domain/facebook-comments/application/use-cases/create-or-update-comment-from-webhook.usecase";
 import { GetCommentByCommentIdUseCase } from "src/domains/facebook-domain/facebook-comments/application/use-cases/get-comment-by-comment-id.usecase";
 import { GetConversationByPsidUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/get-conversation-by-psid.usecase";
@@ -20,8 +19,7 @@ import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.produc
 import { NotificationGateway } from "src/interfaces/websocket/gateways/notification.gateway";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 import {
-  ConversationRepositoryToken,
-  MessageRepositoryToken,
+  MessageRepositoryToken
 } from "src/shared/tokens/di.tokens";
 import { FACEBOOK_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IFacebookActionExecutor } from "./facebook-action-executor.interface";
@@ -34,8 +32,6 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
   constructor(
     private readonly notificationGateway: NotificationGateway,
     private readonly getChannelByProviderIdUseCase: GetChannelByProviderIdUseCase,
-    @Inject(ConversationRepositoryToken)
-    private readonly conversationRepository: IConversationRepository,
     @Inject(MessageRepositoryToken)
     private readonly messageRepository: IMessageRepository,
     private readonly getConversationByPsidUseCase: GetConversationByPsidUseCase,
@@ -210,7 +206,7 @@ export class FacebookCommentExecutor implements IFacebookActionExecutor {
       const updatedConversation = await this.upsertConversationUseCase.execute({
         conversationId: conversationId,
         psid: validPsid,
-        userName: fromName,
+        userName: direction === "inbound" ? fromName : undefined,
         snippet: message ?? "",
         unreadCount: direction === "inbound" ? 1 : 0,
         direction: direction,
