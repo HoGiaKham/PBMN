@@ -9,6 +9,7 @@ export interface ILadiPageRepository {
     flowId?: string;
     approved?: boolean;
     needApprove?: boolean;
+    userId?: string;
     page?: number;
     limit?: number;
   }): Promise<{
@@ -26,6 +27,6 @@ export interface ILadiPageRepository {
 
   delete(id: string): Promise<void>;
 
-  approve(id: string): Promise<LadiPageEntity>;
+  approve(id: string, flowId: string, approvedBy: string): Promise<LadiPageEntity>;
 }
 

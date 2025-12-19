@@ -38,6 +38,7 @@ export const JOBS = {
   TELESALE_SCHEDULED_ACTION: "telesale_scheduled_action", // Job chạy scheduled action sau khi task telesale được chuyển trạng thái
   TELESALE_TASK_UPDATE_BY_ORDER: "telesale_task_update_by_order", // Job update task telesale khi có order được tạo/cập nhật
   TELESALE_TASK_CONVERSION_ORDER: "telesale_task_conversion_order", // Job xử lý conversion order khi order được confirm
+  NOTIFICATION_BY_PERMISSION: "notification_by_permission", // Job gửi thông báo đến users có permission cụ thể
 } as const;
 // Jobs trong queue
 

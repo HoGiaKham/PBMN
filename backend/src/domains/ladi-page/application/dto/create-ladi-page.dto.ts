@@ -1,13 +1,14 @@
-import { IsString, IsOptional, IsBoolean, IsUrl, IsUUID } from "class-validator";
+import { IsBoolean, IsOptional, IsString, IsUrl } from "class-validator";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 
 export class CreateLadiPageDto {
   @IsString()
   @IsUrl()
   link: string; // Link của trang LadiPage
 
-  @IsString()
-  @IsUUID()
-  flowId: string; // ID của flow mà link này thuộc về
+  @IsOptional()
+  @IsUUID7()
+  flowId?: string; // ID của flow mà link này thuộc về (optional)
 
   @IsOptional()
   @IsString()

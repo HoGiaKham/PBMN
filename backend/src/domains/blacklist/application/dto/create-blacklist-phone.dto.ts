@@ -1,4 +1,5 @@
-import { IsString, IsOptional, IsUUID, Matches } from "class-validator";
+import { IsOptional, IsString, Matches } from "class-validator";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 
 export class CreateBlacklistPhoneDto {
   @IsString()
@@ -8,7 +9,7 @@ export class CreateBlacklistPhoneDto {
   phone: string; // Số điện thoại bị blacklist
 
   @IsOptional()
-  @IsUUID()
+  @IsUUID7()
   createdBy?: string; // ID người tạo (optional, có thể lấy từ auth context)
 }
 

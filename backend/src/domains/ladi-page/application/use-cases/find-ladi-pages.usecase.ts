@@ -17,13 +17,17 @@ export class FindLadiPagesUseCase {
     private readonly ladiPageRepository: ILadiPageRepository,
   ) {}
 
-  async execute(dto: GetLadiPageDto): Promise<PaginatedResult<LadiPageEntity>> {
+  async execute(
+    dto: GetLadiPageDto,
+    userId: string,
+  ): Promise<PaginatedResult<LadiPageEntity>> {
     const result = await this.ladiPageRepository.findAll({
       search: dto.search,
       isActive: dto.isActive,
       flowId: dto.flowId,
       approved: dto.approved,
       needApprove: dto.needApprove,
+      userId,
       page: dto.page,
       limit: dto.limit,
     });

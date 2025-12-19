@@ -16,10 +16,14 @@ export class CreateLadiPageUseCase {
     private readonly ladiPageRepository: ILadiPageRepository,
   ) {}
 
-  async execute(dto: CreateLadiPageDto): Promise<LadiPageEntity> {
+  async execute(
+    dto: CreateLadiPageDto,
+    userId: string,
+  ): Promise<LadiPageEntity> {
     // Khi tạo mới: isActive = false, approved = false, needApprove = false
     return this.ladiPageRepository.create({
       ...dto,
+      userId,
       isActive: false,
       approved: false,
       needApprove: false,

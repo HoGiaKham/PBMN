@@ -1,4 +1,9 @@
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  Inject,
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+} from "@nestjs/common";
 import {
   ILadiPageRepository,
   LADI_PAGE_REPOSITORY_TOKEN,
@@ -16,10 +21,21 @@ export class UpdateLadiPageUseCase {
     private readonly ladiPageRepository: ILadiPageRepository,
   ) {}
 
-  async execute(id: string, dto: UpdateLadiPageDto): Promise<LadiPageEntity> {
+  async execute(
+    id: string,
+    dto: UpdateLadiPageDto,
+    userId: string,
+  ): Promise<LadiPageEntity> {
     const ladiPage = await this.ladiPageRepository.findById(id);
     if (!ladiPage) {
       throw new NotFoundException(`LadiPage with id ${id} not found`);
+    }
+
+    // Check quyền: chỉ owner mới được update
+    if (ladiPage.userId !== userId) {
+      throw new ForbiddenException(
+        "You do not have permission to update this LadiPage",
+      );
     }
 
     // Logic: Nếu user set isActive về false, tự động set needApprove = true, approved = false, approveDate = null

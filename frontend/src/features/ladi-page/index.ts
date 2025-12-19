@@ -9,10 +9,12 @@ export type {
 // Services
 export {
   getAllLadiPages,
+  getAllLadiPagesAdmin,
   getLadiPageById,
   createLadiPage,
   updateLadiPage,
   deleteLadiPage,
   approveLadiPage,
+  requestApprovalLadiPage,
 } from "./services/ladi-page.service"
 

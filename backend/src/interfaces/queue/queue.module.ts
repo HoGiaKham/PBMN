@@ -28,6 +28,7 @@ import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/teles
 import { TelesalesModule } from "src/domains/telesales/telesales.module";
 import { OrdersModule } from "src/domains/orders/orders.module";
 import { UserGroupMemberEntity } from "src/domains/user-groups/entities/user-group-member.entity";
+import { User } from "src/domains/users/entities/user.entity";
 import { UsersModule } from "src/domains/users/users.module";
 import { WebhookModule } from "src/domains/webhook/webhook.module";
 import { WorkflowLogsModule } from "src/domains/workflow-logs/workflow-logs.module";
@@ -60,6 +61,7 @@ import { WorkflowAutomationHandler } from "./processors/handlers/workflow/workfl
 import { WorkflowFacebookHandler } from "./processors/handlers/workflow/workflow-facebook.handler";
 import { WorkflowTreeHandler } from "./processors/handlers/workflow/workflow-tree.handler";
 import { WorkflowValidateHandler } from "./processors/handlers/workflow/workflow-validate.handler";
+import { NotificationByPermissionHandler } from "./processors/handlers/notification/notification-by-permission.handler";
 import { ReportDispatcherProcessor } from "./processors/report-dispatcher.processor";
 import { TelesaleDispatcherProcessor } from "./processors/telesale-dispatcher.processor";
 import { WorkflowDispatcherProcessor } from "./processors/workflow-dispatcher.processor";
@@ -77,6 +79,7 @@ import { JobRegistry } from "./registry/job-registry.service";
       UserGroupMemberEntity,
       TelesalesTaskEntity,
       OrderEntity,
+      User,
     ]),
     BullModule.forRootAsync(MAIN_QUEUE_CONNECTION, {
       inject: [ConfigService],
@@ -181,6 +184,9 @@ import { JobRegistry } from "./registry/job-registry.service";
     TelesaleTaskUpdateByOrderHandler,
     TelesaleTaskConversionOrderHandler,
 
+    // Notification Handlers
+    NotificationByPermissionHandler,
+
     // Scheduler
     WorkflowScheduler,
   ],
@@ -206,6 +212,7 @@ export class QueueModule {
     telesaleScheduledActionHandler: TelesaleScheduledActionHandler,
     telesaleTaskUpdateByOrderHandler: TelesaleTaskUpdateByOrderHandler,
     telesaleTaskConversionOrderHandler: TelesaleTaskConversionOrderHandler,
+    notificationByPermissionHandler: NotificationByPermissionHandler,
   ) {
     this.registry.register(facebookSyncAccountHandler);
     this.registry.register(facebookSyncAdAccountHandler);
@@ -224,5 +231,6 @@ export class QueueModule {
     this.registry.register(telesaleScheduledActionHandler);
     this.registry.register(telesaleTaskUpdateByOrderHandler);
     this.registry.register(telesaleTaskConversionOrderHandler);
+    this.registry.register(notificationByPermissionHandler);
   }
 }

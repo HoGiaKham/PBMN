@@ -9,14 +9,14 @@ import LadiPageItem from "./LadiPageItem"
 import LadiPageCreateModal from "./LadiPageCreateModal"
 import { LuPlus } from "react-icons/lu"
 import { showToast } from "@/components/common/ToastMessage"
-import { createLadiPage, deleteLadiPage, updateLadiPage, approveLadiPage } from "@/features/ladi-page"
+import { createLadiPage, deleteLadiPage, updateLadiPage, requestApprovalLadiPage } from "@/features/ladi-page"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CreateLadiPageDto, UpdateLadiPageDto, LadiPage } from "@/features/ladi-page"
 
 export default function LadiPageContainer() {
   const [searchQuery, setSearchQuery] = useState("")
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-  const [editingPage, setEditingPage] = useState<{ id: string; link: string; flowId: string; name?: string; description?: string; isActive: boolean } | null>(null)
+  const [editingPage, setEditingPage] = useState<{ id: string; link: string; flowId?: string; name?: string; description?: string; isActive: boolean; approved: boolean; needApprove: boolean; approveDate?: string | null } | null>(null)
   const queryClient = useQueryClient()
 
   const { data, isFetching } = useLadiPagesQuery({
@@ -103,22 +103,22 @@ export default function LadiPageContainer() {
     },
   })
 
-  // Approve mutation
-  const approveMutation = useMutation({
-    mutationFn: (id: string) => approveLadiPage(id),
+  // Request approval mutation
+  const requestApprovalMutation = useMutation({
+    mutationFn: (id: string) => requestApprovalLadiPage(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["ladi-pages"] })
       showToast({
         status: "success",
         title: "Thành công",
-        content: "Đã phê duyệt Ladi Page",
+        content: "Đã gửi yêu cầu duyệt Ladi Page",
       })
     },
     onError: (error: any) => {
       showToast({
         status: "failed",
         title: "Lỗi",
-        content: error.message || "Không thể phê duyệt Ladi Page",
+        content: error.message || "Không thể gửi yêu cầu duyệt",
       })
     },
   })
@@ -141,16 +141,19 @@ export default function LadiPageContainer() {
     setEditingPage({
       id: page.id,
       link: page.link,
-      flowId: page.flowId,
+      ...(page.flowId && { flowId: page.flowId }),
       name: page.name,
       description: page.description,
       isActive: page.isActive,
+      approved: page.approved,
+      needApprove: page.needApprove,
+      approveDate: page.approveDate,
     })
   }
 
-  const handleApprove = (id: string) => {
-    if (confirm("Bạn có chắc chắn muốn phê duyệt Ladi Page này?")) {
-      approveMutation.mutate(id)
+  const handleRequestApproval = (id: string) => {
+    if (confirm("Bạn có chắc chắn muốn gửi yêu cầu duyệt Ladi Page này?")) {
+      requestApprovalMutation.mutate(id)
     }
   }
 
@@ -185,7 +188,7 @@ export default function LadiPageContainer() {
               page={item}
               onEdit={handleEdit}
               onDelete={handleDelete}
-              onApprove={handleApprove}
+              onRequestApproval={handleRequestApproval}
             />
           ))}
         </div>

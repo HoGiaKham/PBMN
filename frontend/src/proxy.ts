@@ -1,7 +1,7 @@
-import { NextRequest, NextResponse } from "next/server"
-import { jwtVerify, decodeJwt } from "jose"
-import { JOSEError } from "jose/errors"
 import { getPermissionsFromToken } from "@/lib/shared/jwt-utils"
+import { jwtVerify } from "jose"
+import { JOSEError } from "jose/errors"
+import { NextRequest, NextResponse } from "next/server"
 
 const secret = new TextEncoder().encode(process.env.JWT_SECRET)
 
@@ -12,9 +12,9 @@ const publicPaths = [
   "/terms-of-service",
   "/favicon",
   "/api/env",
-  "/static", 
+  "/static",
   "/assets",
-  "/images", 
+  "/images",
 ]
 
 const isPublic = (p: string) => publicPaths.some((x) => p.startsWith(x))

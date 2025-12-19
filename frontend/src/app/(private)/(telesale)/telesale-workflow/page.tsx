@@ -1,7 +1,6 @@
 "use client"
 
 import HeaderSectionPage from "@/components/common/HeaderSectionPage"
-import TelesaleSidebar from "./components/shared/TelesaleSidebar"
 import {
   ManagementLayoutProvider,
   useManagementLayoutState,
@@ -11,13 +10,15 @@ import clsx from "clsx"
 import { useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 import { BiHistory } from "react-icons/bi"
-import TaskStatusTab from "./components/task-status/TaskStatusTab"
-import TaskActivityTab from "./components/task-activity/TaskActivityTab"
-import TaskActionTab from "./components/task-action/TaskActionTab"
 import AssignmentFlowTab from "./components/assignment-flow/AssignmentFlowTab"
-import TaskLookupTab from "./components/task-lookup/TaskLookupTab"
+import LadiPageManagementTab from "./components/ladi-page-management/LadiPageManagementTab"
+import TelesaleSidebar from "./components/shared/TelesaleSidebar"
+import TaskActionTab from "./components/task-action/TaskActionTab"
+import TaskActivityTab from "./components/task-activity/TaskActivityTab"
+import ChannelManagementTab from "./components/channel-management/ChannelManagementTab"
+import TaskStatusTab from "./components/task-status/TaskStatusTab"
 
-type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow" | "task-lookup"
+type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow" | "channel-management" | "ladi-page-management"
 
 export default function TelesaleWorkflowPage() {
   return (
@@ -66,7 +67,8 @@ function Layout() {
             {tab === "task-activity" && <TaskActivityTab key="task-activity" />}
             {tab === "task-status" && <TaskStatusTab key="task-status" />}
             {tab === "task-action" && <TaskActionTab key="task-action" />}
-            {tab === "task-lookup" && <TaskLookupTab key="task-lookup" />}
+            {tab === "channel-management" && <ChannelManagementTab key="channel-management" />}
+            {tab === "ladi-page-management" && <LadiPageManagementTab key="ladi-page-management" />}
           </div>
         </div>
       </div>

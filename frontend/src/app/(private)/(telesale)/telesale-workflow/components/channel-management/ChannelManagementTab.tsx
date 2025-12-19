@@ -8,7 +8,7 @@ import { getChannelsLookup } from "@/features/telesales/services/telesales-flow-
 import type { ChannelLookupResponse } from "@/features/telesales/types"
 import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 
-export default function TaskLookupTab() {
+export default function ChannelManagementTab() {
 	const [search, setSearch] = useState("")
 	const { data: channels, isLoading } = useQuery({
 		queryKey: ["channels-lookup"],
@@ -48,9 +48,9 @@ export default function TaskLookupTab() {
 			{/* Header */}
 			<div className="space-y-3">
 				<div>
-					<h1 className="text-sm font-bold text-slate-800">Tra cứu Channels</h1>
+					<h1 className="text-sm font-bold text-slate-800">Tra cứu trang</h1>
 					<p className="text-xs text-slate-500 mt-1">
-						Xem danh sách tất cả channels trong hệ thống và trạng thái gán vào flow
+						Xem danh sách tất cả trang trong hệ thống và trạng thái gán vào flow
 					</p>
 				</div>
 				<div className="flex items-end justify-between gap-2">
@@ -80,7 +80,7 @@ export default function TaskLookupTab() {
 				</div>
 			) : filteredChannels.length === 0 ? (
 				<div className="bg-white border border-line rounded-md p-8 text-center">
-					<p className="text-sm text-slate-500">Không tìm thấy channel nào.</p>
+					<p className="text-sm text-slate-500">Không tìm thấy trang nào.</p>
 				</div>
 			) : (
 				<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 gap-2">
@@ -112,8 +112,7 @@ export default function TaskLookupTab() {
 								)}
 								<div className="flex-1 min-w-0 space-y-0.5">
 									<div
-										className={`font-semibold text-sm truncate ${channel.isAvailable ? "text-amber-900" : "text-green-900"
-											}`}
+										className={`font-semibold text-sm truncate ${channel.isAvailable ? "text-amber-900" : "text-green-900"}`}
 									>
 										{channel.providerName || "-"}
 									</div>
@@ -127,7 +126,7 @@ export default function TaskLookupTab() {
 											</div>
 										</div>
 									)}
-									<div className="grid grid-cols-2 gap-2">
+									<div className="space-y-0.5">
 										{/* Flow Name */}
 										<div className="flex-1 min-w-0">
 											<div
@@ -137,15 +136,21 @@ export default function TaskLookupTab() {
 												Nguồn: {channel.flowName || "-"}
 											</div>
 										</div>
-										{/* Connector */}
+										{/* Owner/Connector */}
 										<div className="flex-1 min-w-0">
-											<div
-												className={`text-[0.775rem] font-semibold truncate ${channel.isAvailable ? "text-amber-900" : "text-green-900"}`}
-											>
-												{channel.ownerName ? `Người sở hữu: ${channel.ownerName}` :
-													channel.connectorName ? `Người kết nối: ${channel.connectorName}` : "Người sở hữu: -"
-												}
-											</div>
+											{channel.ownerName ? (
+												<div className="text-[0.775rem] font-semibold truncate text-blue-800">
+													Người sở hữu: {channel.ownerName}
+												</div>
+											) : channel.connectorName ? (
+												<div className="text-[0.775rem] font-semibold truncate text-red-800">
+													Người kết nối: {channel.connectorName}
+												</div>
+											) : (
+												<div className={`text-[0.775rem] font-semibold truncate ${channel.isAvailable ? "text-red-900" : "text-green-900"}`}>
+													Người sở hữu: -
+												</div>
+											)}
 										</div>
 									</div>
 								</div>

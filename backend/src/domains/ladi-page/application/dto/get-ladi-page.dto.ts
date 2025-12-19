@@ -1,12 +1,12 @@
+import { Type } from "class-transformer";
 import {
+  IsBoolean,
+  IsNumber,
   IsOptional,
   IsString,
-  IsNumber,
-  Min,
-  IsBoolean,
-  IsUUID,
+  Min
 } from "class-validator";
-import { Type } from "class-transformer";
+import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 
 export class GetLadiPageDto extends PaginatedQuery {
@@ -21,7 +21,7 @@ export class GetLadiPageDto extends PaginatedQuery {
 
   @IsOptional()
   @IsString()
-  @IsUUID()
+  @IsUUID7()
   flowId?: string;
 
   @IsOptional()

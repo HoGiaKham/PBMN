@@ -1,5 +1,6 @@
-import { Column, Entity, Index } from "typeorm";
+import { Column, Entity, Index, ManyToOne, JoinColumn } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
+import { User } from "src/domains/users/entities/user.entity";
 
 /**
  * Entity cho LadiPage
@@ -12,12 +13,21 @@ import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 @Index("idx_ladi_pages_approved", ["approved"]) // Index cho filter theo trạng thái phê duyệt
 @Index("idx_ladi_pages_need_approve", ["needApprove"]) // Index cho filter theo cần phê duyệt
 @Index("idx_ladi_pages_created_at", ["createdAt"]) // Index cho order/filter theo ngày tạo
+@Index("idx_ladi_pages_user_id", ["userId"]) // Index cho query theo user sở hữu
+@Index("idx_ladi_pages_approved_by", ["approvedBy"]) // Index cho query theo user đã approve
 export class LadiPageEntity extends BaseSnowflakeEntity {
   @Column({ name: "link", type: "text" })
   link: string; // Link của trang LadiPage
 
   @Column({ type: "uuid", name: "flow_id", nullable: true })
   flowId?: string; // ID của flow mà link này thuộc về
+
+  @Column({ type: "uuid", name: "user_id" })
+  userId: string; // ID của user sở hữu trang này
+
+  @ManyToOne(() => User)
+  @JoinColumn({ name: "user_id" })
+  user: User;
 
   @Column({ name: "name", type: "varchar", nullable: true })
   name?: string; // Tên trang (optional)
@@ -36,5 +46,8 @@ export class LadiPageEntity extends BaseSnowflakeEntity {
 
   @Column({ name: "approve_date", type: "timestamptz", nullable: true })
   approveDate?: Date | null; // Ngày phê duyệt
+
+  @Column({ type: "uuid", name: "approved_by", nullable: true })
+  approvedBy?: string | null; // ID của user đã phê duyệt trang này
 }
 

@@ -3,11 +3,19 @@ import type { LadiPage, CreateLadiPageDto, UpdateLadiPageDto, GetLadiPagesParams
 import type { PaginatedResult } from "@/lib/shared/types"
 
 /**
- * Lấy danh sách LadiPages
+ * Lấy danh sách LadiPages của user hiện tại
  */
 export async function getAllLadiPages(params?: GetLadiPagesParams): Promise<PaginatedResult<LadiPage>> {
   const query = params ? buildQueryParams(params) : undefined
   return httpRequest("/ladi-pages", { method: "GET", query })
+}
+
+/**
+ * Lấy tất cả LadiPages (không filter theo userId) - dùng cho admin
+ */
+export async function getAllLadiPagesAdmin(params?: GetLadiPagesParams): Promise<PaginatedResult<LadiPage>> {
+  const query = params ? buildQueryParams(params) : undefined
+  return httpRequest("/ladi-pages/all", { method: "GET", query })
 }
 
 /**
@@ -39,9 +47,16 @@ export async function deleteLadiPage(id: string): Promise<void> {
 }
 
 /**
+ * Gửi yêu cầu duyệt LadiPage (cập nhật needApprove = true)
+ */
+export async function requestApprovalLadiPage(id: string): Promise<LadiPage> {
+  return httpRequest(`/ladi-pages/${id}/request-approval`, { method: "POST" })
+}
+
+/**
  * Phê duyệt LadiPage (chuyển approved sang true)
  */
-export async function approveLadiPage(id: string): Promise<LadiPage> {
-  return httpRequest(`/ladi-pages/${id}/approve`, { method: "POST" })
+export async function approveLadiPage(id: string, flowId: string): Promise<LadiPage> {
+  return httpRequest(`/ladi-pages/${id}/approve`, { method: "POST", body: { flowId } })
 }
 

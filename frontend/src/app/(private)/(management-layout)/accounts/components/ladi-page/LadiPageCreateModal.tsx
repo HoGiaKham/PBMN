@@ -13,10 +13,13 @@ interface LadiPageCreateModalProps {
   isLoading?: boolean
   initialData?: {
     link: string
-    flowId: string
+    flowId?: string
     name?: string
     description?: string
     isActive: boolean
+    approved: boolean
+    needApprove: boolean
+    approveDate?: string | null
   }
   isEdit?: boolean
 }
@@ -30,7 +33,7 @@ export default function LadiPageCreateModal({
   isEdit = false,
 }: LadiPageCreateModalProps) {
   const [link, setLink] = useState("")
-  const [flowId, setFlowId] = useState("")
+  const [flowId, setFlowId] = useState<string | undefined>(undefined)
   const [name, setName] = useState("")
   const [description, setDescription] = useState("")
   const [isActive, setIsActive] = useState(true)
@@ -45,7 +48,7 @@ export default function LadiPageCreateModal({
         setIsActive(initialData.isActive)
       } else {
         setLink("")
-        setFlowId("")
+        setFlowId(undefined)
         setName("")
         setDescription("")
         setIsActive(true)
@@ -55,17 +58,22 @@ export default function LadiPageCreateModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!link.trim() || !flowId.trim()) {
+    if (!link.trim()) {
       return
     }
 
-    onSubmit({
+    const dto: CreateLadiPageDto = {
       link: link.trim(),
-      flowId: flowId.trim(),
       name: name.trim() || undefined,
       description: description.trim() || undefined,
       isActive,
-    })
+    }
+
+    if (flowId && flowId.trim()) {
+      dto.flowId = flowId.trim()
+    }
+
+    onSubmit(dto)
   }
 
   return (
@@ -74,49 +82,42 @@ export default function LadiPageCreateModal({
       onClose={onClose}
       title={isEdit ? "Chỉnh sửa Ladi Page" : "Thêm Ladi Page mới"}
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <BaseTextInput
-          label="Link Ladi Page"
-          placeholder="https://example.ladipage.vn"
-          value={link}
-          onChange={(value) => setLink(value)}
-          required
-          type="url"
-        />
-
-        <BaseTextInput
-          label="Flow ID"
-          placeholder="Nhập Flow ID"
-          value={flowId}
-          onChange={(value) => setFlowId(value)}
-          required
-          disabled={isEdit}
-        />
-
-        <BaseTextInput
-          label="Tên trang (tùy chọn)"
-          placeholder="Trang chủ, Landing page..."
-          value={name}
-          onChange={(value) => setName(value)}
-        />
-
-        <BaseTextarea
-          label="Mô tả (tùy chọn)"
-          placeholder="Mô tả về trang này..."
-          value={description}
-          onChange={(value) => setDescription(value)}
-          rows={3}
-        />
-
-        <div className="flex items-center gap-2">
-          <Checkbox
-            checked={isActive}
-            onChange={(checked: boolean) => setIsActive(checked)}
+      <form onSubmit={handleSubmit}>
+        <div className="h-[40vh] w-[50vw] p-4 space-y-4">
+          <BaseTextInput
+            label="Link Ladi Page"
+            placeholder="https://example.ladipage.vn"
+            value={link}
+            onChange={(value) => setLink(value)}
+            required
+            type="url"
           />
-          <label className="text-sm text-gray-700">Trạng thái hoạt động</label>
+
+          <BaseTextInput
+            label="Tên trang (tùy chọn)"
+            placeholder="Trang chủ, Landing page..."
+            value={name}
+            onChange={(value) => setName(value)}
+          />
+
+          <BaseTextarea
+            label="Mô tả (tùy chọn)"
+            placeholder="Mô tả về trang này..."
+            value={description}
+            onChange={(value) => setDescription(value)}
+            rows={3}
+          />
+
+          <div className="flex items-center gap-2">
+            <Checkbox
+              checked={isActive}
+              onChange={(checked: boolean) => setIsActive(checked)}
+            />
+            <label className="text-sm text-gray-700">Trạng thái hoạt động</label>
+          </div>
         </div>
 
-        <div className="flex justify-end gap-2 pt-4">
+        <div className="flex justify-end gap-2 p-4 border-t border-line">
           <button
             type="button"
             onClick={onClose}
@@ -128,7 +129,7 @@ export default function LadiPageCreateModal({
           <button
             type="submit"
             className="px-4 py-2 bg-primary text-white rounded-md hover:bg-primary/90 transition"
-            disabled={isLoading || !link.trim() || !flowId.trim()}
+            disabled={isLoading || !link.trim()}
           >
             {isLoading ? "Đang xử lý..." : isEdit ? "Cập nhật" : "Tạo mới"}
           </button>
