@@ -6,7 +6,7 @@ import { UpdateWebhookLogUseCase } from "src/domains/webhook/application/use-cas
 import { WebhookLog } from "src/domains/webhook/domain/models/webhook-log.model";
 import { OrderShipmentEntity } from "src/domains/orders/domain/entities/order-shipment.entity";
 import { ShipmentStatus } from "src/shared/enums/order.enums";
-import { ProcessShippingWebhookResult } from "src/domains/orders/application/dto/process-shipping-webhook.dto";
+import { UpdateShipmentStatusByWebhookResult } from "src/domains/orders/application/dto/update-shipment-status-by-webhook.dto";
 
 /**
  * Service để xử lý logic chung của shipping webhook handler
@@ -165,7 +165,7 @@ export class ShippingWebhookHandlerService {
   async finalizeWebhookProcessing(
     context: ShippingWebhookHandlerContext,
     webhookLog: WebhookLog | null,
-    result: ProcessShippingWebhookResult,
+    result: UpdateShipmentStatusByWebhookResult,
     eventIdentifier?: string,
   ): Promise<void> {
     // Cập nhật context với result
@@ -177,8 +177,6 @@ export class ShippingWebhookHandlerService {
       skippedReason: result.skippedReason,
       orderId: result.orderId,
     };
-    context.telesaleJobEnqueued = result.telesaleJobEnqueued;
-    context.telesaleJobError = result.telesaleJobError;
     if (eventIdentifier) {
       context.eventIdentifier = eventIdentifier;
     }

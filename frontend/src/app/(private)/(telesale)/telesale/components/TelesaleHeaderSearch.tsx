@@ -1,6 +1,6 @@
 "use client"
 
-import TimeFilter from "@/app/(private)/report/order/TimeFilter"
+import TimeFilter from "@/components/common/TimeFilter"
 import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
@@ -80,8 +80,17 @@ function HeaderSearchContent({
     return filters
   })
 
+  const prevFiltersRef = useRef<AdvancedSearchFilters>(filters)
+
   // Sync local state với props khi filters thay đổi từ bên ngoài
   useEffect(() => {
+    // Bỏ qua nếu filters không thực sự thay đổi
+    if (JSON.stringify(prevFiltersRef.current) === JSON.stringify(filters)) {
+      return
+    }
+
+    prevFiltersRef.current = filters
+
     setLocalFilters((prev) => {
       // Nếu filters từ bên ngoài không có fromDate/toDate, giữ nguyên local state
       if (!filters.fromDate || !filters.toDate) {
@@ -116,13 +125,21 @@ function HeaderSearchContent({
           newFilters.assignedUserId = undefined
         }
 
-        // Apply changes to parent filters
-        onFiltersChange(newFilters)
         return newFilters
       })
     },
-    [onFiltersChange],
+    [],
   )
+
+  // Sync localFilters changes to parent filters using useEffect to avoid setState during render
+  useEffect(() => {
+    // Chỉ sync khi localFilters thực sự khác với filters từ props (tránh infinite loop)
+    const filtersChanged = JSON.stringify(localFilters) !== JSON.stringify(filters)
+    if (filtersChanged) {
+      prevFiltersRef.current = localFilters
+      onFiltersChange(localFilters)
+    }
+  }, [localFilters, filters, onFiltersChange])
 
   const handleClearFilters = useCallback(() => {
     // Reset về mặc định tháng này

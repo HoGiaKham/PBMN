@@ -4,7 +4,7 @@ import { GHNWebhookJob } from "src/interfaces/queue-webhook/interfaces/shipping-
 import { GHN_ACTIONS } from "src/shared/value-objects/queue.constants";
 import { IGHNActionExecutor } from "../ghn-actions/ghn-action-executor.interface";
 import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/webhook-action-result.type";
-import { ProcessShippingWebhookUseCase } from "src/domains/orders/application/use-cases/process-shipping-webhook.usecase";
+import { UpdateShipmentWebhookUseCase } from "src/domains/orders/application/use-cases/update-shipment-webhook.usecase";
 import { ShippingWebhookHandlerService } from "src/interfaces/queue-webhook/services/shipping-webhook-handler.service";
 import { OrderShipmentEntity } from "src/domains/orders/domain/entities/order-shipment.entity";
 
@@ -32,7 +32,7 @@ export class GHNSwitchStatusExecutor implements IGHNActionExecutor {
   readonly type = GHN_ACTIONS.GHN_SWITCH_STATUS;
 
   constructor(
-    private readonly processShippingWebhook: ProcessShippingWebhookUseCase,
+    private readonly updateShipmentWebhook: UpdateShipmentWebhookUseCase,
     private readonly handlerService: ShippingWebhookHandlerService,
   ) {}
 
@@ -87,7 +87,7 @@ export class GHNSwitchStatusExecutor implements IGHNActionExecutor {
       };
 
       // Process webhook (update status + enqueue telesale job nếu cần)
-      const result = await this.processShippingWebhook.execute({
+      const result = await this.updateShipmentWebhook.execute({
         trackingNumber: ghnPayload.OrderCode,
         providerName: "GHN",
         providerStatus: ghnPayload.Status,
@@ -134,7 +134,6 @@ export class GHNSwitchStatusExecutor implements IGHNActionExecutor {
           statusUpdated: result.statusUpdated,
           orderStatusUpdated: result.orderStatusUpdated,
           mappedOrderStatus: result.mappedOrderStatus,
-          telesaleJobEnqueued: result.telesaleJobEnqueued,
         },
       };
     } catch (error: any) {

@@ -4,7 +4,7 @@ import { GHTKWebhookJob } from "src/interfaces/queue-webhook/interfaces/shipping
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { mapShippingProviderStatus } from "src/domains/orders/application/utils/status-mapping.utils";
-import { ProcessShippingWebhookUseCase } from "src/domains/orders/application/use-cases/process-shipping-webhook.usecase";
+import { UpdateShipmentWebhookUseCase } from "src/domains/orders/application/use-cases/update-shipment-webhook.usecase";
 import {
   ShippingWebhookHandlerService,
   ShippingWebhookHandlerContext,
@@ -67,7 +67,7 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
   readonly key = JOBS.SHIPPING_WEBHOOK_GHTK;
 
   constructor(
-    private readonly processShippingWebhook: ProcessShippingWebhookUseCase,
+    private readonly updateShipmentWebhook: UpdateShipmentWebhookUseCase,
     private readonly handlerService: ShippingWebhookHandlerService,
   ) {}
 
@@ -143,7 +143,7 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
         payload.reason_code || payload.reason || null;
 
       // Process webhook (update status + enqueue telesale job nếu cần)
-      const result = await this.processShippingWebhook.execute({
+      const result = await this.updateShipmentWebhook.execute({
         trackingNumber,
         providerName: "GHTK",
         providerStatus: String(payload.status_id),

@@ -13,7 +13,7 @@ import {
 export class TelesaleProducer {
   private readonly logger = new Logger(TelesaleProducer.name);
 
-  constructor(@InjectQueue(QUEUES.TELESALE) private readonly queue: Queue) {}
+  constructor(@InjectQueue(QUEUES.TELESALE) private readonly queue: Queue) { }
 
   /**
    * Enqueue job để tạo telesale task từ số điện thoại mới

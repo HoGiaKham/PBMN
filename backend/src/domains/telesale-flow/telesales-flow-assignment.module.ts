@@ -21,7 +21,8 @@ import { DeleteTelesalesFlowAssignmentUseCase } from "./application/use-cases/de
 import { ResolveTelesalesFlowUsersUseCase } from "./application/use-cases/resolve-telesales-flow-users.usecase";
 import { FindFlowByChannelIdUseCase } from "./application/use-cases/find-flow-by-channel-id.usecase";
 import { GetAssignableChannelsUseCase } from "./application/use-cases/get-assignable-channels.usecase";
-import { GetChannelsByFlowIdUseCase } from "./application/use-cases/get-channels-by-flow-id.usecase";
+import { GetFlowDataSourceUseCase } from "./application/use-cases/get-flow-data-source.usecase";
+import { TelesalesFlowDataModule } from "../telesales-flow-data/telesales-flow-data.module";
 import { GetLeadAssignmentMatrixUseCase } from "./application/use-cases/get-lead-assignment-matrix.usecase";
 import { UpdateFlowUserAssignmentUseCase } from "./application/use-cases/update-flow-user-assignment.usecase";
 import { GetChannelsLookupUseCase } from "./application/use-cases/get-channels-lookup.usecase";
@@ -44,6 +45,7 @@ import { Account } from "../accounts/domain/entities/account.entity";
       AccountChannel,
       Account,
     ]),
+    TelesalesFlowDataModule,
   ],
   controllers: [TelesalesFlowAssignmentController],
   providers: [
@@ -59,7 +61,7 @@ import { Account } from "../accounts/domain/entities/account.entity";
     ResolveTelesalesFlowUsersUseCase,
     FindFlowByChannelIdUseCase,
     GetAssignableChannelsUseCase,
-    GetChannelsByFlowIdUseCase,
+    GetFlowDataSourceUseCase,
     GetLeadAssignmentMatrixUseCase,
     UpdateFlowUserAssignmentUseCase,
     GetChannelsLookupUseCase,

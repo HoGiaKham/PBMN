@@ -11,14 +11,14 @@ import { useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 import { BiHistory } from "react-icons/bi"
 import AssignmentFlowTab from "./components/assignment-flow/AssignmentFlowTab"
-import LadiPageManagementTab from "./components/ladi-page-management/LadiPageManagementTab"
 import TelesaleSidebar from "./components/shared/TelesaleSidebar"
 import TaskActionTab from "./components/task-action/TaskActionTab"
 import TaskActivityTab from "./components/task-activity/TaskActivityTab"
 import ChannelManagementTab from "./components/channel-management/ChannelManagementTab"
 import TaskStatusTab from "./components/task-status/TaskStatusTab"
+import FlowDataManagementTab from "./components/flow-data-management/FlowDataManagementTab"
 
-type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow" | "channel-management" | "ladi-page-management"
+type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow" | "channel-management" | "flow-data-management"
 
 export default function TelesaleWorkflowPage() {
   return (
@@ -68,7 +68,7 @@ function Layout() {
             {tab === "task-status" && <TaskStatusTab key="task-status" />}
             {tab === "task-action" && <TaskActionTab key="task-action" />}
             {tab === "channel-management" && <ChannelManagementTab key="channel-management" />}
-            {tab === "ladi-page-management" && <LadiPageManagementTab key="ladi-page-management" />}
+            {tab === "flow-data-management" && <FlowDataManagementTab key="flow-data-management" />}
           </div>
         </div>
       </div>

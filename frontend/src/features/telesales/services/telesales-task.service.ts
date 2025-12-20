@@ -110,6 +110,11 @@ export async function createTelesalesTask(payload: {
   channelId?: string
   providerId?: string
   providerName?: string
+  metadata?: {
+    sourceId?: string
+    sourceType?: string
+    [key: string]: any
+  }
 }): Promise<TelesalesTask> {
   return httpRequest("/telesales", {
     method: "POST",
@@ -118,12 +123,20 @@ export async function createTelesalesTask(payload: {
 }
 
 /**
- * Lấy danh sách channels theo flowId
+ * Lấy danh sách channels và sources theo flowId
  */
-export async function getChannelsByFlowId(
-  flowId: string,
-): Promise<Array<{ channelId: string; providerId: string; providerName: string }>> {
-  return httpRequest(`/telesales-flow-assignments/${flowId}/channels`, {
+export async function getFlowDataSource(flowId: string): Promise<{
+  channels: Array<{ channelId: string; providerId: string; providerName: string }>
+  sources: Array<{
+    id: string
+    name: string | null
+    type: string
+    isActive: boolean
+    approveStatus: string
+    metadata: Record<string, any> | null
+  }>
+}> {
+  return httpRequest(`/telesales-flow-assignments/${flowId}/data-source`, {
     method: "GET",
   })
 }

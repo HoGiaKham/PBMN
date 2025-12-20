@@ -88,9 +88,9 @@ export default function OrderHistoryModal({
 
 	return (
 		<Modal isOpen={open} onClose={onClose} title="Lịch sử đơn hàng">
-			<div className="grid grid-cols-2 gap-4 h-[70vh] w-[60vw] p-4">
+			<div className="grid grid-cols-2 w-[60vw]">
 				{/* Cột trái: Lịch sử đơn hàng */}
-				<div className="flex flex-col">
+				<div className="flex flex-col h-[70vh] overflow-y-scroll custom-scrollbar p-4 border-r border-line">
 					<div className="mb-3 pb-2 border-b border-gray-200">
 						<h3 className="text-sm font-semibold text-gray-900">Lịch sử đơn hàng</h3>
 					</div>
@@ -113,7 +113,7 @@ export default function OrderHistoryModal({
 				</div>
 
 				{/* Cột phải: Lịch sử vận đơn */}
-				<div className="flex flex-col">
+				<div className="flex flex-col h-[70vh] overflow-y-scroll custom-scrollbar p-4">
 					<div className="mb-3 pb-2 border-b border-gray-200">
 						<h3 className="text-sm font-semibold text-gray-900">Lịch sử vận đơn</h3>
 					</div>

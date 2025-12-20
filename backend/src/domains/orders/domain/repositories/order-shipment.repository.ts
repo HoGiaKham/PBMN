@@ -9,7 +9,7 @@ export class OrderShipmentRepository implements IOrderShipmentRepository {
   constructor(
     @InjectRepository(OrderShipmentEntity)
     private readonly repository: Repository<OrderShipmentEntity>,
-  ) {}
+  ) { }
 
   async findById(id: string): Promise<OrderShipmentEntity | null> {
     return this.repository.findOne({
@@ -26,12 +26,10 @@ export class OrderShipmentRepository implements IOrderShipmentRepository {
     });
   }
 
-  async findByTrackingNumber(
-    trackingNumber: string,
-  ): Promise<OrderShipmentEntity | null> {
+  async findByTrackingNumber(trackingNumber: string): Promise<OrderShipmentEntity | null> {
     return this.repository.findOne({
       where: { trackingNumber },
-      relations: ["order", "history"],
+      relations: ["order"],
     });
   }
 

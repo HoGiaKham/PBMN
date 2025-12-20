@@ -49,11 +49,7 @@ export async function updateShipment(dto: any) {
  * Tạo hoặc cập nhật vận đơn (chỉ lưu, không gửi provider)
  * Nếu dto có shipmentId thì update, không có thì create
  */
-export async function createOrUpdateShipment(
-  dto: CreateShipmentDto & {
-    shipmentId?: string
-  },
-) {
+export async function createOrUpdateShipment(dto: CreateShipmentDto) {
   return httpRequest(`/orders/shipments`, {
     method: "POST",
     body: dto,

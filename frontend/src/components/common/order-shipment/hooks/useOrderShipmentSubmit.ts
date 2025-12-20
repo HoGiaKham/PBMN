@@ -3,7 +3,7 @@
 import { useCallback, useMemo, useRef, useState } from "react"
 import type { UseFormReturn } from "react-hook-form"
 import { showToast } from "@/components/common/ToastMessage"
-import { createOrUpdateShipment, sendShipmentToProvider } from "@/features/orders"
+import { createOrUpdateShipment, sendShipmentToProvider, ShippingProvider } from "@/features/orders"
 import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
 import type { OrderShipmentFormData } from "../schemas/order-shipment.schema"
 import type { IntegrationConfig, Order } from "../types"
@@ -132,16 +132,37 @@ export function useOrderShipmentSubmit(
   }, [form])
 
   /**
-   * Validate provider-specific config
+   * Validate order shipment data (gộp tất cả validation logic)
    */
-  const validateProviderConfig = useCallback(
+  const validateOrderShipment = useCallback(
     (data: OrderShipmentFormData): string | null => {
-      if (!selectedConfig) return "Vui lòng chọn cấu hình vận chuyển"
+      const isInternal = data.shippingProvider === ShippingProvider.INTERNAL
 
-      // GHN requires shopId
-      if (selectedConfig.provider === IntegrationProvider.GHN) {
+      // Validation cho INTERNAL
+      if (isInternal) {
+        // INTERNAL không được có configId
+        if (data.configId && data.configId.trim() !== "") {
+          return "INTERNAL provider không được có configId"
+        }
+        // Không cần validate thêm cho INTERNAL
+        return null
+      }
+
+      // Validation cho non-internal providers
+      // Cần selectedConfig
+      if (!selectedConfig) {
+        return "Vui lòng chọn cấu hình vận chuyển"
+      }
+
+      // Validate provider-specific config (shopId cho GHN, GHTK, VTP, SPX)
+      if (
+        selectedConfig.provider === IntegrationProvider.GHN
+        || selectedConfig.provider === IntegrationProvider.GHTK
+        || selectedConfig.provider === IntegrationProvider.VIETTEL_POST
+        || selectedConfig.provider === IntegrationProvider.SPX
+      ) {
         if (!data.providerConfig?.shopId) {
-          return "Vui lòng chọn shop GHN"
+          return "Vui lòng chọn địa chỉ lấy hàng"
         }
       }
 
@@ -155,44 +176,59 @@ export function useOrderShipmentSubmit(
    */
   const handleSubmit = useCallback(
     async (data: OrderShipmentFormData) => {
-      if (!order || !selectedConfig) {
-        console.error("Missing order or config")
+      if (!order) {
+        showToast({
+          status: "failed",
+          title: "Lỗi",
+          content: "Không tìm thấy đơn hàng",
+        })
         return
       }
 
-      // Validate provider config
-      const validationError = validateProviderConfig(data)
+      // Validate order shipment
+      const validationError = validateOrderShipment(data)
       if (validationError) {
-        console.error("Provider config validation failed:", validationError)
-        throw new Error(validationError)
+        showToast({
+          status: "failed",
+          title: "Lỗi",
+          content: validationError,
+        })
+        return
       }
+
+      // Xác định isInternal sau khi validate
+      const isInternal = data.shippingProvider === ShippingProvider.INTERNAL
 
       setSubmitting(true)
       try {
-        // Build provider metadata
+        // Build provider metadata (chỉ cho non-internal providers)
         const providerMetadata: Record<string, any> = {}
 
-        // Get token from config (required for all providers)
-        if (selectedConfig.config?.token) {
-          providerMetadata.token = selectedConfig.config.token
-        }
+        if (!isInternal && selectedConfig) {
+          // Get token from config (required for all providers)
+          if (selectedConfig.config?.token) {
+            providerMetadata.token = selectedConfig.config.token
+          }
 
-        // Add provider-specific fields from config
-        if (selectedConfig.config?.partnerCode) {
-          providerMetadata.partnerCode = selectedConfig.config.partnerCode
-        }
+          // Add provider-specific fields from config
+          if (selectedConfig.config?.partnerCode) {
+            providerMetadata.partnerCode = selectedConfig.config.partnerCode
+          }
 
-        // Add provider-specific config from form
-        if (data.providerConfig?.shopId) {
-          providerMetadata.shopId = data.providerConfig.shopId
+          // Add provider-specific config from form
+          if (data.providerConfig?.shopId) {
+            providerMetadata.shopId = data.providerConfig.shopId
+          }
         }
 
         // Build API DTO
+        // Với INTERNAL, không cần configId
         const dto = {
           orderId: order.id,
           orderNumber: order.orderNumber || order.id,
-          provider: selectedConfig.provider,
-          configId: data.configId,
+          provider: isInternal ? ShippingProvider.INTERNAL : selectedConfig!.provider,
+          // INTERNAL không cần configId (backend đã hỗ trợ optional)
+          ...(isInternal ? {} : { configId: data.configId }),
           codAmount: data.codAmount,
           codFailedAmount: data.codFailedAmount,
           items: data.items.map((item) => ({
@@ -210,7 +246,10 @@ export function useOrderShipmentSubmit(
           customer: data.customer,
           pick: data.pick,
           note: data.note,
-          providerMetadata: Object.keys(providerMetadata).length > 0 ? providerMetadata : undefined,
+          // Chỉ thêm providerMetadata nếu có và không phải INTERNAL
+          ...(isInternal || Object.keys(providerMetadata).length === 0
+            ? {}
+            : { providerMetadata }),
         }
 
         // Check if this is update or create
@@ -250,7 +289,7 @@ export function useOrderShipmentSubmit(
         setSubmitting(false)
       }
     },
-    [order, selectedConfig, validateProviderConfig, setDefaultSchema],
+    [order, selectedConfig, validateOrderShipment, setDefaultSchema, form],
   )
 
   /**

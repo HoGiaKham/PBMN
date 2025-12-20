@@ -26,7 +26,7 @@ export class UpdateOrderStatusUseCase {
     @InjectDataSource()
     private readonly dataSource: DataSource,
     private readonly telesaleProducer: TelesaleProducer,
-  ) {}
+  ) { }
 
   async execute(
     id: string,
@@ -47,7 +47,8 @@ export class UpdateOrderStatusUseCase {
 
       if (
         dto.orderStatus === OrderStatus.NEW &&
-        order.currentShipment?.status !== ShipmentStatus.DRAFT
+        order.currentShipment &&
+        order.currentShipment.status !== ShipmentStatus.DRAFT
       ) {
         throw new BadRequestException(`Đơn hàng hiện tại đã được vận đơn.`);
       }
@@ -65,6 +66,22 @@ export class UpdateOrderStatusUseCase {
         throw new NotFoundException(
           `Order with id ${id} not found after update`,
         );
+      }
+
+      // Khi đơn hàng được confirm thì sẽ bắt đầu tính conversion rate cho quảng cáo
+      // Gửi conversion nếu không có conversionMetadata hoặc conversion là false
+      if (
+        updatedOrder.orderStatus === OrderStatus.CONFIRMED
+        && (
+          !updatedOrder.conversionMetadata
+          || updatedOrder.conversionMetadata.conversion === false
+        )
+      ) {
+        try {
+          await this.telesaleProducer.enqueueConversionOrder({ orderId: id });
+        } catch (error: any) {
+          console.error(`Failed to enqueue conversion order job for order ${id}: ${error.message}`);
+        }
       }
 
       // Ghi log thay đổi trạng thái
@@ -96,20 +113,6 @@ export class UpdateOrderStatusUseCase {
           source: ShipmentHistorySource.INTERNAL,
         }),
       );
-
-      // Enqueue conversion order job nếu status mới là CONFIRMED
-      if (dto.orderStatus === OrderStatus.CONFIRMED) {
-        try {
-          await this.telesaleProducer.enqueueConversionOrder({
-            orderId: id,
-          });
-        } catch (error: any) {
-          // Log error nhưng không throw để không làm gián đoạn flow chính
-          console.error(
-            `Failed to enqueue conversion order job for order ${id}: ${error.message}`,
-          );
-        }
-      }
 
       return updatedOrder;
     });

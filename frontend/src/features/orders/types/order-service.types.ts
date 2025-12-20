@@ -54,10 +54,11 @@ export interface CalculateShippingFeeResponse {
  */
 export interface CreateShipmentDto {
   orderId: string
-  provider: string // 'GHN' | 'GHTK' | 'VTP' | etc
-  configId: string // Integration config ID (uuid7)
+  provider: string // 'GHN' | 'GHTK' | 'VTP' | 'INTERNAL' | etc
+  configId?: string // Integration config ID (uuid7) - optional cho INTERNAL
   shippingMethod?: string // 'STANDARD' | 'EXPRESS' | etc
-
+  shipmentId?: string
+  
   // Items
   items: Array<{
     title: string

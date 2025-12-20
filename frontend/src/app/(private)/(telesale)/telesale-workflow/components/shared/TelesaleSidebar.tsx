@@ -6,9 +6,9 @@ import { BsDiagram3, BsLightningCharge, BsSearch } from "react-icons/bs"
 import React from "react"
 import { TiFlowSwitch } from "react-icons/ti"
 import { IoSettingsOutline } from "react-icons/io5"
-import { LuLink } from "react-icons/lu"
+import { LuDatabase } from "react-icons/lu"
 
-type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow" | "channel-management" | "ladi-page-management"
+type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow" | "channel-management" | "flow-data-management"
 
 interface MenuItem {
   id: TabKey
@@ -59,10 +59,10 @@ export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
       icon: <BsSearch className="w-4.5 h-4.5" />,
     },
     {
-      id: "ladi-page-management",
-      title: "Quản lý Ladi Page",
-      description: "Duyệt và quản lý các trang Ladi Page",
-      icon: <LuLink className="w-4.5 h-4.5" />,
+      id: "flow-data-management",
+      title: "Quản lý nguồn dữ liệu",
+      description: "Duyệt và quản lý các nguồn dữ liệu (Hotline, Ladi Page)",
+      icon: <LuDatabase className="w-4.5 h-4.5" />,
     },
   ]
 

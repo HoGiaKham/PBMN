@@ -4,7 +4,7 @@ import type { TimePreset } from "@/components/common/chat/conversation-filter/ty
 import type { GetOrderDashboardParams, OrderDashboardResponse } from "@/features/orders"
 import { formatViCurrency } from "@/lib/server"
 import { useMemo, useState, useEffect } from "react"
-import TimeFilter from "./TimeFilter"
+import TimeFilter from "../../../../components/common/TimeFilter"
 import { Line } from "react-chartjs-2"
 import {
   Chart as ChartJS,

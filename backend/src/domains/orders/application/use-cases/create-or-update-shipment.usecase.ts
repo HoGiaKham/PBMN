@@ -4,9 +4,8 @@ import { IntegrationConfigEntity } from "src/domains/integration-config/domain/e
 import {
   OrderStatus,
   ShipmentHistorySource,
-  ShipmentStatus,
   ShippingMethod,
-  ShippingProvider,
+  ShippingProvider
 } from "src/shared/enums/order.enums";
 import { DataSource } from "typeorm";
 import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment-history.entity";
@@ -29,7 +28,7 @@ export class CreateOrUpdateShipmentUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async execute(
     userId: string,
@@ -98,10 +97,7 @@ export class CreateOrUpdateShipmentUseCase {
 
       // 4. Create or update shipment entity (KHÔNG gửi sang provider ở đây)
       // Việc gửi sang provider sẽ được xử lý bởi SendShipmentToProviderUseCase riêng
-      let finalStatus = ShipmentStatus.DRAFT;
-      if (dto.provider === ShippingProvider.INTERNAL) {
-        finalStatus = ShipmentStatus.PENDING;
-      }
+
 
       // 5. Create or update shipment entity
       const shipmentData = {
@@ -109,7 +105,6 @@ export class CreateOrUpdateShipmentUseCase {
         trackingNumber: existingShipment?.trackingNumber || undefined,
         shippingProvider: dto.provider,
         shippingMethod: dto.shippingMethod || ShippingMethod.STANDARD,
-        status: finalStatus,
         customer: dto.customer,
         pick: dto.pick,
         notes: dto.note,
@@ -185,7 +180,6 @@ export class CreateOrUpdateShipmentUseCase {
         shipmentId: shipment.id,
         action,
         oldStatus: existingShipment?.status,
-        newStatus: finalStatus,
         description,
         changes: {
           trackingNumber: existingShipment?.trackingNumber,

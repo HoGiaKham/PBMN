@@ -1,14 +1,15 @@
 "use client"
 
-import { memo, useMemo, useEffect, useRef } from "react"
-import { useFormContext } from "react-hook-form"
-import { IntegrationProvider, getProviderName } from "@/lib/shared/enums/integration.enums"
-import { ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums/order.enums"
-import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
-import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import { formatCurrency } from "@/lib/server"
+import { IntegrationProvider, getProviderName, getShippingProvider } from "@/lib/shared/enums/integration.enums"
+import { ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums/order.enums"
 import clsx from "clsx"
+import { memo, useEffect, useMemo, useRef } from "react"
+import { useFormContext } from "react-hook-form"
+import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
+import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 import { GHNConfigSection, GHTKConfigSection, VTPConfigSection } from "../provider-configs"
+import SelectedShippingProviderDisplay from "./SelectedShippingProviderDisplay"
 
 /**
  * Section quản lý shipping config và shops
@@ -23,16 +24,19 @@ const ShippingConfigSection = memo(() => {
     useOrderShipmentContext()
 
   const configId = watch("configId")
+  const shippingProviderFormValue = watch("shippingProvider")
 
   // Lấy shipment status và shippingProvider từ context
   const shipmentStatus = order?.currentShipment?.status
-  const shippingProvider = order?.currentShipment?.shippingProvider
+  const shippingProviderFromOrder = order?.currentShipment?.shippingProvider
   const isDraftStatus = shipmentStatus === "draft"
   const canUpdateProvider = !isUpdateMode || isDraftStatus
-  
-  // INTERNAL được xác định bởi shippingProvider từ order, không phải configId
+
+  // INTERNAL được xác định bởi shippingProvider từ form (ưu tiên) hoặc từ order context
   // Nếu là INTERNAL thì không được có configId
-  const isInternalSelected = shippingProvider === ShippingProvider.INTERNAL
+  const isInternalSelected =
+    shippingProviderFormValue === ShippingProvider.INTERNAL ||
+    (!shippingProviderFormValue && shippingProviderFromOrder === ShippingProvider.INTERNAL)
 
   // Đảm bảo nếu là INTERNAL thì không có configId (clear nếu có)
   useEffect(() => {
@@ -61,34 +65,25 @@ const ShippingConfigSection = memo(() => {
 
   // Sort configs by provider để các config cùng provider render gần nhau
   const sortedConfigs = useMemo(() => {
-    return [...configs].sort((a, b) => a.provider.localeCompare(b.provider))
+    return configs
   }, [configs])
+
+  const showSelectedConfig = useMemo(() => {
+    return isUpdateMode && !isDraftStatus
+  }, [isUpdateMode, isDraftStatus])
 
   return (
     <section className="p-4 space-y-3 border-b border-line">
       <div className="space-y-4">
         {/* Config Selection - Readonly when update mode và không phải DRAFT */}
         <div>
-          {isUpdateMode && selectedConfig && !isDraftStatus ? (
-            // Update mode (không phải DRAFT): Hiển thị config đã chọn (readonly)
-            <div className="bg-slate-50 border border-slate-200 rounded p-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-slate-500 mb-1">Đơn vị vận chuyển đã chọn</p>
-                  <div className="flex flex-col gap-0.5">
-                    <span className="text-sm font-semibold text-slate-900">
-                      {selectedConfig.name || `Config ${selectedConfig.id.slice(0, 8)}`}
-                    </span>
-                    <span className="text-[0.65rem] text-slate-500 uppercase tracking-wide">
-                      {getProviderName(selectedConfig.provider)}
-                    </span>
-                  </div>
-                </div>
-                <div className="text-xs text-slate-500 bg-white px-2 py-1 rounded border border-slate-200">
-                  Đã cố định
-                </div>
-              </div>
-            </div>
+          {showSelectedConfig && (isInternalSelected || selectedConfig) ? (
+            <SelectedShippingProviderDisplay
+              shippingProvider={
+                shippingProviderFormValue || shippingProviderFromOrder || undefined
+              }
+              selectedConfig={selectedConfig}
+            />
           ) : loadingConfigs ? (
             <div className="space-y-3">
               {[1, 2].map((i) => (
@@ -112,8 +107,8 @@ const ShippingConfigSection = memo(() => {
               <button
                 type="button"
                 onClick={() => {
-                  setValue("configId", "")
-                  setValue("shippingProvider", ShippingProvider.INTERNAL)
+                  setValue("configId", "", { shouldValidate: true })
+                  setValue("shippingProvider", ShippingProvider.INTERNAL, { shouldValidate: true })
                 }}
                 className={clsx(
                   "px-4 py-2.5 rounded-sm border text-left transition min-w-[140px]",
@@ -144,8 +139,9 @@ const ShippingConfigSection = memo(() => {
                   type="button"
                   onClick={() => {
                     setValue("configId", config.id)
-                    setValue("shippingProvider", undefined)
+                    setValue("shippingProvider", getShippingProvider(config.provider))
                   }}
+                  disabled={!isDraftStatus}
                   className={clsx(
                     "px-4 py-2.5 rounded-sm border text-left transition min-w-[140px]",
                     configId === config.id && !isInternalSelected
@@ -170,7 +166,7 @@ const ShippingConfigSection = memo(() => {
               ))}
             </div>
           )}
-          {errors.configId && <p className="text-xs text-red-600">{errors.configId.message}</p>}
+          {errors.configId && <p className="mt-2 text-xs text-red-600">{errors.configId.message}</p>}
         </div>
 
         {/* Provider-specific Configuration - chỉ hiển thị khi không phải INTERNAL */}

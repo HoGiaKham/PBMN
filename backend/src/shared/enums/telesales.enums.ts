@@ -30,7 +30,17 @@ export enum TelesalesActivityType {
  */
 export enum TelesalesTaskSourceType {
   FACEBOOK_PAGE = "facebook_page", // Từ Facebook Page
-  FACEBOOK_ADS = "facebook_ads", // Từ Facebook Ads
   FACEBOOK_POST = "facebook_post", // Từ Facebook Post
   LADI_PAGE = "ladi_page", // Từ Ladi Page
+  HOTLINE = "hotline", // Từ Hotline
+}
+
+/**
+ * Trạng thái phê duyệt cho TelesalesFlowData
+ */
+export enum ApproveStatus {
+  PENDING = "pending", // Chưa duyệt
+  WAITING_APPROVAL = "waiting_approval", // Chờ duyệt (đã gửi yêu cầu)
+  APPROVED = "approved", // Đã duyệt
+  REJECTED = "rejected", // Đã từ chối
 }

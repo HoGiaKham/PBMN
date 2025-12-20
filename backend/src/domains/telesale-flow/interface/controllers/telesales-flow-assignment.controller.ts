@@ -19,7 +19,7 @@ import { DeleteTelesalesFlowAssignmentUseCase } from "../../application/use-case
 import { FindAllTelesalesFlowAssignmentsUseCase } from "../../application/use-cases/find-all-telesales-flow-assignments.usecase";
 import { FindTelesalesFlowAssignmentUseCase } from "../../application/use-cases/find-telesales-flow-assignment.usecase";
 import { GetAssignableChannelsUseCase } from "../../application/use-cases/get-assignable-channels.usecase";
-import { GetChannelsByFlowIdUseCase } from "../../application/use-cases/get-channels-by-flow-id.usecase";
+import { GetFlowDataSourceUseCase } from "../../application/use-cases/get-flow-data-source.usecase";
 import { GetLeadAssignmentMatrixUseCase } from "../../application/use-cases/get-lead-assignment-matrix.usecase";
 import { ResolveTelesalesFlowUsersUseCase } from "../../application/use-cases/resolve-telesales-flow-users.usecase";
 import { UpdateFlowUserAssignmentUseCase } from "../../application/use-cases/update-flow-user-assignment.usecase";
@@ -37,7 +37,7 @@ export class TelesalesFlowAssignmentController {
     private readonly deleteUseCase: DeleteTelesalesFlowAssignmentUseCase,
     private readonly resolveUsersUseCase: ResolveTelesalesFlowUsersUseCase,
     private readonly getAssignableChannelsUseCase: GetAssignableChannelsUseCase,
-    private readonly getChannelsByFlowIdUseCase: GetChannelsByFlowIdUseCase,
+    private readonly getFlowDataSourceUseCase: GetFlowDataSourceUseCase,
     private readonly getLeadAssignmentMatrixUseCase: GetLeadAssignmentMatrixUseCase,
     private readonly updateFlowUserAssignmentUseCase: UpdateFlowUserAssignmentUseCase,
     private readonly getChannelsLookupUseCase: GetChannelsLookupUseCase,
@@ -58,9 +58,9 @@ export class TelesalesFlowAssignmentController {
     return this.getChannelsLookupUseCase.execute();
   }
 
-  @Get(":flowId/channels")
-  getChannelsByFlowId(@Param("flowId") flowId: string) {
-    return this.getChannelsByFlowIdUseCase.execute(flowId);
+  @Get(":flowId/data-source")
+  getFlowDataSource(@Param("flowId") flowId: string) {
+    return this.getFlowDataSourceUseCase.execute(flowId);
   }
 
   @Post("resolve-users")

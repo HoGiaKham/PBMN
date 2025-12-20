@@ -8,7 +8,7 @@ import {
   updateOrderStatus,
   updateShipmentStatus,
 } from "@/features/orders"
-import { SHIPMENT_STATUS_CONFIG, ShipmentStatus } from "@/lib/shared/enums/order.enums"
+import { SHIPMENT_STATUS_CONFIG, ShipmentStatus, ShippingProvider } from "@/lib/shared/enums/order.enums"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { showToast } from "@/components/common/ToastMessage"
@@ -67,12 +67,6 @@ export const OrderShipmentHeader = memo(
       if (!order) return null
       return order.currentShipment || order.lastShipment
     }, [order])
-
-    const orderStatusConfig = useMemo(() => {
-      if (!order) return null
-      const status = localOrderStatus || order.orderStatus
-      return ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
-    }, [order, localOrderStatus])
 
     const shipmentStatusConfig = useMemo(() => {
       if (!shipment) return null
@@ -214,7 +208,7 @@ export const OrderShipmentHeader = memo(
                     handleOrderStatusChange(option.value as OrderStatus)
                   }
                 }}
-                disabled={updatingOrderStatus}
+                disabled={true}
                 buttonClassName="!py-0.5 !px-3 !text-[0.725rem] !h-auto !min-w-[150px]"
                 dropdownClassName="!min-w-[220px]"
               />
@@ -235,7 +229,7 @@ export const OrderShipmentHeader = memo(
                       handleShipmentStatusChange(option.value as ShipmentStatus)
                     }
                   }}
-                  disabled={updatingShipmentStatus}
+                  disabled={shipment?.shippingProvider !== ShippingProvider.INTERNAL}
                   buttonClassName="!py-0.5 !px-3 !text-[0.725rem] !h-auto !min-w-[150px]"
                   dropdownClassName="!min-w-[220px]"
                 />
@@ -289,29 +283,35 @@ export const OrderShipmentHeader = memo(
             </button>
 
             {/* Send Shipment Button */}
-            {shipmentPermissions.canSendShipment && (
-              <button
-                type="button"
-                className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
-                onClick={onSendShipment}
-                disabled={sending || cancelling || hasChanges}
-                title={hasChanges ? "Vui lòng cập nhật vận đơn trước khi gửi" : ""}
-              >
-                {sending ? "Đang gửi..." : "Gửi vận đơn"}
-              </button>
-            )}
+            {
+              shipmentPermissions.canSendShipment
+              && shipment?.shippingProvider !== ShippingProvider.INTERNAL
+              && (
+                <button
+                  type="button"
+                  className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  onClick={onSendShipment}
+                  disabled={sending || cancelling || hasChanges}
+                  title={hasChanges ? "Vui lòng cập nhật vận đơn trước khi gửi" : ""}
+                >
+                  {sending ? "Đang gửi..." : "Gửi vận đơn"}
+                </button>
+              )}
 
             {/* Cancel Shipment Button */}
-            {shipmentPermissions.canCancelShipment && (
-              <button
-                type="button"
-                className="px-3 py-1.5 text-xs font-semibold bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
-                onClick={onCancelShipment}
-                disabled={cancelling}
-              >
-                {cancelling ? "Đang hủy..." : "Hủy vận đơn"}
-              </button>
-            )}
+            {
+              shipmentPermissions.canCancelShipment
+              && shipment?.shippingProvider !== ShippingProvider.INTERNAL
+              && (
+                <button
+                  type="button"
+                  className="px-3 py-1.5 text-xs font-semibold bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  onClick={onCancelShipment}
+                  disabled={cancelling}
+                >
+                  {cancelling ? "Đang hủy..." : "Hủy vận đơn"}
+                </button>
+              )}
           </div>
         </div>
       </header>

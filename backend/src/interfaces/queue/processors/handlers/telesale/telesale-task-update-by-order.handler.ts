@@ -19,8 +19,7 @@ import { Repository } from "typeorm";
 
 @Injectable()
 export class TelesaleTaskUpdateByOrderHandler
-  implements IJobHandler<TelesaleTaskUpdateByOrderJob>
-{
+  implements IJobHandler<TelesaleTaskUpdateByOrderJob> {
   private readonly logger = new Logger(TelesaleTaskUpdateByOrderHandler.name);
   readonly key = JOBS.TELESALE_TASK_UPDATE_BY_ORDER;
 
@@ -33,7 +32,7 @@ export class TelesaleTaskUpdateByOrderHandler
     private readonly deleteScheduledActionUseCase: DeleteScheduledActionFromMetadataUseCase,
     private readonly createFollowUpTaskUseCase: CreateFollowUpTelesalesTaskUseCase,
     private readonly updateTaskStatusBySchedulerUseCase: UpdateTelesalesTaskStatusBySchedulerUseCase,
-  ) {}
+  ) { }
 
   /**
    * Handler xử lý update task telesale khi có order được tạo/cập nhật
@@ -41,10 +40,12 @@ export class TelesaleTaskUpdateByOrderHandler
    * @param job - Job chứa orderId
    */
   async handle(job: Job<TelesaleTaskUpdateByOrderJob>) {
+    console.log('processing update order task')
     const { orderId } = job.data;
     try {
       // 1. Lấy order để check status
       const order = await this.orderRepository.findById(orderId);
+
       if (!order) {
         return {
           ok: false,
@@ -56,6 +57,7 @@ export class TelesaleTaskUpdateByOrderHandler
       const task = await this.taskRepo.findOne({
         where: { orderId },
       });
+
 
       if (!task) {
         return {
@@ -116,6 +118,9 @@ export class TelesaleTaskUpdateByOrderHandler
             !activity.isActive ||
             scheduledActionConfig.type !== "order_status"
           ) {
+            this.logger.warn(
+              `Scheduled action ${scheduledActionMeta.actionId} is not active or activity is not active or type is not order_status, skipping scheduled action`,
+            );
             continue;
           }
 
@@ -124,6 +129,9 @@ export class TelesaleTaskUpdateByOrderHandler
             !scheduledActionConfig.orderStatuses ||
             !scheduledActionConfig.orderStatuses.includes(order.orderStatus)
           ) {
+            this.logger.warn(
+              `Order status ${order.orderStatus} not in scheduled action config ${scheduledActionConfig.orderStatuses}, skipping scheduled action`,
+            );
             continue; // Order status không match, skip
           }
 
@@ -140,6 +148,7 @@ export class TelesaleTaskUpdateByOrderHandler
             activity.metadata?.isCompleteAction === true;
 
           if (task.isComplete && allowFollowUpCreation) {
+            this.logger.log(`Creating follow up task for task ${task.id} with target status ${scheduledActionMeta.targetStatusId}`);
             // Tạo task mới với trạng thái targetStatusId
             await this.createFollowUpTaskUseCase.execute({
               sourceTask: task,
@@ -147,6 +156,7 @@ export class TelesaleTaskUpdateByOrderHandler
               initiatedBy: undefined, // System-initiated, không có userId
             });
           } else {
+            this.logger.log(`Updating task status for task ${task.id} with target status ${scheduledActionMeta.targetStatusId}`);
             // Update statusId = targetStatusId, actionId = null, isPendingInteraction = true
             await this.updateTaskStatusBySchedulerUseCase.execute(
               task.id,

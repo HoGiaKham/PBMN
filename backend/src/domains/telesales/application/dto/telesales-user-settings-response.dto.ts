@@ -29,6 +29,18 @@ export interface ProductInFlowDto {
 }
 
 /**
+ * Flow data info
+ */
+export interface FlowDataDto {
+  id: string;
+  name?: string | null;
+  type: string;
+  isActive: boolean;
+  approveStatus: string;
+  metadata?: Record<string, any> | null;
+}
+
+/**
  * Flow info với groups và users
  */
 export interface FlowWithGroupsDto {
@@ -36,6 +48,7 @@ export interface FlowWithGroupsDto {
   flowName: string;
   groups: GroupWithUsersDto[];
   products: ProductInFlowDto[];
+  flowData: FlowDataDto[]; // Các nguồn dữ liệu thuộc flow này
 }
 
 /**

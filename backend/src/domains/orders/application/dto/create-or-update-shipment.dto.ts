@@ -135,7 +135,8 @@ export class CreateOrUpdateShipmentDto {
 
   @IsString()
   @IsUUID7()
-  configId: string;
+  @IsOptional()
+  configId?: string; // Optional cho INTERNAL provider
 
   @IsOptional()
   @IsEnum(ShippingMethod)

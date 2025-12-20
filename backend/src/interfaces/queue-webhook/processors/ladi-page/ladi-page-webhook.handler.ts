@@ -9,8 +9,8 @@ import {
   getLastPhoneFromVariants,
 } from "src/common/helper/handle-phone-number.helper";
 import { parseMessageTimeToISO } from "src/common/helper/date-time.helper";
-import { LADI_PAGE_REPOSITORY_TOKEN } from "src/domains/ladi-page/domain/repositories/ladi-page.repository.interface";
-import { ILadiPageRepository } from "src/domains/ladi-page/domain/repositories/ladi-page.repository.interface";
+import { TELESALES_FLOW_DATA_REPOSITORY_TOKEN } from "src/domains/telesales-flow-data/domain/repositories/telesales-flow-data.repository.interface";
+import { ITelesalesFlowDataRepository } from "src/domains/telesales-flow-data/domain/repositories/telesales-flow-data.repository.interface";
 import { PrepareTelesalesTaskDataUseCase } from "src/domains/telesales/application/use-cases/prepare-telesales-task-data.usecase";
 import { CreateNewTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-new-telesales-task.usecase";
 import { ResolveUserPoolUseCase } from "src/domains/telesales/application/use-cases/resolve-user-pool.usecase";
@@ -25,8 +25,8 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
   readonly key = JOBS.LADI_PAGE_WEBHOOK;
 
   constructor(
-    @Inject(LADI_PAGE_REPOSITORY_TOKEN)
-    private readonly ladiPageRepository: ILadiPageRepository,
+    @Inject(TELESALES_FLOW_DATA_REPOSITORY_TOKEN)
+    private readonly telesalesFlowDataRepository: ITelesalesFlowDataRepository,
     private readonly prepareTaskData: PrepareTelesalesTaskDataUseCase,
     private readonly createNewTask: CreateNewTelesalesTaskUseCase,
     private readonly resolveUserPool: ResolveUserPoolUseCase,
@@ -78,36 +78,27 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         throw new Error("Link is required in LadiPage webhook payload");
       }
 
-      const ladiPage = await this.ladiPageRepository.findActiveByLink(link);
-      if (!ladiPage || !ladiPage.flowId) {
+      const telesalesFlowData = await this.telesalesFlowDataRepository.findActiveByLink(link);
+      let flowId: string | null = null;
+      
+      if (telesalesFlowData && telesalesFlowData.flowId) {
+        flowId = telesalesFlowData.flowId;
+        executorMetadata.ladiPage = {
+          link,
+          flowId,
+          telesalesFlowDataId: telesalesFlowData.id,
+        };
+      } else {
         this.logger.warn(
-          `No active LadiPage found for link: ${link} or flowId is missing`,
+          `No active TelesalesFlowData (ladi-page) found for link: ${link} or flowId is missing. Will create task without flowId.`,
         );
-        executorMetadata.endTime = Date.now();
-        executorMetadata.duration = executorMetadata.endTime - startTime;
-        executorMetadata.success = false;
-        executorMetadata.error =
-          "No active LadiPage found for link or flowId is missing";
-        await this.updateWebhookLogMetadata(
-          webhookLogId,
-          webhookLog,
-          executorMetadata,
-        );
-        return {
-          ok: true,
-          result: {
-            success: false,
-            error: "No active LadiPage found for link or flowId is missing",
-          },
+        executorMetadata.ladiPage = {
+          link,
+          flowId: null,
+          telesalesFlowDataId: null,
+          warning: "No active TelesalesFlowData found, task will be created without flowId",
         };
       }
-
-      const flowId = ladiPage.flowId;
-      executorMetadata.ladiPage = {
-        link,
-        flowId,
-        ladiPageId: ladiPage.id,
-      };
 
       // ============================================
       // STEP 2: EXTRACT PHONE NUMBERS
@@ -154,39 +145,36 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
       };
 
       // ============================================
-      // STEP 3: RESOLVE USER POOL TỪ FLOWID
+      // STEP 3: RESOLVE USER POOL TỪ FLOWID (nếu có)
       // ============================================
-      // Resolve userPool từ flowId (không có channelId)
-      const userPool = await this.resolveUserPool.execute({
-        flowId,
-        isExistingCustomer: false, // Sẽ được update sau khi tìm customer
-      });
+      // Resolve userPool từ flowId (không có channelId) - chỉ khi có flowId
+      let userPool: any = null;
+      if (flowId) {
+        userPool = await this.resolveUserPool.execute({
+          flowId,
+          isExistingCustomer: false, // Sẽ được update sau khi tìm customer
+        });
 
-      if (!userPool || !userPool.flow) {
-        this.logger.warn(`No user pool found for flowId: ${flowId}`);
-        executorMetadata.endTime = Date.now();
-        executorMetadata.duration = executorMetadata.endTime - startTime;
-        executorMetadata.success = false;
-        executorMetadata.error = "No user pool found for flowId";
-        await this.updateWebhookLogMetadata(
-          webhookLogId,
-          webhookLog,
-          executorMetadata,
-        );
-        return {
-          ok: true,
-          result: {
-            success: false,
-            error: "No user pool found for flowId",
-          },
+        if (userPool && userPool.flow) {
+          executorMetadata.userPool = {
+            flowId: userPool.flow.id,
+            flowName: userPool.flow.name,
+            targetUserIdsCount: userPool.targetUserIds?.length || 0,
+          };
+        } else {
+          this.logger.warn(`No user pool found for flowId: ${flowId}. Will create task without userPool.`);
+          executorMetadata.userPool = {
+            flowId,
+            warning: "No user pool found, task will be created without assignment",
+          };
+          userPool = null; // Set null để tạo task không có assignment
+        }
+      } else {
+        this.logger.log(`No flowId provided. Will create task without flowId and userPool.`);
+        executorMetadata.userPool = {
+          warning: "No flowId, task will be created without assignment",
         };
       }
-
-      executorMetadata.userPool = {
-        flowId: userPool.flow.id,
-        flowName: userPool.flow.name,
-        targetUserIdsCount: userPool.targetUserIds?.length || 0,
-      };
 
       // ============================================
       // STEP 4: CHUẨN BỊ VÀ VALIDATE DỮ LIỆU
@@ -201,8 +189,8 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
           text: payload.message,
           messageId: payload.message_id,
           receivedAt: parseMessageTimeToISO(payload.message_time),
-          providerId: ladiPage.id,
-          providerName: ladiPage.name,
+          providerId: telesalesFlowData ? telesalesFlowData.id : null,
+          providerName: telesalesFlowData ? telesalesFlowData.name : null,
           eventId: payload.event_id,
           messageTime: payload.message_time,
         } as any,
@@ -223,16 +211,20 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         hasOrder,
       } = preparedData;
 
-      // Update userPool với isExistingCustomer chính xác
-      const updatedUserPool = await this.resolveUserPool.execute({
-        flowId,
-        isExistingCustomer: !!customer,
-      });
+      // Update userPool với isExistingCustomer chính xác (chỉ khi có flowId)
+      let updatedUserPool = userPool;
+      if (flowId) {
+        updatedUserPool = await this.resolveUserPool.execute({
+          flowId,
+          isExistingCustomer: !!customer,
+        });
 
-      if (!updatedUserPool || !updatedUserPool.flow) {
-        throw new Error(
-          "Failed to resolve user pool with customer information",
-        );
+        if (!updatedUserPool || !updatedUserPool.flow) {
+          this.logger.warn(
+            `Failed to resolve user pool with customer information for flowId: ${flowId}. Will create task without userPool.`,
+          );
+          updatedUserPool = null;
+        }
       }
 
       // Log thông tin prepared data vào metadata
@@ -246,27 +238,29 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         existingTaskId: existingTask?.id,
         existingTaskStatusId: existingTask?.statusId,
         existingTaskAssignedUserId: existingTask?.assignedUserId,
-        flowId: updatedUserPool.flow.id,
-        flowName: updatedUserPool.flow.name,
+        flowId: updatedUserPool?.flow?.id || null,
+        flowName: updatedUserPool?.flow?.name || null,
         preferredAssignedUserId,
         duplicatePhoneSameChannel,
         duplicatePhoneDifferentChannel,
         duplicatePhoneSameFlow,
         duplicatePhoneDifferentFlow,
         hasOrder,
-        userPool: {
-          targetUserIds: updatedUserPool.targetUserIds || [],
-          targetUserIdsCount: updatedUserPool.targetUserIds?.length || 0,
-          roundRobinKey: updatedUserPool.roundRobinKey || null,
-          eligibleGroupIds: updatedUserPool.eligibleGroupIds || [],
-          initialStatusResult: updatedUserPool.initialStatusResult
-            ? {
-                statusId: updatedUserPool.initialStatusResult.statusId,
-                groupTypes:
-                  updatedUserPool.initialStatusResult.groupTypes || [],
-              }
-            : null,
-        },
+        userPool: updatedUserPool
+          ? {
+              targetUserIds: updatedUserPool.targetUserIds || [],
+              targetUserIdsCount: updatedUserPool.targetUserIds?.length || 0,
+              roundRobinKey: updatedUserPool.roundRobinKey || null,
+              eligibleGroupIds: updatedUserPool.eligibleGroupIds || [],
+              initialStatusResult: updatedUserPool.initialStatusResult
+                ? {
+                    statusId: updatedUserPool.initialStatusResult.statusId,
+                    groupTypes:
+                      updatedUserPool.initialStatusResult.groupTypes || [],
+                  }
+                : null,
+            }
+          : null,
       };
 
       // Merge metadata
@@ -280,8 +274,8 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         duplicatePhoneDifferentChannel,
         duplicatePhoneSameFlow,
         duplicatePhoneDifferentFlow,
-        providerId: ladiPage.id,
-        providerName: ladiPage.name,
+          providerId: telesalesFlowData ? telesalesFlowData.id : null,
+          providerName: telesalesFlowData ? telesalesFlowData.name : null,
         hasOrder,
       };
 
@@ -298,9 +292,15 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         isOldCustomer,
         sourceType: TelesalesTaskSourceType.LADI_PAGE,
         metadata: mergedMetadata,
-        userPool: updatedUserPool,
+        userPool: updatedUserPool || {
+          targetUserIds: [],
+          roundRobinKey: null,
+          eligibleGroupIds: [],
+          flow: null,
+          initialStatusResult: null,
+        },
         preferredAssignedUserId,
-        adsUserId: ladiPage.userId,
+        adsUserId: telesalesFlowData?.userId,
       });
 
       if (!task) {

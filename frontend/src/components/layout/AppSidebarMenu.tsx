@@ -33,6 +33,7 @@ import {
   LuUserCog as UserCog,
   LuUsers as Users,
   LuWorkflow as Workflow,
+  LuDatabase as Database,
 } from "react-icons/lu"
 
 const sizeIcon = 15
@@ -186,6 +187,12 @@ export const menuItems: MenuItem[] = [
         label: "Quản lý tài khoản",
         href: "/accounts",
         icon: <UserCog size={sizeIcon} />,
+        permission: "main.account",
+      },
+      {
+        label: "Quản lý nguồn dữ liệu",
+        href: "/data-source" as Route,
+        icon: <Database size={sizeIcon} />,
         permission: "main.account",
       },
       {
@@ -415,6 +422,7 @@ function CollapsedMenuDropdown({ item, pathname }: { item: MenuItem; pathname: s
                     {child.href ? (
                       <Link
                         href={child.href as Route}
+                        prefetch={false}
                         className={clsx(
                           "flex items-center gap-3 px-3 py-3 text-[0.8rem] font-semibold tracking-tight transition-colors duration-200",
                           childActive
@@ -590,6 +598,7 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
                       ? "bg-primary text-white"
                       : "bg-gray-100 text-gray-700 hover:bg-gray-200",
                   )}
+                  prefetch={false}
                 >
                   {it.icon}
                 </Link>
@@ -624,7 +633,7 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
           return (
             <div key={itemKey(it)}>
               {it.href ? (
-                <Link href={it.href} className={linkClass}>
+                <Link href={it.href} prefetch={false} className={linkClass}>
                   {isChild ? (
                     <Bullet active={isActive} />
                   ) : (

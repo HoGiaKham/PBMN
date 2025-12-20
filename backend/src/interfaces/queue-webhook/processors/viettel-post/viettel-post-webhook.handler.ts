@@ -4,7 +4,7 @@ import { ViettelPostWebhookJob } from "src/interfaces/queue-webhook/interfaces/s
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { mapShippingProviderStatus } from "src/domains/orders/application/utils/status-mapping.utils";
-import { ProcessShippingWebhookUseCase } from "src/domains/orders/application/use-cases/process-shipping-webhook.usecase";
+import { UpdateShipmentWebhookUseCase } from "src/domains/orders/application/use-cases/update-shipment-webhook.usecase";
 import {
   ShippingWebhookHandlerService,
   ShippingWebhookHandlerContext,
@@ -18,7 +18,7 @@ export class ViettelPostWebhookHandler
   readonly key = JOBS.SHIPPING_WEBHOOK_VIETTEL_POST;
 
   constructor(
-    private readonly processShippingWebhook: ProcessShippingWebhookUseCase,
+    private readonly updateShipmentWebhook: UpdateShipmentWebhookUseCase,
     private readonly handlerService: ShippingWebhookHandlerService,
   ) {}
 
@@ -132,7 +132,7 @@ export class ViettelPostWebhookHandler
           : data.NOTE || null;
 
       // Process webhook (update status + enqueue telesale job nếu cần)
-      const result = await this.processShippingWebhook.execute({
+      const result = await this.updateShipmentWebhook.execute({
         trackingNumber,
         providerName: "Viettel Post",
         providerStatus: String(data.ORDER_STATUS),

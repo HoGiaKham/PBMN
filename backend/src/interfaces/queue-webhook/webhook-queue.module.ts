@@ -3,8 +3,8 @@ import { Module } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { WebhookModule } from "src/domains/webhook/webhook.module";
 import { OrdersModule } from "src/domains/orders/orders.module";
-import { LadiPageModule } from "src/domains/ladi-page/ladi-page.module";
 import { TelesalesModule } from "src/domains/telesales/telesales.module";
+import { TelesalesFlowDataModule } from "src/domains/telesales-flow-data/telesales-flow-data.module";
 import {
   PREFIX_QUEUE,
   WEBHOOK_QUEUE_CONNECTION,
@@ -53,7 +53,7 @@ import { ShippingWebhookHandlerService } from "./services/shipping-webhook-handl
     WebhookProducersModule,
     OrdersModule,
     ProducersModule,
-    LadiPageModule,
+    TelesalesFlowDataModule,
     TelesalesModule,
   ],
   providers: [

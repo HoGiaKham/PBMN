@@ -23,6 +23,7 @@ import { TelesalesFlowAssignmentProductEntity } from "../telesale-flow/domain/en
 import { TelesalesFlowAssignmentUserEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentModule } from "../telesale-flow/telesales-flow-assignment.module";
+import { TelesalesFlowDataModule } from "../telesales-flow-data/telesales-flow-data.module";
 import { UserGroupMemberEntity } from "../user-groups/domain/entities/user-group-member.entity";
 import { UserGroupEntity } from "../user-groups/domain/entities/user-group.entity";
 import { UserGroupsModule } from "../user-groups/user-groups.module";
@@ -114,6 +115,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     CustomersModule,
     NotificationsModule,
     TelesalesFlowAssignmentModule,
+    TelesalesFlowDataModule,
     ChannelsModule,
     ProducersModule,
     OrdersModule,

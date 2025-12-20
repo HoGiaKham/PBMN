@@ -14,8 +14,7 @@ import { DataSource, Repository } from "typeorm";
 
 @Injectable()
 export class TelesaleTaskConversionOrderHandler
-  implements IJobHandler<TelesaleTaskConversionOrderJob>
-{
+  implements IJobHandler<TelesaleTaskConversionOrderJob> {
   private readonly logger = new Logger(TelesaleTaskConversionOrderHandler.name);
 
   readonly key = JOBS.TELESALE_TASK_CONVERSION_ORDER;
@@ -26,7 +25,7 @@ export class TelesaleTaskConversionOrderHandler
     @InjectRepository(TelesalesTaskEntity)
     private readonly taskRepository: Repository<TelesalesTaskEntity>,
     private readonly httpService: HttpService,
-  ) {}
+  ) { }
 
   /**
    * Handler xử lý conversion order khi order được confirm
@@ -92,7 +91,10 @@ export class TelesaleTaskConversionOrderHandler
       // 6. Lấy thông tin accountChannel để có accessToken và providerId (pageId)
       const accountChannelRepo = this.dataSource.getRepository(AccountChannel);
       const accountChannel = await accountChannelRepo.findOne({
-        where: { channelId },
+        where: {
+          channelId,
+          isActive: true
+        },
         relations: { channel: true },
       });
 
@@ -110,8 +112,7 @@ export class TelesaleTaskConversionOrderHandler
         };
       }
 
-      const pageId =
-        accountChannel.channel?.providerId || task.metadata?.providerId;
+      const pageId = accountChannel.channel?.providerId || task.metadata?.providerId;
       if (!pageId) {
         return {
           ok: false,

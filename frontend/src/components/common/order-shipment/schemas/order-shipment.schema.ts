@@ -114,15 +114,6 @@ export const orderShipmentSchema = z.object({
 
   // Notes
   note: z.string().optional().default(""),
-}).superRefine((data, ctx) => {
-  // Nếu không phải INTERNAL thì configId phải có giá trị
-  if (data.shippingProvider !== ShippingProvider.INTERNAL && (!data.configId || data.configId.trim() === "")) {
-    ctx.addIssue({
-      code: "custom",
-      message: "Vui lòng chọn cấu hình vận chuyển",
-      path: ["configId"],
-    })
-  }
 })
 
 export type OrderShipmentFormData = z.infer<typeof orderShipmentSchema>

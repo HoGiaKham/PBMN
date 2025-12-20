@@ -2,14 +2,14 @@
 
 import { showToast } from "@/components/common/ToastMessage"
 import { cancelShipment, createOrUpdateShipment } from "@/features/orders"
+import type { OrderShipmentItem } from "@/features/orders/types/order.types"
 import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
-import { ShipmentStatus } from "@/lib/shared/enums/order.enums"
+import { ShipmentStatus, ShippingProvider } from "@/lib/shared/enums/order.enums"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useForm } from "react-hook-form"
 import { orderShipmentSchema, type OrderShipmentFormData } from "../schemas/order-shipment.schema"
 import type { IntegrationConfig, Order } from "../types"
-import type { OrderShipmentItem } from "@/features/orders/types/order.types"
 import { useAddressMapping } from "./useAddressMapping"
 import { useFeeCalculation } from "./useFeeCalculation"
 
@@ -32,6 +32,7 @@ export function useOrderShipmentForm(
   const form = useForm<OrderShipmentFormData>({
     resolver: zodResolver(orderShipmentSchema) as any,
     defaultValues: {
+      shippingProvider: ShippingProvider.INTERNAL,
       configId: "",
       codAmount: 0,
       codFailedAmount: 50000,
@@ -121,6 +122,7 @@ export function useOrderShipmentForm(
       const shipmentMetadata = activeShipment.metadata || {}
 
       reset({
+        shippingProvider: activeShipment.shippingProvider,
         configId: shipmentMetadata.configId || "",
         codAmount: Math.floor(order.totalAmount || 0),
         codFailedAmount: 50000,
@@ -156,6 +158,7 @@ export function useOrderShipmentForm(
     } else {
       // Create mode: dùng dữ liệu từ order (fallback khi không có shipment)
       reset({
+        shippingProvider: ShippingProvider.INTERNAL,  
         configId: "",
         codAmount: Math.floor(order.totalAmount || 0),
         codFailedAmount: 50000,

@@ -70,7 +70,7 @@ export class CreateOrUpdateOrderUseCase {
     private readonly dataSource: DataSource,
     private readonly syncCustomerFromOrderUseCase: SyncCustomerFromOrderUseCase,
     private readonly findOrderById: FindOrderByIdUseCase,
-  ) {}
+  ) { }
 
   async execute(
     userId: string,
@@ -126,8 +126,8 @@ export class CreateOrUpdateOrderUseCase {
       let sourceOrderCode: string | undefined = undefined;
       const finalChannelId =
         dto.channelId &&
-        typeof dto.channelId === "string" &&
-        dto.channelId.trim() !== ""
+          typeof dto.channelId === "string" &&
+          dto.channelId.trim() !== ""
           ? dto.channelId
           : null;
       if (finalChannelId) {
@@ -181,8 +181,8 @@ export class CreateOrUpdateOrderUseCase {
           sourcePlatformId: dto.sourcePlatformId,
           channelId:
             dto.channelId &&
-            typeof dto.channelId === "string" &&
-            dto.channelId.trim() !== ""
+              typeof dto.channelId === "string" &&
+              dto.channelId.trim() !== ""
               ? dto.channelId
               : null,
           customerId: finalCustomerId,
@@ -229,11 +229,11 @@ export class CreateOrUpdateOrderUseCase {
           newStatus: order.orderStatus,
           description: orderWithNumber?.orderNumber
             ? formatHistoryMessage(
-                OrderHistoryLogMessage.ORDER_CREATED_WITH_NUMBER,
-                {
-                  orderNumber: orderWithNumber.orderNumber,
-                },
-              )
+              OrderHistoryLogMessage.ORDER_CREATED_WITH_NUMBER,
+              {
+                orderNumber: orderWithNumber.orderNumber,
+              },
+            )
             : OrderHistoryLogMessage.ORDER_CREATED,
           changes: {
             orderType: order.orderType,
@@ -539,11 +539,11 @@ export class CreateOrUpdateOrderUseCase {
           newStatus: finalOrderStatus,
           description: orderWithNumber?.orderNumber
             ? formatHistoryMessage(
-                OrderHistoryLogMessage.ORDER_UPDATED_WITH_NUMBER,
-                {
-                  orderNumber: orderWithNumber.orderNumber,
-                },
-              )
+              OrderHistoryLogMessage.ORDER_UPDATED_WITH_NUMBER,
+              {
+                orderNumber: orderWithNumber.orderNumber,
+              },
+            )
             : OrderHistoryLogMessage.ORDER_UPDATED,
           changes,
           changedBy: userId,
@@ -863,11 +863,12 @@ export class CreateOrUpdateOrderUseCase {
 
     switch (sourceType) {
       case TelesalesTaskSourceType.FACEBOOK_PAGE:
-      case TelesalesTaskSourceType.FACEBOOK_ADS:
       case TelesalesTaskSourceType.FACEBOOK_POST:
         return CustomerSource.FACEBOOK;
       case TelesalesTaskSourceType.LADI_PAGE:
         return CustomerSource.WEBSITE;
+      case TelesalesTaskSourceType.HOTLINE:
+        return CustomerSource.MANUAL;
       default:
         return CustomerSource.MANUAL;
     }
@@ -1097,13 +1098,13 @@ export class CreateOrUpdateOrderUseCase {
 
       let addresses:
         | Array<{
-            address?: string;
-            provinceId?: string;
-            districtId?: string;
-            wardId?: string;
-            country?: string;
-            isDefault?: boolean;
-          }>
+          address?: string;
+          provinceId?: string;
+          districtId?: string;
+          wardId?: string;
+          country?: string;
+          isDefault?: boolean;
+        }>
         | undefined = undefined;
 
       if (shippingDestination) {

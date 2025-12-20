@@ -259,6 +259,8 @@ export class CreateTelesalesTaskUseCase {
             channelId: dto.channelId || dto.metadata?.channelId || "",
             providerId: dto.providerId || dto.metadata?.providerId || "",
             providerName: dto.providerName || dto.metadata?.providerName || "",
+            sourceId: dto.metadata?.sourceId || "",
+            sourceType: dto.sourceType || dto.metadata?.sourceType || "",
           },
         }),
       );

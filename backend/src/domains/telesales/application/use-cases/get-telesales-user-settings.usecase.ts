@@ -170,7 +170,7 @@ export class GetTelesalesUserSettingsUseCase {
           productsByFlowId.get(fp.flowId)!.push(fp);
         });
 
-        // 7. Build flows DTO với groups, users và products
+        // 7. Build flows DTO với groups, users, products
         const flowsDto: TelesalesUserSettingsResponseDto["flows"] = Array.from(
           flowsMap.values(),
         ).map(({ flow, groups }) => {
@@ -199,10 +199,11 @@ export class GetTelesalesUserSettingsUseCase {
             flowName: flow.name,
             groups: groupsWithUsers,
             products: productsDto,
+            flowData: [], // Empty array, will be loaded separately via API
           };
         });
 
-        // 8. Lấy tất cả activities và map theo fromStatusId (chỉ lấy active và có đầy đủ toStatus, action)
+        // 9. Lấy tất cả activities và map theo fromStatusId (chỉ lấy active và có đầy đủ toStatus, action)
         const allActivities = await this.activityEntityRepository.find({
           where: { isActive: true },
           relations: ["toStatus", "action"],

@@ -6,6 +6,8 @@ export type TimePreset =
   | "tomorrow"
   | "month"
   | "previousMonth"
+  | "last7days"
+  | "last30days"
   | "custom"
   | null
 
