@@ -21,4 +21,8 @@ export const env = {
   facebook: {
     verifyToken: process.env.FACEBOOK_VERIFY_TOKEN!,
   },
+
+  ladiPage: {
+    webhookUrl: process.env.LADI_PAGE_WEBHOOK_URL || undefined,
+  },
 };
