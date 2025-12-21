@@ -8,7 +8,7 @@ import {
   updateOrder,
   type Order,
 } from "@/features/orders"
-import { PaymentMethod } from "@/lib/shared/enums/order.enums"
+import { PaymentMethod, ShippingProvider } from "@/lib/shared/enums/order.enums"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useCallback, useEffect, useMemo } from "react"
 import { useForm } from "react-hook-form"
@@ -74,8 +74,11 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
         shippingFee: order.shippingFee || 0,
         freeShipping: order.shippingFee === 0,
         paymentMethod: order.paymentMethod || PaymentMethod.COD,
-        shippingConfigId: "",
-        providerConfig: { shopId: "" },
+        shippingProvider: (order.currentShipment?.shippingProvider || order.lastShipment?.shippingProvider) as ShippingProvider | undefined,
+        shippingConfigId: order.currentShipment?.metadata?.configId || order.lastShipment?.metadata?.configId || "",
+        providerConfig: {
+          shopId: order.currentShipment?.metadata?.shopId || order.lastShipment?.metadata?.shopId || "",
+        },
         pickName: "",
         pickPhone: "",
         pickAddress: "",
@@ -114,6 +117,7 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
         shippingFee: initialData.shippingFee || 0,
         freeShipping: initialData.freeShipping ?? false,
         paymentMethod: initialData.paymentMethod || PaymentMethod.COD,
+        shippingProvider: undefined as ShippingProvider | undefined,
         shippingConfigId: "",
         providerConfig: { shopId: "" },
         pickName: "",
@@ -154,6 +158,7 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
         shippingFee: 0,
         freeShipping: false,
         paymentMethod: PaymentMethod.COD,
+        shippingProvider: undefined as ShippingProvider | undefined,
         shippingConfigId: "",
         providerConfig: { shopId: "" },
         pickName: "",

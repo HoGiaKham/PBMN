@@ -39,8 +39,9 @@ export const ShippingConfigSection = memo(
       formState: { errors },
     } = useFormContext<OrderFormSchema>()
 
+    const shippingProvider = watch("shippingProvider")
     const shippingConfigId = watch("shippingConfigId")
-    const prevConfigIdRef = useRef<string | null>(null)
+    const prevProviderRef = useRef<ShippingProvider | null>(null)
 
     // Tìm config đã chọn
     const selectedConfig = useMemo(() => {
@@ -48,27 +49,41 @@ export const ShippingConfigSection = memo(
     }, [configs, shippingConfigId])
 
     // Check xem có đang chọn INTERNAL không
-    const isInternalSelected = shippingConfigId === "INTERNAL"
+    const isInternalSelected = shippingProvider === ShippingProvider.INTERNAL
 
     const handleConfigChange = (configId: string) => {
       if (!disabled) {
-        // Chỉ clear khi config thực sự thay đổi (không phải lần đầu set)
-        if (prevConfigIdRef.current && prevConfigIdRef.current !== configId) {
-          // Clear các giá trị cũ của providerConfig khi chọn config mới
+        const config = configs.find((c) => c.id === configId)
+        if (!config) return
+
+        // Map IntegrationProvider to ShippingProvider
+        const providerMap: Record<string, ShippingProvider> = {
+          [IntegrationProvider.GHN]: ShippingProvider.GHN,
+          [IntegrationProvider.GHTK]: ShippingProvider.GHTK,
+          [IntegrationProvider.VIETTEL_POST]: ShippingProvider.VIETTEL_POST,
+          [IntegrationProvider.SPX]: ShippingProvider.SPX,
+        }
+        const newProvider = providerMap[config.provider] || ShippingProvider.GHN
+
+        // Chỉ clear khi provider thực sự thay đổi (không phải lần đầu set)
+        if (prevProviderRef.current && prevProviderRef.current !== newProvider) {
+          // Clear các giá trị cũ của providerConfig khi chọn provider mới
           setValue("providerConfig.shopId", "")
         }
 
-        // Set configId mới
+        // Set provider và configId
+        setValue("shippingProvider", newProvider)
         setValue("shippingConfigId", configId)
-        prevConfigIdRef.current = configId
+        prevProviderRef.current = newProvider
       }
     }
 
     const handleInternalSelect = () => {
       if (!disabled) {
-        setValue("shippingConfigId", "INTERNAL")
+        setValue("shippingProvider", ShippingProvider.INTERNAL)
+        setValue("shippingConfigId", "")
         setValue("providerConfig.shopId", "")
-        prevConfigIdRef.current = "INTERNAL"
+        prevProviderRef.current = ShippingProvider.INTERNAL
       }
     }
 
@@ -121,6 +136,9 @@ export const ShippingConfigSection = memo(
           </div>
         </div>
 
+        {errors.shippingProvider && (
+          <p className="text-xs text-red-600">{errors.shippingProvider.message}</p>
+        )}
         {errors.shippingConfigId && (
           <p className="text-xs text-red-600">{errors.shippingConfigId.message}</p>
         )}

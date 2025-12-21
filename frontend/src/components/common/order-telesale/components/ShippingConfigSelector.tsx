@@ -32,7 +32,6 @@ export const ShippingConfigSelector = memo(
     hasAddressSelected = false,
     disabled = false,
   }: ShippingConfigSelectorProps) => {
-    const sortedConfigs = [...configs].sort((a, b) => a.provider.localeCompare(b.provider))
 
     if (isLoading) {
       return (
@@ -57,60 +56,60 @@ export const ShippingConfigSelector = memo(
 
     return (
       <>
-        {sortedConfigs.map((config) => (
-            <button
-              key={config.id}
-              type="button"
-              onClick={() => !disabled && onSelectConfig(config.id)}
-              disabled={disabled}
-              className={clsx(
-                "px-4 py-2.5 rounded-df border text-left transition min-w-[140px] bg-white",
-                selectedConfigId === config.id
-                  ? "border-primary bg-primary/5"
-                  : "border-line hover:border-primary/30",
-                disabled && "opacity-50 cursor-not-allowed",
-              )}
-            >
-              <div className="flex flex-col gap-0.5">
-                <span
-                  className={clsx(
-                    "text-[0.8rem] font-semibold leading-tight",
-                    selectedConfigId === config.id ? "text-primary" : "text-slate-700",
-                  )}
-                >
-                  {config.name || `Config ${config.id.slice(0, 8)}`}
-                </span>
-                <span className="text-[0.65rem] mt-1 text-slate-500 uppercase tracking-wide">
-                  {getProviderName(config.provider)}
-                </span>
-                {hasAddressSelected && providerMappings && (
-                  <div className="flex items-center gap-1 mt-0.5">
-                    {isCheckingMappings ? (
-                      <span className="text-[0.6rem] text-slate-400">Đang kiểm tra...</span>
-                    ) : (
-                      <>
-                        {providerMappings[config.provider]?.hasMapping ? (
-                          <>
-                            <LuCircleCheck className="w-3 h-3 text-green-600 shrink-0" />
-                            <span className="text-[0.6rem] text-green-600 font-semibold">
-                              Có địa chỉ
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <LuCircleX className="w-3 h-3 text-red-600 shrink-0" />
-                            <span className="text-[0.6rem] text-red-600 font-semibold">
-                              Không có địa chỉ
-                            </span>
-                          </>
-                        )}
-                      </>
-                    )}
-                  </div>
+        {configs.map((config) => (
+          <button
+            key={config.id}
+            type="button"
+            onClick={() => !disabled && onSelectConfig(config.id)}
+            disabled={disabled}
+            className={clsx(
+              "px-4 py-2.5 rounded-df border text-left transition min-w-[140px] bg-white",
+              selectedConfigId === config.id
+                ? "border-primary bg-primary/5"
+                : "border-line hover:border-primary/30",
+              disabled && "opacity-50 cursor-not-allowed",
+            )}
+          >
+            <div className="flex flex-col gap-0.5">
+              <span
+                className={clsx(
+                  "text-[0.8rem] font-semibold leading-tight",
+                  selectedConfigId === config.id ? "text-primary" : "text-slate-700",
                 )}
-              </div>
-            </button>
-          ))}
+              >
+                {config.name || `Config ${config.id.slice(0, 8)}`}
+              </span>
+              <span className="text-[0.65rem] mt-1 text-slate-500 uppercase tracking-wide">
+                {getProviderName(config.provider)}
+              </span>
+              {hasAddressSelected && providerMappings && (
+                <div className="flex items-center gap-1 mt-0.5">
+                  {isCheckingMappings ? (
+                    <span className="text-[0.6rem] text-slate-400">Đang kiểm tra...</span>
+                  ) : (
+                    <>
+                      {providerMappings[config.provider]?.hasMapping ? (
+                        <>
+                          <LuCircleCheck className="w-3 h-3 text-green-800 shrink-0" />
+                          <span className="text-[0.6rem] text-green-800 font-semibold">
+                            Có địa chỉ
+                          </span>
+                        </>
+                      ) : (
+                        <>
+                          <LuCircleX className="w-3 h-3 text-red-800 shrink-0" />
+                          <span className="text-[0.6rem] text-red-800 font-semibold">
+                            Không có địa chỉ
+                          </span>
+                        </>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+          </button>
+        ))}
       </>
     )
   },

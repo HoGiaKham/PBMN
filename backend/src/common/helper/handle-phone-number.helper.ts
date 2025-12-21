@@ -273,13 +273,15 @@ export function extractPhoneNumbersWithVariants(text: string): {
   // e.g., "038-851.630" -> "038 851 630" (patterns can now match "038 851 630")
   // e.g., "038_851 630" -> "038 851 630" (patterns can now match "038 851 630")
   // Important: replace ".0" or ". 0" with " 0" to preserve the leading zero
-  // Also replace letter O (uppercase) that comes before digits with 0 (people often type O instead of 0)
+  // Also replace letter O/o (uppercase/lowercase) that comes before or between digits with 0 (people often type O/o instead of 0)
   // e.g., "O339611394" -> "0339611394", "O987 654 321" -> "0987 654 321", "dt .O989 215799" -> "dt  0989 215799"
-  // Note: We keep original text for raw format, but normalize separators and letter O for better pattern matching
+  // e.g., "O83344o838" -> "0833440838" (both O and o are replaced)
+  // Note: We keep original text for raw format, but normalize separators and letter O/o for better pattern matching
   // Patterns with \s+ will handle multiple spaces flexibly
   // Use word boundary (\b) to avoid matching O in words like "OK", "ON", but allow O at start of line or after whitespace/punctuation
   const normalizedText = text
-    .replace(/(^|\s|\.|-|_|\*)O(\d)/g, "$10$2") // Replace O before digits when preceded by start, whitespace, or separators
+    .replace(/(^|\s|\.|-|_|\*)[Oo](\d)/g, "$10$2") // Replace O/o before digits when preceded by start, whitespace, or separators
+    .replace(/(\d)[Oo](\d)/g, "$10$2") // Replace O/o between digits (e.g., "O83344o838" -> "0833440838")
     .replace(/\.\s*0/g, " 0")
     .replace(/\.\s*(\d)/g, " $1")
     .replace(/\*\s*(\d)/g, " $1")

@@ -100,9 +100,7 @@ export class CreateOrUpdateOrderUseCase {
       const logRepo = manager.getRepository(TelesalesTaskLogEntity);
       const configRepo = manager.getRepository(IntegrationConfigEntity);
       const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
-      const flowChannelRepo = manager.getRepository(
-        TelesalesFlowAssignmentChannelEntity,
-      );
+      const flowChannelRepo = manager.getRepository(TelesalesFlowAssignmentChannelEntity);
 
       // Chỉ tìm config nếu không phải INTERNAL và có configId
       let config: IntegrationConfigEntity | null = null;
@@ -173,7 +171,7 @@ export class CreateOrUpdateOrderUseCase {
         dto.tax,
         dto.freeShipping,
       );
-      console.log(1);
+      
       const order = await orderRepo.save(
         orderRepo.create({
           orderType: dto.orderType || OrderType.INBOX,
@@ -208,7 +206,6 @@ export class CreateOrUpdateOrderUseCase {
           sourceOrderCode: sourceOrderCode,
         }),
       );
-      console.log(2);
 
       const itemsToCreate = dto.items.map((item) => {
         return orderItemRepo.create(mapItemDtoToEntityData(item, order.id));

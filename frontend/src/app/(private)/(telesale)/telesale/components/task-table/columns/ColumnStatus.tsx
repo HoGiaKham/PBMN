@@ -1,9 +1,11 @@
-import React, { useCallback, useState } from "react"
-import { MdSchedule, MdUndo } from "react-icons/md"
-import clsx from "clsx"
-import { revertToPreviousStatus } from "@/features/telesales/services/telesales-task.service"
 import { showToast } from "@/components/common/ToastMessage"
+import { revertToPreviousStatus } from "@/features/telesales/services/telesales-task.service"
 import type { TelesalesTask } from "@/features/telesales/types"
+import clsx from "clsx"
+import React, { useCallback, useState } from "react"
+import { IoMdArrowBack } from "react-icons/io"
+import { LuCircleCheckBig, LuClipboardMinus, LuInfo } from "react-icons/lu"
+import { MdSchedule } from "react-icons/md"
 
 interface ColumnStatusProps {
   task: TelesalesTask
@@ -45,22 +47,30 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }
       <div className="flex flex-col gap-1">
         <span
           className={clsx(
-            "font-semibold text-[0.825rem]",
-            task.isPendingInteraction ? "text-red-700" : "text-slate-700",
+            "font-semibold text-[0.825rem] flex items-center gap-1.5",
+            task.isPendingInteraction && "text-red-700",
+            task.isComplete && "text-emerald-700",
+            (!task.isPendingInteraction && !task.isComplete) && "text-slate-700",
+
           )}
         >
+          {task.isPendingInteraction && (
+            <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold text-red-700">
+              <LuInfo className="w-[14px] h-[14px]" />
+            </span>
+          )}
+          {task.isComplete && (
+            <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold text-emerald-700">
+              <LuCircleCheckBig className="w-[14px] h-[14px]" />
+            </span>
+          )}
+          {(!task.isPendingInteraction && !task.isComplete) && (
+            <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold">
+              <LuClipboardMinus className="w-[14px] h-[14px]" />
+            </span>
+          )}
           {task.status?.label || "-"}
         </span>
-        {task.isPendingInteraction && (
-          <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold text-red-700">
-            * Chưa tương tác
-          </span>
-        )}
-        {task.isComplete && (
-          <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold text-emerald-700">
-            Đã hoàn tất
-          </span>
-        )}
         {task.previousStatusId && (
           <button
             type="button"
@@ -83,7 +93,7 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }
               : `Quay lại trạng thái: ${task.previousStatus?.label || task.previousStatusId}`
             }
           >
-            <MdUndo size={12} />
+            <IoMdArrowBack />
             {isReverting ? "Đang xử lý..." : "Quay lại"}
           </button>
         )}

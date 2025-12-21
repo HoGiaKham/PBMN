@@ -4,8 +4,8 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { InjectDataSource, InjectRepository } from "@nestjs/typeorm";
-import { DataSource, Repository, In } from "typeorm";
+import { InjectDataSource } from "@nestjs/typeorm";
+import { DataSource, In } from "typeorm";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
 import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
@@ -16,12 +16,6 @@ export class UpdateFlowUserAssignmentUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-    @InjectRepository(TelesalesFlowAssignmentEntity)
-    private readonly flowRepository: Repository<TelesalesFlowAssignmentEntity>,
-    @InjectRepository(TelesalesFlowAssignmentUserEntity)
-    private readonly flowUserRepository: Repository<TelesalesFlowAssignmentUserEntity>,
-    @InjectRepository(UserGroupMemberEntity)
-    private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
   ) {}
 
   async execute(

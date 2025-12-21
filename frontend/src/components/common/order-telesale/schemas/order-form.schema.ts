@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { PaymentMethod } from "@/lib/shared/enums/order.enums"
+import { PaymentMethod, ShippingProvider } from "@/lib/shared/enums/order.enums"
 
 // Extract enum values for Zod schema
 const paymentMethodValues = Object.values(PaymentMethod) as [PaymentMethod, ...PaymentMethod[]]
@@ -89,7 +89,9 @@ export const orderFormSchema = z.object({
   freeShipping: z.boolean().default(false),
   paymentMethod: z.enum(paymentMethodValues).default(PaymentMethod.COD),
 
-  // Shipping Config (optional - chỉ dùng khi tạo đơn từ telesales)
+  // Shipping Provider (optional - chỉ dùng khi có shipment)
+  shippingProvider: z.nativeEnum(ShippingProvider).optional(),
+  // Shipping Config (optional - chỉ dùng cho external providers)
   shippingConfigId: z.string().optional().default(""),
   providerConfig: z
     .object({

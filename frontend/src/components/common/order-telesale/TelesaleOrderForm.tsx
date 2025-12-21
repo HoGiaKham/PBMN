@@ -165,19 +165,21 @@ const TelesaleOrderForm = memo(
 
     useEffect(() => {
       if (order?.id && isEditMode) {
-        // Lấy configId từ currentShipment hoặc lastShipment
-        const configId =
-          order.currentShipment?.metadata?.configId || order.lastShipment?.metadata?.configId
+        // Lấy shippingProvider và configId từ currentShipment hoặc lastShipment
+        const shipment = order.currentShipment || order.lastShipment
+        const shippingProvider = shipment?.shippingProvider
+        const configId = shipment?.metadata?.configId
 
-        // Chỉ update nếu configId thay đổi hoặc chưa được set
-        if (configId && configId !== orderConfigIdRef.current) {
-          // Xử lý INTERNAL provider - không cần check trong integrationConfigs
-          if (configId === "INTERNAL") {
-            setValue("shippingConfigId", configId)
-            orderConfigIdRef.current = configId
+        // Chỉ update nếu shippingProvider thay đổi hoặc chưa được set
+        if (shippingProvider) {
+          // Xử lý INTERNAL provider
+          if (shippingProvider === ShippingProvider.INTERNAL) {
+            setValue("shippingProvider", ShippingProvider.INTERNAL)
+            setValue("shippingConfigId", "")
+            orderConfigIdRef.current = null
 
             // Load pick address từ shipment nếu có
-            const shipmentPick = order.currentShipment?.pick || order.lastShipment?.pick
+            const shipmentPick = shipment?.pick
             if (shipmentPick) {
               setValue("pickName", shipmentPick.name || "")
               setValue("pickPhone", shipmentPick.phone || "")
@@ -197,19 +199,20 @@ const TelesaleOrderForm = memo(
             }
 
             // Kiểm tra config có tồn tại trong danh sách configs không
-            const configExists = integrationConfigs.some((c) => c.id === configId)
-            if (configExists) {
+            const configExists = configId ? integrationConfigs.some((c) => c.id === configId) : false
+            if (configExists && configId) {
+              setValue("shippingProvider", shippingProvider)
               setValue("shippingConfigId", configId)
               orderConfigIdRef.current = configId
 
               // Load shopId từ metadata
-              const metadata = order.currentShipment?.metadata || order.lastShipment?.metadata
+              const metadata = shipment?.metadata
               if (metadata?.shopId) {
                 setValue("providerConfig.shopId", metadata.shopId)
               }
 
               // Load pick address từ shipment nếu có
-              const shipmentPick = order.currentShipment?.pick || order.lastShipment?.pick
+              const shipmentPick = shipment?.pick
               if (shipmentPick) {
                 setValue("pickName", shipmentPick.name || "")
                 setValue("pickPhone", shipmentPick.phone || "")
@@ -227,13 +230,15 @@ const TelesaleOrderForm = memo(
                 }
               }
             } else {
-              // Config không tồn tại, reset
+              // Config không tồn tại hoặc không có configId, chỉ set provider
+              setValue("shippingProvider", shippingProvider)
               setValue("shippingConfigId", "")
               orderConfigIdRef.current = null
             }
           }
-        } else if (!configId && orderConfigIdRef.current) {
-          // Không còn configId, reset
+        } else if (!shippingProvider && orderConfigIdRef.current) {
+          // Không còn shippingProvider, reset
+          setValue("shippingProvider", undefined as any)
           setValue("shippingConfigId", "")
           orderConfigIdRef.current = null
         }
@@ -257,6 +262,7 @@ const TelesaleOrderForm = memo(
         }
       } else if (!order?.id) {
         // Reset khi không có order
+        setValue("shippingProvider", undefined as any)
         setValue("shippingConfigId", "")
         setValue("providerConfig.shopId", "")
         setProviderMappings({})
@@ -316,8 +322,8 @@ const TelesaleOrderForm = memo(
               checkedAddressRef.current = currentAddress
 
               // Tự động chọn INTERNAL nếu chưa chọn (chỉ khi không phải edit mode)
-              if (!isEditMode && !values.shippingConfigId) {
-                setValue("shippingConfigId", "INTERNAL")
+              if (!isEditMode && !values.shippingProvider) {
+                setValue("shippingProvider", ShippingProvider.INTERNAL)
               }
             } catch (error) {
               console.error("Failed to check address mappings:", error)
@@ -607,10 +613,10 @@ const TelesaleOrderForm = memo(
             }
           | undefined
 
-        // Tạo hoặc update shipment nếu có shippingConfigId được chọn hoặc là INTERNAL
-        if (values.shippingConfigId) {
+        // Tạo hoặc update shipment nếu có shippingProvider được chọn
+        if (values.shippingProvider) {
           // Xử lý INTERNAL provider - không cần config, không cần mapping
-          if (values.shippingConfigId === "INTERNAL") {
+          if (values.shippingProvider === ShippingProvider.INTERNAL) {
             const shipmentItems = values.items
               .filter((item) => item.productId && !item.isGift)
               .map((item) => ({
@@ -627,7 +633,7 @@ const TelesaleOrderForm = memo(
 
             if (shipmentItems.length > 0) {
               shipmentData = {
-                shippingProvider: ShippingProvider.INTERNAL,
+                shippingProvider: values.shippingProvider,
                 shippingMethod: ShippingMethod.STANDARD,
                 // INTERNAL không cần configId, shopId, serviceTypeId
                 // INTERNAL không cần provider address mapping, dùng internal address
@@ -639,7 +645,11 @@ const TelesaleOrderForm = memo(
             }
           } else {
             // Xử lý external providers (GHN, GHTK, etc.)
-            const selectedConfig = integrationConfigs.find((c) => c.id === values.shippingConfigId)
+            // Tìm config từ shippingConfigId
+            const selectedConfig = values.shippingConfigId
+              ? integrationConfigs.find((c) => c.id === values.shippingConfigId)
+              : null
+
             if (selectedConfig) {
               const provider = selectedConfig.provider
               const mappingResult = providerMappings[provider]
@@ -670,17 +680,8 @@ const TelesaleOrderForm = memo(
                   providerDistrictId &&
                   providerWardId
                 ) {
-                  // Map IntegrationProvider to ShippingProvider
-                  const providerMap: Record<string, ShippingProvider> = {
-                    [IntegrationProvider.GHN]: ShippingProvider.GHN,
-                    [IntegrationProvider.GHTK]: ShippingProvider.GHTK,
-                    [IntegrationProvider.VIETTEL_POST]: ShippingProvider.VIETTEL_POST,
-                    [IntegrationProvider.SPX]: ShippingProvider.SPX,
-                  }
-                  const shippingProvider = providerMap[provider] || ShippingProvider.GHN
-
                   shipmentData = {
-                    shippingProvider,
+                    shippingProvider: values.shippingProvider,
                     shippingMethod: ShippingMethod.STANDARD,
                     configId: selectedConfig.id,
                     shopId: values.providerConfig?.shopId || undefined,

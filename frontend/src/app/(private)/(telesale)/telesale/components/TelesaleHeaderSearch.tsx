@@ -156,18 +156,18 @@ function HeaderSearchContent({
 
   const hasActiveFilters = Boolean(
     localFilters.phone ||
-      localFilters.customerName ||
-      (localFilters.statusIds && localFilters.statusIds.length > 0) ||
-      localFilters.assignedUserId ||
-      localFilters.adsUserId ||
-      localFilters.sourceType ||
-      localFilters.flowId ||
-      localFilters.groupId ||
-      localFilters.hasOrder !== undefined ||
-      localFilters.isPendingInteraction !== undefined ||
-      localFilters.isUnassigned ||
-      localSearchText ||
-      (localFilters.timePreset && localFilters.timePreset !== "month"),
+    localFilters.customerName ||
+    (localFilters.statusIds && localFilters.statusIds.length > 0) ||
+    localFilters.assignedUserId ||
+    localFilters.adsUserId ||
+    localFilters.sourceType ||
+    localFilters.flowId ||
+    localFilters.groupId ||
+    localFilters.hasOrder !== undefined ||
+    localFilters.isPendingInteraction !== undefined ||
+    localFilters.isUnassigned ||
+    localSearchText ||
+    (localFilters.timePreset && localFilters.timePreset !== "month"),
   )
 
   // Lấy tất cả users từ tất cả flows trong userSettings
@@ -609,20 +609,28 @@ function HeaderSearchContent({
                       <label className="block text-xs font-medium text-gray-700 mb-1">
                         Tương tác
                       </label>
-                      <DefaultSelectDropdown<{ label: string; value: boolean }>
+                      <DefaultSelectDropdown
                         options={[
-                          { label: "Chưa tương tác", value: true },
-                          { label: "Đã tương tác", value: false },
+                          { label: "Chưa tương tác", value: 1 },
+                          { label: "Đã tương tác", value: -1 },
                         ]}
                         value={
                           localFilters.isPendingInteraction !== undefined
                             ? localFilters.isPendingInteraction
+                              ? 1
+                              : -1
                             : null
                         }
                         onChange={(option) =>
                           handleLocalFilterChange(
                             "isPendingInteraction",
-                            option ? option.value : undefined,
+                            option
+                              ? option.value === 1
+                                ? true
+                                : option.value === -1
+                                  ? false
+                                  : undefined
+                              : undefined,
                           )
                         }
                         getLabel={(opt) => opt.label}

@@ -151,6 +151,11 @@ export class ConversationRepository
         isRead: false,
         unreadCount: 0,
       });
+    } else if (unread === false) {
+      qb.andWhere("c.is_read = :isRead AND c.unread_count = :unreadCount", {
+        isRead: true,
+        unreadCount: 0,
+      });
     }
 
     // Xử lý filter phone number

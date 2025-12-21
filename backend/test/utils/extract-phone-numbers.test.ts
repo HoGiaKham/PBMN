@@ -498,6 +498,21 @@ const testCases: TestCase[] = [
     expectedPhones: ["+84987654321", "+84912345678"],
     description: "Message with emoji and phones using letter O",
   },
+  {
+    input: "O83344o838",
+    expectedPhones: ["+84833440838"],
+    description: "Phone with uppercase O and lowercase o replacing zeros",
+  },
+  {
+    input: "Số: O83344o838",
+    expectedPhones: ["+84833440838"],
+    description: "Phone with mixed case O/o in context",
+  },
+  {
+    input: "Liên hệ: O83344o838 để được hỗ trợ",
+    expectedPhones: ["+84833440838"],
+    description: "Phone with mixed case O/o in Vietnamese sentence",
+  },
 ];
 
 /**

@@ -2,12 +2,9 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
-  Inject,
 } from "@nestjs/common";
-import { InjectDataSource, InjectRepository } from "@nestjs/typeorm";
+import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource, Repository, In } from "typeorm";
-import { ITelesalesFlowAssignmentRepository } from "../../domain/repositories/telesales-flow-assignment.repository.interface";
-import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tokens";
 import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentChannelEntity } from "../../domain/entities/telesales-flow-assignment-channel.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "../../domain/entities/telesales-flow-assignment-group.entity";
@@ -24,18 +21,8 @@ import { Channel } from "../../../channels/domain/entities/channel.entity";
 @Injectable()
 export class CreateTelesalesFlowAssignmentUseCase {
   constructor(
-    @Inject(TelesalesFlowAssignmentRepositoryToken)
-    private readonly flowRepository: ITelesalesFlowAssignmentRepository,
     @InjectDataSource()
     private readonly dataSource: DataSource,
-    @InjectRepository(UserGroupEntity)
-    private readonly groupRepository: Repository<UserGroupEntity>,
-    @InjectRepository(UserGroupMemberEntity)
-    private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
-    @InjectRepository(ProductEntity)
-    private readonly productRepository: Repository<ProductEntity>,
-    @InjectRepository(TelesalesFlowAssignmentChannelEntity)
-    private readonly flowChannelRepository: Repository<TelesalesFlowAssignmentChannelEntity>,
   ) {}
 
   async execute(
