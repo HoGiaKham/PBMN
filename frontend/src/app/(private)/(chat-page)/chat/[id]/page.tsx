@@ -20,7 +20,7 @@ import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 
-const SIDEBAR_OVERLAY_BREAKPOINT = 1440
+const SIDEBAR_OVERLAY_BREAKPOINT = 1100
 
 export default function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)

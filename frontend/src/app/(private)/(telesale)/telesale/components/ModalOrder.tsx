@@ -13,9 +13,10 @@ interface ModalOrderProps {
   task: TelesalesTask | null
   isOpen: boolean
   onClose: () => void
+  readOnly?: boolean
 }
 
-const ModalOrder = memo(({ task, isOpen, onClose }: ModalOrderProps) => {
+const ModalOrder = memo(({ task, isOpen, onClose, readOnly = false }: ModalOrderProps) => {
   const [order, setOrder] = useState<Order | null>(null)
 
   // Function to load order data
@@ -81,12 +82,16 @@ const ModalOrder = memo(({ task, isOpen, onClose }: ModalOrderProps) => {
     )
   }
 
+  // Xác định readOnly dựa trên task.isEditable
+  const isReadOnly = task ? task.isEditable === false : false
+
   return (
     <Modal title={title} isOpen={isOpen} onClose={onClose}>
       <TelesaleOrderForm
         task={task}
         order={order || undefined}
         availableProducts={availableProductList}
+        readOnly={isReadOnly}
         onCancel={onClose}
         onSuccess={(updatedOrder) => {
           // Update local state ngay lập tức, không reload để tránh lag

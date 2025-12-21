@@ -2,7 +2,7 @@
 
 import { memo } from "react"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
-import { useLocationData } from "../../../order-form/hooks/useLocationData"
+import { useLocationData } from "@/components/common/order-telesale/hooks/useLocationData"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 
 /**

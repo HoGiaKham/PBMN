@@ -24,13 +24,9 @@ function ColumnOrder({ task, onOpenOrderModal, disabled = false }: ColumnOrderPr
         <button
           type="button"
           tabIndex={-1}
-          onClick={() => !disabled && onOpenOrderModal(task)}
-          disabled={disabled}
-          className={disabled
-            ? "outline-none text-[0.8rem] text-slate-800 flex items-center justify-center min-w-max w-full cursor-not-allowed"
-            : "outline-none text-[0.8rem] text-slate-800 flex items-center justify-center min-w-max w-full hover:text-primary transition-colors"
-          }
-          title={disabled ? "Task đã bị khóa, không thể chỉnh sửa" : "Chỉnh sửa đơn hàng"}
+          onClick={() => onOpenOrderModal(task)}
+          className="outline-none text-[0.8rem] text-slate-800 flex items-center justify-center min-w-max w-full hover:text-primary transition-colors"
+          title={disabled ? "Xem đơn hàng (chế độ chỉ đọc)" : "Chỉnh sửa đơn hàng"}
         >
           {displayText}
         </button>
@@ -38,7 +34,7 @@ function ColumnOrder({ task, onOpenOrderModal, disabled = false }: ColumnOrderPr
         <button
           type="button"
           tabIndex={-1}
-          onClick={() => !disabled && onOpenOrderModal(task)}
+          onClick={() => onOpenOrderModal(task)}
           disabled={disabled}
           className={disabled
             ? "outline-none px-3 py-1 rounded-sm text-[0.725rem] font-semibold bg-gray-300 text-gray-500 min-w-max w-full cursor-not-allowed"

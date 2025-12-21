@@ -3,7 +3,7 @@
 import { memo } from "react"
 import { useFormContext } from "react-hook-form"
 import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
-import { useLocationData } from "../../../order-form/hooks/useLocationData"
+import { useLocationData } from "@/components/common/order-telesale/hooks/useLocationData"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 

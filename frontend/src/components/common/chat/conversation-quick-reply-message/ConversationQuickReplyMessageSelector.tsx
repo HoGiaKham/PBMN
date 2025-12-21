@@ -27,7 +27,7 @@ export default function ConversationQuickReplyMessageSelector({
   const templates = useMemo(() => {
     if (!selectedConversation) return []
     const templates = getSettings(selectedConversation.channelId)?.quickTemplateMessages || []
-    return templates.sort((a, b) => a.topic?.name.localeCompare(b.topic?.name || "") || 0)
+    return templates.sort((a, b) => (a.order || 0) - (b.order || 0))
   }, [selectedConversation, getSettings])
 
   // Click outside to close
@@ -106,7 +106,7 @@ export default function ConversationQuickReplyMessageSelector({
                           "hover:bg-slate-50 border border-transparent hover:border-slate-200",
                         )}
                       >
-                        <div className="">{index + 1}.</div>
+                        <div className="min-w-[20px] text-center">{index + 1}.</div>
                         {template.topic ? (
                           <div
                             className="w-[100px] min-w-[100px] px-3 h-[25px] flex items-center justify-center text-white text-[0.7rem] font-semibold rounded-sm truncate"

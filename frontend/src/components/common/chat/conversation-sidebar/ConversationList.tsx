@@ -23,11 +23,48 @@ export const ConversationList = memo(function ConversationList({
     isRefetching,
     handleLoadMore,
     setSelectedId,
+    filters,
   } = useConversationsContext()
 
   const listRef = useRef<HTMLDivElement | null>(null)
   const sentinelRef = useRef<HTMLDivElement | null>(null)
   const loadingRef = useRef(false)
+
+  // Serialize filters để theo dõi sự thay đổi (loại bỏ Date objects vì JSON.stringify không handle tốt)
+  const filtersString = useMemo(() => {
+    try {
+      const normalized = { ...filters }
+      // Convert Date objects to ISO strings for comparison
+      if (normalized.fromDate instanceof Date) {
+        normalized.fromDate = normalized.fromDate.toISOString() as any
+      }
+      if (normalized.toDate instanceof Date) {
+        normalized.toDate = normalized.toDate.toISOString() as any
+      }
+      return JSON.stringify(normalized)
+    } catch {
+      return JSON.stringify(filters)
+    }
+  }, [filters])
+
+  // Reset scroll về đầu ngay khi filters thay đổi (trước khi refetch)
+  useEffect(() => {
+    if (listRef.current) {
+      // Scroll lên đầu ngay lập tức
+      listRef.current.scrollTop = 0
+    }
+  }, [filtersString])
+
+  // Đảm bảo scroll ở đầu sau khi refetch xong
+  useEffect(() => {
+    if (!isRefetching && listRef.current) {
+      requestAnimationFrame(() => {
+        if (listRef.current) {
+          listRef.current.scrollTop = 0
+        }
+      })
+    }
+  }, [isRefetching])
 
   // Intersection Observer để load more khi scroll
   useEffect(() => {

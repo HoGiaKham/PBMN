@@ -21,8 +21,8 @@ import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-vari
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { FormProvider } from "react-hook-form"
 import CurrencyInput from "../form/CurrencyInput"
-import { CustomerInfoSection } from "../order-form/components/CustomerInfoSection"
-import { useOrderForm } from "../order-form/hooks/useOrderForm"
+import { CustomerInfoSection } from "./components/CustomerInfoSection"
+import { useOrderForm } from "./hooks/useOrderForm"
 import { OrderStatusHeader } from "./components/OrderStatusHeader"
 import { ShippingConfigSection } from "./components/ShippingConfigSection"
 import { canEditOrder } from "./utils/canEditOrder"
@@ -46,6 +46,8 @@ interface TelesaleOrderFormProps {
     unit?: string
     category?: { name: string }
   }>
+  /** Chế độ chỉ đọc - không cho phép chỉnh sửa */
+  readOnly?: boolean
 }
 
 /**
@@ -53,7 +55,7 @@ interface TelesaleOrderFormProps {
  * Giao diện giống OrderForm nhưng có thêm logic đặc biệt cho telesales
  */
 const TelesaleOrderForm = memo(
-  ({ task, order, onSuccess, onCancel, availableProducts }: TelesaleOrderFormProps) => {
+  ({ task, order, onSuccess, onCancel, availableProducts, readOnly = false }: TelesaleOrderFormProps) => {
     const { updateTask, integrationConfigs, isLoadingIntegrationConfigs } = useTelesalesTasks()
     const [isLookingUpCustomer, setIsLookingUpCustomer] = useState(false)
     const [lookupCustomers, setLookupCustomers] = useState<
@@ -68,7 +70,7 @@ const TelesaleOrderForm = memo(
     const [isOrderConfirmed, setIsOrderConfirmed] = useState(false)
 
     // Check edit permission
-    const isEditable = canEditOrder(order)
+    const isEditable = readOnly ? false : canEditOrder(order)
     const isEditMode = !!order
 
     const taskPhoneVariants = useMemo(() => flattenPhoneNumberVariants(task.phones), [task.phones])
@@ -169,17 +171,10 @@ const TelesaleOrderForm = memo(
 
         // Chỉ update nếu configId thay đổi hoặc chưa được set
         if (configId && configId !== orderConfigIdRef.current) {
-          // Kiểm tra config có tồn tại trong danh sách configs không
-          const configExists = integrationConfigs.some((c) => c.id === configId)
-          if (configExists) {
+          // Xử lý INTERNAL provider - không cần check trong integrationConfigs
+          if (configId === "INTERNAL") {
             setValue("shippingConfigId", configId)
             orderConfigIdRef.current = configId
-
-            // Load shopId từ metadata
-            const metadata = order.currentShipment?.metadata || order.lastShipment?.metadata
-            if (metadata?.shopId) {
-              setValue("providerConfig.shopId", metadata.shopId)
-            }
 
             // Load pick address từ shipment nếu có
             const shipmentPick = order.currentShipment?.pick || order.lastShipment?.pick
@@ -193,16 +188,49 @@ const TelesaleOrderForm = memo(
               setValue("pickProviderProvinceId", shipmentPick.providerProvinceId || "")
               setValue("pickProviderDistrictId", shipmentPick.providerDistrictId || "")
               setValue("pickProviderWardId", shipmentPick.providerWardId || "")
-              // Đánh dấu đã load pick từ shipment để không bị ghi đè bởi shop data
-              // Chỉ khi shopId từ shipment khớp với shopId hiện tại
-              if (metadata?.shopId) {
-                loadedShopIdRef.current = metadata.shopId
-              }
             }
           } else {
-            // Config không tồn tại, reset
-            setValue("shippingConfigId", "")
-            orderConfigIdRef.current = null
+            // Đối với external providers, cần đợi integrationConfigs load xong
+            // Nếu đang loading, không làm gì cả, sẽ chạy lại khi integrationConfigs đã load
+            if (isLoadingIntegrationConfigs) {
+              return
+            }
+
+            // Kiểm tra config có tồn tại trong danh sách configs không
+            const configExists = integrationConfigs.some((c) => c.id === configId)
+            if (configExists) {
+              setValue("shippingConfigId", configId)
+              orderConfigIdRef.current = configId
+
+              // Load shopId từ metadata
+              const metadata = order.currentShipment?.metadata || order.lastShipment?.metadata
+              if (metadata?.shopId) {
+                setValue("providerConfig.shopId", metadata.shopId)
+              }
+
+              // Load pick address từ shipment nếu có
+              const shipmentPick = order.currentShipment?.pick || order.lastShipment?.pick
+              if (shipmentPick) {
+                setValue("pickName", shipmentPick.name || "")
+                setValue("pickPhone", shipmentPick.phone || "")
+                setValue("pickAddress", shipmentPick.address || "")
+                setValue("pickProvinceId", shipmentPick.provinceId || "")
+                setValue("pickDistrictId", shipmentPick.districtId || "")
+                setValue("pickWardId", shipmentPick.wardId || "")
+                setValue("pickProviderProvinceId", shipmentPick.providerProvinceId || "")
+                setValue("pickProviderDistrictId", shipmentPick.providerDistrictId || "")
+                setValue("pickProviderWardId", shipmentPick.providerWardId || "")
+                // Đánh dấu đã load pick từ shipment để không bị ghi đè bởi shop data
+                // Chỉ khi shopId từ shipment khớp với shopId hiện tại
+                if (metadata?.shopId) {
+                  loadedShopIdRef.current = metadata.shopId
+                }
+              }
+            } else {
+              // Config không tồn tại, reset
+              setValue("shippingConfigId", "")
+              orderConfigIdRef.current = null
+            }
           }
         } else if (!configId && orderConfigIdRef.current) {
           // Không còn configId, reset
@@ -240,6 +268,7 @@ const TelesaleOrderForm = memo(
       order?.id, // Chỉ trigger khi order.id thay đổi (order mới hoặc order khác)
       // Không thêm order.currentShipment?.metadata vì sẽ trigger mỗi khi order update
       integrationConfigs,
+      isLoadingIntegrationConfigs, // Thêm dependency để trigger lại khi integrationConfigs load xong
       isEditMode,
       setValue,
     ])

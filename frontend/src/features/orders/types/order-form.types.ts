@@ -1,5 +1,5 @@
 import type { Order } from "./order.types"
-import type { UseOrderFormOptions } from "@/components/common/order-form/types"
+import type { UseOrderFormOptions } from "@/components/common/order-telesale/types"
 
 export interface OrderFormProps {
   /** Order ID (nếu đang edit) */

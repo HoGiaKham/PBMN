@@ -13,7 +13,7 @@ function ColumnNotes({ task, onOpenNotesModal, disabled = false }: ColumnNotesPr
     <td className="px-2 py-2 border-b border-line align-top">
       <ColumnNotesContent
         notes={task.notes}
-        onOpen={() => !disabled && onOpenNotesModal(task.id)}
+        onOpen={() => onOpenNotesModal(task.id)}
         disabled={disabled}
       />
     </td>

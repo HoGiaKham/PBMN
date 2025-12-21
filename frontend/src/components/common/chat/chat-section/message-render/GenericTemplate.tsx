@@ -34,8 +34,8 @@ export default function GenericTemplate({ templateData, direction }: GenericTemp
   return (
     <div
       className={clsx(
-        "max-w-sm rounded-xl border overflow-hidden shadow-sm",
-        isOutbound ? "bg-blue-50 border-blue-200" : "bg-white border-slate-200",
+        "max-w-sm rounded-md border overflow-hidden shadow",
+        isOutbound ? "bg-blue-50 border-blue-200" : "bg-white border-line",
       )}
     >
       {/* Image (nếu có) */}
@@ -73,7 +73,7 @@ export default function GenericTemplate({ templateData, direction }: GenericTemp
               isOutbound ? "text-blue-700" : "text-slate-600",
             )}
           >
-            {templateData.subtitle}
+            {templateData.subtitle.trim()}
           </div>
         )}
 
@@ -89,15 +89,15 @@ export default function GenericTemplate({ templateData, direction }: GenericTemp
                 <div
                   key={index}
                   className={clsx(
-                    "w-full px-4 py-2.5 rounded-lg text-center font-medium text-sm transition-colors",
+                    "w-full px-4 py-2.5 rounded-md text-center font-medium text-sm transition-colors",
                     isOutbound
-                      ? "bg-blue-600 text-white hover:bg-blue-700"
+                      ? "bg-blue-700 text-white hover:bg-blue-700"
                       : "bg-slate-700 text-white hover:bg-slate-800",
                   )}
                 >
                   {isPhoneButton ? (
                     <a href={`tel:${actionValue}`} className="block">
-                      📞 {displayText || actionValue}
+                      {displayText || actionValue}
                     </a>
                   ) : button.type === "web_url" ? (
                     <a

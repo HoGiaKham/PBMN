@@ -11,6 +11,88 @@ import { ConversationAssigneeSelector } from "../conversation-assignee"
 import { RiExpandLeftLine } from "react-icons/ri"
 import { MarkConversationAsUnreadButton } from "../conversation-actions/MarkConversationAsUnreadButton"
 import { ChatFacebookProfilePicture } from "./ChatFacebookProfilePicture"
+import { useState, useRef, useEffect } from "react"
+import type { SeenByUser } from "@/features/conversation/types"
+
+// Component riêng cho tooltip người xem
+function SeenByTooltipComponent({
+  seenBy,
+  formatDate,
+}: {
+  seenBy: SeenByUser[]
+  formatDate: (date: string | Date) => string
+}) {
+  const [isOpen, setIsOpen] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  // Đóng tooltip khi click outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false)
+      }
+    }
+
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClickOutside)
+    }
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+    }
+  }, [isOpen])
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative"
+      onMouseEnter={() => setIsOpen(true)}
+      onMouseLeave={() => setIsOpen(false)}
+    >
+      <div className="text-[0.75rem] font-medium text-slate-500 leading-none cursor-help hover:text-slate-700 transition-colors">
+        {seenBy[seenBy.length - 1].fullName} xem lúc{" "}
+        {formatDate(seenBy[seenBy.length - 1].seenAt)}
+        {seenBy.length > 1 && (
+          <span className="ml-1 text-slate-400">(+{seenBy.length - 1})</span>
+        )}
+      </div>
+
+      {/* Tooltip hiển thị danh sách người xem */}
+      {isOpen && (
+        <div className="absolute top-full left-0 mt-1 z-50 pointer-events-auto">
+          {/* Bridge element để dễ hover vào tooltip */}
+          <div className="h-2 w-full absolute -top-2 left-0" />
+          
+          <div className="bg-slate-800 text-white text-xs rounded-lg shadow-lg py-2 px-3 pr-0 min-w-[220px] max-w-[300px]">
+            <div className="font-semibold mb-2 pb-1 border-b border-slate-600">
+              Người đã xem ({seenBy.length})
+            </div>
+            <div className="space-y-1.5 max-h-[200px] overflow-y-auto custom-scrollbar">
+              {seenBy
+                .slice()
+                .reverse()
+                .map((user, index) => (
+                  <div
+                    key={`${user.userId}-${index}`}
+                    className="flex flex-col gap-0.5 py-1"
+                  >
+                    <div className="font-medium">{user.fullName}</div>
+                    <div className="text-slate-300 text-[0.7rem]">
+                      {formatDate(user.seenAt)}
+                    </div>
+                  </div>
+                ))}
+            </div>
+          </div>
+          {/* Arrow pointing up */}
+          <div className="absolute bottom-full left-4 -mb-1">
+            <div className="w-2 h-2 bg-slate-800 transform rotate-45"></div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
 
 interface ChatHeaderProps {
   conversation?: FacebookConversation
@@ -47,11 +129,6 @@ export default function ChatMessageHeader({
           {/* User Name */}
           <div className="text-[0.95rem] font-semibold flex items-center gap-3">
             {conversation?.userName || "Chưa chọn hội thoại"}
-            {/* {conversation?.seenBy && conversation.seenBy.length > 0 && (
-              <div className="text-[0.75rem] font-medium text-slate-500 leading-none flex items-center gap-1">
-                {conversation.seenBy.length} <FaEye />
-              </div>
-            )} */}
           </div>
           <div className="flex items-center gap-2 mt-1">
             <ConversationTypeBadge
@@ -64,44 +141,10 @@ export default function ChatMessageHeader({
               </div>
             )}
             {conversation?.seenBy && conversation.seenBy.length > 0 && (
-              <div className="relative group">
-                <div className="text-[0.75rem] font-medium text-slate-500 leading-none cursor-help hover:text-slate-700 transition-colors">
-                  {conversation.seenBy[conversation.seenBy.length - 1].fullName} xem lúc{" "}
-                  {formatDate(conversation.seenBy[conversation.seenBy.length - 1].seenAt)}
-                  {conversation.seenBy.length > 1 && (
-                    <span className="ml-1 text-slate-400">(+{conversation.seenBy.length - 1})</span>
-                  )}
-                </div>
-
-                {/* Tooltip hiển thị danh sách người xem */}
-                <div className="absolute top-full left-0 mt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 pointer-events-none">
-                  <div className="bg-slate-800 text-white text-xs rounded-lg shadow-lg py-2 px-3 min-w-[220px] max-w-[300px]">
-                    <div className="font-semibold mb-2 pb-1 border-b border-slate-600">
-                      Người đã xem ({conversation.seenBy.length})
-                    </div>
-                    <div className="space-y-1.5 max-h-[200px] overflow-y-auto custom-scrollbar">
-                      {conversation.seenBy
-                        .slice()
-                        .reverse()
-                        .map((user, index) => (
-                          <div
-                            key={`${user.userId}-${index}`}
-                            className="flex flex-col gap-0.5 py-1"
-                          >
-                            <div className="font-medium">{user.fullName}</div>
-                            <div className="text-slate-300 text-[0.7rem]">
-                              {formatDate(user.seenAt)}
-                            </div>
-                          </div>
-                        ))}
-                    </div>
-                  </div>
-                  {/* Arrow pointing up */}
-                  <div className="absolute bottom-full left-4 -mb-1">
-                    <div className="w-2 h-2 bg-slate-800 transform rotate-45"></div>
-                  </div>
-                </div>
-              </div>
+              <SeenByTooltipComponent
+                seenBy={conversation.seenBy}
+                formatDate={formatDate}
+              />
             )}
           </div>
         </div>

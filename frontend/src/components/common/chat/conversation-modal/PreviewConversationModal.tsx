@@ -267,11 +267,11 @@ export default function PreviewConversationModal({
 
   return (
     <Modal title="Nhắn tin riêng" isOpen={isOpen} onClose={onClose}>
-      <div className="h-[70vh] w-[60vw] flex flex-col flex-1">
+      <div className="h-[70vh] w-[60vw] flex flex-col flex-1 bg-slate-100">
         {/* Messages area - hiển thị messages giống ChatMessage */}
         <div
           ref={messagesContainerRef}
-          className="flex-1 overflow-y-auto mb-4 p-4 bg-slate-100 custom-scrollbar"
+          className="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-2"
         >
           {loading || messagesLoading ? (
             <div className="flex items-center justify-center h-full">
@@ -284,7 +284,7 @@ export default function PreviewConversationModal({
                 : "Bắt đầu cuộc trò chuyện mới"}
             </div>
           ) : (
-            <div className="space-y-2">
+            <>
               {groupedMessages.map((msg, index) => {
                 const uniqueKey = getMessageUniqueKey(msg, index)
 
@@ -309,7 +309,7 @@ export default function PreviewConversationModal({
                 )
               })}
               <div ref={messagesEndRef} />
-            </div>
+            </>
           )}
         </div>
 

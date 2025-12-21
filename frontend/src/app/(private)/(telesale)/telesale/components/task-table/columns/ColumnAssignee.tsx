@@ -164,6 +164,26 @@ function ColumnAssignee({
     }
   }, [isEditingAssignee])
 
+  // Nếu disabled, chỉ hiển thị text, không cho edit
+  if (disabled) {
+    return (
+      <td className="px-2 py-2 border-b border-line align-top">
+        <div className="flex flex-col gap-0.5">
+          <div className="w-full inline-flex items-center justify-start rounded border border-line bg-gray-50 px-2 py-1 text-[0.775rem]">
+            <span className="text-left text-slate-600 truncate">
+              {task.assignedUser?.fullName ||
+                task.assignedUser?.username ||
+                "Chưa có người đảm nhận"}
+            </span>
+          </div>
+          {currentGroupName && (
+            <span className="text-[0.7rem] text-slate-500 italic">{currentGroupName}</span>
+          )}
+        </div>
+      </td>
+    )
+  }
+
   return (
     <td className="px-2 py-2 border-b border-line align-top">
       {isEditingAssignee ? (

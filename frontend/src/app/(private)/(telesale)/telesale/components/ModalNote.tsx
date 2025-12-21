@@ -17,6 +17,7 @@ export default function ModalNote() {
   const task = activeNotesTask
   const submitting = task ? !!noteSubmittingMap[task.id] : false
   const [content, setContent] = useState("")
+  const isReadOnly = task ? task.isEditable === false : false
 
   useEffect(() => {
     setContent("")
@@ -87,46 +88,61 @@ export default function ModalNote() {
           )}
         </div>
 
-        <div className="border-t border-line p-4 space-y-2">
-          <label className="text-xs font-medium text-gray-600">Thêm ghi chú mới</label>
-          <textarea
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && e.shiftKey) {
-                e.preventDefault()
-                handleSubmit()
-              }
-            }}
-            rows={4}
-            placeholder="Nhập ghi chú... (Shift + Enter để lưu nhanh)"
-            className="w-full rounded border border-line text-sm text-gray-700 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary/60 bg-white"
-            disabled={submitting}
-          />
-          <div className="flex justify-end gap-2">
-            <button
-              type="button"
-              onClick={closeNotesModal}
+        {!isReadOnly && (
+          <div className="border-t border-line p-4 space-y-2">
+            <label className="text-xs font-medium text-gray-600">Thêm ghi chú mới</label>
+            <textarea
+              value={content}
+              onChange={(e) => setContent(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && e.shiftKey) {
+                  e.preventDefault()
+                  handleSubmit()
+                }
+              }}
+              rows={4}
+              placeholder="Nhập ghi chú... (Shift + Enter để lưu nhanh)"
+              className="w-full rounded border border-line text-sm text-gray-700 px-3 py-2 focus:outline-none focus:ring-1 focus:ring-primary/60 bg-white"
               disabled={submitting}
-              className="px-3 py-1.5 text-xs border border-line rounded-md text-slate-600 hover:bg-slate-50 disabled:opacity-60"
-            >
-              Đóng
-            </button>
-            <button
-              type="button"
-              onClick={handleSubmit}
-              disabled={submitting || !content.trim()}
-              className={clsx(
-                "px-4 py-1.5 rounded-md text-xs font-semibold transition-colors",
-                submitting || !content.trim()
-                  ? "bg-gray-100 text-gray-400 border border-line cursor-not-allowed"
-                  : "bg-primary text-white border border-primary hover:bg-primary-dark",
-              )}
-            >
-              {submitting ? "Đang lưu..." : "Lưu ghi chú"}
-            </button>
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={closeNotesModal}
+                disabled={submitting}
+                className="px-3 py-1.5 text-xs border border-line rounded-md text-slate-600 hover:bg-slate-50 disabled:opacity-60"
+              >
+                Đóng
+              </button>
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={submitting || !content.trim()}
+                className={clsx(
+                  "px-4 py-1.5 rounded-md text-xs font-semibold transition-colors",
+                  submitting || !content.trim()
+                    ? "bg-gray-100 text-gray-400 border border-line cursor-not-allowed"
+                    : "bg-primary text-white border border-primary hover:bg-primary-dark",
+                )}
+              >
+                {submitting ? "Đang lưu..." : "Lưu ghi chú"}
+              </button>
+            </div>
           </div>
-        </div>
+        )}
+        {isReadOnly && (
+          <div className="border-t border-line p-4">
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={closeNotesModal}
+                className="px-3 py-1.5 text-xs border border-line rounded-md text-slate-600 hover:bg-slate-50"
+              >
+                Đóng
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </Modal>
   )

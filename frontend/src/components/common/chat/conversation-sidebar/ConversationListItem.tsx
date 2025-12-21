@@ -7,7 +7,6 @@ import { formatMessageTime } from "@/lib/server"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import clsx from "clsx"
 import { memo, useEffect, useRef, useState } from "react"
-import { createPortal } from "react-dom"
 import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdArrowDropright, IoMdMail } from "react-icons/io"
 import { TbMessageCircleFilled } from "react-icons/tb"
@@ -29,7 +28,6 @@ function ConversationListItemComponent({
 }: ConversationListItemProps) {
   const hasUnread = conversation.isRead === false && conversation.unreadCount > 0
   const [showTagsTooltip, setShowTagsTooltip] = useState(false)
-  const [tooltipPosition, setTooltipPosition] = useState({ top: 0, left: 0 })
   const buttonRef = useRef<HTMLDivElement>(null)
   const itemRef = useRef<HTMLDivElement | null>(null)
   const observerRef = useRef<IntersectionObserver | null>(null)
@@ -47,15 +45,6 @@ function ConversationListItemComponent({
     height: 44,
   })
 
-  useEffect(() => {
-    if (showTagsTooltip && buttonRef.current) {
-      const rect = buttonRef.current.getBoundingClientRect()
-      setTooltipPosition({
-        top: rect.bottom + 4,
-        left: rect.left + rect.width / 2,
-      })
-    }
-  }, [showTagsTooltip])
 
   useEffect(() => {
     if (hasBeenVisible) {
@@ -96,11 +85,6 @@ function ConversationListItemComponent({
     }
   }, [hasBeenVisible])
 
-  useEffect(() => {
-    if (!isInView && showTagsTooltip) {
-      setShowTagsTooltip(false)
-    }
-  }, [isInView, showTagsTooltip])
 
   const isAssigned = !!conversation.assignedUserId
 
@@ -174,7 +158,7 @@ function ConversationListItemComponent({
             {isAssigned && conversation.assignedUser && (
               <div
                 className={clsx(
-                  "text-nowrap max-w-[100px] px-2 pt-[4px] pb-[3.5px] text-[0.65rem] truncate font-medium text-white leading-none rounded-full",
+                  "text-nowrap max-w-[200px] px-2 pt-[4.5px] pb-[4px] text-[0.7rem] truncate font-medium text-white leading-none rounded-full",
                   isAssignedToMe
                     ? "bg-gradient-to-r from-purple-500 to-indigo-600"
                     : "bg-gradient-to-r from-orange-500 to-pink-600",
@@ -185,57 +169,58 @@ function ConversationListItemComponent({
             )}
             {conversation.tags && conversation.tags.length > 0 && (
               <>
-                {conversation.tags.slice(0, 2).map((tag) => (
-                  <div
-                    key={tag.id}
-                    className="text-nowrap max-w-[100px] px-2 pt-[4px] pb-[3.5px] text-[0.65rem] truncate font-medium text-white leading-none rounded-full"
-                    style={{ backgroundColor: tag.color }}
-                  >
-                    {tag.name}
-                  </div>
-                ))}
-                {conversation.tags.length > 2 && (
-                  <>
-                    <div
-                      ref={buttonRef}
-                      onMouseEnter={() => setShowTagsTooltip(true)}
-                      onMouseLeave={() => setShowTagsTooltip(false)}
-                      className="px-2 py-1 text-[0.65rem] font-medium bg-slate-400 text-white leading-none rounded-full cursor-default"
-                    >
-                      +{conversation.tags.length - 2}
-                    </div>
+                {(() => {
+                  const maxVisibleTags = isAssigned && conversation.assignedUser ? 1 : 2
+                  const visibleTags = conversation.tags.slice(0, maxVisibleTags)
+                  const remainingTags = conversation.tags.slice(maxVisibleTags)
+                  const hasRemainingTags = remainingTags.length > 0
 
-                    {showTagsTooltip &&
-                      typeof window !== "undefined" &&
-                      createPortal(
+                  return (
+                    <>
+                      {visibleTags.map((tag) => (
                         <div
-                          className="fixed z-[9999] pointer-events-none"
-                          style={{
-                            top: `${tooltipPosition.top}px`,
-                            left: `${tooltipPosition.left}px`,
-                            transform: "translateX(-50%)",
-                          }}
+                          key={tag.id}
+                          className="text-nowrap max-w-[100px] px-2 pt-[4.5px] pb-[4px] text-[0.7rem] truncate font-medium text-white leading-none rounded-full"
+                          style={{ backgroundColor: tag.color }}
                         >
-                          <div className="bg-white border border-line text-white text-[0.7rem] px-3 py-2 rounded-df shadow-xl max-w-[240px]">
-                            <div className="flex flex-wrap gap-1.5">
-                              {conversation.tags.slice(2).map((tag) => (
-                                <span
-                                  key={tag.id}
-                                  className="px-2 py-0.5 rounded-df text-[0.65rem] font-medium text-white"
-                                  style={{ backgroundColor: tag.color }}
-                                >
-                                  {tag.name}
-                                </span>
-                              ))}
-                            </div>
+                          {tag.name}
+                        </div>
+                      ))}
+                      {hasRemainingTags && (
+                        <div
+                          ref={buttonRef}
+                          onMouseEnter={() => setShowTagsTooltip(true)}
+                          onMouseLeave={() => setShowTagsTooltip(false)}
+                          className="relative"
+                        >
+                          <div className="px-2 py-1 text-[0.7rem] font-medium bg-slate-400 text-white leading-none rounded-full cursor-default">
+                            +{remainingTags.length}
                           </div>
-                          {/* Arrow */}
-                          <div className="absolute left-1/2 -translate-x-1/2 -top-1 w-2 h-2 bg-white rotate-44"></div>
-                        </div>,
-                        document.body,
+
+                          {showTagsTooltip && (
+                            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 z-50">
+                              <div className="bg-white border border-line px-1 py-1 rounded-df shadow-xl max-w-[240px]">
+                                <div className="flex flex-wrap gap-1.5">
+                                  {remainingTags.map((tag) => (
+                                    <span
+                                      key={tag.id}
+                                      className="px-2 py-1 rounded text-[0.7rem] min-w-max font-medium text-white"
+                                      style={{ backgroundColor: tag.color }}
+                                    >
+                                      {tag.name}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                              {/* Arrow */}
+                              <div className="absolute left-1/2 -translate-x-1/2 bottom-full -mb-1 w-2 h-2 bg-white border-l border-t border-line rotate-45"></div>
+                            </div>
+                          )}
+                        </div>
                       )}
-                  </>
-                )}
+                    </>
+                  )
+                })()}
               </>
             )}
           </div>

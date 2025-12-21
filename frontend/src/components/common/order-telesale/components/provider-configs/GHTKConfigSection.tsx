@@ -2,7 +2,7 @@
 
 import { memo, useEffect } from "react"
 import { useFormContext } from "react-hook-form"
-import type { OrderFormSchema } from "../../../order-form/schemas/order-form.schema"
+import type { OrderFormSchema } from "../../schemas/order-form.schema"
 import { useProviderConfig } from "@/components/common/order-shipment/hooks/useProviderConfig"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import type { IntegrationConfig } from "@/features/integration-config"

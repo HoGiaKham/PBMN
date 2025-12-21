@@ -3,13 +3,15 @@
 import type { Tag } from "@/features/conversation-tags"
 import { useConversationsContext } from "@/context/ConversationsContext"
 import clsx from "clsx"
-import { useState, useMemo } from "react"
+import { useState, useMemo, useRef, useEffect } from "react"
 import { LuTag as TagIcon } from "react-icons/lu"
 
 export default function ConversationTagsSelector() {
   const [isOpen, setIsOpen] = useState(false)
   const { selectedConversation, handleAssignTag, handleUnassignTag, allTags } =
     useConversationsContext()
+  const containerRef = useRef<HTMLDivElement>(null)
+  const [gridColsClass, setGridColsClass] = useState("grid-cols-6 xl:grid-cols-8")
 
   // Lấy assigned tags từ selected conversation
   const assignedTags = useMemo(() => {
@@ -20,6 +22,45 @@ export default function ConversationTagsSelector() {
   const isEnabled = !!selectedConversation
 
   const isTagAssigned = (tagId: string) => assignedTags.some((t) => String(t.id) === tagId)
+
+  // Tính toán số columns dựa trên width thực tế của container
+  useEffect(() => {
+    if (!isOpen || !containerRef.current) return
+
+    const updateGridCols = () => {
+      if (!containerRef.current) return
+      const width = containerRef.current.offsetWidth
+      // Breakpoints dựa trên width thực tế của panel
+      // Panel thường có width cố định (500px từ parent), nhưng khi sidebar mở thì nhỏ hơn
+      if (width >= 480) {
+        // Panel rộng - dùng nhiều columns
+        setGridColsClass("grid-cols-6 xl:grid-cols-7")
+      } else {
+        // Panel hẹp - dùng ít columns hơn
+        setGridColsClass("grid-cols-5 xl:grid-cols-6")
+      }
+    }
+
+    // Đợi DOM render xong rồi mới đo width
+    requestAnimationFrame(() => {
+      updateGridCols()
+    })
+
+    // ResizeObserver để theo dõi thay đổi width
+    const resizeObserver = new ResizeObserver(() => {
+      updateGridCols()
+    })
+
+    resizeObserver.observe(containerRef.current)
+
+    // Window resize fallback
+    window.addEventListener("resize", updateGridCols)
+
+    return () => {
+      resizeObserver.disconnect()
+      window.removeEventListener("resize", updateGridCols)
+    }
+  }, [isOpen])
 
   const toggleTag = async (tag: Tag) => {
     if (!selectedConversation) return
@@ -50,25 +91,14 @@ export default function ConversationTagsSelector() {
 
       {/* Tags Panel - Only show when open */}
       {isOpen && (
-        <div className="space-y-3 bg-white p-3 border border-line border-b-0 rounded-tl-lg">
-          {/* Search */}
-          {/* <div className="relative">
-              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Tìm thẻ hội thoại"
-                className="w-full pl-8 pr-3 py-1.5 text-xs border border-slate-300 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
-              />
-            </div> */}
+        <div ref={containerRef} className="space-y-3 bg-white p-3 border border-line border-b-0 rounded-tl-lg">
 
           {/* Tags list */}
-          <div className="max-h-[250px] overflow-y-auto custom-scrollbar">
+          <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
             {allTags.length === 0 ? (
               <p className="text-xs text-slate-400 text-center py-3">Chưa có tag</p>
             ) : (
-              <div className="grid grid-cols-6 xl:grid-cols-8 gap-1">
+              <div className={clsx("grid gap-1", gridColsClass)}>
                 {allTags.map((tag) => {
                   const assigned = isTagAssigned(tag.id)
                   // Convert color to rgba để có thể điều chỉnh opacity
@@ -85,7 +115,7 @@ export default function ConversationTagsSelector() {
                         !isEnabled && "opacity-50 cursor-not-allowed",
                       )}
                       style={{
-                        backgroundColor: assigned ? tag.color : `rgba(${r}, ${g}, ${b}, 0.3)`, // Màu nhạt khi chưa chọn
+                        backgroundColor: assigned ? tag.color : `rgba(${r}, ${g}, ${b}, 0.3)`,
                       }}
                       onClick={(e) => {
                         if (!isEnabled) {
@@ -101,15 +131,9 @@ export default function ConversationTagsSelector() {
                         disabled={!isEnabled}
                         className="sr-only"
                       />
-                      <div
-                        className="w-1.5 h-1.5 rounded-full shrink-0"
-                        style={{
-                          backgroundColor: assigned ? "white" : tag.color,
-                        }}
-                      />
                       <span
                         className={clsx(
-                          "text-xs font-medium flex-1 line-clamp-1 text-left",
+                          "text-[0.725rem] font-semibold flex-1 line-clamp-1 text-left",
                           assigned ? "text-white" : "text-slate-700",
                         )}
                       >

@@ -1,8 +1,9 @@
 "use client"
 
 import type { Tag } from "@/features/conversation-tags/types/tag.types"
-import { LuFilter as Filter } from "react-icons/lu"
-import { useState, useRef, useEffect } from "react"
+import { useEffect, useRef, useState, useMemo } from "react"
+import { BsTags } from "react-icons/bs"
+import FilterButton from "./FilterButton"
 
 interface ConversationTagsFilterProps {
   allTags: Tag[]
@@ -47,22 +48,34 @@ export default function ConversationTagsFilter({
     onTagsChange([])
   }
 
+  const hasActiveFilter = selectedTagIds.length > 0
+
+  // Lấy tên tags đã chọn để hiển thị trong tooltip
+  const selectedTagNames = useMemo(() => {
+    return selectedTagIds
+      .map((id) => allTags.find((tag) => tag.globalKey === id)?.name)
+      .filter(Boolean)
+      .slice(0, 3) // Chỉ hiển thị 3 tags đầu
+  }, [selectedTagIds, allTags])
+
   return (
-    <div className="relative inline-block" ref={dropdownRef}>
+    <div className="relative inline-block group" ref={dropdownRef}>
       {/* Icon Button with Badge */}
-      <button
-        type="button"
+      <FilterButton
+        icon={<BsTags />}
+        hasActiveFilter={hasActiveFilter}
         onClick={() => setIsOpen(!isOpen)}
-        className="relative w-[36px] h-[36px] bg-white text-slate-700 border border-gray-200 rounded-df flex items-center justify-center hover:bg-gray-100 transition-colors"
-        title="Lọc theo tags"
-      >
-        <Filter size={18} />
-        {selectedTagIds.length > 0 && (
-          <div className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-blue-600 text-white rounded-full flex items-center justify-center text-[0.65rem] font-bold">
-            {selectedTagIds.length}
-          </div>
-        )}
-      </button>
+        activeCount={selectedTagIds.length}
+      />
+
+      {/* Tooltip */}
+      {!isOpen && (
+        <p className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-slate-900 text-white text-[0.75rem] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+          {hasActiveFilter
+            ? `Tags: ${selectedTagNames.join(", ")}${selectedTagIds.length > 3 ? ` +${selectedTagIds.length - 3}` : ""}`
+            : "Lọc theo tags"}
+        </p>
+      )}
 
       {/* Dropdown with Checkboxes - Open to the right */}
       {isOpen && (

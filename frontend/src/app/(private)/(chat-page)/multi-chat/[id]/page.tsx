@@ -70,13 +70,8 @@ export default function MultiChatIdPage({ params }: { params: Promise<{ id: stri
       applySidebarMode(event.matches)
     }
 
-    if (typeof mediaQuery.addEventListener === "function") {
-      mediaQuery.addEventListener("change", handleChange)
-      return () => mediaQuery.removeEventListener("change", handleChange)
-    } else {
-      mediaQuery.addListener(handleChange)
-      return () => mediaQuery.removeListener(handleChange)
-    }
+    mediaQuery.addEventListener("change", handleChange)
+    return () => mediaQuery.removeEventListener("change", handleChange)
   }, [])
 
   const handleToggleSidebarInfo = useCallback(() => {

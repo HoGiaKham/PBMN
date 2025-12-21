@@ -7,6 +7,8 @@ import { viCustom } from "@/lib/server/formatLocale"
 import "react-date-range/dist/styles.css"
 import "react-date-range/dist/theme/default.css"
 import type { TimePreset } from "./types"
+import FilterButton from "./FilterButton"
+import { TbClock } from "react-icons/tb"
 
 interface ConversationTimeFilterProps {
   selectedPreset: TimePreset
@@ -137,24 +139,39 @@ export default function ConversationTimeFilter({
 
   const hasActiveFilter = selectedPreset !== null
 
+  // Hàm lấy label hiển thị cho tooltip
+  const getTimeFilterLabel = () => {
+    if (!hasActiveFilter) return "Lọc theo thời gian"
+
+    if (selectedPreset === "custom") {
+      if (selectedFromDate && selectedToDate) {
+        const formatDate = (date: Date) => {
+          return `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()}`
+        }
+        return `Tùy chỉnh: ${formatDate(selectedFromDate)} - ${formatDate(selectedToDate)}`
+      }
+      return "Tùy chỉnh"
+    }
+
+    const presetOption = presetOptions.find((opt) => opt.id === selectedPreset)
+    return presetOption ? `Thời gian: ${presetOption.label}` : "Lọc theo thời gian"
+  }
+
   return (
-    <div className="relative inline-block" ref={dropdownRef}>
+    <div className="relative inline-block group" ref={dropdownRef}>
       {/* Icon Button */}
-      <button
-        type="button"
+      <FilterButton
+        icon={<TbClock />}
+        hasActiveFilter={hasActiveFilter}
         onClick={() => setIsOpen(!isOpen)}
-        className={`relative w-[36px] h-[36px] rounded-df border flex items-center justify-center transition-colors ${
-          hasActiveFilter
-            ? "bg-blue-100 text-blue-900 hover:bg-blue-200"
-            : "bg-white text-slate-700 border-gray-200 hover:bg-gray-100"
-        }`}
-        title="Lọc theo thời gian"
-      >
-        <Clock size={16} />
-        {hasActiveFilter && (
-          <div className="absolute -top-1 -right-1 w-2 h-2 bg-blue-600 rounded-full" />
-        )}
-      </button>
+      />
+
+      {/* Tooltip */}
+      {!isOpen && (
+        <p className="absolute top-full left-1/2 -translate-x-1/2 mt-2 px-2 py-1 bg-slate-900 text-white text-[0.75rem] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50">
+          {getTimeFilterLabel()}
+        </p>
+      )}
 
       {/* Dropdown */}
       {isOpen && (
@@ -184,11 +201,10 @@ export default function ConversationTimeFilter({
                     key={option.id}
                     type="button"
                     onClick={() => handlePresetClick(option.id)}
-                    className={`w-full text-left px-3 py-2.5 rounded text-xs font-medium transition-colors mb-1 ${
-                      isSelected
+                    className={`w-full text-left px-3 py-2.5 rounded text-xs font-medium transition-colors mb-1 ${isSelected
                         ? "bg-red-50 text-red-600 border border-red-200"
                         : "text-slate-700 hover:bg-white hover:border hover:border-gray-200"
-                    }`}
+                      }`}
                   >
                     {option.label}
                   </button>

@@ -5,7 +5,7 @@ import { useProviderConfig } from "@/components/common/order-shipment/hooks/useP
 import type { IntegrationConfig } from "@/features/integration-config"
 import { memo, useEffect } from "react"
 import { useFormContext } from "react-hook-form"
-import type { OrderFormSchema } from "../../../order-form/schemas/order-form.schema"
+import type { OrderFormSchema } from "../../schemas/order-form.schema"
 
 interface VTPConfigSectionProps {
   selectedConfig: IntegrationConfig | null

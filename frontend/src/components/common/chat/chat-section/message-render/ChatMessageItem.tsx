@@ -102,7 +102,7 @@ const ChatMessageItem = memo(
       <div className="w-full">
         {/* Date Separator */}
         {showDateSeparator && dateSeparatorText && (
-          <div className="flex items-center justify-center my-8 gap-4">
+          <div className="flex items-center justify-center my-12 gap-4">
             <div className="h-[1px] w-full bg-slate-300" />
             <div className="min-w-max text-slate-500 text-[0.75rem] font-semibold">
               {dateSeparatorText}
@@ -133,20 +133,10 @@ const ChatMessageItem = memo(
                 )}
                 fallbackText={message.senderName}
               />
-              <div className={clsx(
-                "font-semibold leading-none",
-                variant === "modal" 
-                  ? "text-[0.7rem] text-gray-700" 
-                  : "text-[0.725rem] text-slate-700"
-              )}>
+              <div className="text-[0.725rem] text-slate-700 font-semibold leading-none">
                 {message.senderName}
               </div>
-              <div className={clsx(
-                "font-medium leading-none",
-                variant === "modal"
-                  ? "text-[0.65rem] text-gray-500"
-                  : "text-[0.7rem] text-slate-400"
-              )}>
+              <div className="text-[0.7rem] text-slate-400 font-medium leading-none">
                 {formatChatMessageTime(message.sentAt)}
               </div>
             </div>
@@ -252,16 +242,11 @@ const ChatMessageItem = memo(
                 <div
                   className={clsx(
                     "px-4 py-2.5 rounded-md font-medium transition-opacity break-words words-break whitespace-pre-wrap",
-                    variant === "modal"
-                      ? message.direction === "outbound"
-                        ? "bg-indigo-500 text-white rounded-br-sm shadow-sm"
-                        : "bg-white text-gray-900 rounded-tl-sm border border-gray-300 shadow-sm"
-                      : message.direction === "outbound"
-                        ? "bg-blue-600 text-white rounded-br-sm"
-                        : "bg-gray-200 text-gray-900 rounded-tl-sm",
+                    message.direction === "outbound"
+                      ? "bg-blue-700 text-white rounded-br-sm shadow-sm"
+                      : "bg-slate-200 text-gray-900 rounded-tl-sm",
                     status === "sending" && "opacity-70",
                     status === "failed" && "opacity-50",
-                    variant === "modal" && status === "sending" && "ring-2 ring-indigo-300 ring-opacity-50",
                   )}
                 >
                   {message.message}

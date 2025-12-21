@@ -76,36 +76,65 @@ function ColumnScheduler({ task, userSettings, onTaskUpdated, disabled = false }
             const isTimeAction = info.actionType === "time"
             const isOrderStatusAction = info.actionType === "order_status"
             const isDisabled = isExecuting || !isTimeAction
-            
-            const isActuallyDisabled = isDisabled || disabled
+
+            // Nếu disabled, chỉ hiển thị text, không hiển thị button
+            if (disabled) {
+              return (
+                <div
+                  key={idx}
+                  className={clsx(
+                    "flex items-center gap-2 text-[0.715rem] rounded px-2 py-1",
+                    "text-slate-500 bg-gray-100 border border-gray-200",
+                  )}
+                >
+                  {info.time && (
+                    <div className={clsx(
+                      "font-semibold whitespace-nowrap",
+                      isTimeAction && "text-slate-600",
+                      isOrderStatusAction && "text-slate-600",
+                    )}>
+                      {formatDate(info.time, "HH:mm dd/MM")}
+                    </div>
+                  )}
+                  {isOrderStatusAction && (
+                    <div className="font-semibold text-slate-600 whitespace-nowrap">
+                      Đơn hàng
+                    </div>
+                  )}
+                  <MdChevronRight 
+                    size={16} 
+                    className="inline-flex text-slate-500"
+                  />
+                  <div className="truncate font-semibold text-slate-600">
+                    {info.targetStatusLabel}
+                  </div>
+                </div>
+              )
+            }
 
             return (
               <button
                 key={idx}
                 type="button"
-                onClick={() => isTimeAction && !disabled && handleExecuteScheduledAction(info.jobId)}
-                disabled={isActuallyDisabled}
+                onClick={() => isTimeAction && handleExecuteScheduledAction(info.jobId)}
+                disabled={isDisabled}
                 className={clsx(
                   "flex items-center gap-2 text-[0.715rem] rounded px-2 py-1",
                   "transition-colors disabled:cursor-not-allowed",
-                  isTimeAction && !disabled ? "cursor-pointer" : "cursor-default",
+                  isTimeAction ? "cursor-pointer" : "cursor-default",
                   "outline-none",
                   // Time action - màu vàng
                   isTimeAction && [
-                    disabled
-                      ? "text-slate-500 bg-gray-100 border border-gray-200"
-                      : "text-slate-700 bg-yellow-50 border border-yellow-200 hover:bg-yellow-100 hover:border-yellow-300",
+                    "text-slate-700 bg-yellow-50 border border-yellow-200 hover:bg-yellow-100 hover:border-yellow-300",
                   ],
                   // Order status action - màu xanh
                   isOrderStatusAction && [
-                    disabled
-                      ? "text-slate-500 bg-gray-100 border border-gray-200"
-                      : "text-slate-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 hover:border-blue-300",
+                    "text-slate-700 bg-blue-50 border border-blue-200 hover:bg-blue-100 hover:border-blue-300",
                   ],
                 )}
-                title={disabled
-                  ? "Task đã bị khóa"
-                  : `Click để thực thi ngay: Chuyển sang "${info.targetStatusLabel}" (Dự kiến: ${formatDate(info.time, "HH:mm dd/MM/yyyy")})`
+                title={isTimeAction
+                  ? `Click để thực thi ngay: Chuyển sang "${info.targetStatusLabel}" (Dự kiến: ${formatDate(info.time, "HH:mm dd/MM/yyyy")})`
+                  : undefined
                 }
               >
                 {info.time &&

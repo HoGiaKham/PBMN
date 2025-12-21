@@ -6,9 +6,9 @@ import { type FacebookMessage } from "@/features/conversation/dtos"
 import { deleteComment, hideComment, likeComment } from "@/features/conversation/services/comment.service"
 import clsx from "clsx"
 import { memo, useMemo, useState, useEffect } from "react"
-import { FaEnvelope, FaHeart, FaRegHeart } from "react-icons/fa"
-import { FiAlertCircle, FiEye, FiEyeOff } from "react-icons/fi"
-import { LuLoader as Loader2, LuTrash2 } from "react-icons/lu"
+import { FiAlertCircle } from "react-icons/fi"
+import { LuLoader as Loader2 } from "react-icons/lu"
+import { TbHeart, TbHeartFilled, TbEye, TbEyeOff, TbTrash, TbMail } from "react-icons/tb"
 import { formatChatMessageTime, isSystemMessage } from "./messageUtils"
 
 interface ChatCommentItemProps {
@@ -142,7 +142,7 @@ const ChatCommentItem = memo(
       <div className="w-full">
         {/* Date Separator */}
         {showDateSeparator && dateSeparatorText && (
-          <div className="flex items-center justify-center my-8 gap-4">
+          <div className="flex items-center justify-center my-12 gap-4">
             <div className="h-[1px] w-full bg-slate-300" />
             <div className="min-w-max text-slate-500 text-[0.75rem] font-semibold">
               {dateSeparatorText}
@@ -233,21 +233,21 @@ const ChatCommentItem = memo(
                   className={clsx(
                     "rounded-md transition-opacity",
                     message.direction === "outbound"
-                      ? "bg-blue-600 text-white rounded-br-sm"
-                      : "bg-gray-200 text-gray-900 rounded-tl-sm",
+                      ? "bg-blue-700 text-white rounded-br-sm"
+                      : "bg-slate-200 text-gray-900 rounded-tl-sm",
                     status === "sending" && "opacity-70",
                     status === "failed" && "opacity-50",
                     isHidden && "opacity-50",
                   )}
                 >
                   {/* Bubble */}
-                  <div className="px-4 py-2.5 font-medium break-words words-break whitespace-pre-wrap">
+                  <div className="border-b border-line px-4 py-2.5 font-medium break-words words-break whitespace-pre-wrap">
                     {message.message}
                   </div>
 
                   {/* Action buttons - hiển thị bên dưới message luôn */}
                   {message.direction === "inbound" && (
-                    <div className="flex items-center gap-2 px-1 pb-1.5">
+                    <div className="flex items-center gap-2 p-1">
                       {/* Like button */}
                       <button
                         type="button"
@@ -268,9 +268,9 @@ const ChatCommentItem = memo(
                         title={isDeleted ? "Comment đã bị xóa" : "Like"}
                       >
                         {isLiked ? (
-                          <FaHeart className="w-3.5 h-3.5" />
+                          <TbHeartFilled className="w-[17px] h-[17px]" />
                         ) : (
-                          <FaRegHeart className="w-3.5 h-3.5" />
+                          <TbHeart className="w-[17px] h-[17px]" />
                         )}
                       </button>
 
@@ -294,9 +294,9 @@ const ChatCommentItem = memo(
                         title={isDeleted ? "Comment đã bị xóa" : isHidden ? "Hiện comment" : "Ẩn comment"}
                       >
                         {isHidden ? (
-                          <FiEyeOff className="w-3.5 h-3.5" />
+                          <TbEyeOff className="w-[18px] h-[18px]" />
                         ) : (
-                          <FiEye className="w-3.5 h-3.5" />
+                          <TbEye className="w-[18px] h-[18px]" />
                         )}
                       </button>
 
@@ -321,7 +321,7 @@ const ChatCommentItem = memo(
                         )}
                         title={isDeleted ? "Comment đã bị xóa" : !canReply ? "Mở inbox conversation" : "Nhắn tin riêng"}
                       >
-                        <FaEnvelope className="w-3.5 h-3.5" />
+                        <TbMail className="w-[17px] h-[17px]" />
                       </button>
 
                       {/* Delete button */}
@@ -350,9 +350,9 @@ const ChatCommentItem = memo(
                         }
                       >
                         {isDeleting ? (
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <Loader2 className="w-[17px] h-[17px] animate-spin" />
                         ) : (
-                          <LuTrash2 className="w-3.5 h-3.5" />
+                          <TbTrash className="w-[17px] h-[17px]" />
                         )}
                       </button>
                     </div>
