@@ -120,7 +120,7 @@ export default function UsersByGroupList({
         return (
           <div
             key={groupId}
-            className="p-3 py-6 border-b border-line border-dashed last:border-b-0 last:pb-0"
+            className="p-3 py-6 border-b border-line border-dashed last:border-b-0"
           >
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">

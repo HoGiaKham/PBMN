@@ -110,6 +110,7 @@ export async function createTelesalesTask(payload: {
   channelId?: string
   providerId?: string
   providerName?: string
+  adsUserId?: string
   metadata?: {
     sourceId?: string
     sourceType?: string
@@ -126,9 +127,14 @@ export async function createTelesalesTask(payload: {
  * Lấy danh sách channels và sources theo flowId
  */
 export async function getFlowDataSource(flowId: string): Promise<{
-  channels: Array<{ channelId: string; providerId: string; providerName: string }>
+  channels: Array<{
+    channelId: string;
+    providerId: string;
+    providerName: string
+  }>
   sources: Array<{
     id: string
+    userId?: string
     name: string | null
     type: string
     isActive: boolean

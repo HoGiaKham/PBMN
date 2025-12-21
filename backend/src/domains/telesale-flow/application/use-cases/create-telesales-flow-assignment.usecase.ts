@@ -4,25 +4,27 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource, Repository, In } from "typeorm";
-import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
+import { CacheService } from "src/infrastructure/cache/cache.service";
+import { DataSource, In, Repository } from "typeorm";
+import { Channel } from "../../../channels/domain/entities/channel.entity";
+import { ProductEntity } from "../../../products/domain/entities/product.entity";
+import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
+import { UserGroupEntity } from "../../../user-groups/domain/entities/user-group.entity";
 import { TelesalesFlowAssignmentChannelEntity } from "../../domain/entities/telesales-flow-assignment-channel.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "../../domain/entities/telesales-flow-assignment-group.entity";
-import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentProductEntity } from "../../domain/entities/telesales-flow-assignment-product.entity";
+import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
 import { CreateTelesalesFlowAssignmentDto } from "../dto/create-telesales-flow-assignment.dto";
 import { TelesalesFlowAssignmentDetailDto } from "../dto/telesales-flow-assignment-response.dto";
 import { TelesalesFlowAssignmentHelper } from "../helpers/telesales-flow-assignment.helper";
-import { UserGroupEntity } from "../../../user-groups/domain/entities/user-group.entity";
-import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
-import { ProductEntity } from "../../../products/domain/entities/product.entity";
-import { Channel } from "../../../channels/domain/entities/channel.entity";
 
 @Injectable()
 export class CreateTelesalesFlowAssignmentUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    private readonly cacheService: CacheService,
   ) {}
 
   async execute(
@@ -263,6 +265,8 @@ export class CreateTelesalesFlowAssignmentUseCase {
         canManageTasks: u.canManageTasks,
         isEnabled: u.isEnabled,
       }));
+
+      await this.cacheService.deleteKeysByTag('telesales-user-settings');
 
       return {
         ...summary,

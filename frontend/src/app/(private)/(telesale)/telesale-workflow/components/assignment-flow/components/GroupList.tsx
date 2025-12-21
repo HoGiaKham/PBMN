@@ -1,7 +1,9 @@
 "use client"
 
+import { useMemo } from "react"
 import { FiLoader, FiSearch } from "react-icons/fi"
 import type { UserGroup } from "@/features/user-group/types"
+import { UserGroupType } from "@/features/user-group/types"
 import { getGroupTypeLabel, getTypeColorClasses } from "../utils/group-utils"
 
 type GroupListProps = {
@@ -25,8 +27,22 @@ export default function GroupList({
   onSearchChange,
   loading,
 }: GroupListProps) {
-  const allSelected = groups.length > 0 && selectedGroupIds.length === groups.length
-  const someSelected = selectedGroupIds.length > 0 && selectedGroupIds.length < groups.length
+  // Sắp xếp groups theo group_type trước
+  const sortedGroups = useMemo(() => {
+    const groupTypeOrder = Object.values(UserGroupType)
+    return [...groups].sort((a, b) => {
+      const indexA = groupTypeOrder.indexOf(a.type)
+      const indexB = groupTypeOrder.indexOf(b.type)
+      // Nếu cùng type thì sắp xếp theo tên
+      if (indexA === indexB) {
+        return a.name.localeCompare(b.name)
+      }
+      return indexA - indexB
+    })
+  }, [groups])
+
+  const allSelected = sortedGroups.length > 0 && selectedGroupIds.length === sortedGroups.length
+  const someSelected = selectedGroupIds.length > 0 && selectedGroupIds.length < sortedGroups.length
 
   return (
     <div className="space-y-2">
@@ -73,13 +89,13 @@ export default function GroupList({
             <FiLoader className="animate-spin mx-auto mb-2" />
             Đang tải...
           </div>
-        ) : groups.length === 0 ? (
+        ) : sortedGroups.length === 0 ? (
           <div className="p-4 text-center text-sm text-slate-500">
             {search ? "Không tìm thấy nhóm nào" : "Chưa có nhóm nào"}
           </div>
         ) : (
           <div className="divide-y divide-line">
-            {groups.map((group, index) => {
+            {sortedGroups.map((group, index) => {
               const isSelected = selectedGroupIds.includes(group.id)
               const typeColors = getTypeColorClasses(group.type)
               return (

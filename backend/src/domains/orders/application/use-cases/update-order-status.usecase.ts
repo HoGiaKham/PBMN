@@ -33,7 +33,10 @@ export class UpdateOrderStatusUseCase {
     userId: string,
     dto: UpdateOrderStatusDto,
   ): Promise<OrderEntity> {
-    return await this.dataSource.transaction(async (manager: EntityManager) => {
+    // Lưu thông tin cần thiết để sử dụng sau khi transaction thành công
+    let shouldEnqueueConversion = false;
+
+    const updatedOrder = await this.dataSource.transaction(async (manager: EntityManager) => {
       // Query order trong transaction context để đảm bảo đọc được data mới nhất
       const orderRepo = manager.getRepository(OrderEntity);
       const order = await orderRepo.findOne({
@@ -68,21 +71,8 @@ export class UpdateOrderStatusUseCase {
         );
       }
 
-      // Khi đơn hàng được confirm thì sẽ bắt đầu tính conversion rate cho quảng cáo
-      // Gửi conversion nếu không có conversionMetadata hoặc conversion là false
-      if (
-        updatedOrder.orderStatus === OrderStatus.CONFIRMED
-        && (
-          !updatedOrder.conversionMetadata
-          || updatedOrder.conversionMetadata.conversion === false
-        )
-      ) {
-        try {
-          await this.telesaleProducer.enqueueConversionOrder({ orderId: id });
-        } catch (error: any) {
-          console.error(`Failed to enqueue conversion order job for order ${id}: ${error.message}`);
-        }
-      }
+      // Kiểm tra điều kiện để gửi conversion order job (sẽ thực hiện sau khi transaction thành công)
+      shouldEnqueueConversion = updatedOrder.orderStatus === OrderStatus.CONFIRMED;
 
       // Ghi log thay đổi trạng thái
       const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
@@ -116,5 +106,16 @@ export class UpdateOrderStatusUseCase {
 
       return updatedOrder;
     });
+
+    // Chỉ thực hiện sau khi transaction đã commit thành công để tránh conflict dữ liệu
+    if (shouldEnqueueConversion) {
+      try {
+        await this.telesaleProducer.enqueueConversionOrder({ orderId: id });
+      } catch (error: any) {
+        console.error(`Failed to enqueue conversion order job for order ${id}: ${error.message}`);
+      }
+    }
+
+    return updatedOrder;
   }
 }

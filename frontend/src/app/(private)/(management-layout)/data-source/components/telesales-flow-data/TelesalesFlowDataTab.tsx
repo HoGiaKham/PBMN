@@ -12,6 +12,7 @@ import { showToast } from "@/components/common/ToastMessage"
 import { createTelesalesFlowData, deleteTelesalesFlowData, updateTelesalesFlowData, updateApproveStatusTelesalesFlowData, ApproveStatus } from "@/features/telesales-flow-data"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CreateTelesalesFlowDataDto, UpdateTelesalesFlowDataDto, TelesalesFlowData } from "@/features/telesales-flow-data"
+import { TelesalesFlowDataType } from "@/features/telesales-flow-data"
 import type { PaginatedResult } from "@/lib/shared/types"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { useTelesalesFlowAssignmentsQuery } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
@@ -47,6 +48,33 @@ export default function TelesalesFlowDataTab() {
       return matchesSearch && matchesFlow
     })
   }, [data, searchQuery, selectedFlowId])
+
+  // Group data theo type
+  const groupedData = useMemo(() => {
+    const groups: Record<string, TelesalesFlowData[]> = {}
+    
+    filteredData.forEach((item) => {
+      const type = item.type || "unknown"
+      if (!groups[type]) {
+        groups[type] = []
+      }
+      groups[type].push(item)
+    })
+
+    return groups
+  }, [filteredData])
+
+  // Map type enum to display label
+  const getTypeLabel = (type: string) => {
+    switch (type) {
+      case TelesalesFlowDataType.HOTLINE:
+        return "Hotline"
+      case TelesalesFlowDataType.LADI_PAGE:
+        return "Ladi Page"
+      default:
+        return type || "Khác"
+    }
+  }
 
   // Create mutation
   const createMutation = useMutation({
@@ -279,22 +307,32 @@ export default function TelesalesFlowDataTab() {
             onChange={(value) => setSearchQuery(value)}
           />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
-          {filteredData?.map((item) => (
-            <DataSourceItem
-              key={item.id}
-              data={item}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-              onRequestApproval={handleRequestApproval}
-              onUpdateFlow={handleUpdateFlow}
-            />
-          ))}
-        </div>
-        {filteredData.length === 0 && !visibleLoading && (
-          <div className="text-center py-12 text-gray-500">
-            Chưa có nguồn dữ liệu nào. Hãy thêm nguồn dữ liệu mới để bắt đầu.
-          </div>
+        {Object.keys(groupedData).length > 0 ? (
+          Object.entries(groupedData).map(([type, items]) => (
+            <div key={type} className="mb-6 last:mb-0">
+              <h3 className="text-sm font-semibold text-slate-700 mb-3 px-1">
+                {getTypeLabel(type)} ({items.length})
+              </h3>
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
+                {items.map((item) => (
+                  <DataSourceItem
+                    key={item.id}
+                    data={item}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
+                    onRequestApproval={handleRequestApproval}
+                    onUpdateFlow={handleUpdateFlow}
+                  />
+                ))}
+              </div>
+            </div>
+          ))
+        ) : (
+          !visibleLoading && (
+            <div className="text-center py-12 text-gray-500">
+              Chưa có nguồn dữ liệu nào. Hãy thêm nguồn dữ liệu mới để bắt đầu.
+            </div>
+          )
         )}
       </div>
 

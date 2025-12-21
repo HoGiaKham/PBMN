@@ -285,7 +285,7 @@ export default function FlowDataManagementTab() {
 									type="button"
 									onClick={() => setFilterType("all")}
 									className={clsx(
-										"px-3 py-1.5 text-xs font-medium transition-colors",
+										"px-3 py-1.5 text-xs font-medium transition-colors rounded-l-df",
 										filterType === "all"
 											? "bg-primary text-white"
 											: "text-slate-600 hover:bg-slate-50",

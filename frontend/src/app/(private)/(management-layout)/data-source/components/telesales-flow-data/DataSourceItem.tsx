@@ -44,11 +44,11 @@ export default function DataSourceItem({ data, onEdit, onDelete, onRequestApprov
         {/* Header */}
         <div className="flex items-center justify-between gap-2 mb-2">
           <div className="flex-1 min-w-0 flex items-center gap-2">
-            <h3 className="text-[0.8rem] font-bold text-slate-900 truncate">
+            <h3 className="flex-1 text-[0.8rem] font-bold text-slate-900 truncate">
               {data.name || "Nguồn dữ liệu"}
             </h3>
             <span className="text-[0.7rem] px-2 py-0.5 rounded-full font-medium bg-blue-50 text-blue-700 shrink-0">
-              {data.type === "hotline" ? "Hotline" : data.type}
+              {data.type === "hotline" ? "Hotline" : data.type === "ladi_page" ? "Ladi Page" : "Khác"}
             </span>
           </div>
         </div>
@@ -86,7 +86,7 @@ export default function DataSourceItem({ data, onEdit, onDelete, onRequestApprov
               className="text-[0.775rem] text-slate-600 font-semibold hover:underline truncate flex items-center gap-1"
             >
               <span className="truncate">{data.metadata.link}</span>
-              <LuExternalLink size={13} />
+              <LuExternalLink className="w-[13px] h-[13px] min-w-[13px] min-h-[13px]" />
             </a>
           </div>
         )}

@@ -42,13 +42,14 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
   const [selectedSourceType, setSelectedSourceType] = useState<TelesalesTaskSourceType | null>(null)
   const [selectedSource, setSelectedSource] = useState<{
     id: string
-    name: string | null
+    name: string
     type: string
+    adsUserId?: string
     channelId?: string
     providerId?: string
     providerName?: string
   } | null>(null)
-  const [assignmentType, setAssignmentType] = useState<"manual" | "auto">("manual")
+  const [assignmentType, setAssignmentType] = useState<"manual" | "auto">("auto")
   const [submitting, setSubmitting] = useState(false)
 
   // Query data source (channels và sources) khi flow được chọn
@@ -101,11 +102,12 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       // Facebook Page - lấy từ channels
       return availableChannels.map((ch) => ({
         id: ch.channelId,
-        name: ch.providerName,
-        type: "facebook_page",
+        name: ch.providerName || "Không có tên",
+        type: TelesalesTaskSourceType.FACEBOOK_PAGE,
         channelId: ch.channelId,
         providerId: ch.providerId,
-        providerName: ch.providerName,
+        providerName: ch.providerName || undefined,
+        adsUserId: undefined,
       }))
     } else if (selectedSourceType === TelesalesTaskSourceType.HOTLINE) {
       // Hotline - lấy từ sources với type = hotline
@@ -113,8 +115,11 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
         .filter((s) => s.type === "hotline")
         .map((s) => ({
           id: s.id,
-          name: s.name || "Hotline",
+          name: s.name || "Không có tên",
           type: s.type,
+          providerId: s.id,
+          providerName: s.name || undefined,
+          adsUserId: s.userId,
         }))
     } else if (selectedSourceType === TelesalesTaskSourceType.LADI_PAGE) {
       // Ladi Page - lấy từ sources với type = ladi_page
@@ -122,8 +127,11 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
         .filter((s) => s.type === "ladi_page")
         .map((s) => ({
           id: s.id,
-          name: s.name || s.metadata?.link || "Ladi Page",
+          name: s.name || "Không có tên",
           type: s.type,
+          providerId: s.id,
+          providerName: s.name || undefined,
+          adsUserId: s.userId,
         }))
     }
     return []
@@ -227,6 +235,8 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       })
       return
     }
+    console.log(selectedSource);
+    
 
     setSubmitting(true)
     try {
@@ -243,16 +253,15 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
         channelId: selectedSource?.channelId || selectedSource?.id,
         providerId: selectedSource?.providerId,
         providerName: selectedSource?.providerName,
-        metadata: selectedSource
-          ? {
-              sourceId:
-                selectedSourceType === TelesalesTaskSourceType.HOTLINE ||
-                selectedSourceType === TelesalesTaskSourceType.LADI_PAGE
-                  ? selectedSource.id
-                  : undefined,
-              sourceType: selectedSourceType || selectedSource.type,
-            }
-          : undefined,
+        adsUserId: selectedSource?.adsUserId,
+        metadata: selectedSource ? {
+          sourceId:
+            selectedSourceType === TelesalesTaskSourceType.HOTLINE ||
+              selectedSourceType === TelesalesTaskSourceType.LADI_PAGE
+              ? selectedSource?.id
+              : undefined,
+          sourceType: selectedSourceType || selectedSource?.type, 
+        } : undefined,
       })
 
       showToast({

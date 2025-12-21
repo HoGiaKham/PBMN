@@ -11,6 +11,7 @@ export interface FlowDataSourceSourceDto {
   id: string;
   name: string | null;
   type: TelesalesFlowDataType;
+  userId: string;
   isActive: boolean;
   approveStatus: ApproveStatus;
   metadata: Record<string, any> | null;

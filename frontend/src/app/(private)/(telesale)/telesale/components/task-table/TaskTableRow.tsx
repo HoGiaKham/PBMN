@@ -1,8 +1,9 @@
-import React from "react"
+import React, { useMemo } from "react"
 import clsx from "clsx"
 import type { TelesalesTask } from "@/features/telesales/types"
 import type { ActivityByStatus } from "@/features/telesales/types/telesales-user-settings.type"
 import { useTelesalesUserSettings } from "../../contexts/TelesalesUserSettingsContext"
+import { UserGroupType } from "@/features/user-group/types"
 import ColumnIndex from "./columns/ColumnIndex"
 import ColumnCheckbox from "./columns/ColumnCheckbox"
 import ColumnOrder from "./columns/ColumnOrder"
@@ -59,7 +60,38 @@ function TaskTableRow({
   actionUpdating,
 }: TaskTableRowProps) {
   const { userSettings } = useTelesalesUserSettings()
-  const isEditable = task.isEditable !== false // Default true nếu không có
+  
+  // Kiểm tra xem user chỉ có flow với group type là digital_marketing không
+  const isOnlyDigitalMarketing = useMemo(() => {
+    if (!userSettings?.flows || userSettings.flows.length === 0) {
+      return false
+    }
+
+    // Lấy tất cả groups từ tất cả flows
+    const allGroups = userSettings.flows.flatMap((flow) => flow.groups || [])
+    
+    // Nếu không có group nào thì return false
+    if (allGroups.length === 0) {
+      return false
+    }
+
+    // Kiểm tra xem tất cả groups có phải là digital_marketing không
+    return allGroups.every((group) => group.groupType === UserGroupType.DIGITAL_MARKETING)
+  }, [userSettings])
+
+  const isEditable = useMemo(() => {
+    // Nếu task.isEditable = false thì không cho edit
+    if (task.isEditable === false) {
+      return false
+    }
+    
+    // Nếu user chỉ có flow với group type là digital_marketing thì không cho edit
+    if (isOnlyDigitalMarketing) {
+      return false
+    }
+
+    return true
+  }, [task.isEditable, isOnlyDigitalMarketing])
 
   return (
     <tr

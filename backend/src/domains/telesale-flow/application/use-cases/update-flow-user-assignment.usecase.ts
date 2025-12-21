@@ -5,17 +5,19 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource, In } from "typeorm";
+import { CacheService } from "src/infrastructure/cache/cache.service";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
-import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
-import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
+import { DataSource, In } from "typeorm";
 import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
+import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
 
 @Injectable()
 export class UpdateFlowUserAssignmentUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    private readonly cacheService: CacheService,
   ) {}
 
   async execute(
@@ -108,6 +110,8 @@ export class UpdateFlowUserAssignmentUseCase {
       await flowRepo.update(flowId, {
         assignedUserIds: activeUserIds,
       });
+
+      await this.cacheService.deleteKeysByTag('telesales-user-settings');
 
       return { flowId, userId: targetUserId, enabled };
     });

@@ -43,6 +43,7 @@ export class GetFlowDataSourceUseCase {
     const sources = flowDataList.data.map((fd) => ({
       id: fd.id,
       name: fd.name || null,
+      userId: fd.userId,
       type: fd.type,
       isActive: fd.isActive,
       approveStatus: fd.approveStatus,

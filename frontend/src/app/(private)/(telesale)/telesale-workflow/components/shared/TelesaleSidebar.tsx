@@ -2,11 +2,12 @@
 
 import clsx from "clsx"
 import { useRouter, useSearchParams } from "next/navigation"
-import { BsDiagram3, BsLightningCharge, BsSearch } from "react-icons/bs"
 import React from "react"
-import { TiFlowSwitch } from "react-icons/ti"
+import { BsDiagram3, BsLightningCharge } from "react-icons/bs"
 import { IoSettingsOutline } from "react-icons/io5"
 import { LuDatabase } from "react-icons/lu"
+import { SlSocialFacebook } from "react-icons/sl"
+import { TiFlowSwitch } from "react-icons/ti"
 
 type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow" | "channel-management" | "flow-data-management"
 
@@ -56,12 +57,12 @@ export default function TelesaleSidebar({ activeTab, onTabChange }: Props) {
       id: "channel-management",
       title: "Quản lý trang Facebook",
       description: "Quản lý trang Facebook của nhân viên",
-      icon: <BsSearch className="w-4.5 h-4.5" />,
+      icon: <SlSocialFacebook className="w-4.5 h-4.5" />,
     },
     {
       id: "flow-data-management",
       title: "Quản lý nguồn dữ liệu",
-      description: "Duyệt và quản lý các nguồn dữ liệu (Hotline, Ladi Page)",
+      description: "Quản lý các nguồn dữ liệu (Hotline, Ladi Page)",
       icon: <LuDatabase className="w-4.5 h-4.5" />,
     },
   ]

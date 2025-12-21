@@ -1,42 +1,31 @@
 import {
   BadRequestException,
   Injectable,
-  NotFoundException,
-  Inject,
+  NotFoundException
 } from "@nestjs/common";
-import { InjectDataSource, InjectRepository } from "@nestjs/typeorm";
-import { DataSource, Repository, In } from "typeorm";
-import { ITelesalesFlowAssignmentRepository } from "../../domain/repositories/telesales-flow-assignment.repository.interface";
-import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tokens";
-import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
+import { InjectDataSource } from "@nestjs/typeorm";
+import { DataSource, In, Repository } from "typeorm";
+import { Channel } from "../../../channels/domain/entities/channel.entity";
+import { ProductEntity } from "../../../products/domain/entities/product.entity";
+import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
+import { UserGroupEntity } from "../../../user-groups/domain/entities/user-group.entity";
 import { TelesalesFlowAssignmentChannelEntity } from "../../domain/entities/telesales-flow-assignment-channel.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "../../domain/entities/telesales-flow-assignment-group.entity";
-import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentProductEntity } from "../../domain/entities/telesales-flow-assignment-product.entity";
-import { UpdateTelesalesFlowAssignmentDto } from "../dto/update-telesales-flow-assignment.dto";
+import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentDetailDto } from "../dto/telesales-flow-assignment-response.dto";
+import { UpdateTelesalesFlowAssignmentDto } from "../dto/update-telesales-flow-assignment.dto";
 import { TelesalesFlowAssignmentHelper } from "../helpers/telesales-flow-assignment.helper";
-import { UserGroupEntity } from "../../../user-groups/domain/entities/user-group.entity";
-import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
-import { ProductEntity } from "../../../products/domain/entities/product.entity";
-import { Channel } from "../../../channels/domain/entities/channel.entity";
+import { CacheService } from "src/infrastructure/cache/cache.service";
 
 @Injectable()
 export class UpdateTelesalesFlowAssignmentUseCase {
   constructor(
-    @Inject(TelesalesFlowAssignmentRepositoryToken)
-    private readonly flowRepository: ITelesalesFlowAssignmentRepository,
     @InjectDataSource()
     private readonly dataSource: DataSource,
-    @InjectRepository(UserGroupEntity)
-    private readonly groupRepository: Repository<UserGroupEntity>,
-    @InjectRepository(UserGroupMemberEntity)
-    private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
-    @InjectRepository(ProductEntity)
-    private readonly productRepository: Repository<ProductEntity>,
-    @InjectRepository(TelesalesFlowAssignmentChannelEntity)
-    private readonly flowChannelRepository: Repository<TelesalesFlowAssignmentChannelEntity>,
-  ) {}
+    private readonly cacheService: CacheService,
+  ) { }
 
   async execute(
     id: string,
@@ -340,10 +329,10 @@ export class UpdateTelesalesFlowAssignmentUseCase {
           productId: fp.productId,
           product: fp.product
             ? {
-                id: fp.product.id,
-                name: fp.product.name,
-                price: fp.product.price,
-              }
+              id: fp.product.id,
+              name: fp.product.name,
+              price: fp.product.price,
+            }
             : null,
         })),
       });
@@ -362,6 +351,8 @@ export class UpdateTelesalesFlowAssignmentUseCase {
         canManageTasks: u.canManageTasks,
         isEnabled: u.isEnabled,
       }));
+
+      await this.cacheService.deleteKeysByTag('telesales-user-settings');
 
       return {
         ...summary,
