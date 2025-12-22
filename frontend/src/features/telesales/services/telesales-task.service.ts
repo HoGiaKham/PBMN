@@ -135,7 +135,7 @@ export async function getFlowDataSource(flowId: string): Promise<{
   sources: Array<{
     id: string
     userId?: string
-    name: string | null
+    name: string
     type: string
     isActive: boolean
     approveStatus: string

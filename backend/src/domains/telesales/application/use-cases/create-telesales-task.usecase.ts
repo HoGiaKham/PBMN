@@ -6,14 +6,10 @@ import {
 import { InjectDataSource } from "@nestjs/typeorm";
 import {
   PhoneNumberVariants,
-  buildPhoneVariantsFromList,
-  ensurePhoneNumberVariants,
+  buildPhoneVariantsFromList
 } from "src/common/helper/handle-phone-number.helper";
-import { TelesalesActivityType, TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
-import {
-  TelesalesTaskLogMessage,
-  formatLogMessage,
-} from "../shared/constants/telesales-task-log-messages.constants";
+import { FindUserOwnerChannelUseCase } from "src/domains/channels/application/use-cases/find-user-owner-channel.usecase";
+import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import { DataSource, In } from "typeorm";
 import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment.entity";
@@ -23,11 +19,10 @@ import { User } from "../../../users/domain/entities/user.entity";
 import { TelesalesTaskLogEntity } from "../../domain/entities/telesales-task-log.entity";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { CreateTelesalesTaskDto } from "../dto/create-telesales-task.dto";
+import { TelesalesTaskLogMessage } from "../shared/constants/telesales-task-log-messages.constants";
 import { DetermineInitialStatusUseCase } from "./determine-initial-status.usecase";
 import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-robin.usecase";
 import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
-import { FindUserOwnerChannelUseCase } from "src/domains/channels/application/use-cases/find-user-owner-channel.usecase";
-import { TelesalesFlowDataEntity } from "src/domains/telesales-flow-data/domain/entities/telesales-flow-data.entity";
 
 @Injectable()
 export class CreateTelesalesTaskUseCase {
@@ -50,7 +45,6 @@ export class CreateTelesalesTaskUseCase {
     return this.dataSource.transaction(async (manager) => {
       const taskRepo = manager.getRepository(TelesalesTaskEntity);
       const flowRepo = manager.getRepository(TelesalesFlowAssignmentEntity);
-      const flowDataRepo = manager.getRepository(TelesalesFlowDataEntity);
       const flowGroupRepo = manager.getRepository(TelesalesFlowAssignmentGroupEntity);
       const groupRepo = manager.getRepository(UserGroupEntity);
       const groupMemberRepo = manager.getRepository(UserGroupMemberEntity);
@@ -65,17 +59,6 @@ export class CreateTelesalesTaskUseCase {
       let finalAdsUserId: string | undefined = dto.adsUserId;
 
       if (dto.flowId) {
-        flow = await flowRepo.findOne({
-          where: { id: dto.flowId, isActive: true },
-          relations: ["groups", "groups.group"],
-        });
-
-        if (!flow) {
-          throw new NotFoundException(
-            `Flow với id ${dto.flowId} không tồn tại hoặc không active`,
-          );
-        }
-
         // Nếu không có assignedUserId, sử dụng resolveUserPool để tự động assign
         if (!finalAssignedUserId) {
           const userPool = await this.resolveUserPool.execute({
@@ -89,6 +72,8 @@ export class CreateTelesalesTaskUseCase {
               "Không có user nào trong pool để assign task. Vui lòng chọn user cụ thể.",
             );
           }
+
+          flow = userPool.flow;
 
           // Chọn user theo round robin
           const selectedUser = await this.findNextUserForRoundRobin.execute({
@@ -127,6 +112,15 @@ export class CreateTelesalesTaskUseCase {
             statusId = userPool.initialStatusResult.statusId;
           }
         } else {
+          flow = await flowRepo.findOne({
+            where: { id: dto.flowId, isActive: true },
+            relations: ["groups", "groups.group"],
+          });
+
+          if (!flow) {
+            throw new NotFoundException(`Flow với id ${dto.flowId} không tồn tại hoặc không active`);
+          }
+
           // Nếu có assignedUserId, validate như cũ
           // Validate groupUserId có thuộc flow này không
           if (finalGroupUserId) {
@@ -192,34 +186,14 @@ export class CreateTelesalesTaskUseCase {
 
       // Tìm ads user từ channelId nếu có channelId và chưa có adsUserId
       // Có thể tìm ngay cả khi không có flowId
-      if (!finalAdsUserId) {
-        if (dto.channelId) {
-          const adsUser = await this.findUserOwnerChannel.execute(dto.channelId);
-          finalAdsUserId = adsUser?.id;
-        } else if ((
-          dto.sourceType === TelesalesTaskSourceType.HOTLINE
-          || dto.sourceType === TelesalesTaskSourceType.LADI_PAGE
-        ) && dto.metadata?.sourceId
-        ) {
-          const adsUser = await flowDataRepo.findOne({
-            select: ["userId"],
-            where: {
-              id: dto.metadata?.sourceId,
-            },
-          });
-          finalAdsUserId = adsUser?.userId;
-        }
+      if (!finalAdsUserId && dto.channelId) {
+        const adsUser = await this.findUserOwnerChannel.execute(dto.channelId);
+        finalAdsUserId = adsUser?.id;
       }
 
       // PhoneNumberVariants đã là array format
-      let phonesArray: PhoneNumberVariants = [];
+      const phonesArray: PhoneNumberVariants = buildPhoneVariantsFromList([dto.phone]);
 
-      if (dto.phones) {
-        phonesArray = ensurePhoneNumberVariants(dto.phones);
-      } else if (dto.phone) {
-        // Tạo từ single phone
-        phonesArray = buildPhoneVariantsFromList([dto.phone]);
-      }
 
       // Lấy thông tin user để thêm vào note nếu có
       let userInfo: { fullName?: string; username?: string } | null = null;
@@ -255,6 +229,13 @@ export class CreateTelesalesTaskUseCase {
       // eslint-disable-next-line @typescript-eslint/no-unused-vars
       const { note: _note, ...taskData } = dto;
 
+      // Build metadata chỉ từ các field riêng lẻ trong DTO
+      const metadata: Record<string, any> = {};
+      if (dto.channelId) metadata.channelId = dto.channelId;
+      if (dto.providerId) metadata.providerId = dto.providerId;
+      if (dto.providerName) metadata.providerName = dto.providerName;
+      if (dto.sourceType) metadata.sourceType = dto.sourceType;
+
       const task = await taskRepo.save(
         taskRepo.create({
           ...taskData,
@@ -268,56 +249,22 @@ export class CreateTelesalesTaskUseCase {
           phones: phonesArray.length > 0 ? phonesArray : undefined,
           updatedBy: userId,
           sourceType: dto.sourceType,
-          metadata: {
-            ...dto.metadata,
-            channelId: dto.channelId || dto.metadata?.channelId || "",
-            providerId: dto.providerId || dto.metadata?.providerId || "",
-            providerName: dto.providerName || dto.metadata?.providerName || "",
-            sourceId: dto.metadata?.sourceId || "",
-            sourceType: dto.sourceType || dto.metadata?.sourceType || "",
-          },
+          metadata: Object.keys(metadata).length > 0 ? metadata : undefined,
         }),
       );
 
       // Ghi log tạo task (chỉ ghi nếu có userId)
-      if (userId) {
-        const notePreview = dto.note
-          ? dto.note.substring(0, 100) + (dto.note.length > 100 ? "..." : "")
-          : "";
-        const taskCreatedMessage = dto.note
-          ? formatLogMessage(TelesalesTaskLogMessage.TASK_CREATED_WITH_NOTE, {
-            note: notePreview,
-          })
-          : TelesalesTaskLogMessage.TASK_CREATED;
+      const taskCreatedMessage = TelesalesTaskLogMessage.TASK_CREATED
 
-        await logRepo.save(
-          logRepo.create({
-            taskId: task.id,
-            activityType: TelesalesActivityType.ASSIGNED,
-            userId,
-            description: taskCreatedMessage,
-            toStatusId: statusId || undefined,
-          }),
-        );
-
-        // Nếu có note, ghi log thêm note
-        if (dto.note) {
-          await logRepo.save(
-            logRepo.create({
-              taskId: task.id,
-              activityType: TelesalesActivityType.NOTE_ADDED,
-              userId,
-              description: formatLogMessage(
-                TelesalesTaskLogMessage.NOTE_ADDED,
-                {
-                  note: notePreview,
-                },
-              ),
-            }),
-          );
-        }
-      }
-
+      await logRepo.save(
+        logRepo.create({
+          taskId: task.id,
+          activityType: TelesalesActivityType.ASSIGNED,
+          userId,
+          description: taskCreatedMessage,
+          toStatusId: statusId || undefined,
+        }),
+      );
       return task;
     });
   }

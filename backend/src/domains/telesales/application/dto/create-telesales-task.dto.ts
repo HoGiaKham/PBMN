@@ -1,25 +1,17 @@
 import {
-  IsArray,
   IsBoolean,
   IsEnum,
-  IsObject,
   IsOptional,
   IsString,
-  Length,
+  Length
 } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
-import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
-import { TelesalesTaskMetadata } from "../../domain/entities/telesales-task.entity";
 
 export class CreateTelesalesTaskDto {
   @IsString()
   @Length(1, 20)
   phone: string; // Số điện thoại cuối cùng nhận được
-
-  @IsOptional()
-  @IsArray()
-  phones?: PhoneNumberVariants; // Danh sách số điện thoại theo từng định dạng: [{international, national, raw}, ...]
 
   @IsOptional()
   @IsString()
@@ -61,12 +53,12 @@ export class CreateTelesalesTaskDto {
   @IsEnum(TelesalesTaskSourceType)
   sourceType?: TelesalesTaskSourceType; // Nguồn dữ liệu của task
 
-  /**
-   * Metadata lưu thông tin linh hoạt (postId, pageId, adsId, etc.)
-   */
-  @IsOptional()
-  @IsObject()
-  metadata?: TelesalesTaskMetadata;
+  // /**
+  //  * Metadata lưu thông tin linh hoạt (postId, pageId, adsId, etc.)
+  //  */
+  // @IsOptional()
+  // @IsObject()
+  // metadata?: TelesalesTaskMetadata;
 
   /**
    * Ghi chú ban đầu khi tạo task

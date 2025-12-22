@@ -102,7 +102,7 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       // Facebook Page - lấy từ channels
       return availableChannels.map((ch) => ({
         id: ch.channelId,
-        name: ch.providerName || "Không có tên",
+        name: ch.providerName,
         type: TelesalesTaskSourceType.FACEBOOK_PAGE,
         channelId: ch.channelId,
         providerId: ch.providerId,
@@ -112,10 +112,10 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
     } else if (selectedSourceType === TelesalesTaskSourceType.HOTLINE) {
       // Hotline - lấy từ sources với type = hotline
       return availableSources
-        .filter((s) => s.type === "hotline")
+        .filter((s) => s.type === TelesalesTaskSourceType.HOTLINE)
         .map((s) => ({
           id: s.id,
-          name: s.name || "Không có tên",
+          name: s.name,
           type: s.type,
           providerId: s.id,
           providerName: s.name || undefined,
@@ -124,10 +124,10 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
     } else if (selectedSourceType === TelesalesTaskSourceType.LADI_PAGE) {
       // Ladi Page - lấy từ sources với type = ladi_page
       return availableSources
-        .filter((s) => s.type === "ladi_page")
+        .filter((s) => s.type === TelesalesTaskSourceType.LADI_PAGE)
         .map((s) => ({
           id: s.id,
-          name: s.name || "Không có tên",
+          name: s.name,
           type: s.type,
           providerId: s.id,
           providerName: s.name || undefined,
@@ -248,7 +248,7 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
         flowId: selectedFlow.flowId,
         sourceType: selectedSourceType || undefined,
         note: note.trim() || undefined,
-        channelId: selectedSource?.channelId || selectedSource?.id,
+        channelId: selectedSource?.channelId,
         providerId: selectedSource?.providerId,
         providerName: selectedSource?.providerName,
         adsUserId: selectedSource?.adsUserId,

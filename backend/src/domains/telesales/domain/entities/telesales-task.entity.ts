@@ -18,8 +18,6 @@ export interface TelesalesTaskMetadata {
   senderName?: string | null;
   text?: string | null;
   receivedAt?: string | null;
-  sourceId?: string | null; // ID của source (Hotline hoặc Ladi Page)
-  sourceType?: string | null; // Type của source (hotline, ladi_page, facebook_page)
   duplicatePhoneSameChannel?: boolean; // ID Channel này là duplicate số điện thoại từ page khác
   duplicatePhoneDifferentChannel?: boolean; // ID Channel này là duplicate số điện thoại từ page khác
   duplicatePhoneSameFlow?: boolean; // ID Flow này là duplicate số điện thoại từ page khác
