@@ -148,7 +148,7 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       setSelectedUser(null)
       setSelectedSourceType(null)
       setSelectedSource(null)
-      setAssignmentType("manual")
+      setAssignmentType("auto")
     }
   }, [isOpen])
 
@@ -175,6 +175,13 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
     }
   }, [selectedGroup])
 
+  // Reset user khi chuyển sang auto assignment
+  useEffect(() => {
+    if (assignmentType === "auto") {
+      setSelectedUser(null)
+    }
+  }, [assignmentType])
+
   // Set default user khi có group và assignmentType là manual
   useEffect(() => {
     if (
@@ -187,13 +194,6 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       setSelectedUser(currentUserOption || assignableUsers[0] || null)
     }
   }, [assignmentType, selectedGroup, assignableUsers, currentUserId, selectedUser])
-
-  // Reset user khi chuyển sang auto assignment
-  useEffect(() => {
-    if (assignmentType === "auto") {
-      setSelectedUser(null)
-    }
-  }, [assignmentType])
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -218,7 +218,7 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       return
     }
 
-    if (!selectedGroup) {
+    if (assignmentType === "manual" && !selectedGroup) {
       showToast({
         type: "ERROR",
         status: "failed",
@@ -235,18 +235,16 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       })
       return
     }
-    console.log(selectedSource);
-    
+
 
     setSubmitting(true)
     try {
       await createTelesalesTask({
         phone: phone.trim(),
         customerName: customerName.trim() || undefined,
-        assignedUserId:
-          assignmentType === "manual" && selectedUser ? selectedUser.userId : undefined,
+        assignedUserId: assignmentType === "manual" && selectedUser ? selectedUser.userId : undefined,
         assignedByUserId: currentUserId,
-        groupUserId: selectedGroup.groupId,
+        groupUserId: assignmentType === "manual" && selectedGroup ? selectedGroup.groupId : undefined,
         flowId: selectedFlow.flowId,
         sourceType: selectedSourceType || undefined,
         note: note.trim() || undefined,
@@ -260,7 +258,7 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
               selectedSourceType === TelesalesTaskSourceType.LADI_PAGE
               ? selectedSource?.id
               : undefined,
-          sourceType: selectedSourceType || selectedSource?.type, 
+          sourceType: selectedSourceType || selectedSource?.type,
         } : undefined,
       })
 
@@ -279,7 +277,7 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       setSelectedUser(null)
       setSelectedSourceType(null)
       setSelectedSource(null)
-      setAssignmentType("manual")
+      setAssignmentType("auto")
 
       onSuccess?.()
       onClose()
@@ -305,7 +303,7 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       setSelectedUser(null)
       setSelectedSourceType(null)
       setSelectedSource(null)
-      setAssignmentType("manual")
+      setAssignmentType("auto")
       onClose()
     }
   }
@@ -353,7 +351,8 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nhóm <span className="text-red-500">*</span>
+                Nhóm{" "}
+                {assignmentType === "manual" && <span className="text-red-500">*</span>}
               </label>
               <DefaultSelectDropdown
                 options={availableGroups}

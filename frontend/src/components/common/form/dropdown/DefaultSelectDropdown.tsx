@@ -392,7 +392,7 @@ function DropdownContent<T>({
                     <input
                       type="radio"
                       name="dropdown-radio"
-                      className="h-4 w-4 cursor-pointer"
+                      className="h-4 w-4 min-w-4 min-h-4 cursor-pointer"
                       checked={checked}
                       onChange={() => {
                         onChange(opt)

@@ -43,7 +43,7 @@ function FlowDataItem({
 		() =>
 			clsx(
 				"text-[0.7rem] px-2 py-0.5 rounded-full font-medium shrink-0",
-				item.type === TelesalesFlowDataType.HOTLINE ? "bg-blue-600 text-white" : "bg-purple-600 text-white",
+				item.type === TelesalesFlowDataType.HOTLINE ? "bg-blue-700 text-white" : "bg-purple-700 text-white",
 			),
 		[item.type],
 	)
@@ -122,8 +122,8 @@ function FlowDataItem({
 			</div>
 
 			{/* Link (for Ladi Page) */}
-			{item.type === TelesalesFlowDataType.LADI_PAGE && item.metadata?.link && (
-				<div className="mb-2">
+			<div className="mb-2 min-h-[20px] max-h-[20px] flex items-center">
+				{item.type === TelesalesFlowDataType.LADI_PAGE && item.metadata?.link ? (
 					<a
 						href={item.metadata.link}
 						target="_blank"
@@ -131,10 +131,12 @@ function FlowDataItem({
 						className="text-[0.775rem] text-blue-600 hover:underline truncate flex items-center gap-1"
 					>
 						<span className="truncate">{item.metadata.link}</span>
-						<LuExternalLink size={12} />
+						<LuExternalLink className="w-[13px] h-[13px] min-w-[13px] min-h-[13px]" />
 					</a>
-				</div>
-			)}
+				) : (
+					<span className="text-[0.775rem] text-gray-400 italic">Không có thông tin</span>
+				)}
+			</div>
 
 			{/* Owner */}
 			{item.user?.fullName && (
@@ -185,14 +187,14 @@ function FlowDataItem({
 					</Button>
 					{showRejectButton && (
 						<Button
-							variant="outline"
+							variant="danger"
 							size="sm"
 							onClick={() => onReject(item.id)}
 							disabled={isRejecting}
 							className="!text-[0.75rem] px-2"
 							title="Từ chối phê duyệt"
 						>
-							<LuX size={14} />
+							<LuX size={16} />
 						</Button>
 					)}
 				</div>
