@@ -501,6 +501,7 @@
 
   /* Respect reduced motion preference */
   @media (prefers-reduced-motion: reduce) {
+
     .presence-fade,
     .presence-slide,
     .presence-slide-right,
@@ -739,4 +740,43 @@ video {
 .custom-time-filter-calendar .rdrYearPicker select:hover {
   background: #f1f5f9;
   border-radius: 4px;
+}
+
+.my-toaster {
+  top: 80px !important;
+}
+
+/* vào: từ phải -> vị trí */
+@keyframes slide-in-right {
+  from {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* ra: trượt ra phải */
+@keyframes slide-out-right {
+  from {
+    transform: translateX(0);
+    opacity: 1;
+  }
+
+  to {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+}
+
+/* áp dụng cho toaster top-right */
+.my-toaster [data-sonner-toast] {
+  animation: slide-in-right 0.35s ease-out;
+}
+
+.my-toaster [data-sonner-toast][data-removed="true"] {
+  animation: slide-out-right 0.25s ease-in;
 }
