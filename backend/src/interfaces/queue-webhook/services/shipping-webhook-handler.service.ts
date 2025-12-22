@@ -90,9 +90,22 @@ export class ShippingWebhookHandlerService {
 
     switch (provider) {
       case "viettel_post":
-        // Format: "14/12/2025 22:35:33" -> "14/12/2025T22:35:33"
+        // Format: "20/12/2025 12:07:28" (DD/MM/YYYY HH:mm:ss)
         if (typeof timeValue === "string") {
-          return new Date(timeValue.replace(" ", "T"));
+          try {
+            // Parse DD/MM/YYYY HH:mm:ss format
+            const [datePart, timePart] = timeValue.split(" ");
+            const [day, month, year] = datePart.split("/");
+            // Convert to ISO format: YYYY-MM-DDTHH:mm:ss
+            const isoString = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}T${timePart}`;
+            return new Date(isoString);
+          } catch (error) {
+            this.logger.warn(
+              `Failed to parse viettel_post time value: ${timeValue}`,
+              error,
+            );
+            return new Date();
+          }
         }
         return new Date();
 
