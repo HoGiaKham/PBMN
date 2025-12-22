@@ -178,11 +178,32 @@ export class ConversationRepository
     }
 
     // Xử lý filter theo khoảng thời gian
+    // Normalize dates để chỉ so sánh ngày tháng năm, không tính giờ
     if (fromDate) {
-      qb.andWhere("c.last_message_at >= :fromDate", { fromDate });
+      // Normalize về start of day (00:00:00)
+      const fromDateOnly = new Date(
+        fromDate.getFullYear(),
+        fromDate.getMonth(),
+        fromDate.getDate(),
+        0,
+        0,
+        0,
+        0,
+      );
+      qb.andWhere("c.last_message_at >= :fromDate", { fromDate: fromDateOnly });
     }
     if (toDate) {
-      qb.andWhere("c.last_message_at <= :toDate", { toDate });
+      // Normalize về end of day (23:59:59.999) để bao gồm cả ngày đó
+      const toDateOnly = new Date(
+        toDate.getFullYear(),
+        toDate.getMonth(),
+        toDate.getDate(),
+        23,
+        59,
+        59,
+        999,
+      );
+      qb.andWhere("c.last_message_at <= :toDate", { toDate: toDateOnly });
     }
 
     // Xử lý filter theo adIds trong referral

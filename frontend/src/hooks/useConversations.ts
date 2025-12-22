@@ -846,13 +846,19 @@ function doesConversationMatchFilters(
   }
 
   if (filters.fromDate) {
-    const lastMsgTime = new Date(conv.lastMessageAt || conv.createdAt || 0).getTime()
-    if (lastMsgTime < filters.fromDate.getTime()) return false
+    const lastMsgDate = new Date(conv.lastMessageAt || conv.createdAt || 0)
+    // Normalize về start of day (00:00:00) để chỉ so sánh ngày tháng năm
+    const lastMsgDateOnly = new Date(lastMsgDate.getFullYear(), lastMsgDate.getMonth(), lastMsgDate.getDate())
+    const fromDateOnly = new Date(filters.fromDate.getFullYear(), filters.fromDate.getMonth(), filters.fromDate.getDate())
+    if (lastMsgDateOnly.getTime() < fromDateOnly.getTime()) return false
   }
 
   if (filters.toDate) {
-    const lastMsgTime = new Date(conv.lastMessageAt || conv.createdAt || 0).getTime()
-    if (lastMsgTime > filters.toDate.getTime()) return false
+    const lastMsgDate = new Date(conv.lastMessageAt || conv.createdAt || 0)
+    // Normalize về start of day (00:00:00) để chỉ so sánh ngày tháng năm
+    const lastMsgDateOnly = new Date(lastMsgDate.getFullYear(), lastMsgDate.getMonth(), lastMsgDate.getDate())
+    const toDateOnly = new Date(filters.toDate.getFullYear(), filters.toDate.getMonth(), filters.toDate.getDate())
+    if (lastMsgDateOnly.getTime() > toDateOnly.getTime()) return false
   }
 
   if (filters.conversationType && conv.conversationType !== filters.conversationType) {

@@ -1,14 +1,13 @@
 "use client"
 
-import { LuClock as Clock } from "react-icons/lu"
-import { useState, useRef, useEffect } from "react"
-import { DateRangePicker } from "react-date-range"
 import { viCustom } from "@/lib/server/formatLocale"
+import { useEffect, useRef, useState } from "react"
+import { DateRangePicker } from "react-date-range"
 import "react-date-range/dist/styles.css"
 import "react-date-range/dist/theme/default.css"
-import type { TimePreset } from "./types"
-import FilterButton from "./FilterButton"
 import { TbClock } from "react-icons/tb"
+import FilterButton from "./FilterButton"
+import type { TimePreset } from "./types"
 
 interface ConversationTimeFilterProps {
   selectedPreset: TimePreset
@@ -77,24 +76,29 @@ export default function ConversationTimeFilter({
     switch (preset) {
       case "today":
         from = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0)
-        to = new Date()
+        to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
         break
 
-      case "tomorrow":
-        from = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0)
-        to = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 23, 59, 59, 999)
+      case "yesterday":
+        from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0, 0)
+        to = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999)
+        break
+
+      case "last7days":
+        from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6, 0, 0, 0, 0)
+        to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
         break
 
       case "week":
         const currentDay = now.getDay()
         const diff = currentDay === 0 ? -6 : 1 - currentDay
         from = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff, 0, 0, 0, 0)
-        to = new Date()
+        to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
         break
 
       case "month":
         from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
-        to = new Date()
+        to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
         break
 
       case null:
@@ -132,7 +136,8 @@ export default function ConversationTimeFilter({
 
   const presetOptions: PresetOption[] = [
     { id: "today", label: "Hôm nay" },
-    { id: "tomorrow", label: "Ngày mai" },
+    { id: "yesterday", label: "Hôm qua" },
+    { id: "last7days", label: "7 ngày gần đây" },
     { id: "week", label: "Tuần này" },
     { id: "month", label: "Tháng này" },
   ]
@@ -185,7 +190,7 @@ export default function ConversationTimeFilter({
                   <button
                     type="button"
                     onClick={handleClearAll}
-                    className="text-[0.65rem] text-blue-600 hover:text-blue-700 font-medium"
+                    className="text-[0.7rem] text-red-600 hover:text-red-700 font-medium"
                   >
                     Xóa
                   </button>
@@ -201,8 +206,8 @@ export default function ConversationTimeFilter({
                     key={option.id}
                     type="button"
                     onClick={() => handlePresetClick(option.id)}
-                    className={`w-full text-left px-3 py-2.5 rounded text-xs font-medium transition-colors mb-1 ${isSelected
-                        ? "bg-red-50 text-red-600 border border-red-200"
+                    className={`w-full text-left px-2.5 py-2 rounded text-xs font-medium border border-transparent transition-colors mb-1 ${isSelected
+                        ? "bg-red-50 text-red-600 border-red-200"
                         : "text-slate-700 hover:bg-white hover:border hover:border-gray-200"
                       }`}
                   >
@@ -223,7 +228,7 @@ export default function ConversationTimeFilter({
                 <button
                   type="button"
                   onClick={handleClearAll}
-                  className="text-[0.65rem] text-blue-600 hover:text-blue-700 font-medium"
+                  className="text-[0.7rem] text-red-600 hover:text-red-700 font-medium"
                 >
                   Xóa
                 </button>
