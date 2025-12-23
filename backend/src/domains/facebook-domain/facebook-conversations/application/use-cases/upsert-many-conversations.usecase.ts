@@ -100,11 +100,6 @@ export class UpsertManyConversationsUseCase {
           ON CONFLICT (conversation_id, channel_id) 
           DO UPDATE SET
             user_name = EXCLUDED.user_name,
-            snippet = EXCLUDED.snippet,
-            unread_count = EXCLUDED.unread_count,
-            last_message_at = EXCLUDED.last_message_at,
-            psid = EXCLUDED.psid,
-            is_read = CASE WHEN EXCLUDED.unread_count > 0 THEN false ELSE true END,
             updated_at = NOW()
         `;
 
