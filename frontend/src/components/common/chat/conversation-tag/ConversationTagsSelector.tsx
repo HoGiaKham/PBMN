@@ -8,10 +8,20 @@ import { LuTag as TagIcon } from "react-icons/lu"
 
 export default function ConversationTagsSelector() {
   const [isOpen, setIsOpen] = useState(false)
-  const { selectedConversation, handleAssignTag, handleUnassignTag, allTags } =
-    useConversationsContext()
+  const {
+    selectedConversation,
+    handleAssignTag,
+    handleUnassignTag,
+    getSettings,
+  } = useConversationsContext()
   const containerRef = useRef<HTMLDivElement>(null)
   const [gridColsClass, setGridColsClass] = useState("grid-cols-6 xl:grid-cols-8")
+
+  const channelTags = useMemo(() => {
+    if (!selectedConversation?.channelId) return []
+    const settings = getSettings(selectedConversation.channelId)
+    return settings?.tags || []
+  }, [selectedConversation?.channelId, getSettings])
 
   // Lấy assigned tags từ selected conversation
   const assignedTags = useMemo(() => {
@@ -95,11 +105,11 @@ export default function ConversationTagsSelector() {
 
           {/* Tags list */}
           <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
-            {allTags.length === 0 ? (
+            {channelTags.length === 0 ? (
               <p className="text-xs text-slate-400 text-center py-3">Chưa có tag</p>
             ) : (
               <div className={clsx("grid gap-1", gridColsClass)}>
-                {allTags.map((tag) => {
+                {channelTags.map((tag) => {
                   const assigned = isTagAssigned(tag.id)
                   // Convert color to rgba để có thể điều chỉnh opacity
                   const colorHex = tag.color

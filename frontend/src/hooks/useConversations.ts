@@ -9,6 +9,7 @@ import {
   useChatMessage,
   useConversationUpdate,
 } from "@/context/ChatEventContext"
+import type { ChannelSettingsDto } from "@/features/channel/types"
 import {
   assignTag as assignTagApi,
   type Tag,
@@ -21,8 +22,8 @@ import {
   syncMessages,
 } from "@/features/conversation/services"
 import { type FacebookConversation } from "@/features/conversation/types"
-import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
+import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
@@ -65,7 +66,7 @@ interface UseConversationsReturn {
   handleUnassignTag: (conversationId: string, tagId: string) => Promise<void>
   handleAssignUser: (conversationId: string, userId: string) => Promise<void>
   handleUnassignUser: (conversationId: string) => Promise<void>
-  getSettings: (channelId: string) => any
+  getSettings: (channelId: string) => ChannelSettingsDto | undefined
   clearFilters: () => void
   updateConversation: (conversationId: string, updates: Partial<FacebookConversation>) => void
 }

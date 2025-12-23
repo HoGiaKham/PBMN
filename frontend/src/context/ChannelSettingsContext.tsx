@@ -19,7 +19,6 @@ interface ChannelSettingsContextValue {
   allTags: Tag[]
   allUsers: Array<{ id: string; fullName: string }> // Users từ tất cả channels
   loading: boolean
-
   getSettings: (channelId: string) => ChannelSettingsDto | undefined
   refreshSettings: () => Promise<void>
 }
@@ -98,7 +97,7 @@ export function ChannelSettingsProvider({
         return settings[channelId]
       },
     [settings],
-  )
+  ) 
 
   const refreshSettings = useCallback(async () => {
     if (channelIds.length === 0) {

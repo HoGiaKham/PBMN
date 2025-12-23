@@ -1,8 +1,9 @@
 "use client"
 
-import { createContext, useContext, type ReactNode } from "react"
-import { useConversations, type ConversationFilters } from "@/hooks/useConversations"
+import type { ChannelSettingsDto } from "@/features/channel/types"
 import type { FacebookConversation } from "@/features/conversation/types"
+import { useConversations, type ConversationFilters } from "@/hooks/useConversations"
+import { createContext, useContext, type ReactNode } from "react"
 
 export interface ConversationsContextValue {
   conversations: FacebookConversation[]
@@ -23,7 +24,7 @@ export interface ConversationsContextValue {
   handleUnassignTag: (conversationId: string, tagId: string) => Promise<void>
   handleAssignUser: (conversationId: string, userId: string) => Promise<void>
   handleUnassignUser: (conversationId: string) => Promise<void>
-  getSettings: (channelId: string) => any
+  getSettings: (channelId: string) => ChannelSettingsDto | undefined
   clearFilters: () => void
   updateConversation: (conversationId: string, updates: Partial<FacebookConversation>) => void
 }
