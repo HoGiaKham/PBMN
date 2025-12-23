@@ -45,10 +45,10 @@ export default function ConversationAssigneeSelector() {
     }
   }
 
-  const handleAssignToUser = async (userId: number) => {
+  const handleAssignToUser = async (userId: string) => {
     if (!selectedConversation) return
     try {
-      await handleAssignUser(selectedConversation.id, String(userId))
+      await handleAssignUser(selectedConversation.id, userId)
       setIsOpen(false)
     } catch (error) {
       console.error("Failed to assign conversation:", error)
@@ -104,7 +104,7 @@ export default function ConversationAssigneeSelector() {
                     Gán cho người khác
                   </div>
                   <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
-                    {channelUsers.map((user: { id: number; fullName: string }) => (
+                    {channelUsers.map((user) => (
                       <button
                         key={user.id}
                         type="button"
