@@ -279,15 +279,37 @@ export class FacebookSyncPageHandler implements IJobHandler<SyncPageJob> {
           return null;
         }
 
+        // Kiểm tra nếu updated_time trong khoảng 3 ngày gần đây
+        const lastMessageAt = conv.updated_time
+          ? new Date(conv.updated_time)
+          : undefined;
+        
+        let unreadCount = 0;
+        if (lastMessageAt) {
+          // Normalize về start of day để chỉ so sánh ngày tháng năm, không tính giờ
+          const lastMessageDateOnly = new Date(
+            lastMessageAt.getFullYear(),
+            lastMessageAt.getMonth(),
+            lastMessageAt.getDate(),
+          );
+          
+          const threeDaysAgo = new Date();
+          threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+          threeDaysAgo.setHours(0, 0, 0, 0);
+          
+          // Nếu trong khoảng 3 ngày gần đây thì lấy unread_count, không thì 0
+          if (lastMessageDateOnly >= threeDaysAgo) {
+            unreadCount = conv.unread_count || 0;
+          }
+        }
+
         return {
           conversationId: conv.id,
           psid: userParticipant.id,
           userName: userParticipant.name,
           snippet: conv.snippet,
-          unreadCount: conv.unread_count || 0,
-          lastMessageAt: conv.updated_time
-            ? new Date(conv.updated_time)
-            : undefined,
+          unreadCount,
+          lastMessageAt,
           channelId,
         };
       })
