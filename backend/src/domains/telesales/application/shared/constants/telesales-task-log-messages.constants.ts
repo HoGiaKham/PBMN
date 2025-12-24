@@ -8,16 +8,14 @@ export enum TelesalesTaskLogMessage {
   // TẠO TASK
   // ============================================
   /** Task được tạo */
-  TASK_CREATED = "Task được tạo",
+  TASK_CREATED = "Tác nghiệp được tạo",
 
-  /** Task được tạo với ghi chú */
-  TASK_CREATED_WITH_NOTE = "Task được tạo với ghi chú: {note}",
 
   // ============================================
   // CẬP NHẬT TASK
   // ============================================
   /** Task được cập nhật */
-  TASK_UPDATED = "Task được cập nhật",
+  TASK_UPDATED = "Tác nghiệp được cập nhật",
 
   /** Cập nhật người đảm nhận */
   ASSIGNEE_UPDATED = "Cập nhật người đảm nhận",
@@ -77,10 +75,10 @@ export enum TelesalesTaskLogMessage {
   // ASSIGNMENT
   // ============================================
   /** Task được gán cho user */
-  TASK_ASSIGNED = "Task được gán cho {userName}",
+  TASK_ASSIGNED = "Tác nghiệp được gán cho {userName}",
 
   /** Task được gán lại cho user khác */
-  TASK_REASSIGNED = "Task được gán lại từ {oldUserName} sang {newUserName}",
+  TASK_REASSIGNED = "Tác nghiệp được gán lại từ {oldUserName} sang {newUserName}",
 }
 
 /**

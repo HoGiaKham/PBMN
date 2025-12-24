@@ -40,7 +40,8 @@ export class TelesaleTaskUpdateByOrderHandler
    * @param job - Job chứa orderId
    */
   async handle(job: Job<TelesaleTaskUpdateByOrderJob>) {
-    console.log('processing update order task')
+    this.logger.log(`Processing update order task for orderId ${job.data.orderId}`);
+    
     const { orderId } = job.data;
     try {
       // 1. Lấy order để check status

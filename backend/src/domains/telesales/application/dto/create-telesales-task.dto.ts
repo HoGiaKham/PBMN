@@ -1,23 +1,17 @@
 import {
-  IsArray,
   IsBoolean,
   IsEnum,
   IsOptional,
   IsString,
-  Length,
+  Length
 } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
-import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
 
 export class CreateTelesalesTaskDto {
   @IsString()
   @Length(1, 20)
   phone: string; // Số điện thoại cuối cùng nhận được
-
-  @IsOptional()
-  @IsArray()
-  phones?: PhoneNumberVariants; // Danh sách số điện thoại theo từng định dạng: [{international, national, raw}, ...]
 
   @IsOptional()
   @IsString()

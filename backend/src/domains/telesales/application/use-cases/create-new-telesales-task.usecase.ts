@@ -1,25 +1,33 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
+import { InjectDataSource, InjectRepository } from "@nestjs/typeorm";
+import {
+  PhoneNumberVariants,
+  ensurePhoneNumberVariants,
+} from "src/common/helper/handle-phone-number.helper";
 import { NotificationStatus } from "src/domains/notifications/application/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
 import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
+import { TelesalesFlowDataEntity } from "src/domains/telesales-flow-data/domain/entities/telesales-flow-data.entity";
 import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
-import { In, Repository } from "typeorm";
+import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
+import { DataSource, In, Repository } from "typeorm";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { CreateNewTaskDto } from "../dto/create-new-telesales-task.dto";
-import { CreateTelesalesTaskUseCase } from "./create-telesales-task.usecase";
 import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-robin.usecase";
+import { FindUserOwnerChannelUseCase } from "src/domains/channels/application/use-cases/find-user-owner-channel.usecase";
 
 @Injectable()
 export class CreateNewTelesalesTaskUseCase {
   private readonly logger = new Logger(CreateNewTelesalesTaskUseCase.name);
   constructor(
-    private readonly createTask: CreateTelesalesTaskUseCase,
+    @InjectDataSource()
+    private readonly dataSource: DataSource,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
     private readonly notifyUserUseCase: NotifyUserUseCase,
+    private readonly findUserOwnerChannel: FindUserOwnerChannelUseCase,
     @InjectRepository(UserGroupMemberEntity)
     private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Tạo task mới
@@ -62,9 +70,7 @@ export class CreateNewTelesalesTaskUseCase {
     // 2. ASSIGN USER THEO ROUND ROBIN
     // ============================================
     // Nếu có user pool (targetUserIds và roundRobinKey), thực hiện round robin assignment
-    const eligibleTargetUserIds = Array.isArray(targetUserIds)
-      ? targetUserIds
-      : [];
+    const eligibleTargetUserIds = Array.isArray(targetUserIds) ? targetUserIds : [];
     const hasEligibleUserPool = eligibleTargetUserIds.length > 0;
 
     if (
@@ -106,26 +112,72 @@ export class CreateNewTelesalesTaskUseCase {
     // 3. TẠO TASK MỚI
     // Cho phép tạo task ngay cả khi không có assignedUserId (assignedUserId có thể là null)
     // ============================================
-    const task = await this.createTask.execute(
-      {
-        phone: lastPhone,
-        phones: allPhones,
-        customerName: senderName || undefined,
-        assignedUserId: assignedUserId || null,
-        assignedByUserId: assignedUserId || undefined,
-        groupUserId: groupUserId || undefined,
-        channelId: metadata?.channelId || undefined,
-        sourceId: metadata?.sourceId || undefined,
-        providerId: metadata?.providerId || undefined,
-        providerName: metadata?.providerName || undefined,
-        customerId: customerId,
-        isOldCustomer,
-        statusId,
-        sourceType,
-        adsUserId,
-      },
-      assignedUserId || null,
-    );
+    const task = await this.dataSource.transaction(async (manager) => {
+      const taskRepo = manager.getRepository(TelesalesTaskEntity);
+      const flowDataRepo = manager.getRepository(TelesalesFlowDataEntity);
+
+      // Tìm ads user từ channelId nếu có channelId và chưa có adsUserId
+      let finalAdsUserId: string | undefined = adsUserId;
+      if (!finalAdsUserId) {
+        if (metadata?.channelId) {
+          const adsUser = await this.findUserOwnerChannel.execute(
+            metadata.channelId,
+          );
+          finalAdsUserId = adsUser?.id;
+        } else if (
+          (sourceType === TelesalesTaskSourceType.HOTLINE ||
+            sourceType === TelesalesTaskSourceType.LADI_PAGE) &&
+          metadata?.sourceId
+        ) {
+          const adsUser = await flowDataRepo.findOne({
+            select: ["userId"],
+            where: {
+              id: metadata.sourceId,
+            },
+          });
+          finalAdsUserId = adsUser?.userId;
+        }
+      }
+
+      // Xử lý phone number variants
+      let phonesArray: PhoneNumberVariants = [];
+      if (allPhones) {
+        phonesArray = ensurePhoneNumberVariants(allPhones);
+      }
+
+      // Tạo task entity
+      const task = await taskRepo.save(
+        taskRepo.create({
+          phone: lastPhone,
+          phones: phonesArray.length > 0 ? phonesArray : undefined,
+          customerName: senderName || undefined,
+          assignedUserId: assignedUserId || null,
+          assignedByUserId: assignedUserId || undefined,
+          groupUserId: groupUserId || undefined,
+          flowId: flow?.id || undefined,
+          customerId: customerId || undefined,
+          isOldCustomer,
+          statusId: statusId || undefined,
+          sourceType,
+          adsUserId: finalAdsUserId || undefined,
+          isPendingInteraction: true,
+          isComplete: false,
+          notes: [],
+          metadata: {
+            ...metadata,
+            receivedAt: metadata?.receivedAt || new Date().toISOString(),
+            channelId: metadata?.channelId || null,
+            providerId: metadata?.providerId || null,
+            providerName: metadata?.providerName || null,
+            sourceId: metadata?.sourceId || null,
+            sourceType: sourceType || metadata?.sourceType || null,
+            flowName: flow?.name || null,
+          },
+        }),
+      );
+
+      return task;
+    });
 
     // ============================================
     // 5. GỬI NOTIFICATION ĐẾN USER ĐƯỢC ASSIGN
