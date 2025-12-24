@@ -8,6 +8,7 @@ import { FindBlacklistPhonesUseCase } from "./application/use-cases/find-blackli
 import { CreateBlacklistPhoneUseCase } from "./application/use-cases/create-blacklist-phone.usecase";
 import { UpdateBlacklistPhoneUseCase } from "./application/use-cases/update-blacklist-phone.usecase";
 import { DeleteBlacklistPhoneUseCase } from "./application/use-cases/delete-blacklist-phone.usecase";
+import { CheckBlacklistPhonesUseCase } from "./application/use-cases/check-blacklist-phones.usecase";
 
 @Module({
   imports: [TypeOrmModule.forFeature([BlacklistPhoneEntity])],
@@ -22,7 +23,8 @@ import { DeleteBlacklistPhoneUseCase } from "./application/use-cases/delete-blac
     CreateBlacklistPhoneUseCase,
     UpdateBlacklistPhoneUseCase,
     DeleteBlacklistPhoneUseCase,
+    CheckBlacklistPhonesUseCase,
   ],
-  exports: [BLACKLIST_PHONE_REPOSITORY_TOKEN],
+  exports: [BLACKLIST_PHONE_REPOSITORY_TOKEN, CheckBlacklistPhonesUseCase],
 })
 export class BlacklistModule {}

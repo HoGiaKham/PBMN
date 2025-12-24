@@ -5,10 +5,10 @@
 ------------------------------ */
 :root {
   /* Layout */
-  --sidebar-width: 250px;
-  --sidebar-width-collapsed: 66px;
-  --header-height: 58px;
-  --header-section-height: 70px;
+  --sidebar-width: clamp(228px, 16vw + 118px, 268px);
+  --sidebar-width-collapsed: clamp(60px, 5vw + 48px, 74px);
+  --header-height: clamp(56px, 1.2vw + 52px, 64px);
+  --header-section-height: clamp(64px, 2vw + 58px, 78px);
 
   /* Colors */
   --background: #ffffff;
@@ -46,6 +46,42 @@
   --color-info-disabled: #60a5fa;
 }
 
+/* 14in laptop - xl breakpoint */
+@media (min-width: 1280px) {
+  :root {
+    --sidebar-width: 240px;
+    --sidebar-width-collapsed: 68px;
+    --header-height: 56px;
+    --header-section-height: 70px;
+    --padding-content: 0.75rem;
+    font-size: 14px; /* Smaller font for 14in */
+  }
+}
+
+/* 15.6in laptop - 2xl breakpoint */
+@media (min-width: 1536px) {
+  :root {
+    --sidebar-width: 260px;
+    --sidebar-width-collapsed: 72px;
+    --header-height: 60px;
+    --header-section-height: 76px;
+    --padding-content: 0.75rem;
+    font-size: 15px; /* Normal font for 15.6in */
+  }
+}
+
+/* Larger screens - 3xl breakpoint */
+@media (min-width: 1920px) {
+  :root {
+    --sidebar-width: 268px;
+    --sidebar-width-collapsed: 74px;
+    --header-height: 64px;
+    --header-section-height: 78px;
+    --padding-content: 0.75rem;
+    font-size: 16px;
+  }
+}
+
 /* ------------------------------
    Tailwind theme extension
 ------------------------------ */
@@ -54,7 +90,9 @@
   --font-poppins: var(--font-poppins);
   --font-roboto: var(--font-roboto);
   --radius-df: 5px;
-  --breakpoint-3xl: 1920px;
+  --breakpoint-xl: 1280px; /* 14in laptop */
+  --breakpoint-2xl: 1536px; /* 15.6in laptop */
+  --breakpoint-3xl: 1920px; /* Larger screens */
   --padding-content: 0.75rem;
 
   /* Colors */

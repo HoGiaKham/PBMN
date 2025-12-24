@@ -21,8 +21,14 @@ const TelesalesUserSettingsContext = createContext<TelesalesUserSettingsContextV
   undefined,
 )
 
-export function TelesalesUserSettingsProvider({ children }: { children: ReactNode }) {
-  const { data: userSettings, isLoading } = useTelesalesUserSettingsQuery()
+export function TelesalesUserSettingsProvider({
+  children,
+  skipProducts = false,
+}: {
+  children: ReactNode
+  skipProducts?: boolean
+}) {
+  const { data: userSettings, isLoading } = useTelesalesUserSettingsQuery(skipProducts)
 
   // Tạo Map từ flows: key là flowId, value là danh sách groups
   const flowsToGroupsMap = useMemo(() => {

@@ -14,7 +14,7 @@ export enum TelesalesTaskOrderDirection {
   DESC = "DESC",
 }
 
-export class SearchTelesalesTaskDto extends PaginatedQuery {
+export class FindTelesalesTasksDto extends PaginatedQuery {
   @IsOptional()
   @IsString()
   phone?: string; // Search theo số điện thoại
@@ -82,6 +82,14 @@ export class SearchTelesalesTaskDto extends PaginatedQuery {
   toDate?: string; // Filter theo thời gian tạo task (đến ngày) - ISO string
 
   @IsOptional()
+  @IsDateString()
+  orderFromDate?: string; // Filter theo ngày tạo đơn hàng (từ ngày) - ISO string
+
+  @IsOptional()
+  @IsDateString()
+  orderToDate?: string; // Filter theo ngày tạo đơn hàng (đến ngày) - ISO string
+
+  @IsOptional()
   @Transform(({ value }) => {
     if (value === "true" || value === true) return true;
     if (value === "false" || value === false) return false;
@@ -113,3 +121,4 @@ export class SearchTelesalesTaskDto extends PaginatedQuery {
   })
   isUnassigned?: boolean; // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
 }
+

@@ -50,7 +50,8 @@ function PrivateLayoutInner({ children }: { children: React.ReactNode }) {
       <main
         className={clsx(
           "flex-1 w-full max-w-full pt-[var(--header-height)] bg-white transition-all duration-300",
-          sidebarCollapsed ? "pl-[var(--sidebar-width-collapsed)]" : "pl-[var(--sidebar-width)]",
+          "pl-0 lg:pl-[var(--sidebar-width)]",
+          sidebarCollapsed && "lg:pl-[var(--sidebar-width-collapsed)]",
         )}
       >
         {children}

@@ -20,6 +20,16 @@ export async function searchTelesalesTasks(
 }
 
 /**
+ * Search tasks cho marketing page với filter theo adsUserId
+ */
+export async function searchTelesalesTasksByMarketing(
+  params?: SearchTelesalesTaskDto,
+): Promise<PaginatedResult<TelesalesTask>> {
+  const query = params ? buildQueryParams(params) : undefined
+  return httpRequest("/telesales/marketing", { method: "GET", query })
+}
+
+/**
  * Lấy task theo ID
  */
 export async function getTelesalesTaskById(id: string): Promise<TelesalesTask> {
@@ -29,8 +39,36 @@ export async function getTelesalesTaskById(id: string): Promise<TelesalesTask> {
 /**
  * Lấy settings cho user hiện tại (có cache)
  */
-export async function getTelesalesUserSettings(): Promise<TelesalesUserSettings> {
-  return httpRequest("/telesales/settings", { method: "GET" })
+export async function getTelesalesUserSettings(
+  skipProducts?: boolean,
+): Promise<TelesalesUserSettings> {
+  const query = skipProducts ? buildQueryParams({ skipProducts: "true" }) : undefined
+  return httpRequest("/telesales/settings", { method: "GET", query })
+}
+
+/**
+ * Lấy channels và flow_data của user hiện tại (cho marketing page)
+ */
+export async function getUserChannelsAndFlowData(): Promise<{
+  channels: Array<{
+    channelId: string
+    providerId: string
+    providerName: string
+    flowId?: string
+    flowName?: string
+  }>
+  flowData: Array<{
+    id: string
+    name?: string | null
+    type: string
+    flowId?: string
+    flowName?: string
+    isActive: boolean
+    approveStatus: string
+    metadata?: Record<string, any> | null
+  }>
+}> {
+  return httpRequest("/telesales/marketing/channels-and-flow-data", { method: "GET" })
 }
 
 /**
@@ -41,12 +79,21 @@ export async function getTaskStatistics(): Promise<TaskStatistics> {
 }
 
 /**
- * Cập nhật thông tin task (ví dụ đổi người phụ trách)
+ * Cập nhật thông tin task (ví dụ đổi người phụ trách, cập nhật tên khách hàng, số điện thoại)
  */
 export async function updateTelesalesTask(
   id: string,
   payload: Partial<
-    Pick<TelesalesTask, "assignedUserId" | "groupUserId" | "statusId" | "metadata" | "flowId">
+    Pick<
+      TelesalesTask,
+      | "assignedUserId"
+      | "groupUserId"
+      | "statusId"
+      | "metadata"
+      | "flowId"
+      | "customerName"
+      | "phone"
+    >
   >,
 ): Promise<TelesalesTask> {
   return httpRequest(`/telesales/${id}`, {
@@ -104,18 +151,13 @@ export async function createTelesalesTask(payload: {
   assignedUserId?: string
   assignedByUserId?: string
   groupUserId?: string
-  flowId?: string
   sourceType?: string
   note?: string
   channelId?: string
+  sourceId?: string
   providerId?: string
   providerName?: string
   adsUserId?: string
-  metadata?: {
-    sourceId?: string
-    sourceType?: string
-    [key: string]: any
-  }
 }): Promise<TelesalesTask> {
   return httpRequest("/telesales", {
     method: "POST",
@@ -181,6 +223,20 @@ export async function executeScheduledActionImmediately(
 }
 
 /**
+ * Reschedule scheduled action với delay mới
+ */
+export async function rescheduleScheduledAction(
+  taskId: string,
+  jobId: string,
+  delayMs: number,
+): Promise<TelesalesTask> {
+  return httpRequest(`/telesales/${taskId}/reschedule-scheduled-action`, {
+    method: "POST",
+    body: { jobId, delayMs },
+  })
+}
+
+/**
  * Back về trạng thái trước đó
  */
 export async function revertToPreviousStatus(
@@ -188,5 +244,17 @@ export async function revertToPreviousStatus(
 ): Promise<TelesalesTask> {
   return httpRequest(`/telesales/${taskId}/revert-status`, {
     method: "POST",
+  })
+}
+
+/**
+ * Xóa nhiều tasks cùng lúc
+ */
+export async function deleteTelesalesTasks(
+  taskIds: string[],
+): Promise<{ success: boolean; message: string; data: { deletedCount: number; taskIds: string[] } }> {
+  return httpRequest("/telesales/batch/delete", {
+    method: "POST",
+    body: { taskIds },
   })
 }

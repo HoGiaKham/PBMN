@@ -1,5 +1,6 @@
 export * from "./types/product.types"
 export * from "./types/product-category.types"
+export * from "./types/product-variant.types"
 export {
   getAllProducts,
   getProductById,
@@ -16,3 +17,15 @@ export {
   deleteProductCategory,
 } from "./services/product-category-service"
 export type { GetAllProductCategoriesParams } from "./services/product-category-service"
+export {
+  buildProductVariants,
+  getProductVariants,
+  updateProductVariant,
+  deleteProductVariant,
+} from "./services/product-variant-service"
+export {
+  getProductAttributes,
+  createProductAttribute,
+  updateProductAttribute,
+  deleteProductAttribute,
+} from "./services/product-attribute-service"

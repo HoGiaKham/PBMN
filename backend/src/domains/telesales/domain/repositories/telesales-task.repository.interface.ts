@@ -22,6 +22,8 @@ export interface ITelesalesTaskRepository {
     // Time filtering
     fromDate?: string; // Filter theo createdAt từ ngày (ISO string hoặc YYYY-MM-DD)
     toDate?: string; // Filter theo createdAt đến ngày (ISO string hoặc YYYY-MM-DD)
+    orderFromDate?: string; // Filter theo ngày tạo đơn hàng (từ ngày) - ISO string
+    orderToDate?: string; // Filter theo ngày tạo đơn hàng (đến ngày) - ISO string
     hasOrder?: boolean; // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
     // Order by
     orderBy?: string; // Sắp xếp theo: assignedUser, createdAt, updatedAt
@@ -30,6 +32,9 @@ export interface ITelesalesTaskRepository {
     isPendingInteraction?: boolean; // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
     // Filter theo tác nghiệp chưa được gán
     isUnassigned?: boolean; // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
+    // Marketing mode: filter theo adsUserIds thay vì group-based filtering
+    isMarketingMode?: boolean; // Nếu true, sẽ filter theo adsUserIds thay vì memberGroupIds/leaderGroupIds
+    adsUserIds?: string[]; // Danh sách adsUserId để filter (dùng trong marketing mode)
   }): Promise<{
     data: TelesalesTaskEntity[];
     total: number;
@@ -95,6 +100,11 @@ export interface ITelesalesTaskRepository {
   ): Promise<TelesalesTaskEntity>;
 
   delete(id: string): Promise<void>;
+
+  /**
+   * Xóa nhiều tasks cùng lúc
+   */
+  deleteMany(ids: string[]): Promise<number>;
 
   /**
    * Count tasks theo statusId và isPendingInteraction

@@ -92,4 +92,27 @@ export class BlacklistPhoneRepository implements IBlacklistPhoneRepository {
   async delete(id: string): Promise<void> {
     await this.repository.delete(id);
   }
+
+  async findBlacklistedPhones(phoneNumbers: string[]): Promise<string[]> {
+    if (!phoneNumbers || phoneNumbers.length === 0) {
+      return [];
+    }
+
+    // Loại bỏ duplicate và empty values
+    const uniquePhones = Array.from(
+      new Set(phoneNumbers.filter((phone) => phone && phone.trim())),
+    );
+
+    if (uniquePhones.length === 0) {
+      return [];
+    }
+
+    // Query để tìm các số điện thoại có trong blacklist
+    const blacklisted = await this.repository
+      .createQueryBuilder("blacklist_phone")
+      .where("blacklist_phone.phone IN (:...phones)", { phones: uniquePhones })
+      .getMany();
+
+    return blacklisted.map((item) => item.phone);
+  }
 }

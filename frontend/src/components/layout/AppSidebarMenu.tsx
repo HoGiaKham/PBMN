@@ -191,7 +191,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         label: "Quản lý nguồn dữ liệu",
-        href: "/data-source" as Route,
+        href: "/data-source",
         icon: <Database size={sizeIcon} />,
         permission: "main.account",
       },
@@ -216,6 +216,12 @@ export const menuItems: MenuItem[] = [
       {
         label: "Tác nghiệp Telesale",
         href: "/telesale",
+        icon: <LuHeadphones size={sizeIcon} />,
+        permission: "main.telesale.task",
+      },
+      {
+        label: "Tác nghiệp Marketing",
+        href: "/telesale-marketing" as Route,
         icon: <LuHeadphones size={sizeIcon} />,
         permission: "main.telesale.task",
       },
@@ -559,7 +565,7 @@ function AccordionPanel({
 
 /* === RECURSIVE LIST (ACCORDION PER LEVEL) === */
 function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
-  const { sidebarCollapsed } = useTheme()
+  const { sidebarCollapsed, sidebarMobileOpen, closeSidebar } = useTheme()
   const pathname = usePathname()
   // 1 parent mở tại cùng level
   const [openKey, setOpenKey] = useState<string | null>(null)
@@ -633,7 +639,12 @@ function MenuList({ items, depth }: { items: MenuItem[]; depth: number }) {
           return (
             <div key={itemKey(it)}>
               {it.href ? (
-                <Link href={it.href} prefetch={false} className={linkClass}>
+                <Link
+                  href={it.href}
+                  prefetch={false}
+                  className={linkClass}
+                  onClick={() => sidebarMobileOpen && closeSidebar()}
+                >
                   {isChild ? (
                     <Bullet active={isActive} />
                   ) : (

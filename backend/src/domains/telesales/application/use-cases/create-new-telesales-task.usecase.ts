@@ -51,12 +51,10 @@ export class CreateNewTelesalesTaskUseCase {
     // ============================================
     let assignedUserId: string | null = preferredAssignedUserId || null;
     let groupUserId: string | null = null;
-    let flowId: string | null = null;
     let statusId: string | undefined = undefined;
 
-    // Set flowId và statusId nếu có flow
+    // Set statusId nếu có flow
     if (flow) {
-      flowId = flow.id;
       statusId = initialStatusResult?.statusId;
     }
 
@@ -105,16 +103,7 @@ export class CreateNewTelesalesTaskUseCase {
     }
 
     // ============================================
-    // 3. CHUẨN BỊ METADATA
-    // ============================================
-    const receivedAt = metadata?.receivedAt || new Date().toISOString();
-    const taskMetadata: typeof metadata = {
-      ...metadata,
-      receivedAt,
-    };
-
-    // ============================================
-    // 4. TẠO TASK MỚI
+    // 3. TẠO TASK MỚI
     // Cho phép tạo task ngay cả khi không có assignedUserId (assignedUserId có thể là null)
     // ============================================
     const task = await this.createTask.execute(
@@ -125,14 +114,15 @@ export class CreateNewTelesalesTaskUseCase {
         assignedUserId: assignedUserId || null,
         assignedByUserId: assignedUserId || undefined,
         groupUserId: groupUserId || undefined,
-        flowId: flowId,
         channelId: metadata?.channelId || undefined,
+        sourceId: metadata?.sourceId || undefined,
+        providerId: metadata?.providerId || undefined,
+        providerName: metadata?.providerName || undefined,
         customerId: customerId,
         isOldCustomer,
         statusId,
         sourceType,
         adsUserId,
-        metadata: taskMetadata,
       },
       assignedUserId || null,
     );

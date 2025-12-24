@@ -22,14 +22,19 @@ import { TelesalesFlowAssignmentGroupEntity } from "../telesale-flow/domain/enti
 import { TelesalesFlowAssignmentProductEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment-product.entity";
 import { TelesalesFlowAssignmentUserEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentChannelEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment-channel.entity";
 import { TelesalesFlowAssignmentModule } from "../telesale-flow/telesales-flow-assignment.module";
+import { TelesalesFlowDataEntity } from "../telesales-flow-data/domain/entities/telesales-flow-data.entity";
 import { TelesalesFlowDataModule } from "../telesales-flow-data/telesales-flow-data.module";
+import { Channel } from "../channels/domain/entities/channel.entity";
+import { AccountChannel } from "../channels/domain/entities/account-channel.entity";
 import { UserGroupMemberEntity } from "../user-groups/domain/entities/user-group-member.entity";
 import { UserGroupEntity } from "../user-groups/domain/entities/user-group.entity";
 import { UserGroupsModule } from "../user-groups/user-groups.module";
 import { User } from "../users/domain/entities/user.entity";
 import { UsersModule } from "../users/users.module";
 import { ChannelsModule } from "../channels/channels.module";
+import { BlacklistModule } from "../blacklist/blacklist.module";
 import { CheckAndReassignUserUseCase } from "./application/use-cases/check-and-reassign-user.usecase";
 import { CreateFollowUpTelesalesTaskUseCase } from "./application/use-cases/create-follow-up-telesales-task.usecase";
 import { CreateNewTelesalesTaskUseCase } from "./application/use-cases/create-new-telesales-task.usecase";
@@ -44,8 +49,11 @@ import { DeleteScheduledActionFromMetadataUseCase } from "./application/use-case
 import { DeleteTelesalesTaskActionUseCase } from "./application/use-cases/delete-telesales-task-action.usecase";
 import { DeleteTelesalesTaskActivityUseCase } from "./application/use-cases/delete-telesales-task-activity.usecase";
 import { DeleteTelesalesTaskStatusUseCase } from "./application/use-cases/delete-telesales-task-status.usecase";
+import { DeleteTelesalesTasksUseCase } from "./application/use-cases/delete-telesales-tasks.usecase";
+import { GetUserChannelsAndFlowDataUseCase } from "./application/use-cases/get-user-channels-and-flow-data.usecase";
 import { DetermineInitialStatusUseCase } from "./application/use-cases/determine-initial-status.usecase";
 import { ExecuteScheduledActionImmediatelyUseCase } from "./application/use-cases/execute-scheduled-action-immediately.usecase";
+import { RescheduleScheduledActionUseCase } from "./application/use-cases/reschedule-scheduled-action.usecase";
 import { RevertTelesalesTaskToPreviousStatusUseCase } from "./application/use-cases/revert-telesales-task-to-previous-status.usecase";
 import { FindNextUserForRoundRobinUseCase } from "./application/use-cases/find-next-user-for-round-robin.usecase";
 import { FindTelesalesTaskActionsUseCase } from "./application/use-cases/find-telesales-task-actions.usecase";
@@ -60,6 +68,7 @@ import { FindTelesalesTaskStatusByIdUseCase } from "./application/use-cases/find
 import { FindTelesalesTaskStatusesWithoutPaginationUseCase } from "./application/use-cases/find-telesales-task-statuses-without-pagination.usecase";
 import { FindTelesalesTaskStatusesUseCase } from "./application/use-cases/find-telesales-task-statuses.usecase";
 import { FindTelesalesTasksUseCase } from "./application/use-cases/find-telesales-tasks.usecase";
+import { FindTelesalesTasksByMarketingUseCase } from "./application/use-cases/find-telesales-tasks-by-marketing.usecase";
 import { GetTelesalesTaskStatisticsUseCase } from "./application/use-cases/get-telesales-task-statistics.usecase";
 import { GetTelesalesUserSettingsUseCase } from "./application/use-cases/get-telesales-user-settings.usecase";
 import { LookupTelesalesTaskUseCase } from "./application/use-cases/lookup-telesales-task.usecase";
@@ -109,6 +118,10 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
       UserGroupMemberEntity,
       OrderEntity,
       OrderItemEntity,
+      TelesalesFlowDataEntity,
+      TelesalesFlowAssignmentChannelEntity,
+      Channel,
+      AccountChannel,
     ]),
     UserGroupsModule,
     UsersModule,
@@ -117,6 +130,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     TelesalesFlowAssignmentModule,
     TelesalesFlowDataModule,
     ChannelsModule,
+    BlacklistModule,
     ProducersModule,
     OrdersModule,
     BullModule.registerQueue(TELESALE_QUEUE_CONFIG),
@@ -132,6 +146,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     DetermineInitialStatusUseCase,
     CreateTelesalesTaskUseCase,
     FindTelesalesTasksUseCase,
+    FindTelesalesTasksByMarketingUseCase,
     UpdateTelesalesTaskUseCase,
     UpdateTelesalesTaskStatusUseCase,
     CreateTelesalesTaskNoteUseCase,
@@ -145,6 +160,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     CreateTelesalesTaskLogUseCase,
     CreateFollowUpTelesalesTaskUseCase,
     ExecuteScheduledActionImmediatelyUseCase,
+    RescheduleScheduledActionUseCase,
     RevertTelesalesTaskToPreviousStatusUseCase,
     FindTelesalesTaskActivityByIdUseCase,
     FindNextUserForRoundRobinUseCase,
@@ -155,6 +171,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     LookupTelesalesTaskUseCase,
     GetTelesalesUserSettingsUseCase,
     GetTelesalesTaskStatisticsUseCase,
+    GetUserChannelsAndFlowDataUseCase,
     CreateTelesalesTaskActionUseCase,
     UpdateTelesalesTaskActionUseCase,
     DeleteTelesalesTaskActionUseCase,
@@ -170,6 +187,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     UpdateTelesalesTaskStatusUseCase,
     UpdateTelesalesTaskStatusConfigUseCase,
     DeleteTelesalesTaskStatusUseCase,
+    DeleteTelesalesTasksUseCase,
     FindTelesalesTaskStatusesUseCase,
     FindTelesalesTaskStatusesWithoutPaginationUseCase,
     FindTelesalesTaskStatusByIdUseCase,

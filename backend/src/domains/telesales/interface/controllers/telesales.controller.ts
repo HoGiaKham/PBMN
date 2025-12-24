@@ -11,6 +11,7 @@ import {
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CreateTelesalesTaskUseCase } from "../../application/use-cases/create-telesales-task.usecase";
 import { FindTelesalesTasksUseCase } from "../../application/use-cases/find-telesales-tasks.usecase";
+import { FindTelesalesTasksByMarketingUseCase } from "../../application/use-cases/find-telesales-tasks-by-marketing.usecase";
 import { UpdateTelesalesTaskUseCase } from "../../application/use-cases/update-telesales-task.usecase";
 import { UpdateTelesalesTaskStatusUseCase } from "../../application/use-cases/update-telesales-task-status.usecase";
 import { CreateTelesalesTaskNoteUseCase } from "../../application/use-cases/create-telesales-task-note.usecase";
@@ -20,9 +21,10 @@ import { LookupTelesalesTaskUseCase } from "../../application/use-cases/lookup-t
 import { GetTelesalesUserSettingsUseCase } from "../../application/use-cases/get-telesales-user-settings.usecase";
 import { GetTelesalesTaskStatisticsUseCase } from "../../application/use-cases/get-telesales-task-statistics.usecase";
 import { ExecuteScheduledActionImmediatelyUseCase } from "../../application/use-cases/execute-scheduled-action-immediately.usecase";
+import { RescheduleScheduledActionUseCase } from "../../application/use-cases/reschedule-scheduled-action.usecase";
 import { RevertTelesalesTaskToPreviousStatusUseCase } from "../../application/use-cases/revert-telesales-task-to-previous-status.usecase";
 import { FindUserRecentActivitiesUseCase } from "../../application/use-cases/find-user-recent-activities.usecase";
-import { SearchTelesalesTaskDto } from "../../application/dto/search-telesales-task.dto";
+import { FindTelesalesTasksDto } from "../../application/dto/find-telesales-tasks.dto";
 import { CreateTelesalesTaskDto } from "../../application/dto/create-telesales-task.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
@@ -34,6 +36,11 @@ import { TelesalesUserSettingsResponseDto } from "../../application/dto/telesale
 import { TaskStatisticsResponseDto } from "../../application/dto/task-statistics-response.dto";
 import { LookupCustomerDto } from "../../application/dto/lookup-customer.dto";
 import { ExecuteScheduledActionImmediatelyDto } from "../../application/dto/execute-scheduled-action-immediately.dto";
+import { RescheduleScheduledActionDto } from "../../application/dto/reschedule-scheduled-action.dto";
+import { DeleteTelesalesTasksDto } from "../../application/dto/delete-telesales-tasks.dto";
+import { DeleteTelesalesTasksUseCase } from "../../application/use-cases/delete-telesales-tasks.usecase";
+import { GetUserChannelsAndFlowDataUseCase } from "../../application/use-cases/get-user-channels-and-flow-data.usecase";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 
 @Controller("telesales")
 @UseGuards(JwtAuthGuard)
@@ -41,6 +48,7 @@ export class TelesalesController {
   constructor(
     private readonly taskCreationUseCase: CreateTelesalesTaskUseCase,
     private readonly taskFindUseCase: FindTelesalesTasksUseCase,
+    private readonly taskFindByMarketingUseCase: FindTelesalesTasksByMarketingUseCase,
     private readonly taskUpdateUseCase: UpdateTelesalesTaskUseCase,
     private readonly taskStatusUpdateUseCase: UpdateTelesalesTaskStatusUseCase,
     private readonly taskNoteUseCase: CreateTelesalesTaskNoteUseCase,
@@ -50,8 +58,11 @@ export class TelesalesController {
     private readonly userSettingsUseCase: GetTelesalesUserSettingsUseCase,
     private readonly taskStatisticsUseCase: GetTelesalesTaskStatisticsUseCase,
     private readonly executeScheduledActionImmediatelyUseCase: ExecuteScheduledActionImmediatelyUseCase,
+    private readonly rescheduleScheduledActionUseCase: RescheduleScheduledActionUseCase,
     private readonly revertToPreviousStatusUseCase: RevertTelesalesTaskToPreviousStatusUseCase,
     private readonly findUserRecentActivitiesUseCase: FindUserRecentActivitiesUseCase,
+    private readonly deleteTelesalesTasksUseCase: DeleteTelesalesTasksUseCase,
+    private readonly getUserChannelsAndFlowDataUseCase: GetUserChannelsAndFlowDataUseCase,
   ) {}
 
   /**
@@ -73,7 +84,7 @@ export class TelesalesController {
   @Get()
   async searchTasks(
     @CurrentUserId() userId: string,
-    @Query() dto: SearchTelesalesTaskDto,
+    @Query() dto: FindTelesalesTasksDto,
   ): Promise<PaginatedResult<TelesalesTaskEntity>> {
     return this.taskFindUseCase.execute(userId, dto);
   }
@@ -86,8 +97,31 @@ export class TelesalesController {
   @Get("settings")
   async getUserSettings(
     @CurrentUserId() userId: string,
+    @Query("skipProducts") skipProducts?: string,
   ): Promise<TelesalesUserSettingsResponseDto> {
-    return this.userSettingsUseCase.execute(userId);
+    const skipProductsFlag = skipProducts === "true";
+    return this.userSettingsUseCase.execute(userId, skipProductsFlag);
+  }
+
+  /**
+   * Lấy channels và flow_data của user hiện tại (cho marketing page)
+   * GET /telesales/marketing/channels-and-flow-data
+   */
+  @Get("marketing/channels-and-flow-data")
+  async getUserChannelsAndFlowData(@CurrentUserId() userId: string) {
+    return this.getUserChannelsAndFlowDataUseCase.execute(userId);
+  }
+
+  /**
+   * Search tasks cho marketing page với filter theo adsUserId
+   * GET /telesales/marketing?phone=...&status=...&page=...&limit=...
+   */
+  @Get("marketing")
+  async searchMarketingTasks(
+    @CurrentUserId() userId: string,
+    @Query() dto: FindTelesalesTasksDto,
+  ): Promise<PaginatedResult<TelesalesTaskEntity>> {
+    return this.taskFindByMarketingUseCase.execute(userId, dto);
   }
 
   /**
@@ -199,6 +233,18 @@ export class TelesalesController {
   }
 
   /**
+   * Reschedule scheduled action với delay mới
+   * POST /telesales/:id/reschedule-scheduled-action
+   */
+  @Post(":id/reschedule-scheduled-action")
+  async rescheduleScheduledAction(
+    @Param("id") taskId: string,
+    @Body() dto: RescheduleScheduledActionDto,
+  ): Promise<TelesalesTaskEntity> {
+    return this.rescheduleScheduledActionUseCase.execute(taskId, dto);
+  }
+
+  /**
    * Back về trạng thái trước đó
    * POST /telesales/:id/revert-status
    */
@@ -208,5 +254,17 @@ export class TelesalesController {
     @CurrentUserId() userId: string,
   ): Promise<TelesalesTaskEntity> {
     return this.revertToPreviousStatusUseCase.execute(taskId, userId);
+  }
+
+  /**
+   * Xóa nhiều tasks cùng lúc
+   * DELETE /telesales/batch
+   */
+  @Post("batch/delete")
+  async deleteTasks(
+    @CurrentUserId() userId: string,
+    @Body() dto: DeleteTelesalesTasksDto,
+  ): Promise<HttpResult> {
+    return this.deleteTelesalesTasksUseCase.execute(dto, userId);
   }
 }

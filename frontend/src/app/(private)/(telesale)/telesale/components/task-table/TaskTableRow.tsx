@@ -16,9 +16,8 @@ import ColumnScheduler from "./columns/ColumnScheduler"
 import ColumnNotes from "./columns/ColumnNotes"
 import ColumnOrderStatus from "./columns/ColumnOrderStatus"
 import ColumnOrderItems from "./columns/ColumnOrderItems"
-import ColumnSource from "./columns/ColumnSource"
+import ColumnSourceAndCreatedAt from "./columns/ColumnSourceAndCreatedAt"
 import ColumnAdsUser from "./columns/ColumnAdsUser"
-import ColumnCreatedAt from "./columns/ColumnCreatedAt"
 import ColumnUpdatedAt from "./columns/ColumnUpdatedAt"
 
 interface TaskTableRowProps {
@@ -38,6 +37,16 @@ interface TaskTableRowProps {
   ) => void
   onActionChange: (task: TelesalesTask, activityId?: string | null) => void
   onTaskUpdated?: (task: TelesalesTask) => void
+  onSaveCustomerInfo?: (
+    taskId: string,
+    updates: { customerName?: string; phone?: string },
+    onSuccess?: () => void,
+  ) => Promise<void>
+  customerInfoSaving?: boolean
+  onExecuteScheduledAction?: (taskId: string, jobId: string) => Promise<void>
+  onRescheduleScheduledAction?: (taskId: string, jobId: string, delayMs: number) => Promise<void>
+  executingSchedulerId?: string | null
+  reschedulingSchedulerId?: string | null
   activityOptions: ActivityByStatus[]
   assigneeLoading: boolean
   actionUpdating: boolean
@@ -55,6 +64,12 @@ function TaskTableRow({
   onAssigneeChange,
   onActionChange,
   onTaskUpdated,
+  onSaveCustomerInfo,
+  customerInfoSaving = false,
+  onExecuteScheduledAction,
+  onRescheduleScheduledAction,
+  executingSchedulerId = null,
+  reschedulingSchedulerId = null,
   activityOptions,
   assigneeLoading,
   actionUpdating,
@@ -107,10 +122,19 @@ function TaskTableRow({
         onToggleSelect={() => onToggleSelect(task.id)}
         disabled={!isEditable}
       />
+      <ColumnSourceAndCreatedAt
+        sourceType={task.sourceType}
+        providerName={(task.metadata as any)?.providerName}
+        flowName={task.flow?.name}
+        createdAt={task.createdAt}
+      />
       <ColumnOrder task={task} onOpenOrderModal={onOpenOrderModal} disabled={!isEditable} />
       <ColumnCustomer
         task={task}
         onOpenCustomerLookup={onOpenCustomerLookup}
+        onTaskUpdated={onTaskUpdated}
+        onSaveCustomerInfo={onSaveCustomerInfo}
+        isSaving={customerInfoSaving}
         disabled={!isEditable}
       />
       <ColumnMessage task={task} />
@@ -137,6 +161,10 @@ function TaskTableRow({
         task={task}
         userSettings={userSettings}
         onTaskUpdated={onTaskUpdated}
+        onExecuteScheduledAction={onExecuteScheduledAction}
+        onRescheduleScheduledAction={onRescheduleScheduledAction}
+        executingSchedulerId={executingSchedulerId}
+        reschedulingSchedulerId={reschedulingSchedulerId}
         disabled={!isEditable}
       />
       <ColumnNotes
@@ -146,13 +174,7 @@ function TaskTableRow({
       />
       <ColumnOrderStatus orderStatus={task.order?.orderStatus} />
       <ColumnOrderItems items={task.order?.items} />
-      <ColumnSource
-        sourceType={task.sourceType}
-        providerName={(task.metadata as any)?.providerName}
-        flowName={task.flow?.name}
-      />
       <ColumnAdsUser fullName={task.adsUser?.fullName} username={task.adsUser?.username} />
-      <ColumnCreatedAt createdAt={task.createdAt} />
       <ColumnUpdatedAt updatedAt={task.updatedAt} />
     </tr>
   )

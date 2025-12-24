@@ -267,10 +267,18 @@ export class CreateOrUpdateOrderUseCase {
       if (dto.taskId) {
         const task = await taskRepo.findOne({ where: { id: dto.taskId } });
         if (task) {
-          await taskRepo.update(dto.taskId, {
+          // Chỉ set orderCreatedAt nếu chưa có (chỉ set 1 lần khi tạo đơn)
+          const updateData: Partial<TelesalesTaskEntity> = {
             orderId: order.id,
             customerId: finalCustomerId || undefined,
-          });
+          };
+          
+          // Chỉ set orderCreatedAt nếu chưa có giá trị
+          if (!task.orderCreatedAt) {
+            updateData.orderCreatedAt = new Date();
+          }
+          
+          await taskRepo.update(dto.taskId, updateData);
 
           const orderWithNumber = await orderRepo.findOne({
             where: { id: order.id },

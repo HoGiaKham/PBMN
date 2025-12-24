@@ -24,6 +24,7 @@ import type { TimePreset } from "@/components/common/chat/conversation-filter/ty
 import { useQuery } from "@tanstack/react-query"
 import { getIntegrationConfigs, type IntegrationConfig } from "@/features/integration-config"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
+import { INTEGRATION_CONFIGS_KEY } from "@/lib/constants/query-key"
 
 interface TelesalesTasksContextValue {
   // Data
@@ -232,7 +233,7 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
 
   // Fetch integration configs (shipping only)
   const { data: integrationConfigs = [], isLoading: isLoadingIntegrationConfigs } = useQuery({
-    queryKey: ["integration-configs", IntegrationType.SHIPPING],
+    queryKey: [INTEGRATION_CONFIGS_KEY, IntegrationType.SHIPPING],
     queryFn: () => getIntegrationConfigs({ type: IntegrationType.SHIPPING }),
     staleTime: 1000 * 60 * 5, // Cache 5 phút
   })

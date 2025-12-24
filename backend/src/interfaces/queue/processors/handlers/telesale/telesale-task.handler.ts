@@ -8,6 +8,7 @@ import { UpdateExistingTelesalesTaskUseCase } from "src/domains/telesales/applic
 import { CreateNewTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-new-telesales-task.usecase";
 import { GetWebhookLogByIdUseCase } from "src/domains/webhook/application/use-cases/get-webhook-log-by-id.usecase";
 import { UpdateWebhookLogUseCase } from "src/domains/webhook/application/use-cases/update-webhook-log.usecase";
+import { CheckBlacklistPhonesUseCase } from "src/domains/blacklist/application/use-cases/check-blacklist-phones.usecase";
 
 @Injectable()
 export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
@@ -21,6 +22,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
     private readonly createNewTask: CreateNewTelesalesTaskUseCase,
     private readonly getWebhookLogByIdUseCase: GetWebhookLogByIdUseCase,
     private readonly updateWebhookLogUseCase: UpdateWebhookLogUseCase,
+    private readonly checkBlacklistPhones: CheckBlacklistPhonesUseCase,
   ) {}
 
   /**
@@ -96,6 +98,36 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         duplicatePhoneDifferentFlow,
         hasOrder,
       } = preparedData;
+
+      // ============================================
+      // CHECK BLACKLIST
+      // ============================================
+      const isBlacklisted = await this.checkBlacklistPhones.execute(allPhones);
+
+      if (isBlacklisted) {
+        this.logger.warn(
+          `Phone numbers are in blacklist, skipping task processing for conversation ${conversationId || psid}`,
+        );
+        telesalesExecutorMetadata.endTime = Date.now();
+        telesalesExecutorMetadata.duration =
+          telesalesExecutorMetadata.endTime - startTime;
+        telesalesExecutorMetadata.success = false;
+        telesalesExecutorMetadata.error = "Phone numbers are in blacklist";
+        telesalesExecutorMetadata.blacklisted = true;
+        await this.updateWebhookLogMetadata(
+          webhookLogId,
+          webhookLog,
+          telesalesExecutorMetadata,
+        );
+        return {
+          ok: true,
+          result: {
+            success: false,
+            error: "Phone numbers are in blacklist",
+            blacklisted: true,
+          },
+        };
+      }
 
       // Log thông tin prepared data vào metadata
       telesalesExecutorMetadata.preparedData = {

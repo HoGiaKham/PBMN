@@ -32,6 +32,9 @@ import { DeleteCategoryUseCase } from "../../application/use-cases/delete-catego
 import { ImportProductsUseCase } from "../../application/use-cases/import-products.usecase";
 import { DeductProductsQuantityUseCase } from "../../application/use-cases/deduct-products-quantity.usecase";
 import { CheckProductsStockUseCase } from "../../application/use-cases/check-products-stock.usecase";
+import { CreateProductVariantsDto } from "../../application/dto/create-product-variants.dto";
+import { CreateProductVariantsUseCase } from "../../application/use-cases/create-product-variants.usecase";
+import { FindProductVariantsUseCase } from "../../application/use-cases/find-product-variants.usecase";
 
 @Controller("products")
 @UseGuards(JwtAuthGuard)
@@ -50,6 +53,8 @@ export class ProductsController {
     private readonly importProductsUseCase: ImportProductsUseCase,
     private readonly deductProductsQuantityUseCase: DeductProductsQuantityUseCase,
     private readonly checkProductsStockUseCase: CheckProductsStockUseCase,
+    private readonly createProductVariantsUseCase: CreateProductVariantsUseCase,
+    private readonly findProductVariantsUseCase: FindProductVariantsUseCase,
   ) {}
 
   // ============ PRODUCT ENDPOINTS ============
@@ -72,6 +77,48 @@ export class ProductsController {
   @Get()
   async findAllProducts(@Query() dto: GetProductDto) {
     return this.findAllProductsUseCase.execute(dto);
+  }
+
+  /**
+   * Sinh toàn bộ variants dựa trên cây attributes
+   *
+   * @route POST /products/:id/variants/build
+   * @param id - ID của product
+   * @body CreateProductVariantsDto - attributes + price gốc
+   * @returns Danh sách variants vừa tạo
+   *
+   * @example
+   * POST /products/:id/variants/build
+   * {
+   *   "attributes": [
+   *     { "code": "color", "name": "Color", "values": [{"value": "red"}, {"value": "blue"}]},
+   *     { "code": "size", "name": "Size", "values": [{"value": "S"}, {"value": "M"}]}
+   *   ],
+   *   "price": 100000,
+   *   "stock": 10
+   * }
+   */
+  @Post(":id/variants/build")
+  async buildProductVariants(
+    @Param("id") productId: string,
+    @Body() dto: CreateProductVariantsDto,
+  ) {
+    return this.createProductVariantsUseCase.execute({
+      ...dto,
+      productId,
+    });
+  }
+
+  /**
+   * Lấy danh sách variants của product (bao gồm mapping attribute/value)
+   *
+   * @route GET /products/:id/variants
+   * @param id - ID của product
+   * @returns Danh sách variants để client render matrix chọn biến thể
+   */
+  @Get(":id/variants")
+  async findProductVariants(@Param("id") productId: string) {
+    return this.findProductVariantsUseCase.execute(productId);
   }
 
   /**

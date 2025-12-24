@@ -108,7 +108,7 @@ export const ChatInputSection = memo(function ChatInputSection({
   }
 
   return (
-    <div className="relative p-4 pt-0 mt-8">
+    <div className="relative p-2 sm:p-3 xl:p-4 !pt-0">
       {/* Conversation Tags Selector */}
       <ConversationTagsSelector />
 
@@ -178,7 +178,7 @@ export const ChatInputSection = memo(function ChatInputSection({
           )}
 
           {/* Textarea */}
-          <div className="px-3 pt-3">
+          <div className="px-2 sm:px-3 pt-2 sm:pt-3">
             <ChatTextarea
               value={input}
               onChange={setInput}
@@ -191,7 +191,7 @@ export const ChatInputSection = memo(function ChatInputSection({
 
           {/* Attachments preview */}
           {(selectedAttachments.length > 0 || templateAttachments.length > 0) && (
-            <div className="px-3 pb-3">
+            <div className="px-2 sm:px-3 pb-2 sm:pb-3">
               <div className="flex flex-wrap gap-2">
                 {/* Selected Attachments (chỉ hiển thị khi KHÔNG có template) */}
                 {!templateAttachments.length &&
@@ -224,9 +224,9 @@ export const ChatInputSection = memo(function ChatInputSection({
       </div>
 
       {/* Bottom Bar */}
-      <div className="flex items-center justify-between gap-3 bg-white rounded-b-lg p-3 border border-line">
+      <div className="flex items-center justify-between gap-2 sm:gap-3 bg-white rounded-b-lg p-2 sm:p-3 border border-line">
         {/* Left: Avatar and Page Name */}
-        <div className="flex-1 flex items-center gap-3">
+        <div className="flex-1 flex items-center gap-2 sm:gap-3 min-w-0">
           {pageId && (
             <div className="min-w-[30px] min-h-[30px] max-w-[30px] max-h-[30px] rounded-full shrink-0 overflow-hidden border border-line">
               <Image

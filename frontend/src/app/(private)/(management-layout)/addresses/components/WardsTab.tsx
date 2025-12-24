@@ -10,6 +10,7 @@ import type { AddressMapping, Ward } from "@/features/address"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { getProviderName } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
+import { ADDRESSES_WARDS_PAGINATED_KEY } from "@/lib/constants/query-key"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   LuCirclePlus as CirclePlus,
@@ -53,7 +54,7 @@ export default function WardsTab({
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ["addresses", "wards", "paginated", page, search, districtSearch, provinceSearch],
+    queryKey: [ADDRESSES_WARDS_PAGINATED_KEY, page, search, districtSearch, provinceSearch],
     queryFn: () => {
       // TODO: Backend needs to support districtSearch and provinceSearch parameters
       // For now, we'll use search for ward name only

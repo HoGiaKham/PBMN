@@ -99,6 +99,7 @@ interface ChatHeaderProps {
   onToggleSidebarInfo?: () => void
   isSidebarInfoOpen?: boolean
   isSidebarInfoOverlay?: boolean
+  onOpenConversationSidebar?: () => void
 }
 
 export default function ChatMessageHeader({
@@ -106,31 +107,43 @@ export default function ChatMessageHeader({
   onToggleSidebarInfo,
   isSidebarInfoOpen,
   isSidebarInfoOverlay,
+  onOpenConversationSidebar,
 }: ChatHeaderProps) {
   // Sử dụng profilePictureUrl đã được cached trong conversation
   const profilePictureUrl = conversation?.profilePictureUrl
   const phoneNumbers = flattenPhoneNumberVariants(conversation?.phoneNumbers)
 
   return (
-    <div className="min-h-[68px] max-h-[68px] p-2 border-b border-line flex items-center justify-between gap-3">
-      <div className="flex items-center gap-3">
+    <div className="min-h-[60px] sm:min-h-[68px] max-h-[60px] sm:max-h-[68px] p-2 border-b border-line flex items-center justify-between gap-2 sm:gap-3">
+      <div className="flex items-center gap-2 lg:gap-3 min-w-0 flex-1">
+        {/* Mobile: Button to open conversation sidebar */}
+        {onOpenConversationSidebar && (
+          <button
+            type="button"
+            onClick={onOpenConversationSidebar}
+            className="lg:hidden p-2 rounded-md text-slate-600 hover:text-primary hover:bg-slate-50 transition-colors"
+            aria-label="Mở danh sách hội thoại"
+          >
+            <MessageCircle size={20} />
+          </button>
+        )}
         {/* Avatar */}
-        <div className="relative">
+        <div className="relative shrink-0">
           <ChatFacebookProfilePicture
             src={profilePictureUrl}
             alt={conversation?.userName || "User"}
             size={44}
-            className="min-w-[44px] min-h-[44px] max-w-[44px] max-h-[44px]"
+            className="min-w-[36px] min-h-[36px] max-w-[36px] max-h-[36px] sm:min-w-[44px] sm:min-h-[44px] sm:max-w-[44px] sm:max-h-[44px]"
             fallbackText={conversation?.userName}
           />
         </div>
 
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-0.5 min-w-0 flex-1">
           {/* User Name */}
-          <div className="text-[0.95rem] font-semibold flex items-center gap-3">
+          <div className="text-sm sm:text-[0.95rem] font-semibold flex items-center gap-2 sm:gap-3 truncate">
             {conversation?.userName || "Chưa chọn hội thoại"}
           </div>
-          <div className="flex items-center gap-2 mt-1">
+          <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5 sm:mt-1">
             <ConversationTypeBadge
               phoneNumbers={phoneNumbers}
               conversationType={conversation?.conversationType || "inbox"}
@@ -149,10 +162,10 @@ export default function ChatMessageHeader({
           </div>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 sm:gap-2 shrink-0">
         {/* Assign selector */}
         {conversation && (
-          <div className="flex items-center justify-end gap-2">
+          <div className="hidden sm:flex items-center justify-end gap-2">
             <MarkConversationAsUnreadButton conversationId={conversation.id} />
             <ConversationAssigneeSelector />
           </div>
@@ -163,14 +176,14 @@ export default function ChatMessageHeader({
             onClick={onToggleSidebarInfo}
             disabled={!onToggleSidebarInfo}
             className={clsx(
-              "p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95",
+              "p-1.5 sm:p-2 rounded-full text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition-all duration-200 hover:scale-110 active:scale-95",
             )}
             title={isSidebarInfoOpen ? "Ẩn thông tin hội thoại" : "Hiện thông tin hội thoại"}
           >
             <RiExpandLeftLine
-              size={20}
+              size={18}
               className={clsx(
-                "transition-transform duration-200",
+                "sm:w-5 sm:h-5 transition-transform duration-200",
                 isSidebarInfoOpen && !isSidebarInfoOverlay && "rotate-180",
               )}
             />

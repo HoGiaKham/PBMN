@@ -8,6 +8,7 @@ import {
 } from "@/features/channel/services/channel-sync-log.service"
 import { formatDate } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
+import { CHANNEL_SYNC_LOGS_KEY, CHANNEL_SYNC_STATISTICS_KEY } from "@/lib/constants/query-key"
 import clsx from "clsx"
 import { useState } from "react"
 import {
@@ -28,7 +29,7 @@ export default function SyncHistoryList({ account }: SyncHistoryListProps) {
 
   // Fetch sync logs
   const { data: logs = [], isLoading: logsLoading } = useQuery({
-    queryKey: ["channel-sync-logs", accountId],
+    queryKey: [CHANNEL_SYNC_LOGS_KEY, accountId],
     queryFn: () => (accountId ? getSyncLogsByAccountId(accountId, 300) : Promise.resolve([])),
     enabled: !!accountId,
     refetchInterval: 3000, // Fast refresh to see real-time progress
@@ -39,7 +40,7 @@ export default function SyncHistoryList({ account }: SyncHistoryListProps) {
 
   // Fetch statistics
   const { data: stats } = useQuery({
-    queryKey: ["channel-sync-statistics", accountId],
+    queryKey: [CHANNEL_SYNC_STATISTICS_KEY, accountId],
     queryFn: () => (accountId ? getSyncStatistics(accountId) : Promise.resolve(null)),
     enabled: !!accountId,
     refetchInterval: hasProcessing ? 5000 : 30000, // Faster refresh when processing

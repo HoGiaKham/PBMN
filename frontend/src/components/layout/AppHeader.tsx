@@ -12,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import {
   LuKeyRound as KeyRound,
   LuLogOut as LogOut,
+  LuMenu,
   LuSearch as Search,
   LuUserRound as UserRound,
 } from "react-icons/lu"
@@ -20,12 +21,13 @@ import { type MenuItem, menuItems } from "./AppSidebarMenu"
 import AppChat from "../common/chat-internal/AppChat"
 
 export default function AppHeader() {
-  const { sidebarCollapsed } = useTheme()
+  const { sidebarCollapsed, sidebarMobileOpen, openSidebar, closeSidebar } = useTheme()
   const { currentUser } = useAuthStore()
   const { socket, isConnected } = useSocket()
   const { headerContent } = useHeader()
   const [showNotificationAlert, setShowNotificationAlert] = useState(false)
   const router = useRouter()
+  const { logout } = useLogout({ redirectTo: "/login", clearAllStorage: false })
 
   useEffect(() => {
     if (socket && isConnected && currentUser) {
@@ -120,66 +122,94 @@ export default function AppHeader() {
     }
   }
 
+  const handleToggleSidebar = () => {
+    if (sidebarMobileOpen) {
+      closeSidebar()
+    } else {
+      openSidebar()
+    }
+  }
+
+  const handleMobileLogout = async () => {
+    await logout()
+  }
+
   return (
     <>
       <header
         className={clsx(
-          "fixed h-[var(--header-height)] right-0 flex justify-between px-content border-b border-line bg-white z-[103]",
+          "fixed h-[var(--header-height)] right-0 flex items-center justify-between px-content border-b border-line bg-white z-[103]",
           "transition-all duration-300 ease-in-out",
           sidebarCollapsed
-            ? "left-[var(--sidebar-width-collapsed)]"
-            : "left-[var(--sidebar-width)]",
+            ? "lg:left-[var(--sidebar-width-collapsed)]"
+            : "lg:left-[var(--sidebar-width)]",
+          "left-0",
         )}
       >
-        <div className="flex items-center gap-2 relative">
-          {headerContent ? (
-            headerContent
-          ) : (
-            <div className="relative flex items-center border border-line rounded-df pl-2 py-2 h-[38px] max-h-[38px] bg-white transition-all duration-300 w-[400px]">
-              <Search className="w-5 h-5 mr-2 text-slate-500 shrink-0" />
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => handleSearch(e.target.value)}
-                onKeyDown={handleKeyDown}
-                onFocus={() => searchQuery && setShowSuggestions(suggestions.length > 0)}
-                onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
-                placeholder="Tìm kiếm trang..."
-                className="flex-1 border-none outline-none bg-transparent font-medium placeholder:font-semibold text-[0.85rem]"
-              />
+        <div className="flex items-center gap-2 flex-1 min-w-0">
+          <button
+            type="button"
+            onClick={handleToggleSidebar}
+            className="flex h-10 w-10 items-center justify-center rounded-md border border-line text-slate-700 hover:bg-slate-50 transition-colors lg:hidden"
+            aria-label={sidebarMobileOpen ? "Đóng menu" : "Mở menu"}
+          >
+            <LuMenu size={18} />
+          </button>
 
-              {/* Suggestions Dropdown */}
-              {showSuggestions && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-line rounded-df shadow-lg max-h-[300px] overflow-y-auto z-50">
-                  {suggestions.map((suggestion, index) => (
-                    <button
-                      key={suggestion.href}
-                      type="button"
-                      onClick={() => handleSelectSuggestion(suggestion.href)}
-                      className={clsx(
-                        "w-full text-left px-3 py-2.5 text-[0.85rem] font-medium transition-colors",
-                        index === selectedIndex
-                          ? "bg-primary-bg text-primary"
-                          : "text-gray-700 hover:bg-slate-50",
-                      )}
-                    >
-                      {suggestion.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
+          <div className="hidden lg:flex items-center gap-2 flex-1 min-w-0">
+            {headerContent ? (
+              headerContent
+            ) : (
+              <div className="relative flex items-center border border-line rounded-df pl-2 py-2 h-[38px] max-h-[38px] bg-white transition-all duration-300 w-full max-w-[460px]">
+                <Search className="w-5 h-5 mr-2 text-slate-500 shrink-0" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => handleSearch(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  onFocus={() => searchQuery && setShowSuggestions(suggestions.length > 0)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                  placeholder="Tìm kiếm trang..."
+                  className="flex-1 border-none outline-none bg-transparent font-medium placeholder:font-semibold text-[0.85rem]"
+                />
+
+                {/* Suggestions Dropdown */}
+                {showSuggestions && (
+                  <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-line rounded-df shadow-lg max-h-[300px] overflow-y-auto z-50">
+                    {suggestions.map((suggestion, index) => (
+                      <button
+                        key={suggestion.href}
+                        type="button"
+                        onClick={() => handleSelectSuggestion(suggestion.href)}
+                        className={clsx(
+                          "w-full text-left px-3 py-2.5 text-[0.85rem] font-medium transition-colors",
+                          index === selectedIndex
+                            ? "bg-primary-bg text-primary"
+                            : "text-gray-700 hover:bg-slate-50",
+                        )}
+                      >
+                        {suggestion.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-3">
+
+
           <div className="flex items-center gap-2">
             <AppChat />
 
             <AppNotification showAlert={showNotificationAlert} />
           </div>
 
-          <UserDropdown />
+          <div className="block">
+            <UserDropdown logout={logout} />
+          </div>
         </div>
       </header>
     </>
@@ -187,12 +217,11 @@ export default function AppHeader() {
 }
 
 /* ==== UserDropdown for Header ==== */
-function UserDropdown() {
+function UserDropdown({ logout }: { logout: () => Promise<void> }) {
   const { currentUser } = useAuthStore()
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
-  const { logout } = useLogout({ redirectTo: "/login", clearAllStorage: false })
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {

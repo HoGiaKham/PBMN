@@ -1,5 +1,6 @@
 export const USERS_KEY = "users"
 export const USER_GROUPS_KEY = "user-groups"
+export const USER_GROUPS_LIST_KEY = "user-groups:list"
 export const ROLES_KEY = "roles"
 export const ACCOUNTS_KEY = "accounts"
 export const ACCOUNTS_AD_CHANNELS_KEY = "accounts:ad-channels"
@@ -27,6 +28,52 @@ export const TELESALES_TASK_ACTIVITY_KEY = "telesales-task-activity"
 export const TELESALES_TASK_ACTION_KEY = "telesales-task-action"
 export const PRODUCTS_KEY = "products"
 export const PRODUCTS_CONVERSATION_ORDER_KEY = "products:conversation-order"
+export const TELESALES_USER_SETTINGS_KEY = "telesales-user-settings"
+export const TELESALES_STATISTICS_KEY = "telesales-statistics"
+export const TELESALES_FLOW_DATA_KEY = "telesales-flow-data"
+export const TELESALES_RECENT_ACTIVITIES_KEY = "telesales-user-recent-activities"
+export const USER_CHANNELS_AND_FLOW_DATA_KEY = "user-channels-and-flow-data"
+
+// ADDRESSES
+export const ADDRESSES_PROVINCES_KEY = "addresses:provinces"
+export const ADDRESSES_PROVINCES_PAGINATED_KEY = "addresses:provinces:paginated"
+export const ADDRESSES_DISTRICTS_KEY = "addresses:districts"
+export const ADDRESSES_DISTRICTS_PAGINATED_KEY = "addresses:districts:paginated"
+export const ADDRESSES_WARDS_KEY = "addresses:wards"
+export const ADDRESSES_WARDS_PAGINATED_KEY = "addresses:wards:paginated"
+
+// LADI PAGES
+export const LADI_PAGES_KEY = "ladi-pages"
+
+// CHANNELS & SYNC
+export const CHANNEL_SYNC_LOGS_KEY = "channel-sync-logs"
+export const CHANNEL_SYNC_STATISTICS_KEY = "channel-sync-statistics"
+
+// QUICK REPLY TEMPLATES
+export const QUICK_REPLY_TEMPLATES_KEY = "quick-reply-templates"
+
+// TAGS
+export const TAGS_KEY = "tags"
+
+// TEMPLATES
+export const TEMPLATES_KEY = "templates"
+
+// PRODUCT CATEGORIES
+export const PRODUCT_CATEGORIES_KEY = "product-categories"
+
+// ORDERS
+export const ORDERS_DETAIL_KEY = "orders:detail"
+export const ORDERS_STATISTICS_KEY = "orders:statistics"
+
+// INTEGRATION CONFIGS
+export const INTEGRATION_CONFIGS_KEY = "integration-configs"
+
+// PROVIDER CONFIG
+export const PROVIDER_CONFIG_KEY = "provider-config"
+
+// FACEBOOK
+export const FACEBOOK_PROFILE_PICTURE_KEY = "facebook-profile-picture"
+export const FACEBOOK_MESSAGES_KEY = "facebook-messages"
 
 // FACEBOOK
 export const ALLOWED_CHANNELS_KEY = "channels:allowed"

@@ -12,6 +12,9 @@ import { ProductCategoryEntity } from "./product-category.entity";
 @Index("idx_product_category_id", ["categoryId"])
 @Index("idx_product_tax_name", ["taxName"])
 @Index(["categoryId", "name"]) // Composite index cho query theo category và name
+// Lưu ý: Index partial với WHERE clause sẽ được tạo trong migration
+// CREATE INDEX idx_product_active_not_archived ON product (is_active) WHERE is_active = true AND is_archived = false;
+@Index("idx_product_active", ["isActive"])
 export class ProductEntity extends BaseSnowflakeEntity {
   @Column({ name: "name" })
   name: string;
@@ -35,6 +38,21 @@ export class ProductEntity extends BaseSnowflakeEntity {
 
   @Column({ type: "boolean", default: true, name: "is_active" })
   isActive: boolean;
+
+  /**
+   * Lưu ý: Tạm thời dùng select: false cho đến khi migration được chạy và tạo column is_archived.
+   * Sau khi migration chạy xong, bỏ select: false và đổi lại thành required với default: false
+   */
+  @Column({
+    type: "boolean",
+    default: false,
+    name: "is_archived",
+    select: false, // Tạm thời không select cho đến khi column tồn tại trong DB
+  })
+  isArchived: boolean;
+
+  @Column({ type: "int", default: 1, name: "version" })
+  version: number;
 
   @Column({ type: "varchar", length: 255, nullable: true, name: "unit" })
   unit?: string | null;

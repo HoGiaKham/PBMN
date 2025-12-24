@@ -64,12 +64,12 @@ export default function GroupChannelChatDropdown({
           ref={dropdownRef}
           onTransitionEnd={onTransitionEnd}
           className={clsx(
-            "presence-slide-top absolute left-0 mt-2 ml-2 z-[1001] min-w-[600px] bg-white rounded-md shadow-xl border border-line",
+            "presence-slide-top absolute left-0 mt-2 z-[1001] w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:w-auto sm:max-w-none sm:min-w-[400px] lg:min-w-[600px] ml-0 sm:ml-2 bg-white rounded-md shadow-xl border border-line",
             state === "enter" && "presence-slide-top--enter",
             state === "exit" && "presence-slide-top--exit",
           )}
         >
-          <div className="p-2 border-b border-line">
+          <div className="p-2 sm:p-2.5 border-b border-line">
             <SearchInput
               placeholder="Tìm kiếm kênh..."
               className="w-full shadow-none"
@@ -77,20 +77,23 @@ export default function GroupChannelChatDropdown({
             />
           </div>
 
-          <div className="overflow-y-auto custom-scrollbar max-h-[400px] p-1">
+          <div className="overflow-y-auto custom-scrollbar max-h-[50vh] sm:max-h-[400px] p-1">
             {filtered.length === 0 ? (
-              <p className="px-3 py-6 text-center text-sm text-slate-500">Không có kết quả</p>
+              <p className="px-3 py-6 text-center text-xs sm:text-sm text-slate-500">Không có kết quả</p>
             ) : (
               filtered.map((ch) => (
                 <div
                   key={ch.id}
                   onClick={() => onSelect(ch.id)}
-                  className={`px-4 py-3 cursor-pointer flex items-center gap-3 hover:bg-gray-100 transition ${ch.id === currentChannelId ? "bg-gray-100 font-semibold" : ""}`}
+                  className={clsx(
+                    "px-2 sm:px-4 py-2 sm:py-3 cursor-pointer flex items-center gap-2 sm:gap-3 hover:bg-gray-100 transition active:bg-gray-100",
+                    ch.id === currentChannelId && "bg-gray-100 font-semibold",
+                  )}
                 >
                   <AvatarGroupChannelChatCompact items={ch.channels} />
-                  <div className="flex-1">
-                    <div className="text-[0.85rem] font-medium">{ch.name}</div>
-                    <div className="text-[0.775rem] font-medium text-slate-500">
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs sm:text-[0.85rem] font-medium truncate">{ch.name}</div>
+                    <div className="text-[0.7rem] sm:text-[0.775rem] font-medium text-slate-500">
                       {ch.channels.length} trang
                     </div>
                   </div>

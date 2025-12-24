@@ -8,12 +8,16 @@ export const toBoolean = (
   fallback = false,
 ): boolean => (value !== undefined ? value.toLowerCase() === "true" : fallback);
 
-// Load environment variables from .env file
-// Đơn giản hóa: tìm .env từ backend root (đi lên từ dist/src/infrastructure/database)
-const envPath = __dirname.includes("dist")
-  ? resolve(__dirname, "../../../../.env") // Từ dist folder
-  : resolve(__dirname, "../../../.env"); // Từ source folder
+// Tính project root một lần và cache (tối ưu performance)
+// Khi chạy từ dist: dist/src/infrastructure/database -> 4 cấp lên -> backend root
+// Khi chạy từ source: src/infrastructure/database -> 3 cấp lên -> backend root
+const isDist = __dirname.includes("dist");
+const projectRoot = isDist
+  ? resolve(__dirname, "../../../../")
+  : resolve(__dirname, "../../../");
 
+// Load environment variables từ project root
+const envPath = resolve(projectRoot, ".env");
 config({ path: envPath });
 
 const type = process.env.DB_TYPE as any;
@@ -23,7 +27,6 @@ const username = process.env.DB_USERNAME;
 const password = process.env.DB_PASSWORD;
 const database = process.env.DB_NAME;
 const schema = process.env.DB_SCHEMA ?? undefined;
-// Bật logging khi generate migration để debug
 const logging = toBoolean(process.env.DB_LOGGING, true);
 const synchronize = toBoolean(process.env.DB_SYNC, false);
 
@@ -39,17 +42,23 @@ if (!type || !host || !username || !password || !database) {
   throw new Error("Missing required database environment variables");
 }
 
-// Đảm bảo entities path đúng sau khi build
-// Khi build, __dirname sẽ là dist/src/infrastructure/database
-// Entities sẽ ở dist/src/**/*.entity.js (domains, shared, etc.)
-// Cần đi lên 2 cấp: dist/src/infrastructure/database -> dist/src/infrastructure -> dist/src
+// Entities path: scan tất cả entity files
+// Khi build: dist/src/**/*.entity.js
+// Khi dev: src/**/*.entity.ts
 const entitiesPath = join(__dirname, "../../**/*.entity.{ts,js}");
-// Load migrations từ migrations/ và migrations/seeds/
-// Sử dụng ** để match cả folder con, TypeORM sẽ tự động sắp xếp theo timestamp trong tên file
-// Format chuẩn: yyyy_mm_dd_timestamp_Name.ts (ví dụ: 2025_11_15_1763174500000_CreateUuidv7Function.ts)
-// - Phần đầu (yyyy_mm_dd): để dễ đọc và biết ngày tạo
-// - Phần sau (timestamp): JavaScript timestamp (Unix milliseconds) để TypeORM sắp xếp chính xác
-const migrationsPath = join(__dirname, "./migrations/**/*.{ts,js}");
+
+// Migrations directory: luôn trỏ về source folder
+// migration-gen.js sẽ tự động di chuyển file vào các subfolder theo ngày (YY-MM-DD)
+const migrationsBaseDir = resolve(projectRoot, "src/infrastructure/database/migrations");
+
+// TypeORM migrations path: sử dụng glob pattern để scan tất cả subdirectories
+// Khi chạy từ dist với ts-node/register, TypeORM sẽ load TypeScript files từ source folder
+// Pattern: tìm tất cả file .ts/.js trong migrations và subdirectories (bỏ qua seeds)
+// Sử dụng absolute path để đảm bảo TypeORM tìm đúng
+const migrationsPath = join(migrationsBaseDir, "**/*.{ts,js}");
+
+// Export migrationsBaseDir để có thể sử dụng trong scripts khác
+export { migrationsBaseDir as migrationsDir };
 
 // Debug info (chỉ khi chạy migration generate)
 if (process.argv.includes("migration:generate")) {
@@ -59,6 +68,7 @@ if (process.argv.includes("migration:generate")) {
   console.log("   Port:", port);
   console.log("   Type:", type);
   console.log("   Entities path:", entitiesPath);
+  console.log("   Migrations base directory:", migrationsBaseDir);
   console.log("   Migrations path:", migrationsPath);
   console.log("   .env path:", envPath);
 }
@@ -72,7 +82,11 @@ const dataSource = new DataSource({
   database,
   schema,
   entities: [entitiesPath],
+  // Migrations: sử dụng glob pattern để scan tất cả subdirectories
+  // migration-gen.js tổ chức migrations theo ngày (YY-MM-DD)
+  // TypeORM sẽ tự động tìm và load tất cả migrations trong các subfolder
   migrations: [migrationsPath],
+  migrationsTableName: "migrations",
   synchronize,
   logging,
   namingStrategy: new SnakeNamingStrategy(),

@@ -5,7 +5,6 @@ import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable from "@/components/common/data-table/DataTable"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
-import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { getAllProducts, deleteProduct, getAllProductCategories } from "@/features/products"
@@ -20,10 +19,12 @@ import {
   LuTrash2,
   LuChevronDown,
   LuCirclePlus as CirclePlus,
+  LuSettings,
+  LuLayers,
 } from "react-icons/lu"
-import ProductModal from "./components/ProductModal"
 import clsx from "clsx"
 import StatusBadge from "@/components/common/StatusBadge"
+import { useRouter } from "next/navigation"
 
 // CategoryTabs Component with overflow handling
 interface CategoryTabsProps {
@@ -178,9 +179,7 @@ function CategoryTabs({ selectedCategoryId, onCategoryChange, categories }: Cate
 
 export default function ProductsPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
-  const [isModalOpen, setIsModalOpen] = useState(false)
-  const [modalMode, setModalMode] = useState<"view" | "edit" | "create">("view")
-  const [selected, setSelected] = useState<Product | undefined>(undefined)
+  const router = useRouter()
 
   // Selected category tab
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
@@ -216,16 +215,15 @@ export default function ProductsPage() {
   })
 
   const handleCreate = useCallback(() => {
-    setSelected(undefined)
-    setModalMode("create")
-    setIsModalOpen(true)
-  }, [])
+    router.push("/products/create")
+  }, [router])
 
-  const handleUpdate = useCallback((product: Product) => {
-    setSelected(product)
-    setModalMode("edit")
-    setIsModalOpen(true)
-  }, [])
+  const handleUpdate = useCallback(
+    (product: Product) => {
+      router.push(`/products/${product.id}/edit`)
+    },
+    [router],
+  )
 
   const handleDelete = useCallback(
     async (product: Product) => {
@@ -250,19 +248,26 @@ export default function ProductsPage() {
     [refetch],
   )
 
-  const handleClose = useCallback(() => {
-    setIsModalOpen(false)
-    setSelected(undefined)
-    setModalMode("view")
-  }, [])
+  const handleManageVariants = useCallback(
+    (product: Product) => {
+      router.push(`/products/${product.id}`)
+    },
+    [router],
+  )
 
-  const handleSuccess = useCallback(() => {
-    refetch()
-  }, [refetch])
+  const handleManageAttributes = useCallback(
+    (product: Product) => {
+      router.push(`/products/${product.id}/attributes`)
+    },
+    [router],
+  )
 
-  const handleModeChange = useCallback((mode: "view" | "edit" | "create") => {
-    setModalMode(mode)
-  }, [])
+  const handleViewProduct = useCallback(
+    (product: Product) => {
+      router.push(`/products/${product.id}`)
+    },
+    [router],
+  )
 
   const handleChangePage = (newPage: number) => {
     setPage(newPage)
@@ -328,30 +333,11 @@ export default function ProductsPage() {
           onUpdate={handleUpdate}
           onDelete={handleDelete}
           onChangePage={handleChangePage}
+          onManageVariants={handleManageVariants}
+          onManageAttributes={handleManageAttributes}
+          onView={handleViewProduct}
         />
       </div>
-
-      <Modal
-        isOpen={isModalOpen}
-        onClose={handleClose}
-        title={
-          modalMode === "create"
-            ? "Tạo sản phẩm mới"
-            : modalMode === "edit"
-              ? `Chỉnh sửa sản phẩm: ${selected?.name || ""}`
-              : selected
-                ? `Chi tiết sản phẩm: ${selected.name}`
-                : "Chi tiết sản phẩm"
-        }
-      >
-        <ProductModal
-          product={selected}
-          mode={modalMode}
-          onClose={handleClose}
-          onSuccess={handleSuccess}
-          onModeChange={handleModeChange}
-        />
-      </Modal>
     </section>
   )
 }
@@ -365,6 +351,9 @@ interface ProductTableProps {
   onUpdate: (product: Product) => void
   onDelete: (product: Product) => void
   onChangePage: (page: number) => void
+  onManageVariants: (product: Product) => void
+  onManageAttributes: (product: Product) => void
+  onView: (product: Product) => void
 }
 
 const ProductTable = React.memo(function ProductTable({
@@ -376,13 +365,16 @@ const ProductTable = React.memo(function ProductTable({
   onUpdate,
   onDelete,
   onChangePage,
+  onManageVariants,
+  onManageAttributes,
+  onView,
 }: ProductTableProps) {
   const columns: DataColumn<Product>[] = useMemo(
     () => [
       {
         key: "action",
         label: "Hành động",
-        className: "w-[110px] min-w-[110px] max-w-[110px] whitespace-nowrap text-center",
+        className: "w-[200px] min-w-[200px] max-w-[200px] whitespace-nowrap text-center",
         render: (_: any, row) => (
           <div className="justify-center flex items-center gap-2">
             <SingleIconButton
@@ -392,7 +384,20 @@ const ProductTable = React.memo(function ProductTable({
               variant="primary"
               icon={<PencilLine size={16} />}
             />
-
+            <SingleIconButton
+              tabIndex={-1}
+              onClick={() => onManageVariants(row)}
+              title="Quản lý biến thể"
+              variant="outline"
+              icon={<LuLayers size={16} />}
+            />
+            <SingleIconButton
+              tabIndex={-1}
+              onClick={() => onManageAttributes(row)}
+              title="Quản lý thuộc tính"
+              variant="outline"
+              icon={<LuSettings size={16} />}
+            />
             <SingleIconButton
               tabIndex={-1}
               onClick={() => onDelete(row)}
@@ -408,6 +413,14 @@ const ProductTable = React.memo(function ProductTable({
         field: "name",
         label: "Tên sản phẩm",
         className: "w-[250px] min-w-[250px] max-w-[250px] truncate",
+        render: (_: any, row: Product) => (
+          <button
+            onClick={() => onView(row)}
+            className="text-left text-blue-600 hover:text-blue-700 hover:underline truncate"
+          >
+            {row.name}
+          </button>
+        ),
       },
       {
         key: "category",
@@ -474,7 +487,7 @@ const ProductTable = React.memo(function ProductTable({
         ),
       },
     ],
-    [onUpdate, onDelete],
+    [onUpdate, onDelete, onManageVariants, onManageAttributes, onView],
   )
 
   return (

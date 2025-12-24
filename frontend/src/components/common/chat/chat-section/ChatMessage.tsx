@@ -579,7 +579,7 @@ export default function ChatMessage({
       <div
         ref={messagesContainerRef}
         onScroll={handleScroll}
-        className="flex-1 p-4 overflow-y-auto custom-scrollbar space-y-2"
+        className="flex-1 p-2 sm:p-3 xl:p-4 overflow-y-auto custom-scrollbar space-y-2"
       >
         {loading ? (
           <div className="presence-fade presence-fade--enter">

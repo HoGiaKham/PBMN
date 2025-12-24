@@ -5,6 +5,8 @@ import type { TelesalesTask } from "@/features/telesales/types"
 import {
   updateTelesalesTask,
   updateTaskStatus,
+  executeScheduledActionImmediately,
+  rescheduleScheduledAction,
 } from "@/features/telesales/services/telesales-task.service"
 import { showToast } from "@/components/common/ToastMessage"
 import TaskTableRow from "./task-table/TaskTableRow"
@@ -26,6 +28,9 @@ function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
       </td>
       <td className="px-2 py-3 border-r border-b border-line text-center">
         <div className="w-4 h-4 bg-slate-200 rounded animate-pulse mx-auto" />
+      </td>
+      <td className="px-2 py-3 border-r border-b border-line">
+        <div className="h-4 bg-slate-200 rounded animate-pulse w-32" />
       </td>
       <td className="px-2 py-3 border-r border-b border-line">
         <div className="h-4 bg-slate-200 rounded animate-pulse w-24" />
@@ -58,16 +63,10 @@ function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
         <div className="h-4 bg-slate-200 rounded animate-pulse w-48" />
       </td>
       <td className="px-2 py-3 border-r border-b border-line">
-        <div className="h-4 bg-slate-200 rounded animate-pulse w-32" />
-      </td>
-      <td className="px-2 py-3 border-r border-b border-line">
         <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
       </td>
       <td className="px-2 py-3 border-r border-b border-line">
         <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
-      </td>
-      <td className="px-2 py-3 border-r border-b border-line">
-        <div className="h-4 bg-slate-200 rounded animate-pulse w-24" />
       </td>
       <td className="px-2 py-3 border-b border-line">
         <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
@@ -91,6 +90,9 @@ export default function TelesalesTaskTable({
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set())
   const [assigneeLoadingMap, setAssigneeLoadingMap] = useState<Record<string, boolean>>({})
   const [actionUpdatingMap, setActionUpdatingMap] = useState<Record<string, boolean>>({})
+  const [customerInfoSavingMap, setCustomerInfoSavingMap] = useState<Record<string, boolean>>({})
+  const [executingSchedulerMap, setExecutingSchedulerMap] = useState<Record<string, string | null>>({})
+  const [reschedulingSchedulerMap, setReschedulingSchedulerMap] = useState<Record<string, string | null>>({})
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
@@ -223,8 +225,129 @@ export default function TelesalesTaskTable({
     [onTaskUpdated, updateTask],
   )
 
-  // Tổng số cột: # + Checkbox + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái + Hành động + Scheduled + Notes + Trạng thái vận đơn + Sản phẩm + Nguồn + Nhân viên quảng cáo + Ngày tạo + Ngày cập nhật
-  const totalCols = 16
+  const handleSaveCustomerInfo = useCallback(
+    async (
+      taskId: string,
+      updates: { customerName?: string; phone?: string },
+      onSuccess?: () => void,
+    ) => {
+      setCustomerInfoSavingMap((prev) => {
+        // Check if already saving
+        if (prev[taskId]) return prev
+        return { ...prev, [taskId]: true }
+      })
+
+      try {
+        const updated = await updateTelesalesTask(taskId, updates)
+        showToast({
+          type: "SUCCESS",
+          status: "success",
+          title: "Đã cập nhật thông tin khách hàng",
+          content: "Thông tin khách hàng đã được cập nhật thành công",
+        })
+        updateTask(updated)
+        onTaskUpdated?.(updated)
+        onSuccess?.()
+      } catch (error: any) {
+        console.error("Failed to update customer info:", error)
+        showToast({
+          type: "ERROR",
+          status: "failed",
+          title: "Không thể cập nhật thông tin khách hàng",
+          content: error?.message || "Vui lòng thử lại sau",
+        })
+        throw error // Re-throw để component con có thể handle reset state
+      } finally {
+        setCustomerInfoSavingMap((prev) => {
+          const next = { ...prev }
+          delete next[taskId]
+          return next
+        })
+      }
+    },
+    [onTaskUpdated, updateTask],
+  )
+
+  const handleExecuteScheduledAction = useCallback(
+    async (taskId: string, jobId: string) => {
+      const executingJobId = executingSchedulerMap[taskId]
+      if (executingJobId) return
+
+      setExecutingSchedulerMap((prev) => ({ ...prev, [taskId]: jobId }))
+      try {
+        const updated = await executeScheduledActionImmediately(taskId, jobId)
+        showToast({
+          type: "SUCCESS",
+          status: "success",
+          title: "Đã thực thi scheduled action",
+          content: "Đã thực thi scheduled action thành công",
+        })
+        updateTask(updated)
+        onTaskUpdated?.(updated)
+      } catch (error: any) {
+        showToast({
+          type: "ERROR",
+          status: "failed",
+          title: "Không thể thực thi scheduled action",
+          content: error?.message || "Vui lòng thử lại sau",
+        })
+      } finally {
+        setExecutingSchedulerMap((prev) => {
+          const next = { ...prev }
+          delete next[taskId]
+          return next
+        })
+      }
+    },
+    [executingSchedulerMap, onTaskUpdated, updateTask],
+  )
+
+  const handleRescheduleScheduledAction = useCallback(
+    async (taskId: string, jobId: string, delayMs: number) => {
+      const reschedulingJobId = reschedulingSchedulerMap[taskId]
+      if (reschedulingJobId) return
+
+      if (!delayMs || delayMs < 1000) {
+        showToast({
+          type: "ERROR",
+          status: "failed",
+          title: "Delay không hợp lệ",
+          content: "Delay phải tối thiểu 1 giây (1000ms)",
+        })
+        return
+      }
+
+      setReschedulingSchedulerMap((prev) => ({ ...prev, [taskId]: jobId }))
+      try {
+        const updated = await rescheduleScheduledAction(taskId, jobId, delayMs)
+        showToast({
+          type: "SUCCESS",
+          status: "success",
+          title: "Đã reschedule scheduled action",
+          content: "Đã cập nhật thời gian thực thi thành công",
+        })
+        updateTask(updated)
+        onTaskUpdated?.(updated)
+      } catch (error: any) {
+        showToast({
+          type: "ERROR",
+          status: "failed",
+          title: "Không thể reschedule scheduled action",
+          content: error?.message || "Vui lòng thử lại sau",
+        })
+      } finally {
+        setReschedulingSchedulerMap((prev) => {
+          const next = { ...prev }
+          delete next[taskId]
+          return next
+        })
+      }
+    },
+    [reschedulingSchedulerMap, onTaskUpdated, updateTask],
+  )
+
+  // Tổng số cột: # + Checkbox + Nguồn & Ngày tạo + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái + Hành động + Scheduled + Notes + Trạng thái vận đơn + Sản phẩm + Nhân viên quảng cáo + Ngày cập nhật
+  const totalCols = 15
 
   return (
     <div className="w-full bg-white overflow-hidden h-full">
@@ -236,6 +359,7 @@ export default function TelesalesTaskTable({
           <colgroup>
             <col style={{ width: "48px" }} />
             <col style={{ width: "48px" }} />
+            <col style={{ width: "200px" }} />
             <col style={{ width: "150px" }} />
             <col style={{ width: "190px" }} />
             <col style={{ width: "220px" }} />
@@ -246,9 +370,7 @@ export default function TelesalesTaskTable({
             <col style={{ width: "240px" }} />
             <col style={{ width: "140px" }} />
             <col style={{ width: "450px" }} />
-            <col style={{ width: "200px" }} />
             <col style={{ width: "140px" }} />
-            <col style={{ width: "170px" }} />
             <col style={{ width: "140px" }} />
           </colgroup>
           <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.8rem] font-semibold tracking-tight">
@@ -261,6 +383,9 @@ export default function TelesalesTaskTable({
                   onChange={(e) => handleSelectAll(e.target.checked)}
                   className="cursor-pointer accent-white"
                 />
+              </th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                Nguồn dữ liệu & Ngày tạo
               </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">Đơn hàng</th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">Khách hàng</th>
@@ -282,11 +407,9 @@ export default function TelesalesTaskTable({
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Sản phẩm trong đơn
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">Nguồn</th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Nhân viên quảng cáo
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">Ngày tạo</th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">Ngày cập nhật</th>
             </tr>
           </thead>
@@ -328,6 +451,12 @@ export default function TelesalesTaskTable({
                         updateTask(updatedTask)
                         onTaskUpdated?.(updatedTask)
                       }}
+                      onSaveCustomerInfo={handleSaveCustomerInfo}
+                      customerInfoSaving={!!customerInfoSavingMap[task.id]}
+                      onExecuteScheduledAction={handleExecuteScheduledAction}
+                      onRescheduleScheduledAction={handleRescheduleScheduledAction}
+                      executingSchedulerId={executingSchedulerMap[task.id] || null}
+                      reschedulingSchedulerId={reschedulingSchedulerMap[task.id] || null}
                       activityOptions={activityOptions}
                       assigneeLoading={assigneeLoading}
                       actionUpdating={actionUpdating}
