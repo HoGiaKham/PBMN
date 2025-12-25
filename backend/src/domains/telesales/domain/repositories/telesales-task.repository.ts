@@ -149,7 +149,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         if (fromDate && toDate) {
           // Cả fromDate và toDate: lấy các task có createdAt hoặc updatedAt trong khoảng ngày này
           qb.andWhere(
-            `(DATE(task.createdAt) BETWEEN DATE(:fromDate) AND DATE(:toDate) OR DATE(task.updatedAt) BETWEEN DATE(:fromDate) AND DATE(:toDate))`,
+            `DATE(task.createdAt) BETWEEN DATE(:fromDate) AND DATE(:toDate)`,
             {
               fromDate: fromDate,
               toDate: toDate,
@@ -158,7 +158,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         } else if (fromDate) {
           // Chỉ có fromDate: lấy các task có createdAt hoặc updatedAt >= ngày này
           qb.andWhere(
-            `(DATE(task.createdAt) >= DATE(:fromDate) OR DATE(task.updatedAt) >= DATE(:fromDate))`,
+            `DATE(task.createdAt) >= DATE(:fromDate)`,
             {
               fromDate: fromDate,
             },
@@ -166,7 +166,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         } else if (toDate) {
           // Chỉ có toDate: lấy các task có createdAt hoặc updatedAt <= ngày này
           qb.andWhere(
-            `(DATE(task.createdAt) <= DATE(:toDate) OR DATE(task.updatedAt) <= DATE(:toDate))`,
+            `DATE(task.createdAt) <= DATE(:toDate)`,
             {
               toDate: toDate,
             },

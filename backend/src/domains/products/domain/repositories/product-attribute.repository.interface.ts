@@ -8,16 +8,25 @@ export interface AttributeWithValues {
 }
 
 export interface IProductAttributeRepository {
+
   /**
-   * Tạo mới attributes + values trong transaction
+   * Lấy danh sách attributes + values của product
    */
-  createTree(
+  findByProductId(productId: string): Promise<ProductAttributeEntity[]>;
+
+
+  /**
+   * Tạo mới hoặc cập nhật attributes + values trong transaction
+   * Nếu có id thì update, không có id thì insert mới
+   */
+  upsertTree(
     productId: string,
     attributes: Array<{
+      id?: string;
       code: string;
       name: string;
       sortOrder?: number;
-      values: Array<{ value: string; sortOrder?: number }>;
+      values: Array<{ id?: string; value: string; sortOrder?: number }>;
     }>,
     manager: EntityManager,
   ): Promise<AttributeWithValues[]>;

@@ -15,9 +15,6 @@ import { ProductAttributeValueEntity } from "./product-attribute-value.entity";
  */
 @Entity("product_attribute")
 @Index("idx_product_attribute_product", ["productId"])
-@Index("idx_product_attribute_product_code", ["productId", "code"], {
-  unique: true,
-})
 export class ProductAttributeEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "product_id" })
   productId: string;

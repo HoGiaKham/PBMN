@@ -1,5 +1,5 @@
-export interface HttpResult {
+export interface HttpResult<T = any> {
   success: boolean
   message?: string
-  data?: any
+  data?: T
 }

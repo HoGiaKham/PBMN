@@ -25,9 +25,9 @@ const ProductDimensionsForm = memo(function ProductDimensionsForm({
   onHeightChange,
 }: ProductDimensionsFormProps) {
   return (
-    <div className="mb-3 border-t border-line pt-3">
-      <h4 className="text-sm font-semibold text-slate-700 mb-3">Kích thước và khối lượng</h4>
-      <div className="grid grid-cols-2 gap-3">
+    <div className="">
+      <h4 className="text-sm font-semibold text-slate-700 mb-2">Kích thước và khối lượng</h4>
+      <div className="grid grid-cols-2 gap-5">
         <div>
           <FloatInputVi
             label="Khối lượng (gram)"

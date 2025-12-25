@@ -36,7 +36,7 @@ function ColumnSourceAndCreatedAt({
               </p>
             )}
             <div className="text-[0.75rem] text-slate-700 tracking-tight">
-              {formatDate(createdAt, "HH:mm dd/MM/yyyy")}
+              Ngày tạo:   {formatDate(createdAt, "HH:mm dd/MM/yyyy")}
             </div>
           </div>
         </div>
@@ -44,7 +44,7 @@ function ColumnSourceAndCreatedAt({
         <div className="flex flex-col gap-1">
           <span className="text-xs text-gray-400">-</span>
           <div className="text-[0.75rem] text-slate-700 tracking-tight">
-            {formatDate(createdAt, "HH:mm dd/MM/yyyy")}
+            Ngày tạo: {formatDate(createdAt, "HH:mm dd/MM/yyyy")}
           </div>
         </div>
       )}

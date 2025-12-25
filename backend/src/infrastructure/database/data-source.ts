@@ -45,7 +45,9 @@ if (!type || !host || !username || !password || !database) {
 // Entities path: scan tất cả entity files
 // Khi build: dist/src/**/*.entity.js
 // Khi dev: src/**/*.entity.ts
-const entitiesPath = join(__dirname, "../../**/*.entity.{ts,js}");
+const entitiesPath = isDist
+  ? join(__dirname, "../../**/*.entity.js")
+  : join(__dirname, "../../**/*.entity.ts");
 
 // Migrations directory: luôn trỏ về source folder
 // migration-gen.js sẽ tự động di chuyển file vào các subfolder theo ngày (YY-MM-DD)
@@ -55,7 +57,9 @@ const migrationsBaseDir = resolve(projectRoot, "src/infrastructure/database/migr
 // Khi chạy từ dist với ts-node/register, TypeORM sẽ load TypeScript files từ source folder
 // Pattern: tìm tất cả file .ts/.js trong migrations và subdirectories (bỏ qua seeds)
 // Sử dụng absolute path để đảm bảo TypeORM tìm đúng
-const migrationsPath = join(migrationsBaseDir, "**/*.{ts,js}");
+const migrationsPath = isDist
+  ? join(projectRoot, "dist/src/infrastructure/database/migrations/**/*.js")
+  : join(projectRoot, "src/infrastructure/database/migrations/**/*.ts");
 
 // Export migrationsBaseDir để có thể sử dụng trong scripts khác
 export { migrationsBaseDir as migrationsDir };

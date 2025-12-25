@@ -9,7 +9,7 @@ import {
   Min,
   ValidateNested,
 } from "class-validator";
-import { Type } from "class-transformer";
+import { Type, Transform } from "class-transformer";
 
 class VariantAttributeValueDto {
   @IsString()
@@ -49,11 +49,26 @@ export class CreateProductVariantsDto {
   @Type(() => VariantAttributeDto)
   attributes: VariantAttributeDto[];
 
+  @Transform(({ value }) => {
+    if (typeof value === "string") {
+      const parsed = parseFloat(value);
+      return isNaN(parsed) ? value : parsed;
+    }
+    return value;
+  })
   @IsNumber()
   @IsPositive()
   price: number;
 
   @IsOptional()
+  @Transform(({ value }) => {
+    if (value === null || value === undefined) return value;
+    if (typeof value === "string") {
+      const parsed = parseInt(value, 10);
+      return isNaN(parsed) ? value : parsed;
+    }
+    return value;
+  })
   @IsNumber()
   @Min(0)
   stock?: number;

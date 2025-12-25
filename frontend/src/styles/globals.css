@@ -54,7 +54,7 @@
     --header-height: 56px;
     --header-section-height: 70px;
     --padding-content: 0.75rem;
-    font-size: 14px; /* Smaller font for 14in */
+    font-size: 13px; /* Smaller font for 14in */
   }
 }
 
@@ -62,11 +62,11 @@
 @media (min-width: 1536px) {
   :root {
     --sidebar-width: 260px;
-    --sidebar-width-collapsed: 72px;
+    --sidebar-width-collapsed: 68px;
     --header-height: 60px;
     --header-section-height: 76px;
     --padding-content: 0.75rem;
-    font-size: 15px; /* Normal font for 15.6in */
+    font-size: 14px; /* Normal font for 15.6in */
   }
 }
 
@@ -74,11 +74,11 @@
 @media (min-width: 1920px) {
   :root {
     --sidebar-width: 268px;
-    --sidebar-width-collapsed: 74px;
+    --sidebar-width-collapsed: 68px;
     --header-height: 64px;
     --header-section-height: 78px;
     --padding-content: 0.75rem;
-    font-size: 16px;
+    font-size: 15px;
   }
 }
 

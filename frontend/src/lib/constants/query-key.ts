@@ -27,6 +27,9 @@ export const TELESALES_TASK_STATUS_KEY = "telesales-task-status"
 export const TELESALES_TASK_ACTIVITY_KEY = "telesales-task-activity"
 export const TELESALES_TASK_ACTION_KEY = "telesales-task-action"
 export const PRODUCTS_KEY = "products"
+export const PRODUCT_CATEGORIES_KEY = "product-categories"
+export const PRODUCT_ATTRIBUTES_KEY = "product-attributes"
+export const PRODUCT_VARIANTS_KEY = "product-variants"
 export const PRODUCTS_CONVERSATION_ORDER_KEY = "products:conversation-order"
 export const TELESALES_USER_SETTINGS_KEY = "telesales-user-settings"
 export const TELESALES_STATISTICS_KEY = "telesales-statistics"
@@ -56,10 +59,7 @@ export const QUICK_REPLY_TEMPLATES_KEY = "quick-reply-templates"
 export const TAGS_KEY = "tags"
 
 // TEMPLATES
-export const TEMPLATES_KEY = "templates"
-
-// PRODUCT CATEGORIES
-export const PRODUCT_CATEGORIES_KEY = "product-categories"
+export const TEMPLATES_KEY = "templates" 
 
 // ORDERS
 export const ORDERS_DETAIL_KEY = "orders:detail"

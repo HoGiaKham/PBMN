@@ -1,19 +1,18 @@
 import { httpRequest } from "@/lib/server"
 import type {
-  ProductVariant,
-  ProductAttribute,
   CreateProductVariantsDto,
-  UpdateProductVariantDto,
+  ProductVariant,
+  UpdateProductVariantDto
 } from "../types/product-variant.types"
 
 /**
- * Build product variants từ attributes
+ * Tạo product variants từ attributes
  */
-export async function buildProductVariants(
+export async function createProductVariants(
   productId: string,
   dto: Omit<CreateProductVariantsDto, "productId">,
 ): Promise<ProductVariant[]> {
-  return httpRequest(`/products/${productId}/variants/build`, {
+  return httpRequest(`/products/${productId}/variants`, {
     method: "POST",
     body: dto,
   })

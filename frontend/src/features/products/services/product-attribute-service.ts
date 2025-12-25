@@ -1,8 +1,8 @@
 import { httpRequest } from "@/lib/server"
+import type { HttpResult } from "@/lib/shared/types"
+import type { UpsertProductAttributeDto } from "../dto/upsert-product-attribute.dto"
 import type {
-  ProductAttribute,
-  CreateProductAttributeDto,
-  UpdateProductAttributeDto,
+  ProductAttribute
 } from "../types/product-variant.types"
 
 /**
@@ -15,11 +15,9 @@ export async function getProductAttributes(productId: string): Promise<ProductAt
 }
 
 /**
- * Tạo attribute mới
+ * Tạo attribute mới (batch)
  */
-export async function createProductAttribute(
-  dto: CreateProductAttributeDto,
-): Promise<ProductAttribute> {
+export async function upsertProductAttributes(dto: UpsertProductAttributeDto): Promise<HttpResult<ProductAttribute[]>> {
   return httpRequest(`/products/${dto.productId}/attributes`, {
     method: "POST",
     body: dto,
@@ -27,17 +25,29 @@ export async function createProductAttribute(
 }
 
 /**
- * Cập nhật attribute
+ * Upsert single attribute (create or update)
  */
-export async function updateProductAttribute(
+export async function upsertSingleAttribute(
   productId: string,
-  attributeId: string,
-  dto: UpdateProductAttributeDto,
-): Promise<ProductAttribute> {
-  return httpRequest(`/products/${productId}/attributes/${attributeId}`, {
-    method: "PUT",
-    body: dto,
-  })
+  attributeId: string | undefined,
+  dto: {
+    code: string
+    name: string
+    sortOrder?: number
+    values: Array<{ id?: string; value: string; sortOrder?: number }>
+  },
+): Promise<HttpResult<ProductAttribute>> {
+  if (attributeId) {
+    return httpRequest(`/products/${productId}/attributes/${attributeId}`, {
+      method: "PUT",
+      body: dto,
+    })
+  } else {
+    return httpRequest(`/products/${productId}/attributes/new`, {
+      method: "POST",
+      body: dto,
+    })
+  }
 }
 
 /**
@@ -48,6 +58,19 @@ export async function deleteProductAttribute(
   attributeId: string,
 ): Promise<void> {
   return httpRequest(`/products/${productId}/attributes/${attributeId}`, {
+    method: "DELETE",
+  })
+}
+
+/**
+ * Xóa attribute value (soft delete)
+ */
+export async function deleteAttributeValue(
+  productId: string,
+  attributeId: string,
+  valueId: string,
+): Promise<void> {
+  return httpRequest(`/products/${productId}/attributes/${attributeId}/values/${valueId}`, {
     method: "DELETE",
   })
 }

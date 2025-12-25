@@ -19,11 +19,6 @@ import { ProductVariantOptionEntity } from "./product-variant-option.entity";
   where: `"is_active" = true AND "is_archived" = false`,
 })
 @Index("idx_product_variant_value_ids_gin", ["attributeValueIds"])
-@Index(
-  "idx_product_variant_product_value_hash_unique",
-  ["productId", "attributeValueHash"],
-  { unique: true },
-)
 export class ProductVariantEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "product_id" })
   productId: string;

@@ -14,7 +14,7 @@ export class ProductVariantRepository implements IProductVariantRepository {
     private readonly variantRepo: Repository<ProductVariantEntity>,
     @InjectRepository(ProductVariantOptionEntity)
     private readonly optionRepo: Repository<ProductVariantOptionEntity>,
-  ) {}
+  ) { }
 
   async saveVariants(
     variants: ProductVariantEntity[],
@@ -56,7 +56,7 @@ export class ProductVariantRepository implements IProductVariantRepository {
       manager?.getRepository(ProductVariantEntity) ?? this.variantRepo;
     const existing = await repo.find({
       select: ["attributeValueHash"],
-      where: { productId, attributeValueHash: In(hashes) },
+      where: { productId, attributeValueHash: In(hashes), isArchived: false },
     });
     return existing.map((item) => item.attributeValueHash);
   }

@@ -116,15 +116,15 @@ export class FindTelesalesTasksUseCase {
       leaderGroupIds: Array.from(leaderGroupIds),
       userId: userId,
       // Filter theo flowId
-        flowId: dto.flowId,
-        // Filter theo thời gian tạo task
-        fromDate: dto.fromDate,
-        toDate: dto.toDate,
-        // Filter theo ngày tạo đơn hàng
-        orderFromDate: dto.orderFromDate,
-        orderToDate: dto.orderToDate,
-        // Filter theo có đơn hàng hay không
-        hasOrder: dto.hasOrder,
+      flowId: dto.flowId,
+      // Filter theo thời gian tạo task
+      fromDate: dto.fromDate,
+      toDate: dto.toDate,
+      // Filter theo ngày tạo đơn hàng
+      orderFromDate: dto.orderFromDate,
+      orderToDate: dto.orderToDate,
+      // Filter theo có đơn hàng hay không
+      hasOrder: dto.hasOrder,
       // Order by
       orderBy: dto.orderBy,
       orderDirection: dto.orderDirection,

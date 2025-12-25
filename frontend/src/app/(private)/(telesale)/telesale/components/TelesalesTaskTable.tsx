@@ -13,6 +13,7 @@ import TaskTableRow from "./task-table/TaskTableRow"
 import { useTelesalesTasks } from "../contexts/TelesalesTasksContext"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
+import Checkbox from "@/components/common/form/Checkbox"
 
 function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
   return (
@@ -49,9 +50,6 @@ function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
       </td>
       <td className="px-2 py-3 border-r border-b border-line">
         <div className="h-4 bg-slate-200 rounded animate-pulse w-20" />
-      </td>
-      <td className="px-2 py-3 border-r border-b border-line">
-        <div className="h-4 bg-slate-200 rounded animate-pulse w-32" />
       </td>
       <td className="px-2 py-3 border-r border-b border-line">
         <div className="h-4 bg-slate-200 rounded animate-pulse w-36" />
@@ -346,8 +344,7 @@ export default function TelesalesTaskTable({
     [reschedulingSchedulerMap, onTaskUpdated, updateTask],
   )
 
-  // Tổng số cột: # + Checkbox + Nguồn & Ngày tạo + Đơn hàng + Khách hàng + Tin nhắn + Người đảm nhận + Trạng thái + Hành động + Scheduled + Notes + Trạng thái vận đơn + Sản phẩm + Nhân viên quảng cáo + Ngày cập nhật
-  const totalCols = 15
+  const totalCols = 14
 
   return (
     <div className="w-full bg-white overflow-hidden h-full">
@@ -357,52 +354,70 @@ export default function TelesalesTaskTable({
       >
         <table className="w-full border-separate table-fixed border-spacing-0">
           <colgroup>
+            {/* Index */}
             <col style={{ width: "48px" }} />
+            {/* Checkbox */}
             <col style={{ width: "48px" }} />
+            {/* Nguồn dữ liệu & Ngày tạo */}
             <col style={{ width: "200px" }} />
-            <col style={{ width: "150px" }} />
-            <col style={{ width: "190px" }} />
-            <col style={{ width: "220px" }} />
-            <col style={{ width: "220px" }} />
-            <col style={{ width: "170px" }} />
-            <col style={{ width: "180px" }} />
-            <col style={{ width: "200px" }} />
+            {/* Đơn hàng */}
+            <col style={{ width: "120px" }} />
+            {/* Khách hàng */}
             <col style={{ width: "240px" }} />
-            <col style={{ width: "140px" }} />
+            {/* Tin nhắn khách hàng */}
+            <col style={{ width: "220px" }} />
+            {/* Người đảm nhận */}
+            <col style={{ width: "220px" }} />
+            {/* Trạng thái */}
+            <col style={{ width: "150px" }} />
+            {/* Ghi chú */}
+            <col style={{ width: "170px" }} />
+            {/* Lịch chuyển trạng thái */}
+            <col style={{ width: "200px" }} />
+            {/* Hành động */}
+            <col style={{ width: "240px" }} />
+            {/* Sản phẩm trong đơn */}
             <col style={{ width: "450px" }} />
+            {/* Nhân viên quảng cáo */}
             <col style={{ width: "140px" }} />
+            {/* Ngày cập nhật */}
             <col style={{ width: "140px" }} />
           </colgroup>
           <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.8rem] font-semibold tracking-tight">
             <tr className="">
               <th className="px-2 py-2.5 border-r border-b border-line text-center">#</th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-center">
-                <input
-                  type="checkbox"
+              <th className="px-2 py-2.5 border-r border-b border-line text-center flex items-center justify-center">
+                <Checkbox
                   checked={tasks.length > 0 && selectedTaskIds.size === tasks.length}
-                  onChange={(e) => handleSelectAll(e.target.checked)}
-                  className="cursor-pointer accent-white"
+                  onChange={(e) => handleSelectAll(e)}
                 />
               </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Nguồn dữ liệu & Ngày tạo
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">Đơn hàng</th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">Khách hàng</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                Đơn hàng
+              </th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                Khách hàng
+              </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Tin nhắn khách hàng
               </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Người đảm nhận
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">Trạng thái</th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">Hành động</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                Trạng thái
+              </th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                Hành động
+              </th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                Ghi chú
+              </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Lịch chuyển trạng thái
-              </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">Ghi chú</th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Trạng thái đơn hàng
               </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Sản phẩm trong đơn
@@ -410,7 +425,9 @@ export default function TelesalesTaskTable({
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Nhân viên quảng cáo
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">Ngày cập nhật</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                Ngày cập nhật
+              </th>
             </tr>
           </thead>
           <tbody>

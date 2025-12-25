@@ -273,7 +273,7 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       }
       const params: SearchTelesalesTaskDto = {
         page: pageNum,
-        limit: 20,
+        limit: 30,
       }
 
       // Copy filter fields
@@ -326,7 +326,7 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       // Reset when filters change or initial load
       setAllTasks(data.data)
       setTotal(data.total || 0)
-      setHasMore(data.data.length === 20 && data.data.length < (data.total || 0))
+      setHasMore(data.data.length === 30 && data.data.length < (data.total || 0))
     }
   }, [data, page])
 
@@ -336,7 +336,7 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       // Update allTasks when refetch completes
       setAllTasks(data.data)
       setTotal(data.total || 0)
-      setHasMore(data.data.length === 20 && data.data.length < (data.total || 0))
+      setHasMore(data.data.length === 30 && data.data.length < (data.total || 0))
     }
   }, [data, page, isRefetching, isLoading])
 
@@ -370,7 +370,7 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
           const newTasks = uniqueNewTasks.length > 0 ? [...prev, ...uniqueNewTasks] : prev
 
           // Cập nhật hasMore: nếu số task mới < limit hoặc tổng số task đã đạt total
-          setHasMore(uniqueNewTasks.length === 20 && newTasks.length < (result.total || 0))
+          setHasMore(uniqueNewTasks.length === 30 && newTasks.length < (result.total || 0))
 
           return newTasks
         })
@@ -403,7 +403,7 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       setAllTasks(result.data.data)
       setTotal(result.data.total || 0)
       setHasMore(
-        result.data.data.length === 20 && result.data.data.length < (result.data.total || 0),
+        result.data.data.length === 30 && result.data.data.length < (result.data.total || 0),
       )
     }
   }, [refetch])
@@ -420,7 +420,7 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       setAllTasks(result.data.data)
       setTotal(result.data.total || 0)
       setHasMore(
-        result.data.data.length === 20 && result.data.data.length < (result.data.total || 0),
+        result.data.data.length === 30 && result.data.data.length < (result.data.total || 0),
       )
     }
   }, [refetch])

@@ -4,11 +4,12 @@ import { useEffect, useState, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { createProduct, getAllProductCategories } from "@/features/products"
 import type { ProductCategory } from "@/features/products"
-import type { CreateProductDto } from "@/features/products/types/product.types"
+import type { CreateProductDto, Product } from "@/features/products/types/product.types"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import ProductFormMode from "../components/ProductFormMode"
+import ProductFormMode from "../components/ProductForm"
 import { LuPackage as Package } from "react-icons/lu"
+import type { Route } from "next"
 
 export default function CreateProductPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
@@ -48,8 +49,7 @@ export default function CreateProductPage() {
   }, [])
 
   const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault()
+    async (product: Product) => {
       setLoading(true)
 
       try {
@@ -72,7 +72,7 @@ export default function CreateProductPage() {
           status: "success",
           title: "Tạo sản phẩm thành công",
         })
-        router.push(`/products/${product.id}`)
+        router.push(`/products/${product.id}` as Route)
       } catch (error: any) {
         showToast({
           status: "failed",
@@ -106,30 +106,7 @@ export default function CreateProductPage() {
     <div className="p-content">
       <ProductFormMode
         product={undefined}
-        name={name}
-        quantity={quantity}
-        price={price}
-        taxName={taxName}
-        categoryId={categoryId}
-        isActive={isActive}
-        unit={unit}
-        weight={weight}
-        length={length}
-        width={width}
-        height={height}
         categories={categories}
-        loading={loading}
-        onNameChange={setName}
-        onQuantityChange={setQuantity}
-        onPriceChange={setPrice}
-        onTaxNameChange={setTaxName}
-        onCategoryIdChange={setCategoryId}
-        onIsActiveChange={setIsActive}
-        onUnitChange={setUnit}
-        onWeightChange={setWeight}
-        onLengthChange={setLength}
-        onWidthChange={setWidth}
-        onHeightChange={setHeight}
         onSubmit={handleSubmit}
         onCancel={handleCancel}
       />

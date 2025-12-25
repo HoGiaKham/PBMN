@@ -2,198 +2,40 @@
 "use client"
 
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import DataTable from "@/components/common/data-table/DataTable"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
+import DataTable from "@/components/common/data-table/DataTable"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
+import StatusBadge from "@/components/common/StatusBadge"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { getAllProducts, deleteProduct, getAllProductCategories } from "@/features/products"
-import type { GetAllProductsParams, Product, ProductCategory } from "@/features/products"
-import { formatDate, queryClientParams } from "@/lib/server"
+import type { GetAllProductsParams, Product } from "@/features/products"
+import { deleteProduct, getAllProductCategories, getAllProducts } from "@/features/products"
+import { useTablePagination } from "@/hooks/useTablePagination"
+import { PRODUCT_CATEGORIES_KEY, PRODUCTS_KEY } from "@/lib/constants"
+import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
-import React, { useCallback, useEffect, useMemo, useState, useRef } from "react"
-import {
-  LuPackage as Package,
-  LuPencilLine as PencilLine,
-  LuRotateCcw as RotateCcw,
-  LuTrash2,
-  LuChevronDown,
-  LuCirclePlus as CirclePlus,
-  LuSettings,
-  LuLayers,
-} from "react-icons/lu"
-import clsx from "clsx"
-import StatusBadge from "@/components/common/StatusBadge"
+import type { Route } from "next"
 import { useRouter } from "next/navigation"
-
-// CategoryTabs Component with overflow handling
-interface CategoryTabsProps {
-  selectedCategoryId: string | null
-  onCategoryChange: (categoryId: string | null) => void
-  categories: ProductCategory[]
-}
-
-function CategoryTabs({ selectedCategoryId, onCategoryChange, categories }: CategoryTabsProps) {
-  const [showMore, setShowMore] = useState(false)
-  const [overflowCount, setOverflowCount] = useState(0)
-  const tabsContainerRef = useRef<HTMLDivElement>(null)
-  const tabsRef = useRef<(HTMLButtonElement | null)[]>([])
-  const moreButtonRef = useRef<HTMLDivElement>(null)
-
-  const allTabs = useMemo(() => {
-    return [
-      { value: null, label: "Tất cả" },
-      ...categories.map((category) => ({
-        value: category.id,
-        label: category.name,
-      })),
-    ]
-  }, [categories])
-
-  // Calculate overflow
-  useEffect(() => {
-    const checkOverflow = () => {
-      const container = tabsContainerRef.current
-      if (!container) return
-
-      const containerWidth = container.offsetWidth
-      let totalWidth = 0
-      let count = allTabs.length
-
-      for (let i = 0; i < tabsRef.current.length; i++) {
-        const tab = tabsRef.current[i]
-        if (tab) {
-          totalWidth += tab.offsetWidth + 8 // 8 for gap-2
-          if (totalWidth > containerWidth) {
-            count = i
-            break
-          }
-        }
-      }
-
-      const moreButtonWidth = 80
-      if (count < allTabs.length) {
-        const nextTab = tabsRef.current[count]
-        if (nextTab && totalWidth + nextTab.offsetWidth + moreButtonWidth > containerWidth) {
-          count--
-        }
-      }
-
-      setOverflowCount(Math.max(0, allTabs.length - count))
-    }
-
-    checkOverflow()
-    window.addEventListener("resize", checkOverflow)
-    return () => window.removeEventListener("resize", checkOverflow)
-  }, [allTabs.length])
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        moreButtonRef.current &&
-        !moreButtonRef.current.contains(event.target as Node) &&
-        showMore
-      ) {
-        setShowMore(false)
-      }
-    }
-
-    document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
-  }, [showMore])
-
-  const visibleTabs = overflowCount > 0 ? allTabs.slice(0, -overflowCount) : allTabs
-  const overflowTabs = overflowCount > 0 ? allTabs.slice(-overflowCount) : []
-
-  return (
-    <div className="pt-4 pb-3 border-b border-line bg-white px-content">
-      <div className="flex gap-2 items-center flex-wrap" ref={tabsContainerRef}>
-        {visibleTabs.map((tab, index) => (
-          <button
-            key={tab.value ?? `tab-${index}`}
-            ref={(el) => {
-              tabsRef.current[index] = el
-            }}
-            onClick={() => onCategoryChange(tab.value)}
-            className={clsx(
-              "relative flex items-center px-5 py-1.5 cursor-pointer rounded-md transition-all duration-200 whitespace-nowrap",
-              "font-semibold text-[0.75rem] tracking-[-0.01em]",
-              selectedCategoryId === tab.value
-                ? "bg-blue-800 text-white shadow shadow-blue-700/20 hover:bg-blue-700 hover:shadow-lg hover:shadow-blue-700/30"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 active:bg-slate-300",
-            )}
-          >
-            <span className="align-middle">{tab.label}</span>
-          </button>
-        ))}
-
-        {overflowCount > 0 && (
-          <div className="relative" ref={moreButtonRef}>
-            <button
-              onClick={() => setShowMore(!showMore)}
-              className={clsx(
-                "relative flex items-center px-5 py-1.5 cursor-pointer rounded-md transition-all duration-200 whitespace-nowrap",
-                "font-semibold text-[0.75rem] tracking-[-0.01em]",
-                showMore
-                  ? "bg-blue-700 text-white shadow shadow-blue-700/20 hover:bg-blue-700"
-                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 hover:text-slate-900 active:bg-slate-300",
-              )}
-            >
-              <span className="align-middle flex items-center gap-1.5">
-                Thêm
-                <LuChevronDown
-                  size={16}
-                  className={clsx("transition-transform duration-200", showMore && "rotate-180")}
-                />
-              </span>
-            </button>
-
-            {showMore && (
-              <div className="absolute right-0 top-full mt-2 bg-white border border-line rounded-xl shadow-xl z-50 min-w-[200px] overflow-hidden">
-                {overflowTabs.map((tab, index) => (
-                  <button
-                    key={tab.value ?? `overflow-tab-${index}`}
-                    onClick={() => {
-                      onCategoryChange(tab.value)
-                      setShowMore(false)
-                    }}
-                    className={clsx(
-                      "w-full text-left px-4 py-2.5 cursor-pointer transition-all duration-150 whitespace-nowrap",
-                      "font-medium text-sm",
-                      selectedCategoryId === tab.value
-                        ? "bg-blue-50 text-blue-700 border-l-3 border-blue-600"
-                        : "text-slate-700 hover:bg-slate-50 hover:text-slate-900",
-                    )}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-  )
-}
+import React, { useCallback, useEffect, useMemo, useState } from "react"
+import {
+  LuCirclePlus as CirclePlus,
+  LuEye,
+  LuTrash2,
+  LuPackage as Package,
+  LuRotateCcw as RotateCcw
+} from "react-icons/lu"
 
 export default function ProductsPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const router = useRouter()
-
-  // Selected category tab
+  const { setHeaderSectionPage } = useManagementLayoutState()
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
-
-  // Search filters
   const [searchQuery, setSearchQuery] = useState<string>("")
-
-  // Pagination
-  const [page, setPage] = useState(1)
-  const limit = 20
+  const { page, setPage, limit } = useTablePagination(1, 20)
 
   // Fetch categories for filter
   const { data: categoriesData } = useQuery({
-    queryKey: ["product-categories-all"],
+    queryKey: [PRODUCT_CATEGORIES_KEY],
     queryFn: () => getAllProductCategories({ page: 1, limit: 1000 }),
     ...queryClientParams,
   })
@@ -209,21 +51,14 @@ export default function ProductsPage() {
   }, [selectedCategoryId, searchQuery, page, limit])
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: ["products", queryParams],
+    queryKey: [PRODUCTS_KEY, queryParams],
     queryFn: () => getAllProducts(queryParams),
     ...queryClientParams,
   })
 
   const handleCreate = useCallback(() => {
-    router.push("/products/create")
+    router.push("/products/create" as Route)
   }, [router])
-
-  const handleUpdate = useCallback(
-    (product: Product) => {
-      router.push(`/products/${product.id}/edit`)
-    },
-    [router],
-  )
 
   const handleDelete = useCallback(
     async (product: Product) => {
@@ -248,34 +83,16 @@ export default function ProductsPage() {
     [refetch],
   )
 
-  const handleManageVariants = useCallback(
-    (product: Product) => {
-      router.push(`/products/${product.id}`)
-    },
-    [router],
-  )
-
-  const handleManageAttributes = useCallback(
-    (product: Product) => {
-      router.push(`/products/${product.id}/attributes`)
-    },
-    [router],
-  )
-
   const handleViewProduct = useCallback(
     (product: Product) => {
-      router.push(`/products/${product.id}`)
+      router.push(`/products/${product.id}` as Route)
     },
     [router],
   )
-
-  const handleChangePage = (newPage: number) => {
-    setPage(newPage)
-  }
 
   const handleCategoryChange = (categoryId: string | null) => {
     setSelectedCategoryId(categoryId)
-    setPage(1) // Reset to first page when changing category
+    setPage(1)
   }
 
   useEffect(() => {
@@ -304,11 +121,12 @@ export default function ProductsPage() {
   return (
     <section>
       {/* Tabs for category filtering */}
-      <CategoryTabs
+      {/* <CategoryTabs
         selectedCategoryId={selectedCategoryId}
         onCategoryChange={handleCategoryChange}
         categories={categories}
-      />
+      /> */}
+
 
       <div className="p-content">
         {/* Bộ lọc nhanh */}
@@ -323,6 +141,19 @@ export default function ProductsPage() {
             }}
             debounceDelay={300}
           />
+          <div className="w-[320px]">
+            <DefaultSelectDropdown
+              options={categories.map((category) => ({
+                value: category.id,
+                label: category.name,
+              }))}
+              value={selectedCategoryId}
+              onChange={(value) => handleCategoryChange(value?.value)}
+              getLabel={(option) => option.label}
+              getValue={(option) => option.value}
+              label="Danh mục"
+            />
+          </div>
         </div>
         <ProductTable
           columnsData={data?.data || []}
@@ -330,11 +161,8 @@ export default function ProductsPage() {
           page={data?.page}
           limit={data?.limit}
           loading={isLoading || isRefetching}
-          onUpdate={handleUpdate}
+          onChangePage={setPage}
           onDelete={handleDelete}
-          onChangePage={handleChangePage}
-          onManageVariants={handleManageVariants}
-          onManageAttributes={handleManageAttributes}
           onView={handleViewProduct}
         />
       </div>
@@ -348,11 +176,8 @@ interface ProductTableProps {
   total?: number
   page?: number
   limit?: number
-  onUpdate: (product: Product) => void
   onDelete: (product: Product) => void
   onChangePage: (page: number) => void
-  onManageVariants: (product: Product) => void
-  onManageAttributes: (product: Product) => void
   onView: (product: Product) => void
 }
 
@@ -362,11 +187,8 @@ const ProductTable = React.memo(function ProductTable({
   page = 1,
   limit = 10,
   loading,
-  onUpdate,
   onDelete,
   onChangePage,
-  onManageVariants,
-  onManageAttributes,
   onView,
 }: ProductTableProps) {
   const columns: DataColumn<Product>[] = useMemo(
@@ -374,36 +196,22 @@ const ProductTable = React.memo(function ProductTable({
       {
         key: "action",
         label: "Hành động",
-        className: "w-[200px] min-w-[200px] max-w-[200px] whitespace-nowrap text-center",
-        render: (_: any, row) => (
+        className: "w-[100px] min-w-[100px] max-w-[100px] whitespace-nowrap text-center",
+        render: (_: any, row: Product) => (
           <div className="justify-center flex items-center gap-2">
             <SingleIconButton
               tabIndex={-1}
-              onClick={() => onUpdate(row)}
-              title="Chỉnh sửa"
+              onClick={() => onView(row)}
+              title="Xem"
               variant="primary"
-              icon={<PencilLine size={16} />}
-            />
-            <SingleIconButton
-              tabIndex={-1}
-              onClick={() => onManageVariants(row)}
-              title="Quản lý biến thể"
-              variant="outline"
-              icon={<LuLayers size={16} />}
-            />
-            <SingleIconButton
-              tabIndex={-1}
-              onClick={() => onManageAttributes(row)}
-              title="Quản lý thuộc tính"
-              variant="outline"
-              icon={<LuSettings size={16} />}
+              icon={<LuEye size={14} />}
             />
             <SingleIconButton
               tabIndex={-1}
               onClick={() => onDelete(row)}
               title="Xoá"
               variant="danger"
-              icon={<LuTrash2 size={16} />}
+              icon={<LuTrash2 size={14} />}
             />
           </div>
         ),
@@ -412,45 +220,45 @@ const ProductTable = React.memo(function ProductTable({
         key: "name",
         field: "name",
         label: "Tên sản phẩm",
-        className: "w-[250px] min-w-[250px] max-w-[250px] truncate",
+        className: "w-[250px] min-w-[250px] max-w-[250px]",
         render: (_: any, row: Product) => (
-          <button
-            onClick={() => onView(row)}
-            className="text-left text-blue-600 hover:text-blue-700 hover:underline truncate"
-          >
-            {row.name}
-          </button>
+          <div className="max-w-[220px]">
+            <button
+              onClick={() => onView(row)}
+              className="text-left text-blue-800 hover:text-blue-900 hover:underline truncate max-w-[220px]"
+            >
+              {row.name}
+            </button>
+
+          </div>
         ),
       },
       {
         key: "category",
         label: "Danh mục",
-        className: "w-[120px] min-w-[120px] max-w-[120px]",
+        className: "w-[150px] min-w-[150px] max-w-[150px]",
         render: (_: any, row: Product) => <div>{row.category?.name || "-"}</div>,
       },
       {
         key: "quantity",
         label: "Số lượng",
-        className: "w-[120px] min-w-[120px] max-w-[120px] text-center",
-        render: (_: any, row: Product) => <div className="text-center">{row.quantity}</div>,
+        className: "w-[120px] min-w-[120px] max-w-[120px] text-right",
+        render: (_: any, row: Product) => <div className="text-right">{row.quantity}</div>,
       },
       {
         key: "price",
         label: "Giá",
-        className: "w-[150px] min-w-[150px] max-w-[150px]",
+        className: "w-[150px] min-w-[150px] max-w-[150px] text-right",
         render: (_: any, row: Product) => (
-          <div className="font-medium">
-            {new Intl.NumberFormat("vi-VN", {
-              style: "currency",
-              currency: "VND",
-            }).format(row.price)}
+          <div className="font-medium text-right">
+            {formatViCurrency(row.price)}
           </div>
         ),
       },
       {
         key: "taxName",
         label: "Tên theo thuế",
-        className: "w-[400px] min-w-[400px] max-w-[400px] truncate",
+        className: "w-[250px] min-w-[250px] max-w-[250px] truncate",
         render: (_: any, row: Product) => <div>{row.taxName || "-"}</div>,
       },
       {
@@ -487,7 +295,7 @@ const ProductTable = React.memo(function ProductTable({
         ),
       },
     ],
-    [onUpdate, onDelete, onManageVariants, onManageAttributes, onView],
+    [onDelete, onView],
   )
 
   return (
@@ -499,7 +307,6 @@ const ProductTable = React.memo(function ProductTable({
       limit={limit}
       totalItems={total}
       onPageChange={onChangePage}
-      size="compact"
     />
   )
 })
