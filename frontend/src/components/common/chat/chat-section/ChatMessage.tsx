@@ -444,6 +444,12 @@ export default function ChatMessage({
   const handleSendClick = useCallback(async () => {
     setShouldAutoScroll(true) // Đảm bảo sẽ scroll khi message được add
 
+    // Check if user is blocked
+    if (selectedConversation?.isBlocked) {
+      console.warn("Không thể gửi tin nhắn cho người dùng đã bị chặn")
+      return
+    }
+
     // Check conversationType - chỉ cho phép gửi message vào inbox, không cho phép vào comment
     if (selectedConversation?.conversationType === "comment") {
       console.warn("Không thể gửi tin nhắn vào conversation loại comment")
@@ -745,6 +751,7 @@ export default function ChatMessage({
         onReplyCancel={() => setReplyMessage(null)}
         channelId={channelId}
         channelMetadata={channelMetadata}
+        isBlocked={selectedConversation?.isBlocked}
       />
     </div>
   )

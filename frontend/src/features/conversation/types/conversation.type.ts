@@ -38,4 +38,5 @@ export interface FacebookConversation {
   assignedByUser?: AssignedUser
   metadata?: any
   referral?: { adId: string; postId: string; source: string }[]
+  isBlocked?: boolean
 }
