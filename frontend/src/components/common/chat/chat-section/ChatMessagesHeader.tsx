@@ -6,13 +6,14 @@ import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-vari
 import clsx from "clsx"
 import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
-import { LuMessageCircle as MessageCircle } from "react-icons/lu"
-import { ConversationAssigneeSelector } from "../conversation-assignee"
+import { LuMessageCircle as MessageCircle } from "react-icons/lu" 
 import { RiExpandLeftLine } from "react-icons/ri"
 import { MarkConversationAsUnreadButton } from "../conversation-actions/MarkConversationAsUnreadButton"
+import { ToggleBlockUserButton } from "../conversation-actions/ToggleBlockUserButton"
 import { ChatFacebookProfilePicture } from "./ChatFacebookProfilePicture"
 import { useState, useRef, useEffect } from "react"
 import type { SeenByUser } from "@/features/conversation/types"
+import ConversationAssigneeSelector from "../conversation-actions/ConversationAssigneeSelector"
 
 // Component riêng cho tooltip người xem
 function SeenByTooltipComponent({
@@ -166,6 +167,11 @@ export default function ChatMessageHeader({
         {/* Assign selector */}
         {conversation && (
           <div className="hidden sm:flex items-center justify-end gap-2">
+            <ToggleBlockUserButton
+              channelId={conversation.channelId}
+              psid={conversation.psid}
+              isBlocked={conversation.isBlocked}
+            />
             <MarkConversationAsUnreadButton conversationId={conversation.id} />
             <ConversationAssigneeSelector />
           </div>

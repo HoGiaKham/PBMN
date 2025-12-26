@@ -15,11 +15,14 @@ import { AllowedChannelDto } from "../../application/dto/allowed-channel.dto";
 import { GetChannelSettingsDto } from "../../application/dto/get-channel-settings.dto";
 import { ChannelSettingsResponseDto } from "../../application/dto/channel-settings-response.dto";
 import { UpdateAccountChannelRolesDto } from "../../application/dto/update-account-channel-roles.dto";
+import { ToggleBlockUserDto } from "../../application/dto/toggle-block-user.dto";
 import { GetAllChannelsUseCase } from "../../application/use-cases/get-all-channels.usecase";
 import { GetChannelByIdUseCase } from "../../application/use-cases/get-channel-by-id.usecase";
 import { GetAllowedChannelsUseCase } from "../../application/use-cases/get-allowed-channels.usecase";
 import { GetChannelSettingsUseCase } from "../../application/use-cases/get-channel-settings.usecase";
 import { UpdateAccountChannelRolesUseCase } from "../../application/use-cases/update-account-channel-roles.usecase";
+import { ToggleBlockUserUseCase } from "../../application/use-cases/toggle-block-user.usecase";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("channels")
@@ -30,6 +33,7 @@ export class ChannelsController {
     private readonly getAllowedChannelsUseCase: GetAllowedChannelsUseCase,
     private readonly getChannelSettingsUseCase: GetChannelSettingsUseCase,
     private readonly updateAccountChannelRolesUseCase: UpdateAccountChannelRolesUseCase,
+    private readonly toggleBlockUserUseCase: ToggleBlockUserUseCase,
   ) {}
 
   @Get()
@@ -81,6 +85,19 @@ export class ChannelsController {
     @Body() dto: UpdateAccountChannelRolesDto,
   ): Promise<{ updated: number }> {
     return this.updateAccountChannelRolesUseCase.execute(userId, dto);
+  }
+
+  @Post(":id/toggle-block-user")
+  async toggleBlockUser(
+    @CurrentUserId() userId: string,
+    @Param("id") channelId: string,
+    @Body() dto: ToggleBlockUserDto,
+  ): Promise<HttpResult> {
+    return this.toggleBlockUserUseCase.execute({
+      userId,
+      channelId,
+      psid: dto.psid,
+    });
   }
 
   @Get(":id")

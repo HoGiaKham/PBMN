@@ -53,6 +53,9 @@ interface ChatInputSectionProps {
 
   channelId?: string
   channelMetadata?: Record<string, Channel>
+
+  // Block status
+  isBlocked?: boolean
 }
 
 export const ChatInputSection = memo(function ChatInputSection({
@@ -75,6 +78,7 @@ export const ChatInputSection = memo(function ChatInputSection({
   onReplyCancel,
   channelId,
   channelMetadata,
+  isBlocked = false,
 }: ChatInputSectionProps) {
   // Memoize channel data để tránh re-render không cần thiết
   const currentChannel = useMemo(() => {
@@ -113,7 +117,7 @@ export const ChatInputSection = memo(function ChatInputSection({
       <ConversationTagsSelector />
 
       {/* Textarea và File Preview */}
-      <div className="relative border border-b-0 border-line bg-white rounded-tl-lg">
+      <div className={`relative border border-b-0 border-line bg-white rounded-tl-lg ${isBlocked ? "opacity-60" : ""}`}>
         {/* Template Messages Navigation - Absolute positioned */}
         {templateMessages.length > 0 && (
           <div className="absolute -top-10 left-0 flex items-center gap-2 z-10">
@@ -183,8 +187,14 @@ export const ChatInputSection = memo(function ChatInputSection({
               value={input}
               onChange={setInput}
               onSubmit={onSend}
-              placeholder={sending ? "Đang gửi tin nhắn..." : "Nhập tin nhắn..."}
-              disabled={false}
+              placeholder={
+                isBlocked
+                  ? "Người dùng đã bị chặn, không thể gửi tin nhắn"
+                  : sending
+                    ? "Đang gửi tin nhắn..."
+                    : "Nhập tin nhắn..."
+              }
+              disabled={isBlocked || sending}
               maxHeight={120}
             />
           </div>
@@ -246,23 +256,30 @@ export const ChatInputSection = memo(function ChatInputSection({
         {/* Right: Action Buttons */}
         <div className="flex items-center gap-2">
           {/* File Button - Using ChatFileSelector */}
-          <ChatFileSelector
-            onAttachmentsSelected={onAttachmentsSelected}
-            pageId={pageId}
-            accessToken={accessToken}
-          />
+          <div className={isBlocked ? "pointer-events-none opacity-50" : ""}>
+            <ChatFileSelector
+              onAttachmentsSelected={onAttachmentsSelected}
+              pageId={pageId}
+              accessToken={accessToken}
+            />
+          </div>
 
           {/* Emoji Button */}
-          <EmojiPickerButton onEmojiSelect={insertEmoji} />
+          <div className={isBlocked ? "pointer-events-none opacity-50" : ""}>
+            <EmojiPickerButton onEmojiSelect={insertEmoji} />
+          </div>
 
           {/* Quick Reply Selector */}
-          <ConversationQuickReplyMessageSelector onSelect={onTemplateSelect} />
+          <div className={isBlocked ? "pointer-events-none opacity-50" : ""}>
+            <ConversationQuickReplyMessageSelector onSelect={onTemplateSelect} />
+          </div>
 
           {/* Send Button */}
           <button
             type="button"
             onClick={onSend}
             disabled={
+              isBlocked ||
               sending ||
               (templateMessages.length === 0 && !input.trim() && selectedAttachments.length === 0)
             }

@@ -444,6 +444,12 @@ export default function ChatMessage({
   const handleSendClick = useCallback(async () => {
     setShouldAutoScroll(true) // Đảm bảo sẽ scroll khi message được add
 
+    // Check if user is blocked
+    if (selectedConversation?.isBlocked) {
+      console.warn("Không thể gửi tin nhắn cho người dùng đã bị chặn")
+      return
+    }
+
     // Check conversationType - chỉ cho phép gửi message vào inbox, không cho phép vào comment
     if (selectedConversation?.conversationType === "comment") {
       console.warn("Không thể gửi tin nhắn vào conversation loại comment")
@@ -664,6 +670,25 @@ export default function ChatMessage({
         )}
       </div>
 
+      {/* Blocked user notification */}
+      {selectedConversation?.isBlocked && (
+        <div className="absolute top-4 left-4 right-4 mx-auto transform z-10 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="bg-red-50 text-red-700 px-2 py-2 rounded-df border border-red-200">
+            <div className="flex items-center gap-2">
+              <FiAlertCircle size={15} />
+              <div className="flex-1 min-w-0 flex gap-1">
+                <span className="text-[0.775rem] font-semibold min-w-max">
+                  Người dùng đã bị chặn:
+                </span>
+                <span className="text-[0.775rem] font-semibold line-clamp-1 flex-1">
+                  Không thể gửi tin nhắn cho người dùng này
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Error notification */}
       {failedMessages.length > 0 && showErrorNotification && (
         <div className="absolute top-4 left-4 right-4 mx-auto transform z-10 animate-in fade-in slide-in-from-top-2 duration-300">
@@ -745,6 +770,7 @@ export default function ChatMessage({
         onReplyCancel={() => setReplyMessage(null)}
         channelId={channelId}
         channelMetadata={channelMetadata}
+        isBlocked={selectedConversation?.isBlocked}
       />
     </div>
   )

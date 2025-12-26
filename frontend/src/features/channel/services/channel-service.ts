@@ -2,6 +2,7 @@ import { buildQueryParams, httpRequest } from "@/lib/server"
 import type { Channel, GetChannelsParams } from "../types"
 import type { AllowedChannelDto } from "../dto/allowed-channel.dto"
 import type { ChannelSettingsDto } from "../types/channel-settings.type"
+import type { HttpResult } from "@/lib/shared/types"
 
 /**
  * Lấy danh sách kênh theo tài khoản hiện tại
@@ -82,5 +83,15 @@ export async function updateAccountChannelRoles(
   return httpRequest("/channels/account-channels/roles", {
     method: "PATCH",
     body: payload,
+  })
+}
+
+/**
+ * Toggle block/unblock user trong channel
+ */
+export async function toggleBlockUser(channelId: string, psid: string): Promise<HttpResult> {
+  return httpRequest(`/channels/${channelId}/toggle-block-user`, {
+    method: "POST",
+    body: { psid },
   })
 }

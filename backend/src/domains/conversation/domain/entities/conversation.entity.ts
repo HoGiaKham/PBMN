@@ -112,4 +112,7 @@ export class ConversationEntity extends BaseSnowflakeEntity {
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "assigned_by_user_id" })
   assignedByUser?: User;
+
+  @Column({ default: false, name: "is_blocked" })
+  isBlocked: boolean;
 }

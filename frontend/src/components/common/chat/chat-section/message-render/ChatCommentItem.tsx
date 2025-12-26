@@ -10,6 +10,7 @@ import { FiAlertCircle } from "react-icons/fi"
 import { LuLoader as Loader2 } from "react-icons/lu"
 import { TbHeart, TbHeartFilled, TbEye, TbEyeOff, TbTrash, TbMail } from "react-icons/tb"
 import { formatChatMessageTime, isSystemMessage } from "./messageUtils"
+import { showErrorToast, showSuccessToast } from "@/components/common/ToastMessage"
 
 interface ChatCommentItemProps {
   message: FacebookMessage
@@ -69,12 +70,30 @@ const ChatCommentItem = memo(
           commentId,
           channelId,
         })
+        
         if (result.success) {
           setIsLiked(!isLiked)
+          showSuccessToast({
+            title: "Thành công",
+            content: result.message || (isLiked ? "Đã bỏ thích comment" : "Đã thích comment"),
+          })
+        } else {
+          // Trường hợp success: false nhưng không throw error
+          showErrorToast({
+            title: result.message || "Lỗi",
+            content: result.message || "Không thể thích/bỏ thích comment",
+          })
         }
       } catch (error: any) {
-        console.error("Failed to like comment:", error)
-        // Có thể hiển thị toast/notification cho user
+        // Error từ httpRequest khi success: false sẽ có structure:
+        // error.message, error.errorCode, error.statusCode, error.details
+        const errorTitle = error.details?.raw?.error_user_title || error?.message || "Lỗi"
+        const errorContent = error.details?.raw?.error_user_msg || error?.message || "Không thể thích/bỏ thích comment"
+        
+        showErrorToast({
+          title: errorTitle,
+          content: errorContent,
+        })
       } finally {
         setIsLoading(false)
       }
@@ -91,12 +110,32 @@ const ChatCommentItem = memo(
           channelId,
           isHidden: !isHidden,
         })
+        
         if (result.success) {
           setIsHidden(!isHidden)
+          showSuccessToast({
+            title: "Thành công",
+            content: result.message || (isHidden ? "Đã hiển thị comment" : "Đã ẩn comment"),
+          })
+        } else {
+          // Trường hợp success: false nhưng không throw error
+          showErrorToast({
+            title: result.message || "Lỗi",
+            content: result.message || "Không thể ẩn/hiện comment",
+          })
         }
       } catch (error: any) {
-        console.error("Failed to hide/unhide comment:", error)
-        // Có thể hiển thị toast/notification cho user
+        // Error từ httpRequest khi success: false sẽ có structure:
+        // error.message, error.errorCode, error.statusCode, error.details
+        // Nếu có error.details.raw (từ Facebook API) thì ưu tiên dùng
+        // Nếu không thì dùng error.message từ backend
+        const errorTitle = error.details?.raw?.error_user_title || error?.message || "Lỗi"
+        const errorContent = error.details?.raw?.error_user_msg || error?.message || "Không thể ẩn/hiện comment"
+        
+        showErrorToast({
+          title: errorTitle,
+          content: errorContent,
+        })
       } finally {
         setIsLoading(false)
       }
@@ -113,12 +152,30 @@ const ChatCommentItem = memo(
       setIsDeleting(true)
       try {
         const result = await deleteComment(commentId, channelId)
+        
         if (result.success) {
           setIsDeleted(true)
+          showSuccessToast({
+            title: "Thành công",
+            content: result.message || "Đã xóa comment",
+          })
+        } else {
+          // Trường hợp success: false nhưng không throw error
+          showErrorToast({
+            title: result.message || "Lỗi",
+            content: result.message || "Không thể xóa comment",
+          })
         }
       } catch (error: any) {
-        console.error("Failed to delete comment:", error)
-        // Có thể hiển thị toast/notification cho user
+        // Error từ httpRequest khi success: false sẽ có structure:
+        // error.message, error.errorCode, error.statusCode, error.details
+        const errorTitle = error.details?.raw?.error_user_title || error?.message || "Lỗi"
+        const errorContent = error.details?.raw?.error_user_msg || error?.message || "Không thể xóa comment"
+        
+        showErrorToast({
+          title: errorTitle,
+          content: errorContent,
+        })
       } finally {
         setIsDeleting(false)
       }
@@ -401,7 +458,7 @@ const ChatCommentItem = memo(
       prevProps.canReply === nextProps.canReply &&
       (prevProps.message as any).isDeleted === (nextProps.message as any).isDeleted &&
       (prevProps.message as any).deletedByUser?.fullName ===
-        (nextProps.message as any).deletedByUser?.fullName
+      (nextProps.message as any).deletedByUser?.fullName
     )
   },
 )
