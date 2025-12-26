@@ -21,7 +21,7 @@ export class DisconnectPagesUseCase {
     private readonly channelRepo: Repository<Channel>,
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
-  ) {}
+  ) { }
 
   /**
    * Ngắt kết nối (disconnect) danh sách pages.
@@ -42,9 +42,9 @@ export class DisconnectPagesUseCase {
       }
 
       // 2. Clear cache for user's pages
-      await this.cacheService.deleteKeysByTag(
-        `${FACEBOOK_PAGES_QUERY}:${userId}`,
-      );
+      await this.cacheService.deleteKeysByTag(`${FACEBOOK_PAGES_QUERY}:${userId}`);
+
+      await this.cacheService.deleteKeysByTag(`channel:userId_${userId}`);
 
       // 3. Get channels by providerId (Facebook Page ID)
       const providerIds = pages.map((p) => String(p.id));
@@ -119,10 +119,10 @@ export class DisconnectPagesUseCase {
           };
         })
         .filter((p) => p !== null) as Array<{
-        id: string;
-        access_token: string;
-        channelId: string;
-      }>;
+          id: string;
+          access_token: string;
+          channelId: string;
+        }>;
 
       // 7. Batch unsubscribe webhooks (only for channels without other connections)
       if (pagesForUnsubscribe.length > 0) {

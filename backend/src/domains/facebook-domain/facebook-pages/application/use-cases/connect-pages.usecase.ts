@@ -36,7 +36,7 @@ export class ConnectPagesUseCase {
     private readonly accountUserRepo: Repository<AccountUser>,
     @Inject(ChannelSyncLogRepositoryToken)
     private readonly syncLogRepo: IChannelSyncLogRepository,
-  ) {}
+  ) { }
 
   /**
    * Kết nối (connect) danh sách pages do user chọn từ Facebook vào hệ thống nội bộ.
@@ -52,9 +52,9 @@ export class ConnectPagesUseCase {
   ): Promise<HttpResult> {
     try {
       // 1. Xóa cache pages theo user để đảm bảo dữ liệu sau khi connect được cập nhật
-      await this.cacheService.deleteKeysByTag(
-        `${FACEBOOK_PAGES_QUERY}:${userId}`,
-      );
+      await this.cacheService.deleteKeysByTag(`${FACEBOOK_PAGES_QUERY}:${userId}`);
+
+      await this.cacheService.deleteKeysByTag(`channel:userId_${userId}`);
 
       // 2. Kiểm tra đầu vào
       if (!pages?.length) {

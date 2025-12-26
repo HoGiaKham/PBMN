@@ -13,7 +13,7 @@ export class GetChannelByIdUseCase {
     @InjectRepository(Channel)
     private readonly channelRepo: Repository<Channel>,
     private readonly cacheService: CacheService,
-  ) {}
+  ) { }
 
   async execute(userId: string, channelId: string): Promise<Channel> {
     const cacheKey = `channel:userId_${userId}:channelId_${channelId}`;
@@ -37,7 +37,10 @@ export class GetChannelByIdUseCase {
 
         return channel;
       },
-      { ttlSeconds },
+      {
+        tags: [`channel:userId_${userId}`],
+        ttlSeconds
+      },
     );
   }
 }

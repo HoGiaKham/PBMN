@@ -2,24 +2,24 @@ import { HttpService } from "@nestjs/axios";
 import { Inject, Injectable, Logger } from "@nestjs/common";
 import { AxiosResponse } from "axios";
 import { Job } from "bullmq";
+import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
+import { ChannelSyncStatusEnum } from "src/domains/channels/application/shared/types/enums/channel-sync-status.enum";
 import { GetChannelByProviderIdUseCase } from "src/domains/channels/application/use-cases/get-channel-by-provider-id.usecase";
 import {
   ChannelSyncLogEntity,
   SyncLogStatus,
 } from "src/domains/channels/domain/entities/channel-sync-log.entity";
 import { IChannelSyncLogRepository } from "src/domains/channels/domain/repositories/channel-sync-log.repository.interface";
-import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
-import { ChannelSyncStatusEnum } from "src/domains/channels/application/shared/types/enums/channel-sync-status.enum";
 import { UpsertManyConversationsUseCase } from "src/domains/facebook-domain/facebook-conversations/application/use-cases/upsert-many-conversations.usecase";
 import { UpdateSyncStatusUseCase } from "src/domains/facebook-domain/facebook-pages/application/use-cases/update-sync-status.usecase";
 import { FacebookSyncProducer } from "src/interfaces/queue/producers/facebook-sync.producer";
+import { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import {
   FACEBOOK_CONVERSATION_FIELDS_BASE,
   FACEBOOK_GRAPH_API_URL,
 } from "src/shared/value-objects/facebook.constants";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { SyncPageJob } from "../../../interfaces/facebook-sync-jobs";
-import { ChannelSyncLogRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IJobHandler } from "../../../interfaces/job-handler.interface";
 
 // Maximum time (30s) a single sync iteration can run before being rescheduled
