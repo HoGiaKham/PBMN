@@ -116,20 +116,6 @@ export const ChatInputSection = memo(function ChatInputSection({
       {/* Conversation Tags Selector */}
       <ConversationTagsSelector />
 
-      {/* Blocked User Notification */}
-      {isBlocked && (
-        <div className="mb-3 px-4 py-2.5 bg-red-50 border border-red-200 rounded-lg flex items-center gap-2">
-          <div className="flex-1">
-            <p className="text-sm font-semibold text-red-700">
-              Người dùng đã bị chặn
-            </p>
-            <p className="text-xs text-red-600 mt-0.5">
-              Không thể gửi tin nhắn cho người dùng này
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* Textarea và File Preview */}
       <div className={`relative border border-b-0 border-line bg-white rounded-tl-lg ${isBlocked ? "opacity-60" : ""}`}>
         {/* Template Messages Navigation - Absolute positioned */}
