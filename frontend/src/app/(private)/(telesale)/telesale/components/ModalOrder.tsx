@@ -52,12 +52,19 @@ const ModalOrder = memo(({ task, isOpen, onClose, readOnly = false }: ModalOrder
     }
   }, [isOpen, task?.orderId, loadOrder])
 
-  // Lấy products từ flow của task - dùng trực tiếp ProductInFlow
-  const { getProductsByFlowId } = useTelesalesUserSettings()
+  // Lấy products và users từ flow của task
+  const { getProductsByFlowId, getUsersByFlowId } = useTelesalesUserSettings()
   const availableProductList = useMemo(() => {
     if (!task?.flowId) return []
     return getProductsByFlowId(task.flowId)
   }, [getProductsByFlowId, task?.flowId])
+
+  const availableUsersList = useMemo(() => {
+    if (!task?.flowId) return []
+    // Nếu task có groupUserId, chỉ lấy users trong group đó
+    // Nếu không có groupUserId, lấy tất cả users trong flow
+    return getUsersByFlowId(task.flowId, task.groupUserId)
+  }, [getUsersByFlowId, task?.flowId, task?.groupUserId])
 
   const title = task
     ? task.orderId
@@ -84,6 +91,7 @@ const ModalOrder = memo(({ task, isOpen, onClose, readOnly = false }: ModalOrder
         task={task}
         order={order || undefined}
         availableProducts={availableProductList}
+        availableUsers={availableUsersList}
         readOnly={isReadOnly}
         onCancel={onClose}
         onSuccess={(updatedOrder) => {

@@ -207,6 +207,12 @@ export interface Order extends IdentifiableEntity, TimestampedEntity {
     username: string
     fullName?: string
   } | null
+  assignedUserId?: string | null
+  assignedUser?: {
+    id: string
+    username: string
+    fullName?: string
+  } | null
 }
 
 export interface CreateOrderItemDto {

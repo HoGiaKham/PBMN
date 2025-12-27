@@ -8,7 +8,7 @@ import { PaymentMethod, PaymentMethodOptions } from "@/features/orders"
 import { memo } from "react"
 import { FormProvider } from "react-hook-form"
 import type { Order } from "@/features/orders"
-import type { TelesalesTask } from "@/features/telesales/types"
+import type { TelesalesTask, UserInGroup } from "@/features/telesales/types"
 import { CustomerInfoSection } from "./components/CustomerInfoSection"
 import { OrderStatusHeader } from "./components/OrderStatusHeader"
 import { ShippingConfigSection } from "./components/ShippingConfigSection"
@@ -27,6 +27,7 @@ interface TelesaleOrderFormProps {
   onCancel?: () => void
   availableProducts: ProductInFlow[]
   readOnly?: boolean
+  availableUsers?: UserInGroup[]
 }
 
 /**
@@ -39,6 +40,7 @@ function TelesaleOrderFormContent({
   readOnly,
   onSuccess,
   onCancel,
+  availableUsers,
   orderFormData,
 }: TelesaleOrderFormProps & { orderFormData: ReturnType<typeof useTelesaleOrderForm> }) {
   // Các hook con phải được gọi sau FormProvider
@@ -76,7 +78,13 @@ function TelesaleOrderFormContent({
     <div className="overflow-hidden">
       <div className="w-[90vw] overflow-y-hidden">
         <div className="flex flex-col gap-0">
-          <OrderStatusHeader order={order} onStatusUpdated={onSuccess} />
+          <OrderStatusHeader 
+            order={order} 
+            onStatusUpdated={onSuccess}
+            updateField={updateField}
+            disabled={isFormDisabled}
+            users={availableUsers || []}
+          />
 
           <div className="bg-white flex-1 min-h-[75vh] h-[75vh] max-h-[75vh] grid grid-cols-[2fr_3fr] gap-0">
             <div className="h-full flex flex-col overflow-hidden">
@@ -228,7 +236,7 @@ function TelesaleOrderFormContent({
  * Order form cho telesales
  */
 const TelesaleOrderForm = memo(
-  ({ task, order, onSuccess, onCancel, availableProducts, readOnly = false }: TelesaleOrderFormProps) => {
+  ({ task, order, onSuccess, onCancel, availableProducts, readOnly = false, availableUsers }: TelesaleOrderFormProps) => {
     // Chỉ gọi hook 1 lần ở đây để đảm bảo 1 form instance duy nhất
     const orderFormData = useTelesaleOrderForm({
       task,
@@ -250,6 +258,7 @@ const TelesaleOrderForm = memo(
           readOnly={readOnly}
           onSuccess={onSuccess}
           onCancel={onCancel}
+          availableUsers={availableUsers}
           orderFormData={orderFormData}
         />
       </FormProvider>

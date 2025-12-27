@@ -73,6 +73,14 @@ export class CreateOrUpdateOrderDto {
   @IsOptional()
   channelId?: string;
 
+  /**
+   * ID của user được gán đơn hàng (assigned user)
+   */
+  @IsString()
+  @IsOptional()
+  @IsUUID7()
+  assignedUserId?: string;
+
   // Shipping address
   @IsString()
   @IsOptional()

@@ -121,6 +121,7 @@ export interface TelesalesTaskOrder {
   paymentMethod?: PaymentMethod
   notes?: string
   customerNote?: string
+  assignedUserId?: string | null
 }
 
 /**

@@ -1,9 +1,7 @@
 import { httpRequest } from "@/lib/server"
 import type { HttpResult } from "@/lib/shared/types"
 import type { UpsertProductAttributeDto } from "../dto/upsert-product-attribute.dto"
-import type {
-  ProductAttribute
-} from "../types/product-variant.types"
+import type { ProductAttribute } from "../types/product-variant.types"
 
 /**
  * Lấy danh sách attributes của product

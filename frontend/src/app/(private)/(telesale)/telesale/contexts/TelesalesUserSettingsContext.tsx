@@ -13,7 +13,7 @@ interface TelesalesUserSettingsContextValue {
   userSettings: TelesalesUserSettings | undefined
   isLoading: boolean
   getProductsByFlowId: (flowId: string | null | undefined) => ProductInFlow[]
-  getUsersByFlowId: (flowId: string | null | undefined) => UserInGroup[]
+  getUsersByFlowId: (flowId: string | null | undefined, groupId?: string | null | undefined) => UserInGroup[]
   getGroupsByFlowId: (flowId: string | null | undefined) => GroupWithUsers[]
 }
 
@@ -62,7 +62,7 @@ export function TelesalesUserSettingsProvider({
 
   const getUsersByFlowId = useMemo(
     () =>
-      (flowId: string | null | undefined): UserInGroup[] => {
+      (flowId: string | null | undefined, groupId?: string | null | undefined): UserInGroup[] => {
         if (!flowId || !userSettings?.flows) {
           return []
         }
@@ -72,7 +72,16 @@ export function TelesalesUserSettingsProvider({
           return []
         }
 
-        // Lấy tất cả users từ các groups trong flow (loại bỏ duplicate)
+        // Nếu có groupId, chỉ lấy users trong group đó
+        if (groupId) {
+          const group = flow.groups.find((g) => g.groupId === groupId)
+          if (!group) {
+            return []
+          }
+          return group.users || []
+        }
+
+        // Nếu không có groupId, lấy tất cả users từ các groups trong flow (loại bỏ duplicate)
         const userMap = new Map<string, UserInGroup>()
         flow.groups.forEach((group) => {
           group.users.forEach((user) => {

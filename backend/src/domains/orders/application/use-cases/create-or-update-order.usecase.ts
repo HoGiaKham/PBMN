@@ -157,7 +157,7 @@ export class CreateOrUpdateOrderUseCase {
       );
 
       // Prepare customer data
-      const { customerId: finalCustomerId, updateData } =
+      const { customerId: finalCustomerId, updateData, isOldCustomer } =
         await this.prepareCustomerData(manager, dto, task, shippingDestination);
 
       // Update customer nếu có updateData
@@ -203,6 +203,8 @@ export class CreateOrUpdateOrderUseCase {
           notes: dto.notes,
           customerNote: dto.customerNote,
           createdBy: userId,
+          assignedUserId: dto.assignedUserId || null,
+          isOldCustomer: isOldCustomer,
           needCheck: true,
           sourceOrderCode: sourceOrderCode,
         }),
@@ -309,6 +311,8 @@ export class CreateOrUpdateOrderUseCase {
         .addSelect(["creator.id", "creator.fullName"])
         .leftJoin("order.updater", "updater")
         .addSelect(["updater.id", "updater.fullName"])
+        .leftJoin("order.assignedUser", "assignedUser")
+        .addSelect(["assignedUser.id", "assignedUser.fullName"])
         .leftJoinAndSelect("order.currentShipment", "currentShipment")
         .where("order.id = :id", { id: order.id })
         .getOne();
@@ -358,6 +362,8 @@ export class CreateOrUpdateOrderUseCase {
         .addSelect(["creator.id", "creator.fullName"])
         .leftJoin("order.updater", "updater")
         .addSelect(["updater.id", "updater.fullName"])
+        .leftJoin("order.assignedUser", "assignedUser")
+        .addSelect(["assignedUser.id", "assignedUser.fullName"])
         .where("order.id = :id", { id: dto.orderId })
         .getOne();
 
@@ -438,6 +444,8 @@ export class CreateOrUpdateOrderUseCase {
       if (dto.notes !== undefined) orderUpdates.notes = dto.notes;
       if (dto.customerNote !== undefined)
         orderUpdates.customerNote = dto.customerNote;
+      if (dto.assignedUserId !== undefined)
+        orderUpdates.assignedUserId = dto.assignedUserId || null;
 
       const totalWeight = calculateTotalWeight(dto.items) || 0;
       if (totalWeight !== undefined) {
@@ -1015,10 +1023,12 @@ export class CreateOrUpdateOrderUseCase {
   ): Promise<{
     customerId: string | null;
     updateData: Partial<CustomerEntity> | null;
+    isOldCustomer: boolean;
   }> {
     const customerRepo = manager.getRepository(CustomerEntity);
     let finalCustomerId: string | null = null;
     let updateData: Partial<CustomerEntity> | null = null;
+    let isOldCustomer = false;
 
     if (dto.customerId) {
       const existingCustomer = await customerRepo.findOne({
@@ -1028,6 +1038,8 @@ export class CreateOrUpdateOrderUseCase {
       if (existingCustomer) {
         finalCustomerId = dto.customerId;
         updateData = {};
+        // Customer đã tồn tại trong database → khách cũ
+        isOldCustomer = true;
 
         if (dto.customerName && dto.customerName !== existingCustomer.name) {
           updateData.name = dto.customerName;
@@ -1176,8 +1188,10 @@ export class CreateOrUpdateOrderUseCase {
       );
 
       finalCustomerId = newCustomer.id;
+      // Customer mới được tạo → khách mới
+      isOldCustomer = false;
     }
 
-    return { customerId: finalCustomerId, updateData };
+    return { customerId: finalCustomerId, updateData, isOldCustomer };
   }
 }

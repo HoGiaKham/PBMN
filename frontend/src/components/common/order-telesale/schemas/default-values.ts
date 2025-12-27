@@ -70,6 +70,7 @@ function buildDefaultValuesFromOrder(order: Order): OrderFormSchema {
 		pickProviderWardId: "",
 		notes: order.notes || "",
 		customerNote: order.customerNote || "",
+		assignedUserId: order.assignedUserId || null,
 	}
 }
 
@@ -128,6 +129,7 @@ function buildDefaultValuesFromTask(
 		pickProviderWardId: "",
 		notes: task?.order?.notes || "",
 		customerNote: task?.order?.customerNote || "",
+		assignedUserId: task?.order?.assignedUserId || null,
 	}
 }
 
@@ -175,6 +177,7 @@ function getEmptyDefaultValues(propCustomerId?: string | null): OrderFormSchema 
 		pickProviderWardId: "",
 		notes: "",
 		customerNote: "",
+		assignedUserId: null,
 	}
 }
 

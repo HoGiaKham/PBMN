@@ -1,7 +1,6 @@
 export * from "./types/order.types"
 export * from "./types/service.types"
 export * from "./types/dashboard.types"
-export * from "./types/order-form.types"
 export * from "./types/order-service.types"
 export {
   getAllOrders,

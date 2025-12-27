@@ -116,6 +116,9 @@ export const orderFormSchema = z.object({
   // Notes
   notes: z.string().default(""),
   customerNote: z.string().default(""),
+
+  // Assigned User
+  assignedUserId: z.string().nullable().optional(),
 })
 
 export type OrderFormSchema = z.infer<typeof orderFormSchema>

@@ -759,6 +759,7 @@ export default function TaskActivityTab() {
               }}
               getLabel={(s) => s.label}
               getValue={(s) => s.id}
+              label="Trạng thái bắt đầu"
               placeholder="Lọc theo trạng thái bắt đầu..."
               className="w-full"
               buttonClassName="w-full h-8 px-2 text-xs border border-gray-300 rounded flex items-center justify-between bg-white"

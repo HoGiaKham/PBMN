@@ -22,6 +22,11 @@ import {
   TelesalesTaskStatisticRequestDto,
   TelesalesTaskStatisticResponseDto,
 } from "../../application/dto/telesales-task-statistic.dto";
+import { GetTaskPerformanceUseCase } from "../../application/use-cases/get-task-performance.usecase";
+import {
+  TaskPerformanceRequestDto,
+  TaskPerformanceResponseDto,
+} from "../../application/dto/task-performance.dto";
 import { GetDashboardDataUseCase } from "../../application/use-cases/get-dashboard-data.usecase";
 import { GetAdSpendUsersReportUseCase } from "../../application/use-cases/get-ad-spend-users-report.usecase";
 import { GetAdSpendChannelsReportUseCase } from "../../application/use-cases/get-ad-spend-channels-report.usecase";
@@ -41,6 +46,7 @@ export class ReportController {
     private readonly getGroupsUseCase: GetGroupsUseCase,
     private readonly getChannelsUseCase: GetChannelsUseCase,
     private readonly getTelesalesTaskStatisticUseCase: GetTelesalesTaskStatisticUseCase,
+    private readonly getTaskPerformanceUseCase: GetTaskPerformanceUseCase,
   ) {}
 
   /**
@@ -145,5 +151,16 @@ export class ReportController {
     @Body() body: TelesalesTaskStatisticRequestDto,
   ): Promise<TelesalesTaskStatisticResponseDto> {
     return this.getTelesalesTaskStatisticUseCase.execute(body);
+  }
+
+  /**
+   * Lấy báo cáo hiệu suất task theo user
+   * POST /report/task-performance
+   */
+  @Post("task-performance")
+  async getTaskPerformance(
+    @Body() body: TaskPerformanceRequestDto,
+  ): Promise<TaskPerformanceResponseDto> {
+    return this.getTaskPerformanceUseCase.execute(body);
   }
 }

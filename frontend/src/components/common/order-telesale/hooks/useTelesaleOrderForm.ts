@@ -299,6 +299,7 @@ export function useTelesaleOrderForm({
         paymentMethod: formValues.paymentMethod,
         notes: formValues.notes?.trim() || "",
         customerNote: formValues.customerNote?.trim() || "",
+        assignedUserId: formValues.assignedUserId || null,
         pickName: formValues.pickName || shipmentPick?.name || "",
         pickPhone: formValues.pickPhone || shipmentPick?.phone || "",
         pickAddress: formValues.pickAddress || shipmentPick?.address || "",
