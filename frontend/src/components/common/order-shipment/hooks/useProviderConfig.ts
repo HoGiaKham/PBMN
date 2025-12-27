@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query"
 import { fetchProviderConfig } from "@/features/integration-config"
 import type { IntegrationConfig } from "@/features/integration-config"
+import { PROVIDER_CONFIG_KEY } from "@/lib/constants/query-key"
 
 /**
  * Provider config structure từ backend gateway
@@ -32,7 +33,7 @@ export interface ProviderConfigData {
  */
 export function useProviderConfig(config: IntegrationConfig | null) {
   const { data, isLoading, error } = useQuery({
-    queryKey: ["provider-config", config?.id, config?.provider],
+    queryKey: [PROVIDER_CONFIG_KEY, config?.id, config?.provider],
     queryFn: async () => {
       if (!config) return null
 

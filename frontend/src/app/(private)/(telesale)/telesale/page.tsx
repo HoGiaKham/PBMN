@@ -2,9 +2,12 @@
 
 import { EmptyState } from "@/components/common/CommonStates"
 import type { TelesalesTask } from "@/features/telesales/types"
-import { useCallback, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { LuLoader } from "react-icons/lu"
-import { MdAdd } from "react-icons/md"
+import { MdAdd, MdDelete } from "react-icons/md"
+import { deleteTelesalesTasks } from "@/features/telesales/services/telesales-task.service"
+import { showToast } from "@/components/common/ToastMessage"
+import { useQueryClient } from "@tanstack/react-query"
 import ModalCustomer from "./components/ModalCustomer"
 import ModalNote from "./components/ModalNote"
 import ModalOrder from "./components/ModalOrder"
@@ -30,6 +33,7 @@ function TelesalePageContent() {
     filters,
     setFilters,
     hasMore,
+    total,
     isLoadingMore,
     loadMore,
   } = useTelesalesTasks()
@@ -44,12 +48,50 @@ function TelesalePageContent() {
     closeCreateTaskModal,
   } = useTelesalesModals()
 
-  const [, setSelectedTaskIds] = useState<string[]>([])
+  const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
+  const [isDeleting, setIsDeleting] = useState(false)
+  const queryClient = useQueryClient()
+
+  const disabled = useMemo(() => {
+    return !hasMore || isLoadingMore || isLoading
+  }, [hasMore, isLoading, isLoadingMore])
 
   const handleCreateTaskSuccess = useCallback(() => {
     // Refresh data sau khi tạo task thành công
     refresh()
   }, [refresh])
+
+  const handleDeleteTasks = useCallback(async () => {
+    if (selectedTaskIds.length === 0) return
+
+    const confirmed = window.confirm(
+      `Bạn có chắc chắn muốn xóa ${selectedTaskIds.length} task${selectedTaskIds.length > 1 ? "s" : ""} đã chọn?`,
+    )
+    if (!confirmed) return
+
+    setIsDeleting(true)
+    try {
+      const result = await deleteTelesalesTasks(selectedTaskIds)
+      showToast({
+        type: "SUCCESS",
+        status: "success",
+        title: result.message || "Xóa thành công",
+      })
+      setSelectedTaskIds([])
+      refresh()
+      queryClient.invalidateQueries({ queryKey: ["telesales-tasks"] })
+      queryClient.invalidateQueries({ queryKey: ["telesales-task-statistics"] })
+    } catch (error: any) {
+      showToast({
+        type: "ERROR",
+        status: "failed",
+        title: "Xóa thất bại",
+        content: error?.message || "Vui lòng thử lại sau",
+      })
+    } finally {
+      setIsDeleting(false)
+    }
+  }, [selectedTaskIds, refresh, queryClient])
 
   const handleTaskUpdated = useCallback(
     (updatedTask: TelesalesTask) => {
@@ -97,10 +139,11 @@ function TelesalePageContent() {
         <div className="h-full px-4 flex items-center justify-between">
           {/* Left side: Status info */}
           <div className="flex items-center gap-4">
+
             {/* Load More Button */}
             <button
               onClick={loadMore}
-              disabled={!hasMore || isLoadingMore || isLoading}
+              disabled={disabled}
               className="outline-none flex items-center gap-1.5 px-3 py-2 border border-line bg-white text-slate-800 rounded-df transition-colors font-semibold shadow-sm text-[0.8rem]"
             >
               {isLoadingMore ? (
@@ -122,7 +165,7 @@ function TelesalePageContent() {
             ) : (
               tasks.length > 0 && (
                 <div className="text-[0.75rem] text-slate-600 font-medium">
-                  Đang hiển thị {tasks.length} kết quả
+                  Đang hiển thị {tasks.length} kết quả trong {total} kết quả
                 </div>
               )
             )}
@@ -130,6 +173,26 @@ function TelesalePageContent() {
 
           {/* Right side: Actions */}
           <div className="flex items-center gap-3">
+            {/* Delete Button - chỉ hiện khi có task được chọn */}
+            {selectedTaskIds.length > 0 && (
+              <button
+                onClick={handleDeleteTasks}
+                disabled={isDeleting || isLoading}
+                className="outline-none flex items-center gap-1.5 px-3 py-2 border border-red-300 bg-red-50 text-red-700 rounded-df transition-colors font-semibold shadow-sm text-[0.8rem] hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isDeleting ? (
+                  <>
+                    <span className="w-3 h-3 border-2 border-red-400 border-t-transparent rounded-full animate-spin" />
+                    <span>Đang xóa...</span>
+                  </>
+                ) : (
+                  <>
+                    <MdDelete size={18} />
+                    <span>Xóa ({selectedTaskIds.length})</span>
+                  </>
+                )}
+              </button>
+            )}
             {/* Recent Activities Button */}
             <RecentActivitiesButton />
             <button

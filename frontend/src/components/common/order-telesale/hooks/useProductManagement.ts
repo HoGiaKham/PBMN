@@ -1,18 +1,16 @@
 "use client"
 
 import { useCallback, useMemo } from "react"
-import { useFieldArray } from "react-hook-form"
-import type { ArrayPath, Control, FieldValues } from "react-hook-form"
+import { useFieldArray, useWatch, useFormContext } from "react-hook-form"
+import type { Control } from "react-hook-form"
 import type { OrderFormSchema } from "../schemas/order-form.schema"
-import type { Product } from "../types"
+import type { ProductInFlow } from "../types"
 
-interface UseOrderItemManagementOptions<T extends FieldValues = OrderFormSchema> {
-  /** React Hook Form control */
-  control: Control<T>
-  /** Field name cho items array */
-  name: ArrayPath<T>
-  /** Current order items values từ form */
-  items: OrderFormSchema["items"]
+interface UseOrderItemManagementOptions {
+  /** React Hook Form control - PHẢI truyền từ form instance */
+  control: Control<OrderFormSchema>
+  /** Field name cho items array - mặc định là "items" */
+  name?: "items"
 }
 
 /**
@@ -20,15 +18,17 @@ interface UseOrderItemManagementOptions<T extends FieldValues = OrderFormSchema>
  * OrderItem là item trong đơn hàng, có thể được tạo từ Product hoặc nhập tay
  * Xử lý add, remove, update order item, chọn Product và tính toán subtotal
  */
-export function useOrderItemManagement<T extends FieldValues = OrderFormSchema>({
+export function useOrderItemManagement({
   control,
-  name,
-  items,
-}: UseOrderItemManagementOptions<T>) {
-  // Field array cho order items
-  const { fields, append, remove, update } = useFieldArray({
+  name = "items",
+}: UseOrderItemManagementOptions) {
+  // Lấy setValue và getValues từ form context để update/read form state
+  const { setValue, getValues } = useFormContext<OrderFormSchema>()
+
+  // Field array cho order items - sử dụng control được truyền vào
+  const { fields, append, remove } = useFieldArray({
     control,
-    name,
+    name: "items",
   })
 
   // Add new order item (empty, chưa chọn product)
@@ -39,6 +39,7 @@ export function useOrderItemManagement<T extends FieldValues = OrderFormSchema>(
           ? crypto.randomUUID()
           : Date.now().toString(),
       productId: "",
+      variantId: "",
       title: "",
       subtitle: "",
       quantity: 1,
@@ -60,78 +61,113 @@ export function useOrderItemManagement<T extends FieldValues = OrderFormSchema>(
   // Update order item field (quantity, price, isGift, etc.)
   const updateOrderItem = useCallback(
     (index: number, field: keyof OrderFormSchema["items"][number], value: any) => {
-      const currentItem = items[index]
+      // Dùng getValues để đọc giá trị hiện tại, không watch
+      const currentItem = getValues(`items.${index}` as any)
       if (!currentItem) return
 
-      const updatedItem = { ...currentItem }
+      let finalValue = value
       if (field === "quantity") {
-        updatedItem.quantity = Number(value) > 0 ? Number(value) : 1
+        finalValue = Number(value) > 0 ? Number(value) : 1
       } else if (field === "price") {
-        updatedItem.price = Number(value) >= 0 ? Number(value) : 0
+        finalValue = Number(value) >= 0 ? Number(value) : 0
       } else if (field === "isGift") {
-        updatedItem.isGift = Boolean(value)
-      } else {
-        ;(updatedItem as any)[field] = value
+        finalValue = Boolean(value)
       }
 
-      update(index, updatedItem as any)
+      setValue(`items.${index}.${field}` as any, finalValue, {
+        shouldValidate: true,
+        shouldDirty: true,
+      })
     },
-    [items, update],
+    [getValues, setValue],
   )
 
   // Handle Product selection - chọn Product và load giá mặc định vào OrderItem
   const selectProduct = useCallback(
-    (index: number, product: Product | null) => {
-      const currentItem = items[index]
-      if (!currentItem) return
+    (index: number, product: ProductInFlow | null) => {
+      // Dùng getValues để đọc giá trị hiện tại, không watch
+      const currentItem = getValues(`items.${index}` as any)
 
       if (!product) {
-        // Clear product selection (giữ lại các field khác)
-        update(index, {
-          ...currentItem,
-          productId: "",
-          title: "",
-          subtitle: "",
-          price: 0,
-        } as any)
-      } else {
-        // Chọn Product và load giá mặc định vào OrderItem
-        // User có thể edit giá sau đó
-        update(index, {
-          ...currentItem,
-          productId: product.id,
-          title: product.name,
-          subtitle: product.category?.name ?? "",
-          price: product.price ?? currentItem.price, // Load giá từ Product, nhưng có thể edit sau
-          // Copy dimensions từ product
-          weight: product.weight ?? undefined,
-          length: product.length ?? undefined,
-          width: product.width ?? undefined,
-          height: product.height ?? undefined,
-        } as any)
+        // Clear product
+        if (currentItem) {
+          setValue(`items.${index}.productId` as any, "", {
+            shouldValidate: true,
+            shouldDirty: true,
+          })
+          setValue(`items.${index}.variantId` as any, "", {
+            shouldValidate: true,
+            shouldDirty: true,
+          })
+          setValue(`items.${index}.title` as any, "", {
+            shouldValidate: true,
+            shouldDirty: true,
+          })
+          setValue(`items.${index}.subtitle` as any, "", {
+            shouldValidate: true,
+            shouldDirty: true,
+          })
+          setValue(`items.${index}.price` as any, 0, {
+            shouldValidate: true,
+            shouldDirty: true,
+          })
+        }
+        return
+      }
+
+      if (!currentItem) return
+
+      // Update product fields bằng setValue
+      setValue(`items.${index}.productId` as any, product.productId, {
+        shouldValidate: true,
+        shouldDirty: true,
+      })
+      setValue(`items.${index}.variantId` as any, "", {
+        shouldValidate: true,
+        shouldDirty: true,
+      })
+      setValue(`items.${index}.title` as any, product.productName || "", {
+        shouldValidate: true,
+        shouldDirty: true,
+      })
+      setValue(`items.${index}.subtitle` as any, product.categoryName ?? "", {
+        shouldValidate: true,
+        shouldDirty: true,
+      })
+      if (product.price !== undefined && product.price !== null) {
+        setValue(`items.${index}.price` as any, product.price, {
+          shouldValidate: true,
+          shouldDirty: true,
+        })
       }
     },
-    [items, update],
+    [getValues, setValue],
   )
 
-  // Calculate subtotal (excluding gift items)
-  const subtotal = useMemo(() => {
-    return items.reduce((sum, item) => {
-      if (item.isGift) return sum
-      return sum + Number(item.quantity) * Number(item.price)
-    }, 0)
-  }, [items])
+  // Handle Variant selection - chọn Variant và load giá từ variant
+  const selectVariant = useCallback(
+    (index: number, variantId: string | null) => {
+      // Dùng getValues để đọc giá trị hiện tại, không watch
+      const currentItem = getValues(`items.${index}` as any)
+      if (!currentItem) return
+
+      setValue(`items.${index}.variantId` as any, variantId || "", {
+        shouldValidate: true,
+        shouldDirty: true,
+      })
+    },
+    [getValues, setValue],
+  )
 
   return {
-    // Field array fields
-    itemFields: fields,
+    // Field array fields - cast type để match với interface
+    itemFields: fields as any,
     // Handlers
     addOrderItem,
     removeOrderItem,
     updateOrderItem,
     selectProduct,
-    // Calculations
-    subtotal,
+    selectVariant,
   }
 }
 

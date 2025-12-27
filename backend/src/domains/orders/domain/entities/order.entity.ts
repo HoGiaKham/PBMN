@@ -317,6 +317,15 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @Column({ type: "text", nullable: true, name: "cancel_reason" })
   cancelReason?: string; // Lý do hủy
 
+  /**
+   * Đánh dấu khách hàng là khách cũ hay khách mới
+   * true: khách hàng đã tồn tại trong database trước khi tạo đơn
+   * false: khách hàng mới được tạo khi tạo đơn này
+   * Chỉ được set khi tạo đơn, không thay đổi khi update
+   */
+  @Column({ type: "boolean", default: false, name: "is_old_customer" })
+  isOldCustomer: boolean;
+
   // ============ USER TRACKING ============
   @Column({ type: "uuid", nullable: true, name: "created_by" })
   createdBy?: string | null;
@@ -331,6 +340,17 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "updated_by" })
   updater?: User;
+
+  /**
+   * ID của user được gán đơn hàng (assigned user)
+   * Dùng để gán đơn hàng cho nhân viên xử lý
+   */
+  @Column({ type: "uuid", nullable: true, name: "assigned_user_id" })
+  assignedUserId?: string | null;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "assigned_user_id" })
+  assignedUser?: User | null;
 
   @Column({ type: "jsonb", nullable: true, name: "import_metadata" })
   importMetadata?: Record<string, any> | null;

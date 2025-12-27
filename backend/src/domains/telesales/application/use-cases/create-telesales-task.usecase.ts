@@ -6,14 +6,10 @@ import {
 import { InjectDataSource } from "@nestjs/typeorm";
 import {
   PhoneNumberVariants,
-  buildPhoneVariantsFromList,
-  ensurePhoneNumberVariants,
+  buildPhoneVariantsFromList
 } from "src/common/helper/handle-phone-number.helper";
+import { FindUserOwnerChannelUseCase } from "src/domains/channels/application/use-cases/find-user-owner-channel.usecase";
 import { TelesalesActivityType, TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
-import {
-  TelesalesTaskLogMessage,
-  formatLogMessage,
-} from "../shared/constants/telesales-task-log-messages.constants";
 import { DataSource, In } from "typeorm";
 import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment.entity";
@@ -23,11 +19,13 @@ import { User } from "../../../users/domain/entities/user.entity";
 import { TelesalesTaskLogEntity } from "../../domain/entities/telesales-task-log.entity";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { CreateTelesalesTaskDto } from "../dto/create-telesales-task.dto";
+import { TelesalesTaskLogMessage } from "../shared/constants/telesales-task-log-messages.constants";
 import { DetermineInitialStatusUseCase } from "./determine-initial-status.usecase";
 import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-robin.usecase";
 import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
-import { FindUserOwnerChannelUseCase } from "src/domains/channels/application/use-cases/find-user-owner-channel.usecase";
 import { TelesalesFlowDataEntity } from "src/domains/telesales-flow-data/domain/entities/telesales-flow-data.entity";
+import { FindFlowByChannelIdUseCase } from "src/domains/telesale-flow/application/use-cases/find-flow-by-channel-id.usecase";
+import { ApproveStatus } from "src/shared/enums/telesales.enums";
 
 @Injectable()
 export class CreateTelesalesTaskUseCase {
@@ -38,6 +36,7 @@ export class CreateTelesalesTaskUseCase {
     private readonly determineInitialStatus: DetermineInitialStatusUseCase,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
     private readonly findUserOwnerChannel: FindUserOwnerChannelUseCase,
+    private readonly findFlowByChannelId: FindFlowByChannelIdUseCase,
   ) { }
 
   /**
@@ -50,36 +49,84 @@ export class CreateTelesalesTaskUseCase {
     return this.dataSource.transaction(async (manager) => {
       const taskRepo = manager.getRepository(TelesalesTaskEntity);
       const flowRepo = manager.getRepository(TelesalesFlowAssignmentEntity);
-      const flowDataRepo = manager.getRepository(TelesalesFlowDataEntity);
       const flowGroupRepo = manager.getRepository(TelesalesFlowAssignmentGroupEntity);
       const groupRepo = manager.getRepository(UserGroupEntity);
       const groupMemberRepo = manager.getRepository(UserGroupMemberEntity);
       const userRepo = manager.getRepository(User);
       const logRepo = manager.getRepository(TelesalesTaskLogEntity);
+      const flowDataRepo = manager.getRepository(TelesalesFlowDataEntity);
 
-      // Validate flowId nếu có
+      // Lấy flow từ sourceType và channelId/sourceId
       let flow: TelesalesFlowAssignmentEntity | null = null;
       let finalAssignedUserId: string | null = dto.assignedUserId || null;
       let finalGroupUserId: string | null = dto.groupUserId || null;
       let statusId: string | undefined = dto.statusId;
       let finalAdsUserId: string | undefined = dto.adsUserId;
+      let finalFlowId: string | undefined = undefined;
 
-      if (dto.flowId) {
+      // Lấy flow từ channelId hoặc sourceId dựa trên sourceType
+      if (dto.sourceType === TelesalesTaskSourceType.FACEBOOK_PAGE && dto.channelId) {
+        // Facebook Page: lấy flow từ channelId
+        flow = await this.findFlowByChannelId.execute(dto.channelId);
+        if (!flow) {
+          throw new NotFoundException(
+            `Không tìm thấy flow active cho channelId ${dto.channelId}`,
+          );
+        }
+        finalFlowId = flow.id;
+      } else if (
+        (dto.sourceType === TelesalesTaskSourceType.HOTLINE ||
+          dto.sourceType === TelesalesTaskSourceType.LADI_PAGE) &&
+        dto.sourceId
+      ) {
+        // Hotline/Ladi Page: lấy flow từ sourceId (TelesalesFlowDataEntity)
+        const flowData = await flowDataRepo.findOne({
+          where: {
+            id: dto.sourceId,
+            isActive: true,
+            approveStatus: ApproveStatus.APPROVED,
+          },
+        });
+
+        if (!flowData) {
+          throw new NotFoundException(
+            `Không tìm thấy flow data active và approved với id ${dto.sourceId}`,
+          );
+        }
+
+        if (!flowData.flowId) {
+          throw new BadRequestException(
+            `Flow data ${dto.sourceId} chưa được gán vào flow nào`,
+          );
+        }
+
+        // Load flow và validate isActive
         flow = await flowRepo.findOne({
-          where: { id: dto.flowId, isActive: true },
+          where: { id: flowData.flowId, isActive: true },
           relations: ["groups", "groups.group"],
         });
 
         if (!flow) {
           throw new NotFoundException(
-            `Flow với id ${dto.flowId} không tồn tại hoặc không active`,
+            `Flow với id ${flowData.flowId} không tồn tại hoặc không active`,
           );
         }
 
+        finalFlowId = flow.id;
+      }
+
+      // Validate flow tồn tại và active (nếu có sourceType)
+      if (dto.sourceType && !flow) {
+        throw new BadRequestException(
+          `Không thể xác định flow từ sourceType ${dto.sourceType}. Vui lòng cung cấp channelId hoặc sourceId hợp lệ.`,
+        );
+      }
+
+      if (flow) {
         // Nếu không có assignedUserId, sử dụng resolveUserPool để tự động assign
-        if (!finalAssignedUserId) {
+        if (!finalAssignedUserId && finalFlowId) {
           const userPool = await this.resolveUserPool.execute({
-            flowId: dto.flowId,
+            flowId: finalFlowId,
             isExistingCustomer: dto.isOldCustomer ?? false,
             existingGroupUserId: finalGroupUserId || null,
           });
@@ -89,6 +136,8 @@ export class CreateTelesalesTaskUseCase {
               "Không có user nào trong pool để assign task. Vui lòng chọn user cụ thể.",
             );
           }
+
+          flow = userPool.flow;
 
           // Chọn user theo round robin
           const selectedUser = await this.findNextUserForRoundRobin.execute({
@@ -129,26 +178,28 @@ export class CreateTelesalesTaskUseCase {
         } else {
           // Nếu có assignedUserId, validate như cũ
           // Validate groupUserId có thuộc flow này không
-          if (finalGroupUserId) {
+          if (finalGroupUserId && finalFlowId) {
             const flowGroup = await flowGroupRepo.findOne({
-              where: { flowId: dto.flowId, groupId: finalGroupUserId },
+              where: { flowId: finalFlowId, groupId: finalGroupUserId },
             });
 
             if (!flowGroup) {
               throw new BadRequestException(
-                `Group ${finalGroupUserId} không thuộc flow ${dto.flowId}`,
+                `Group ${finalGroupUserId} không thuộc flow ${finalFlowId}`,
               );
             }
 
             // Validate user có thuộc group này không
-            const userMembership = await groupMemberRepo.findOne({
-              where: { userId: finalAssignedUserId, groupId: finalGroupUserId },
-            });
+            if (finalAssignedUserId) {
+              const userMembership = await groupMemberRepo.findOne({
+                where: { userId: finalAssignedUserId, groupId: finalGroupUserId },
+              });
 
-            if (!userMembership) {
-              throw new BadRequestException(
-                `User ${finalAssignedUserId} không thuộc group ${finalGroupUserId}`,
-              );
+              if (!userMembership) {
+                throw new BadRequestException(
+                  `User ${finalAssignedUserId} không thuộc group ${finalGroupUserId}`,
+                );
+              }
             }
           }
 
@@ -190,36 +241,31 @@ export class CreateTelesalesTaskUseCase {
         }
       }
 
-      // Tìm ads user từ channelId nếu có channelId và chưa có adsUserId
-      // Có thể tìm ngay cả khi không có flowId
+      // Tìm ads user từ channelId hoặc sourceId nếu chưa có adsUserId
       if (!finalAdsUserId) {
         if (dto.channelId) {
+          // Facebook Page: lấy từ channel
           const adsUser = await this.findUserOwnerChannel.execute(dto.channelId);
           finalAdsUserId = adsUser?.id;
-        } else if ((
-          dto.sourceType === TelesalesTaskSourceType.HOTLINE
-          || dto.sourceType === TelesalesTaskSourceType.LADI_PAGE
-        ) && dto.metadata?.sourceId
+        } else if (
+          (dto.sourceType === TelesalesTaskSourceType.HOTLINE ||
+            dto.sourceType === TelesalesTaskSourceType.LADI_PAGE) &&
+          dto.sourceId
         ) {
-          const adsUser = await flowDataRepo.findOne({
+          // Hotline/Ladi Page: lấy từ flow data
+          const flowData = await flowDataRepo.findOne({
             select: ["userId"],
             where: {
-              id: dto.metadata?.sourceId,
+              id: dto.sourceId,
             },
           });
-          finalAdsUserId = adsUser?.userId;
+          finalAdsUserId = flowData?.userId;
         }
       }
 
       // PhoneNumberVariants đã là array format
-      let phonesArray: PhoneNumberVariants = [];
+      const phonesArray: PhoneNumberVariants = buildPhoneVariantsFromList([dto.phone]);
 
-      if (dto.phones) {
-        phonesArray = ensurePhoneNumberVariants(dto.phones);
-      } else if (dto.phone) {
-        // Tạo từ single phone
-        phonesArray = buildPhoneVariantsFromList([dto.phone]);
-      }
 
       // Lấy thông tin user để thêm vào note nếu có
       let userInfo: { fullName?: string; username?: string } | null = null;
@@ -251,73 +297,48 @@ export class CreateTelesalesTaskUseCase {
           ]
           : [];
 
-      // Loại bỏ field 'note' khỏi dto vì nó không phải field của entity
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const { note: _note, ...taskData } = dto;
-
+      // Tạo task với các field được khai báo rõ ràng
       const task = await taskRepo.save(
         taskRepo.create({
-          ...taskData,
+          phone: dto.phone,
+          phones: phonesArray.length > 0 ? phonesArray : undefined,
+          customerName: dto.customerName || undefined,
+          customerId: dto.customerId || undefined,
           assignedUserId: finalAssignedUserId,
+          assignedByUserId: dto.assignedByUserId || undefined,
           groupUserId: finalGroupUserId || undefined,
-          statusId,
+          flowId: finalFlowId || undefined,
           adsUserId: finalAdsUserId || undefined,
+          isOldCustomer: dto.isOldCustomer || undefined,
+          statusId: statusId || undefined,
+          sourceType: dto.sourceType || undefined,
           isPendingInteraction: true,
           isComplete: false,
           notes,
-          phones: phonesArray.length > 0 ? phonesArray : undefined,
           updatedBy: userId,
-          sourceType: dto.sourceType,
           metadata: {
-            ...dto.metadata,
-            channelId: dto.channelId || dto.metadata?.channelId || "",
-            providerId: dto.providerId || dto.metadata?.providerId || "",
-            providerName: dto.providerName || dto.metadata?.providerName || "",
-            sourceId: dto.metadata?.sourceId || "",
-            sourceType: dto.sourceType || dto.metadata?.sourceType || "",
+            channelId: dto.channelId || null,
+            providerId: dto.providerId || null,
+            providerName: dto.providerName || null,
+            sourceId: dto.sourceId || null,
+            sourceType: dto.sourceType || null,
+            flowName: flow?.name || null,
           },
         }),
       );
 
       // Ghi log tạo task (chỉ ghi nếu có userId)
-      if (userId) {
-        const notePreview = dto.note
-          ? dto.note.substring(0, 100) + (dto.note.length > 100 ? "..." : "")
-          : "";
-        const taskCreatedMessage = dto.note
-          ? formatLogMessage(TelesalesTaskLogMessage.TASK_CREATED_WITH_NOTE, {
-            note: notePreview,
-          })
-          : TelesalesTaskLogMessage.TASK_CREATED;
+      const taskCreatedMessage = TelesalesTaskLogMessage.TASK_CREATED
 
-        await logRepo.save(
-          logRepo.create({
-            taskId: task.id,
-            activityType: TelesalesActivityType.ASSIGNED,
-            userId,
-            description: taskCreatedMessage,
-            toStatusId: statusId || undefined,
-          }),
-        );
-
-        // Nếu có note, ghi log thêm note
-        if (dto.note) {
-          await logRepo.save(
-            logRepo.create({
-              taskId: task.id,
-              activityType: TelesalesActivityType.NOTE_ADDED,
-              userId,
-              description: formatLogMessage(
-                TelesalesTaskLogMessage.NOTE_ADDED,
-                {
-                  note: notePreview,
-                },
-              ),
-            }),
-          );
-        }
-      }
-
+      await logRepo.save(
+        logRepo.create({
+          taskId: task.id,
+          activityType: TelesalesActivityType.ASSIGNED,
+          userId,
+          description: taskCreatedMessage,
+          toStatusId: statusId || undefined,
+        }),
+      );
       return task;
     });
   }

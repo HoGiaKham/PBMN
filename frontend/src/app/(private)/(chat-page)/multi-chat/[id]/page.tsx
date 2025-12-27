@@ -17,6 +17,7 @@ import { MessageProvider } from "@/context/MessageContext"
 import type { Channel } from "@/features/channel/types"
 import { getGroupDetail } from "@/features/group-channel-chat/services/group-channel-chat.service"
 import type { GroupChannelChat } from "@/features/group-channel-chat/types/group-channel-chat.type"
+import clsx from "clsx"
 import { useRouter } from "next/navigation"
 import { use, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 
@@ -130,6 +131,8 @@ function GroupChatPageMain({
   const conversationsContext = useConversationsContext()
   const groupChannelChats = useGroupChannelChats()
   const { selectedConversation, selectedId, isLoading, handleSync } = useConversationsContext()
+  const [isConversationSidebarOpen, setIsConversationSidebarOpen] = useState(false)
+  const hasUserAdjustedConversationSidebarRef = useRef(false)
 
   // Set header content cho trang chat - truyền context vào component
   useLayoutEffect(() => {
@@ -147,30 +150,70 @@ function GroupChatPageMain({
     [router],
   )
 
-  return (
-    <div className="h-[calc(100vh-var(--header-height))] w-full flex text-sm">
-      <ConversationSidebar
-        headerAvatar={<AvatarGroupChannelChatCompact items={groupChannelChat.channels} />}
-        headerTitle={groupChannelChat.name}
-        dropdownContent={(open, onClose, triggerRef) => (
-          <GroupChannelChatDropdown
-            open={open}
-            groupChannelChats={groupChannelChats}
-            currentChannelId={groupChannelChat.id}
-            onSelect={handleChannelChange}
-            onClose={onClose}
-            triggerRef={triggerRef}
-          />
-        )}
-        channelMetadata={groupChannelChat.channelMetadata}
-      />
+  // Auto-open conversation sidebar on mobile if no conversation selected
+  // Auto-close when conversation is selected
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    const isMobile = window.innerWidth < 1024
 
-      <main className="flex-1 flex flex-col h-full min-h-full overflow-hidden">
+    if (isMobile && !hasUserAdjustedConversationSidebarRef.current) {
+      if (!selectedId) {
+        // No conversation selected - show sidebar
+        setIsConversationSidebarOpen(true)
+      } else {
+        // Conversation selected - hide sidebar
+        setIsConversationSidebarOpen(false)
+      }
+    }
+  }, [selectedId])
+
+  return (
+    <div className="h-[calc(100vh-var(--header-height))] w-full flex text-sm relative">
+      {/* Mobile overlay */}
+      {isConversationSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/35 backdrop-blur-[1px] z-[100] lg:hidden"
+          onClick={() => {
+            hasUserAdjustedConversationSidebarRef.current = true
+            setIsConversationSidebarOpen(false)
+          }}
+        />
+      )}
+
+      <div
+        className={clsx(
+          "fixed z-[101] lg:relative top-[var(--header-height)] lg:top-0 left-0 h-[calc(100vh-var(--header-height))] lg:h-full w-[85vw] max-w-[380px] lg:w-auto z-[101] lg:z-auto",
+          "bg-white border-r border-line transition-transform duration-300 ease-in-out",
+          isConversationSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
+        )}
+      >
+        <ConversationSidebar
+          headerAvatar={<AvatarGroupChannelChatCompact items={groupChannelChat.channels} />}
+          headerTitle={groupChannelChat.name}
+          dropdownContent={(open, onClose, triggerRef) => (
+            <GroupChannelChatDropdown
+              open={open}
+              groupChannelChats={groupChannelChats}
+              currentChannelId={groupChannelChat.id}
+              onSelect={handleChannelChange}
+              onClose={onClose}
+              triggerRef={triggerRef}
+            />
+          )}
+          channelMetadata={groupChannelChat.channelMetadata}
+        />
+      </div>
+
+      <main className="flex-1 flex flex-col h-full min-h-full overflow-hidden min-w-0">
         <ChatMessageHeader
           conversation={selectedConversation}
           onToggleSidebarInfo={onToggleSidebarInfo}
           isSidebarInfoOpen={isSidebarInfoOpen}
           isSidebarInfoOverlay={isSidebarInfoOverlay}
+          onOpenConversationSidebar={() => {
+            hasUserAdjustedConversationSidebarRef.current = true
+            setIsConversationSidebarOpen(true)
+          }}
         />
         <ChatMessage
           conversationId={selectedId}
@@ -180,12 +223,6 @@ function GroupChatPageMain({
         />
       </main>
 
-      {/* {isSidebarInfoOverlay && isSidebarInfoOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-slate-900/30 transition-opacity duration-300"
-          onClick={onCloseSidebarInfo}
-        />
-      )} */}
       <ConversationSidebarInfo
         conversation={selectedConversation}
         loading={isLoading}

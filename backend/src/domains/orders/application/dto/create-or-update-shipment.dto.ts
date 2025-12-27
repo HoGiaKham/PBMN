@@ -21,6 +21,10 @@ class ShipmentItemDto {
   @IsString()
   title: string;
 
+  @IsString()
+  @IsOptional()
+  subtitle?: string; // Subtitle (variant name) - sẽ được map từ order item nếu có orderItemId
+
   @IsNumber()
   quantity: number;
 
@@ -48,6 +52,14 @@ class ShipmentItemDto {
   @IsOptional()
   @IsString()
   sku?: string;
+
+  @IsOptional()
+  @IsString()
+  productId?: string;
+
+  @IsOptional()
+  @IsString()
+  variantId?: string;
 }
 
 class CustomerDto {

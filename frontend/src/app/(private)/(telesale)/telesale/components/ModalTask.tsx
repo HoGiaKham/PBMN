@@ -9,6 +9,7 @@ import {
   createTelesalesTask,
   getFlowDataSource,
 } from "@/features/telesales/services/telesales-task.service"
+import { getChannelsLookup } from "@/features/telesales/services/telesales-flow-assignment.service"
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { LuLoader } from "react-icons/lu"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
@@ -28,6 +29,24 @@ interface ModalTaskProps {
   onSuccess?: () => void
 }
 
+interface ChannelOption {
+  id: string
+  channelId: string
+  providerId: string
+  providerName: string
+  flowId: string
+  flowName: string
+}
+
+interface SourceOption {
+  id: string
+  name: string | null
+  type: string
+  userId?: string
+  flowId: string
+  flowName: string
+}
+
 export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps) {
   const { userSettings } = useTelesalesUserSettings()
   const { currentUser } = useAuthStore()
@@ -36,53 +55,59 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
   const [customerName, setCustomerName] = useState("")
   const [phone, setPhone] = useState("")
   const [note, setNote] = useState("")
+  const [selectedSourceType, setSelectedSourceType] = useState<TelesalesTaskSourceType | null>(null)
+  const [selectedSource, setSelectedSource] = useState<
+    | {
+        type: TelesalesTaskSourceType
+        channelId?: string
+        sourceId?: string
+        providerId?: string
+        providerName?: string
+        adsUserId?: string
+        flowId: string
+        flowName: string
+      }
+    | null
+  >(null)
   const [selectedFlow, setSelectedFlow] = useState<FlowWithGroups | null>(null)
   const [selectedGroup, setSelectedGroup] = useState<GroupWithUsers | null>(null)
   const [selectedUser, setSelectedUser] = useState<UserInGroup | null>(null)
-  const [selectedSourceType, setSelectedSourceType] = useState<TelesalesTaskSourceType | null>(null)
-  const [selectedSource, setSelectedSource] = useState<{
-    id: string
-    name: string
-    type: string
-    adsUserId?: string
-    channelId?: string
-    providerId?: string
-    providerName?: string
-  } | null>(null)
   const [assignmentType, setAssignmentType] = useState<"manual" | "auto">("auto")
   const [submitting, setSubmitting] = useState(false)
 
-  // Query data source (channels và sources) khi flow được chọn
-  const { data: flowDataSource, isLoading: isLoadingDataSource } = useQuery({
-    queryKey: ["telesales-flow-data-source", selectedFlow?.flowId],
-    queryFn: () => {
-      if (!selectedFlow?.flowId) return Promise.resolve({ channels: [], sources: [] })
-      return getFlowDataSource(selectedFlow.flowId)
-    },
-    enabled: !!selectedFlow?.flowId,
+  // Query tất cả channels với flow info
+  const { data: channelsLookup, isLoading: isLoadingChannels } = useQuery({
+    queryKey: ["channels-lookup"],
+    queryFn: () => getChannelsLookup(),
     ...queryClientParams,
+    enabled: isOpen,
   })
 
-  const availableChannels = flowDataSource?.channels || []
-  const availableSources = flowDataSource?.sources || []
-
-  // Lấy danh sách flows từ userSettings (trả về object gốc)
+  // Query tất cả flows để lấy sources
   const availableFlows = useMemo(() => {
     if (!userSettings?.flows) return []
     return userSettings.flows
   }, [userSettings?.flows])
 
-  // Lấy danh sách groups từ flow đã chọn (trả về object gốc)
-  const availableGroups = useMemo(() => {
-    if (!selectedFlow) return []
-    return selectedFlow.groups
-  }, [selectedFlow])
-
-  // Lấy danh sách users từ group đã chọn (trả về object gốc)
-  const assignableUsers = useMemo(() => {
-    if (!selectedGroup) return []
-    return selectedGroup.users
-  }, [selectedGroup])
+  // Query sources từ tất cả flows
+  const { data: allFlowDataSources, isLoading: isLoadingSources } = useQuery({
+    queryKey: ["all-flow-data-sources", availableFlows.map((f) => f.flowId).join(",")],
+    queryFn: async () => {
+      const results = await Promise.all(
+        availableFlows.map(async (flow) => {
+          try {
+            const data = await getFlowDataSource(flow.flowId)
+            return { flowId: flow.flowId, flowName: flow.flowName, ...data }
+          } catch {
+            return { flowId: flow.flowId, flowName: flow.flowName, channels: [], sources: [] }
+          }
+        }),
+      )
+      return results
+    },
+    enabled: isOpen && availableFlows.length > 0,
+    ...queryClientParams,
+  })
 
   // Danh sách source type options
   const sourceTypeOptions = useMemo(
@@ -94,48 +119,91 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
     [],
   )
 
-  // Filter sources theo source type đã chọn (đây chính là dropdown "Nguồn dữ liệu")
-  const filteredSources = useMemo(() => {
+  // Lấy danh sách channels với flow info
+  const availableChannels = useMemo<ChannelOption[]>(() => {
+    if (!channelsLookup) return []
+    return channelsLookup
+      .filter((ch) => ch.flowId && ch.isAvailable)
+      .map((ch) => ({
+        id: ch.id,
+        channelId: ch.id,
+        providerId: ch.providerId,
+        providerName: ch.providerName,
+        flowId: ch.flowId!,
+        flowName: ch.flowName || "",
+      }))
+  }, [channelsLookup])
+
+  // Lấy danh sách sources với flow info
+  const availableSources = useMemo<SourceOption[]>(() => {
+    if (!allFlowDataSources) return []
+    const sources: SourceOption[] = []
+    allFlowDataSources.forEach((flowData) => {
+      flowData.sources.forEach((source) => {
+        sources.push({
+          id: source.id,
+          name: source.name,
+          type: source.type,
+          userId: source.userId,
+          flowId: flowData.flowId,
+          flowName: flowData.flowName,
+        })
+      })
+    })
+    return sources
+  }, [allFlowDataSources])
+
+  // Filter channels/sources theo sourceType
+  const filteredOptions = useMemo<
+    Array<{
+      type: TelesalesTaskSourceType
+      channelId?: string
+      sourceId?: string
+      providerId: string
+      providerName?: string
+      adsUserId?: string
+      flowId: string
+      flowName: string
+    }>
+  >(() => {
     if (!selectedSourceType) return []
 
     if (selectedSourceType === TelesalesTaskSourceType.FACEBOOK_PAGE) {
-      // Facebook Page - lấy từ channels
       return availableChannels.map((ch) => ({
-        id: ch.channelId,
-        name: ch.providerName || "Không có tên",
         type: TelesalesTaskSourceType.FACEBOOK_PAGE,
         channelId: ch.channelId,
         providerId: ch.providerId,
-        providerName: ch.providerName || undefined,
+        providerName: ch.providerName,
         adsUserId: undefined,
+        flowId: ch.flowId,
+        flowName: ch.flowName,
       }))
-    } else if (selectedSourceType === TelesalesTaskSourceType.HOTLINE) {
-      // Hotline - lấy từ sources với type = hotline
+    } else {
       return availableSources
-        .filter((s) => s.type === "hotline")
+        .filter((s) => s.type === selectedSourceType)
         .map((s) => ({
-          id: s.id,
-          name: s.name || "Không có tên",
-          type: s.type,
+          type: selectedSourceType,
+          sourceId: s.id,
           providerId: s.id,
           providerName: s.name || undefined,
           adsUserId: s.userId,
-        }))
-    } else if (selectedSourceType === TelesalesTaskSourceType.LADI_PAGE) {
-      // Ladi Page - lấy từ sources với type = ladi_page
-      return availableSources
-        .filter((s) => s.type === "ladi_page")
-        .map((s) => ({
-          id: s.id,
-          name: s.name || "Không có tên",
-          type: s.type,
-          providerId: s.id,
-          providerName: s.name || undefined,
-          adsUserId: s.userId,
+          flowId: s.flowId,
+          flowName: s.flowName,
         }))
     }
-    return []
-  }, [selectedSourceType, availableSources, availableChannels])
+  }, [selectedSourceType, availableChannels, availableSources])
+
+  // Lấy danh sách groups từ flow đã chọn
+  const availableGroups = useMemo(() => {
+    if (!selectedFlow) return []
+    return selectedFlow.groups
+  }, [selectedFlow])
+
+  // Lấy danh sách users từ group đã chọn
+  const assignableUsers = useMemo(() => {
+    if (!selectedGroup) return []
+    return selectedGroup.users
+  }, [selectedGroup])
 
   // Reset khi đóng modal
   useEffect(() => {
@@ -143,30 +211,40 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       setCustomerName("")
       setPhone("")
       setNote("")
+      setSelectedSourceType(null)
+      setSelectedSource(null)
       setSelectedFlow(null)
       setSelectedGroup(null)
       setSelectedUser(null)
-      setSelectedSourceType(null)
-      setSelectedSource(null)
       setAssignmentType("auto")
     }
   }, [isOpen])
 
-  // Reset group, user và source khi flow thay đổi
+  // Reset source và flow khi sourceType thay đổi
+  useEffect(() => {
+    setSelectedSource(null)
+    setSelectedFlow(null)
+    setSelectedGroup(null)
+    setSelectedUser(null)
+  }, [selectedSourceType])
+
+  // Set flow khi source được chọn
+  useEffect(() => {
+    if (selectedSource) {
+      const flow = availableFlows.find((f) => f.flowId === selectedSource.flowId)
+      setSelectedFlow(flow || null)
+    } else {
+      setSelectedFlow(null)
+    }
+  }, [selectedSource, availableFlows])
+
+  // Reset group và user khi flow thay đổi
   useEffect(() => {
     if (selectedFlow) {
       setSelectedGroup(null)
       setSelectedUser(null)
-      setSelectedSourceType(null)
-      setSelectedSource(null)
     }
   }, [selectedFlow])
-
-  // Reset source khi source type thay đổi
-  useEffect(() => {
-    setSelectedSource(null)
-  }, [selectedSourceType])
-
 
   // Reset user khi group thay đổi
   useEffect(() => {
@@ -209,11 +287,29 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       return
     }
 
+    if (!selectedSourceType) {
+      showToast({
+        type: "ERROR",
+        status: "failed",
+        title: "Vui lòng chọn loại nguồn dữ liệu",
+      })
+      return
+    }
+
+    if (!selectedSource) {
+      showToast({
+        type: "ERROR",
+        status: "failed",
+        title: "Vui lòng chọn nguồn dữ liệu",
+      })
+      return
+    }
+
     if (!selectedFlow) {
       showToast({
         type: "ERROR",
         status: "failed",
-        title: "Vui lòng chọn nguồn (Flow)",
+        title: "Không tìm thấy flow tương ứng",
       })
       return
     }
@@ -236,7 +332,6 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       return
     }
 
-
     setSubmitting(true)
     try {
       await createTelesalesTask({
@@ -245,21 +340,13 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
         assignedUserId: assignmentType === "manual" && selectedUser ? selectedUser.userId : undefined,
         assignedByUserId: currentUserId,
         groupUserId: assignmentType === "manual" && selectedGroup ? selectedGroup.groupId : undefined,
-        flowId: selectedFlow.flowId,
-        sourceType: selectedSourceType || undefined,
+        sourceType: selectedSourceType,
         note: note.trim() || undefined,
-        channelId: selectedSource?.channelId || selectedSource?.id,
-        providerId: selectedSource?.providerId,
-        providerName: selectedSource?.providerName,
-        adsUserId: selectedSource?.adsUserId,
-        metadata: selectedSource ? {
-          sourceId:
-            selectedSourceType === TelesalesTaskSourceType.HOTLINE ||
-              selectedSourceType === TelesalesTaskSourceType.LADI_PAGE
-              ? selectedSource?.id
-              : undefined,
-          sourceType: selectedSourceType || selectedSource?.type,
-        } : undefined,
+        channelId: selectedSource.channelId,
+        sourceId: selectedSource.sourceId,
+        providerId: selectedSource.providerId,
+        providerName: selectedSource.providerName,
+        adsUserId: selectedSource.adsUserId,
       })
 
       showToast({
@@ -272,11 +359,11 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       setCustomerName("")
       setPhone("")
       setNote("")
+      setSelectedSourceType(null)
+      setSelectedSource(null)
       setSelectedFlow(null)
       setSelectedGroup(null)
       setSelectedUser(null)
-      setSelectedSourceType(null)
-      setSelectedSource(null)
       setAssignmentType("auto")
 
       onSuccess?.()
@@ -298,11 +385,11 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       setCustomerName("")
       setPhone("")
       setNote("")
+      setSelectedSourceType(null)
+      setSelectedSource(null)
       setSelectedFlow(null)
       setSelectedGroup(null)
       setSelectedUser(null)
-      setSelectedSourceType(null)
-      setSelectedSource(null)
       setAssignmentType("auto")
       onClose()
     }
@@ -332,21 +419,89 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nguồn <span className="text-red-500">*</span>
+                Loại nguồn dữ liệu <span className="text-red-500">*</span>
               </label>
               <DefaultSelectDropdown
-                options={availableFlows}
-                value={selectedFlow?.flowId}
-                onChange={(opt) => setSelectedFlow(opt || null)}
-                getLabel={(opt) => opt.flowName}
-                getValue={(opt) => opt.flowId}
-                placeholder="Chọn nguồn"
+                options={sourceTypeOptions}
+                value={selectedSourceType}
+                onChange={(opt) => setSelectedSourceType(opt ? opt.value : null)}
+                getLabel={(opt) => opt.label}
+                getValue={(opt) => opt.value}
+                placeholder="Chọn loại nguồn dữ liệu"
                 disabled={submitting}
                 buttonClassName="w-full"
                 contentMaxHeight="200px"
               />
             </div>
           </div>
+
+          {selectedSourceType && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Nguồn dữ liệu <span className="text-red-500">*</span>
+              </label>
+              <DefaultSelectDropdown
+                options={filteredOptions}
+                value={
+                  selectedSource?.channelId ||
+                  selectedSource?.sourceId ||
+                  undefined
+                }
+                onChange={(opt) => setSelectedSource(opt || null)}
+                getLabel={(opt) => {
+                  if (selectedSourceType === TelesalesTaskSourceType.FACEBOOK_PAGE) {
+                    return `${opt.providerName || "Không có tên"} (${opt.flowName})`
+                  } else {
+                    return `${opt.providerName || "Không có tên"} (${opt.flowName})`
+                  }
+                }}
+                getValue={(opt) => (opt.channelId || opt.sourceId) || ""}
+                placeholder={
+                  selectedSourceType === TelesalesTaskSourceType.FACEBOOK_PAGE
+                    ? isLoadingChannels
+                      ? "Đang tải..."
+                      : filteredOptions.length === 0
+                        ? "Không có dữ liệu"
+                        : "Chọn channel"
+                    : isLoadingSources
+                      ? "Đang tải..."
+                      : filteredOptions.length === 0
+                        ? "Không có dữ liệu"
+                        : selectedSourceType === TelesalesTaskSourceType.HOTLINE
+                          ? "Chọn hotline"
+                          : "Chọn ladi page"
+                }
+                disabled={
+                  submitting ||
+                  (selectedSourceType === TelesalesTaskSourceType.FACEBOOK_PAGE
+                    ? isLoadingChannels
+                    : isLoadingSources) ||
+                  filteredOptions.length === 0
+                }
+                buttonClassName="w-full"
+                contentMaxHeight="200px"
+              />
+            </div>
+          )}
+
+          {selectedFlow && (
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Nguồn (Flow) <span className="text-red-500">*</span>
+              </label>
+              <DefaultSelectDropdown
+                options={[selectedFlow]}
+                value={selectedFlow.flowId}
+                onChange={() => {}} // Read-only
+                getLabel={(opt) => opt.flowName}
+                getValue={(opt) => opt.flowId}
+                placeholder="Flow"
+                disabled={true}
+                buttonClassName="w-full"
+                contentMaxHeight="200px"
+              />
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <div>
@@ -383,47 +538,6 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
                 contentMaxHeight="200px"
               />
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Loại nguồn dữ liệu</label>
-              <DefaultSelectDropdown
-                options={sourceTypeOptions}
-                value={selectedSourceType}
-                onChange={(opt) => setSelectedSourceType(opt ? opt.value : null)}
-                getLabel={(opt) => opt.label}
-                getValue={(opt) => opt.value}
-                placeholder="Chọn loại nguồn dữ liệu"
-                disabled={submitting || !selectedFlow}
-                buttonClassName="w-full"
-                contentMaxHeight="200px"
-              />
-            </div>
-            {selectedSourceType && (
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Nguồn dữ liệu <span className="text-red-500">*</span>
-                </label>
-                <DefaultSelectDropdown
-                  options={filteredSources}
-                  value={selectedSource?.id}
-                  onChange={(opt) => setSelectedSource(opt || null)}
-                  getLabel={(opt) => opt.name || "Không có tên"}
-                  getValue={(opt) => opt.id}
-                  placeholder={
-                    isLoadingDataSource
-                      ? "Đang tải..."
-                      : filteredSources.length === 0
-                        ? "Không có dữ liệu"
-                        : "Chọn nguồn dữ liệu"
-                  }
-                  disabled={submitting || isLoadingDataSource || filteredSources.length === 0}
-                  buttonClassName="w-full"
-                  contentMaxHeight="200px"
-                />
-              </div>
-            )}
           </div>
 
           <div>

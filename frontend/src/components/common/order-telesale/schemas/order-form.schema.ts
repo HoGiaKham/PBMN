@@ -43,6 +43,7 @@ const vietnamesePhoneSchema = z
 export const orderItemSchema = z.object({
   id: z.string(), // Client-side ID
   productId: z.string().optional(), // ID của Product được chọn (nếu có)
+  variantId: z.string().optional(), // ID của Variant được chọn (nếu có)
   title: z.string().min(1, "Vui lòng nhập tên sản phẩm"),
   subtitle: z.string(), // Mô tả/category
   // Cho phép nhận string số từ input và ép về number
@@ -115,6 +116,9 @@ export const orderFormSchema = z.object({
   // Notes
   notes: z.string().default(""),
   customerNote: z.string().default(""),
+
+  // Assigned User
+  assignedUserId: z.string().nullable().optional(),
 })
 
 export type OrderFormSchema = z.infer<typeof orderFormSchema>

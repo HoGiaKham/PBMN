@@ -12,6 +12,7 @@ import { showToast } from "@/components/common/ToastMessage"
 import { createLadiPage, deleteLadiPage, updateLadiPage, requestApprovalLadiPage } from "@/features/ladi-page"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CreateLadiPageDto, UpdateLadiPageDto, LadiPage } from "@/features/ladi-page"
+import { LADI_PAGES_KEY } from "@/lib/constants/query-key"
 
 export default function LadiPageContainer() {
   const [searchQuery, setSearchQuery] = useState("")
@@ -45,7 +46,7 @@ export default function LadiPageContainer() {
   const createMutation = useMutation({
     mutationFn: (dto: CreateLadiPageDto) => createLadiPage(dto),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["ladi-pages"] })
+      queryClient.invalidateQueries({ queryKey: [LADI_PAGES_KEY] })
       setIsCreateModalOpen(false)
       showToast({
         status: "success",
@@ -66,7 +67,7 @@ export default function LadiPageContainer() {
   const updateMutation = useMutation({
     mutationFn: ({ id, dto }: { id: string; dto: UpdateLadiPageDto }) => updateLadiPage(id, dto),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["ladi-pages"] })
+      queryClient.invalidateQueries({ queryKey: [LADI_PAGES_KEY] })
       setEditingPage(null)
       showToast({
         status: "success",
@@ -87,7 +88,7 @@ export default function LadiPageContainer() {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => deleteLadiPage(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["ladi-pages"] })
+      queryClient.invalidateQueries({ queryKey: [LADI_PAGES_KEY] })
       showToast({
         status: "success",
         title: "Thành công",
@@ -107,7 +108,7 @@ export default function LadiPageContainer() {
   const requestApprovalMutation = useMutation({
     mutationFn: (id: string) => requestApprovalLadiPage(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["ladi-pages"] })
+      queryClient.invalidateQueries({ queryKey: [LADI_PAGES_KEY] })
       showToast({
         status: "success",
         title: "Thành công",

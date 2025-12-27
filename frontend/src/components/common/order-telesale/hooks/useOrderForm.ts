@@ -8,14 +8,13 @@ import {
   updateOrder,
   type Order,
 } from "@/features/orders"
-import { PaymentMethod, ShippingProvider } from "@/lib/shared/enums/order.enums"
+import { PaymentMethod } from "@/lib/shared/enums/order.enums"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useCallback, useEffect, useMemo } from "react"
+import { useCallback, useEffect, useMemo, useRef } from "react"
 import { useForm } from "react-hook-form"
 import { orderFormSchema, type OrderFormSchema } from "../schemas/order-form.schema"
+import { buildOrderFormDefaultValues } from "../schemas/default-values"
 import type { OrderFormInitialData, UseOrderFormOptions } from "../types"
-import { useLocationData } from "./useLocationData"
-import { useOrderItemManagement } from "./useProductManagement"
 
 /**
  * Hook chung để quản lý toàn bộ logic của order form
@@ -25,7 +24,7 @@ import { useOrderItemManagement } from "./useProductManagement"
 export function useOrderForm(options: UseOrderFormOptions = {}) {
   const {
     order,
-    initialData,
+    task,
     onSuccess,
     onError,
     customerId: propCustomerId,
@@ -35,146 +34,15 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
     taskId,
     orderType,
     providerId,
-    useStructuredAddress = false,
   } = options
 
   const isEditMode = !!order
 
-  // Build default values từ order hoặc initialData
-  const defaultValues = useMemo<OrderFormSchema>(() => {
-    if (order) {
-      return {
-        name: order.customer?.name || "",
-        phone: order.customerPhone || order.customer?.phones?.[0]?.national || "",
-        email: order.customer?.email || "",
-        customerId: order.customerId || null,
-        addressLine: order.shippingAddressLine || order.shippingAddress?.address || "",
-        provinceId: order.shippingProvinceId || "",
-        districtId: order.shippingDistrictId || "",
-        wardId: order.shippingWardId || "",
-        country: order.shippingCountry || order.shippingAddress?.country || "VN",
-        items:
-          order.items && Array.isArray(order.items) && order.items.length > 0
-            ? order.items.map((item) => ({
-                id: item.id,
-                productId: item.productId || "",
-                title: item.title,
-                subtitle: item.subtitle || "",
-                quantity: item.quantity,
-                price: item.price,
-                isGift: item.isGift ?? false,
-                // Preserve dimensions from order item
-                weight: item.weight ?? undefined,
-                length: item.length ?? undefined,
-                width: item.width ?? undefined,
-                height: item.height ?? undefined,
-              }))
-            : [],
-        discount: order.discount || 0,
-        shippingFee: order.shippingFee || 0,
-        freeShipping: order.shippingFee === 0,
-        paymentMethod: order.paymentMethod || PaymentMethod.COD,
-        shippingProvider: (order.currentShipment?.shippingProvider || order.lastShipment?.shippingProvider) as ShippingProvider | undefined,
-        shippingConfigId: order.currentShipment?.metadata?.configId || order.lastShipment?.metadata?.configId || "",
-        providerConfig: {
-          shopId: order.currentShipment?.metadata?.shopId || order.lastShipment?.metadata?.shopId || "",
-        },
-        pickName: "",
-        pickPhone: "",
-        pickAddress: "",
-        pickProvinceId: "",
-        pickDistrictId: "",
-        pickWardId: "",
-        pickProviderProvinceId: "",
-        pickProviderDistrictId: "",
-        pickProviderWardId: "",
-        notes: order.notes || "",
-        customerNote: order.customerNote || "",
-      }
-    } else if (initialData) {
-      return {
-        name: initialData.name || "",
-        phone: initialData.phone || "",
-        email: initialData.email || "",
-        customerId: propCustomerId || null,
-        addressLine: initialData.addressLine || initialData.address || "",
-        provinceId: initialData.provinceId || "",
-        districtId: initialData.districtId || "",
-        wardId: initialData.wardId || "",
-        country: initialData.country || "VN",
-        items: initialData.items || [
-          {
-            id: Date.now().toString(),
-            productId: "",
-            title: "",
-            subtitle: "",
-            quantity: 1,
-            price: 0,
-            isGift: false,
-          },
-        ],
-        discount: initialData.discount || 0,
-        shippingFee: initialData.shippingFee || 0,
-        freeShipping: initialData.freeShipping ?? false,
-        paymentMethod: initialData.paymentMethod || PaymentMethod.COD,
-        shippingProvider: undefined as ShippingProvider | undefined,
-        shippingConfigId: "",
-        providerConfig: { shopId: "" },
-        pickName: "",
-        pickPhone: "",
-        pickAddress: "",
-        pickProvinceId: "",
-        pickDistrictId: "",
-        pickWardId: "",
-        pickProviderProvinceId: "",
-        pickProviderDistrictId: "",
-        pickProviderWardId: "",
-        notes: initialData.notes || "",
-        customerNote: initialData.customerNote || "",
-      }
-    } else {
-      return {
-        name: "",
-        phone: "",
-        email: "",
-        customerId: propCustomerId || null,
-        addressLine: "",
-        provinceId: "",
-        districtId: "",
-        wardId: "",
-        country: "VN",
-        items: [
-          {
-            id: Date.now().toString(),
-            productId: "",
-            title: "",
-            subtitle: "",
-            quantity: 1,
-            price: 0,
-            isGift: false,
-          },
-        ],
-        discount: 0,
-        shippingFee: 0,
-        freeShipping: false,
-        paymentMethod: PaymentMethod.COD,
-        shippingProvider: undefined as ShippingProvider | undefined,
-        shippingConfigId: "",
-        providerConfig: { shopId: "" },
-        pickName: "",
-        pickPhone: "",
-        pickAddress: "",
-        pickProvinceId: "",
-        pickDistrictId: "",
-        pickWardId: "",
-        pickProviderProvinceId: "",
-        pickProviderDistrictId: "",
-        pickProviderWardId: "",
-        notes: "",
-        customerNote: "",
-      }
-    }
-  }, [order, initialData, propCustomerId])
+  // Build default values từ order, task hoặc empty
+  const defaultValues = useMemo<OrderFormSchema>(
+    () => buildOrderFormDefaultValues(order, task, propCustomerId),
+    [order, task, propCustomerId],
+  )
 
   // React Hook Form setup
   const form = useForm<OrderFormSchema>({
@@ -183,97 +51,29 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
     mode: "onChange", // Validate onChange để UX tốt hơn
   })
 
-  const { control, handleSubmit: formHandleSubmit, watch, setValue, reset, formState } = form
+  const { handleSubmit: formHandleSubmit, setValue, reset, formState } = form
   const { errors, isSubmitting } = formState
 
-  // Reset form when order ID changes (after fetching order detail)
-  // Only reset when order.id changes to avoid infinite loop
-  useEffect(() => {
-    if (order?.id) reset(defaultValues)
+  // Track initialized order/task để tránh reset lại khi không cần thiết
+  const initializedOrderIdRef = useRef<string | null>(null)
+  const initializedTaskIdRef = useRef<string | null>(null)
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [order?.id, reset])
-
-  // Debug: log validation errors and current values when they change
+  // Reset form khi order hoặc task thay đổi (chỉ reset khi ID thay đổi, không reset khi chỉ propCustomerId thay đổi)
   useEffect(() => {
-    if (Object.keys(errors).length > 0) {
-      console.warn("[OrderForm] Validation errors:", errors)
-      console.debug("[OrderForm] Current values:", watch())
+    const orderId = order?.id || null
+    const taskId = task?.id || null
+
+    // Chỉ reset khi order ID hoặc task ID thay đổi
+    if (
+      orderId !== initializedOrderIdRef.current ||
+      (taskId !== initializedTaskIdRef.current && !orderId)
+    ) {
+      reset(defaultValues)
+      initializedOrderIdRef.current = orderId
+      initializedTaskIdRef.current = taskId
     }
-  }, [errors, watch])
-
-  // Watch form values để tính toán
-  const watchedValues = watch()
-  const watchedItems = watch("items")
-  const watchedProvinceId = watch("provinceId")
-  const watchedDistrictId = watch("districtId")
-  const watchedFreeShipping = watch("freeShipping")
-  const watchedShippingFee = watch("shippingFee")
-  const watchedDiscount = watch("discount")
-
-  // Order item management hook
-  const { itemFields, addOrderItem, removeOrderItem, updateOrderItem, selectProduct, subtotal } =
-    useOrderItemManagement({
-      control,
-      name: "items",
-      items: watchedItems,
-    })
-
-  // console.log("[OrderForm] Items state:", {
-  //   watchedItems,
-  //   itemFieldsCount: itemFields.length,
-  //   itemFields
-  // })
-  // Location data management (provinces, districts, wards)
-  const { provinces, districts, wards, isProvincesLoading, isDistrictsLoading, isWardsLoading } =
-    useLocationData({
-      enabled: useStructuredAddress,
-      provinceId: watchedProvinceId,
-      districtId: watchedDistrictId,
-      onProvinceChange: useCallback(() => {
-        setValue("districtId", "")
-        setValue("wardId", "")
-      }, [setValue]),
-      onDistrictChange: useCallback(() => {
-        setValue("wardId", "")
-      }, [setValue]),
-    })
-
-  // Calculations - memoized để tối ưu rerender
-  const finalShippingFee = useMemo(() => {
-    return watchedFreeShipping ? 0 : watchedShippingFee
-  }, [watchedFreeShipping, watchedShippingFee])
-
-  const totalAmount = useMemo(() => {
-    return Number(subtotal) - Number(watchedDiscount) + Number(finalShippingFee)
-  }, [subtotal, watchedDiscount, finalShippingFee])
-
-  // Handlers
-  const handleProvinceChange = useCallback(
-    (provinceId: string) => {
-      setValue("provinceId", provinceId)
-      setValue("districtId", "")
-      setValue("wardId", "")
-      // useLocationData sẽ tự động clear districts và wards khi provinceId thay đổi
-    },
-    [setValue],
-  )
-
-  const handleDistrictChange = useCallback(
-    (districtId: string) => {
-      setValue("districtId", districtId)
-      setValue("wardId", "")
-      // useLocationData sẽ tự động clear wards khi districtId thay đổi
-    },
-    [setValue],
-  )
-
-  const handleWardChange = useCallback(
-    (wardId: string) => {
-      setValue("wardId", wardId)
-    },
-    [setValue],
-  )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order?.id, task?.id, reset])
 
   // Submit handler
   const onSubmit = useCallback(
@@ -398,51 +198,17 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
   )
 
   return {
-    // Form instance (để components có thể sử dụng register, control, etc.)
+    // Form instance
     form,
 
-    // Form state
-    values: watchedValues,
+    // Form state (KHÔNG return values để tránh re-render toàn form)
     errors,
     isSubmitting,
     isEditMode,
 
-    // Address data
-    provinces,
-    districts,
-    wards,
-    isProvincesLoading,
-    isDistrictsLoading,
-    isWardsLoading,
-
-    // Calculations
-    subtotal,
-    finalShippingFee,
-    totalAmount,
-
-    // Order item field array
-    itemFields,
-    // @deprecated Use itemFields instead
-    productFields: itemFields,
-
     // Handlers
     setValue,
-    updateField, // Helper để tương thích với API cũ
-    addOrderItem,
-    // @deprecated Use addOrderItem instead
-    addProduct: addOrderItem,
-    removeOrderItem,
-    // @deprecated Use removeOrderItem instead
-    removeProduct: removeOrderItem,
-    updateOrderItem,
-    // @deprecated Use updateOrderItem instead
-    updateProduct: updateOrderItem,
-    handleProvinceChange,
-    handleDistrictChange,
-    handleWardChange,
-    selectProduct,
-    // @deprecated Use selectProduct instead
-    handleSelectProduct: selectProduct,
+    updateField,
     handleSubmit: formHandleSubmit(onSubmit),
     resetForm,
   }

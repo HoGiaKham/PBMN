@@ -20,6 +20,7 @@ export interface TelesalesTaskMetadata {
   receivedAt?: string | null;
   sourceId?: string | null; // ID của source (Hotline hoặc Ladi Page)
   sourceType?: string | null; // Type của source (hotline, ladi_page, facebook_page)
+  flowName?: string | null; // Tên của flow
   duplicatePhoneSameChannel?: boolean; // ID Channel này là duplicate số điện thoại từ page khác
   duplicatePhoneDifferentChannel?: boolean; // ID Channel này là duplicate số điện thoại từ page khác
   duplicatePhoneSameFlow?: boolean; // ID Flow này là duplicate số điện thoại từ page khác
@@ -91,6 +92,7 @@ export interface ScheduledActionMetadata {
 @Index("idx_telesales_task_ads_user_id", ["adsUserId"]) // Index cho search theo nhân viên ads
 @Index("idx_telesales_task_customer_id", ["customerId"]) // Index cho liên kết customer
 @Index("idx_telesales_task_order_id", ["orderId"]) // Index cho liên kết order
+@Index("idx_telesales_task_order_created_at", ["orderCreatedAt"]) // Index cho filter theo ngày tạo đơn
 @Index("idx_telesales_task_source_type", ["sourceType"]) // Index cho search theo nguồn dữ liệu
 @Index("idx_telesales_task_flow_id", ["flowId"]) // Index cho search theo flow
 @Index("idx_telesales_task_is_complete", ["isComplete"]) // Filter nhanh theo trạng thái hoàn tất
@@ -139,6 +141,13 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @ManyToOne(() => OrderEntity, { nullable: true, onDelete: "SET NULL" })
   @JoinColumn({ name: "order_id" })
   order?: OrderEntity | null;
+
+  @Column({
+    type: "timestamptz",
+    nullable: true,
+    name: "order_created_at",
+  })
+  orderCreatedAt?: Date | null; // Ngày tạo đơn hàng (chỉ set 1 lần khi tạo đơn)
 
   @Column({ type: "uuid", nullable: true, name: "assigned_user_id" })
   assignedUserId: string | null; // User được assign task (người đảm nhận)

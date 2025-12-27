@@ -1,5 +1,7 @@
 import React from "react"
 import type { TelesalesTask } from "@/features/telesales/types"
+import { ORDER_STATUS_CONFIG } from "@/features/orders"
+import clsx from "clsx"
 
 interface ColumnOrderProps {
   task: TelesalesTask
@@ -25,10 +27,23 @@ function ColumnOrder({ task, onOpenOrderModal, disabled = false }: ColumnOrderPr
           type="button"
           tabIndex={-1}
           onClick={() => onOpenOrderModal(task)}
-          className="outline-none text-[0.8rem] text-slate-800 flex items-center justify-center min-w-max w-full hover:text-primary transition-colors"
+          className="outline-none text-[0.8rem] text-slate-800 flex flex-col items-center justify-center gap-3 min-w-max w-full hover:text-primary transition-colors"
           title={disabled ? "Xem đơn hàng (chế độ chỉ đọc)" : "Chỉnh sửa đơn hàng"}
         >
-          {displayText}
+          <span className="text-xs">
+            {displayText}
+          </span>
+          {task.order?.orderStatus ? (
+            <span className={clsx(
+              "inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold",
+              ORDER_STATUS_CONFIG[task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG]?.color,
+              ORDER_STATUS_CONFIG[task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG]?.badgeColor,
+            )}>
+              {ORDER_STATUS_CONFIG[task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG]?.label}
+            </span>
+          ) : (
+            <span className="text-xs text-slate-400">-</span>
+          )}
         </button>
       ) : (
         <button
@@ -44,6 +59,7 @@ function ColumnOrder({ task, onOpenOrderModal, disabled = false }: ColumnOrderPr
           Tạo đơn hàng
         </button>
       )}
+
     </td>
   )
 }

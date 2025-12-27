@@ -12,11 +12,12 @@ export class GetAssignableChannelsUseCase {
     private readonly channelRepository: Repository<Channel>,
     @InjectRepository(TelesalesFlowAssignmentChannelEntity)
     private readonly flowChannelRepository: Repository<TelesalesFlowAssignmentChannelEntity>,
-  ) {}
+  ) { }
 
   async execute(): Promise<AssignmentFlowChannelOption[]> {
     // Load tất cả channels
     const channels = await this.channelRepository.find({
+      // where: { accountChannels: { isActive: true } },
       order: { providerName: "ASC" },
     });
 

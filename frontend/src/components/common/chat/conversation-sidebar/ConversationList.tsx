@@ -122,9 +122,9 @@ export const ConversationList = memo(function ConversationList({
   return (
     <div
       ref={listRef}
-      className="custom-scrollbar flex-1 overflow-y-scroll overflow-x-visible w-full"
+      className="custom-scrollbar flex-1 overflow-y-scroll overflow-x-visible w-full min-h-0"
     >
-      <div className="min-h-full border-r border-line">
+      <div className="min-h-full lg:border-r border-line">
         {/* Skeleton khi query param thay đổi (search/filter) */}
         {isRefetching && (
           <div className="space-y-2 p-2">

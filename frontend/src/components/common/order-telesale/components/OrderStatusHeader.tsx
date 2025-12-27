@@ -7,13 +7,28 @@ import type { Order } from "@/features/orders"
 import { memo, useMemo } from "react"
 import clsx from "clsx"
 import { OrderStatusActions } from "./OrderStatusActions"
+import { useFormContext } from "react-hook-form"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import type { UserInGroup } from "@/features/telesales/types"
+import type { OrderFormSchema } from "../schemas/order-form.schema"
 
 interface OrderStatusHeaderProps {
   order: Order | null | undefined
   onStatusUpdated?: (updatedOrder: Order) => void
+  updateField?: <K extends keyof OrderFormSchema>(field: K, value: OrderFormSchema[K]) => void
+  disabled?: boolean
+  users?: UserInGroup[]
 }
 
-export const OrderStatusHeader = memo(({ order, onStatusUpdated }: OrderStatusHeaderProps) => {
+export const OrderStatusHeader = memo(({ order, onStatusUpdated, updateField, disabled = false, users = [] }: OrderStatusHeaderProps) => {
+  const { setValue, watch } = useFormContext<OrderFormSchema>()
+  const assignedUserId = watch("assignedUserId")
+
+  const selectedUser = useMemo(() => {
+    if (!assignedUserId) return null
+    return users.find((u) => u.userId === assignedUserId) || null
+  }, [assignedUserId, users])
+
   const statusBadgeMessage = useMemo(() => {
     if (!order) return null
     if (order.orderStatus === OrderStatus.NEW) {
@@ -90,6 +105,30 @@ export const OrderStatusHeader = memo(({ order, onStatusUpdated }: OrderStatusHe
         {statusBadgeMessage && (
           <span className="text-[0.775rem] font-medium text-slate-700">{statusBadgeMessage}</span>
         )}
+
+        {/* Assigned User Dropdown */}
+        <div className="flex items-center gap-1.5 text-xs">
+          <span className="text-slate-600 font-medium">Gán cho:</span>
+          <DefaultSelectDropdown
+            options={users}
+            value={selectedUser}
+            getLabel={(user) => user.fullName || user.username || ""}
+            getValue={(user) => user.userId}
+            placeholder="Chọn nhân viên"
+            allowClear
+            onChange={(user) => {
+              const userId = user ? user.userId : null
+              if (updateField) {
+                updateField("assignedUserId", userId)
+              } else {
+                setValue("assignedUserId", userId)
+              }
+            }}
+            buttonClassName="!py-1 !px-2 !text-xs !h-6"
+            dropdownClassName="!min-w-[200px]"
+            disabled={disabled}
+          />
+        </div>
       </div>
 
       {/* Bên phải: Action buttons */}

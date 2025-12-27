@@ -14,8 +14,11 @@ import { Channel } from "../channels/domain/entities/channel.entity";
 import { GetGroupsUseCase } from "./application/use-cases/get-groups.usecase";
 import { GetChannelsUseCase } from "./application/use-cases/get-channels.usecase";
 import { GetTelesalesTaskStatisticUseCase } from "./application/use-cases/get-telesales-task-statistic.usecase";
+import { GetTaskPerformanceUseCase } from "./application/use-cases/get-task-performance.usecase";
 import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
 import { TelesalesFlowAssignmentEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment.entity";
+import { OrderEntity } from "../orders/domain/entities/order.entity";
+import { OrderItemEntity } from "../orders/domain/entities/order-item.entity";
 import { GetDashboardDataUseCase } from "./application/use-cases/get-dashboard-data.usecase";
 import { GetAdSpendUsersReportUseCase } from "./application/use-cases/get-ad-spend-users-report.usecase";
 import { GetAdSpendChannelsReportUseCase } from "./application/use-cases/get-ad-spend-channels-report.usecase";
@@ -36,6 +39,9 @@ import { ReportHelperService } from "./application/services/report-helper.servic
       Channel,
       TelesalesTaskEntity,
       TelesalesFlowAssignmentEntity,
+      UserGroupEntity,
+      OrderEntity,
+      OrderItemEntity,
     ]),
     ProducersModule,
   ],
@@ -51,6 +57,7 @@ import { ReportHelperService } from "./application/services/report-helper.servic
     GetGroupsUseCase,
     GetChannelsUseCase,
     GetTelesalesTaskStatisticUseCase,
+    GetTaskPerformanceUseCase,
   ],
 })
-export class ReportModule {}
+export class ReportModule { }

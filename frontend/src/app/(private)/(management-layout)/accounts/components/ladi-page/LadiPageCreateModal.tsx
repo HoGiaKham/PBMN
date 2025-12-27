@@ -1,10 +1,10 @@
 "use client"
 
-import Modal from "@/components/common/modal/Modal"
 import { BaseTextInput, BaseTextarea } from "@/components/common/form"
-import Checkbox from "@/components/common/form/Checkbox"
+import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
+import Modal from "@/components/common/modal/Modal"
 import type { CreateLadiPageDto } from "@/features/ladi-page"
-import { useState, useEffect } from "react"
+import { useEffect, useState } from "react"
 
 interface LadiPageCreateModalProps {
   isOpen: boolean
@@ -109,7 +109,7 @@ export default function LadiPageCreateModal({
           />
 
           <div className="flex items-center gap-2">
-            <Checkbox
+            <DefaultCheckbox
               checked={isActive}
               onChange={(checked: boolean) => setIsActive(checked)}
             />

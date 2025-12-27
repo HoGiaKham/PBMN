@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Inject } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, In } from "typeorm";
 import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
@@ -11,6 +11,21 @@ import { TelesalesTaskActivityEntity } from "../../domain/entities/telesales-tas
 import { TelesalesUserSettingsResponseDto } from "../dto/telesales-user-settings-response.dto";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
 import { CacheService } from "src/infrastructure/cache/cache.service";
+import {
+  ITelesalesFlowDataRepository,
+  TELESALES_FLOW_DATA_REPOSITORY_TOKEN,
+} from "../../../telesales-flow-data/domain/repositories/telesales-flow-data.repository.interface";
+import { ApproveStatus } from "src/shared/enums/telesales.enums";
+import {
+  ProductAttributeRepositoryToken,
+  ProductVariantRepositoryToken,
+} from "src/shared/tokens/di.tokens";
+import {
+  IProductAttributeRepository,
+} from "../../../products/domain/repositories/product-attribute.repository.interface";
+import {
+  IProductVariantRepository,
+} from "../../../products/domain/repositories/product-variant.repository.interface";
 
 @Injectable()
 export class GetTelesalesUserSettingsUseCase {
@@ -27,16 +42,26 @@ export class GetTelesalesUserSettingsUseCase {
     private readonly statusRepository: Repository<TelesalesTaskStatusEntity>,
     @InjectRepository(TelesalesTaskActivityEntity)
     private readonly activityEntityRepository: Repository<TelesalesTaskActivityEntity>,
+    @Inject(TELESALES_FLOW_DATA_REPOSITORY_TOKEN)
+    private readonly flowDataRepository: ITelesalesFlowDataRepository,
+    @Inject(ProductAttributeRepositoryToken)
+    private readonly productAttributeRepository: IProductAttributeRepository,
+    @Inject(ProductVariantRepositoryToken)
+    private readonly productVariantRepository: IProductVariantRepository,
     private readonly cacheService: CacheService,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Lấy settings cho user hiện tại
    * Lấy settings cho user hiện tại
    * Bao gồm: groups, flows, users trong groups (nếu user là lead), và activity mapping
+   * @param skipProducts - Nếu true, bỏ qua việc lấy products (dùng cho marketing page)
    */
-  async execute(userId: string): Promise<TelesalesUserSettingsResponseDto> {
-    const cacheKey = `telesales:user-settings:${userId}`;
+  async execute(
+    userId: string,
+    skipProducts: boolean = false,
+  ): Promise<TelesalesUserSettingsResponseDto> {
+    const cacheKey = `telesales:user-settings:${userId}:${skipProducts ? "no-products" : "with-products"}`;
 
     return this.cacheService.getOrSet(
       cacheKey,
@@ -74,14 +99,10 @@ export class GetTelesalesUserSettingsUseCase {
         }
 
         const userGroupIds = userMemberships.map((m) => m.groupId);
-        // const userGroups = userMemberships
-        //   .map((m) => m.group)
-        //   .filter((g): g is UserGroupEntity => Boolean(g));
 
         // 2. Lấy các groups mà user là lead để lấy users trong group đó
         const leadMemberships = userMemberships.filter(
-          (m) =>
-            m.role === UserGroupRole.LEAD || m.role === UserGroupRole.MANAGER,
+          (m) => m.role === UserGroupRole.LEAD || m.role === UserGroupRole.MANAGER,
         );
         const leadGroupIds = leadMemberships.map((m) => m.groupId);
 
@@ -89,10 +110,9 @@ export class GetTelesalesUserSettingsUseCase {
         const leadGroupMembers =
           leadGroupIds.length > 0
             ? await this.groupMemberRepository.find({
-                where: { groupId: In(leadGroupIds) },
-                relations: ["user"],
-              })
-            : [];
+              where: { groupId: In(leadGroupIds) },
+              relations: ["user"],
+            }) : [];
 
         // Group users by groupId
         const usersByGroupId = new Map<string, any[]>();
@@ -151,57 +171,123 @@ export class GetTelesalesUserSettingsUseCase {
           }
         });
 
-        // 6. Lấy products cho tất cả flows
+        // 6. Lấy products cho tất cả flows (chỉ nếu không skip)
         const flowIds = Array.from(flowsMap.keys());
-        const flowProducts =
-          flowIds.length > 0
-            ? await this.flowProductRepository.find({
-                where: { flowId: In(flowIds) },
-                relations: ["product", "product.category"],
-              })
-            : [];
+        const productsByFlowId = new Map<string, any[]>();
+        if (!skipProducts && flowIds.length > 0) {
+          const flowProducts = await this.flowProductRepository.find({
+            where: { flowId: In(flowIds) },
+            relations: ["product", "product.category"],
+          });
 
-        // Group products by flowId
-        const productsByFlowId = new Map<string, typeof flowProducts>();
-        flowProducts.forEach((fp) => {
-          if (!productsByFlowId.has(fp.flowId)) {
-            productsByFlowId.set(fp.flowId, []);
+          // Group products by flowId
+          flowProducts.forEach((fp) => {
+            if (!productsByFlowId.has(fp.flowId)) {
+              productsByFlowId.set(fp.flowId, []);
+            }
+            productsByFlowId.get(fp.flowId)!.push(fp);
+          });
+        }
+
+        // 6b. Lấy flow_data cho tất cả flows
+        const flowDataList =
+          flowIds.length > 0
+            ? await this.flowDataRepository.findAll({
+              flowIds,
+              isActive: true,
+              approveStatus: ApproveStatus.APPROVED,
+              page: 1,
+              limit: 1000,
+            })
+            : { data: [], total: 0, page: 1, limit: 1000 };
+
+        // Group flow_data by flowId
+        const flowDataByFlowId = new Map<string, typeof flowDataList.data>();
+        flowDataList.data.forEach((fd) => {
+          if (!fd.flowId) return;
+          if (!flowDataByFlowId.has(fd.flowId)) {
+            flowDataByFlowId.set(fd.flowId, []);
           }
-          productsByFlowId.get(fp.flowId)!.push(fp);
+          flowDataByFlowId.get(fd.flowId)!.push(fd);
         });
 
         // 7. Build flows DTO với groups, users, products
-        const flowsDto: TelesalesUserSettingsResponseDto["flows"] = Array.from(
-          flowsMap.values(),
-        ).map(({ flow, groups }) => {
-          const groupsWithUsers = groups.map((group) => {
-            const isLeadGroup = leadGroupIds.includes(group.id);
-            return {
-              groupId: group.id,
-              groupName: group.name,
-              groupType: group.type,
-              users: isLeadGroup ? usersByGroupId.get(group.id) || [] : [],
-            };
-          });
+        const flowsDto: TelesalesUserSettingsResponseDto["flows"] = await Promise.all(
+          Array.from(flowsMap.values()).map(async ({ flow, groups }) => {
+            const groupsWithUsers = groups.map((group) => {
+              const isLeadGroup = leadGroupIds.includes(group.id);
+              return {
+                groupId: group.id,
+                groupName: group.name,
+                groupType: group.type,
+                users: isLeadGroup ? usersByGroupId.get(group.id) || [] : [],
+              };
+            });
 
-          // Map products cho flow này
-          const flowProductsList = productsByFlowId.get(flow.id) || [];
-          const productsDto = flowProductsList.map((fp) => ({
-            productId: fp.productId,
-            productName: fp.product?.name || null,
-            price: fp.product?.price || null,
-            unit: fp.product?.unit || null,
-            categoryName: fp.product?.category?.name || null,
+            // Map products cho flow này (chỉ nếu không skip)
+            const flowProductsList = skipProducts ? [] : productsByFlowId.get(flow.id) || [];
+            const productsDto = await Promise.all(
+              flowProductsList.map(async (fp) => {
+                // Load attributes và variants cho product
+                const [attributes, variants] = await Promise.all([
+                  this.productAttributeRepository.findByProductId(fp.productId),
+                  this.productVariantRepository.findByProductId(fp.productId),
+                ]);
+
+                return {
+                  productId: fp.productId,
+                  productName: fp.product?.name || null,
+                  price: fp.product?.price || null,
+                  unit: fp.product?.unit || null,
+                  categoryName: fp.product?.category?.name || null,
+                  attributes: attributes.map((attr) => ({
+                    id: attr.id,
+                    code: attr.code,
+                    name: attr.name,
+                    sortOrder: attr.sortOrder,
+                    values: (attr.values || []).map((val) => ({
+                      id: val.id,
+                      value: val.value,
+                      sortOrder: val.sortOrder,
+                    })),
+                  })),
+                  variants: variants.map((variant) => ({
+                    id: variant.id,
+                    name: variant.name,
+                    price: variant.price,
+                    stock: variant.stock,
+                    isActive: variant.isActive,
+                    sku: variant.sku,
+                    attributeValueIds: variant.attributeValueIds,
+                    options: variant.options?.map((opt) => ({
+                      attributeId: opt.attributeId,
+                      attributeValueId: opt.attributeValueId,
+                    })),
+                  })),
+                };
+              }),
+            );
+
+          // Map flow_data cho flow này
+          const flowDataList = flowDataByFlowId.get(flow.id) || [];
+          const flowDataDto = flowDataList.map((fd) => ({
+            id: fd.id,
+            name: fd.name || null,
+            type: fd.type,
+            isActive: fd.isActive,
+            approveStatus: fd.approveStatus,
+            metadata: fd.metadata || null,
           }));
 
-          return {
-            flowId: flow.id,
-            flowName: flow.name,
-            groups: groupsWithUsers,
-            products: productsDto,
-            flowData: [], // Empty array, will be loaded separately via API
-          };
-        });
+            return {
+              flowId: flow.id,
+              flowName: flow.name,
+              groups: groupsWithUsers,
+              products: productsDto,
+              flowData: flowDataDto,
+            };
+          }),
+        );
 
         // 9. Lấy tất cả activities và map theo fromStatusId (chỉ lấy active và có đầy đủ toStatus, action)
         const allActivities = await this.activityEntityRepository.find({

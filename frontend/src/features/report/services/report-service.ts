@@ -16,6 +16,10 @@ import {
   type TelesalesTaskStatisticRequest,
   type TelesalesTaskStatisticResponse,
 } from "../types/TelesalesTaskStatistic.type"
+import {
+  type TaskPerformanceRequest,
+  type TaskPerformanceResponse,
+} from "../types/TaskPerformance.type"
 
 export async function getAdSpendDashboard(
   payload: AdSpendReportRequest,
@@ -178,6 +182,20 @@ export async function getTelesalesTaskStatistic(
   }
 
   return httpRequest("/report/sale/telesales-task", {
+    method: "POST",
+    body,
+  })
+}
+
+export async function getTaskPerformance(
+  payload: TaskPerformanceRequest,
+): Promise<TaskPerformanceResponse> {
+  const body: Record<string, unknown> = {
+    fromDate: payload.fromDate,
+    toDate: payload.toDate,
+  }
+
+  return httpRequest("/report/task-performance", {
     method: "POST",
     body,
   })

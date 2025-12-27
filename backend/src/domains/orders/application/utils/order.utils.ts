@@ -57,6 +57,7 @@ export interface OrderItemEntityData {
   imageUrl?: string;
   sku?: string;
   productId?: string;
+  variantId?: string;
   isGift: boolean;
   weight: number;
   length: number;
@@ -294,6 +295,7 @@ export function mapItemDtoToEntityData(
     imageUrl: item.imageUrl,
     sku: item.sku,
     productId: item.productId,
+    variantId: item.variantId,
     isGift: item.isGift || false,
     weight,
     length,

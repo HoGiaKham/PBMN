@@ -9,6 +9,7 @@ import { useState, useEffect } from "react"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { useTelesalesFlowAssignmentsQuery } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
 import { useMemo } from "react"
+import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 
 interface DataSourceCreateModalProps {
   isOpen: boolean
@@ -173,7 +174,7 @@ export default function DataSourceCreateModal({
           </div>
 
           <div className="flex items-center gap-2">
-            <Checkbox
+            <DefaultCheckbox
               checked={isActive}
               onChange={(checked: boolean) => setIsActive(checked)}
             />

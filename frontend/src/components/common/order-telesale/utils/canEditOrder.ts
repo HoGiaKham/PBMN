@@ -24,16 +24,4 @@ export function canEditOrder(order: Order | null | undefined): boolean {
   // Chỉ cho edit khi shipment status là DRAFT
   return shipment.status === ShipmentStatus.DRAFT
 }
-
-/**
- * Kiểm tra xem có thể tạo shipment mới hay không (cho telesale)
- */
-export function canCreateShipment(order: Order | null | undefined): boolean {
-  if (!order) return false // Phải có order mới tạo được shipment
-
-  // Nếu chưa có shipment, có thể tạo
-  if (!order.currentShipment) return true
-
-  // Khi order status là CONFIRMED thì có thể tạo shipment mới
-  return order.orderStatus === OrderStatus.CONFIRMED
-}
+ 

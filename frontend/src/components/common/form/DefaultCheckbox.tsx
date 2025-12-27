@@ -48,7 +48,9 @@ export default function DefaultCheckbox({
         className={clsx(
           "flex h-5 w-5 items-center justify-center rounded border transition-all duration-150",
           disabled
-            ? "border-slate-200 bg-slate-100"
+            ? checked
+              ? "border-slate-300 bg-slate-400 text-white"
+              : "border-slate-200 bg-slate-100"
             : checked
               ? "border-primary bg-primary text-white"
               : "border-slate-300 bg-white hover:border-primary",
@@ -56,7 +58,10 @@ export default function DefaultCheckbox({
       >
         {checked && (
           <svg
-            className="h-4 w-4 text-white"
+            className={clsx(
+              "h-4 w-4",
+              disabled ? "text-white" : "text-white",
+            )}
             fill="none"
             stroke="currentColor"
             strokeWidth={3}

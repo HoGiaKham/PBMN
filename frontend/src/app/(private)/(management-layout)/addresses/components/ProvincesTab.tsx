@@ -10,6 +10,7 @@ import type { AddressMapping, Province } from "@/features/address"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { getProviderName } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
+import { ADDRESSES_PROVINCES_PAGINATED_KEY } from "@/lib/constants/query-key"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   LuChevronRight as ChevronRight,
@@ -46,7 +47,7 @@ export default function ProvincesTab({
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ["addresses", "provinces", "paginated", page, search],
+    queryKey: [ADDRESSES_PROVINCES_PAGINATED_KEY, page, search],
     queryFn: () =>
       getProvinces({ page, limit: 20, search: search || undefined, includeMappings: true }),
     ...queryClientParams,

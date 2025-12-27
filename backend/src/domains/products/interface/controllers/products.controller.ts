@@ -9,29 +9,21 @@ import {
   Query,
   UseGuards,
 } from "@nestjs/common";
-import { CreateProductDto } from "../../application/dto/create-product.dto";
-import { UpdateProductDto } from "../../application/dto/update-product.dto";
-import { GetProductDto } from "../../application/dto/get-product.dto";
-import { CreateProductCategoryDto } from "../../application/dto/create-product-category.dto";
-import { UpdateProductCategoryDto } from "../../application/dto/update-product-category.dto";
-import { GetProductCategoryDto } from "../../application/dto/get-product-category.dto";
-import { ImportProductsDto } from "../../application/dto/import-products.dto";
-import { DeductProductsQuantityDto } from "../../application/dto/deduct-product-quantity.dto";
-import { CheckProductsStockDto } from "../../application/dto/check-products-stock.dto";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
-import { FindAllProductsUseCase } from "../../application/use-cases/find-all-products.usecase";
-import { FindProductByIdUseCase } from "../../application/use-cases/find-product-by-id.usecase";
-import { CreateProductUseCase } from "../../application/use-cases/create-product.usecase";
-import { UpdateProductUseCase } from "../../application/use-cases/update-product.usecase";
-import { DeleteProductUseCase } from "../../application/use-cases/delete-product.usecase";
-import { FindAllCategoriesUseCase } from "../../application/use-cases/find-all-categories.usecase";
-import { FindCategoryByIdUseCase } from "../../application/use-cases/find-category-by-id.usecase";
-import { CreateCategoryUseCase } from "../../application/use-cases/create-category.usecase";
-import { UpdateCategoryUseCase } from "../../application/use-cases/update-category.usecase";
-import { DeleteCategoryUseCase } from "../../application/use-cases/delete-category.usecase";
-import { ImportProductsUseCase } from "../../application/use-cases/import-products.usecase";
-import { DeductProductsQuantityUseCase } from "../../application/use-cases/deduct-products-quantity.usecase";
-import { CheckProductsStockUseCase } from "../../application/use-cases/check-products-stock.usecase";
+import { CheckProductsStockDto } from "../../application/dto/check-products-stock.dto";
+import { CreateProductDto } from "../../application/dto/create-product.dto";
+import { DeductProductsQuantityDto } from "../../application/dto/deduct-product-quantity.dto";
+import { GetProductDto } from "../../application/dto/get-product.dto";
+import { ImportProductsDto } from "../../application/dto/import-products.dto";
+import { UpdateProductDto } from "../../application/dto/update-product.dto";
+import { CheckProductsStockUseCase } from "../../application/use-cases/products/check-products-stock.usecase";
+import { CreateProductUseCase } from "../../application/use-cases/products/create-product.usecase";
+import { DeductProductsQuantityUseCase } from "../../application/use-cases/products/deduct-products-quantity.usecase";
+import { DeleteProductUseCase } from "../../application/use-cases/products/delete-product.usecase";
+import { FindAllProductsUseCase } from "../../application/use-cases/products/find-all-products.usecase";
+import { FindProductByIdUseCase } from "../../application/use-cases/products/find-product-by-id.usecase";
+import { ImportProductsUseCase } from "../../application/use-cases/products/import-products.usecase";
+import { UpdateProductUseCase } from "../../application/use-cases/products/update-product.usecase";
 
 @Controller("products")
 @UseGuards(JwtAuthGuard)
@@ -42,17 +34,10 @@ export class ProductsController {
     private readonly createProductUseCase: CreateProductUseCase,
     private readonly updateProductUseCase: UpdateProductUseCase,
     private readonly deleteProductUseCase: DeleteProductUseCase,
-    private readonly findAllCategoriesUseCase: FindAllCategoriesUseCase,
-    private readonly findCategoryByIdUseCase: FindCategoryByIdUseCase,
-    private readonly createCategoryUseCase: CreateCategoryUseCase,
-    private readonly updateCategoryUseCase: UpdateCategoryUseCase,
-    private readonly deleteCategoryUseCase: DeleteCategoryUseCase,
     private readonly importProductsUseCase: ImportProductsUseCase,
     private readonly deductProductsQuantityUseCase: DeductProductsQuantityUseCase,
     private readonly checkProductsStockUseCase: CheckProductsStockUseCase,
-  ) {}
-
-  // ============ PRODUCT ENDPOINTS ============
+  ) { }
 
   /**
    * Lấy danh sách products với phân trang và filter
@@ -161,109 +146,6 @@ export class ProductsController {
     await this.deleteProductUseCase.execute(id);
     return { success: true };
   }
-
-  // ============ PRODUCT CATEGORY ENDPOINTS ============
-
-  /**
-   * Lấy danh sách product categories với phân trang và filter
-   *
-   * @route GET /products/categories/all
-   * @query GetProductCategoryDto - Các tham số filter và phân trang
-   * @query search - Từ khóa tìm kiếm (tên, mô tả category) (optional)
-   * @query page - Số trang (mặc định: 1)
-   * @query limit - Số lượng items mỗi trang (mặc định: 20)
-   * @returns Danh sách categories với phân trang (PaginatedResult<ProductCategoryEntity>)
-   *
-   * @example
-   * GET /products/categories/all?page=1&limit=20
-   * GET /products/categories/all?search=phân bón
-   */
-  @Get("categories/all")
-  async findAllCategories(@Query() dto: GetProductCategoryDto) {
-    return this.findAllCategoriesUseCase.execute(dto);
-  }
-
-  /**
-   * Lấy thông tin chi tiết product category theo ID
-   *
-   * @route GET /products/categories/:id
-   * @param id - ID của category (UUID)
-   * @returns ProductCategory với đầy đủ thông tin
-   * @throws NotFoundException nếu category không tồn tại
-   *
-   * @example
-   * GET /products/categories/123e4567-e89b-12d3-a456-426614174000
-   */
-  @Get("categories/:id")
-  async findCategoryById(@Param("id") id: string) {
-    return this.findCategoryByIdUseCase.execute(id);
-  }
-
-  /**
-   * Tạo product category mới
-   *
-   * @route POST /products/categories
-   * @body CreateProductCategoryDto - Thông tin category cần tạo
-   * @body name - Tên danh mục (required, phải unique)
-   * @body description - Mô tả danh mục (optional)
-   * @returns ProductCategory đã được tạo
-   * @throws ConflictException nếu tên category đã tồn tại
-   *
-   * @example
-   * POST /products/categories
-   * {
-   *   "name": "Phân bón hữu cơ",
-   *   "description": "Các loại phân bón hữu cơ"
-   * }
-   */
-  @Post("categories")
-  async createCategory(@Body() dto: CreateProductCategoryDto) {
-    return this.createCategoryUseCase.execute(dto);
-  }
-
-  /**
-   * Cập nhật thông tin product category
-   *
-   * @route PUT /products/categories/:id
-   * @param id - ID của category cần cập nhật (UUID)
-   * @body UpdateProductCategoryDto - Thông tin category cần cập nhật (tất cả fields đều optional)
-   * @returns ProductCategory đã được cập nhật
-   * @throws NotFoundException nếu category không tồn tại
-   * @throws ConflictException nếu tên mới đã tồn tại
-   *
-   * @example
-   * PUT /products/categories/123e4567-e89b-12d3-a456-426614174000
-   * {
-   *   "name": "Phân bón vô cơ",
-   *   "description": "Các loại phân bón vô cơ"
-   * }
-   */
-  @Put("categories/:id")
-  async updateCategory(
-    @Param("id") id: string,
-    @Body() dto: UpdateProductCategoryDto,
-  ) {
-    return this.updateCategoryUseCase.execute(id, dto);
-  }
-
-  /**
-   * Xóa product category
-   *
-   * @route DELETE /products/categories/:id
-   * @param id - ID của category cần xóa (UUID)
-   * @returns { success: true }
-   * @throws NotFoundException nếu category không tồn tại
-   *
-   * @example
-   * DELETE /products/categories/123e4567-e89b-12d3-a456-426614174000
-   */
-  @Delete("categories/:id")
-  async deleteCategory(@Param("id") id: string) {
-    await this.deleteCategoryUseCase.execute(id);
-    return { success: true };
-  }
-
-  // ============ IMPORT & INVENTORY ENDPOINTS ============
 
   /**
    * Nhập hàng vào kho (tăng số lượng sản phẩm)

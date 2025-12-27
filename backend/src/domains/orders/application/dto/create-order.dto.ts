@@ -56,6 +56,10 @@ export class CreateOrderItemDto {
   @IsOptional()
   productId?: string;
 
+  @IsString()
+  @IsOptional()
+  variantId?: string; // ID variant sản phẩm (nếu có)
+
   @IsBoolean()
   @IsOptional()
   isGift?: boolean; // Hàng tặng kèm - không tính vào tổng đơn hàng
@@ -468,11 +472,18 @@ export class CreateOrderDto {
  */
 export class CreateOrderShipmentItemDto {
   /**
-   * Tên sản phẩm trong kiện hàng
+   * Tên sản phẩm trong kiện hàng (sẽ được combine với subtitle từ order item)
    */
   @IsString()
   @IsNotEmpty()
   title: string;
+
+  /**
+   * Subtitle (variant name) - sẽ được map từ order item nếu có orderItemId
+   */
+  @IsString()
+  @IsOptional()
+  subtitle?: string;
 
   /**
    * Số lượng trong kiện hàng này
@@ -535,6 +546,13 @@ export class CreateOrderShipmentItemDto {
   @IsString()
   @IsOptional()
   productId?: string;
+
+  /**
+   * Variant ID (nếu có)
+   */
+  @IsString()
+  @IsOptional()
+  variantId?: string;
 
   /**
    * Order Item ID (link đến order item gốc nếu có)

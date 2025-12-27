@@ -17,6 +17,7 @@ import { ResolveUserPoolUseCase } from "src/domains/telesales/application/use-ca
 import { GetWebhookLogByIdUseCase } from "src/domains/webhook/application/use-cases/get-webhook-log-by-id.usecase";
 import { UpdateWebhookLogUseCase } from "src/domains/webhook/application/use-cases/update-webhook-log.usecase";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
+import { CheckBlacklistPhonesUseCase } from "src/domains/blacklist/application/use-cases/check-blacklist-phones.usecase";
 
 @Injectable()
 export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
@@ -32,6 +33,7 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
     private readonly resolveUserPool: ResolveUserPoolUseCase,
     private readonly getWebhookLogByIdUseCase: GetWebhookLogByIdUseCase,
     private readonly updateWebhookLogUseCase: UpdateWebhookLogUseCase,
+    private readonly checkBlacklistPhones: CheckBlacklistPhonesUseCase,
   ) {}
 
   /**
@@ -132,6 +134,37 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
           result: {
             success: false,
             error: "No phone numbers extracted from payload",
+          },
+        };
+      }
+
+      // ============================================
+      // CHECK BLACKLIST
+      // ============================================
+      const isBlacklisted = await this.checkBlacklistPhones.execute(
+        extractedPhones,
+      );
+
+      if (isBlacklisted) {
+        this.logger.warn(
+          `Phone numbers are in blacklist, skipping task creation for LadiPage webhook`,
+        );
+        executorMetadata.endTime = Date.now();
+        executorMetadata.duration = executorMetadata.endTime - startTime;
+        executorMetadata.success = false;
+        executorMetadata.error = "Phone numbers are in blacklist";
+        executorMetadata.blacklisted = true;
+        await this.updateWebhookLogMetadata(
+          webhookLogId,
+          webhookLog,
+          executorMetadata,
+        );
+        return {
+          ok: true,
+          result: {
+            success: false,
+            error: "Phone numbers are in blacklist",
+            blacklisted: true,
           },
         };
       }

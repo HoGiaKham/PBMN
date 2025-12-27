@@ -30,6 +30,7 @@ interface FormData {
   paymentMethod: PaymentMethod
   notes: string
   customerNote: string
+  assignedUserId?: string | null
   // Pick address fields (optional)
   pickName?: string
   pickPhone?: string
@@ -51,6 +52,7 @@ interface CreateParams {
   taskId?: string // Telesales task ID
   orderType?: OrderType
   providerId?: string // Provider ID (cho customer metadata)
+  assignedUserId?: string | null
   // Shipment data (optional)
   shipmentData?: {
     shippingProvider: string
@@ -79,6 +81,7 @@ interface CreateParams {
 interface UpdateParams {
   formData: FormData
   customerId?: string
+  assignedUserId?: string | null
   // Shipment data (optional)
   shipmentData?: {
     shippingProvider: string
@@ -117,6 +120,7 @@ export function formatCreateOrderDto({
   taskId,
   orderType = OrderType.INBOX,
   providerId,
+  assignedUserId,
   shipmentData,
 }: CreateParams): CreateOrderDto {
   const {
@@ -164,6 +168,7 @@ export function formatCreateOrderDto({
     customerEmail: email || undefined,
     items: validProducts.map((p) => ({
       productId: p.productId,
+      variantId: (p as any).variantId || undefined,
       title: p.title,
       subtitle: p.subtitle || undefined,
       quantity: Number(p.quantity),
@@ -186,6 +191,8 @@ export function formatCreateOrderDto({
     shippingMethod: ShippingMethod.STANDARD,
     notes: notes || undefined,
     customerNote: customerNote || undefined,
+    ...(assignedUserId !== undefined && assignedUserId !== null ? { assignedUserId } : {}),
+    ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null ? { assignedUserId: formData.assignedUserId } : {}),
     // Pick address fields (nếu có)
     ...(pickName && { pickName }),
     ...(pickPhone && { pickPhone }),
@@ -218,6 +225,7 @@ export function formatCreateOrderDto({
 export function formatUpdateOrderDto({
   formData,
   customerId,
+  assignedUserId,
   shipmentData,
 }: UpdateParams): UpdateOrderDto {
   const {
@@ -259,6 +267,7 @@ export function formatUpdateOrderDto({
     customerEmail: email || undefined,
     items: validProducts.map((p) => ({
       productId: p.productId,
+      variantId: (p as any).variantId || undefined,
       title: p.title,
       subtitle: p.subtitle || undefined,
       quantity: Number(p.quantity),
@@ -281,6 +290,8 @@ export function formatUpdateOrderDto({
     shippingMethod: ShippingMethod.STANDARD,
     notes: notes || undefined,
     customerNote: customerNote || undefined,
+    ...(assignedUserId !== undefined && assignedUserId !== null ? { assignedUserId } : {}),
+    ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null ? { assignedUserId: formData.assignedUserId } : {}),
     // Pick address fields (nếu có)
     ...(pickName && { pickName }),
     ...(pickPhone && { pickPhone }),

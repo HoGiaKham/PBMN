@@ -5,8 +5,13 @@ import { formatViCurrency } from "@/lib/server"
 interface OrderItem {
   id?: string
   title?: string
+  isGift?: boolean
   quantity?: number
   total?: number
+  variant?: {
+    id: string
+    name: string | null
+  } | null
 }
 
 interface ColumnOrderItemsProps {
@@ -31,7 +36,7 @@ function ColumnOrderItems({ items }: ColumnOrderItemsProps) {
                     )}
                     title={item.title}
                   >
-                    {item.title}
+                    {item.title} {item.variant?.name ? `${item.variant.name}` : ""} {item.isGift ? "(Tặng)" : ""}
                   </div>
                   <div
                     className={clsx(

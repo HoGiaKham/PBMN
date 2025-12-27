@@ -1,25 +1,17 @@
 import {
-  IsArray,
   IsBoolean,
   IsEnum,
-  IsObject,
   IsOptional,
   IsString,
-  Length,
+  Length
 } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
-import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
-import { TelesalesTaskMetadata } from "../../domain/entities/telesales-task.entity";
 
 export class CreateTelesalesTaskDto {
   @IsString()
   @Length(1, 20)
   phone: string; // Số điện thoại cuối cùng nhận được
-
-  @IsOptional()
-  @IsArray()
-  phones?: PhoneNumberVariants; // Danh sách số điện thoại theo từng định dạng: [{international, national, raw}, ...]
 
   @IsOptional()
   @IsString()
@@ -43,10 +35,6 @@ export class CreateTelesalesTaskDto {
 
   @IsOptional()
   @IsUUID7()
-  flowId?: string | null; // Flow assignment ID mà task này thuộc về
-
-  @IsOptional()
-  @IsUUID7()
   adsUserId?: string; // Nhân viên digital marketing ads (tính KPI)
 
   @IsOptional()
@@ -62,13 +50,6 @@ export class CreateTelesalesTaskDto {
   sourceType?: TelesalesTaskSourceType; // Nguồn dữ liệu của task
 
   /**
-   * Metadata lưu thông tin linh hoạt (postId, pageId, adsId, etc.)
-   */
-  @IsOptional()
-  @IsObject()
-  metadata?: TelesalesTaskMetadata;
-
-  /**
    * Ghi chú ban đầu khi tạo task
    */
   @IsOptional()
@@ -78,13 +59,17 @@ export class CreateTelesalesTaskDto {
 
   @IsOptional()
   @IsUUID7()
-  channelId?: string;
+  channelId?: string; // Channel ID (cho facebook_page)
 
   @IsOptional()
   @IsString()
-  providerId?: string;
+  providerId?: string; // Provider ID
 
   @IsOptional()
   @IsString()
-  providerName?: string;
+  providerName?: string; // Provider name
+
+  @IsOptional()
+  @IsUUID7()
+  sourceId?: string; // Source ID (cho hotline/ladi_page - id của TelesalesFlowDataEntity)
 }

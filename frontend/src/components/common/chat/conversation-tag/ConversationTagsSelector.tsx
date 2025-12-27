@@ -89,7 +89,7 @@ export default function ConversationTagsSelector() {
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={clsx(
-          "absolute z-[1] right-4 bottom-full translate-y-[1px] min-w-max flex items-center justify-between px-3 py-2 rounded-t-lg transition-all",
+          "absolute z-[1] right-3 bottom-full min-w-max flex items-center justify-between px-3 py-2 rounded-t-lg transition-all",
           "bg-white border border-line border-b-0 text-slate-700 hover:bg-slate-100",
         )}
       >
@@ -101,8 +101,7 @@ export default function ConversationTagsSelector() {
 
       {/* Tags Panel - Only show when open */}
       {isOpen && (
-        <div ref={containerRef} className="space-y-3 bg-white p-3 border border-line border-b-0 rounded-tl-lg">
-
+        <div ref={containerRef} className="relative space-y-3 bg-white p-3 border border-line border-b-0 rounded-tl-lg">
           {/* Tags list */}
           <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
             {channelTags.length === 0 ? (

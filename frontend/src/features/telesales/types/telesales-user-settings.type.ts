@@ -1,4 +1,29 @@
 /**
+ * Attribute DTO - Thuộc tính sản phẩm (màu sắc, kích thước, etc.)
+ */
+export interface AttributeDto {
+  id: string
+  code: string
+  name: string
+  sortOrder: number
+  values: Array<{ id: string; value: string; sortOrder: number }>
+}
+
+/**
+ * Variant DTO - Biến thể sản phẩm (kết hợp các thuộc tính)
+ */
+export interface VariantDto {
+  id: string
+  name: string | null
+  price: number
+  stock: number
+  isActive: boolean
+  sku: string
+  attributeValueIds: string[]
+  options?: Array<{ attributeId: string; attributeValueId: string }>
+}
+
+/**
  * User info trong group
  */
 export interface UserInGroup {
@@ -26,6 +51,8 @@ export interface ProductInFlow {
   price?: number | null
   unit?: string | null
   categoryName?: string | null
+  attributes?: AttributeDto[]
+  variants?: VariantDto[]
 }
 
 /**

@@ -130,6 +130,7 @@ export class OrderRepository implements IOrderRepository {
       .createQueryBuilder("order")
       .leftJoinAndSelect("order.customer", "customer")
       .leftJoinAndSelect("order.items", "items")
+      .leftJoinAndSelect("items.variant", "variant")
       .leftJoinAndSelect("order.currentShipment", "currentShipment")
       .leftJoinAndSelect("currentShipment.items", "currentShipmentItems")
       .leftJoin("currentShipment.creator", "shipmentCreator")
@@ -141,6 +142,8 @@ export class OrderRepository implements IOrderRepository {
       .addSelect(["creator.id", "creator.fullName"])
       .leftJoin("order.updater", "updater")
       .addSelect(["updater.id", "updater.fullName"])
+      .leftJoin("order.assignedUser", "assignedUser")
+      .addSelect(["assignedUser.id", "assignedUser.fullName"])
       .where("order.id = :id", { id })
       .getOne();
   }

@@ -114,7 +114,7 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
 
   return (
     <Modal title={title} isOpen={isOpen} onClose={onClose}>
-      <div className="w-[1400px] max-w-[90vw] h-[85vh] flex flex-col overflow-hidden">
+      <div className="min-w-[80vw] max-w-[80vw] min-h-[70vh] max-h-[70vh] flex flex-col overflow-hidden">
         {task ? (
           loading ? (
             <div className="flex-1 flex items-center justify-center p-4">
@@ -124,7 +124,7 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
             </div>
           ) : result ? (
             <div className="flex-1 overflow-y-auto custom-scrollbar h-full">
-              <div className="grid grid-cols-2 h-full">
+              <div className="grid grid-cols-[3fr_4fr] h-full">
                 {/* Cột trái: Customer */}
                 <div className="py-4 px-4 h-full space-y-4 border-r border-line overflow-y-auto custom-scrollbar">
                   <div className="flex items-center justify-between border-b border-line pb-3 mb-4">
@@ -143,7 +143,7 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                   </div>
                   {/* Customer từ ID */}
                   {result.customerById && (
-                    <div className="bg-blue-50 border border-blue-200 rounded-lg overflow-hidden">
+                    <div className="bg-blue-50 border border-blue-200 rounded-df overflow-hidden">
                       <h4 className="text-sm font-semibold text-blue-900 bg-blue-100/50 px-4 py-2.5 border-b border-blue-200">
                         Khách hàng từ ID
                       </h4>
@@ -206,7 +206,7 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
 
                   {/* Customer từ tìm kiếm */}
                   {result.customerBySearch && (
-                    <div className="bg-green-50 border border-green-200 rounded-lg overflow-hidden">
+                    <div className="bg-green-50 border border-green-200 rounded-df overflow-hidden">
                       <h4 className="text-sm font-semibold text-green-900 bg-green-100/50 px-4 py-2.5 border-b border-green-200">
                         Khách hàng từ tìm kiếm
                       </h4>
@@ -269,17 +269,17 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                   )}
 
                   {/* Thông báo khớp */}
-                  {result.customerById && result.customerBySearch && (
+                  {/* {result.customerById && result.customerBySearch && (
                     <div
-                      className={`p-3 rounded-lg ${result.isSameCustomer
+                      className={`p-3 rounded-df ${result.isSameCustomer
                         ? "bg-green-100 border border-green-300"
                         : "bg-yellow-100 border border-yellow-300"
                         }`}
                     >
                       <p className="text-sm font-medium">
                         {result.isSameCustomer
-                          ? "✓ Hai khách hàng khớp nhau (cùng 1 row trong database)"
-                          : "⚠ Hai khách hàng không khớp nhau (khác row trong database)"}
+                          ? "Hai khách hàng khớp nhau"
+                          : "Hai khách hàng không khớp nhau"}
                       </p>
                     </div>
                   )}
@@ -288,7 +288,7 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                     <div className="text-sm text-slate-500 text-center py-4">
                       Không tìm thấy thông tin khách hàng
                     </div>
-                  )}
+                  )} */}
                 </div>
 
                 {/* Cột phải: Orders và Tasks */}
@@ -300,7 +300,7 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                         Đơn hàng tìm thấy ({ordersMap.get("lookup")?.length || 0})
                       </h3>
                       {ordersMap.get("lookup")?.length === 0 ? (
-                        <div className="text-sm text-slate-500 text-center py-4 bg-slate-50 border border-slate-200 rounded-lg">
+                        <div className="text-sm text-slate-500 text-center py-4 bg-slate-50 border border-slate-200 rounded-df">
                           Không tìm thấy đơn hàng
                         </div>
                       ) : (
@@ -308,7 +308,7 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                           {ordersMap.get("lookup")?.map((order) => (
                             <div
                               key={order.id}
-                              className="bg-purple-50 border border-purple-200 rounded-lg p-3 hover:bg-purple-100 transition-colors"
+                              className="bg-purple-50 border border-purple-200 rounded-df p-3 hover:bg-purple-100 transition-colors"
                             >
                               <div className="space-y-1 text-sm">
                                 <div className="flex items-center justify-between">

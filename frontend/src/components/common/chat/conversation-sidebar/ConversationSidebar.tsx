@@ -49,9 +49,9 @@ export const ConversationSidebar = memo(function ConversationSidebar({
   )
 
   return (
-    <div className="flex min-w-[380px] max-w-[380px]">
+    <div className="flex w-full lg:min-w-[380px] lg:max-w-[380px] xl:min-w-[380px] xl:max-w-[380px] h-full">
       {/* <ChatSidebarFilters /> */}
-      <div className="h-screen-minus-header flex-1 border-r border-line flex flex-col bg-white relative">
+      <div className="h-full flex-1 border-r border-line flex flex-col bg-white relative w-full">
         {/* Header */}
         <div className="relative p-2 border-b border-line w-full">
           <button

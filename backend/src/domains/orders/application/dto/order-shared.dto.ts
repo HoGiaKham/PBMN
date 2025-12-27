@@ -32,6 +32,7 @@ export interface OrderItemDto {
   imageUrl?: string;
   sku?: string;
   productId?: string;
+  variantId?: string;
 }
 
 /**

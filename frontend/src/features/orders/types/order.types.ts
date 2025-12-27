@@ -21,6 +21,11 @@ export interface OrderItem extends IdentifiableEntity, TimestampedEntity {
   imageUrl?: string
   sku?: string
   productId?: string
+  variantId?: string
+  variant?: {
+    id: string
+    name: string | null
+  } | null
   isGift?: boolean // Hàng tặng kèm - không tính vào tổng đơn hàng
   /**
    * Khối lượng sản phẩm (gram)
@@ -198,6 +203,12 @@ export interface Order extends IdentifiableEntity, TimestampedEntity {
   } | null
   updatedBy?: string | null
   updater?: {
+    id: string
+    username: string
+    fullName?: string
+  } | null
+  assignedUserId?: string | null
+  assignedUser?: {
     id: string
     username: string
     fullName?: string

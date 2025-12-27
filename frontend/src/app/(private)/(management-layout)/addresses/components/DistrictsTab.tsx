@@ -10,6 +10,7 @@ import type { AddressMapping, District } from "@/features/address"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { getProviderName } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
+import { ADDRESSES_DISTRICTS_PAGINATED_KEY } from "@/lib/constants/query-key"
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   LuChevronRight as ChevronRight,
@@ -52,7 +53,7 @@ export default function DistrictsTab({
     isLoading,
     refetch,
   } = useQuery({
-    queryKey: ["addresses", "districts", "paginated", page, search, provinceSearch],
+    queryKey: [ADDRESSES_DISTRICTS_PAGINATED_KEY, page, search, provinceSearch],
     queryFn: () => {
       // TODO: Backend needs to support provinceSearch parameter
       // For now, we'll use search for district name only

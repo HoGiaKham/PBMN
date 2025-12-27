@@ -68,6 +68,7 @@ import { TelesaleDispatcherProcessor } from "./processors/telesale-dispatcher.pr
 import { WorkflowDispatcherProcessor } from "./processors/workflow-dispatcher.processor";
 import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
+import { BlacklistModule } from "src/domains/blacklist/blacklist.module";
 
 @Module({
   imports: [
@@ -121,6 +122,7 @@ import { JobRegistry } from "./registry/job-registry.service";
     OrdersModule,
     UsersModule,
     CustomersModule,
+    BlacklistModule,
   ],
   providers: [
     {
