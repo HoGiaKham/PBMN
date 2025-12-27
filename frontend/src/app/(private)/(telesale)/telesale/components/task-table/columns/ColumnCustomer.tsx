@@ -156,13 +156,8 @@ function ColumnCustomer({
           <button
             type="button"
             tabIndex={-1}
-            onClick={() => !disabled && onOpenCustomerLookup(task)}
-            disabled={disabled}
-            className={disabled
-              ? "outline-none text-gray-300 cursor-not-allowed p-0.5 z-10"
-              : "outline-none text-gray-400 hover:text-primary transition-colors p-0.5 z-10"
-            }
-            title={disabled ? "Task đã bị khóa" : "Tra cứu khách hàng"}
+            onClick={() => onOpenCustomerLookup(task)}
+            className="outline-none text-gray-400 hover:text-primary transition-colors p-0.5 z-10"
           >
             <LuSearch size={14} />
           </button>

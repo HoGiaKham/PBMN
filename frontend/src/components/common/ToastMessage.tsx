@@ -146,7 +146,7 @@ export function ToastMessage({ id, status, title, content, toastType }: ToastMes
   return (
     <div
       className={clsx(
-        "w-full overflow-hidden px-2.5 py-2.5 rounded-md border flex items-center justify-between gap-2.5",
+        "w-full overflow-hidden px-1.5 py-1.5 rounded-md border flex items-center justify-between gap-2.5",
         getStatusStyle(),
       )}
     >

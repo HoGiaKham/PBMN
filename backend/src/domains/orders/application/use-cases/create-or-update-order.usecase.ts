@@ -35,6 +35,7 @@ import { SyncCustomerFromOrderUseCase } from "../../../customers/application/use
 import { TelesalesTaskLogEntity } from "../../../telesales/domain/entities/telesales-task-log.entity";
 import { TelesalesTaskEntity } from "../../../telesales/domain/entities/telesales-task.entity";
 import { OrderItemEntity } from "../../domain/entities/order-item.entity";
+import { mapOrDefault } from "src/shared/utils/map.util";
 import { OrderShipmentItemEntity } from "../../domain/entities/order-shipment-item.entity";
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
@@ -648,6 +649,7 @@ export class CreateOrUpdateOrderUseCase {
         shipmentId: createdShipment.id,
         orderItemId: item.orderItemId || null,
         title: item.title,
+        subtitle: item.subtitle,
         quantity: item.quantity,
         price: item.price,
         weight: item.weight || 0,
@@ -656,6 +658,7 @@ export class CreateOrUpdateOrderUseCase {
         height: item.height || 0,
         sku: item.sku,
         productId: item.productId,
+        variantId: item.variantId,
       });
     });
 
@@ -756,16 +759,32 @@ export class CreateOrUpdateOrderUseCase {
       // Xóa shipment items cũ và tạo mới
       await shipmentItemRepo.delete({ shipmentId: existingShipment.id });
 
+      // Load order items để map subtitle
+      const orderItemRepo = manager.getRepository(OrderItemEntity);
+      const orderItems = await orderItemRepo.find({
+        where: { orderId },
+        select: ["id", "title", "subtitle"],
+      });
+      const orderItemMap = new Map(orderItems.map((oi) => [oi.id, oi]));
+
       const shipmentItemsToCreate = dto.shipmentItems.map((item) => {
         // Map orderItemId mới từ productId nếu có
         const newOrderItemId = item.productId
           ? productIdToOrderItemIdMap.get(item.productId) || null
           : null;
 
+        // Map subtitle từ order item nếu có orderItemId
+        const orderItem = newOrderItemId ? orderItemMap.get(newOrderItemId) : null;
+        const subtitle = mapOrDefault(item.subtitle, orderItem?.subtitle || "");
+        
+        // Combine title + subtitle cho title của shipment item
+        const combinedTitle = subtitle && subtitle.trim() !== "" ? `${item.title} - ${subtitle}` : item.title;
+
         return shipmentItemRepo.create({
           shipmentId: existingShipment.id,
           orderItemId: newOrderItemId,
-          title: item.title,
+          title: combinedTitle,
+          subtitle: subtitle,
           quantity: item.quantity,
           price: item.price,
           weight: item.weight || 0,
@@ -774,6 +793,7 @@ export class CreateOrUpdateOrderUseCase {
           height: item.height || 0,
           sku: item.sku,
           productId: item.productId,
+          variantId: item.variantId,
         });
       });
 
@@ -824,6 +844,14 @@ export class CreateOrUpdateOrderUseCase {
         }),
       );
 
+      // Load order items để map subtitle
+      const orderItemRepo = manager.getRepository(OrderItemEntity);
+      const orderItems = await orderItemRepo.find({
+        where: { orderId },
+        select: ["id", "title", "subtitle"],
+      });
+      const orderItemMap = new Map(orderItems.map((oi) => [oi.id, oi]));
+
       // Tạo shipment items
       const shipmentItemsToCreate = dto.shipmentItems.map((item) => {
         // Map orderItemId mới từ productId nếu có
@@ -831,10 +859,18 @@ export class CreateOrUpdateOrderUseCase {
           ? productIdToOrderItemIdMap.get(item.productId) || null
           : null;
 
+        // Map subtitle từ order item nếu có orderItemId
+        const orderItem = newOrderItemId ? orderItemMap.get(newOrderItemId) : null;
+        const subtitle = mapOrDefault(item.subtitle, orderItem?.subtitle || "");
+        
+        // Combine title + subtitle cho title của shipment item
+        const combinedTitle = subtitle && subtitle.trim() !== "" ? `${item.title} - ${subtitle}` : item.title;
+
         return shipmentItemRepo.create({
           shipmentId: createdShipment.id,
           orderItemId: newOrderItemId,
-          title: item.title,
+          title: combinedTitle,
+          subtitle: subtitle,
           quantity: item.quantity,
           price: item.price,
           weight: item.weight || 0,
@@ -843,6 +879,7 @@ export class CreateOrUpdateOrderUseCase {
           height: item.height || 0,
           sku: item.sku,
           productId: item.productId,
+          variantId: item.variantId,
         });
       });
 

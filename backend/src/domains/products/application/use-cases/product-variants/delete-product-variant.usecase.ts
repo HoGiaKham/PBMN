@@ -1,8 +1,6 @@
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { ProductVariantRepositoryToken } from "src/shared/tokens/di.tokens";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { DataSource } from "typeorm";
 import { ProductVariantEntity } from "../../../domain/entities/product-variant.entity";
-import { IProductVariantRepository } from "../../../domain/repositories/product-variant.repository.interface";
 
 /**
  * Use case: Xóa product variant (soft delete)
@@ -11,9 +9,7 @@ import { IProductVariantRepository } from "../../../domain/repositories/product-
 export class DeleteProductVariantUseCase {
   constructor(
     private readonly dataSource: DataSource,
-    @Inject(ProductVariantRepositoryToken)
-    private readonly productVariantRepository: IProductVariantRepository,
-  ) {}
+  ) { }
 
   async execute(productId: string, variantId: string): Promise<void> {
     const queryRunner = this.dataSource.createQueryRunner();

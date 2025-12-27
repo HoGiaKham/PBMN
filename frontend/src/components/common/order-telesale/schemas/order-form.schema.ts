@@ -43,6 +43,7 @@ const vietnamesePhoneSchema = z
 export const orderItemSchema = z.object({
   id: z.string(), // Client-side ID
   productId: z.string().optional(), // ID của Product được chọn (nếu có)
+  variantId: z.string().optional(), // ID của Variant được chọn (nếu có)
   title: z.string().min(1, "Vui lòng nhập tên sản phẩm"),
   subtitle: z.string(), // Mô tả/category
   // Cho phép nhận string số từ input và ép về number

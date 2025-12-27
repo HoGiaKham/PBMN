@@ -120,6 +120,12 @@ export class OrderShipmentItemEntity extends BaseSnowflakeEntity {
   productId?: string;
 
   /**
+   * Variant ID (nếu có)
+   */
+  @Column({ nullable: true, name: "variant_id" })
+  variantId?: string;
+
+  /**
    * Hình ảnh sản phẩm (nếu có)
    */
   @Column({ nullable: true, name: "image_url" })

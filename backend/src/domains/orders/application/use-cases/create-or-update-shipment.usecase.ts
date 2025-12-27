@@ -12,11 +12,13 @@ import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment
 import { OrderShipmentItemEntity } from "../../domain/entities/order-shipment-item.entity";
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
+import { OrderItemEntity } from "../../domain/entities/order-item.entity";
 import { CreateOrUpdateShipmentDto } from "../dto/create-or-update-shipment.dto";
 import {
   ShipmentHistoryAction,
   ShipmentHistoryLogMessage,
 } from "../utils/shipment-history-log-messages.utils";
+import { mapOrDefault } from "src/shared/utils/map.util";
 
 /**
  * Use-case để tạo hoặc cập nhật vận đơn
@@ -149,13 +151,28 @@ export class CreateOrUpdateShipmentUseCase {
         await shipmentItemRepo.delete({ shipmentId: shipment.id });
       }
 
+      // Load order items để map subtitle nếu có orderItemId (trong trường hợp có link)
+      const orderItemRepo = manager.getRepository(OrderItemEntity);
+      const orderItems = await orderItemRepo.find({
+        where: { orderId: dto.orderId },
+        select: ["id", "title", "subtitle"],
+      });
+      const orderItemMap = new Map(orderItems.map((oi) => [oi.id, oi]));
+
       // Tạo shipment items mới
       const shipmentItemsToCreate = dto.items.map((item) => {
+        // Map subtitle từ DTO hoặc từ order item nếu có orderItemId (trong tương lai có thể có)
+        const subtitle = mapOrDefault(item.subtitle, "");
+        
+        // Combine title + subtitle cho title của shipment item
+        const combinedTitle = subtitle && subtitle.trim() !== "" ? `${item.title} - ${subtitle}` : item.title;
+
         return shipmentItemRepo.create({
           shipmentId: shipment.id,
           // Không có orderItemId trong DTO này vì nhân viên kho chỉ edit shipment items
           orderItemId: undefined,
-          title: item.title,
+          title: combinedTitle,
+          subtitle: subtitle,
           quantity: item.quantity,
           price: item.price,
           weight: item.weight,
@@ -163,6 +180,8 @@ export class CreateOrUpdateShipmentUseCase {
           width: item.width || 0,
           height: item.height || 0,
           sku: item.sku,
+          productId: item.productId,
+          variantId: item.variantId,
         });
       });
 

@@ -112,9 +112,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         }
       }
 
-      // Nếu có assignedUserId từ DTO, áp dụng như filter bổ sung (AND với group conditions)
-      // Điều này cho phép user filter thêm theo assignedUserId trong phạm vi các groups
-      // LƯU Ý: Khi filter theo assignedUserId, cũng bao gồm các record có assignedUserId = null
+      // // Nếu có assignedUserId từ DTO, áp dụng như filter bổ sung (AND với group conditions)
+      // // Điều này cho phép user filter thêm theo assignedUserId trong phạm vi các groups
+      // // LƯU Ý: Khi filter theo assignedUserId, cũng bao gồm các record có assignedUserId = null
       if (assignedUserId) {
         qb.andWhere(
           "(task.assignedUserId = :assignedUserId OR task.assignedUserId IS NULL)",
@@ -124,20 +124,20 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         );
       }
 
-      // Search theo nhân viên ads (filter theo ID, không cần join)
-      // LƯU Ý: Nếu đang ở marketing mode, adsUserIds đã được filter ở trên
-      // Chỉ áp dụng filter này nếu không phải marketing mode hoặc có filter bổ sung từ DTO
+      // // Search theo nhân viên ads (filter theo ID, không cần join)
+      // // LƯU Ý: Nếu đang ở marketing mode, adsUserIds đã được filter ở trên
+      // // Chỉ áp dụng filter này nếu không phải marketing mode hoặc có filter bổ sung từ DTO
       if (adsUserId && !isMarketingMode) {
         qb.andWhere("task.adsUserId = :adsUserId", { adsUserId });
       }
 
-      // Search theo sourceType
+      // // Search theo sourceType
       if (sourceType) {
         qb.andWhere("task.sourceType = :sourceType", { sourceType });
       }
 
-      // Filter theo flowId
-      // LƯU Ý: Khi filter theo flowId, cũng bao gồm các record có flowId = null
+      // // Filter theo flowId
+      // // LƯU Ý: Khi filter theo flowId, cũng bao gồm các record có flowId = null
       if (flowId) {
         qb.andWhere("(task.flowId = :flowId OR task.flowId IS NULL)", {
           flowId,
@@ -290,6 +290,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoinAndSelect("task.action", "action")
       .leftJoinAndSelect("task.order", "order")
       .leftJoinAndSelect("order.items", "orderItems")
+      .leftJoin("orderItems.variant", "variant")
+      .addSelect(["variant.name"])
       .leftJoin("task.flow", "flow")
       .addSelect(["flow.id", "flow.name", "flow.sourceCode"]);
 
@@ -347,6 +349,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoinAndSelect("task.action", "action")
       .leftJoinAndSelect("task.order", "order")
       .leftJoinAndSelect("order.items", "orderItems")
+      .leftJoin("orderItems.variant", "variant")
+      .addSelect(["variant.name"])
       .leftJoin("task.flow", "flow")
       .addSelect(["flow.id", "flow.name"])
       .where("task.id = :id", { id })
@@ -658,6 +662,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoinAndSelect("task.action", "action")
       .leftJoinAndSelect("task.order", "order")
       .leftJoinAndSelect("order.items", "orderItems")
+      .leftJoin("orderItems.variant", "variant")
+      .addSelect(["variant.name"])
       .leftJoin("task.flow", "flow")
       .addSelect(["flow.id", "flow.name"])
       .where("task.id = :id", { id })

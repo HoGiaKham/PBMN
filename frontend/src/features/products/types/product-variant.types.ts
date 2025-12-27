@@ -26,9 +26,15 @@ export interface ProductVariantOption {
 
 export interface ProductVariant extends IdentifiableEntity, TimestampedEntity {
   productId: string
-  sku: string
+  sku: string | null
   name: string | null
   price: number
+  taxName?: string
+  unit?: string | null
+  weight?: number | null
+  length?: number | null
+  width?: number | null
+  height?: number | null
   stock: number
   isActive: boolean
   isArchived: boolean
@@ -52,6 +58,10 @@ export interface CreateProductVariantsDto {
   price: number
   stock?: number
   isActive?: boolean
+  taxName?: string
+  sku?: string | null
+  unit?: string | null
+  weight?: number | null
 }
 
 export interface CreateProductAttributeDto {
@@ -81,5 +91,9 @@ export interface UpdateProductVariantDto {
   price?: number
   stock?: number
   isActive?: boolean
+  taxName?: string
+  sku?: string | null
+  unit?: string | null
+  weight?: number | null
 }
 

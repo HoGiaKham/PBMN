@@ -130,6 +130,7 @@ export class OrderRepository implements IOrderRepository {
       .createQueryBuilder("order")
       .leftJoinAndSelect("order.customer", "customer")
       .leftJoinAndSelect("order.items", "items")
+      .leftJoinAndSelect("items.variant", "variant")
       .leftJoinAndSelect("order.currentShipment", "currentShipment")
       .leftJoinAndSelect("currentShipment.items", "currentShipmentItems")
       .leftJoin("currentShipment.creator", "shipmentCreator")

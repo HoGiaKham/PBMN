@@ -52,18 +52,11 @@ const ModalOrder = memo(({ task, isOpen, onClose, readOnly = false }: ModalOrder
     }
   }, [isOpen, task?.orderId, loadOrder])
 
-  // Lấy products từ flow của task
+  // Lấy products từ flow của task - dùng trực tiếp ProductInFlow
   const { getProductsByFlowId } = useTelesalesUserSettings()
   const availableProductList = useMemo(() => {
     if (!task?.flowId) return []
-    const products = getProductsByFlowId(task.flowId)
-    return products.map((p) => ({
-      id: p.productId,
-      name: p.productName || "",
-      price: p.price || 0,
-      unit: p.unit || undefined,
-      category: p.categoryName ? { name: p.categoryName } : undefined,
-    }))
+    return getProductsByFlowId(task.flowId)
   }, [getProductsByFlowId, task?.flowId])
 
   const title = task

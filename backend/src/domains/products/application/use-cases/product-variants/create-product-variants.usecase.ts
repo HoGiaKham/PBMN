@@ -121,6 +121,7 @@ export class CreateProductVariantsUseCase {
           combo,
           sequenceOffset + index + 1,
           attributeTree,
+          product,
         ),
       );
 
@@ -234,15 +235,22 @@ export class CreateProductVariantsUseCase {
     valueIds: string[],
     sequenceNumber: number,
     attributeTree: AttributeWithValues[],
+    product: ProductEntity,
   ): ProductVariantEntity {
     // Build variant name from attribute values
     const variantName = this.buildVariantName(valueIds, attributeTree);
 
     return manager.getRepository(ProductVariantEntity).create({
       productId,
-      sku: this.buildSku(productId, sequenceNumber),
+      sku: dto.sku || null,
       name: variantName,
       price: dto.price,
+      taxName: dto.taxName,
+      unit: dto.unit,
+      weight: dto.weight,
+      length: product.length,
+      width: product.width,
+      height: product.height,
       stock: dto.stock ?? 0,
       isActive: dto.isActive ?? true,
       isArchived: false,
@@ -272,8 +280,5 @@ export class CreateProductVariantsUseCase {
     return nameParts.length > 0 ? nameParts.join(" - ") : null;
   }
 
-  private buildSku(productId: string, sequence: number): string {
-    return `${productId}-${sequence.toString().padStart(4, "0")}`;
-  }
 }
 

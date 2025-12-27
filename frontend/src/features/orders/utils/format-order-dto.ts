@@ -164,6 +164,7 @@ export function formatCreateOrderDto({
     customerEmail: email || undefined,
     items: validProducts.map((p) => ({
       productId: p.productId,
+      variantId: (p as any).variantId || undefined,
       title: p.title,
       subtitle: p.subtitle || undefined,
       quantity: Number(p.quantity),
@@ -259,6 +260,7 @@ export function formatUpdateOrderDto({
     customerEmail: email || undefined,
     items: validProducts.map((p) => ({
       productId: p.productId,
+      variantId: (p as any).variantId || undefined,
       title: p.title,
       subtitle: p.subtitle || undefined,
       quantity: Number(p.quantity),

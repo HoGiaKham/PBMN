@@ -23,8 +23,8 @@ export class ProductVariantEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "product_id" })
   productId: string;
 
-  @Column({ type: "varchar", length: 128, name: "sku", unique: true })
-  sku: string;
+  @Column({ type: "varchar", length: 128, name: "sku", unique: true, nullable: true })
+  sku: string | null;
 
   @Column({ type: "varchar", length: 255, name: "name", nullable: true })
   name: string | null;
@@ -36,6 +36,64 @@ export class ProductVariantEntity extends BaseSnowflakeEntity {
     name: "price",
   })
   price: number;
+
+  @Column({ nullable: true, name: "tax_name" })
+  taxName?: string; // Tên sản phẩm theo thuế
+
+  @Column({ type: "varchar", length: 255, nullable: true, name: "unit" })
+  unit?: string | null;
+
+  /**
+   * Khối lượng sản phẩm (gram)
+   */
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    nullable: true,
+    name: "weight",
+  })
+  weight?: number | null;
+
+  /**
+   * Chiều dài sản phẩm (cm)
+   */
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    nullable: true,
+    name: "length",
+  })
+  length?: number | null;
+
+  /**
+   * Chiều rộng sản phẩm (cm)
+   */
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    nullable: true,
+    name: "width",
+  })
+  width?: number | null;
+
+  /**
+   * Chiều cao sản phẩm (cm)
+   */
+  @Column({
+    type: "decimal",
+    precision: 10,
+    scale: 2,
+    default: 0,
+    nullable: true,
+    name: "height",
+  })
+  height?: number | null;
 
   @Column({ type: "int", default: 0, name: "stock" })
   stock: number;

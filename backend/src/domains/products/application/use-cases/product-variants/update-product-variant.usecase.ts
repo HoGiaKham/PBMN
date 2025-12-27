@@ -45,6 +45,18 @@ export class UpdateProductVariantUseCase {
       if (dto.price !== undefined) {
         variant.price = dto.price;
       }
+      if (dto.taxName !== undefined) {
+        variant.taxName = dto.taxName;
+      }
+      if (dto.sku !== undefined) {
+        variant.sku = dto.sku;
+      }
+      if (dto.unit !== undefined) {
+        variant.unit = dto.unit;
+      }
+      if (dto.weight !== undefined) {
+        variant.weight = dto.weight;
+      }
       if (dto.stock !== undefined) {
         variant.stock = dto.stock;
       }

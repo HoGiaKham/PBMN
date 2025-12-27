@@ -18,6 +18,48 @@ export interface GroupWithUsersDto {
 }
 
 /**
+ * Attribute value info
+ */
+export interface AttributeValueDto {
+  id: string;
+  value: string;
+  sortOrder: number;
+}
+
+/**
+ * Attribute info
+ */
+export interface AttributeDto {
+  id: string;
+  code: string;
+  name: string;
+  sortOrder: number;
+  values: AttributeValueDto[];
+}
+
+/**
+ * Variant option info
+ */
+export interface VariantOptionDto {
+  attributeId: string;
+  attributeValueId: string;
+}
+
+/**
+ * Variant info
+ */
+export interface VariantDto {
+  id: string;
+  name: string | null;
+  price: number;
+  stock: number;
+  isActive: boolean;
+  sku: string | null;
+  attributeValueIds: string[];
+  options?: VariantOptionDto[];
+}
+
+/**
  * Product info trong flow
  */
 export interface ProductInFlowDto {
@@ -26,6 +68,8 @@ export interface ProductInFlowDto {
   price?: number | null;
   unit?: string | null;
   categoryName?: string | null;
+  attributes?: AttributeDto[];
+  variants?: VariantDto[];
 }
 
 /**

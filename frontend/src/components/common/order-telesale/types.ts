@@ -1,33 +1,20 @@
 import { PaymentMethod } from "@/lib/shared/enums/order.enums"
 import type { Order } from "@/features/orders"
 
+// Re-export types từ telesales-user-settings
+export type {
+  AttributeDto,
+  VariantDto,
+  ProductInFlow,
+} from "@/features/telesales/types/telesales-user-settings.type"
+
+import type { ProductInFlow } from "@/features/telesales/types/telesales-user-settings.type"
+
 /**
- * Product - Sản phẩm trong hệ thống (chỉ để chọn)
- * Được load từ API, không thể edit trực tiếp
+ * Product - Alias cho ProductInFlow để tương thích ngược
+ * @deprecated Sử dụng ProductInFlow thay vì Product
  */
-export interface Product {
-  id: string
-  name: string
-  price?: number
-  unit?: string
-  category?: { name: string }
-  /**
-   * Khối lượng sản phẩm (gram)
-   */
-  weight?: number | null
-  /**
-   * Chiều dài sản phẩm (cm)
-   */
-  length?: number | null
-  /**
-   * Chiều rộng sản phẩm (cm)
-   */
-  width?: number | null
-  /**
-   * Chiều cao sản phẩm (cm)
-   */
-  height?: number | null
-}
+export type Product = ProductInFlow
 
 /**
  * OrderItem - Item trong đơn hàng (có thể edit)
@@ -133,8 +120,8 @@ export interface UseOrderFormOptions {
   /** Order hiện tại (nếu đang edit) */
   order?: Order | null
 
-  /** Initial data để populate form */
-  initialData?: OrderFormInitialData
+  /** Task (cho telesales orders) - dùng để build initial data khi không có order */
+  task?: import("@/features/telesales/types").TelesalesTask
 
   /** Callback khi submit thành công */
   onSuccess?: (order: Order) => void

@@ -113,6 +113,9 @@ import { ProductsController } from "./interface/controllers/products.controller"
     DeductProductsQuantityUseCase,
     CreateProductVariantsUseCase,
     FindProductVariantsUseCase,
+    // Export repositories for other modules
+    ProductAttributeRepositoryToken,
+    ProductVariantRepositoryToken,
   ],
 })
 export class ProductsModule { }

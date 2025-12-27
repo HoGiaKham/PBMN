@@ -33,6 +33,9 @@ interface VariantRow {
   id?: string // variantId nếu là variant hiện có
   tempId: string // ID tạm cho row mới
   name: string | null
+  taxName?: string
+  unit?: string | null
+  weight?: number | null
   attributeSelections: Record<string, string | null> // attributeId -> attributeValueId
   price: number | null
   stock: number | null
@@ -81,6 +84,9 @@ export default function ProductVariantForm({
           id: variant.id,
           tempId: `existing-${variant.id}`,
           name: variant.name,
+          taxName: variant.taxName,
+          unit: variant.unit,
+          weight: variant.weight,
           attributeSelections,
           price: variant.price,
           stock: variant.stock,
@@ -207,6 +213,9 @@ export default function ProductVariantForm({
       return {
         tempId: `new-${Date.now()}-${Math.random()}`,
         name,
+        taxName: product.taxName,
+        unit: product.unit,
+        weight: product.weight,
         attributeSelections,
         price: product.price ?? null,
         stock: product.quantity ?? 0,
@@ -229,6 +238,9 @@ export default function ProductVariantForm({
       {
         tempId: `new-${Date.now()}`,
         name: null,
+        taxName: product.taxName,
+        unit: product.unit,
+        weight: product.weight,
         attributeSelections,
         price: product.price ?? null,
         stock: product.quantity ?? 0,
@@ -337,6 +349,24 @@ export default function ProductVariantForm({
     )
   }, [])
 
+  const handleTaxNameChange = useCallback((tempId: string, taxName: string) => {
+    setVariantRows((prev) =>
+      prev.map((row) => (row.tempId === tempId ? { ...row, taxName: taxName || undefined } : row)),
+    )
+  }, [])
+
+  const handleUnitChange = useCallback((tempId: string, unit: string) => {
+    setVariantRows((prev) =>
+      prev.map((row) => (row.tempId === tempId ? { ...row, unit: unit || undefined } : row)),
+    )
+  }, [])
+
+  const handleWeightChange = useCallback((tempId: string, weight: number | null) => {
+    setVariantRows((prev) =>
+      prev.map((row) => (row.tempId === tempId ? { ...row, weight } : row)),
+    )
+  }, [])
+
   // Save single row
   const handleSaveRow = useCallback(
     async (rowIndex: number) => {
@@ -382,6 +412,9 @@ export default function ProductVariantForm({
           await updateProductVariant(product.id, row.id, {
             name: row.name,
             price: parsedPrice!,
+            taxName: row.taxName,
+            unit: row.unit,
+            weight: row.weight,
             stock: parsedStock,
             isActive: row.isActive,
           })
@@ -414,6 +447,9 @@ export default function ProductVariantForm({
           const createdVariants = await createProductVariants(product.id, {
             attributes: attributesForApi,
             price: parsedPrice!,
+            taxName: row.taxName,
+            unit: row.unit,
+            weight: row.weight,
             stock: parsedStock,
             isActive: row.isActive,
           })
@@ -531,6 +567,9 @@ export default function ProductVariantForm({
             await updateProductVariant(product.id, row.id, {
               name: row.name,
               price: parsedPrice!,
+              taxName: row.taxName,
+              unit: row.unit,
+              weight: row.weight,
               stock: parsedStock,
               isActive: row.isActive,
             })
@@ -559,6 +598,9 @@ export default function ProductVariantForm({
             const createdVariants = await createProductVariants(product.id, {
               attributes: attributesForApi,
               price: parsedPrice!,
+              taxName: row.taxName,
+              unit: row.unit,
+              weight: row.weight,
               stock: parsedStock,
               isActive: row.isActive,
             })
@@ -697,8 +739,17 @@ export default function ProductVariantForm({
                     <th className="px-2.5 py-2.5 text-left text-xs font-semibold text-slate-700 border-r border-line">
                       Tên sản phẩm (tùy chọn)
                     </th>
-                    <th className="px-2.5 py-2.5 text-left text-xs font-semibold text-slate-700 border-r border-line">
+                    <th className="px-2.5 py-2.5 text-left text-xs font-semibold text-slate-700 border-r border-line w-[120px]">
                       Giá (VND)
+                    </th>
+                    <th className="px-2.5 py-2.5 text-left text-xs font-semibold text-slate-700 border-r border-line">
+                      Tên theo thuế
+                    </th>
+                    <th className="px-2.5 py-2.5 text-left text-xs font-semibold text-slate-700 border-r border-line w-[120px]">
+                      Đơn vị
+                    </th>
+                    <th className="px-2.5 py-2.5 text-left text-xs font-semibold text-slate-700 border-r border-line w-[120px]">
+                      Khối lượng (g)
                     </th>
                     <th className="px-2.5 py-2.5 text-left text-xs font-semibold text-slate-700 border-r border-line">
                       Tồn kho
@@ -766,6 +817,39 @@ export default function ProductVariantForm({
                           type="number"
                           value={row.price ?? ""}
                           onChange={(e) => handlePriceChange(row.tempId, e.target.value ? Number(e.target.value) : null)}
+                          placeholder="0"
+                          className="w-full px-2 py-1.5 text-sm border border-line rounded-df outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                          min="0"
+                          step="0.01"
+                        />
+                      </td>
+
+                      {/* Tax Name */}
+                      <td className="px-2.5 py-2 border-r border-line">
+                        <BaseTextInput
+                          value={row.taxName || ""}
+                          onChange={(v: string) => handleTaxNameChange(row.tempId, v)}
+                          placeholder="Tên theo thuế..."
+                          className="w-full text-sm"
+                        />
+                      </td>
+
+                      {/* Unit */}
+                      <td className="px-2.5 py-2 border-r border-line">
+                        <BaseTextInput
+                          value={row.unit || ""}
+                          onChange={(v: string) => handleUnitChange(row.tempId, v)}
+                          placeholder="Đơn vị..."
+                          className="w-full text-sm"
+                        />
+                      </td>
+
+                      {/* Weight */}
+                      <td className="px-2.5 py-2 border-r border-line">
+                        <input
+                          type="number"
+                          value={row.weight ?? ""}
+                          onChange={(e) => handleWeightChange(row.tempId, e.target.value ? Number(e.target.value) : null)}
                           placeholder="0"
                           className="w-full px-2 py-1.5 text-sm border border-line rounded-df outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                           min="0"
