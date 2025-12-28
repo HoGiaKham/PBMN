@@ -5,6 +5,8 @@ import type { TelesalesTask } from "@/features/telesales/types"
 import { formatDate } from "@/lib/server"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
 import StatusBadge from "@/components/common/StatusBadge"
+import clsx from "clsx"
+import { LuClock } from "react-icons/lu"
 
 interface TaskCardProps {
   task: TelesalesTask
@@ -34,8 +36,7 @@ export default function TaskCard({ task }: TaskCardProps) {
   }
 
   const getGroupName = (): string => {
-    // Marketing page không có userSettings, chỉ hiển thị groupUserId nếu có
-    return task.groupUserId || "-"
+    return task.group?.name || "-"
   }
 
   const getAssigneeName = (): string => {
@@ -49,99 +50,105 @@ export default function TaskCard({ task }: TaskCardProps) {
   const providerName = metadata?.providerName || "-"
 
   return (
-    <div className="bg-white border border-line rounded-lg p-4 hover:shadow-md transition-shadow">
-      <div className="grid grid-cols-12 gap-4">
-        {/* Customer Info - Col 1-3 */}
-        <div className="col-span-12 md:col-span-3">
-          <div className="space-y-2">
-            <div>
-              <label className="text-xs font-medium text-slate-500 mb-1 block">
-                Khách hàng
-              </label>
-              <div className="text-sm font-semibold text-slate-900">
-                {task.customerName || "-"}
-              </div>
+    <div className="bg-white border border-line rounded-df p-3 hover:shadow transition-shadow relative overflow-hidden">
+      {/* Thanh màu vàng bên trái khi pending */}
+      {task.isPendingInteraction && (
+        <div className="absolute left-1 top-1 bottom-1 w-1.5 rounded-full bg-yellow-700" />
+      )}
+
+      <div className="grid grid-cols-[1fr_1fr_2fr_1fr_1fr_1fr] pl-2">
+        {/* Icon pending interaction */}
+        <div className="flex-shrink-0 pt-1 hidden">
+          {task.isPendingInteraction ? (
+            <div className="w-8 h-8 rounded-full bg-yellow-700 flex items-center justify-center">
+              <LuClock className="w-5 h-5 text-white" />
             </div>
-            <div>
-              <label className="text-xs font-medium text-slate-500 mb-1 block">
-                Số điện thoại
-              </label>
-              <div className="text-sm text-blue-700 font-medium">
-                {task.phone || "-"}
-              </div>
+          ) : (
+            <div className="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+              <div className="w-3 h-3 rounded-full bg-slate-400" />
+            </div>
+          )}
+        </div>
+
+        {/* Customer Info */}
+        <div className="flex-1 min-w-0">
+          <div className="space-y-1">
+            <label className="text-[0.775rem] font-medium text-slate-500 block">
+              Khách hàng
+            </label>
+            <div className="text-[0.775rem] font-semibold text-slate-900 truncate">
+              {task.customerName || "-"}
             </div>
           </div>
         </div>
 
-        {/* Source & Flow - Col 4-6 */}
-        <div className="col-span-12 md:col-span-3">
-          <div className="space-y-2">
-            <div>
-              <label className="text-xs font-medium text-slate-500 mb-1 block">
-                Nguồn dữ liệu
-              </label>
-              <div className="text-sm text-slate-900">
-                <div className="font-medium">{getSourceTypeLabel(task.sourceType)}</div>
-                {providerName !== "-" && (
-                  <div className="text-xs text-slate-500 mt-0.5">{providerName}</div>
-                )}
-              </div>
-            </div>
-            <div>
-              <label className="text-xs font-medium text-slate-500 mb-1 block">
-                Flow
-              </label>
-              <div className="text-sm text-slate-900">{getFlowName()}</div>
+        <div className="flex-1 min-w-0">
+          <div className="space-y-1">
+            <label className="text-[0.775rem] font-medium text-slate-500 block">
+              Số điện thoại
+            </label>
+            <div className="text-[0.775rem] text-blue-800 font-semibold">
+              {task.phone || "-"}
             </div>
           </div>
         </div>
 
-        {/* Assignee & Group - Col 7-9 */}
-        <div className="col-span-12 md:col-span-3">
-          <div className="space-y-2">
-            <div>
-              <label className="text-xs font-medium text-slate-500 mb-1 block">
+        {/* Source & Flow */}
+        <div className="flex-1 min-w-0">
+          <div className="space-y-1">
+            <label className="text-[0.775rem] font-medium text-slate-500 block">
+              Nguồn dữ liệu
+            </label>
+            {providerName !== "-" && (
+              <div className="text-[0.775rem] text-blue-800 font-semibold">{providerName}</div>
+            )}
+            <div className="text-[0.775rem] text-slate-600 font-semibold truncate">{getFlowName()}</div>
+          </div>
+        </div>
+
+        {/* Assignee & Group */}
+        <div className="flex-1 min-w-0">
+          <div className="space-y-1">
+            <div className="space-y-1">
+              <label className="text-[0.775rem] font-medium text-slate-500 block">
                 Người xử lý
               </label>
-              <div className="text-sm text-slate-900 font-medium">
+              <div className="text-[0.775rem] text-slate-900 font-semibold truncate">
                 {getAssigneeName()}
               </div>
             </div>
-            <div>
-              <label className="text-xs font-medium text-slate-500 mb-1 block">
+            <div className="space-y-1">
+              <label className="text-[0.775rem] font-medium text-slate-500 block">
                 Nhóm
               </label>
-              <div className="text-sm text-slate-900">{getGroupName()}</div>
+              <div className="text-[0.775rem] text-slate-690000 font-semibold truncate">{getGroupName()}</div>
             </div>
           </div>
         </div>
 
-        {/* Status & Dates - Col 10-12 */}
-        <div className="col-span-12 md:col-span-3">
-          <div className="space-y-2">
+        {/* Status & Dates */}
+        <div className="flex-1 min-w-0">
+          <div className="space-y-1">
             <div>
-              <label className="text-xs font-medium text-slate-500 mb-1 block">
-                Trạng thái
+              <label className="text-[0.775rem] font-medium text-slate-500 mb-1.5 flex items-center gap-1">
+                Trạng thái:
+                <span className={clsx("text-[0.775rem] text-slate-600", task.statusId ? "text-green-700" : "text-red-700")}>
+                  {getStatusLabel()}
+                </span>
               </label>
-              <StatusBadge
-                variant={task.statusId ? "active" : "inactive"}
-                label={getStatusLabel()}
-              />
             </div>
-            <div>
-              <label className="text-xs font-medium text-slate-500 mb-1 block">
-                Ngày tạo
-              </label>
-              <div className="text-xs text-slate-600">
-                {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
+            <div className="flex flex-col gap-1">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[0.775rem] text-slate-500">Ngày tạo:</span>
+                <span className="text-[0.775rem] text-slate-600">
+                  {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
+                </span>
               </div>
-            </div>
-            <div>
-              <label className="text-xs font-medium text-slate-500 mb-1 block">
-                Ngày cập nhật
-              </label>
-              <div className="text-xs text-slate-600">
-                {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
+              <div className="flex items-center gap-1.5">
+                <span className="text-[0.775rem] text-slate-500">Cập nhật lần cuối:</span>
+                <span className="text-[0.775rem] text-slate-600">
+                  {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
+                </span>
               </div>
             </div>
           </div>

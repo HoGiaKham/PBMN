@@ -164,7 +164,20 @@ function ColumnCustomer({
         )}
       </div>
 
-      <div className="absolute bottom-1 right-1 flex items-center justify-center">
+      <div className="absolute bottom-1 left-1 flex items-center justify-center">
+        {!disabled && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
+              setIsEditingName(true)
+            }}
+            className="p-0.5 text-gray-400 hover:text-blue-600 transition-colors flex-shrink-0"
+            title="Chỉnh sửa tên khách hàng"
+          >
+            <MdEdit size={14} />
+          </button>
+        )}
         {isEditingName && (
           <>
             <button
@@ -192,19 +205,6 @@ function ColumnCustomer({
               <LuX size={14} />
             </button>
           </>
-        )}
-        {!disabled && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation()
-              setIsEditingName(true)
-            }}
-            className="p-0.5 text-gray-400 hover:text-blue-600 transition-colors flex-shrink-0"
-            title="Chỉnh sửa tên khách hàng"
-          >
-            <MdEdit size={14} />
-          </button>
         )}
       </div>
 

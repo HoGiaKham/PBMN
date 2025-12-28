@@ -45,6 +45,11 @@ export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {
   assignedByUserId?: string | null
   assignedByUser?: User | null
   groupUserId?: string | null
+  group?: {
+    id: string
+    name: string
+    type: string
+  } | null
   flowId?: string | null
   flow?: {
     id: string
@@ -197,9 +202,11 @@ export interface SearchTelesalesTaskDto {
   orderBy?: TelesalesTaskOrderBy // Sắp xếp theo: createdAt, updatedAt
   orderDirection?: TelesalesTaskOrderDirection // Hướng sắp xếp: ASC, DESC
   isPendingInteraction?: boolean // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
+  isUnassigned?: boolean // Filter theo tác nghiệp chưa được gán (flowId IS NULL OR groupUserId IS NULL OR assignedUserId IS NULL)
   flowId?: string
   groupId?: string
   fromDate?: string
   toDate?: string
   timePreset?: string
+  dateFilterType?: "createdAt" | "orderCreatedAt" // Loại filter: createdAt hoặc orderCreatedAt
 }

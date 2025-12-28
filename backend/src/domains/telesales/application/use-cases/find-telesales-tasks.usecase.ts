@@ -8,6 +8,7 @@ import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { TelesalesFlowAssignmentUserEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-group.entity";
+import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
 
 @Injectable()
 export class FindTelesalesTasksUseCase {
@@ -18,6 +19,8 @@ export class FindTelesalesTasksUseCase {
     private readonly flowAssignmentUserRepository: Repository<TelesalesFlowAssignmentUserEntity>,
     @InjectRepository(TelesalesFlowAssignmentGroupEntity)
     private readonly flowAssignmentGroupRepository: Repository<TelesalesFlowAssignmentGroupEntity>,
+    @InjectRepository(UserGroupMemberEntity)
+    private readonly userGroupMemberRepository: Repository<UserGroupMemberEntity>,
   ) { }
 
   /**
@@ -42,11 +45,21 @@ export class FindTelesalesTasksUseCase {
         (assignment) => assignment.flowId,
       );
       // Query với select chỉ field cần thiết để tránh load thừa dữ liệu
+      // Chỉ lấy các flowGroups mà user có thuộc về group đó
       const flowGroups = await this.flowAssignmentGroupRepository
         .createQueryBuilder("fg")
         .select("fg.flowId", "flowId")
         .addSelect("fg.groupId", "groupId")
         .where("fg.flowId IN (:...flowIds)", { flowIds })
+        .andWhere(
+          `EXISTS (
+            SELECT 1 
+            FROM user_group_member ugm 
+            WHERE ugm.group_id = fg.groupId 
+            AND ugm.user_id = :userId
+          )`,
+          { userId },
+        )
         .getRawMany<{ flowId: string; groupId: string }>();
 
       const groupsByFlow = flowGroups.reduce<Record<string, string[]>>(
@@ -117,10 +130,11 @@ export class FindTelesalesTasksUseCase {
       userId: userId,
       // Filter theo flowId
       flowId: dto.flowId,
-      // Filter theo thời gian tạo task
+      // Filter theo thời gian
       fromDate: dto.fromDate,
       toDate: dto.toDate,
-      // Filter theo ngày tạo đơn hàng
+      dateFilterType: dto.dateFilterType,
+      // Filter theo ngày tạo đơn hàng (deprecated)
       orderFromDate: dto.orderFromDate,
       orderToDate: dto.orderToDate,
       // Filter theo có đơn hàng hay không

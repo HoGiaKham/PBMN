@@ -103,19 +103,19 @@ export class GetTelesalesTaskStatisticUseCase {
             where: { id: In(groupIds) },
             select: ["id", "name"],
           })
-        : [],
+        : Promise.resolve([]),
       flowIds.length > 0
         ? this.flowRepo.find({
             where: { id: In(flowIds) },
             select: ["id", "name"],
           })
-        : [],
+        : Promise.resolve([]),
       userIds.length > 0
         ? this.userRepo.find({
             where: { id: In(userIds) },
             select: ["id", "fullName"],
           })
-        : [],
+        : Promise.resolve([]),
     ]);
 
     // Tạo maps để lookup nhanh

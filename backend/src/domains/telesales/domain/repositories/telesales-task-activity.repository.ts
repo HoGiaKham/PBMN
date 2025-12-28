@@ -72,6 +72,8 @@ export class TelesalesTaskActivityRepository
     limit?: number;
     isActive?: boolean;
     fromStatusId?: string | null;
+    toStatusId?: string;
+    actionId?: string;
   }): Promise<PaginatedResult<TelesalesTaskActivityEntity>> {
     const page = Math.max(1, params.page ?? 1);
     const limit = Math.max(1, params.limit ?? 20);
@@ -99,6 +101,18 @@ export class TelesalesTaskActivityRepository
           fromStatusId: params.fromStatusId,
         });
       }
+    }
+
+    if (params.toStatusId !== undefined) {
+      qb.andWhere("activity.toStatusId = :toStatusId", {
+        toStatusId: params.toStatusId,
+      });
+    }
+
+    if (params.actionId !== undefined) {
+      qb.andWhere("activity.actionId = :actionId", {
+        actionId: params.actionId,
+      });
     }
 
     const [data, total] = await qb

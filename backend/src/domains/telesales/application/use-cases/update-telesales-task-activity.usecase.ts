@@ -20,7 +20,7 @@ export class UpdateTelesalesTaskActivityUseCase {
     private readonly statusRepository: ITelesalesTaskStatusRepository,
     @Inject(TelesalesTaskActionRepositoryToken)
     private readonly actionRepository: ITelesalesTaskActionRepository,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Cập nhật một activity
@@ -29,7 +29,6 @@ export class UpdateTelesalesTaskActivityUseCase {
     id: string,
     data: UpdateTelesalesTaskActivityDto,
   ): Promise<TelesalesTaskActivityEntity> {
-    console.log(JSON.stringify(data, null, 2));
 
     const activity = await this.activityRepository.findById(id);
     if (!activity) {

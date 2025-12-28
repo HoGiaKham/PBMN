@@ -288,6 +288,7 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       if (filters.hasOrder !== undefined) params.hasOrder = filters.hasOrder
       if (filters.isPendingInteraction !== undefined)
         params.isPendingInteraction = filters.isPendingInteraction
+      if (filters.isUnassigned !== undefined) params.isUnassigned = filters.isUnassigned
       if (filters.orderBy) params.orderBy = filters.orderBy
       if (filters.orderDirection) params.orderDirection = filters.orderDirection
 
@@ -297,6 +298,9 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
 
       // Time preset
       if (filters.timePreset) params.timePreset = filters.timePreset
+
+      // Date filter type
+      if (filters.dateFilterType) params.dateFilterType = filters.dateFilterType
 
       // If statusIds has only one item, also set statusId for backward compatibility
       if (filters.statusIds && filters.statusIds.length > 0) {

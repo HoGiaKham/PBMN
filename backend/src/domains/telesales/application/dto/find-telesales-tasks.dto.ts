@@ -14,6 +14,11 @@ export enum TelesalesTaskOrderDirection {
   DESC = "DESC",
 }
 
+export enum DateFilterType {
+  CREATED_AT = "createdAt", // Filter theo ngày tạo task
+  ORDER_CREATED_AT = "orderCreatedAt", // Filter theo ngày chốt đơn
+}
+
 export class FindTelesalesTasksDto extends PaginatedQuery {
   @IsOptional()
   @IsString()
@@ -75,19 +80,23 @@ export class FindTelesalesTasksDto extends PaginatedQuery {
 
   @IsOptional()
   @IsDateString()
-  fromDate?: string; // Filter theo thời gian tạo task (từ ngày) - ISO string
+  fromDate?: string; // Filter theo thời gian (từ ngày) - ISO string
 
   @IsOptional()
   @IsDateString()
-  toDate?: string; // Filter theo thời gian tạo task (đến ngày) - ISO string
+  toDate?: string; // Filter theo thời gian (đến ngày) - ISO string
+
+  @IsOptional()
+  @IsEnum(DateFilterType)
+  dateFilterType?: DateFilterType; // Loại filter: createdAt hoặc orderCreatedAt
 
   @IsOptional()
   @IsDateString()
-  orderFromDate?: string; // Filter theo ngày tạo đơn hàng (từ ngày) - ISO string
+  orderFromDate?: string; // Filter theo ngày tạo đơn hàng (từ ngày) - ISO string (deprecated, dùng dateFilterType thay thế)
 
   @IsOptional()
   @IsDateString()
-  orderToDate?: string; // Filter theo ngày tạo đơn hàng (đến ngày) - ISO string
+  orderToDate?: string; // Filter theo ngày tạo đơn hàng (đến ngày) - ISO string (deprecated, dùng dateFilterType thay thế)
 
   @IsOptional()
   @Transform(({ value }) => {
