@@ -163,6 +163,12 @@ export default function TaskActivityTab() {
   const [selectedFromStatusId, setSelectedFromStatusId] = useState<string | null>(
     ALL_STATUS_OPTION.id,
   )
+  const [selectedToStatusId, setSelectedToStatusId] = useState<string | null>(
+    ALL_STATUS_OPTION.id,
+  )
+  const [selectedActionId, setSelectedActionId] = useState<string | null>(
+    ALL_STATUS_OPTION.id,
+  )
   const configActivity = useMemo(
     () => localActivities.find((activity) => activity.id === configActivityId) ?? null,
     [configActivityId, localActivities],
@@ -188,8 +194,14 @@ export default function TaskActivityTab() {
     } else {
       params.fromStatusId = selectedFromStatusId
     }
+    if (selectedToStatusId && selectedToStatusId !== "__all__") {
+      params.toStatusId = selectedToStatusId
+    }
+    if (selectedActionId && selectedActionId !== "__all__") {
+      params.actionId = selectedActionId
+    }
     return params
-  }, [page, limit, selectedFromStatusId])
+  }, [page, limit, selectedFromStatusId, selectedToStatusId, selectedActionId])
 
   // Load activities
   const {
@@ -761,6 +773,52 @@ export default function TaskActivityTab() {
               getValue={(s) => s.id}
               label="Trạng thái bắt đầu"
               placeholder="Lọc theo trạng thái bắt đầu..."
+              className="w-full"
+              buttonClassName="w-full h-8 px-2 text-xs border border-gray-300 rounded flex items-center justify-between bg-white"
+              searchable
+              closeAfterSelect
+              usePortal
+              labelTextClassName="!text-[0.75rem]"
+            />
+          </div>
+          <div className="min-w-[200px]">
+            <DefaultSelectDropdown
+              options={statusOptionsWithEmpty}
+              value={selectedToStatusId || ALL_STATUS_OPTION.id}
+              onChange={(status) => {
+                setSelectedToStatusId(status.id)
+                setPage(1) // Reset về trang đầu khi filter thay đổi
+              }}
+              getLabel={(s) => s.label}
+              getValue={(s) => s.id}
+              label="Trạng thái kết thúc"
+              placeholder="Lọc theo trạng thái kết thúc..."
+              className="w-full"
+              buttonClassName="w-full h-8 px-2 text-xs border border-gray-300 rounded flex items-center justify-between bg-white"
+              searchable
+              closeAfterSelect
+              usePortal
+              labelTextClassName="!text-[0.75rem]"
+            />
+          </div>
+          <div className="min-w-[200px]">
+            <DefaultSelectDropdown
+              options={[
+                ALL_STATUS_OPTION,
+                ...actionOptions.map((action) => ({
+                  id: action.id,
+                  label: action.label,
+                })),
+              ]}
+              value={selectedActionId || ALL_STATUS_OPTION.id}
+              onChange={(action) => {
+                setSelectedActionId(action.id)
+                setPage(1) // Reset về trang đầu khi filter thay đổi
+              }}
+              getLabel={(a) => a.label}
+              getValue={(a) => a.id}
+              label="Hành động"
+              placeholder="Lọc theo hành động..."
               className="w-full"
               buttonClassName="w-full h-8 px-2 text-xs border border-gray-300 rounded flex items-center justify-between bg-white"
               searchable

@@ -265,7 +265,7 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
       }
       const params: SearchTelesalesTaskDto = {
         page: pageNum,
-        limit: 20,
+        limit: 30,
       }
 
       if (filters.phone) params.phone = filters.phone
@@ -310,7 +310,7 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
     if (data?.data && page === 1) {
       setAllTasks(data.data)
       setTotal(data.total || 0)
-      setHasMore(data.data.length === 20 && data.data.length < (data.total || 0))
+      setHasMore(data.data.length === 30 && data.data.length < (data.total || 0))
     }
   }, [data, page])
 
@@ -318,7 +318,7 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
     if (data?.data && page === 1 && !isRefetching && !isLoading) {
       setAllTasks(data.data)
       setTotal(data.total || 0)
-      setHasMore(data.data.length === 20 && data.data.length < (data.total || 0))
+      setHasMore(data.data.length === 30 && data.data.length < (data.total || 0))
     }
   }, [data, page, isRefetching, isLoading])
 
@@ -343,7 +343,7 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
           const existingTaskIds = new Set(prev.map((task) => task.id))
           const uniqueNewTasks = result.data.filter((task) => !existingTaskIds.has(task.id))
           const newTasks = uniqueNewTasks.length > 0 ? [...prev, ...uniqueNewTasks] : prev
-          setHasMore(uniqueNewTasks.length === 20 && newTasks.length < (result.total || 0))
+          setHasMore(uniqueNewTasks.length === 30 && newTasks.length < (result.total || 0))
           return newTasks
         })
 
@@ -373,7 +373,7 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
       setAllTasks(result.data.data)
       setTotal(result.data.total || 0)
       setHasMore(
-        result.data.data.length === 20 && result.data.data.length < (result.data.total || 0),
+        result.data.data.length === 30 && result.data.data.length < (result.data.total || 0),
       )
     }
   }, [refetch])
@@ -388,7 +388,7 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
       setAllTasks(result.data.data)
       setTotal(result.data.total || 0)
       setHasMore(
-        result.data.data.length === 20 && result.data.data.length < (result.data.total || 0),
+        result.data.data.length === 30 && result.data.data.length < (result.data.total || 0),
       )
     }
   }, [refetch])

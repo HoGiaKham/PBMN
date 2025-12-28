@@ -24,6 +24,8 @@ export interface ITelesalesTaskActivityRepository {
     limit?: number;
     isActive?: boolean;
     fromStatusId?: string | null;
+    toStatusId?: string;
+    actionId?: string;
   }): Promise<PaginatedResult<TelesalesTaskActivityEntity>>;
 
   /**

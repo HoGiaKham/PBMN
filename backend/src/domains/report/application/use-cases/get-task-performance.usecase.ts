@@ -8,6 +8,7 @@ import { User } from "src/domains/users/domain/entities/user.entity";
 import { UserGroupEntity } from "src/domains/user-groups/domain/entities/user-group.entity";
 import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
 import { formatDateToYMD } from "src/common/helper/date-time.helper";
+import { OrderStatus } from "src/shared/enums/order.enums";
 import {
   TaskPerformanceRequestDto,
   TaskPerformanceResponseDto,
@@ -118,6 +119,7 @@ export class GetTaskPerformanceUseCase {
       .where("order.createdAt + INTERVAL '7 hours' >= :start", { start })
       .andWhere("order.createdAt + INTERVAL '7 hours' <= :end", { end })
       .andWhere("order.assignedUserId IS NOT NULL")
+      .andWhere("order.orderStatus != :cancelledStatus", { cancelledStatus: OrderStatus.CANCELLED })
       .andWhere("userGroupMember.group_id IS NOT NULL")
       .groupBy("userGroupMember.group_id")
       .addGroupBy("order.assignedUserId");
@@ -145,6 +147,7 @@ export class GetTaskPerformanceUseCase {
       .where("order.createdAt + INTERVAL '7 hours' >= :start", { start })
       .andWhere("order.createdAt + INTERVAL '7 hours' <= :end", { end })
       .andWhere("order.assignedUserId IS NOT NULL")
+      .andWhere("order.orderStatus != :cancelledStatus", { cancelledStatus: OrderStatus.CANCELLED })
       .andWhere("userGroupMember2.group_id IS NOT NULL")
       .groupBy("userGroupMember2.group_id")
       .addGroupBy("order.assignedUserId");

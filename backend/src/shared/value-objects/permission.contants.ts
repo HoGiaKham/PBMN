@@ -85,6 +85,7 @@ export const PERMISSIONS = {
   // Telesale permissions
   MAIN_TELESALE: "main.telesale",
   MAIN_TELESALE_TASK: "main.telesale.task",
+  MAIN_TELESALE_TASK_MARKETING: "main.telesale.task-marketing",
   MAIN_TELESALE_WORKFLOW: "main.telesale.workflow",
   MAIN_TELESALE_USER: "main.telesale.user",
 

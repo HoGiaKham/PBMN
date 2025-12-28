@@ -1,22 +1,21 @@
 "use client"
 
-import { EmptyState } from "@/components/common/CommonStates"
 import type { TelesalesTask } from "@/features/telesales/types"
-import { useCallback, useState } from "react"
+import { useCallback, useMemo } from "react"
 import { LuLoader } from "react-icons/lu"
 import { MdAdd } from "react-icons/md"
-import ModalTaskMarketing from "./components/ModalTaskMarketing"
 import RecentActivitiesButton from "../telesale/components/RecentActivitiesButton"
 import TelesaleHeaderSearch from "../telesale/components/TelesaleHeaderSearch"
 import { TelesalesModalsProvider, useTelesalesModals } from "../telesale/contexts/TelesalesModalsContext"
 import {
   TelesalesUserSettingsProvider,
 } from "../telesale/contexts/TelesalesUserSettingsContext"
+import ModalTaskMarketing from "./components/ModalTaskMarketing"
+import TaskCard from "./components/TaskCard"
 import {
   TelesalesMarketingTasksProvider,
   useTelesalesMarketingTasks,
 } from "./contexts/TelesalesMarketingTasksContext"
-import TaskCard from "./components/TaskCard"
 
 function TelesaleMarketingPageContent() {
   const {
@@ -28,6 +27,7 @@ function TelesaleMarketingPageContent() {
     filters,
     setFilters,
     hasMore,
+    total,
     isLoadingMore,
     loadMore,
   } = useTelesalesMarketingTasks()
@@ -47,6 +47,10 @@ function TelesaleMarketingPageContent() {
     },
     [updateTask],
   )
+
+  const disabled = useMemo(() => {
+    return !hasMore || isLoadingMore || isLoading
+  }, [hasMore, isLoading, isLoadingMore])
 
   return (
     <div className="h-screen-minus-header flex flex-col overflow-hidden">
@@ -76,30 +80,10 @@ function TelesaleMarketingPageContent() {
             </div>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {tasks.map((task) => (
               <TaskCard key={task.id} task={task} />
             ))}
-          </div>
-        )}
-
-        {/* Load More */}
-        {hasMore && !isLoading && (
-          <div className="flex justify-center py-4">
-            <button
-              onClick={loadMore}
-              disabled={isLoadingMore}
-              className="outline-none flex items-center gap-2 px-4 py-2 border border-line bg-white text-slate-800 rounded-md transition-colors font-medium shadow-sm text-sm hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isLoadingMore ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
-                  <span>Đang tải...</span>
-                </>
-              ) : (
-                "Tải thêm"
-              )}
-            </button>
           </div>
         )}
       </div>
@@ -109,15 +93,32 @@ function TelesaleMarketingPageContent() {
         <div className="h-full px-4 flex items-center justify-between">
           {/* Left side: Status info */}
           <div className="flex items-center gap-4">
+            {/* Load More Button */}
+            <button
+              onClick={loadMore}
+              disabled={disabled}
+              className="outline-none flex items-center gap-1.5 px-3 py-2 border border-line bg-white text-slate-800 rounded-df transition-colors font-semibold shadow-sm text-[0.8rem]"
+            >
+              {isLoadingMore ? (
+                <>
+                  <span className="w-3 h-3 border-2 border-slate-400 border-t-transparent rounded-full animate-spin" />
+                  <span>Đang tải...</span>
+                </>
+              ) : (
+                "Tải thêm"
+              )}
+            </button>
+
+            {/* Data count or loading */}
             {isLoading ? (
-              <div className="flex items-center gap-2 text-[0.75rem] text-slate-600">
+              <div className="flex items-center gap-2 text-[0.75rem] text-slate-700 font-semibold">
                 <LuLoader size={16} className="animate-spin" />
                 <span>Đang tải dữ liệu...</span>
               </div>
             ) : (
               tasks.length > 0 && (
-                <div className="text-[0.75rem] text-slate-600 font-medium">
-                  Đang hiển thị {tasks.length} kết quả
+                <div className="text-[0.75rem] text-slate-800 font-semibold">
+                  Đang hiển thị {tasks.length} kết quả trong {total} kết quả
                 </div>
               )
             )}

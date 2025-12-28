@@ -117,7 +117,7 @@ export default function FacebookAccountContainer() {
       {/* Grid accounts */}
       <div className="relative">
         <TableLoadingOverlay show={visibleLoading} />
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-4 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 3xl:grid-cols-5 gap-3">
           {/* Login Card */}
           <FacebookLoginCard />
 

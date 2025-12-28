@@ -14,6 +14,7 @@ import { LuFilter, LuSearch, LuRotateCcw as RotateCcw, LuRefreshCw } from "react
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 
 import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
+import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 
 export interface AdvancedSearchFilters {
   phone?: string
@@ -28,9 +29,10 @@ export interface AdvancedSearchFilters {
   isPendingInteraction?: boolean // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
   isUnassigned?: boolean // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupId đều null)
   search?: string // General search
-  fromDate?: Date | null // Filter theo thời gian tạo task (từ ngày)
-  toDate?: Date | null // Filter theo thời gian tạo task (đến ngày)
+  fromDate?: Date | null // Filter theo thời gian (từ ngày)
+  toDate?: Date | null // Filter theo thời gian (đến ngày)
   timePreset?: TimePreset // Preset cho time filter
+  dateFilterType?: "createdAt" | "orderCreatedAt" // Loại filter: createdAt hoặc orderCreatedAt
   orderBy?: TelesalesTaskOrderBy // Sắp xếp theo: createdAt, updatedAt
   orderDirection?: TelesalesTaskOrderDirection // Hướng sắp xếp: ASC, DESC
 }
@@ -75,9 +77,13 @@ function HeaderSearchContent({
         fromDate: from,
         toDate: to,
         timePreset: filters.timePreset || "month",
+        dateFilterType: filters.dateFilterType || "createdAt",
       }
     }
-    return filters
+    return {
+      ...filters,
+      dateFilterType: filters.dateFilterType || "createdAt",
+    }
   })
 
   const prevFiltersRef = useRef<AdvancedSearchFilters>(filters)
@@ -384,23 +390,21 @@ function HeaderSearchContent({
               placeholder="Tìm kiếm theo số điện thoại, tên khách hàng..."
               className="flex-1 border-none outline-none bg-transparent font-medium placeholder:font-semibold text-[0.775rem]"
             />
+            {onReloadData && (
+              <button
+                type="button"
+                onClick={onReloadData}
+                disabled={loading}
+                className="ml-1.5 outline-none h-5 w-5 flex items-center justify-center rounded-sm hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                title="Tải lại dữ liệu"
+              >
+                <LuRefreshCw
+                  size={14}
+                  className={loading ? "animate-spin text-gray-400" : "text-gray-600"}
+                />
+              </button>
+            )}
           </div>
-
-          {/* Reload Data Button - Reload from page 1 without clearing filters */}
-          {onReloadData && (
-            <button
-              type="button"
-              onClick={onReloadData}
-              disabled={loading}
-              className="outline-none h-[32px] w-[32px] flex items-center justify-center rounded-sm border border-line bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Tải lại dữ liệu"
-            >
-              <LuRefreshCw
-                size={14}
-                className={loading ? "animate-spin text-gray-400" : "text-gray-600"}
-              />
-            </button>
-          )}
 
           {/* Refresh Button - Clear filters and reload */}
           {onRefresh && (
@@ -418,15 +422,38 @@ function HeaderSearchContent({
             </button>
           )}
         </div>
-        {/* Time Filter - Ngang hàng với các nút khác - Chỉ override button bên ngoài */}
-        <div className="[&>div>button]:!h-[32px] [&>div>button]:!px-2.5 [&>div>button]:!py-1.5 [&>div>button]:!text-[0.775rem] [&>div>button]:!gap-1.5 [&>div>button_.w-4]:!w-3.5 [&>div>button_.h-4]:!h-3.5 [&>div>button]:!bg-white [&>div>button]:!text-gray-700 [&>div>button]:!border-gray-300 [&>div>button]:hover:!bg-gray-50 [&>div>button.bg-blue-50]:!bg-gray-900 [&>div>button.bg-blue-50]:!text-white [&>div>button.bg-blue-50]:!border-gray-900 [&>div>button.bg-blue-50]:hover:!bg-gray-800">
-          <TimeFilter
-            selectedPreset={filters.timePreset || "month"}
-            selectedFromDate={filters.fromDate || null}
-            selectedToDate={filters.toDate || null}
-            onTimeRangeChange={handleTimeRangeChange}
-            position="right"
-          />
+        {/* Time Filter và Date Filter Type - Ngang hàng với các nút khác */}
+        <div className="flex items-center gap-2">
+          <div className="min-w-[180px]">
+            <DefaultSelectDropdown
+              options={[
+                { id: "createdAt", label: "Theo ngày tạo" },
+                { id: "orderCreatedAt", label: "Theo ngày chốt đơn" },
+              ]}
+              value={localFilters.dateFilterType || "createdAt"}
+              onChange={(option) => {
+                handleLocalFilterChange("dateFilterType", option.id)
+              }}
+              getLabel={(opt) => opt.label}
+              getValue={(opt) => opt.id}
+              placeholder="Chọn loại filter..."
+              className="w-full"
+              buttonClassName="w-full h-[32px] px-2.5 py-1.5 text-[0.775rem] border border-gray-300 rounded flex items-center justify-between bg-white hover:bg-gray-50"
+              searchable={false}
+              closeAfterSelect
+              usePortal
+              labelTextClassName="!text-[0.775rem]"
+            />
+          </div>
+          <div className="[&>div>button]:!h-[32px] [&>div>button]:!px-2.5 [&>div>button]:!py-1.5 [&>div>button]:!text-[0.775rem] [&>div>button]:!gap-1.5 [&>div>button_.w-4]:!w-3.5 [&>div>button_.h-4]:!h-3.5 [&>div>button]:!bg-white [&>div>button]:!text-gray-700 [&>div>button]:!border-gray-300 [&>div>button]:hover:!bg-gray-50 [&>div>button.bg-blue-50]:!bg-gray-900 [&>div>button.bg-blue-50]:!text-white [&>div>button.bg-blue-50]:!border-gray-900 [&>div>button.bg-blue-50]:hover:!bg-gray-800">
+            <TimeFilter
+              selectedPreset={filters.timePreset || "month"}
+              selectedFromDate={filters.fromDate || null}
+              selectedToDate={filters.toDate || null}
+              onTimeRangeChange={handleTimeRangeChange}
+              position="right"
+            />
+          </div>
         </div>
       </div>
 
@@ -647,13 +674,11 @@ function HeaderSearchContent({
                         Tác nghiệp chưa được gán
                       </label>
                       <div className="flex items-center h-9">
-                        <input
-                          type="checkbox"
+                        <DefaultCheckbox
                           checked={localFilters.isUnassigned || false}
                           onChange={(e) =>
-                            handleLocalFilterChange("isUnassigned", e.target.checked || undefined)
+                            handleLocalFilterChange("isUnassigned", e || undefined)
                           }
-                          className="w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary cursor-pointer"
                         />
                         <span className="ml-2 text-xs text-gray-700">
                           Chỉ hiển thị task chưa được gán flow/nhóm/người đảm nhận

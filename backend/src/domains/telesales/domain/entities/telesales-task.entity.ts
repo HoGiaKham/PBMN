@@ -7,6 +7,7 @@ import { TelesalesTaskStatusEntity } from "./telesales-task-status.entity";
 import { TelesalesTaskActionEntity } from "./telesales-task-action.entity";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
 import { TelesalesFlowAssignmentEntity } from "src/domains/telesale-flow/domain/entities/telesales-flow-assignment.entity";
+import { UserGroupEntity } from "src/domains/user-groups/domain/entities/user-group.entity";
 
 export interface TelesalesTaskMetadata {
   messageId?: string | null;
@@ -165,6 +166,10 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
 
   @Column({ type: "uuid", nullable: true, name: "group_user_id" })
   groupUserId?: string | null; // Group user ID (cũng là group ID)
+
+  @ManyToOne(() => UserGroupEntity, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "group_user_id" })
+  group?: UserGroupEntity | null; // Group entity
 
   @Column({ type: "uuid", nullable: true, name: "flow_id" })
   flowId?: string | null; // Flow assignment ID mà task này thuộc về
