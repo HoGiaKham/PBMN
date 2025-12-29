@@ -14,6 +14,9 @@ import { useTelesalesTasks } from "../contexts/TelesalesTasksContext"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
 import Checkbox from "@/components/common/form/Checkbox"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { hasPermission } from "@/lib/shared/permissions-storage"
+import { PERMISSIONS } from "@/lib/shared/permission.constants"
 
 function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
   return (
@@ -82,6 +85,7 @@ export default function TelesalesTaskTable({
   onSelectedTasksChange,
   onTaskUpdated,
 }: TelesalesTaskTableProps) {
+  const { currentUser } = useAuthStore();
   const { tasks, isLoading, isLoadingMore, updateTask } = useTelesalesTasks()
   const { userSettings } = useTelesalesUserSettings()
   const { openOrderModal, openNotesModal, openLogsModal, openCustomerLookup } = useTelesalesModals()
@@ -98,6 +102,10 @@ export default function TelesalesTaskTable({
   const activityOptionsCache = useMemo(() => {
     return userSettings?.activitiesByStatus ?? {}
   }, [userSettings])
+
+  const hasPermissionToEdit = useMemo(() => {
+    return currentUser?.permissions.includes(PERMISSIONS.MAIN_TELESALE_TASK_UPDATE) ?? false
+  }, [currentUser])
 
   // Đồng bộ selectedTaskIds với parent component
   useEffect(() => {
@@ -477,6 +485,7 @@ export default function TelesalesTaskTable({
                       activityOptions={activityOptions}
                       assigneeLoading={assigneeLoading}
                       actionUpdating={actionUpdating}
+                      hasPermissionToEdit={hasPermissionToEdit}
                     />
                   )
                 })}

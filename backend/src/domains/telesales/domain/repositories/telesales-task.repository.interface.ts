@@ -36,6 +36,7 @@ export interface ITelesalesTaskRepository {
     // Marketing mode: filter theo adsUserIds thay vì group-based filtering
     isMarketingMode?: boolean; // Nếu true, sẽ filter theo adsUserIds thay vì memberGroupIds/leaderGroupIds
     adsUserIds?: string[]; // Danh sách adsUserId để filter (dùng trong marketing mode)
+    isUpdateFlowPermission: boolean; // Quyền để xem những tác nghiệp chưa có luồng
   }): Promise<{
     data: TelesalesTaskEntity[];
     total: number;

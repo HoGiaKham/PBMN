@@ -86,7 +86,7 @@ function TelesaleOrderFormContent({
             users={availableUsers || []}
           />
 
-          <div className="bg-white flex-1 min-h-[75vh] h-[75vh] max-h-[75vh] grid grid-cols-[2fr_3fr] gap-0">
+          <div className="bg-white flex-1 min-h-[72vh] h-[72vh] max-h-[72vh] grid grid-cols-[2fr_3fr] gap-0">
             <div className="h-full flex flex-col overflow-hidden">
               <div className="h-full overflow-y-scroll custom-scrollbar">
                 <div className="border-r border-line">
@@ -172,7 +172,7 @@ function TelesaleOrderFormContent({
               </div>
             </div>
 
-            <div className="min-h-[75vh] h-[75vh] max-h-[75vh] flex flex-col border-l border-line">
+            <div className="min-h-[72vh] h-[72vh] max-h-[72vh] flex flex-col border-l border-line">
               <ShippingConfigSection
                 configs={integrationConfigs}
                 isLoading={isLoadingIntegrationConfigs}

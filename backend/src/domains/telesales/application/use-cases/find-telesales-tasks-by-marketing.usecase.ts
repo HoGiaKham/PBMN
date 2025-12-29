@@ -19,7 +19,7 @@ export class FindTelesalesTasksByMarketingUseCase {
     @InjectRepository(UserGroupMemberEntity)
     private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
     private readonly cacheService: CacheService,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Find tasks cho marketing page
@@ -140,6 +140,7 @@ export class FindTelesalesTasksByMarketingUseCase {
       leaderGroupIds: leaderGroupIds,
       memberGroupIds: memberGroupIds,
       isUnassigned: dto.isUnassigned,
+      isUpdateFlowPermission: false,
     });
 
     return {

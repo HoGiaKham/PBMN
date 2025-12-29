@@ -85,7 +85,11 @@ export const PERMISSIONS = {
   // Telesale permissions
   MAIN_TELESALE: "main.telesale",
   MAIN_TELESALE_TASK: "main.telesale.task",
-  MAIN_TELESALE_TASK_MARKETING: "main.telesale.task-marketing",
+  MAIN_TELESALE_TASK_UPDATE: "main.telesale.task.update", // Cập nhật tác nghiệp Telesale
+  MAIN_TELESALE_TASK_UPDATE_FLOW: "main.telesale.task.update-flow", // Cập nhật flow tác nghiệp Telesale
+  MAIN_TELESALE_TASK_MARKETING: "main.telesale.task-marketing", // Tác nghiệp Marketing
+  MAIN_TELESALE_TASK_MARKETING_UPDATE: "main.telesale.task-marketing.update", // Cập nhật tác nghiệp Marketing
+  MAIN_TELESALE_TASK_MARKETING_UPDATE_FLOW: "main.telesale.task-marketing.update-flow", // Cập nhật flow tác nghiệp Marketing
   MAIN_TELESALE_WORKFLOW: "main.telesale.workflow",
   MAIN_TELESALE_USER: "main.telesale.user",
 
