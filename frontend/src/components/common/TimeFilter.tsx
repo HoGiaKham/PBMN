@@ -7,6 +7,7 @@ import { viCustom } from "@/lib/server/formatLocale"
 import "react-date-range/dist/styles.css"
 import "react-date-range/dist/theme/default.css"
 import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import clsx from "clsx"
 
 interface TimeFilterProps {
   selectedPreset: TimePreset
@@ -14,6 +15,8 @@ interface TimeFilterProps {
   selectedToDate: Date | null
   onTimeRangeChange: (preset: TimePreset, from: Date | null, to: Date | null) => void
   position?: "left" | "right" // Vị trí dropdown: left (mặc định) hoặc right
+  containerClassName?: string // Custom className cho container
+  buttonClassName?: string // Custom className cho button
 }
 
 type PresetOption = {
@@ -27,6 +30,8 @@ export default function TimeFilter({
   selectedToDate,
   onTimeRangeChange,
   position = "left",
+  containerClassName,
+  buttonClassName,
 }: TimeFilterProps) {
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -171,16 +176,18 @@ export default function TimeFilter({
   }
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className={clsx("relative w-full", containerClassName)} ref={dropdownRef}>
       {/* Button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`inline-flex items-center gap-2 px-3 py-2 rounded-sm border text-sm font-medium transition-colors ${
+        className={clsx(
+          "inline-flex items-center w-full gap-2 px-3 py-2 rounded-sm border text-sm font-medium transition-colors",
           hasActiveFilter
             ? "bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100"
-            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50"
-        }`}
+            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-50",
+          buttonClassName,
+        )}
         title="Lọc theo thời gian"
       >
         <LuCalendar className="w-4 h-4" />

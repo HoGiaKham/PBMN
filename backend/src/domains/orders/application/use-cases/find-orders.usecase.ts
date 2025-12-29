@@ -24,6 +24,8 @@ export class FindOrdersUseCase {
       hasShipment: payload.hasShipment,
       shippingProvider: payload.shippingProvider,
       isPrinted: payload.isPrinted,
+      fromDate: payload.fromDate,
+      toDate: payload.toDate,
     });
 
     return {

@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsBoolean, IsEnum } from "class-validator";
+import { IsOptional, IsString, IsBoolean, IsEnum, IsDateString } from "class-validator";
 import { Transform } from "class-transformer";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 import { ShippingProvider } from "src/shared/enums/order.enums";
@@ -45,4 +45,12 @@ export class GetOrderDto extends PaginatedQuery {
   })
   @IsBoolean()
   isPrinted?: boolean; // true: đã in vận đơn, false: chưa in vận đơn, undefined: tất cả
+
+  @IsOptional()
+  @IsDateString()
+  fromDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
+
+  @IsOptional()
+  @IsDateString()
+  toDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
 }
