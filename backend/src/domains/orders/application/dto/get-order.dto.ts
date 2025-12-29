@@ -36,4 +36,13 @@ export class GetOrderDto extends PaginatedQuery {
   @IsOptional()
   @IsEnum(ShippingProvider)
   shippingProvider?: ShippingProvider; // Filter theo đơn vị vận chuyển
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === "true" || value === true) return true;
+    if (value === "false" || value === false) return false;
+    return undefined;
+  })
+  @IsBoolean()
+  isPrinted?: boolean; // true: đã in vận đơn, false: chưa in vận đơn, undefined: tất cả
 }

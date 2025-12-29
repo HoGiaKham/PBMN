@@ -140,6 +140,7 @@ export class FindTelesalesTasksByMarketingUseCase {
       leaderGroupIds: leaderGroupIds,
       memberGroupIds: memberGroupIds,
       isUnassigned: dto.isUnassigned,
+      isUnassignedAdsUser: dto.isUnassignedAdsUser,
       isUpdateFlowPermission: false,
     });
 

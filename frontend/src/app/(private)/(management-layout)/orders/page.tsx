@@ -134,6 +134,7 @@ function StatusDropdown({
 
   return (
     <DefaultSelectDropdown
+      label="Trạng thái đơn hàng"
       options={statusOptions}
       value={selectedStatus}
       getLabel={(opt) => opt.label}
@@ -171,6 +172,9 @@ export default function OrdersPage() {
   // Provider filter
   const [providerFilter, setProviderFilter] = useState<ShippingProvider | "all">("all")
 
+  // Printed filter: "all" | "printed" | "not_printed"
+  const [printedFilter, setPrintedFilter] = useState<"all" | "printed" | "not_printed">("all")
+
   // Search filters - tách riêng
   const [customerSearch, setCustomerSearch] = useState<string>("")
   const [orderSearch, setOrderSearch] = useState<string>("")
@@ -197,8 +201,9 @@ export default function OrdersPage() {
     if (shipmentSearch) params.shipmentSearch = shipmentSearch
     if (shipmentFilter !== "all") params.hasShipment = shipmentFilter === "has_shipment"
     if (providerFilter !== "all") params.shippingProvider = providerFilter
+    if (printedFilter !== "all") params.isPrinted = printedFilter === "printed"
     return params
-  }, [selectedStatus, customerSearch, orderSearch, shipmentSearch, shipmentFilter, providerFilter, page, limit])
+  }, [selectedStatus, customerSearch, orderSearch, shipmentSearch, shipmentFilter, providerFilter, printedFilter, page, limit])
 
   // Build query params for statistics (same filters but no pagination/status)
   const statisticsParams: GetOrderStatisticsParams = useMemo(() => {
@@ -256,6 +261,11 @@ export default function OrdersPage() {
 
   const handleProviderFilterChange = (provider: ShippingProvider | "all") => {
     setProviderFilter(provider)
+    setPage(1) // Reset to first page when changing filter
+  }
+
+  const handlePrintedFilterChange = (filter: "all" | "printed" | "not_printed") => {
+    setPrintedFilter(filter)
     setPage(1) // Reset to first page when changing filter
   }
 
@@ -412,10 +422,10 @@ export default function OrdersPage() {
     <section>
       <div className="bg-white">
         <div className="px-content pt-content">
-          {/* Bộ lọc nhanh - Grid 6 cột */}
-          <div className="grid grid-cols-6 gap-3 items-center">
-            {/* Cột 1: Status Dropdown */}
-            <div>
+          {/* Bộ lọc nhanh - Grid responsive */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7 gap-3 items-center">
+            {/* Status Dropdown */}
+            <div className="sm:col-span-1">
               <StatusDropdown
                 selectedStatus={selectedStatus}
                 onStatusChange={handleStatusChange}
@@ -424,8 +434,8 @@ export default function OrdersPage() {
               />
             </div>
 
-            {/* Cột 2: Shipment Filter Dropdown */}
-            <div>
+            {/* Shipment Filter Dropdown */}
+            <div className="sm:col-span-1">
               <DefaultSelectDropdown
                 options={[
                   { value: "all", label: "Tất cả" },
@@ -433,6 +443,7 @@ export default function OrdersPage() {
                   { value: "no_shipment", label: "Chưa vận đơn" },
                 ]}
                 value={shipmentFilter}
+                label="Trạng thái vận đơn"
                 getLabel={(opt) => opt.label}
                 getValue={(opt) => opt.value}
                 onChange={(opt) => handleShipmentFilterChange(opt?.value as "all" | "has_shipment" | "no_shipment")}
@@ -445,8 +456,30 @@ export default function OrdersPage() {
               />
             </div>
 
-            {/* Cột 3: Provider Filter Dropdown */}
-            <div>
+            {/* Printed Filter Dropdown */}
+            <div className="sm:col-span-1">
+              <DefaultSelectDropdown
+                options={[
+                  { value: "all", label: "Tất cả" },
+                  { value: "printed", label: "Đã in vận đơn" },
+                  { value: "not_printed", label: "Chưa in vận đơn" },
+                ]}
+                value={printedFilter}
+                label="Trạng thái in vận đơn"
+                getLabel={(opt) => opt.label}
+                getValue={(opt) => opt.value}
+                onChange={(opt) => handlePrintedFilterChange(opt?.value as "all" | "printed" | "not_printed")}
+                buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full"
+                labelTextClassName="!text-sm"
+                dropdownClassName="!min-w-[150px]"
+                optionTextClassName="!text-sm"
+                labelClassName="!py-2 !px-3"
+                usePortal={true}
+              />
+            </div>
+
+            {/* Provider Filter Dropdown */}
+            <div className="sm:col-span-1">
               <DefaultSelectDropdown
                 options={[
                   { value: "all", label: "Tất cả" },
@@ -455,6 +488,7 @@ export default function OrdersPage() {
                   { value: ShippingProvider.VIETTEL_POST, label: ShippingProviderNameMap[ShippingProvider.VIETTEL_POST] },
                 ]}
                 value={providerFilter}
+                label="Đơn vị vận chuyển"
                 getLabel={(opt) => opt.label}
                 getValue={(opt) => opt.value}
                 onChange={(opt) => handleProviderFilterChange(opt?.value as ShippingProvider | "all")}
@@ -468,8 +502,8 @@ export default function OrdersPage() {
               />
             </div>
 
-            {/* Cột 4-6: Order Filter - 3 search inputs */}
-            <div className="col-span-3">
+            {/* Order Filter - 3 search inputs */}
+            <div className="sm:col-span-2 lg:col-span-3 xl:col-span-3 2xl:col-span-3">
               <OrderFilter
                 customerSearch={customerSearch}
                 orderSearch={orderSearch}

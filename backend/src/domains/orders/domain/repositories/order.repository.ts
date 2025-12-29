@@ -22,6 +22,7 @@ export class OrderRepository implements IOrderRepository {
     shipmentSearch?: string; // Tìm kiếm theo mã vận đơn
     hasShipment?: boolean; // true: đã vận đơn, false: chưa vận đơn, undefined: tất cả
     shippingProvider?: string; // Filter theo đơn vị vận chuyển
+    isPrinted?: boolean; // true: đã in vận đơn, false: chưa in vận đơn, undefined: tất cả
   }): Promise<{
     data: OrderEntity[];
     total: number;
@@ -38,6 +39,7 @@ export class OrderRepository implements IOrderRepository {
       shipmentSearch,
       hasShipment,
       shippingProvider,
+      isPrinted,
     } = params;
     const skip = (page - 1) * limit;
 
@@ -112,6 +114,19 @@ export class OrderRepository implements IOrderRepository {
       query.andWhere("currentShipment.shippingProvider = :shippingProvider", {
         shippingProvider,
       });
+    }
+
+    // Filter theo isPrinted: check currentShipment có printedAt hay không
+    if (isPrinted !== undefined) {
+      if (isPrinted) {
+        // Đã in vận đơn: currentShipment có printedAt
+        query.andWhere("currentShipment.printedAt IS NOT NULL");
+      } else {
+        // Chưa in vận đơn: currentShipment không có printedAt hoặc null
+        query.andWhere(
+          "(currentShipment.id IS NULL OR currentShipment.printedAt IS NULL)",
+        );
+      }
     }
 
     const total = await query.getCount();

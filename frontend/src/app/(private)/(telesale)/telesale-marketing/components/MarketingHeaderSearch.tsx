@@ -10,8 +10,8 @@ import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import clsx from "clsx"
 import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import React, { useCallback, useEffect, useRef, useState } from "react"
-import { LuFilter, LuSearch, LuRotateCcw as RotateCcw, LuRefreshCw } from "react-icons/lu"
- 
+import { LuFilter, LuSearch } from "react-icons/lu"
+
 import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 import { useTelesalesUserSettings } from "../../telesale/contexts/TelesalesUserSettingsContext"
@@ -28,6 +28,7 @@ export interface AdvancedSearchFilters {
   hasOrder?: boolean // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
   isPendingInteraction?: boolean // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
   isUnassigned?: boolean // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupId đều null)
+  isUnassignedAdsUser?: boolean // Filter theo tác nghiệp chưa được gán adsUser (adsUserId IS NULL)
   search?: string // General search
   fromDate?: Date | null // Filter theo thời gian (từ ngày)
   toDate?: Date | null // Filter theo thời gian (đến ngày)
@@ -59,30 +60,46 @@ function HeaderSearchContent({
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Tính toán mặc định là tháng này
-  const getMonthRange = useCallback(() => {
-    const now = new Date()
-    const from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
-    const to = new Date()
+  // State local cho dropdown values (UI only)
+  const [hasOrderValue, setHasOrderValue] = useState<1 | 2 | null>(() => {
+    if (filters.hasOrder === true) return 1
+    if (filters.hasOrder === false) return 2
+    return null
+  })
+  const [isPendingInteractionValue, setIsPendingInteractionValue] = useState<1 | -1 | null>(() => {
+    if (filters.isPendingInteraction === true) return 1
+    if (filters.isPendingInteraction === false) return -1
+    return null
+  })
+
+  // Tính toán mặc định là hôm nay
+  const getTodayRange = useCallback(() => {
+    const today = new Date()
+    const from = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0)
+    const to = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999)
     return { from, to }
   }, [])
 
   // Local state cho advanced filters - không gọi API ngay
   const [localFilters, setLocalFilters] = useState<AdvancedSearchFilters>(() => {
-    // Nếu không có fromDate/toDate trong filters, set mặc định là tháng này
+    // Nếu không có fromDate/toDate trong filters, set mặc định là hôm nay
     if (!filters.fromDate || !filters.toDate) {
-      const { from, to } = getMonthRange()
+      const { from, to } = getTodayRange()
       return {
         ...filters,
         fromDate: from,
         toDate: to,
-        timePreset: filters.timePreset || "month",
+        timePreset: filters.timePreset || "today",
         dateFilterType: filters.dateFilterType || "createdAt",
+        orderBy: filters.orderBy || TelesalesTaskOrderBy.CREATED_AT,
+        orderDirection: filters.orderDirection || TelesalesTaskOrderDirection.DESC,
       }
     }
     return {
       ...filters,
       dateFilterType: filters.dateFilterType || "createdAt",
+      orderBy: filters.orderBy || TelesalesTaskOrderBy.CREATED_AT,
+      orderDirection: filters.orderDirection || TelesalesTaskOrderDirection.DESC,
     }
   })
 
@@ -112,9 +129,18 @@ function HeaderSearchContent({
         timePreset: filters.timePreset || prev.timePreset || "month",
       }
 
+      // Sync dropdown values
+      if (filters.hasOrder === true) setHasOrderValue(1)
+      else if (filters.hasOrder === false) setHasOrderValue(2)
+      else setHasOrderValue(null)
+
+      if (filters.isPendingInteraction === true) setIsPendingInteractionValue(1)
+      else if (filters.isPendingInteraction === false) setIsPendingInteractionValue(-1)
+      else setIsPendingInteractionValue(null)
+
       return syncedFilters
     })
-  }, [filters, getMonthRange])
+  }, [filters, getTodayRange])
 
   const handleLocalFilterChange = useCallback(
     (key: keyof AdvancedSearchFilters, value: any) => {
@@ -139,26 +165,46 @@ function HeaderSearchContent({
 
   // Sync localFilters changes to parent filters using useEffect to avoid setState during render
   useEffect(() => {
-    // Chỉ sync khi localFilters thực sự khác với filters từ props (tránh infinite loop)
-    const filtersChanged = JSON.stringify(localFilters) !== JSON.stringify(filters)
-    if (filtersChanged) {
-      prevFiltersRef.current = localFilters
-      onFiltersChange(localFilters)
+    // Convert dropdown values to boolean before syncing
+    const filtersToSync: AdvancedSearchFilters = {
+      ...localFilters,
+      hasOrder:
+        hasOrderValue === 1 ? true : hasOrderValue === 2 ? false : undefined,
+      isPendingInteraction:
+        isPendingInteractionValue === 1
+          ? true
+          : isPendingInteractionValue === -1
+            ? false
+            : undefined,
+      // Đảm bảo luôn có orderBy và orderDirection mặc định
+      orderBy: localFilters.orderBy || TelesalesTaskOrderBy.CREATED_AT,
+      orderDirection: localFilters.orderDirection || TelesalesTaskOrderDirection.DESC,
     }
-  }, [localFilters, filters, onFiltersChange])
+
+    // Chỉ sync khi filters thực sự khác với filters từ props (tránh infinite loop)
+    const filtersChanged = JSON.stringify(filtersToSync) !== JSON.stringify(filters)
+    if (filtersChanged) {
+      prevFiltersRef.current = filtersToSync
+      onFiltersChange(filtersToSync)
+    }
+  }, [localFilters, hasOrderValue, isPendingInteractionValue, filters, onFiltersChange])
 
   const handleClearFilters = useCallback(() => {
-    // Reset về mặc định tháng này
-    const { from, to } = getMonthRange()
+    // Reset về mặc định hôm nay
+    const { from, to } = getTodayRange()
     const cleared: AdvancedSearchFilters = {
       fromDate: from,
       toDate: to,
-      timePreset: "month",
+      timePreset: "today",
+      orderBy: TelesalesTaskOrderBy.CREATED_AT,
+      orderDirection: TelesalesTaskOrderDirection.DESC,
     }
     setLocalFilters(cleared)
     setLocalSearchText("")
+    setHasOrderValue(null)
+    setIsPendingInteractionValue(null)
     onFiltersChange(cleared)
-  }, [onFiltersChange, getMonthRange])
+  }, [onFiltersChange, getTodayRange])
 
   const hasActiveFilters = Boolean(
     localFilters.phone ||
@@ -172,8 +218,9 @@ function HeaderSearchContent({
     localFilters.hasOrder !== undefined ||
     localFilters.isPendingInteraction !== undefined ||
     localFilters.isUnassigned ||
+    localFilters.isUnassignedAdsUser ||
     localSearchText ||
-    (localFilters.timePreset && localFilters.timePreset !== "month"),
+    (localFilters.timePreset && localFilters.timePreset !== "today"),
   )
 
   // Lấy tất cả users từ tất cả flows trong userSettings
@@ -376,7 +423,10 @@ function HeaderSearchContent({
 
           {/* Main Search Input */}
           <div className="relative flex items-center border border-line rounded-sm pl-2 pr-2 h-[32px] bg-white transition-all duration-300 w-[400px]">
-            <LuSearch className="w-4 h-4 mr-1.5 text-slate-500 shrink-0" />
+            <LuSearch
+              className="w-4 h-4 mr-1.5 text-slate-500 shrink-0 cursor-pointer"
+              onClick={onReloadData}
+            />
             <input
               type="text"
               value={localSearchText}
@@ -390,37 +440,15 @@ function HeaderSearchContent({
               placeholder="Tìm kiếm theo số điện thoại, tên khách hàng..."
               className="flex-1 border-none outline-none bg-transparent font-medium placeholder:font-semibold text-[0.775rem]"
             />
-            {onReloadData && (
-              <button
-                type="button"
-                onClick={onReloadData}
-                disabled={loading}
-                className="ml-1.5 outline-none h-5 w-5 flex items-center justify-center rounded-sm hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
-                title="Tải lại dữ liệu"
-              >
-                <LuRefreshCw
-                  size={14}
-                  className={loading ? "animate-spin text-gray-400" : "text-gray-600"}
-                />
-              </button>
-            )}
           </div>
 
-          {/* Refresh Button - Clear filters and reload */}
-          {onRefresh && (
-            <button
-              type="button"
-              onClick={onRefresh}
-              disabled={loading}
-              className="outline-none h-[32px] w-[32px] flex items-center justify-center rounded-sm border border-line bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Làm mới và xóa bộ lọc"
-            >
-              <RotateCcw
-                size={14}
-                className={loading ? "animate-spin text-gray-400" : "text-gray-600"}
-              />
-            </button>
-          )}
+          {/* Clear Filters Button */}
+          <button
+            onClick={handleClearFilters}
+            className="px-3 py-1.5 rounded border border-line bg-white hover:bg-gray-50 transition-colors text-xs text-gray-600 whitespace-nowrap h-[32px]"
+          >
+            Xóa bộ lọc
+          </button>
         </div>
         {/* Time Filter và Date Filter Type - Ngang hàng với các nút khác */}
         <div className="flex items-center gap-2">
@@ -483,18 +511,6 @@ function HeaderSearchContent({
               <div className="p-4 space-y-4">
                 {/* Advanced Search Section - Hiển thị trước */}
                 <div className="bg-white space-y-3">
-                  {/* Clear Filters Button */}
-                  {hasActiveFilters && (
-                    <div className="flex justify-end">
-                      <button
-                        onClick={handleClearFilters}
-                        className="px-3 py-1.5 rounded border border-line bg-white hover:bg-gray-50 transition-colors text-xs text-gray-600 whitespace-nowrap"
-                      >
-                        Xóa bộ lọc
-                      </button>
-                    </div>
-                  )}
-
                   {/* Advanced Filters - Luôn hiển thị */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
@@ -592,7 +608,7 @@ function HeaderSearchContent({
                     {userOptions.length > 0 && (
                       <div>
                         <label className="block text-xs font-medium text-gray-700 mb-1">
-                          Nhân viên marketing
+                          Nhân viên quảng cáo
                         </label>
                         <DefaultSelectDropdown<UserInGroup>
                           options={userOptions}
@@ -614,15 +630,13 @@ function HeaderSearchContent({
                       <label className="block text-xs font-medium text-gray-700 mb-1">
                         Đơn hàng
                       </label>
-                      <DefaultSelectDropdown<{ label: string; value: boolean }>
+                      <DefaultSelectDropdown<{ label: string; value: number }>
                         options={[
-                          { label: "Có đơn hàng", value: true },
-                          { label: "Không có đơn hàng", value: false },
+                          { label: "Có đơn hàng", value: 1 },
+                          { label: "Không có đơn hàng", value: 2 },
                         ]}
-                        value={localFilters.hasOrder !== undefined ? localFilters.hasOrder : null}
-                        onChange={(option) =>
-                          handleLocalFilterChange("hasOrder", option ? option.value : undefined)
-                        }
+                        value={hasOrderValue}
+                        onChange={(option) => setHasOrderValue(option ? (option.value as 1 | 2) : null)}
                         getLabel={(opt) => opt.label}
                         getValue={(opt) => opt.value}
                         placeholder="Chọn trạng thái đơn hàng"
@@ -636,29 +650,14 @@ function HeaderSearchContent({
                       <label className="block text-xs font-medium text-gray-700 mb-1">
                         Tương tác
                       </label>
-                      <DefaultSelectDropdown
+                      <DefaultSelectDropdown<{ label: string; value: number }>
                         options={[
                           { label: "Chưa tương tác", value: 1 },
                           { label: "Đã tương tác", value: -1 },
                         ]}
-                        value={
-                          localFilters.isPendingInteraction !== undefined
-                            ? localFilters.isPendingInteraction
-                              ? 1
-                              : -1
-                            : null
-                        }
+                        value={isPendingInteractionValue}
                         onChange={(option) =>
-                          handleLocalFilterChange(
-                            "isPendingInteraction",
-                            option
-                              ? option.value === 1
-                                ? true
-                                : option.value === -1
-                                  ? false
-                                  : undefined
-                              : undefined,
-                          )
+                          setIsPendingInteractionValue(option ? (option.value as 1 | -1) : null)
                         }
                         getLabel={(opt) => opt.label}
                         getValue={(opt) => opt.value}
@@ -668,17 +667,17 @@ function HeaderSearchContent({
                       />
                     </div>
 
-                    {/* Tác nghiệp chưa được gán */}
+                    {/* Tác nghiệp cho có người xử lý */}
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Tác nghiệp chưa được gán
+                        Tác nghiệp chưa có người xử lý
                       </label>
                       <div className="flex items-center h-9">
                         <DefaultCheckbox
                           checked={localFilters.isUnassigned || false}
-                          onChange={(e) =>
-                            handleLocalFilterChange("isUnassigned", e || undefined)
-                          }
+                          onChange={(checked) => {
+                            handleLocalFilterChange("isUnassigned", checked ? true : undefined)
+                          }}
                         />
                         <span className="ml-2 text-xs text-gray-700">
                           Chỉ hiển thị task chưa được gán flow/nhóm/người đảm nhận
@@ -686,56 +685,24 @@ function HeaderSearchContent({
                       </div>
                     </div>
 
-                    {/* Sắp xếp theo */}
+                    {/* Tác nghiệp chưa gán cho ads user */}
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Sắp xếp theo
+                        Tác nghiệp chưa gán cho nhân viên quảng cáo
                       </label>
-                      <DefaultSelectDropdown<{ label: string; value: TelesalesTaskOrderBy }>
-                        options={[
-                          { label: "Ngày tạo", value: TelesalesTaskOrderBy.CREATED_AT },
-                          { label: "Ngày cập nhật", value: TelesalesTaskOrderBy.UPDATED_AT },
-                        ]}
-                        value={localFilters.orderBy || null}
-                        onChange={(option) =>
-                          handleLocalFilterChange("orderBy", option ? option.value : undefined)
-                        }
-                        getLabel={(opt) => opt.label}
-                        getValue={(opt) => opt.value}
-                        placeholder="Chọn sắp xếp"
-                        allowClear
-                        buttonClassName="h-9 !py-0 !text-sm"
-                      />
+                      <div className="flex items-center h-9">
+                        <DefaultCheckbox
+                          checked={localFilters.isUnassignedAdsUser || false}
+                          onChange={(checked) => {
+                            handleLocalFilterChange("isUnassignedAdsUser", checked ? true : undefined)
+                          }}
+                        />
+                        <span className="ml-2 text-xs text-gray-700">
+                          Chỉ hiển thị task chưa được gán nhân viên marketing
+                        </span>
+                      </div>
                     </div>
 
-                    {/* Hướng sắp xếp */}
-                    {localFilters.orderBy && (
-                      <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">
-                          Hướng sắp xếp
-                        </label>
-                        <DefaultSelectDropdown<{
-                          label: string
-                          value: TelesalesTaskOrderDirection
-                        }>
-                          options={[
-                            { label: "Tăng dần", value: TelesalesTaskOrderDirection.ASC },
-                            { label: "Giảm dần", value: TelesalesTaskOrderDirection.DESC },
-                          ]}
-                          value={localFilters.orderDirection || TelesalesTaskOrderDirection.ASC}
-                          onChange={(option) =>
-                            handleLocalFilterChange(
-                              "orderDirection",
-                              option ? option.value : TelesalesTaskOrderDirection.ASC,
-                            )
-                          }
-                          getLabel={(opt) => opt.label}
-                          getValue={(opt) => opt.value}
-                          placeholder="Chọn hướng sắp xếp"
-                          buttonClassName="h-9 !py-0 !text-sm"
-                        />
-                      </div>
-                    )}
                   </div>
                 </div>
 

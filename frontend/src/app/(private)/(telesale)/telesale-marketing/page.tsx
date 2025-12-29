@@ -11,7 +11,7 @@ import {
 } from "../telesale/contexts/TelesalesUserSettingsContext"
 import ModalTaskMarketing from "./components/ModalTaskMarketing"
 import TaskCard from "./components/TaskCard"
-import MarketingHeaderSearch from "./components/TelesaleHeaderSearch"
+import MarketingHeaderSearch from "./components/MarketingHeaderSearch"
 import {
   TelesalesMarketingTasksProvider,
   useTelesalesMarketingTasks,

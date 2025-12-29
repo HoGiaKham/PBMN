@@ -37,6 +37,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     orderDirection?: "ASC" | "DESC"; // Hướng sắp xếp: ASC, DESC
     isPendingInteraction?: boolean; // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
     isUnassigned?: boolean; // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
+    isUnassignedAdsUser?: boolean; // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
     isMarketingMode?: boolean; // Nếu true, sẽ filter theo adsUserIds thay vì group-based filtering
     adsUserIds?: string[]; // Danh sách adsUserId để filter (dùng trong marketing mode)
     isUpdateFlowPermission?: boolean; // Quyền để xem những tác nghiệp chưa có luồng
@@ -70,6 +71,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       orderDirection,
       isPendingInteraction,
       isUnassigned,
+      isUnassignedAdsUser,
       isMarketingMode,
       adsUserIds,
       isUpdateFlowPermission = false,
@@ -81,13 +83,13 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     ) => {
       // Marketing mode: filter theo adsUserIds
       if (isMarketingMode && adsUserIds && adsUserIds.length > 0) {
-        if (isUnassigned === true) {
-          qb.andWhere(
-            "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL OR task task.adsUserId IS NULL)",
-          );
+        // Filter theo tác nghiệp chưa được gán adsUser
+        if (isUnassignedAdsUser === true) {
+          qb.andWhere("task.adsUserId IS NULL");
         } else {
+          // Filter theo adsUserIds nếu không phải unassigned
           if (leaderGroupIds && leaderGroupIds.length > 0) {
-            qb.andWhere("(task.adsUserId IN (:...adsUserIds) OR task.adsUserId IS NULL)", {
+            qb.andWhere("(task.adsUserId IN (:...adsUserIds))", {
               adsUserIds: adsUserIds,
             });
           } else {
@@ -96,16 +98,13 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
             });
           }
         }
-        if (leaderGroupIds && leaderGroupIds.length > 0) {
-          qb.andWhere("(task.adsUserId IN (:...adsUserIds) OR task.adsUserId IS NULL)", {
-            adsUserIds: adsUserIds,
-          });
-        } else {
-          qb.andWhere("task.adsUserId IN (:...adsUserIds)", {
-            adsUserIds: adsUserIds,
-          });
-        }
 
+        // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
+        if (isUnassigned === true) {
+          qb.andWhere(
+            "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL)",
+          );
+        }
       } else {
         // Group-based filtering logic (cho telesale thông thường)
         const groupConditions: string[] = [];

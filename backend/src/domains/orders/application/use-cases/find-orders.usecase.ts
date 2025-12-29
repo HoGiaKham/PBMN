@@ -23,6 +23,7 @@ export class FindOrdersUseCase {
       shipmentSearch: payload.shipmentSearch,
       hasShipment: payload.hasShipment,
       shippingProvider: payload.shippingProvider,
+      isPrinted: payload.isPrinted,
     });
 
     return {

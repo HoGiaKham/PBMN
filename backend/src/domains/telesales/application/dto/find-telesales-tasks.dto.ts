@@ -129,5 +129,13 @@ export class FindTelesalesTasksDto extends PaginatedQuery {
     return undefined;
   })
   isUnassigned?: boolean; // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === "true" || value === true) return true;
+    if (value === "false" || value === false) return false;
+    return undefined;
+  })
+  isUnassignedAdsUser?: boolean; // Filter theo tác nghiệp chưa được gán adsUser (adsUserId IS NULL)
 }
 

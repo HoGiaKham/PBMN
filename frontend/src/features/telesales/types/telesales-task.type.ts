@@ -203,6 +203,7 @@ export interface SearchTelesalesTaskDto {
   orderDirection?: TelesalesTaskOrderDirection // Hướng sắp xếp: ASC, DESC
   isPendingInteraction?: boolean // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
   isUnassigned?: boolean // Filter theo tác nghiệp chưa được gán (flowId IS NULL OR groupUserId IS NULL OR assignedUserId IS NULL)
+  isUnassignedAdsUser?: boolean // Filter theo tác nghiệp chưa được gán adsUser (adsUserId IS NULL)
   flowId?: string
   groupId?: string
   fromDate?: string

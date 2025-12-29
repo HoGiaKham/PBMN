@@ -6,6 +6,7 @@ export interface GetAllOrdersParams {
   shipmentSearch?: string // Tìm kiếm theo mã vận đơn
   hasShipment?: boolean // true: đã vận đơn, false: chưa vận đơn, undefined: tất cả
   shippingProvider?: string // Filter theo đơn vị vận chuyển
+  isPrinted?: boolean // true: đã in vận đơn, false: chưa in vận đơn, undefined: tất cả
   page?: number
   limit?: number
 }

@@ -4,6 +4,7 @@ import {
   getTelesalesTaskStatuses,
   getTelesalesTaskStatusById,
   getTelesalesTaskStatusByCode,
+  getAllTelesalesTaskStatuses,
 } from "@/features/telesales/services/telesales-task-status.service"
 import type { PaginatedResult } from "@/lib/shared/types"
 import type { GetTelesalesTaskStatusDto } from "@/features/telesales/types"
@@ -48,6 +49,19 @@ export function useTelesalesTaskStatusByCodeQuery(
     queryKey: [TELESALES_TASK_STATUS_KEY, "code", code],
     queryFn: () => getTelesalesTaskStatusByCode(code as string),
     enabled: !!code,
+    ...queryClientParams,
+  })
+}
+
+/**
+ * Hook lấy tất cả status (không phân trang) - dùng cho dropdown
+ */
+export function useAllTelesalesTaskStatusesQuery(
+  isActive?: boolean,
+): UseQueryResult<TelesalesTaskStatus[], Error> {
+  return useQuery<TelesalesTaskStatus[], Error>({
+    queryKey: [TELESALES_TASK_STATUS_KEY, "all", isActive],
+    queryFn: () => getAllTelesalesTaskStatuses(isActive),
     ...queryClientParams,
   })
 }

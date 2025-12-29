@@ -28,6 +28,7 @@ export interface AdvancedSearchFilters {
   hasOrder?: boolean // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
   isPendingInteraction?: boolean // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
   isUnassigned?: boolean // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupId đều null)
+  isUnassignedAdsUser?: boolean // Filter theo tác nghiệp chưa được gán adsUser (adsUserId IS NULL)
   search?: string // General search
   fromDate?: Date | null // Filter theo thời gian (từ ngày)
   toDate?: Date | null // Filter theo thời gian (đến ngày)
@@ -614,14 +615,29 @@ function HeaderSearchContent({
                       <label className="block text-xs font-medium text-gray-700 mb-1">
                         Đơn hàng
                       </label>
-                      <DefaultSelectDropdown<{ label: string; value: boolean }>
+                      <DefaultSelectDropdown<{ label: string; value: number }>
                         options={[
-                          { label: "Có đơn hàng", value: true },
-                          { label: "Không có đơn hàng", value: false },
+                          { label: "Có đơn hàng", value: 1 },
+                          { label: "Không có đơn hàng", value: 2 },
                         ]}
-                        value={localFilters.hasOrder !== undefined ? localFilters.hasOrder : null}
+                        value={
+                          localFilters.hasOrder !== undefined
+                            ? localFilters.hasOrder
+                              ? 1
+                              : 2
+                            : null
+                        }
                         onChange={(option) =>
-                          handleLocalFilterChange("hasOrder", option ? option.value : undefined)
+                          handleLocalFilterChange(
+                            "hasOrder",
+                            option
+                              ? option.value === 1
+                                ? true
+                                : option.value === 2
+                                  ? false
+                                  : undefined
+                              : undefined,
+                          )
                         }
                         getLabel={(opt) => opt.label}
                         getValue={(opt) => opt.value}
@@ -685,57 +701,6 @@ function HeaderSearchContent({
                         </span>
                       </div>
                     </div>
-
-                    {/* Sắp xếp theo */}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Sắp xếp theo
-                      </label>
-                      <DefaultSelectDropdown<{ label: string; value: TelesalesTaskOrderBy }>
-                        options={[
-                          { label: "Ngày tạo", value: TelesalesTaskOrderBy.CREATED_AT },
-                          { label: "Ngày cập nhật", value: TelesalesTaskOrderBy.UPDATED_AT },
-                        ]}
-                        value={localFilters.orderBy || null}
-                        onChange={(option) =>
-                          handleLocalFilterChange("orderBy", option ? option.value : undefined)
-                        }
-                        getLabel={(opt) => opt.label}
-                        getValue={(opt) => opt.value}
-                        placeholder="Chọn sắp xếp"
-                        allowClear
-                        buttonClassName="h-9 !py-0 !text-sm"
-                      />
-                    </div>
-
-                    {/* Hướng sắp xếp */}
-                    {localFilters.orderBy && (
-                      <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">
-                          Hướng sắp xếp
-                        </label>
-                        <DefaultSelectDropdown<{
-                          label: string
-                          value: TelesalesTaskOrderDirection
-                        }>
-                          options={[
-                            { label: "Tăng dần", value: TelesalesTaskOrderDirection.ASC },
-                            { label: "Giảm dần", value: TelesalesTaskOrderDirection.DESC },
-                          ]}
-                          value={localFilters.orderDirection || TelesalesTaskOrderDirection.ASC}
-                          onChange={(option) =>
-                            handleLocalFilterChange(
-                              "orderDirection",
-                              option ? option.value : TelesalesTaskOrderDirection.ASC,
-                            )
-                          }
-                          getLabel={(opt) => opt.label}
-                          getValue={(opt) => opt.value}
-                          placeholder="Chọn hướng sắp xếp"
-                          buttonClassName="h-9 !py-0 !text-sm"
-                        />
-                      </div>
-                    )}
                   </div>
                 </div>
 

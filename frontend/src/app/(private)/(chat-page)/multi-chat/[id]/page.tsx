@@ -182,7 +182,7 @@ function GroupChatPageMain({
 
       <div
         className={clsx(
-          "fixed z-[101] lg:relative top-[var(--header-height)] lg:top-0 left-0 h-[calc(100vh-var(--header-height))] lg:h-full w-[85vw] max-w-[380px] lg:w-auto z-[101] lg:z-auto",
+          "fixed z-[101] lg:relative top-[var(--header-height)] lg:top-0 left-0 h-[calc(100vh-var(--header-height))] lg:h-full w-[85vw] max-w-[380px] lg:w-auto z-[101]",
           "bg-white border-r border-line transition-transform duration-300 ease-in-out",
           isConversationSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0",
         )}
