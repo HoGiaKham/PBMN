@@ -223,6 +223,7 @@ export default function OrderFilter({
 						selectedFromDate={fromDate}
 						selectedToDate={toDate}
 						onTimeRangeChange={onTimeRangeChange}
+						position="right"
 						buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto !text-xs"
 					/>
 				</div>
