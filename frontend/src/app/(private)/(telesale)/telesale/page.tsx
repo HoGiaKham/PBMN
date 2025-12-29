@@ -195,7 +195,7 @@ function TelesalePageContent() {
             )}
             {/* Recent Activities Button */}
             <RecentActivitiesButton />
-            <button
+            {/* <button
               type="button"
               tabIndex={-1}
               onClick={openCreateTaskModal}
@@ -204,7 +204,7 @@ function TelesalePageContent() {
             >
               <MdAdd size={18} />
               <span>Tạo tác nghiệp</span>
-            </button>
+            </button> */}
           </div>
         </div>
       </div>

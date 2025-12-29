@@ -137,6 +137,9 @@ export class FindTelesalesTasksByMarketingUseCase {
       // Marketing mode: filter theo adsUserIds
       isMarketingMode: true,
       adsUserIds: adsUserIds,
+      leaderGroupIds: leaderGroupIds,
+      memberGroupIds: memberGroupIds,
+      isUnassigned: dto.isUnassigned,
     });
 
     return {

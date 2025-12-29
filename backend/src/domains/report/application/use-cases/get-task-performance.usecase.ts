@@ -119,7 +119,7 @@ export class GetTaskPerformanceUseCase {
       .where("order.createdAt + INTERVAL '7 hours' >= :start", { start })
       .andWhere("order.createdAt + INTERVAL '7 hours' <= :end", { end })
       .andWhere("order.assignedUserId IS NOT NULL")
-      .andWhere("order.orderStatus != :cancelledStatus", { cancelledStatus: OrderStatus.CANCELLED })
+      .andWhere("order.orderStatus = :cancelledStatus", { cancelledStatus: OrderStatus.DELIVERED })
       .andWhere("userGroupMember.group_id IS NOT NULL")
       .groupBy("userGroupMember.group_id")
       .addGroupBy("order.assignedUserId");

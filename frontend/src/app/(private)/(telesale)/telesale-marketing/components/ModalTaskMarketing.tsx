@@ -280,7 +280,7 @@ export default function ModalTaskMarketing({
               {selectedSourceType === TelesalesTaskSourceType.FACEBOOK_PAGE && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Channel <span className="text-red-500">*</span>
+                    Trang <span className="text-red-500">*</span>
                   </label>
                   <DefaultSelectDropdown
                     options={availableChannels}
@@ -295,8 +295,8 @@ export default function ModalTaskMarketing({
                       isLoadingChannelsAndFlowData
                         ? "Đang tải..."
                         : availableChannels.length === 0
-                          ? "Không có channel"
-                          : "Chọn channel"
+                          ? "Không có Trang"
+                          : "Chọn Trang"
                     }
                     disabled={submitting || isLoadingChannelsAndFlowData || availableChannels.length === 0}
                     buttonClassName="w-full"

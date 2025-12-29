@@ -5,13 +5,13 @@ import { useCallback, useMemo } from "react"
 import { LuLoader } from "react-icons/lu"
 import { MdAdd } from "react-icons/md"
 import RecentActivitiesButton from "../telesale/components/RecentActivitiesButton"
-import TelesaleHeaderSearch from "../telesale/components/TelesaleHeaderSearch"
 import { TelesalesModalsProvider, useTelesalesModals } from "../telesale/contexts/TelesalesModalsContext"
 import {
   TelesalesUserSettingsProvider,
 } from "../telesale/contexts/TelesalesUserSettingsContext"
 import ModalTaskMarketing from "./components/ModalTaskMarketing"
 import TaskCard from "./components/TaskCard"
+import MarketingHeaderSearch from "./components/TelesaleHeaderSearch"
 import {
   TelesalesMarketingTasksProvider,
   useTelesalesMarketingTasks,
@@ -56,7 +56,7 @@ function TelesaleMarketingPageContent() {
     <div className="h-screen-minus-header flex flex-col overflow-hidden">
       {/* Header Search Component */}
       <div className="h-[57px] p-content border-b border-line">
-        <TelesaleHeaderSearch
+        <MarketingHeaderSearch
           filters={filters}
           onFiltersChange={setFilters}
           loading={isLoading}
