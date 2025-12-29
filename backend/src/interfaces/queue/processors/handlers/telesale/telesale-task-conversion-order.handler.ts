@@ -98,6 +98,7 @@ export class TelesaleTaskConversionOrderHandler
         relations: { channel: true },
       });
 
+      console.log(accountChannel)
       if (!accountChannel) {
         return {
           ok: false,

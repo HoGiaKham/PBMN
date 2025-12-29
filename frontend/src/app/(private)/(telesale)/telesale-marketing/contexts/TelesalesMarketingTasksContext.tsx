@@ -194,12 +194,9 @@ function syncFiltersToURL(
   if (filters.search) params.set("search", filters.search)
   if (filters.flowId) params.set("flowId", filters.flowId)
   if (filters.groupId) params.set("groupId", filters.groupId)
-  if (filters.statusIds && filters.statusIds.length > 0) {
-    params.set("statusIds", JSON.stringify(filters.statusIds))
-  }
+  if (filters.statusIds && filters.statusIds.length > 0) params.set("statusIds", JSON.stringify(filters.statusIds))
   if (filters.hasOrder !== undefined) params.set("hasOrder", String(filters.hasOrder))
-  if (filters.isPendingInteraction !== undefined)
-    params.set("isPendingInteraction", String(filters.isPendingInteraction))
+  if (filters.isPendingInteraction !== undefined) params.set("isPendingInteraction", String(filters.isPendingInteraction))
   if (filters.fromDate) params.set("fromDate", filters.fromDate.toISOString())
   if (filters.toDate) params.set("toDate", filters.toDate.toISOString())
   if (filters.timePreset) params.set("timePreset", filters.timePreset)
@@ -268,24 +265,39 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
         limit: 30,
       }
 
-      if (filters.phone) params.phone = filters.phone
-      if (filters.customerName) params.customerName = filters.customerName
-      if (filters.assignedUserId) params.assignedUserId = filters.assignedUserId
-      if (filters.adsUserId) params.adsUserId = filters.adsUserId
-      if (filters.sourceType) params.sourceType = filters.sourceType
-      if (filters.search) params.search = filters.search
-      if (filters.flowId) params.flowId = filters.flowId
-      if (filters.groupId) params.groupId = filters.groupId
-      if (filters.hasOrder !== undefined) params.hasOrder = filters.hasOrder
+      if (filters.phone)
+        params.phone = filters.phone
+      if (filters.customerName)
+        params.customerName = filters.customerName
+      if (filters.assignedUserId)
+        params.assignedUserId = filters.assignedUserId
+      if (filters.adsUserId)
+        params.adsUserId = filters.adsUserId
+      if (filters.sourceType)
+        params.sourceType = filters.sourceType
+      if (filters.search)
+        params.search = filters.search
+      if (filters.flowId)
+        params.flowId = filters.flowId
+      if (filters.groupId)
+        params.groupId = filters.groupId
+      if (filters.hasOrder !== undefined)
+        params.hasOrder = filters.hasOrder
       if (filters.isPendingInteraction !== undefined)
         params.isPendingInteraction = filters.isPendingInteraction
-      if (filters.orderBy) params.orderBy = filters.orderBy
-      if (filters.orderDirection) params.orderDirection = filters.orderDirection
+      if (filters.isUnassigned !== undefined)
+        params.isUnassigned = filters.isUnassigned
+      if (filters.orderBy)
+        params.orderBy = filters.orderBy
+      if (filters.orderDirection)
+        params.orderDirection = filters.orderDirection
+      if (filters.fromDate)
+        params.fromDate = formatDate(filters.fromDate)
+      if (filters.toDate)
+        params.toDate = formatDate(filters.toDate)
 
-      if (filters.fromDate) params.fromDate = formatDate(filters.fromDate)
-      if (filters.toDate) params.toDate = formatDate(filters.toDate)
-
-      if (filters.timePreset) params.timePreset = filters.timePreset
+      if (filters.timePreset)
+        params.timePreset = filters.timePreset
 
       if (filters.statusIds && filters.statusIds.length > 0) {
         params.statusIds = filters.statusIds

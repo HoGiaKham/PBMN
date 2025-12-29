@@ -79,9 +79,22 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     ) => {
       // Marketing mode: filter theo adsUserIds
       if (isMarketingMode && adsUserIds && adsUserIds.length > 0) {
-        qb.andWhere("task.adsUserId IN (:...adsUserIds)", {
-          adsUserIds: adsUserIds,
-        });
+        if (leaderGroupIds && leaderGroupIds.length > 0) {
+          qb.andWhere("task.adsUserId IN (:...adsUserIds) OR task.adsUserId IS NULL", {
+            adsUserIds: adsUserIds,
+          });
+        } else {
+          qb.andWhere("task.adsUserId IN (:...adsUserIds)", {
+            adsUserIds: adsUserIds,
+          });
+        }
+
+        // Filter theo tác nghiệp chưa được gán (flowId IS NULL OR groupUserId IS NULL OR assignedUserId IS NULL)
+        if (isUnassigned === true) {
+          qb.andWhere(
+            "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL OR task.adsUserId IS NULL)",
+          );
+        }
       } else {
         // Group-based filtering logic (cho telesale thông thường)
         const groupConditions: string[] = [];
@@ -108,6 +121,13 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         // Khi có group conditions, cũng bao gồm các record có groupUserId = null
         if (groupConditions.length > 0) {
           qb.andWhere(`(${groupConditions.join(" OR ")})`, groupParams);
+        }
+
+        // Filter theo tác nghiệp chưa được gán (flowId IS NULL OR groupUserId IS NULL OR assignedUserId IS NULL)
+        if (isUnassigned === true) {
+          qb.andWhere(
+            "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL)",
+          );
         }
       }
 
@@ -187,13 +207,6 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         qb.andWhere("task.isPendingInteraction = :isPendingInteraction", {
           isPendingInteraction,
         });
-      }
-
-      // Filter theo tác nghiệp chưa được gán (flowId IS NULL OR groupUserId IS NULL OR assignedUserId IS NULL)
-      if (isUnassigned === true) {
-        qb.andWhere(
-          "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL)",
-        );
       }
 
       // General search - tìm trong phone, customerName, hoặc metadata
