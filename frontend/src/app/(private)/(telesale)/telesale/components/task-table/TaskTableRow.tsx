@@ -49,6 +49,7 @@ interface TaskTableRowProps {
   activityOptions: ActivityByStatus[]
   assigneeLoading: boolean
   actionUpdating: boolean
+  hasPermissionToEdit: boolean
 }
 
 function TaskTableRow({
@@ -72,40 +73,17 @@ function TaskTableRow({
   activityOptions,
   assigneeLoading,
   actionUpdating,
+  hasPermissionToEdit,
 }: TaskTableRowProps) {
   const { userSettings } = useTelesalesUserSettings()
-
-  // Kiểm tra xem user chỉ có flow với group type là digital_marketing không
-  const isOnlyDigitalMarketing = useMemo(() => {
-    if (!userSettings?.flows || userSettings.flows.length === 0) {
-      return false
-    }
-
-    // Lấy tất cả groups từ tất cả flows
-    const allGroups = userSettings.flows.flatMap((flow) => flow.groups || [])
-
-    // Nếu không có group nào thì return false
-    if (allGroups.length === 0) {
-      return false
-    }
-
-    // Kiểm tra xem tất cả groups có phải là digital_marketing không
-    return allGroups.every((group) => group.groupType === UserGroupType.DIGITAL_MARKETING)
-  }, [userSettings])
 
   const isEditable = useMemo(() => {
     // Nếu task.isEditable = false thì không cho edit
     if (task.isEditable === false) {
       return false
     }
-
-    // Nếu user chỉ có flow với group type là digital_marketing thì không cho edit
-    if (isOnlyDigitalMarketing) {
-      return false
-    }
-
     return true
-  }, [task.isEditable, isOnlyDigitalMarketing])
+  }, [task.isEditable])
 
   return (
     <tr
@@ -134,7 +112,7 @@ function TaskTableRow({
         onTaskUpdated={onTaskUpdated}
         onSaveCustomerInfo={onSaveCustomerInfo}
         isSaving={customerInfoSaving}
-        disabled={!isEditable}
+        disabled={!isEditable || !hasPermissionToEdit}
       />
       <ColumnMessage task={task} />
       <ColumnAssignee

@@ -22,6 +22,9 @@ export class OrderRepository implements IOrderRepository {
     shipmentSearch?: string; // Tìm kiếm theo mã vận đơn
     hasShipment?: boolean; // true: đã vận đơn, false: chưa vận đơn, undefined: tất cả
     shippingProvider?: string; // Filter theo đơn vị vận chuyển
+    isPrinted?: boolean; // true: đã in vận đơn, false: chưa in vận đơn, undefined: tất cả
+    fromDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
+    toDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
   }): Promise<{
     data: OrderEntity[];
     total: number;
@@ -38,6 +41,9 @@ export class OrderRepository implements IOrderRepository {
       shipmentSearch,
       hasShipment,
       shippingProvider,
+      isPrinted,
+      fromDate,
+      toDate,
     } = params;
     const skip = (page - 1) * limit;
 
@@ -112,6 +118,35 @@ export class OrderRepository implements IOrderRepository {
       query.andWhere("currentShipment.shippingProvider = :shippingProvider", {
         shippingProvider,
       });
+    }
+
+    // Filter theo isPrinted: check currentShipment có printedAt hay không
+    if (isPrinted !== undefined) {
+      if (isPrinted) {
+        // Đã in vận đơn: currentShipment có printedAt
+        query.andWhere("currentShipment.printedAt IS NOT NULL");
+      } else {
+        // Chưa in vận đơn: currentShipment không có printedAt hoặc null
+        query.andWhere(
+          "(currentShipment.id IS NULL OR currentShipment.printedAt IS NULL)",
+        );
+      }
+    }
+
+    // Filter theo fromDate: chỉ lấy ngày, bỏ phần giờ
+    // fromDate format: YYYY-MM-DD, set giờ về 00:00:00
+    if (fromDate) {
+      const fromDateTime = new Date(fromDate);
+      fromDateTime.setHours(0, 0, 0, 0);
+      query.andWhere("order.createdAt >= :fromDate", { fromDate: fromDateTime });
+    }
+
+    // Filter theo toDate: chỉ lấy ngày, bỏ phần giờ
+    // toDate format: YYYY-MM-DD, set giờ về 23:59:59.999
+    if (toDate) {
+      const toDateTime = new Date(toDate);
+      toDateTime.setHours(23, 59, 59, 999);
+      query.andWhere("order.createdAt <= :toDate", { toDate: toDateTime });
     }
 
     const total = await query.getCount();

@@ -37,8 +37,10 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     orderDirection?: "ASC" | "DESC"; // Hướng sắp xếp: ASC, DESC
     isPendingInteraction?: boolean; // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
     isUnassigned?: boolean; // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
+    isUnassignedAdsUser?: boolean; // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
     isMarketingMode?: boolean; // Nếu true, sẽ filter theo adsUserIds thay vì group-based filtering
     adsUserIds?: string[]; // Danh sách adsUserId để filter (dùng trong marketing mode)
+    isUpdateFlowPermission?: boolean; // Quyền để xem những tác nghiệp chưa có luồng
   }): Promise<{
     data: TelesalesTaskEntity[];
     total: number;
@@ -69,8 +71,10 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       orderDirection,
       isPendingInteraction,
       isUnassigned,
+      isUnassignedAdsUser,
       isMarketingMode,
       adsUserIds,
+      isUpdateFlowPermission = false,
     } = params;
 
     // Helper function để apply các điều kiện filter
@@ -79,20 +83,26 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     ) => {
       // Marketing mode: filter theo adsUserIds
       if (isMarketingMode && adsUserIds && adsUserIds.length > 0) {
-        if (leaderGroupIds && leaderGroupIds.length > 0) {
-          qb.andWhere("task.adsUserId IN (:...adsUserIds) OR task.adsUserId IS NULL", {
-            adsUserIds: adsUserIds,
-          });
+        // Filter theo tác nghiệp chưa được gán adsUser
+        if (isUnassignedAdsUser === true) {
+          qb.andWhere("task.adsUserId IS NULL");
         } else {
-          qb.andWhere("task.adsUserId IN (:...adsUserIds)", {
-            adsUserIds: adsUserIds,
-          });
+          // Filter theo adsUserIds nếu không phải unassigned
+          if (leaderGroupIds && leaderGroupIds.length > 0) {
+            qb.andWhere("(task.adsUserId IN (:...adsUserIds))", {
+              adsUserIds: adsUserIds,
+            });
+          } else {
+            qb.andWhere("task.adsUserId IN (:...adsUserIds)", {
+              adsUserIds: adsUserIds,
+            });
+          }
         }
 
-        // Filter theo tác nghiệp chưa được gán (flowId IS NULL OR groupUserId IS NULL OR assignedUserId IS NULL)
+        // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
         if (isUnassigned === true) {
           qb.andWhere(
-            "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL OR task.adsUserId IS NULL)",
+            "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL)",
           );
         }
       } else {
@@ -111,7 +121,10 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
 
         // Điều kiện cho leader groups: lấy tất cả task trong các group này
         if (leaderGroupIds && leaderGroupIds.length > 0) {
-          groupConditions.push("(task.groupUserId IN (:...leaderGroupIds) OR task.groupUserId IS NULL)");
+          if (isUpdateFlowPermission)
+            groupConditions.push("(task.groupUserId IN (:...leaderGroupIds) OR task.groupUserId IS NULL)");
+          else
+            groupConditions.push("(task.groupUserId IN (:...leaderGroupIds))");
           groupParams.leaderGroupIds = leaderGroupIds;
         }
 
@@ -174,18 +187,18 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
 
         if (fromDate && toDate) {
           // Cả fromDate và toDate: lấy các task có dateField trong khoảng ngày này
-          qb.andWhere(`DATE(${dateField}) BETWEEN DATE(:fromDate) AND DATE(:toDate)`, {
+          qb.andWhere(`(DATE(${dateField}) BETWEEN DATE(:fromDate) AND DATE(:toDate))`, {
             fromDate: fromDate,
             toDate: toDate,
           });
         } else if (fromDate) {
           // Chỉ có fromDate: lấy các task có dateField >= ngày này
-          qb.andWhere(`DATE(${dateField}) >= DATE(:fromDate)`, {
+          qb.andWhere(`(DATE(${dateField}) >= DATE(:fromDate))`, {
             fromDate: fromDate,
           });
         } else if (toDate) {
           // Chỉ có toDate: lấy các task có dateField <= ngày này
-          qb.andWhere(`DATE(${dateField}) <= DATE(:toDate)`, {
+          qb.andWhere(`(DATE(${dateField}) <= DATE(:toDate))`, {
             toDate: toDate,
           });
         }
@@ -303,8 +316,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     }
 
     // Apply pagination
-    const skip = (page - 1) * 30;
-    dataQueryBuilder.skip(skip).take(30);
+    const skip = (page - 1) * limit;
+    dataQueryBuilder.skip(skip).take(limit);
 
     const data = await dataQueryBuilder.getMany();
 

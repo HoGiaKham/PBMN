@@ -11,6 +11,7 @@ import { OrderStatus } from "src/shared/enums/order.enums";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { AccountChannel } from "src/domains/channels/domain/entities/account-channel.entity";
 import { DataSource, Repository } from "typeorm";
+import { AccountChannelRole } from "src/domains/channels/types/enums/account-channel-role.enum";
 
 @Injectable()
 export class TelesaleTaskConversionOrderHandler
@@ -44,6 +45,7 @@ export class TelesaleTaskConversionOrderHandler
 
       // 1. Check order có tồn tại không
       if (!order) {
+        this.logger.warn(`Order ${orderId} not found`);
         return {
           ok: false,
           description: `Order ${orderId} not found`,
@@ -52,6 +54,7 @@ export class TelesaleTaskConversionOrderHandler
 
       // 2. Check status có phải CONFIRMED không
       if (order.orderStatus !== OrderStatus.CONFIRMED) {
+        this.logger.warn(`Order status is ${order.orderStatus}, not CONFIRMED for orderId: ${orderId}`);
         return {
           ok: false,
           description: `Order status is ${order.orderStatus}, not CONFIRMED`,
@@ -60,6 +63,7 @@ export class TelesaleTaskConversionOrderHandler
 
       // 3. Check conversionMetadata đã true chưa
       if (order.conversionMetadata?.conversion === true) {
+        this.logger.warn(`Order ${orderId} conversion already processed`);
         return {
           ok: true,
           description: `Order ${orderId} conversion already processed`,
@@ -82,6 +86,7 @@ export class TelesaleTaskConversionOrderHandler
       // 5. Lấy channelId từ task metadata
       const channelId = task.metadata?.channelId;
       if (!channelId) {
+        this.logger.warn(`Task has no channelId in metadata for orderId: ${orderId}`);
         return {
           ok: false,
           description: `Task has no channelId in metadata`,
@@ -90,13 +95,15 @@ export class TelesaleTaskConversionOrderHandler
 
       // 6. Lấy thông tin accountChannel để có accessToken và providerId (pageId)
       const accountChannelRepo = this.dataSource.getRepository(AccountChannel);
-      const accountChannel = await accountChannelRepo.findOne({
-        where: {
-          channelId,
-          isActive: true
-        },
-        relations: { channel: true },
-      });
+      const accountChannel = await accountChannelRepo
+        .createQueryBuilder("ac")
+        .leftJoinAndSelect("ac.channel", "channel")
+        .where("ac.channelId = :channelId", { channelId })
+        .andWhere("ac.isActive = :isActive", { isActive: true })
+        .andWhere("ac.roles::jsonb ? :role", {
+          role: AccountChannelRole.AD_OWNER,
+        })
+        .getOne();
 
       console.log(accountChannel)
       if (!accountChannel) {
@@ -188,6 +195,8 @@ export class TelesaleTaskConversionOrderHandler
         "Content-Type": "application/json",
       },
     });
+
+    console.log(datasetResponse.data)
 
     const datasets = datasetResponse.data?.data || [];
     if (datasets.length === 0) {

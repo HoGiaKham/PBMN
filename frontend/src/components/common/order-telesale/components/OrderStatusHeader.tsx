@@ -1,16 +1,16 @@
 "use client"
 
-import { OrderStatus } from "@/lib/shared/enums/order.enums"
-import { SHIPMENT_STATUS_CONFIG, ShipmentStatus } from "@/lib/shared/enums/order.enums"
-import { ORDER_STATUS_CONFIG } from "@/features/orders"
-import type { Order } from "@/features/orders"
-import { memo, useMemo } from "react"
-import clsx from "clsx"
-import { OrderStatusActions } from "./OrderStatusActions"
-import { useFormContext } from "react-hook-form"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import type { Order } from "@/features/orders"
+import { ORDER_STATUS_CONFIG } from "@/features/orders"
 import type { UserInGroup } from "@/features/telesales/types"
+import { OrderStatus, SHIPMENT_STATUS_CONFIG, ShipmentStatus } from "@/lib/shared/enums/order.enums"
+import clsx from "clsx"
+import { memo, useMemo } from "react"
+import { useFormContext } from "react-hook-form"
 import type { OrderFormSchema } from "../schemas/order-form.schema"
+import { OrderStatusActions } from "./OrderStatusActions"
 
 interface OrderStatusHeaderProps {
   order: Order | null | undefined
@@ -23,11 +23,19 @@ interface OrderStatusHeaderProps {
 export const OrderStatusHeader = memo(({ order, onStatusUpdated, updateField, disabled = false, users = [] }: OrderStatusHeaderProps) => {
   const { setValue, watch } = useFormContext<OrderFormSchema>()
   const assignedUserId = watch("assignedUserId")
+  const { currentUser } = useAuthStore()
 
-  const selectedUser = useMemo(() => {
-    if (!assignedUserId) return null
-    return users.find((u) => u.userId === assignedUserId) || null
-  }, [assignedUserId, users])
+  const availableUsers = useMemo(() => {
+    if (!currentUser) return []
+    if (users.length === 0) {
+      return [{
+        userId: currentUser.id,
+        fullName: currentUser.fullName,
+        username: currentUser.username,
+      }]
+    }
+    return users
+  }, [users, currentUser])
 
   const statusBadgeMessage = useMemo(() => {
     if (!order) return null
@@ -56,9 +64,7 @@ export const OrderStatusHeader = memo(({ order, onStatusUpdated, updateField, di
   }, [shipment])
 
   // Return null nếu chưa có order
-  if (!order) {
-    return null
-  }
+
 
   return (
     <div
@@ -68,19 +74,44 @@ export const OrderStatusHeader = memo(({ order, onStatusUpdated, updateField, di
     >
       {/* Bên trái: Trạng thái đơn hàng, vận đơn, mã vận đơn và message */}
       <div className="flex items-center gap-4 flex-1">
-        {/* Order Status */}
-        <div className="flex items-center gap-1.5 text-xs">
-          <span className="text-slate-600 font-medium">Đơn hàng:</span>
-          <span
-            className={clsx(
-              "px-2 py-0.5 rounded-full font-semibold border",
-              orderStatusConfig?.color || "bg-slate-100",
-              orderStatusConfig?.borderColor || "border-slate-700",
-            )}
-          >
-            {orderStatusConfig?.label || order.orderStatus}
-          </span>
+        {/* Assigned User Dropdown */}
+        <div className="flex items-center gap-1.5 text-xs min-w-[200px]">
+          <span className="text-slate-600 font-medium min-w-max">Nhân viên sale:</span>
+          <DefaultSelectDropdown
+            options={availableUsers}
+            value={assignedUserId}
+            getLabel={(user) => user.fullName || user.username || ""}
+            getValue={(user) => user.userId}
+            placeholder="Chọn nhân viên"
+            onChange={(user) => {
+              const userId = user ? user.userId : null
+              if (updateField) {
+                updateField("assignedUserId", userId)
+              } else {
+                setValue("assignedUserId", userId)
+              }
+            }}
+            buttonClassName="!py-1 !px-2 !text-xs !h-6"
+            dropdownClassName="!min-w-[200px]"
+            disabled={disabled}
+          />
         </div>
+
+        {/* Order Status */}
+        {order && (
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="text-slate-600 font-medium">Đơn hàng:</span>
+            <span
+              className={clsx(
+                "px-2 py-0.5 rounded-full font-semibold border",
+                orderStatusConfig?.color || "bg-slate-100",
+                orderStatusConfig?.borderColor || "border-slate-700",
+              )}
+            >
+              {orderStatusConfig?.label || order.orderStatus}
+            </span>
+          </div>
+        )}
 
         {/* Shipment Status */}
         {shipment && shipmentStatusConfig && (
@@ -103,32 +134,9 @@ export const OrderStatusHeader = memo(({ order, onStatusUpdated, updateField, di
 
         {/* Message báo hiệu */}
         {statusBadgeMessage && (
-          <span className="text-[0.775rem] font-medium text-slate-700">{statusBadgeMessage}</span>
+          <span className="text-[0.775rem] font-medium text-green-800">{statusBadgeMessage}</span>
         )}
 
-        {/* Assigned User Dropdown */}
-        <div className="flex items-center gap-1.5 text-xs">
-          <span className="text-slate-600 font-medium">Gán cho:</span>
-          <DefaultSelectDropdown
-            options={users}
-            value={selectedUser}
-            getLabel={(user) => user.fullName || user.username || ""}
-            getValue={(user) => user.userId}
-            placeholder="Chọn nhân viên"
-            allowClear
-            onChange={(user) => {
-              const userId = user ? user.userId : null
-              if (updateField) {
-                updateField("assignedUserId", userId)
-              } else {
-                setValue("assignedUserId", userId)
-              }
-            }}
-            buttonClassName="!py-1 !px-2 !text-xs !h-6"
-            dropdownClassName="!min-w-[200px]"
-            disabled={disabled}
-          />
-        </div>
       </div>
 
       {/* Bên phải: Action buttons */}

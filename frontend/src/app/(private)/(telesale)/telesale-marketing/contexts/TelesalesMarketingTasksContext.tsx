@@ -55,6 +55,11 @@ const TelesalesMarketingTasksContext = createContext<TelesalesMarketingTasksCont
 
 // Helper functions (same as TelesalesTasksContext)
 function getDefaultFilters(): AdvancedSearchFilters {
+  // Mặc định là hôm nay
+  const today = new Date()
+  const fromDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0)
+  const toDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999)
+
   return {
     phone: "",
     customerName: "",
@@ -67,9 +72,10 @@ function getDefaultFilters(): AdvancedSearchFilters {
     statusIds: [],
     hasOrder: undefined,
     isPendingInteraction: undefined,
-    fromDate: undefined,
-    toDate: undefined,
-    timePreset: undefined,
+    isUnassignedAdsUser: undefined,
+    fromDate: fromDate,
+    toDate: toDate,
+    timePreset: "today",
     orderBy: TelesalesTaskOrderBy.CREATED_AT,
     orderDirection: TelesalesTaskOrderDirection.DESC,
   }
@@ -119,6 +125,11 @@ function parseFiltersFromURL(searchParams: URLSearchParams): Partial<AdvancedSea
   const isPendingInteraction = searchParams.get("isPendingInteraction")
   if (isPendingInteraction !== null) {
     filters.isPendingInteraction = isPendingInteraction === "true"
+  }
+
+  const isUnassignedAdsUser = searchParams.get("isUnassignedAdsUser")
+  if (isUnassignedAdsUser !== null) {
+    filters.isUnassignedAdsUser = isUnassignedAdsUser === "true"
   }
 
   const fromDate = searchParams.get("fromDate")
@@ -177,6 +188,7 @@ function syncFiltersToURL(
     "statusIds",
     "hasOrder",
     "isPendingInteraction",
+    "isUnassignedAdsUser",
     "fromDate",
     "toDate",
     "timePreset",
@@ -197,6 +209,7 @@ function syncFiltersToURL(
   if (filters.statusIds && filters.statusIds.length > 0) params.set("statusIds", JSON.stringify(filters.statusIds))
   if (filters.hasOrder !== undefined) params.set("hasOrder", String(filters.hasOrder))
   if (filters.isPendingInteraction !== undefined) params.set("isPendingInteraction", String(filters.isPendingInteraction))
+  if (filters.isUnassignedAdsUser !== undefined) params.set("isUnassignedAdsUser", String(filters.isUnassignedAdsUser))
   if (filters.fromDate) params.set("fromDate", filters.fromDate.toISOString())
   if (filters.toDate) params.set("toDate", filters.toDate.toISOString())
   if (filters.timePreset) params.set("timePreset", filters.timePreset)
@@ -263,6 +276,9 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
       const params: SearchTelesalesTaskDto = {
         page: pageNum,
         limit: 30,
+        // Luôn set mặc định orderBy và orderDirection
+        orderBy: filters.orderBy || TelesalesTaskOrderBy.CREATED_AT,
+        orderDirection: filters.orderDirection || TelesalesTaskOrderDirection.DESC,
       }
 
       if (filters.phone)
@@ -287,10 +303,8 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
         params.isPendingInteraction = filters.isPendingInteraction
       if (filters.isUnassigned !== undefined)
         params.isUnassigned = filters.isUnassigned
-      if (filters.orderBy)
-        params.orderBy = filters.orderBy
-      if (filters.orderDirection)
-        params.orderDirection = filters.orderDirection
+      if (filters.isUnassignedAdsUser !== undefined)
+        params.isUnassignedAdsUser = filters.isUnassignedAdsUser
       if (filters.fromDate)
         params.fromDate = formatDate(filters.fromDate)
       if (filters.toDate)

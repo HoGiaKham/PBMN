@@ -8,7 +8,6 @@ import SingleIconButton from "@/components/common/button/SingleIconButton"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
-import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useTheme } from "@/context/ThemeContext"
@@ -29,7 +28,6 @@ import { ORDERS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
 import {
   ORDER_STATUS_CONFIG,
-  OrderStatus,
   SHIPMENT_STATUS_CONFIG,
   ShipmentStatus,
   SHIPPING_PROVIDER_COLORS,
@@ -51,6 +49,7 @@ import {
 } from "react-icons/lu"
 import OrderHistoryModal from "./components/OrderHistoryModal"
 import OrderShippingModal from "./components/OrderShippingModal"
+import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 
 // StatusDropdownCell Component - Simple display only
 interface StatusDropdownCellProps {
@@ -96,59 +95,6 @@ function ShipmentStatusDropdownCell({ shipment }: ShipmentStatusDropdownCellProp
   )
 }
 
-// StatusDropdown Component - Replaces StatusTabs
-interface StatusDropdownProps {
-  selectedStatus: string | null
-  onStatusChange: (status: string | null) => void
-  statistics?: OrderStatisticsItem[]
-  total?: number
-}
-
-function StatusDropdown({
-  selectedStatus,
-  onStatusChange,
-  statistics = [],
-  total = 0,
-}: StatusDropdownProps) {
-  const statisticsMap = useMemo(() => {
-    const map = new Map<string, number>()
-    statistics.forEach((item) => {
-      map.set(item.status, item.count)
-    })
-    return map
-  }, [statistics])
-
-  const statusOptions = useMemo(() => {
-    return [
-      { value: null, label: `Tất cả (${total})` },
-      ...Object.values(OrderStatus).map((status) => {
-        const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
-        const count = statisticsMap.get(status) || 0
-        return {
-          value: status,
-          label: `${config?.label || status} (${count})`,
-        }
-      }),
-    ]
-  }, [statisticsMap, total])
-
-  return (
-    <DefaultSelectDropdown
-      options={statusOptions}
-      value={selectedStatus}
-      getLabel={(opt) => opt.label}
-      getValue={(opt) => opt.value}
-      onChange={(opt) => onStatusChange(opt?.value)}
-      buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto"
-      labelTextClassName="!text-sm"
-      dropdownClassName="!min-w-[200px]"
-      optionTextClassName="!text-sm"
-      labelClassName="!py-2 !px-3"
-      usePortal={true}
-    />
-  )
-}
-
 export default function OrdersPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
   const { sidebarCollapsed } = useTheme()
@@ -171,6 +117,22 @@ export default function OrdersPage() {
   // Provider filter
   const [providerFilter, setProviderFilter] = useState<ShippingProvider | "all">("all")
 
+  // Printed filter: "all" | "printed" | "not_printed"
+  const [printedFilter, setPrintedFilter] = useState<"all" | "printed" | "not_printed">("all")
+
+  // Date filter - Mặc định chọn "Hôm nay"
+  const getTodayDateRange = () => {
+    const now = new Date()
+    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0)
+    const to = new Date()
+    return { from, to }
+  }
+
+  const todayRange = getTodayDateRange()
+  const [timePreset, setTimePreset] = useState<TimePreset>("today")
+  const [fromDate, setFromDate] = useState<Date | null>(todayRange.from)
+  const [toDate, setToDate] = useState<Date | null>(todayRange.to)
+
   // Search filters - tách riêng
   const [customerSearch, setCustomerSearch] = useState<string>("")
   const [orderSearch, setOrderSearch] = useState<string>("")
@@ -188,6 +150,15 @@ export default function OrdersPage() {
     clearLabelLinks,
   } = usePrintShipmentLabel()
 
+  // Helper function to format date to YYYY-MM-DD (chỉ ngày, bỏ giờ)
+  const formatDateForAPI = (date: Date | null): string | undefined => {
+    if (!date) return undefined
+    const year = date.getFullYear()
+    const month = String(date.getMonth() + 1).padStart(2, "0")
+    const day = String(date.getDate()).padStart(2, "0")
+    return `${year}-${month}-${day}`
+  }
+
   // Build query params for orders list
   const queryParams: GetAllOrdersParams = useMemo(() => {
     const params: GetAllOrdersParams = { page, limit }
@@ -197,8 +168,11 @@ export default function OrdersPage() {
     if (shipmentSearch) params.shipmentSearch = shipmentSearch
     if (shipmentFilter !== "all") params.hasShipment = shipmentFilter === "has_shipment"
     if (providerFilter !== "all") params.shippingProvider = providerFilter
+    if (printedFilter !== "all") params.isPrinted = printedFilter === "printed"
+    if (fromDate) params.fromDate = formatDateForAPI(fromDate)
+    if (toDate) params.toDate = formatDateForAPI(toDate)
     return params
-  }, [selectedStatus, customerSearch, orderSearch, shipmentSearch, shipmentFilter, providerFilter, page, limit])
+  }, [selectedStatus, customerSearch, orderSearch, shipmentSearch, shipmentFilter, providerFilter, printedFilter, fromDate, toDate, page, limit])
 
   // Build query params for statistics (same filters but no pagination/status)
   const statisticsParams: GetOrderStatisticsParams = useMemo(() => {
@@ -258,6 +232,21 @@ export default function OrdersPage() {
     setProviderFilter(provider)
     setPage(1) // Reset to first page when changing filter
   }
+
+  const handlePrintedFilterChange = (filter: "all" | "printed" | "not_printed") => {
+    setPrintedFilter(filter)
+    setPage(1) // Reset to first page when changing filter
+  }
+
+  const handleTimeRangeChange = useCallback(
+    (preset: TimePreset, from: Date | null, to: Date | null) => {
+      setTimePreset(preset)
+      setFromDate(from)
+      setToDate(to)
+      setPage(1) // Reset to first page when changing date filter
+    },
+    [],
+  )
 
   const handleSearchSubmit = useCallback(() => {
     setPage(1)
@@ -409,78 +398,32 @@ export default function OrdersPage() {
   }, [data?.data, selectedOrders])
 
   return (
-    <section>
+    <section className="pb-20">
       <div className="bg-white">
         <div className="px-content pt-content">
-          {/* Bộ lọc nhanh - Grid 6 cột */}
-          <div className="grid grid-cols-6 gap-3 items-center">
-            {/* Cột 1: Status Dropdown */}
-            <div>
-              <StatusDropdown
-                selectedStatus={selectedStatus}
-                onStatusChange={handleStatusChange}
-                statistics={statisticsData?.statistics}
-                total={statisticsData?.total}
-              />
-            </div>
-
-            {/* Cột 2: Shipment Filter Dropdown */}
-            <div>
-              <DefaultSelectDropdown
-                options={[
-                  { value: "all", label: "Tất cả" },
-                  { value: "has_shipment", label: "Đã vận đơn" },
-                  { value: "no_shipment", label: "Chưa vận đơn" },
-                ]}
-                value={shipmentFilter}
-                getLabel={(opt) => opt.label}
-                getValue={(opt) => opt.value}
-                onChange={(opt) => handleShipmentFilterChange(opt?.value as "all" | "has_shipment" | "no_shipment")}
-                buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full"
-                labelTextClassName="!text-sm"
-                dropdownClassName="!min-w-[150px]"
-                optionTextClassName="!text-sm"
-                labelClassName="!py-2 !px-3"
-                usePortal={true}
-              />
-            </div>
-
-            {/* Cột 3: Provider Filter Dropdown */}
-            <div>
-              <DefaultSelectDropdown
-                options={[
-                  { value: "all", label: "Tất cả" },
-                  { value: ShippingProvider.GHTK, label: ShippingProviderNameMap[ShippingProvider.GHTK] },
-                  { value: ShippingProvider.GHN, label: ShippingProviderNameMap[ShippingProvider.GHN] },
-                  { value: ShippingProvider.VIETTEL_POST, label: ShippingProviderNameMap[ShippingProvider.VIETTEL_POST] },
-                ]}
-                value={providerFilter}
-                getLabel={(opt) => opt.label}
-                getValue={(opt) => opt.value}
-                onChange={(opt) => handleProviderFilterChange(opt?.value as ShippingProvider | "all")}
-                buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full"
-                labelTextClassName="!text-sm"
-                dropdownClassName="!min-w-[180px]"
-                optionTextClassName="!text-sm"
-                labelClassName="!py-2 !px-3"
-                usePortal={true}
-                placeholder="Đơn vị vận chuyển"
-              />
-            </div>
-
-            {/* Cột 4-6: Order Filter - 3 search inputs */}
-            <div className="col-span-3">
-              <OrderFilter
-                customerSearch={customerSearch}
-                orderSearch={orderSearch}
-                shipmentSearch={shipmentSearch}
-                onCustomerSearchChange={setCustomerSearch}
-                onOrderSearchChange={setOrderSearch}
-                onShipmentSearchChange={setShipmentSearch}
-                onSearchSubmit={handleSearchSubmit}
-              />
-            </div>
-          </div>
+          <OrderFilter
+            selectedStatus={selectedStatus}
+            onStatusChange={handleStatusChange}
+            statistics={statisticsData?.statistics}
+            total={statisticsData?.total}
+            timePreset={timePreset}
+            fromDate={fromDate}
+            toDate={toDate}
+            onTimeRangeChange={handleTimeRangeChange}
+            shipmentFilter={shipmentFilter}
+            onShipmentFilterChange={handleShipmentFilterChange}
+            printedFilter={printedFilter}
+            onPrintedFilterChange={handlePrintedFilterChange}
+            providerFilter={providerFilter}
+            onProviderFilterChange={handleProviderFilterChange}
+            customerSearch={customerSearch}
+            orderSearch={orderSearch}
+            shipmentSearch={shipmentSearch}
+            onCustomerSearchChange={setCustomerSearch}
+            onOrderSearchChange={setOrderSearch}
+            onShipmentSearchChange={setShipmentSearch}
+            onSearchSubmit={handleSearchSubmit}
+          />
         </div>
       </div>
 

@@ -1,10 +1,10 @@
-import React, { useCallback, useState, useRef, useEffect } from "react"
+import type { TelesalesTask, TelesalesTaskMessageMetadata } from "@/features/telesales/types"
+import clsx from "clsx"
+import React, { useCallback, useEffect, useRef, useState } from "react"
 import { FiUserCheck } from "react-icons/fi"
 import { HiOutlineDocumentDuplicate } from "react-icons/hi2"
-import { LuSearch, LuCheck, LuX } from "react-icons/lu"
+import { LuCheck, LuSearch, LuX } from "react-icons/lu"
 import { MdEdit } from "react-icons/md"
-import clsx from "clsx"
-import type { TelesalesTask, TelesalesTaskMessageMetadata } from "@/features/telesales/types"
 
 interface ColumnCustomerProps {
   task: TelesalesTask
@@ -165,7 +165,7 @@ function ColumnCustomer({
       </div>
 
       <div className="absolute bottom-1 left-1 flex items-center justify-center">
-        {!disabled && (
+        {(!disabled ) && (
           <button
             type="button"
             onClick={(e) => {

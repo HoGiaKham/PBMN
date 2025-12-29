@@ -124,7 +124,7 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
             </div>
           ) : result ? (
             <div className="flex-1 overflow-y-auto custom-scrollbar h-full">
-              <div className="grid grid-cols-[3fr_4fr] h-full">
+              <div className="grid grid-cols-[3fr_4fr] min-h-[70vh] max-h-[70vh]">
                 {/* Cột trái: Customer */}
                 <div className="py-4 px-4 h-full space-y-4 border-r border-line overflow-y-auto custom-scrollbar">
                   <div className="flex items-center justify-between border-b border-line pb-3 mb-4">

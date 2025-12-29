@@ -9,6 +9,8 @@ import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity
 import { TelesalesFlowAssignmentUserEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-user.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-group.entity";
 import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
+import { User } from "../../../users/domain/entities/user.entity";
+import { PERMISSIONS } from "src/shared/value-objects/permission.contants";
 
 @Injectable()
 export class FindTelesalesTasksUseCase {
@@ -21,6 +23,8 @@ export class FindTelesalesTasksUseCase {
     private readonly flowAssignmentGroupRepository: Repository<TelesalesFlowAssignmentGroupEntity>,
     @InjectRepository(UserGroupMemberEntity)
     private readonly userGroupMemberRepository: Repository<UserGroupMemberEntity>,
+    @InjectRepository(User)
+    private readonly userRepository: Repository<User>,
   ) { }
 
   /**
@@ -33,6 +37,22 @@ export class FindTelesalesTasksUseCase {
     // Logic: dựa hoàn toàn vào flow assignments để xác định groups
     const memberGroupIds = new Set<string>();
     const leaderGroupIds = new Set<string>();
+
+    // Kiểm tra xem user có permission MAIN_TELESALE_TASK_UPDATE_FLOW không
+    // Query: User -> Roles -> Permissions để tìm permission "main.telesale.task.update-flow"
+    const isUpdateFlowPermission = await this.userRepository
+      .createQueryBuilder("user")
+      .innerJoin("user.roles", "role")
+      .innerJoin("role.permissions", "permission")
+      .where("user.id = :userId", { userId })
+      .andWhere("user.isActive = :isActive", { isActive: true })
+      .andWhere("user.deletedAt IS NULL")
+      .andWhere("permission.action = :permission", {
+        permission: PERMISSIONS.MAIN_TELESALE_TASK_UPDATE_FLOW,
+      })
+      .getCount()
+      .then((count) => count > 0);
+
     // Danh sách flow mà user tham gia
     const flowAssignmentUsers = await this.flowAssignmentUserRepository.find({
       where: { userId },
@@ -146,6 +166,7 @@ export class FindTelesalesTasksUseCase {
       isPendingInteraction: dto.isPendingInteraction,
       // Filter theo tác nghiệp chưa được gán
       isUnassigned: dto.isUnassigned,
+      isUpdateFlowPermission,
     });
 
     return {

@@ -33,9 +33,11 @@ export interface ITelesalesTaskRepository {
     isPendingInteraction?: boolean; // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
     // Filter theo tác nghiệp chưa được gán
     isUnassigned?: boolean; // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
+    isUnassignedAdsUser?: boolean; // Filter theo tác nghiệp chưa được gán adsUser (adsUserId IS NULL)
     // Marketing mode: filter theo adsUserIds thay vì group-based filtering
     isMarketingMode?: boolean; // Nếu true, sẽ filter theo adsUserIds thay vì memberGroupIds/leaderGroupIds
     adsUserIds?: string[]; // Danh sách adsUserId để filter (dùng trong marketing mode)
+    isUpdateFlowPermission: boolean; // Quyền để xem những tác nghiệp chưa có luồng
   }): Promise<{
     data: TelesalesTaskEntity[];
     total: number;
