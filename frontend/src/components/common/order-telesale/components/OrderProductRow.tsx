@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useState, useEffect, useMemo, useRef } from "react"
+import { memo, useState, useEffect, useRef } from "react"
 import CurrencyInput from "@/components/common/form/CurrencyInput"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
@@ -43,6 +43,8 @@ export const OrderProductRow = memo(function OrderProductRow({
 	// Watch item từ form state để tự động re-render khi thay đổi
 	const item = useWatch({ control, name: `items.${index}` as any })
 
+	console.log(item)
+	
 	// State để lưu selectedProduct thay vì dùng find
 	const [selectedProduct, setSelectedProduct] = useState<ProductInFlow | null>(null)
 	// State để lưu selected attribute values: { attributeId: attributeValueId }
@@ -50,121 +52,160 @@ export const OrderProductRow = memo(function OrderProductRow({
 	// Ref để track đã load variant từ order chưa (chỉ load 1 lần)
 	const hasLoadedVariantFromOrderRef = useRef(false)
 
-	// Update selectedProduct khi productId thay đổi
-	useEffect(() => {
-		if (!item?.productId) {
-			setSelectedProduct(null)
-			setSelectedAttributeValues({})
-			hasLoadedVariantFromOrderRef.current = false
-			// Clear subtitle khi clear product
-			onUpdateItem(index, "subtitle", "")
-			return
-		}
-		const product = availableProducts.find((p) => p.productId === item.productId)
-		if (product) {
-			setSelectedProduct(product)
-			// Reset selected attributes khi đổi product
-			setSelectedAttributeValues({})
-			hasLoadedVariantFromOrderRef.current = false
-			// Clear subtitle khi đổi product (sẽ được set lại khi chọn variant)
-			onUpdateItem(index, "subtitle", "")
-		} else {
-			setSelectedProduct(null)
-			setSelectedAttributeValues({})
-			hasLoadedVariantFromOrderRef.current = false
-			onUpdateItem(index, "subtitle", "")
-		}
-	}, [item?.productId, availableProducts, index, onUpdateItem])
-
-	// Load variant từ order khi có variantId (chỉ load 1 lần)
-	useEffect(() => {
-		// Chỉ load khi:
-		// 1. Có variantId trong item (load từ order)
-		// 2. Đã có selectedProduct
-		// 3. Chưa load lần nào (hasLoadedVariantFromOrderRef.current === false)
-		if (
-			item?.variantId &&
-			selectedProduct &&
-			!hasLoadedVariantFromOrderRef.current &&
-			selectedProduct.variants &&
-			selectedProduct.attributes
-		) {
-			// Tìm variant từ variantId
-			const variant = selectedProduct.variants.find((v) => v.id === item.variantId)
-			if (variant) {
-				// Map variant về selectedAttributeValues
-				const attributeValueMap: Record<string, string> = {}
-
-				// Nếu variant có options (mapping rõ ràng)
-				if (variant.options && variant.options.length > 0) {
-					variant.options.forEach((option) => {
-						attributeValueMap[option.attributeId] = option.attributeValueId
-					})
-				} else if (variant.attributeValueIds && variant.attributeValueIds.length > 0 && selectedProduct.attributes) {
-					// Nếu không có options, dùng attributeValueIds và match với attributes
-					// Cần match attributeValueIds với các attribute values
-					selectedProduct.attributes.forEach((attribute) => {
-						// Tìm attribute value ID trong variant.attributeValueIds mà thuộc về attribute này
-						const matchingValue = attribute.values.find((value) =>
-							variant.attributeValueIds.includes(value.id),
-						)
-						if (matchingValue) {
-							attributeValueMap[attribute.id] = matchingValue.id
-						}
-					})
-				}
-
-				// Set selectedAttributeValues nếu có data
-				if (Object.keys(attributeValueMap).length > 0) {
-					setSelectedAttributeValues(attributeValueMap)
-					hasLoadedVariantFromOrderRef.current = true
-				}
-			}
-		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [item?.variantId, selectedProduct])
-
-	// Guard clause: nếu item chưa tồn tại, không render
-	if (!item) {
-		return null
-	}
-
-	// Tính toán variant dựa trên selected attributes
-	const matchedVariant = useMemo(() => {
-		if (!selectedProduct?.variants || !selectedProduct.attributes) return null
-		if (selectedProduct.attributes.length === 0) return null
+	// Hàm tính toán variant dựa trên selected attributes
+	const calculateMatchedVariant = (product: ProductInFlow | null, attributes: Record<string, string>) => {
+		if (!product?.variants || !product.attributes) return null
+		if (product.attributes.length === 0) return null
 
 		// Check xem đã chọn đủ tất cả attributes chưa
-		const allAttributesSelected = selectedProduct.attributes.every(
-			(attr) => selectedAttributeValues[attr.id],
+		const allAttributesSelected = product.attributes.every(
+			(attr) => attributes[attr.id],
 		)
 
 		if (!allAttributesSelected) return null
 
 		// Tìm variant match với selected attributes
-		return selectedProduct.variants.find((variant) => {
+		return product.variants.find((variant) => {
 			// Check xem variant có match với tất cả selected attribute values không
-			return selectedProduct.attributes!.every((attr) => {
-				const selectedValueId = selectedAttributeValues[attr.id]
+			return product.attributes!.every((attr) => {
+				const selectedValueId = attributes[attr.id]
 				return variant.attributeValueIds.includes(selectedValueId)
 			})
 		}) || null
-	}, [selectedProduct, selectedAttributeValues])
+	}
 
-	// Update variantId và subtitle khi matchedVariant thay đổi
-	useEffect(() => {
-		if (matchedVariant && onSelectVariant) {
-			onSelectVariant(index, matchedVariant.id)
-			// Update price từ variant
-			onUpdateItem(index, "price", matchedVariant.price)
+	// Hàm xử lý khi variant thay đổi
+	// shouldUpdatePrice: true khi user chọn variant mới, false khi load từ order (giữ nguyên price từ backend)
+	const handleVariantChange = (variant: any, shouldUpdatePrice: boolean = true) => {
+		if (variant && onSelectVariant) {
+			onSelectVariant(index, variant.id)
+			// Chỉ update price khi user chọn variant mới, không update khi load từ order
+			if (shouldUpdatePrice) {
+				onUpdateItem(index, "price", variant.price)
+			}
 			// Update subtitle với variant name
-			onUpdateItem(index, "subtitle", matchedVariant.name || "")
-		} else if (!matchedVariant && onSelectVariant && selectedProduct?.attributes && selectedProduct.attributes.length > 0) {
+			onUpdateItem(index, "subtitle", variant.name || "")
+		} else if (!variant && onSelectVariant && selectedProduct?.attributes && selectedProduct.attributes.length > 0) {
 			// Clear variantId và subtitle nếu không match (khi đang chọn attributes nhưng chưa đủ)
 			onSelectVariant(index, null)
 			onUpdateItem(index, "subtitle", "")
 		}
-	}, [matchedVariant, index, onSelectVariant, onUpdateItem, selectedProduct])
+	}
+
+	// Hàm load variant từ order khi có variantId (chỉ load 1 lần)
+	const handleLoadVariantFromOrder = (product: ProductInFlow, variantId: string) => {
+		if (
+			!variantId ||
+			!product ||
+			hasLoadedVariantFromOrderRef.current ||
+			!product.variants ||
+			!product.attributes
+		) {
+			return
+		}
+
+		// Tìm variant từ variantId
+		const variant = product.variants.find((v) => v.id === variantId)
+		if (variant) {
+			// Map variant về selectedAttributeValues
+			const attributeValueMap: Record<string, string> = {}
+
+			// Nếu variant có options (mapping rõ ràng)
+			if (variant.options && variant.options.length > 0) {
+				variant.options.forEach((option) => {
+					attributeValueMap[option.attributeId] = option.attributeValueId
+				})
+			} else if (variant.attributeValueIds && variant.attributeValueIds.length > 0 && product.attributes) {
+				// Nếu không có options, dùng attributeValueIds và match với attributes
+				product.attributes.forEach((attribute) => {
+					// Tìm attribute value ID trong variant.attributeValueIds mà thuộc về attribute này
+					const matchingValue = attribute.values.find((value) =>
+						variant.attributeValueIds.includes(value.id),
+					)
+					if (matchingValue) {
+						attributeValueMap[attribute.id] = matchingValue.id
+					}
+				})
+			}
+
+			// Set selectedAttributeValues nếu có data
+			if (Object.keys(attributeValueMap).length > 0) {
+				setSelectedAttributeValues(attributeValueMap)
+				hasLoadedVariantFromOrderRef.current = true
+				// Tính lại variant sau khi load attributes
+				// Không update price khi load từ order (giữ nguyên price từ backend)
+				const matchedVariant = calculateMatchedVariant(product, attributeValueMap)
+				handleVariantChange(matchedVariant, false)
+			}
+		}
+	}
+
+	// Hàm xử lý khi product thay đổi
+	const handleProductChange = (product: ProductInFlow | null) => {
+		if (!product) {
+			setSelectedProduct(null)
+			setSelectedAttributeValues({})
+			hasLoadedVariantFromOrderRef.current = false
+			onUpdateItem(index, "subtitle", "")
+			return
+		}
+
+		setSelectedProduct(product)
+		// Reset selected attributes khi đổi product
+		setSelectedAttributeValues({})
+		hasLoadedVariantFromOrderRef.current = false
+		onUpdateItem(index, "subtitle", "")
+
+		// Load variant từ order nếu có variantId
+		if (item?.variantId) {
+			handleLoadVariantFromOrder(product, item.variantId)
+		}
+	}
+
+	// Hàm xử lý khi attribute thay đổi
+	const handleAttributeChange = (attributeId: string, attributeValueId: string | null) => {
+		const newAttributes = {
+			...selectedAttributeValues,
+			[attributeId]: attributeValueId || "",
+		}
+		setSelectedAttributeValues(newAttributes)
+
+		// Tính lại variant và cập nhật
+		if (selectedProduct) {
+			const matchedVariant = calculateMatchedVariant(selectedProduct, newAttributes)
+			handleVariantChange(matchedVariant)
+		}
+	}
+
+	// Load variant từ order khi mount (nếu có variantId từ order)
+	useEffect(() => {
+		if (item?.variantId && selectedProduct && !hasLoadedVariantFromOrderRef.current) {
+			handleLoadVariantFromOrder(selectedProduct, item.variantId)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [item?.variantId, selectedProduct])
+
+	// Sync selectedProduct khi productId thay đổi từ bên ngoài (không phải từ user action)
+	useEffect(() => {
+		if (!item?.productId) {
+			if (selectedProduct) {
+				handleProductChange(null)
+			}
+			return
+		}
+		const product = availableProducts.find((p) => p.productId === item.productId)
+		if (product && product !== selectedProduct) {
+			handleProductChange(product)
+		} else if (!product && selectedProduct) {
+			handleProductChange(null)
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [item?.productId, availableProducts])
+
+	// Guard clause: nếu item chưa tồn tại, không render
+	if (!item) {
+		return null
+	}
 
 	return (
 		<tr
@@ -188,16 +229,8 @@ export const OrderProductRow = memo(function OrderProductRow({
 							if (onSelectVariant) {
 								onSelectVariant(index, null)
 							}
-							// Clear subtitle khi đổi product
-							onUpdateItem(index, "subtitle", "")
-							// Set selectedProduct vào state
-							if (product) {
-								setSelectedProduct(product)
-								setSelectedAttributeValues({})
-							} else {
-								setSelectedProduct(null)
-								setSelectedAttributeValues({})
-							}
+							// Xử lý thay đổi product
+							handleProductChange(product)
 						}}
 						getLabel={(opt) => `${opt.productName || ""}${opt.unit ? ` - ${opt.unit}` : ""}`}
 						getValue={(opt) => opt.productId}
@@ -218,10 +251,7 @@ export const OrderProductRow = memo(function OrderProductRow({
 									value={selectedAttributeValues[attribute.id] || null}
 									allowClear
 									onChange={(value) => {
-										setSelectedAttributeValues((prev) => ({
-											...prev,
-											[attribute.id]: value?.id || "",
-										}))
+										handleAttributeChange(attribute.id, value?.id || null)
 									}}
 									label={attribute.name}
 									getLabel={(opt) => opt.value}

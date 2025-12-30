@@ -8,20 +8,19 @@ import { formatCreateOrderDto, formatUpdateOrderDto } from "@/features/orders"
 import { createOrUpdateOrder } from "@/features/orders/services/order.service"
 import type { TelesalesTask } from "@/features/telesales/types"
 import {
-	OrderStatus,
-	OrderType,
-	PaymentMethod,
-	ShippingMethod,
-	ShippingProvider,
+  OrderStatus,
+  OrderType,
+  ShippingMethod,
+  ShippingProvider
 } from "@/lib/shared/enums/order.enums"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useWatch } from "react-hook-form"
-import { canEditOrder } from "../utils/canEditOrder"
-import { useOrderForm } from "./useOrderForm"
-import { useOrderCalculation } from "./useOrderCalculation"
 import type { OrderFormSchema } from "../schemas/order-form.schema"
 import type { ProductInFlow } from "../types"
+import { canEditOrder } from "../utils/canEditOrder"
+import { useOrderCalculation } from "./useOrderCalculation"
+import { useOrderForm } from "./useOrderForm"
 
 interface UseTelesaleOrderFormOptions {
   task: TelesalesTask
@@ -85,11 +84,11 @@ export function useTelesaleOrderForm({
     orderType: OrderType.PHONE,
     providerId,
     useStructuredAddress: true,
-    onSuccess: () => {},
-    onError: () => {},
+    onSuccess: () => { },
+    onError: () => { },
   })
 
-  const { form, errors, isSubmitting, setValue, updateField } = orderForm
+  const { form, setValue, } = orderForm
   const { getValues } = form
 
   // Chỉ watch các field cần cho logic (address mapping, submit) - không watch toàn form
@@ -315,27 +314,27 @@ export function useTelesaleOrderForm({
 
       let shipmentData:
         | {
-            shippingProvider: string
-            shippingMethod: string
-            configId?: string
-            shopId?: string
-            serviceTypeId?: number
-            providerProvinceId?: string
-            providerDistrictId?: string
-            providerWardId?: string
-            shipmentItems: Array<{
-              title: string
-              quantity: number
-              price: number
-              weight?: number
-              length?: number
-              width?: number
-              height?: number
-              sku?: string
-              productId?: string
-              orderItemId?: string
-            }>
-          }
+          shippingProvider: string
+          shippingMethod: string
+          configId?: string
+          shopId?: string
+          serviceTypeId?: number
+          providerProvinceId?: string
+          providerDistrictId?: string
+          providerWardId?: string
+          shipmentItems: Array<{
+            title: string
+            quantity: number
+            price: number
+            weight?: number
+            length?: number
+            width?: number
+            height?: number
+            sku?: string
+            productId?: string
+            orderItemId?: string
+          }>
+        }
         | undefined
 
       if (formValues.shippingProvider) {
