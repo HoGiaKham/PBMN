@@ -14,8 +14,7 @@ import { JOBS } from "src/shared/value-objects/queue.constants";
 
 @Injectable()
 export class TelesaleScheduledActionHandler
-  implements IJobHandler<TelesaleScheduledActionJob>
-{
+  implements IJobHandler<TelesaleScheduledActionJob> {
   private readonly logger = new Logger(TelesaleScheduledActionHandler.name);
 
   readonly key = JOBS.TELESALE_SCHEDULED_ACTION;
@@ -27,7 +26,7 @@ export class TelesaleScheduledActionHandler
     private readonly createScheduledActionLogUseCase: CreateScheduledActionLogUseCase,
     private readonly findActivityByIdUseCase: FindTelesalesTaskActivityByIdUseCase,
     private readonly createFollowUpTaskUseCase: CreateFollowUpTelesalesTaskUseCase,
-  ) {}
+  ) { }
 
   /**
    * Handler xử lý scheduled action
@@ -40,9 +39,14 @@ export class TelesaleScheduledActionHandler
         activityId,
         actionId,
         fromStatusId,
-        targetStatusId,
         userId,
       } = job.data;
+
+      let targetStatusId: string = job.data.targetStatusId;
+      if (targetStatusId == '019a9b7f-9bd1-701b-d550-98123f6be6a6') {
+        targetStatusId = fromStatusId;
+      }
+
       this.logger.log(`Scheduled action job data: ${JSON.stringify(job.data)}`);
       // 1. Lấy task hiện tại để kiểm tra trạng thái
       let task: TelesalesTaskEntity | undefined;
