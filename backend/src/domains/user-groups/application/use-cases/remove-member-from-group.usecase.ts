@@ -8,6 +8,7 @@ import {
   UserGroupLogRepositoryToken,
 } from "src/shared/tokens/di.tokens";
 import { UserGroupLogAction } from "src/shared/enums/user-group.enums";
+import { CacheService } from "src/infrastructure/cache/cache.service";
 
 @Injectable()
 export class RemoveMemberFromGroupUseCase {
@@ -18,6 +19,7 @@ export class RemoveMemberFromGroupUseCase {
     private readonly memberRepository: IUserGroupMemberRepository,
     @Inject(UserGroupLogRepositoryToken)
     private readonly logRepository: IUserGroupLogRepository,
+    private readonly cacheService: CacheService,
   ) {}
 
   async execute(
@@ -48,5 +50,8 @@ export class RemoveMemberFromGroupUseCase {
       description: `Xóa user khỏi group`,
       metadata: { memberId: member.id, userId: member.userId },
     });
+
+    // Xóa cache của user bị xóa khỏi group
+    await this.cacheService.deleteKeysByTag(`user_${memberUserId}`);
   }
 }
