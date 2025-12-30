@@ -16,6 +16,7 @@ import { AddMemberDto } from "../dto/add-member.dto";
 import { UserGroupMemberEntity } from "../../domain/entities/user-group-member.entity";
 import { UserGroupLogAction } from "src/shared/enums/user-group.enums";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
+import { CacheService } from "src/infrastructure/cache/cache.service";
 
 @Injectable()
 export class AddMemberToGroupUseCase {
@@ -26,6 +27,7 @@ export class AddMemberToGroupUseCase {
     private readonly memberRepository: IUserGroupMemberRepository,
     @Inject(UserGroupLogRepositoryToken)
     private readonly logRepository: IUserGroupLogRepository,
+    private readonly cacheService: CacheService,
   ) {}
 
   async execute(
@@ -62,6 +64,9 @@ export class AddMemberToGroupUseCase {
       description: `Thêm user vào group`,
       metadata: { memberId: member.id, userId: dto.userId, role: member.role },
     });
+
+    // Xóa cache của user được thêm vào group
+    await this.cacheService.deleteKeysByTag(`user_${dto.userId}`);
 
     return member;
   }

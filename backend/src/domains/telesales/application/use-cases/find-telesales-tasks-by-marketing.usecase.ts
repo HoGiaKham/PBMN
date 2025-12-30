@@ -49,7 +49,7 @@ export class FindTelesalesTasksByMarketingUseCase {
       }));
 
       // Cache 1 tiếng
-      await this.cacheService.set(cacheKey, userGroups, { ttlSeconds: TTL_DEFAULT });
+      await this.cacheService.set(cacheKey, userGroups, { ttlSeconds: TTL_DEFAULT, tags: [`user_${userId}`] });
     }
 
     if (userGroups.length === 0) {
