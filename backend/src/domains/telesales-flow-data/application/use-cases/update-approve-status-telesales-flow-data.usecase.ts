@@ -67,7 +67,7 @@ export class UpdateApproveStatusTelesalesFlowDataUseCase {
 
       // Gửi notification cho admin
       await this.notificationProducer.enqueueNotificationByPermission({
-        permission: PERMISSIONS.MAIN_ACCOUNT,
+        permission: PERMISSIONS.MAIN_TELESALE_WORKFLOW,
         payload: {
           title: `Yêu cầu duyệt ${itemName} từ ${result.user.fullName || "nhân viên"}`,
           content: `Yêu cầu duyệt ${itemName} ${result.name || ""} của ${result.user.fullName}`,
