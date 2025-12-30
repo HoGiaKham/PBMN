@@ -14,19 +14,8 @@ import type { Route } from "next"
 export default function CreateProductPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
   const router = useRouter()
-  const [name, setName] = useState("")
-  const [quantity, setQuantity] = useState<number | null>(0)
-  const [price, setPrice] = useState<number | null>(null)
-  const [taxName, setTaxName] = useState("")
-  const [categoryId, setCategoryId] = useState<string | null>(null)
-  const [isActive, setIsActive] = useState<boolean>(true)
-  const [unit, setUnit] = useState("")
-  const [weight, setWeight] = useState<number | null>(null)
-  const [length, setLength] = useState<number | null>(null)
-  const [width, setWidth] = useState<number | null>(null)
-  const [height, setHeight] = useState<number | null>(null)
-  const [categories, setCategories] = useState<ProductCategory[]>([])
   const [loading, setLoading] = useState(false)
+  const [categories, setCategories] = useState<ProductCategory[]>([])
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -49,22 +38,22 @@ export default function CreateProductPage() {
   }, [])
 
   const handleSubmit = useCallback(
-    async (product: Product) => {
+    async (item: Product) => {
       setLoading(true)
 
       try {
         const dto: CreateProductDto = {
-          name,
-          quantity: quantity ?? 0,
-          price: price ?? 0,
-          isActive,
-          ...(taxName && { taxName }),
-          ...(categoryId && { categoryId }),
-          ...(unit && { unit }),
-          ...(weight !== null && weight !== undefined && { weight }),
-          ...(length !== null && length !== undefined && { length }),
-          ...(width !== null && width !== undefined && { width }),
-          ...(height !== null && height !== undefined && { height }),
+          name: item.name,
+          quantity: item.quantity ?? 0,
+          price: item.price ?? 0,
+          isActive: item.isActive ?? true,
+          taxName: item.taxName || undefined,
+          categoryId: item.categoryId || undefined,
+          unit: item.unit || undefined,
+          weight: item.weight || undefined,
+          length: item.length || undefined,
+          width: item.width || undefined,
+          height: item.height || undefined,
         }
 
         const product = await createProduct(dto)
@@ -82,20 +71,7 @@ export default function CreateProductPage() {
         setLoading(false)
       }
     },
-    [
-      name,
-      quantity,
-      price,
-      isActive,
-      taxName,
-      categoryId,
-      unit,
-      weight,
-      length,
-      width,
-      height,
-      router,
-    ],
+    [router],
   )
 
   const handleCancel = useCallback(() => {
