@@ -17,7 +17,7 @@ export class UpdateAccountChannelRolesUseCase {
   constructor(
     @InjectRepository(AccountChannel)
     private readonly accountChannelRepo: Repository<AccountChannel>,
-  ) {}
+  ) { }
 
   async execute(
     userId: string,
@@ -48,8 +48,7 @@ export class UpdateAccountChannelRolesUseCase {
         .createQueryBuilder("ac")
         .leftJoinAndSelect("ac.channel", "channel")
         .leftJoinAndSelect("ac.user", "user")
-        .where("ac.userId = :userId", { userId })
-        .andWhere("ac.channelId IN (:...channelIds)", { channelIds })
+        .where("ac.channelId IN (:...channelIds)", { channelIds })
         .andWhere("ac.roles::jsonb ? :role", {
           role: dto.role,
         })
@@ -63,7 +62,6 @@ export class UpdateAccountChannelRolesUseCase {
         const duplicated = existingAssignments.find(
           (item) =>
             item.id !== entity.id &&
-            item.userId === entity.userId &&
             item.channelId === entity.channelId,
         );
 
@@ -78,7 +76,7 @@ export class UpdateAccountChannelRolesUseCase {
             `user ${duplicated.userId}`;
 
           throw new BadRequestException(
-            `Trang "${channelName}" đã được người dùng "${userName}" kết nối trước đó với quyền ${dto.role}`,
+            `"${userName}" đã kết nối với trang "${channelName}" `,
           );
         }
       }
