@@ -26,7 +26,6 @@ interface FormData {
   }>
   discount: number
   shippingFee: number
-  freeShipping: boolean
   paymentMethod: PaymentMethod
   notes: string
   customerNote: string
@@ -135,7 +134,6 @@ export function formatCreateOrderDto({
     products,
     discount,
     shippingFee,
-    freeShipping,
     paymentMethod,
     notes,
     customerNote,
@@ -180,8 +178,7 @@ export function formatCreateOrderDto({
       height: p.height !== undefined && p.height !== null ? Number(p.height) : undefined,
     })),
     discount: Number(discount),
-    shippingFee: Number(freeShipping ? 0 : shippingFee),
-    freeShipping,
+    shippingFee: Number(shippingFee),
     paymentMethod,
     shippingAddressLine: addressLine || undefined,
     shippingProvinceId: provinceId || undefined,
@@ -240,7 +237,6 @@ export function formatUpdateOrderDto({
     products,
     discount,
     shippingFee,
-    freeShipping,
     paymentMethod,
     notes,
     customerNote,
@@ -279,8 +275,7 @@ export function formatUpdateOrderDto({
       height: p.height !== undefined && p.height !== null ? Number(p.height) : undefined,
     })),
     discount: Number(discount),
-    shippingFee: Number(freeShipping ? 0 : shippingFee),
-    freeShipping,
+    shippingFee: Number(shippingFee),
     paymentMethod,
     shippingAddressLine: addressLine || undefined,
     shippingProvinceId: provinceId || undefined,
