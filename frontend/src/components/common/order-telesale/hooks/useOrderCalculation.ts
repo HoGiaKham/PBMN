@@ -18,7 +18,6 @@ export function useOrderCalculation({ control }: UseOrderCalculationOptions) {
   const items = useWatch({ control, name: "items", defaultValue: [] })
   const discount = useWatch({ control, name: "discount", defaultValue: 0 })
   const shippingFee = useWatch({ control, name: "shippingFee", defaultValue: 0 })
-  const freeShipping = useWatch({ control, name: "freeShipping", defaultValue: false })
 
   const subtotal = useMemo(() => {
     return items.reduce((sum, item) => {
@@ -27,17 +26,13 @@ export function useOrderCalculation({ control }: UseOrderCalculationOptions) {
     }, 0)
   }, [items])
 
-  const finalShippingFee = useMemo(() => {
-    return freeShipping ? 0 : shippingFee
-  }, [freeShipping, shippingFee])
-
   const totalAmount = useMemo(() => {
-    return Number(subtotal) - Number(discount) + Number(finalShippingFee)
-  }, [subtotal, discount, finalShippingFee])
+    return Number(subtotal) - Number(discount) + Number(shippingFee)
+  }, [subtotal, discount, shippingFee])
 
   return {
     subtotal,
-    finalShippingFee,
+    finalShippingFee: shippingFee,
     totalAmount,
   }
 }

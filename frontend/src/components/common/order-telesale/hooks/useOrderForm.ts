@@ -90,8 +90,7 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
           country: data.country.trim() || "VN",
           products: data.items, // Map items to products for DTO compatibility
           discount: data.discount,
-          shippingFee: data.freeShipping ? 0 : data.shippingFee,
-          freeShipping: data.freeShipping,
+          shippingFee: data.shippingFee,
           paymentMethod: data.paymentMethod,
           notes: data.notes?.trim() || "",
           customerNote: data.customerNote?.trim() || "",
@@ -177,7 +176,6 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
           ],
           discount: newInitialData.discount || 0,
           shippingFee: newInitialData.shippingFee || 0,
-          freeShipping: newInitialData.freeShipping ?? false,
           paymentMethod: newInitialData.paymentMethod || PaymentMethod.COD,
           notes: newInitialData.notes || "",
           customerNote: newInitialData.customerNote || "",

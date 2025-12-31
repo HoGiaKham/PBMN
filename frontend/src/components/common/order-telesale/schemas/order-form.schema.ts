@@ -87,7 +87,6 @@ export const orderFormSchema = z.object({
   // Payment (cho phép nhận string số rồi ép về number)
   discount: z.coerce.number().min(0, "Giảm giá không được âm").default(0),
   shippingFee: z.coerce.number().min(0, "Phí vận chuyển không được âm").default(0),
-  freeShipping: z.boolean().default(false),
   paymentMethod: z.enum(paymentMethodValues).default(PaymentMethod.COD),
 
   // Shipping Provider (optional - chỉ dùng khi có shipment)
