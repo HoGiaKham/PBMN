@@ -78,7 +78,7 @@ export class TelesaleTaskUpdateByOrderHandler
       );
 
       if (orderStatusScheduledActions.length === 0) {
-        await this.updateTelesalesTaskByOrderUseCase.execute(null, { orderId });
+        // await this.updateTelesalesTaskByOrderUseCase.execute(null, { orderId });
         
         return {
           ok: true,
