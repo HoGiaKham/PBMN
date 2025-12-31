@@ -172,7 +172,7 @@ export class CreateOrUpdateOrderUseCase {
         dto.tax,
         dto.freeShipping,
       );
-      
+
       const order = await orderRepo.save(
         orderRepo.create({
           orderType: dto.orderType || OrderType.INBOX,
@@ -275,12 +275,12 @@ export class CreateOrUpdateOrderUseCase {
             orderId: order.id,
             customerId: finalCustomerId || undefined,
           };
-          
+
           // Chỉ set orderCreatedAt nếu chưa có giá trị
           if (!task.orderCreatedAt) {
             updateData.orderCreatedAt = new Date();
           }
-          
+
           await taskRepo.update(dto.taskId, updateData);
 
           const orderWithNumber = await orderRepo.findOne({
@@ -414,34 +414,31 @@ export class CreateOrUpdateOrderUseCase {
         orderUpdates.totalAmount = totals.totalAmount;
       }
 
-      if (dto.customerPhone !== undefined) {
+      if (dto.customerPhone !== undefined)
         orderUpdates.customerPhone = dto.customerPhone;
-      }
-
-      if (updatedCustomerId !== order.customerId) {
+      if (updatedCustomerId !== order.customerId)
         orderUpdates.customerId = updatedCustomerId;
-      }
-
-      if (dto.orderStatus !== undefined) {
+      if (dto.orderStatus !== undefined)
         orderUpdates.orderStatus = dto.orderStatus;
-      }
-      if (dto.cancelReason !== undefined) {
+      if (dto.cancelReason !== undefined)
         orderUpdates.cancelReason = dto.cancelReason;
-      }
       if (dto.channelId !== undefined) orderUpdates.channelId = dto.channelId;
       if (dto.paymentStatus !== undefined)
         orderUpdates.paymentStatus = dto.paymentStatus;
       if (dto.paymentMethod !== undefined)
         orderUpdates.paymentMethod = dto.paymentMethod;
-      if (dto.shippingAddress !== undefined) {
+      if (shippingDestination?.addressLine !== undefined)
         orderUpdates.shippingAddressLine = shippingDestination?.addressLine;
+      if (shippingDestination?.provinceId !== undefined)
         orderUpdates.shippingProvinceId = shippingDestination?.provinceId;
+      if (shippingDestination?.districtId !== undefined)
         orderUpdates.shippingDistrictId = shippingDestination?.districtId;
+      if (shippingDestination?.wardId !== undefined)
         orderUpdates.shippingWardId = shippingDestination?.wardId;
+      if (shippingDestination?.country !== undefined)
         orderUpdates.shippingCountry = shippingDestination?.country ?? "VN";
-      }
-
-      if (dto.notes !== undefined) orderUpdates.notes = dto.notes;
+      if (dto.notes !== undefined)
+        orderUpdates.notes = dto.notes;
       if (dto.customerNote !== undefined)
         orderUpdates.customerNote = dto.customerNote;
       if (dto.assignedUserId !== undefined)
@@ -784,7 +781,7 @@ export class CreateOrUpdateOrderUseCase {
         // Map subtitle từ order item nếu có orderItemId
         const orderItem = newOrderItemId ? orderItemMap.get(newOrderItemId) : null;
         const subtitle = mapOrDefault(item.subtitle, orderItem?.subtitle || "");
-        
+
         // Combine title + subtitle cho title của shipment item
         const combinedTitle = subtitle && subtitle.trim() !== "" ? `${item.title} - ${subtitle}` : item.title;
 
@@ -870,7 +867,7 @@ export class CreateOrUpdateOrderUseCase {
         // Map subtitle từ order item nếu có orderItemId
         const orderItem = newOrderItemId ? orderItemMap.get(newOrderItemId) : null;
         const subtitle = mapOrDefault(item.subtitle, orderItem?.subtitle || "");
-        
+
         // Combine title + subtitle cho title của shipment item
         const combinedTitle = subtitle && subtitle.trim() !== "" ? `${item.title} - ${subtitle}` : item.title;
 
