@@ -278,7 +278,6 @@ export interface CreateOrderDto {
   discount?: number
   shippingFee?: number
   tax?: number
-  freeShipping?: boolean
   paymentStatus?: PaymentStatus
   paymentMethod?: PaymentMethod
   shippingAddress?: ShippingAddress // legacy support; prefer structured fields below
