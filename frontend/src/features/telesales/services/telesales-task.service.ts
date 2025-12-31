@@ -1,5 +1,6 @@
+import type { Order } from "@/features/orders/types/order.types"
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import type { PaginatedResult } from "@/lib/shared/types"
+import type { HttpResult, PaginatedResult } from "@/lib/shared/types"
 import type {
   SearchTelesalesTaskDto,
   TaskStatistics,
@@ -7,7 +8,6 @@ import type {
   TelesalesTaskLog,
   TelesalesUserSettings,
 } from "../types"
-import type { Order } from "@/features/orders/types/order.types"
 
 /**
  * Search tasks với các filter
@@ -256,5 +256,17 @@ export async function deleteTelesalesTasks(
   return httpRequest("/telesales/batch/delete", {
     method: "POST",
     body: { taskIds },
+  })
+}
+
+/**
+ * Update telesales task by order
+ */
+export async function updateTelesalesTaskByOrder(
+  orderId: string,
+): Promise<HttpResult> {
+  return httpRequest("/telesales/update-by-order", {
+    method: "POST",
+    body: { orderId },
   })
 }
