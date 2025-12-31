@@ -55,6 +55,5 @@ export interface ProviderConfigGateway {
 export interface FetchProviderConfigParams {
   provider: IntegrationProvider
   configId: string
-  token: string
   clientSource?: string // Optional - chỉ cho GHTK
 }

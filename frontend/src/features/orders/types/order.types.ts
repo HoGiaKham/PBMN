@@ -307,8 +307,14 @@ export interface CreateOrderDto {
   providerProvinceId?: string
   providerDistrictId?: string
   providerWardId?: string
-  notes?: string
   customerNote?: string
+  internalNotes?: Array<{
+    content: string
+    createdAt: string
+    createdBy: string
+    fullName?: string
+    username?: string
+  }>
 }
 
 export interface UpdateOrderDto extends Partial<CreateOrderDto> {

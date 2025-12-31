@@ -83,7 +83,6 @@ export interface OrderFormValues {
   paymentMethod: PaymentMethod
 
   // Notes
-  notes: string
   customerNote: string
 }
 
@@ -107,7 +106,6 @@ export interface OrderFormInitialData {
   discount?: number
   shippingFee?: number
   paymentMethod?: PaymentMethod
-  notes?: string
   customerNote?: string
 }
 

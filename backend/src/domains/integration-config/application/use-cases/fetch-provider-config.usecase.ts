@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Injectable, Inject, NotFoundException } from "@nestjs/common";
 import {
   IntegrationProvider,
   IntegrationType,
@@ -8,10 +8,16 @@ import { ShippingProvider } from "src/shared/enums/order.enums";
 import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
 import { FetchProviderConfigDto } from "../dto/fetch-provider-config.dto";
 import { ProviderConfigGateway } from "../../domain/types/provider-response.types";
+import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
+import { IIntegrationConfigRepository } from "../../domain/repositories/integration-config.repository.interface";
 
 @Injectable()
 export class FetchProviderConfigUseCase {
-  constructor(private readonly shippingFactory: ShippingProviderFactory) {}
+  constructor(
+    private readonly shippingFactory: ShippingProviderFactory,
+    @Inject(IntegrationConfigRepositoryToken)
+    private readonly integrationConfigRepository: IIntegrationConfigRepository,
+  ) {}
 
   async execute(dto: FetchProviderConfigDto): Promise<ProviderConfigGateway> {
     const integrationType = getIntegrationType(dto.provider);
@@ -32,11 +38,33 @@ export class FetchProviderConfigUseCase {
   private async fetchShippingProviderConfig(
     dto: FetchProviderConfigDto,
   ): Promise<ProviderConfigGateway> {
+    // Get config from database to retrieve token
+    const config = await this.integrationConfigRepository.findById(dto.configId);
+    if (!config) {
+      throw new NotFoundException(
+        `Integration config with id ${dto.configId} not found`,
+      );
+    }
+
+    // Validate provider matches
+    if (config.provider !== dto.provider) {
+      throw new Error(
+        `Config provider ${config.provider} does not match requested provider ${dto.provider}`,
+      );
+    }
+
+    // Extract token from config
+    const token = config.config?.token;
+    if (!token || typeof token !== "string") {
+      throw new Error(`Token not found in config for id ${dto.configId}`);
+    }
+
     // Map IntegrationProvider to ShippingProvider enum
     const shippingProviderMap: Record<string, ShippingProvider> = {
       [IntegrationProvider.GHN]: ShippingProvider.GHN,
       [IntegrationProvider.GHTK]: ShippingProvider.GHTK,
       [IntegrationProvider.VIETTEL_POST]: ShippingProvider.VIETTEL_POST,
+      [IntegrationProvider.SPX]: ShippingProvider.SPX,
     };
 
     const shippingProviderEnum = shippingProviderMap[dto.provider];
@@ -68,10 +96,10 @@ export class FetchProviderConfigUseCase {
       };
     }
 
-    // Call getConfig with temporary configId (token will be used directly)
+    // Call getConfig with token from database
     const result = await provider.getConfig({
       configId: dto.configId,
-      token: dto.token,
+      token: token,
     });
 
     return {

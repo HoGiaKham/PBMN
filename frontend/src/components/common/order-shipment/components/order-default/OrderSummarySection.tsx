@@ -109,35 +109,20 @@ const OrderSummarySection = memo(() => {
         )}
 
         {/* Notes */}
-        {(order.notes || order.customerNote) && (
-          <>
-            <div className="border-t border-slate-200 my-2" />
-
-            {order.notes && (
-              <div className="flex items-start gap-2">
-                <span className="text-[0.75rem] font-semibold text-slate-600 shrink-0 min-w-[140px]">
-                  Ghi chú nội bộ:
-                </span>
-                <p className="text-[0.75rem] text-slate-900">{order.notes}</p>
-              </div>
-            )}
-
-            {order.customerNote && (
-              <div className="flex items-start gap-2">
-                <span className="text-[0.75rem] font-semibold text-slate-600 shrink-0 min-w-[140px]">
-                  Ghi chú khách hàng:
-                </span>
-                <p className="text-[0.75rem] text-slate-900">{order.customerNote}</p>
-              </div>
-            )}
-          </>
+        {order.customerNote && (
+          <div className="flex items-start gap-2">
+            <span className="text-[0.75rem] font-semibold text-slate-600 shrink-0 min-w-[140px]">
+              Ghi chú khách hàng:
+            </span>
+            <p className="text-[0.75rem] text-slate-900">{order.customerNote}</p>
+          </div>
         )}
 
         {/* Internal Notes */}
         <div className="border-t border-slate-200 my-2" />
         <div className="space-y-2">
-          <h6 className="text-[0.75rem] font-semibold text-slate-900">Ghi chú nội bộ (danh sách)</h6>
-          
+          <h6 className="text-[0.75rem] font-semibold text-slate-900">Ghi chú nội bộ</h6>
+
           {/* List of internal notes */}
           {order.internalNotes && order.internalNotes.length > 0 ? (
             <div className="space-y-2 max-h-[200px] overflow-y-auto custom-scrollbar">

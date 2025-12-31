@@ -27,8 +27,14 @@ interface FormData {
   discount: number
   shippingFee: number
   paymentMethod: PaymentMethod
-  notes: string
   customerNote: string
+  internalNotes?: Array<{
+    content: string
+    createdAt: string
+    createdBy: string
+    fullName?: string
+    username?: string
+  }>
   assignedUserId?: string | null
   // Pick address fields (optional)
   pickName?: string
@@ -135,7 +141,6 @@ export function formatCreateOrderDto({
     discount,
     shippingFee,
     paymentMethod,
-    notes,
     customerNote,
     pickName,
     pickPhone,
@@ -186,8 +191,8 @@ export function formatCreateOrderDto({
     shippingWardId: wardId || undefined,
     shippingCountry: country || "VN",
     shippingMethod: ShippingMethod.STANDARD,
-    notes: notes || undefined,
     customerNote: customerNote || undefined,
+    ...(formData.internalNotes && formData.internalNotes.length > 0 ? { internalNotes: formData.internalNotes } : {}),
     ...(assignedUserId !== undefined && assignedUserId !== null ? { assignedUserId } : {}),
     ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null ? { assignedUserId: formData.assignedUserId } : {}),
     // Pick address fields (nếu có)
@@ -238,7 +243,6 @@ export function formatUpdateOrderDto({
     discount,
     shippingFee,
     paymentMethod,
-    notes,
     customerNote,
     pickName,
     pickPhone,
@@ -283,8 +287,8 @@ export function formatUpdateOrderDto({
     shippingWardId: wardId || undefined,
     shippingCountry: country || "VN",
     shippingMethod: ShippingMethod.STANDARD,
-    notes: notes || undefined,
     customerNote: customerNote || undefined,
+    // Khi update, không gửi internalNotes (chỉ dùng API riêng để thêm note)
     ...(assignedUserId !== undefined && assignedUserId !== null ? { assignedUserId } : {}),
     ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null ? { assignedUserId: formData.assignedUserId } : {}),
     // Pick address fields (nếu có)
