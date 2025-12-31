@@ -5,6 +5,7 @@ import { LabelLinksPanel } from "@/app/(private)/(management-layout)/orders/comp
 import OrderFilter from "@/app/(private)/(management-layout)/orders/components/OrderFilter"
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
+import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
@@ -19,9 +20,9 @@ import {
   getOrderStatistics,
   type GetOrderStatisticsParams,
   type Order,
-  type OrderStatisticsItem,
   type PrintShipmentLabelDto
 } from "@/features/orders"
+import { updateTelesalesTaskByOrder } from "@/features/telesales/services/telesales-task.service"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { ORDERS_KEY } from "@/lib/constants"
@@ -43,13 +44,13 @@ import {
   LuColumns3 as Columns3,
   LuHistory,
   LuLoader,
+  LuRefreshCw,
   LuTruck,
   LuRotateCcw as RotateCcw,
   LuTrash2 as Trash2
 } from "react-icons/lu"
 import OrderHistoryModal from "./components/OrderHistoryModal"
 import OrderShippingModal from "./components/OrderShippingModal"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 
 // StatusDropdownCell Component - Simple display only
 interface StatusDropdownCellProps {
@@ -208,6 +209,31 @@ export default function OrdersPage() {
         showToast({
           status: "failed",
           title: e?.message || "Xoá thất bại",
+        })
+      }
+    },
+    [refetch],
+  )
+
+  const handleUpdateTelesalesByOrder = useCallback(
+    async (order: Order) => {
+      if (!confirm(`Bạn có chắc chắn muốn cập nhật tác nghiệp cho đơn hàng #${order.orderNumber}?`)) {
+        return
+      }
+
+      try {
+        const result = await updateTelesalesTaskByOrder(order.id)
+        showToast({
+          status: "success",
+          title: "Cập nhật thành công",
+          content: `Đã cập nhật tác nghiệp cho đơn hàng #${order.orderNumber}`,
+        })
+        refetch()
+      } catch (e: any) {
+        showToast({
+          status: "failed",
+          title: "Cập nhật thất bại",
+          content: e?.message || "Không thể cập nhật tác nghiệp",
         })
       }
     },
@@ -439,6 +465,7 @@ export default function OrdersPage() {
           onChangePage={handleChangePage}
           onShip={openShippingModal}
           onViewHistory={openHistoryModal}
+          onUpdateTelesales={handleUpdateTelesalesByOrder}
           selectedOrders={selectedOrders}
           onToggleSelect={toggleSelectOrder}
           onToggleSelectAll={toggleSelectAll}
@@ -520,6 +547,7 @@ interface OrderTableProps {
   onDelete: (order: Order) => void
   onShip: (order: Order) => void
   onViewHistory: (order: Order) => void
+  onUpdateTelesales: (order: Order) => void
   setLimit: (limit: number) => void
   onChangePage: (page: number) => void
   selectedOrders: Set<string>
@@ -536,6 +564,7 @@ const OrderTable = React.memo(function OrderTable({
   onDelete,
   onShip,
   onViewHistory,
+  onUpdateTelesales,
   setLimit,
   onChangePage,
   selectedOrders,
@@ -586,6 +615,14 @@ const OrderTable = React.memo(function OrderTable({
               title="Xem lịch sử"
               variant="primary"
               icon={<LuHistory size={14} />}
+            />
+
+            <SingleIconButton
+              tabIndex={-1}
+              onClick={() => onUpdateTelesales(row)}
+              title="Cập nhật telesales"
+              variant="primary"
+              icon={<LuRefreshCw size={14} />}
             />
 
             <SingleIconButton
@@ -752,7 +789,7 @@ const OrderTable = React.memo(function OrderTable({
         ),
       },
     ],
-    [onDelete, onShip, onViewHistory, selectedOrders, onToggleSelect, allSelected, onToggleSelectAll],
+    [onDelete, onShip, onViewHistory, onUpdateTelesales, selectedOrders, onToggleSelect, allSelected, onToggleSelectAll],
   )
 
   return (

@@ -22,6 +22,7 @@ import { GetTelesalesUserSettingsUseCase } from "../../application/use-cases/get
 import { GetTelesalesTaskStatisticsUseCase } from "../../application/use-cases/get-telesales-task-statistics.usecase";
 import { ExecuteScheduledActionImmediatelyUseCase } from "../../application/use-cases/execute-scheduled-action-immediately.usecase";
 import { RescheduleScheduledActionUseCase } from "../../application/use-cases/reschedule-scheduled-action.usecase";
+import { UpdateTelesalesTaskByOrderUseCase } from "../../application/use-cases/update-telesales-task-by-order.usecase";
 import { RevertTelesalesTaskToPreviousStatusUseCase } from "../../application/use-cases/revert-telesales-task-to-previous-status.usecase";
 import { FindUserRecentActivitiesUseCase } from "../../application/use-cases/find-user-recent-activities.usecase";
 import { FindTelesalesTasksDto } from "../../application/dto/find-telesales-tasks.dto";
@@ -37,6 +38,7 @@ import { TaskStatisticsResponseDto } from "../../application/dto/task-statistics
 import { LookupCustomerDto } from "../../application/dto/lookup-customer.dto";
 import { ExecuteScheduledActionImmediatelyDto } from "../../application/dto/execute-scheduled-action-immediately.dto";
 import { RescheduleScheduledActionDto } from "../../application/dto/reschedule-scheduled-action.dto";
+import { UpdateTelesalesByOrderDto } from "../../application/dto/update-telesales-by-order.dto";
 import { DeleteTelesalesTasksDto } from "../../application/dto/delete-telesales-tasks.dto";
 import { DeleteTelesalesTasksUseCase } from "../../application/use-cases/delete-telesales-tasks.usecase";
 import { GetUserChannelsAndFlowDataUseCase } from "../../application/use-cases/get-user-channels-and-flow-data.usecase";
@@ -59,11 +61,12 @@ export class TelesalesController {
     private readonly taskStatisticsUseCase: GetTelesalesTaskStatisticsUseCase,
     private readonly executeScheduledActionImmediatelyUseCase: ExecuteScheduledActionImmediatelyUseCase,
     private readonly rescheduleScheduledActionUseCase: RescheduleScheduledActionUseCase,
+    private readonly updateTelesalesTaskByOrderUseCase: UpdateTelesalesTaskByOrderUseCase,
     private readonly revertToPreviousStatusUseCase: RevertTelesalesTaskToPreviousStatusUseCase,
     private readonly findUserRecentActivitiesUseCase: FindUserRecentActivitiesUseCase,
     private readonly deleteTelesalesTasksUseCase: DeleteTelesalesTasksUseCase,
     private readonly getUserChannelsAndFlowDataUseCase: GetUserChannelsAndFlowDataUseCase,
-  ) {}
+  ) { }
 
   /**
    * Tạo task mới
@@ -242,6 +245,18 @@ export class TelesalesController {
     @Body() dto: RescheduleScheduledActionDto,
   ): Promise<TelesalesTaskEntity> {
     return this.rescheduleScheduledActionUseCase.execute(taskId, dto);
+  }
+
+  /**
+   * Update telesales task by order
+   * POST /telesales/update-by-order
+   */
+  @Post("update-by-order")
+  async updateTelesalesByOrder(
+    @CurrentUserId() userId: string,
+    @Body() dto: UpdateTelesalesByOrderDto,
+  ): Promise<HttpResult> {
+    return this.updateTelesalesTaskByOrderUseCase.execute(userId, dto);
   }
 
   /**

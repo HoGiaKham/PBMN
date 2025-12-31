@@ -16,6 +16,8 @@ export interface ITelesalesTaskStatusRepository {
 
   findByCode(code: string): Promise<TelesalesTaskStatusEntity | null>;
 
+  findByLabel(label: string): Promise<TelesalesTaskStatusEntity | null>;
+
   create(
     data: Partial<TelesalesTaskStatusEntity>,
   ): Promise<TelesalesTaskStatusEntity>;

@@ -78,6 +78,7 @@ import { RevertTelesalesTaskToPreviousStatusUseCase } from "./application/use-ca
 import { UpdateExistingTelesalesTaskUseCase } from "./application/use-cases/update-existing-telesales-task.usecase";
 import { UpdateTelesalesTaskActionUseCase } from "./application/use-cases/update-telesales-task-action.usecase";
 import { UpdateTelesalesTaskActivityUseCase } from "./application/use-cases/update-telesales-task-activity.usecase";
+import { UpdateTelesalesTaskByOrderUseCase } from "./application/use-cases/update-telesales-task-by-order.usecase";
 import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "./application/use-cases/update-telesales-task-status-by-scheduler.usecase";
 import { UpdateTelesalesTaskStatusConfigUseCase } from "./application/use-cases/update-telesales-task-status-config.usecase";
 import { UpdateTelesalesTaskStatusUseCase } from "./application/use-cases/update-telesales-task-status.usecase";
@@ -163,6 +164,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     CreateFollowUpTelesalesTaskUseCase,
     ExecuteScheduledActionImmediatelyUseCase,
     RescheduleScheduledActionUseCase,
+    UpdateTelesalesTaskByOrderUseCase,
     RevertTelesalesTaskToPreviousStatusUseCase,
     FindTelesalesTaskActivityByIdUseCase,
     FindNextUserForRoundRobinUseCase,
@@ -234,6 +236,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     UpdateExistingTelesalesTaskUseCase,
     CreateNewTelesalesTaskUseCase,
     CreateFollowUpTelesalesTaskUseCase,
+    UpdateTelesalesTaskByOrderUseCase,
   ],
 })
-export class TelesalesModule {}
+export class TelesalesModule { }

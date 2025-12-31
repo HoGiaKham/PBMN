@@ -52,6 +52,10 @@ export class TelesalesTaskStatusRepository
     return this.repository.findOne({ where: { code } });
   }
 
+  async findByLabel(label: string): Promise<TelesalesTaskStatusEntity | null> {
+    return this.repository.findOne({ where: { label } });
+  }
+
   async create(
     data: Partial<TelesalesTaskStatusEntity>,
   ): Promise<TelesalesTaskStatusEntity> {
