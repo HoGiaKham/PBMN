@@ -14,6 +14,7 @@ import {
 } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { TelesaleTaskUpdateByOrderJob } from "src/interfaces/queue/interfaces/telesale-jobs";
+import { OrderStatus } from "src/shared/enums/order.enums";
 import { OrderRepositoryToken } from "src/shared/tokens/di.tokens";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { Repository } from "typeorm";
@@ -78,8 +79,10 @@ export class TelesaleTaskUpdateByOrderHandler
       );
 
       if (orderStatusScheduledActions.length === 0) {
-        await this.updateTelesalesTaskByOrderUseCase.execute(null, { orderId });
-        
+        if (order.orderStatus === OrderStatus.DELIVERED) {
+          await this.updateTelesalesTaskByOrderUseCase.execute(null, { orderId });
+        }
+
         return {
           ok: true,
           result: {
