@@ -132,3 +132,21 @@ export async function createInternalNote(
     body: { content },
   })
 }
+
+/**
+ * Cập nhật thông tin vận chuyển cho đơn hàng
+ */
+export async function updateOrderShipping(
+  orderId: string,
+  dto: {
+    shippingProvider: string
+    trackingNumber: string
+    configId?: string
+    orderStatus?: string
+  },
+): Promise<Order> {
+  return httpRequest(`/orders/${orderId}/shipping`, {
+    method: "PUT",
+    body: dto,
+  })
+}

@@ -34,6 +34,8 @@ import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-ord
 import { FindOrderHistoryUseCase } from "../../application/use-cases/find-order-history.usecase";
 import { CreateInternalNoteUseCase } from "../../application/use-cases/create-internal-note.usecase";
 import { CreateInternalNoteDto } from "../../application/dto/create-internal-note.dto";
+import { UpdateOrderShippingUseCase } from "../../application/use-cases/update-order-shipping.usecase";
+import { UpdateOrderShippingDto } from "../../application/dto/update-order-shipping.dto";
 
 /**
  * Controller quản lý các API endpoint liên quan đến đơn hàng
@@ -55,6 +57,7 @@ export class OrdersController {
     private readonly createOrUpdateOrder: CreateOrUpdateOrderUseCase,
     private readonly findOrderHistory: FindOrderHistoryUseCase,
     private readonly createInternalNoteUseCase: CreateInternalNoteUseCase,
+    private readonly updateOrderShipping: UpdateOrderShippingUseCase,
   ) {}
 
   /**
@@ -203,6 +206,23 @@ export class OrdersController {
     @Body() dto: CreateInternalNoteDto,
   ) {
     return this.createInternalNoteUseCase.execute(id, userId, dto);
+  }
+
+  /**
+   * Cập nhật thông tin vận chuyển cho đơn hàng
+   * PUT /orders/:id/shipping
+   * @param id - ID của đơn hàng cần cập nhật
+   * @param user - Thông tin người dùng thực hiện cập nhật
+   * @param dto - Dữ liệu vận chuyển mới (shipping provider, tracking number)
+   * @returns Đơn hàng đã được cập nhật
+   */
+  @Put(":id/shipping")
+  async updateShipping(
+    @Param("id") id: string,
+    @CurrentUserInfo() user: User,
+    @Body() dto: UpdateOrderShippingDto,
+  ) {
+    return this.updateOrderShipping.execute(id, user.id, dto);
   }
 
   /**

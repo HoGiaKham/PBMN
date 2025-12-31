@@ -41,6 +41,7 @@ import { UpdateShipmentWebhookUseCase } from "./application/use-cases/update-shi
 import { FindOrderHistoryUseCase } from "./application/use-cases/find-order-history.usecase";
 import { CreateOrderHistoryUseCase } from "./application/use-cases/create-order-history.usecase";
 import { CreateInternalNoteUseCase } from "./application/use-cases/create-internal-note.usecase";
+import { UpdateOrderShippingUseCase } from "./application/use-cases/update-order-shipping.usecase";
 import { OrderItemEntity } from "./domain/entities/order-item.entity";
 import { OrderShipmentHistoryEntity } from "./domain/entities/order-shipment-history.entity";
 import { OrderShipmentItemEntity } from "./domain/entities/order-shipment-item.entity";
@@ -124,6 +125,7 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     FindOrderHistoryUseCase,
     CreateOrderHistoryUseCase,
     CreateInternalNoteUseCase,
+    UpdateOrderShippingUseCase,
   ],
   exports: [
     OrderRepositoryToken,

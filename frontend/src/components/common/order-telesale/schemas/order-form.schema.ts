@@ -113,16 +113,9 @@ export const orderFormSchema = z.object({
   pickProviderWardId: z.string().optional().default(""),
 
   // Notes
-  notes: z.string().default(""),
   customerNote: z.string().default(""),
-  // Internal notes (array of note objects for new orders)
-  internalNotes: z.array(z.object({
-    content: z.string(),
-    createdAt: z.string(),
-    createdBy: z.string(),
-    fullName: z.string().optional(),
-    username: z.string().optional(),
-  })).default([]),
+  // Internal notes text (string) - sẽ convert thành internalNotes array khi submit
+  internalNotesText: z.string().default(""),
 
   // Assigned User
   assignedUserId: z.string().nullable().optional(),

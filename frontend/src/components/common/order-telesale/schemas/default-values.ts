@@ -67,9 +67,9 @@ function buildDefaultValuesFromOrder(order: Order): OrderFormSchema {
 		pickProviderProvinceId: "",
 		pickProviderDistrictId: "",
 		pickProviderWardId: "",
-		notes: order.notes || "",
 		customerNote: order.customerNote || "",
-		internalNotes: order.internalNotes || [],
+		// Khi có order, không hiển thị internalNotesText (sẽ dùng API để thêm note)
+		internalNotesText: "",
 		assignedUserId: order.assignedUserId || null,
 	}
 }
@@ -127,9 +127,8 @@ function buildDefaultValuesFromTask(
 		pickProviderProvinceId: "",
 		pickProviderDistrictId: "",
 		pickProviderWardId: "",
-		notes: task?.order?.notes || "",
 		customerNote: task?.order?.customerNote || "",
-		internalNotes: task?.order?.internalNotes || [],
+		internalNotesText: "",
 		assignedUserId: task?.order?.assignedUserId || null,
 	}
 }
@@ -175,9 +174,8 @@ function getEmptyDefaultValues(propCustomerId?: string | null): OrderFormSchema 
 		pickProviderProvinceId: "",
 		pickProviderDistrictId: "",
 		pickProviderWardId: "",
-		notes: "",
 		customerNote: "",
-		internalNotes: [],
+		internalNotesText: "",
 		assignedUserId: null,
 	}
 }

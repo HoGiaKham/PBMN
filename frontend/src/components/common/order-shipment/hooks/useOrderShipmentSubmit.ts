@@ -205,11 +205,6 @@ export function useOrderShipmentSubmit(
         const providerMetadata: Record<string, any> = {}
 
         if (!isInternal && selectedConfig) {
-          // Get token from config (required for all providers)
-          if (selectedConfig.config?.token) {
-            providerMetadata.token = selectedConfig.config.token
-          }
-
           // Add provider-specific fields from config
           if (selectedConfig.config?.partnerCode) {
             providerMetadata.partnerCode = selectedConfig.config.partnerCode

@@ -3,6 +3,7 @@
 import { useTelesalesTasks } from "@/app/(private)/(telesale)/telesale/contexts/TelesalesTasksContext"
 import { showErrorToast, showSuccessToast } from "@/components/common/ToastMessage"
 import { checkAddressMappings, type ProviderMappingResult } from "@/features/address"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import type { Order } from "@/features/orders"
 import { formatCreateOrderDto, formatUpdateOrderDto } from "@/features/orders"
 import { createOrUpdateOrder } from "@/features/orders/services/order.service"
@@ -45,6 +46,7 @@ export function useTelesaleOrderForm({
   onCancel,
 }: UseTelesaleOrderFormOptions) {
   const { updateTask, integrationConfigs, isLoadingIntegrationConfigs } = useTelesalesTasks()
+  const { currentUser } = useAuthStore()
   const [providerMappings, setProviderMappings] = useState<Record<string, ProviderMappingResult>>({})
   const [isCheckingMappings, setIsCheckingMappings] = useState(false)
   const [isOrderConfirmed, setIsOrderConfirmed] = useState(false)
@@ -282,6 +284,19 @@ export function useTelesaleOrderForm({
       const formValues = getValues()
       const shipmentPick = order?.currentShipment?.pick
 
+      // Convert internalNotesText thành internalNotes array khi create (chỉ khi chưa có order)
+      const internalNotes = !isEditMode && formValues.internalNotesText?.trim()
+        ? [
+            {
+              content: formValues.internalNotesText.trim(),
+              createdAt: new Date().toISOString(),
+              createdBy: currentUser?.id || "",
+              fullName: currentUser?.fullName || undefined,
+              username: currentUser?.username || undefined,
+            },
+          ]
+        : undefined
+
       const formData = {
         name: formValues.name.trim(),
         phone: formValues.phone.trim(),
@@ -295,9 +310,8 @@ export function useTelesaleOrderForm({
         discount: formValues.discount,
         shippingFee: formValues.shippingFee,
         paymentMethod: formValues.paymentMethod,
-        notes: formValues.notes?.trim() || "",
         customerNote: formValues.customerNote?.trim() || "",
-        internalNotes: formValues.internalNotes,
+        internalNotes,
         assignedUserId: formValues.assignedUserId || null,
         pickName: formValues.pickName || shipmentPick?.name || "",
         pickPhone: formValues.pickPhone || shipmentPick?.phone || "",

@@ -379,13 +379,6 @@ export class CreateOrderDto {
 
   // ============ NOTES ============
   /**
-   * Ghi chú nội bộ
-   */
-  @IsString()
-  @IsOptional()
-  notes?: string;
-
-  /**
    * Ghi chú khách hàng
    */
   @IsString()

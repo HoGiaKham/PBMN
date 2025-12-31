@@ -164,10 +164,6 @@ export class CreateOrUpdateOrderDto {
   // Notes
   @IsString()
   @IsOptional()
-  notes?: string;
-
-  @IsString()
-  @IsOptional()
   customerNote?: string;
 
   // Internal notes (array of note objects - only used when creating new order)
