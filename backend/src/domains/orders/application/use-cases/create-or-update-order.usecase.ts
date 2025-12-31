@@ -179,6 +179,7 @@ export class CreateOrUpdateOrderUseCase {
           sourcePlatformId: dto.sourcePlatformId,
           channelId:
             dto.channelId &&
+
               typeof dto.channelId === "string" &&
               dto.channelId.trim() !== ""
               ? dto.channelId
@@ -199,7 +200,6 @@ export class CreateOrUpdateOrderUseCase {
           shippingWardId: shippingDestination?.wardId,
           shippingCountry: shippingDestination?.country ?? "VN",
           totalWeight: calculateTotalWeight(dto.items) || 0,
-          notes: dto.notes,
           customerNote: dto.customerNote,
           internalNotes: dto.internalNotes && dto.internalNotes.length > 0 ? dto.internalNotes : [],
           createdBy: userId,
@@ -436,8 +436,6 @@ export class CreateOrUpdateOrderUseCase {
         orderUpdates.shippingWardId = shippingDestination?.wardId;
       if (shippingDestination?.country !== undefined)
         orderUpdates.shippingCountry = shippingDestination?.country ?? "VN";
-      if (dto.notes !== undefined)
-        orderUpdates.notes = dto.notes;
       if (dto.customerNote !== undefined)
         orderUpdates.customerNote = dto.customerNote;
       if (dto.assignedUserId !== undefined)
