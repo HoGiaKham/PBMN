@@ -500,7 +500,7 @@ function HeaderSearchContent({
             />
             <div
               className={clsx(
-                "presence-slide motion-item relative bg-white border border-line rounded-sm h-[660px] max-h-[calc(100vh-120px)] overflow-y-auto",
+                "presence-slide motion-item relative bg-white border border-line rounded-sm h-[450px] overflow-y-auto",
                 {
                   "presence-slide--enter": state === "enter",
                   "presence-slide--exit": state === "exit",

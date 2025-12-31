@@ -1,6 +1,6 @@
 "use client"
 
-import { memo, useMemo } from "react"
+import { memo, useMemo, useState, useCallback } from "react"
 import { LuPlus as Plus, LuSearch as Search } from "react-icons/lu"
 import clsx from "clsx"
 import { useWatch } from "react-hook-form"
@@ -9,6 +9,11 @@ import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSele
 import type { Control, FieldErrors } from "react-hook-form"
 import type { OrderFormSchema } from "../schemas/order-form.schema"
 import { CustomerAddressSection } from "./CustomerAddressSection"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { createInternalNote } from "@/features/orders/services/order.service"
+import { showToast } from "@/components/common/ToastMessage"
+import { useQueryClient } from "@tanstack/react-query"
+import { format } from "date-fns"
 
 interface CustomerInfoSectionProps {
   control: Control<OrderFormSchema>
@@ -31,6 +36,14 @@ interface CustomerInfoSectionProps {
   onProvinceChange: (provinceId: string) => void
   onDistrictChange: (districtId: string) => void
   onWardChange: (wardId: string) => void
+  orderId?: string | null // ID của order (nếu có)
+  orderInternalNotes?: Array<{
+    content: string
+    createdAt: string
+    createdBy: string
+    fullName?: string
+    username?: string
+  }> | null // Internal notes từ order (nếu đã có order)
 }
 
 /**
@@ -58,16 +71,75 @@ export const CustomerInfoSection = memo(
     onProvinceChange,
     onDistrictChange,
     onWardChange,
+    orderId,
+    orderInternalNotes,
   }: CustomerInfoSectionProps) => {
+    const { currentUser } = useAuthStore()
+    const queryClient = useQueryClient()
+    const [newNoteContent, setNewNoteContent] = useState("")
+    const [isSubmittingNote, setIsSubmittingNote] = useState(false)
+
     // Chỉ watch các field cần thiết cho component này - không watch toàn form
     const name = useWatch({ control, name: "name" })
     const phone = useWatch({ control, name: "phone" })
     const notes = useWatch({ control, name: "notes" })
     const customerNote = useWatch({ control, name: "customerNote" })
+    const internalNotes = useWatch({ control, name: "internalNotes" })
     const addressLine = useWatch({ control, name: "addressLine" })
     const provinceId = useWatch({ control, name: "provinceId" })
     const districtId = useWatch({ control, name: "districtId" })
     const wardId = useWatch({ control, name: "wardId" })
+
+    // Khi có orderId, có thể thêm note qua API
+    const handleAddInternalNote = useCallback(async () => {
+      if (!orderId || !newNoteContent.trim() || !currentUser) return
+
+      setIsSubmittingNote(true)
+      try {
+        await createInternalNote(orderId, newNoteContent.trim())
+        setNewNoteContent("")
+        showToast({
+          status: "success",
+          title: "Thành công",
+          content: "Đã thêm ghi chú nội bộ",
+        })
+        // Invalidate order query để refetch
+        await queryClient.invalidateQueries({
+          queryKey: ["orders", orderId, "detail"],
+        })
+      } catch (error: any) {
+        showToast({
+          status: "failed",
+          title: "Lỗi",
+          content: error?.message || "Không thể thêm ghi chú",
+        })
+      } finally {
+        setIsSubmittingNote(false)
+      }
+    }, [orderId, newNoteContent, currentUser, queryClient])
+
+    // Khi chưa có orderId (tạo mới), thêm note vào form state
+    const handleAddNewNoteToForm = useCallback(() => {
+      if (!newNoteContent.trim() || !currentUser) return
+
+      const newNote = {
+        content: newNoteContent.trim(),
+        createdAt: new Date().toISOString(),
+        createdBy: currentUser.id,
+        fullName: currentUser.fullName || undefined,
+        username: currentUser.username || undefined,
+      }
+
+      const currentNotes = internalNotes || []
+      onFieldChange("internalNotes", [...currentNotes, newNote])
+      setNewNoteContent("")
+    }, [newNoteContent, currentUser, internalNotes, onFieldChange])
+
+    // Hiển thị internal notes từ order (nếu có) hoặc từ form (nếu đang tạo mới)
+    // Ưu tiên orderInternalNotes nếu có, nếu không thì dùng internalNotes từ form
+    const displayInternalNotes = orderId 
+      ? (orderInternalNotes && orderInternalNotes.length > 0 ? orderInternalNotes : internalNotes)
+      : internalNotes
 
     // Build values object chỉ với các field đã watch
     const values = {
@@ -223,16 +295,82 @@ export const CustomerInfoSection = memo(
 
           {/* Notes */}
           <div className="border-t border-line pt-4 space-y-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-600">Ghi chú nội bộ</label>
-              <textarea
-                value={values.notes}
-                onChange={(e) => onFieldChange("notes", e.target.value)}
-                placeholder="Nhập ghi chú nội bộ..."
-                className="w-full input-normal min-h-[100px]"
-                disabled={disabled}
-              />
+            {/* Notes cũ (chỉ hiển thị, không cho edit) */}
+            {notes && (
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-600">Ghi chú nội bộ (cũ)</label>
+                <div className="w-full p-2 bg-slate-50 rounded border border-slate-200 text-sm text-slate-700 min-h-[60px]">
+                  {notes}
+                </div>
+              </div>
+            )}
+
+            {/* Internal Notes */}
+            <div className="space-y-2">
+              <label className="text-xs font-semibold text-slate-600">
+                Ghi chú nội bộ
+              </label>
+              
+              {/* Danh sách internal notes */}
+              {displayInternalNotes && displayInternalNotes.length > 0 ? (
+                <div className="space-y-2 max-h-[200px] overflow-y-auto custom-scrollbar">
+                  {displayInternalNotes.map((note, index) => (
+                    <div
+                      key={index}
+                      className="p-2 bg-slate-50 rounded border border-slate-200 text-[0.75rem]"
+                    >
+                      <p className="text-slate-900 mb-1">{note.content}</p>
+                      <div className="flex items-center gap-2 text-slate-500 text-[0.7rem]">
+                        <span>
+                          {note.fullName || note.username || "Người dùng"}
+                        </span>
+                        <span>•</span>
+                        <span>
+                          {format(new Date(note.createdAt), "dd/MM/yyyy HH:mm")}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-[0.75rem] text-slate-500 italic">Chưa có ghi chú nào</p>
+              )}
+
+              {/* Form thêm note mới */}
+              <div className="space-y-1.5">
+                <textarea
+                  value={newNoteContent}
+                  onChange={(e) => setNewNoteContent(e.target.value)}
+                  placeholder="Nhập ghi chú nội bộ..."
+                  className="w-full input-normal min-h-[80px] resize-y text-[0.75rem]"
+                  rows={3}
+                  disabled={disabled || isSubmittingNote}
+                />
+                {orderId ? (
+                  // Có orderId: thêm qua API
+                  <button
+                    type="button"
+                    onClick={handleAddInternalNote}
+                    disabled={!newNoteContent.trim() || isSubmittingNote || disabled}
+                    className="px-3 py-1.5 rounded bg-primary text-white text-[0.75rem] font-semibold hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  >
+                    {isSubmittingNote ? "Đang thêm..." : "Thêm ghi chú"}
+                  </button>
+                ) : (
+                  // Chưa có orderId: thêm vào form state (sẽ lưu khi create)
+                  <button
+                    type="button"
+                    onClick={handleAddNewNoteToForm}
+                    disabled={!newNoteContent.trim() || disabled}
+                    className="px-3 py-1.5 rounded bg-primary text-white text-[0.75rem] font-semibold hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
+                  >
+                    Thêm ghi chú
+                  </button>
+                )}
+              </div>
             </div>
+
+            {/* Customer Note */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-slate-600">Ghi chú cho khách</label>
               <textarea

@@ -145,10 +145,6 @@ export class CreateOrUpdateOrderDto {
   @IsOptional()
   tax?: number;
 
-  @IsBoolean()
-  @IsOptional()
-  freeShipping?: boolean;
-
   // Payment
   @IsEnum(PaymentStatus)
   @IsOptional()
@@ -173,6 +169,17 @@ export class CreateOrUpdateOrderDto {
   @IsString()
   @IsOptional()
   customerNote?: string;
+
+  // Internal notes (array of note objects - only used when creating new order)
+  @IsArray()
+  @IsOptional()
+  internalNotes?: Array<{
+    content: string;
+    createdAt: string;
+    createdBy: string;
+    fullName?: string;
+    username?: string;
+  }>;
 
   // Order status (for update)
   @IsEnum(OrderStatus)

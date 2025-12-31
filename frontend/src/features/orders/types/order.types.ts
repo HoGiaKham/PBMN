@@ -188,6 +188,14 @@ export interface Order extends IdentifiableEntity, TimestampedEntity {
   lastShipment?: OrderShipment | null
   notes?: string
   customerNote?: string
+  internalNotes?: Array<{
+    content: string
+    createdAt: string
+    createdBy: string
+    fullName?: string
+    username?: string
+  }> | null
+  isUrgent?: boolean
   cancelReason?: string
   confirmedAt?: string
   shippedAt?: string

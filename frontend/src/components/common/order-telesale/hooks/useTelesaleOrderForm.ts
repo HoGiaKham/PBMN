@@ -293,11 +293,11 @@ export function useTelesaleOrderForm({
         country: formValues.country.trim() || "VN",
         products: formValues.items,
         discount: formValues.discount,
-        shippingFee: formValues.freeShipping ? 0 : formValues.shippingFee,
-        freeShipping: formValues.freeShipping,
+        shippingFee: formValues.shippingFee,
         paymentMethod: formValues.paymentMethod,
         notes: formValues.notes?.trim() || "",
         customerNote: formValues.customerNote?.trim() || "",
+        internalNotes: formValues.internalNotes,
         assignedUserId: formValues.assignedUserId || null,
         pickName: formValues.pickName || shipmentPick?.name || "",
         pickPhone: formValues.pickPhone || shipmentPick?.phone || "",
@@ -463,6 +463,7 @@ export function useTelesaleOrderForm({
                 price: item.price,
                 total: item.total,
               })) || [],
+            internalNotes: result.internalNotes || [],
           },
         })
       }

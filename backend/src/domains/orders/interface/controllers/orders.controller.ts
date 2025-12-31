@@ -32,6 +32,8 @@ import { GetOrderStatisticsUseCase } from "../../application/use-cases/get-order
 import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.usecase";
 import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
 import { FindOrderHistoryUseCase } from "../../application/use-cases/find-order-history.usecase";
+import { CreateInternalNoteUseCase } from "../../application/use-cases/create-internal-note.usecase";
+import { CreateInternalNoteDto } from "../../application/dto/create-internal-note.dto";
 
 /**
  * Controller quản lý các API endpoint liên quan đến đơn hàng
@@ -52,6 +54,7 @@ export class OrdersController {
     private readonly getOrderDashboard: GetOrderDashboardUseCase,
     private readonly createOrUpdateOrder: CreateOrUpdateOrderUseCase,
     private readonly findOrderHistory: FindOrderHistoryUseCase,
+    private readonly createInternalNoteUseCase: CreateInternalNoteUseCase,
   ) {}
 
   /**
@@ -183,6 +186,23 @@ export class OrdersController {
   @Get(":id/history")
   async getHistory(@Param("id") id: string) {
     return this.findOrderHistory.execute(id);
+  }
+
+  /**
+   * Tạo ghi chú nội bộ cho đơn hàng
+   * POST /orders/:id/internal-notes
+   * @param id - ID của đơn hàng
+   * @param userId - ID của người dùng hiện tại
+   * @param dto - Dữ liệu ghi chú
+   * @returns Đơn hàng đã được cập nhật với ghi chú mới
+   */
+  @Post(":id/internal-notes")
+  async createInternalNote(
+    @Param("id") id: string,
+    @CurrentUserId() userId: string,
+    @Body() dto: CreateInternalNoteDto,
+  ) {
+    return this.createInternalNoteUseCase.execute(id, userId, dto);
   }
 
   /**

@@ -80,7 +80,6 @@ export interface OrderFormValues {
   // Payment
   discount: number
   shippingFee: number
-  freeShipping: boolean
   paymentMethod: PaymentMethod
 
   // Notes
@@ -107,7 +106,6 @@ export interface OrderFormInitialData {
   items?: OrderItem[]
   discount?: number
   shippingFee?: number
-  freeShipping?: boolean
   paymentMethod?: PaymentMethod
   notes?: string
   customerNote?: string

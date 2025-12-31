@@ -2,14 +2,48 @@
 
 import { getPaymentMethodLabel, getPaymentStatusLabel } from "@/lib/shared/enums/order.enums"
 import { formatCurrency } from "@/lib/shared/utils/format"
-import { memo } from "react"
+import { memo, useState, useCallback } from "react"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
+import { createInternalNote } from "@/features/orders/services/order.service"
+import { showToast } from "@/components/common/ToastMessage"
+import { useQueryClient } from "@tanstack/react-query"
+import { format } from "date-fns"
 
 /**
  * Section hiển thị thông tin tổng quan của order
  */
 const OrderSummarySection = memo(() => {
   const { order } = useOrderShipmentContext()
+  const queryClient = useQueryClient()
+  const [noteContent, setNoteContent] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleAddNote = useCallback(async () => {
+    if (!order || !noteContent.trim()) return
+
+    setIsSubmitting(true)
+    try {
+      await createInternalNote(order.id, noteContent.trim())
+      setNoteContent("")
+      showToast({
+        status: "success",
+        title: "Thành công",
+        content: "Đã thêm ghi chú nội bộ",
+      })
+      // Invalidate và refetch order detail
+      await queryClient.invalidateQueries({
+        queryKey: ["orders", order.id, "detail"],
+      })
+    } catch (error: any) {
+      showToast({
+        status: "failed",
+        title: "Lỗi",
+        content: error?.message || "Không thể thêm ghi chú",
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
+  }, [order, noteContent, queryClient])
 
   if (!order) return null
 
@@ -98,6 +132,57 @@ const OrderSummarySection = memo(() => {
             )}
           </>
         )}
+
+        {/* Internal Notes */}
+        <div className="border-t border-slate-200 my-2" />
+        <div className="space-y-2">
+          <h6 className="text-[0.75rem] font-semibold text-slate-900">Ghi chú nội bộ (danh sách)</h6>
+          
+          {/* List of internal notes */}
+          {order.internalNotes && order.internalNotes.length > 0 ? (
+            <div className="space-y-2 max-h-[200px] overflow-y-auto custom-scrollbar">
+              {order.internalNotes.map((note, index) => (
+                <div
+                  key={index}
+                  className="p-2 bg-slate-50 rounded border border-slate-200 text-[0.75rem]"
+                >
+                  <p className="text-slate-900 mb-1">{note.content}</p>
+                  <div className="flex items-center gap-2 text-slate-500 text-[0.7rem]">
+                    <span>
+                      {note.fullName || note.username || "Người dùng"}
+                    </span>
+                    <span>•</span>
+                    <span>
+                      {format(new Date(note.createdAt), "dd/MM/yyyy HH:mm")}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-[0.75rem] text-slate-500 italic">Chưa có ghi chú nào</p>
+          )}
+
+          {/* Add new note form */}
+          <div className="space-y-1.5 pt-2">
+            <textarea
+              value={noteContent}
+              onChange={(e) => setNoteContent(e.target.value)}
+              placeholder="Nhập ghi chú nội bộ..."
+              className="input-normal min-h-[80px] resize-y text-[0.75rem]"
+              rows={3}
+              disabled={isSubmitting}
+            />
+            <button
+              type="button"
+              onClick={handleAddNote}
+              disabled={!noteContent.trim() || isSubmitting}
+              className="px-3 py-1.5 rounded bg-primary text-white text-[0.75rem] font-semibold hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
+            >
+              {isSubmitting ? "Đang thêm..." : "Thêm ghi chú"}
+            </button>
+          </div>
+        </div>
 
         {/* Cancel reason if cancelled */}
         {order.cancelReason && (

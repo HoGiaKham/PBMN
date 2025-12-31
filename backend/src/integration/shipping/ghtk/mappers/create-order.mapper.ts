@@ -12,18 +12,23 @@ export class CreateOrderMapper {
       (sum, item) => sum + (item.price || 0) * item.quantity,
       0,
     );
+
     const totalWeight = input.items.reduce(
       (sum, item) => sum + (item.weight || 0) * item.quantity,
       0,
-    );
-    const payload = totalWeight >= 20 * 1000 ? { "3pl": 1 } : {}; // 20kg thì thêm field
+    ) / 1000;
+
+    const payload = totalWeight >= 20 ? { "3pl": 1 } : {}; // 20kg thì thêm field
 
     return {
       products: input.items.map((item) => ({
         name: item.title,
-        weight: item.weight, // khối lượng của hệ thống lưu là gram, cần chú ý thêm field weight_option = 'gram'
+        weight: parseInt(item.weight.toString()) / 1000, // khối lượng của hệ thống lưu là gram, cần chú ý thêm field weight_option = 'gram'
         quantity: item.quantity,
         product_code: item.sku,
+        width: 10,
+        height: 10,
+        length: 10,
       })),
       order: {
         id: input.orderId,
@@ -34,7 +39,7 @@ export class CreateOrderMapper {
         pick_district: input.pick.providerDistrictId,
         // pick_ward: input.pick.providerWardId,
         pick_tel: input.pick.phone,
-        weight_option: "gram",
+        // weight_option: "gram",
         name: input.customer.name,
         tel: input.customer.phone,
         address: input.customer.address,
@@ -45,13 +50,14 @@ export class CreateOrderMapper {
           input.customer.hamlet && input.customer.hamlet !== ""
             ? input.customer.hamlet
             : "Khác",
-        transport: input.transport || "road", // 'road' | 'fly'
-        is_freeship: input.isFreeShip ? "1" : "0",
+        transport: "road", // 'road' | 'fly'
+        // is_freeship: input.isFreeShip ? "1" : "0",
+        is_freeship: "1",
         pick_money: input.codAmount ?? 0,
         value: orderValue,
-        pick_option: input.pickOption ?? "cod",
+        pick_option: "cod",
         note: input.note,
-        pick_date: input.pickDate,
+        // pick_date: input.pickDate,
         total_weight: totalWeight,
         total_box: input.items.length,
         ...payload,

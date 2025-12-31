@@ -31,7 +31,7 @@ export class SendShipmentToProviderUseCase {
     private readonly dataSource: DataSource,
     @Inject(ShippingProviderFactory)
     private readonly shippingFactory: ShippingProviderFactory,
-  ) {}
+  ) { }
 
   /**
    * Map shipment entity sang CreateShipmentPayload
@@ -80,10 +80,10 @@ export class SendShipmentToProviderUseCase {
       },
       codAmount: (shipment.metadata as any)?.codAmount || 0,
       codFailedAmount: (shipment.metadata as any)?.codFailedAmount || 50000,
-      isFreeShip: (shipment.metadata as any)?.isFreeShip || false,
-      transport: (shipment.metadata as any)?.transport,
-      pickOption: (shipment.metadata as any)?.pickOption,
-      pickDate: (shipment.metadata as any)?.pickDate,
+      // isFreeShip: (!order.shippingFee || order.shippingFee === 0) ? true : false,
+      // transport: (shipment.metadata as any)?.transport,
+      // pickOption: (shipment.metadata as any)?.pickOption,
+      // pickDate: (shipment.metadata as any)?.pickDate,
       note: shipment.notes || "",
       providerMetadata: {
         shopId: shipment.metadata?.shopId,
@@ -136,8 +136,6 @@ export class SendShipmentToProviderUseCase {
         if (!config) {
           throw new Error(`Integration config with id ${configId} not found`);
         }
-        console.log("config", config);
-        console.log("shipment.metadata", shipment.metadata);
       }
 
       // 5. Send to provider (skip cho INTERNAL)
@@ -183,11 +181,11 @@ export class SendShipmentToProviderUseCase {
         newStatus: finalStatus,
         description: shipmentResult?.trackingCode
           ? formatShipmentHistoryMessage(
-              ShipmentHistoryLogMessage.SHIPMENT_CREATED_AND_SENT,
-              {
-                trackingCode: shipmentResult.trackingCode,
-              },
-            )
+            ShipmentHistoryLogMessage.SHIPMENT_CREATED_AND_SENT,
+            {
+              trackingCode: shipmentResult.trackingCode,
+            },
+          )
           : ShipmentHistoryLogMessage.SHIPMENT_CREATED_DRAFT,
         changes: {
           trackingNumber: shipmentResult?.trackingCode,

@@ -98,14 +98,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
             });
           }
         }
-
-        // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
-        if (isUnassigned === true) {
-          qb.andWhere(
-            "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL)",
-          );
-        }
-      } else {
+      } else if (!phone) {
         // Group-based filtering logic (cho telesale thông thường)
         const groupConditions: string[] = [];
         const groupParams: Record<string, any> = {};
@@ -135,13 +128,13 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         if (groupConditions.length > 0) {
           qb.andWhere(`(${groupConditions.join(" OR ")})`, groupParams);
         }
+      }
 
-        // Filter theo tác nghiệp chưa được gán (flowId IS NULL OR groupUserId IS NULL OR assignedUserId IS NULL)
-        if (isUnassigned === true) {
-          qb.andWhere(
-            "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL)",
-          );
-        }
+      // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
+      if (isUnassigned === true) {
+        qb.andWhere(
+          "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL)",
+        );
       }
 
       // // Nếu có assignedUserId từ DTO, áp dụng như filter bổ sung (AND với group conditions)
