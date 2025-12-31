@@ -174,6 +174,17 @@ export class CreateOrUpdateOrderDto {
   @IsOptional()
   customerNote?: string;
 
+  // Internal notes (array of note objects - only used when creating new order)
+  @IsArray()
+  @IsOptional()
+  internalNotes?: Array<{
+    content: string;
+    createdAt: string;
+    createdBy: string;
+    fullName?: string;
+    username?: string;
+  }>;
+
   // Order status (for update)
   @IsEnum(OrderStatus)
   @IsOptional()

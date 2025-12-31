@@ -202,6 +202,7 @@ export class CreateOrUpdateOrderUseCase {
           totalWeight: calculateTotalWeight(dto.items) || 0,
           notes: dto.notes,
           customerNote: dto.customerNote,
+          internalNotes: dto.internalNotes && dto.internalNotes.length > 0 ? dto.internalNotes : [],
           createdBy: userId,
           assignedUserId: dto.assignedUserId || null,
           isOldCustomer: isOldCustomer,

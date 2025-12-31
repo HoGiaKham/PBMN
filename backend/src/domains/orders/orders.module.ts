@@ -16,6 +16,7 @@ import { ProducersModule } from "src/interfaces/queue/producers/producers.module
 import { TelesalesTaskLogEntity } from "../telesales/domain/entities/telesales-task-log.entity";
 import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
 import { TelesalesTaskLogRepository } from "../telesales/domain/repositories/telesales-task-log.repository";
+import { User } from "../users/domain/entities/user.entity";
 import { CalculateMultipleShippingFeeUseCase } from "./application/use-cases/calculate-multiple-shipping-fee.usecase";
 import { CalculateShippingFeeUseCase } from "./application/use-cases/calculate-shipping-fee.usecase";
 import { CancelShipmentUseCase } from "./application/use-cases/cancel-shipment.usecase";
@@ -39,6 +40,7 @@ import { UpdateShipmentStatusUseCase } from "./application/use-cases/update-ship
 import { UpdateShipmentWebhookUseCase } from "./application/use-cases/update-shipment-webhook.usecase";
 import { FindOrderHistoryUseCase } from "./application/use-cases/find-order-history.usecase";
 import { CreateOrderHistoryUseCase } from "./application/use-cases/create-order-history.usecase";
+import { CreateInternalNoteUseCase } from "./application/use-cases/create-internal-note.usecase";
 import { OrderItemEntity } from "./domain/entities/order-item.entity";
 import { OrderShipmentHistoryEntity } from "./domain/entities/order-shipment-history.entity";
 import { OrderShipmentItemEntity } from "./domain/entities/order-shipment-item.entity";
@@ -65,6 +67,7 @@ import { OrdersController } from "./interface/controllers/orders.controller";
       TelesalesTaskEntity,
       TelesalesTaskLogEntity,
       CustomerEntity,
+      User,
     ]),
     CustomersModule,
     IntegrationConfigModule,
@@ -120,6 +123,7 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     UpdateShipmentWebhookUseCase,
     FindOrderHistoryUseCase,
     CreateOrderHistoryUseCase,
+    CreateInternalNoteUseCase,
   ],
   exports: [
     OrderRepositoryToken,

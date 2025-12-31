@@ -116,6 +116,14 @@ export const orderFormSchema = z.object({
   // Notes
   notes: z.string().default(""),
   customerNote: z.string().default(""),
+  // Internal notes (array of note objects for new orders)
+  internalNotes: z.array(z.object({
+    content: z.string(),
+    createdAt: z.string(),
+    createdBy: z.string(),
+    fullName: z.string().optional(),
+    username: z.string().optional(),
+  })).default([]),
 
   // Assigned User
   assignedUserId: z.string().nullable().optional(),

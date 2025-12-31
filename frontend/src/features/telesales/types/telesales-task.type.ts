@@ -126,6 +126,13 @@ export interface TelesalesTaskOrder {
   paymentMethod?: PaymentMethod
   notes?: string
   customerNote?: string
+  internalNotes?: Array<{
+    content: string
+    createdAt: string
+    createdBy: string
+    fullName?: string
+    username?: string
+  }> | null
   assignedUserId?: string | null
 }
 

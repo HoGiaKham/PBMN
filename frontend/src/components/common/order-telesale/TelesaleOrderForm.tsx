@@ -111,6 +111,8 @@ function TelesaleOrderFormContent({
                     onProvinceChange={addressManagement.handleProvinceChange}
                     onDistrictChange={addressManagement.handleDistrictChange}
                     onWardChange={addressManagement.handleWardChange}
+                    orderId={order?.id}
+                    orderInternalNotes={order?.internalNotes}
                   />
 
                   <div className="border-t border-line">
