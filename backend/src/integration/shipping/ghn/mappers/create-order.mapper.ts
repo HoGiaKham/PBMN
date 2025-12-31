@@ -21,7 +21,7 @@ export class CreateOrderMapper {
     const firstItem = input.items[0];
 
     return {
-      payment_type_id: input.codAmount && input.codAmount > 0 ? 2 : 1, // 1: Người gửi trả, 2: Người nhận trả
+      payment_type_id: 1, // 1: Người gửi trả, 2: Người nhận trả
       note: input.note || null,
       service_type_id: totalWeight >= 20 * 1000 ? 5 : 2,
       required_note: "CHOXEMHANGKHONGTHU", // Có thể config

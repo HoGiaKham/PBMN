@@ -145,10 +145,6 @@ export class CreateOrUpdateOrderDto {
   @IsOptional()
   tax?: number;
 
-  @IsBoolean()
-  @IsOptional()
-  freeShipping?: boolean;
-
   // Payment
   @IsEnum(PaymentStatus)
   @IsOptional()

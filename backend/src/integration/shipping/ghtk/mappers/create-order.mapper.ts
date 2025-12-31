@@ -12,7 +12,7 @@ export class CreateOrderMapper {
       (sum, item) => sum + (item.price || 0) * item.quantity,
       0,
     );
-    
+
     const totalWeight = input.items.reduce(
       (sum, item) => sum + (item.weight || 0) * item.quantity,
       0,
@@ -50,13 +50,14 @@ export class CreateOrderMapper {
           input.customer.hamlet && input.customer.hamlet !== ""
             ? input.customer.hamlet
             : "Khác",
-        transport: input.transport || "road", // 'road' | 'fly'
-        is_freeship: input.isFreeShip ? "1" : "0",
+        transport: "road", // 'road' | 'fly'
+        // is_freeship: input.isFreeShip ? "1" : "0",
+        is_freeship: "1",
         pick_money: input.codAmount ?? 0,
         value: orderValue,
-        pick_option: input.pickOption ?? "cod",
+        pick_option: "cod",
         note: input.note,
-        pick_date: input.pickDate,
+        // pick_date: input.pickDate,
         total_weight: totalWeight,
         total_box: input.items.length,
         ...payload,

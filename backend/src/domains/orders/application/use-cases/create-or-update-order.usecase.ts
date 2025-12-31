@@ -170,7 +170,6 @@ export class CreateOrUpdateOrderUseCase {
         dto.discount,
         dto.shippingFee,
         dto.tax,
-        dto.freeShipping,
       );
 
       const order = await orderRepo.save(
@@ -405,7 +404,6 @@ export class CreateOrUpdateOrderUseCase {
           dto.discount,
           dto.shippingFee,
           dto.tax,
-          dto.freeShipping,
         );
 
         orderUpdates.subtotal = totals.subtotal;

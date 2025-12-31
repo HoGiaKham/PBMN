@@ -50,9 +50,9 @@ export interface CreateShipmentPayload<
   codAmount?: number;
   codFailedAmount?: number;
   isFreeShip?: boolean;
-  transport?: string; // 'fly' | 'road' | 'standard'
-  pickOption?: string; // 'cod'
-  pickDate?: string; // YYYY-MM-DD
+  // transport?: string; // 'fly' | 'road' | 'standard'
+  // pickOption?: string; // 'cod'
+  // pickDate?: string; // YYYY-MM-DD
   note?: string;
 
   // Metadata của provider (token, shopId, serviceTypeId, etc)
