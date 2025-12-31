@@ -66,27 +66,15 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="bg-black flex gap-2.5 h-screen p-2.5">
+    <div className="bg-black flex flex-col lg:flex-row gap-2.5 overflow-hidden h-screen p-2.5">
       <div
-        className="w-[58%] relative rounded-md px-10 py-15 h-full max-h-full flex flex-col justify-end items-center text-center bg-cover bg-no-repeat bg-center"
+        className="hidden lg:flex lg:w-[58%] relative rounded-md px-10 py-15 h-full max-h-full flex flex-col justify-end items-center text-center bg-cover bg-no-repeat bg-center"
         style={{
           backgroundImage: "url(/images/background-login.jpg)",
         }}
       >
         <div className="bg-[rgba(0,0,0,0.4)] w-full h-full absolute top-0 left-0 rounded-md"></div>
         <div className="relative z-[1]">
-          <div className="w-full flex items-center justify-center mb-6">
-            <p className="w-16 h-16 flex items-center justify-center bg-[#DDEBE1] rounded-md">
-              <Image
-                src="/images/small-logo.png"
-                alt="Company Logo"
-                width={46}
-                height={46}
-                className="object-contain"
-                sizes="46px"
-              />
-            </p>
-          </div>
           <h1 className="text-4xl font-extrabold text-white mb-6 leading-snug">
             One Platform to Power
             <br />
@@ -99,47 +87,47 @@ export default function LoginPage() {
           </p>
         </div>
       </div>
-      <div className="bg-[#fff] p-10 flex-1 relative flex justify-center items-center h-full max-h-full rounded-md">
-        <div className="absolute top-2.5 left-5 w-[170px] h-[85px]">
+      
+      <div className="bg-[#fff] p-6 lg:p-10 flex-1 flex-col relative flex justify-center items-center h-full max-h-full rounded-md pb-[12vh] lg:pb-0">
+        
+        <div className="absolute top-[1.5vh] left-1/2 -translate-x-1/2 lg:left-5 lg:translate-x-0 w-[170px] h-[85px] lg:top-2.5">
           <Image src="/images/logo.png" alt="Logo" fill sizes="170px" className="object-contain" />
         </div>
 
-        <div className="absolute bottom-5 left-5 right-5 font-medium text-[0.8rem] flex justify-between">
-          <p className="leading-none text-slate-700 font-semibold flex-1 flex items-center">
-            © 2025 CÔNG TY TNHH TMDV XNK PHÂN BÓN MIỀN NAM
+        <div className="absolute bottom-[2.5vh] left-0 right-0 px-8 font-medium text-[0.8rem] flex flex-col-reverse lg:flex-row justify-between items-center gap-4 lg:gap-0 lg:bottom-5">
+          <p className="text-slate-600 font-semibold text-center w-full lg:w-auto lg:text-left leading-tight text-[0.75rem] lg:text-[0.8rem]">
+            © 2025 CÔNG TY TNHH TMDV
+            <br className="block lg:hidden" />
+             XNK PHÂN BÓN MIỀN NAM
           </p>
-          <div className="flex items-center justify-end gap-6">
+
+          <div className="w-full lg:w-auto flex justify-between lg:justify-end gap-0 lg:gap-6 border-b border-slate-200 pb-3 mb-1 lg:border-none lg:pb-0 lg:mb-0">
             <Link
               href={"/terms-of-service"}
               target="_blank"
-              rel="noopener noreferrer"
-              prefetch={false}
-              className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
+              className="text-slate-600 hover:text-primary transition-colors font-semibold py-1"
             >
               Terms
             </Link>
             <Link
               href={"/privacy-policy"}
               target="_blank"
-              rel="noopener noreferrer"
-              prefetch={false}
-              className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
+              className="text-slate-600 hover:text-primary transition-colors font-semibold py-1"
             >
               Privacy
             </Link>
             <Link
               href={"/data-deletion"}
               target="_blank"
-              rel="noopener noreferrer"
-              prefetch={false}
-              className="leading-none font-semibold text-[0.8rem] text-slate-700 transition-all duration-200 hover:underline"
+              className="text-slate-600 hover:text-primary transition-colors font-semibold py-1"
             >
-              Data Removal Policy
+              Data Removal
             </Link>
           </div>
         </div>
-        <form onSubmit={handleSubmit} className="w-[520px]">
-          <div className="flex mb-5 items-center space-x-2">
+
+        <form onSubmit={handleSubmit} className="w-full max-w-[520px]">
+          <div className="flex mb-[2.5vh] lg:mb-5 items-center space-x-2">
             <p className="w-10 h-10 flex items-center justify-center bg-[#DDEBE1] rounded-md">
               <Image
                 src="/images/small-logo.png"
@@ -155,15 +143,15 @@ export default function LoginPage() {
             </p>
           </div>
 
-          <h1 className="text-4xl font-bold mb-4">Welcome back!</h1>
-          <p className="mb-6 font-medium text-gray-500 text-[0.95rem]">
+          <h1 className="text-4xl font-bold mb-[2vh] lg:mb-4">Welcome back!</h1>
+          
+          <p className="mb-[3vh] lg:mb-6 font-medium text-gray-500 text-[0.95rem]">
             Start unlocking insights and managing everything in one place.
           </p>
 
-          {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
+          {error && <p className="text-red-500 text-sm mb-[2vh] lg:mb-4">{error}</p>}
 
-          {/* Tài khoản */}
-          <div className="mb-3 flex items-center bg-slate-100 rounded-df">
+          <div className="mb-[1.5vh] lg:mb-3 flex items-center bg-slate-100 rounded-df">
             <div className="h-[50px] w-[50px] flex items-center justify-center">
               <User size={21} className="text-slate-900" />
             </div>
@@ -175,13 +163,12 @@ export default function LoginPage() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               disabled={isSubmitting}
-              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-900 pr-4 tracking-[-0.25px] leading-[1.25rem] placeholder:leading-[1.5rem] placeholder:tracking-tight placeholder-slate-700"
+              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-900 pr-4 tracking-[-0.25px] leading-[1.25rem] placeholder:leading-[1.5rem] placeholder:tracking-tight placeholder-slate-700 bg-transparent"
               required
             />
           </div>
 
-          {/* Mật khẩu */}
-          <div className="mb-5 flex items-center bg-slate-100 rounded-df">
+          <div className="mb-[2.5vh] lg:mb-5 flex items-center bg-slate-100 rounded-df">
             <div className="h-[50px] w-[50px] flex items-center justify-center">
               <Lock size={19} className="text-slate-900" />
             </div>
@@ -192,7 +179,7 @@ export default function LoginPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={isSubmitting}
-              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-900 pr-4 tracking-[-0.25px] leading-[1.25rem] placeholder:leading-[1.5rem] placeholder-slate-700"
+              className="text-[0.9rem] h-[46px] !outline-none flex-1 font-medium text-slate-900 pr-4 tracking-[-0.25px] leading-[1.25rem] placeholder:leading-[1.5rem] placeholder-slate-700 bg-transparent"
               required
             />
           </div>
