@@ -152,7 +152,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       // // Search theo nhân viên ads (filter theo ID, không cần join)
       // // LƯU Ý: Nếu đang ở marketing mode, adsUserIds đã được filter ở trên
       // // Chỉ áp dụng filter này nếu không phải marketing mode hoặc có filter bổ sung từ DTO
-      if (adsUserId && !isMarketingMode) {
+      if (adsUserId) {
         qb.andWhere("task.adsUserId = :adsUserId", { adsUserId });
       }
 

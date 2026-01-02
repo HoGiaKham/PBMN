@@ -1,8 +1,18 @@
 import { buildQueryParams, httpRequest } from "@/lib/server"
-import type { HttpResult, PaginatedResult } from "@/lib/shared/types"
-import type { CreateUserRequestDto } from "../dto/create-user.dto"
-import type { FilterUserRequestDto, UpdateUserRequestDto } from "../dto"
-import type { User } from "../types"
+import type { HttpResult, PaginatedResult } from "@/lib/shared/types" 
+import type { CreateUserRequestDto } from "../dto/create-user.dto" 
+import type { FilterUserRequestDto, GetAllUsersRequestDto } from "../dto/get-users.dto"
+import type { User } from "../types/user.type"
+import type { UpdateUserRequestDto } from "../dto/update-user.dto"
+
+/**
+ * Gọi API danh sách người dùng với phân trang
+ */
+export async function getAllUsers(params: GetAllUsersRequestDto): Promise<HttpResult<User[]>> {
+  const query = buildQueryParams<GetAllUsersRequestDto>(params)
+  return httpRequest("/users/all", { method: "GET", query: query })
+}
+
 
 /**
  * Gọi API danh sách người dùng với phân trang

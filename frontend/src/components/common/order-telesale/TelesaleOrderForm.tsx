@@ -83,7 +83,7 @@ function TelesaleOrderFormContent({
           <div className="bg-white flex-1 min-h-[72vh] h-[72vh] max-h-[72vh] grid grid-cols-[2fr_3fr] gap-0">
             <div className="h-full flex flex-col overflow-hidden">
               <div className="h-full overflow-y-scroll custom-scrollbar">
-                <div className="border-r border-line">
+                <div className="border-r border-line h-full">
                   <CustomerInfoSection
                     control={form.control}
                     errors={errors}

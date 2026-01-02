@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { createUser, updateUser } from "@/features/user/services/user-service"
+import { createUser, updateUser } from "@/features/user/services/user.service"
 import type { User } from "@/features/user/types"
 import Button from "@/components/common/button/Button"
 import type { Role } from "@/features/role/types"

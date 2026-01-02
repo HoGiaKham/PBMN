@@ -172,7 +172,7 @@ export const CustomerInfoSection = memo(
     }
 
     return (
-      <section className="flex flex-col">
+      <section className="flex flex-col h-full">
         <header className="flex items-center justify-between border-b border-line px-4 py-3">
           <div>
             <p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
