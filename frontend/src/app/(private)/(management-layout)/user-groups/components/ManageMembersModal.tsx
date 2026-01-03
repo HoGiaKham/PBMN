@@ -10,7 +10,6 @@ import type { UserGroup, UserGroupMember } from "@/features/user-group/types"
 import { UserGroupRole } from "@/features/user-group/types"
 import { useGroupMembersQuery } from "@/hooks/queries/useGroupMembersQuery"
 import { useUsersQuery } from "@/hooks/queries/useUsersQuery"
-import type { User } from "@/features/user/types"
 import Button from "@/components/common/button/Button"
 import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
@@ -24,6 +23,7 @@ import {
   LuPencilLine as PencilLine,
 } from "react-icons/lu"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
+import type { User } from "@/features/user"
 
 type ManageMembersModalProps = {
   group: UserGroup
