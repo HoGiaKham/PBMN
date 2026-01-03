@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react"
 import { createUser, updateUser } from "@/features/user/services/user.service"
-import type { User } from "@/features/user/types"
 import Button from "@/components/common/button/Button"
 import type { Role } from "@/features/role/types"
 import { getRoles } from "@/features/role/services/role-service"
 import clsx from "clsx"
 import { BASE_LABEL_CLASS, BaseTextInput } from "@/components/common/form"
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
+import type { User } from "@/features/user"
 
 type UserModalFormProps = {
   user?: User

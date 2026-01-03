@@ -119,13 +119,11 @@ function TelesalePageContent() {
         <TelesaleHeaderSearch
           filters={filters}
           onFiltersChange={setFilters}
-          loading={isLoading}
-          onRefresh={refresh}
           onReloadData={reloadData}
         />
       </div>
 
-    {/* Content */}
+      {/* Content */}
       <div className="flex-1 h-[calc(100%-57px-60px)]">
         {/* Table */}
         <TelesalesTaskTable

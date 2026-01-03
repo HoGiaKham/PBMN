@@ -1,11 +1,11 @@
-import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
-import type { User } from "@/features/user/types"
 import type { Customer } from "@/features/customers"
-import type { TelesalesTaskStatus } from "./telesales-task-status.type"
-import type { TelesalesTaskAction } from "./telesales-task-action.type"
-import type { PhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
-import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
+import type { User } from "@/features/user"
 import { OrderStatus, PaymentMethod } from "@/lib/shared/enums/order.enums"
+import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
+import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { PhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
+import type { TelesalesTaskAction } from "./telesales-task-action.type"
+import type { TelesalesTaskStatus } from "./telesales-task-status.type"
 
 /**
  * Metadata interface giống với backend TelesalesTaskMessageMetadata
@@ -134,6 +134,7 @@ export interface TelesalesTaskOrder {
     username?: string
   }> | null
   assignedUserId?: string | null
+  isUrgent?: boolean
 }
 
 /**

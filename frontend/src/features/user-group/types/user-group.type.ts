@@ -1,5 +1,5 @@
+import type { User } from "@/features/user/types/user.type"
 import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
-import type { User } from "@/features/user/types"
 
 export enum UserGroupType {
   DIGITAL_MARKETING = "digital_marketing",
