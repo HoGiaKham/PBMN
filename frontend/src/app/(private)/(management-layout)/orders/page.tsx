@@ -850,7 +850,7 @@ const OrderTable = React.memo(function OrderTable({
   // Function để style row: background vàng nhẹ nếu đơn urgent và confirmed
   const getRowClassName = useCallback((row: Order) => {
     if (row.isUrgent && row.orderStatus === OrderStatus.CONFIRMED) {
-      return "bg-yellow-50 hover:bg-yellow-100"
+      return "!bg-yellow-100 hover:!bg-yellow-200"
     }
     return ""
   }, [])
