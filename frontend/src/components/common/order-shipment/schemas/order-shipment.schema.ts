@@ -31,8 +31,9 @@ export const orderShipmentSchema = z.object({
   configId: z.string().default(""),
 
   // COD amounts - top level fields
-  codAmount: z.number().min(0, "Số tiền COD phải lớn hơn hoặc bằng 0").default(0),
+  codAmount: z.coerce.number().min(0, "Số tiền COD phải lớn hơn hoặc bằng 0").default(0),
   codFailedAmount: z
+    .coerce
     .number()
     .min(0, "Số tiền COD thất bại phải lớn hơn hoặc bằng 0")
     .default(50000),
