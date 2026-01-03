@@ -109,6 +109,7 @@ export class CreateOrUpdateShipmentUseCase {
         customer: dto.customer,
         pick: dto.pick,
         notes: dto.note,
+        codAmount: dto.codAmount, 
         metadata: {
           configId: dto.configId || undefined,
           configName: config?.name || undefined,

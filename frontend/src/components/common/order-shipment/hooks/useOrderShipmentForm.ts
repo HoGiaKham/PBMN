@@ -124,9 +124,7 @@ export function useOrderShipmentForm(
       reset({
         shippingProvider: activeShipment.shippingProvider,
         configId: shipmentMetadata.configId || "",
-        codAmount: activeShipment.codAmount !== undefined && activeShipment.codAmount !== null
-          ? Math.floor(activeShipment.codAmount)
-          : Math.floor(order.totalAmount || 0),
+        codAmount: activeShipment.codAmount || undefined,
         codFailedAmount: 50000,
         items: itemsToSet,
         customer: {
@@ -160,7 +158,7 @@ export function useOrderShipmentForm(
     } else {
       // Create mode: dùng dữ liệu từ order (fallback khi không có shipment)
       reset({
-        shippingProvider: ShippingProvider.INTERNAL,  
+        shippingProvider: ShippingProvider.INTERNAL,
         configId: "",
         codAmount: Math.floor(order.totalAmount || 0),
         codFailedAmount: 50000,
