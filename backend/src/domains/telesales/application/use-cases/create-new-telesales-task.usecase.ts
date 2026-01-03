@@ -73,41 +73,26 @@ export class CreateNewTelesalesTaskUseCase {
     const eligibleTargetUserIds = Array.isArray(targetUserIds) ? targetUserIds : [];
     const hasEligibleUserPool = eligibleTargetUserIds.length > 0;
 
-    if (
-      assignedUserId &&
-      hasEligibleUserPool &&
-      !eligibleTargetUserIds.includes(assignedUserId)
-    ) {
+    if (assignedUserId && !eligibleTargetUserIds.includes(assignedUserId)) {
       assignedUserId = null;
     }
 
-    if (assignedUserId) {
-      if (eligibleGroupIds && eligibleGroupIds.length > 0) {
-        groupUserId = await this.findUserGroupInFlow(
-          assignedUserId,
-          eligibleGroupIds,
-        );
-      }
-    } else if (hasEligibleUserPool && roundRobinKey) {
+    if (!assignedUserId && hasEligibleUserPool && roundRobinKey) {
       const user = await this.findNextUserForRoundRobin.execute({
         key: roundRobinKey,
         isActive: true,
         userIds: eligibleTargetUserIds,
       });
 
-      if (user) {
-        assignedUserId = user.id;
-
-        // Tìm group của user được chọn từ các groups trong flow
-        if (eligibleGroupIds && eligibleGroupIds.length > 0) {
-          groupUserId = await this.findUserGroupInFlow(
-            user.id,
-            eligibleGroupIds,
-          );
-        }
-      }
+      assignedUserId = user?.id || null;
     }
 
+    if (assignedUserId && eligibleGroupIds && eligibleGroupIds.length > 0) {
+      groupUserId = await this.findUserGroupInFlow(
+        assignedUserId,
+        eligibleGroupIds,
+      );
+    }
     // ============================================
     // 3. TẠO TASK MỚI
     // Cho phép tạo task ngay cả khi không có assignedUserId (assignedUserId có thể là null)

@@ -71,6 +71,7 @@ function buildDefaultValuesFromOrder(order: Order): OrderFormSchema {
 		// Khi có order, không hiển thị internalNotesText (sẽ dùng API để thêm note)
 		internalNotesText: "",
 		assignedUserId: order.assignedUserId || null,
+		isUrgent: order.isUrgent || false,
 	}
 }
 
@@ -130,6 +131,7 @@ function buildDefaultValuesFromTask(
 		customerNote: task?.order?.customerNote || "",
 		internalNotesText: "",
 		assignedUserId: task?.order?.assignedUserId || null,
+		isUrgent: task?.order?.isUrgent || false,
 	}
 }
 
@@ -177,6 +179,7 @@ function getEmptyDefaultValues(propCustomerId?: string | null): OrderFormSchema 
 		customerNote: "",
 		internalNotesText: "",
 		assignedUserId: null,
+		isUrgent: false,
 	}
 }
 

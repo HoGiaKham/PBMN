@@ -1,15 +1,13 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { Job } from "bullmq";
+import { CheckBlacklistPhonesUseCase } from "src/domains/blacklist/application/use-cases/check-blacklist-phones.usecase";
+import { CreateNewTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-new-telesales-task.usecase";
+import { PrepareTelesalesTaskDataUseCase } from "src/domains/telesales/application/use-cases/prepare-telesales-task-data.usecase";
+import { GetWebhookLogByIdUseCase } from "src/domains/webhook/application/use-cases/get-webhook-log-by-id.usecase";
+import { UpdateWebhookLogUseCase } from "src/domains/webhook/application/use-cases/update-webhook-log.usecase";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { TelesaleTaskJob } from "src/interfaces/queue/interfaces/telesale-jobs";
 import { JOBS } from "src/shared/value-objects/queue.constants";
-import { PrepareTelesalesTaskDataUseCase } from "src/domains/telesales/application/use-cases/prepare-telesales-task-data.usecase";
-import { UpdateExistingTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/update-existing-telesales-task.usecase";
-import { CreateNewTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-new-telesales-task.usecase";
-import { GetWebhookLogByIdUseCase } from "src/domains/webhook/application/use-cases/get-webhook-log-by-id.usecase";
-import { UpdateWebhookLogUseCase } from "src/domains/webhook/application/use-cases/update-webhook-log.usecase";
-import { CheckBlacklistPhonesUseCase } from "src/domains/blacklist/application/use-cases/check-blacklist-phones.usecase";
-import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 
 @Injectable()
 export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
@@ -19,12 +17,11 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
 
   constructor(
     private readonly prepareTaskData: PrepareTelesalesTaskDataUseCase,
-    private readonly updateExistingTask: UpdateExistingTelesalesTaskUseCase,
     private readonly createNewTask: CreateNewTelesalesTaskUseCase,
     private readonly getWebhookLogByIdUseCase: GetWebhookLogByIdUseCase,
     private readonly updateWebhookLogUseCase: UpdateWebhookLogUseCase,
     private readonly checkBlacklistPhones: CheckBlacklistPhonesUseCase,
-  ) {}
+  ) { }
 
   /**
    * Job handler xử lý telesale task từ queue
@@ -140,46 +137,46 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         hasOrder,
       };
 
-      let task: TelesalesTaskEntity | null = null;
+      // let task: TelesalesTaskEntity | null = null;
 
       // ============================================
       // STEP 2: XỬ LÝ THEO TRƯỜNG HỢP
       // ============================================
-      if (existingTask) {
-        // ============================================
-        // CASE A: UPDATE EXISTING TASK
-        // ============================================ 
+      // if (existingTask) {
+      //   // ============================================
+      //   // CASE A: UPDATE EXISTING TASK
+      //   // ============================================ 
 
-        task = await this.updateExistingTask.execute({
-          existingTask,
-          lastPhone,
-          allPhones,
-          senderName,
-          isOldCustomer,
-          isPendingInteraction: true,
-          mergedMetadata,
-          conversationId,
-          psid,
-          flowId: userPool.flow?.id || null,
-        });
+      //   task = await this.updateExistingTask.execute({
+      //     existingTask,
+      //     lastPhone,
+      //     allPhones,
+      //     senderName,
+      //     // isOldCustomer,
+      //     isPendingInteraction: true,
+      //     mergedMetadata,
+      //     conversationId,
+      //     psid,
+      //     flowId: userPool.flow?.id || null,
+      //   });
 
-      } else {
-        // ============================================
-        // CASE B: TẠO TASK MỚI
-        // ============================================ 
+      // } else {
+      // ============================================
+      // CASE B: TẠO TASK MỚI
+      // ============================================ 
 
-        task = await this.createNewTask.execute({
-          lastPhone,
-          allPhones,
-          senderName,
-          customerId: customer?.id,
-          isOldCustomer,
-          sourceType: data.sourceType,
-          metadata: mergedMetadata,
-          userPool,
-          preferredAssignedUserId,
-        });
-      }
+      const task = await this.createNewTask.execute({
+        lastPhone,
+        allPhones,
+        senderName,
+        customerId: customer?.id,
+        isOldCustomer,
+        sourceType: data.sourceType,
+        metadata: mergedMetadata,
+        userPool,
+        preferredAssignedUserId,
+      });
+      // }
 
       if (!task) {
         throw new Error(`Không có task được tạo cho ${conversationId || psid}, phone ${lastPhone}`);
@@ -194,7 +191,7 @@ export class TelesaleTaskHandler implements IJobHandler<TelesaleTaskJob> {
         psid,
         customerId: customer?.id,
         customerName: customer?.name,
-        isOldCustomer,
+        // isOldCustomer,
         existingTaskId: existingTask?.id,
         existingTaskStatusId: existingTask?.statusId,
         existingTaskAssignedUserId: existingTask?.assignedUserId,

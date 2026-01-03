@@ -61,6 +61,7 @@ export interface OrderShipment extends IdentifiableEntity, TimestampedEntity {
   shippingProvider?: ShippingProvider
   shippingMethod?: ShippingMethod
   status: ShipmentStatus
+  codAmount?: number | null
   createdBy?: string | null
   creator?: {
     id: string

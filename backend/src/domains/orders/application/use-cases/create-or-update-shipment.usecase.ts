@@ -7,18 +7,17 @@ import {
   ShippingMethod,
   ShippingProvider
 } from "src/shared/enums/order.enums";
+import { mapOrDefault } from "src/shared/utils/map.util";
 import { DataSource } from "typeorm";
 import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment-history.entity";
 import { OrderShipmentItemEntity } from "../../domain/entities/order-shipment-item.entity";
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
-import { OrderItemEntity } from "../../domain/entities/order-item.entity";
 import { CreateOrUpdateShipmentDto } from "../dto/create-or-update-shipment.dto";
 import {
   ShipmentHistoryAction,
   ShipmentHistoryLogMessage,
 } from "../utils/shipment-history-log-messages.utils";
-import { mapOrDefault } from "src/shared/utils/map.util";
 
 /**
  * Use-case để tạo hoặc cập nhật vận đơn
@@ -152,12 +151,12 @@ export class CreateOrUpdateShipmentUseCase {
       }
 
       // Load order items để map subtitle nếu có orderItemId (trong trường hợp có link)
-      const orderItemRepo = manager.getRepository(OrderItemEntity);
-      const orderItems = await orderItemRepo.find({
-        where: { orderId: dto.orderId },
-        select: ["id", "title", "subtitle"],
-      });
-      const orderItemMap = new Map(orderItems.map((oi) => [oi.id, oi]));
+      // const orderItemRepo = manager.getRepository(OrderItemEntity);
+      // const orderItems = await orderItemRepo.find({
+      //   where: { orderId: dto.orderId },
+      //   select: ["id", "title", "subtitle"],
+      // });
+      // const orderItemMap = new Map(orderItems.map((oi) => [oi.id, oi]));
 
       // Tạo shipment items mới
       const shipmentItemsToCreate = dto.items.map((item) => {

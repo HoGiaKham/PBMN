@@ -107,6 +107,7 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
           paymentMethod: data.paymentMethod,
           customerNote: data.customerNote?.trim() || "",
           internalNotes,
+          isUrgent: data.isUrgent || false,
         }
 
         let result: Order

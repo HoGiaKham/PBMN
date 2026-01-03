@@ -353,84 +353,12 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
   }
 
   /**
-   * Tìm task theo conversationId, psid, hoặc phones từ metadata
-   * Chỉ lấy task có is_complete = false
-   */
-  async findByConversationIdOrPsidOrPhones(
-    conversationId?: string,
-    psid?: string,
-    phones?: Array<{ international: string; national: string; raw: string }>,
-  ): Promise<TelesalesTaskEntity | null> {
-    if (!conversationId && !psid && (!phones || phones.length === 0)) {
-      return null;
-    }
-
-    const queryBuilder = this.repository.createQueryBuilder("task");
-    const conditions: string[] = [];
-    const parameters: Record<string, any> = {};
-
-    // Điều kiện 1: Tìm theo conversationId trong metadata
-    if (conversationId) {
-      conditions.push("task.metadata->>'conversationId' = :conversationId");
-      parameters.conversationId = conversationId;
-    }
-
-    // Điều kiện 2: Tìm theo psid trong metadata
-    if (psid) {
-      conditions.push("task.metadata->>'psid' = :psid");
-      parameters.psid = psid;
-    }
-
-    // Điều kiện 3: Tìm theo phones (international hoặc national)
-    if (phones && phones.length > 0) {
-      const phoneConditions: string[] = [];
-      phones.forEach((phone, index) => {
-        const intKey = `phoneInt${index}`;
-        const natKey = `phoneNat${index}`;
-        parameters[intKey] = phone.international;
-        parameters[natKey] = phone.national;
-
-        // Fix: Cast parameters thành text để PostgreSQL xác định được kiểu dữ liệu
-        phoneConditions.push(
-          `(
-            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS TEXT))) OR
-            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${natKey} AS TEXT)))
-          )`,
-        );
-      });
-      if (phoneConditions.length > 0) {
-        conditions.push(`(${phoneConditions.join(" OR ")})`);
-      }
-    }
-
-    if (conditions.length === 0) {
-      return null;
-    }
-
-    queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
-
-    // Điều kiện bắt buộc: is_complete = false
-    queryBuilder.andWhere("task.isComplete = :isComplete", {
-      isComplete: false,
-    });
-
-    return queryBuilder
-      .leftJoinAndSelect("task.assignedUser", "assignedUser")
-      .leftJoinAndSelect("task.assignedByUser", "assignedByUser")
-      .leftJoinAndSelect("task.adsUser", "adsUser")
-      .leftJoinAndSelect("task.customer", "customer")
-      .leftJoinAndSelect("task.status", "status")
-      .leftJoinAndSelect("task.action", "action")
-      .orderBy("task.createdAt", "DESC")
-      .getOne();
-  }
-
-  /**
    * Tìm task theo conversationId hoặc psid từ metadata
    * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
    */
-  async findByConversationIdIncludeComplete(
+  async findByConversationId(
     conversationId?: string,
+    flowId?: string,
   ): Promise<TelesalesTaskEntity | null> {
     if (!conversationId) {
       return null;
@@ -446,11 +374,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       parameters.conversationId = conversationId;
     }
 
-    // Điều kiện 2: Tìm theo psid trong metadata
-    // if (psid) {
-    //   conditions.push("task.metadata->>'psid' = :psid");
-    //   parameters.psid = psid;
-    // }
+    if (flowId) {
+      queryBuilder.andWhere("task.flowId = :flowId", { flowId });
+    }
 
     if (conditions.length === 0) {
       return null;
@@ -475,8 +401,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
    * Tìm task theo phones (international hoặc national)
    * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
    */
-  async findByPhonesIncludeComplete(
+  async findByPhones(
     phones: Array<{ international: string; national: string; raw: string }>,
+    flowId?: string,
   ): Promise<TelesalesTaskEntity | null> {
     if (!phones || phones.length === 0) {
       return null;
@@ -507,7 +434,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
 
     queryBuilder.where(`(${phoneConditions.join(" OR ")})`, parameters);
 
-    // KHÔNG filter theo isComplete - lấy cả task đã complete và chưa complete
+    if (flowId) {
+      queryBuilder.andWhere("task.flowId = :flowId", { flowId });
+    }
 
     return queryBuilder
       .leftJoinAndSelect("task.assignedUser", "assignedUser")

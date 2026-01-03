@@ -124,7 +124,9 @@ export function useOrderShipmentForm(
       reset({
         shippingProvider: activeShipment.shippingProvider,
         configId: shipmentMetadata.configId || "",
-        codAmount: Math.floor(order.totalAmount || 0),
+        codAmount: activeShipment.codAmount !== undefined && activeShipment.codAmount !== null
+          ? Math.floor(activeShipment.codAmount)
+          : Math.floor(order.totalAmount || 0),
         codFailedAmount: 50000,
         items: itemsToSet,
         customer: {

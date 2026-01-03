@@ -119,6 +119,9 @@ export const orderFormSchema = z.object({
 
   // Assigned User
   assignedUserId: z.string().nullable().optional(),
+
+  // Is Urgent
+  isUrgent: z.boolean().default(false),
 })
 
 export type OrderFormSchema = z.infer<typeof orderFormSchema>

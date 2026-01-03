@@ -78,7 +78,7 @@ export class SendShipmentToProviderUseCase {
         providerDistrictId: shipment.pick?.providerDistrictId,
         providerWardId: shipment.pick?.providerWardId,
       },
-      codAmount: (shipment.metadata as any)?.codAmount || 0,
+      codAmount: shipment.codAmount ?? 0,
       codFailedAmount: (shipment.metadata as any)?.codFailedAmount || 50000,
       // isFreeShip: (!order.shippingFee || order.shippingFee === 0) ? true : false,
       // transport: (shipment.metadata as any)?.transport,

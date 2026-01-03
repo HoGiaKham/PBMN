@@ -27,26 +27,6 @@ const OrderShipmentItemsSection = memo(() => {
 
   const items = watch("items")
 
-  // Auto-update COD amount khi shipment items thay đổi
-  useEffect(() => {
-    if (!items || items.length === 0) return
-
-    // Tính tổng tiền từ shipment items
-    const totalAmount = items.reduce((sum, item) => {
-      const price = Number(item.price) || 0
-      const quantity = Number(item.quantity) || 0
-      return sum + price * quantity
-    }, 0)
-
-    // Update COD amount
-    const roundedAmount = Math.floor(totalAmount)
-    setValue("codAmount", roundedAmount, {
-      shouldValidate: false,
-      shouldDirty: true,
-      shouldTouch: false,
-    })
-  }, [items, setValue])
-
   // Tạo shipment item mới từ order item
   const duplicateFromOrderItem = useCallback(
     (orderItem: (typeof orderItems)[0]) => {

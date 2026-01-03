@@ -203,6 +203,18 @@ export class CreateOrUpdateOrderDto {
   @IsOptional()
   shopId?: string;
 
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Transform(({ value }) => {
+    if (typeof value === "string") {
+      return parseFloat(value);
+    }
+    return value;
+  })
+  @Type(() => Number)
+  @IsOptional()
+  codAmount?: number; // Số tiền thu hộ COD
+
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => CreateOrderShipmentItemDto)
@@ -260,4 +272,8 @@ export class CreateOrUpdateOrderDto {
   @IsOptional()
   @IsBoolean()
   isSendProvider?: boolean; // Flag để gửi shipment sang provider ngay
+
+  @IsOptional()
+  @IsBoolean()
+  isUrgent?: boolean; // Đánh dấu đơn hàng cần xử lý gấp
 }

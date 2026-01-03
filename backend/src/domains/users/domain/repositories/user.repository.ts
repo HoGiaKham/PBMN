@@ -43,4 +43,22 @@ export class UserRepository implements IUserRepository {
       withDeleted: false,
     });
   }
+
+  /**
+   * Kiểm tra user có permission cụ thể không
+   * @param userId - ID của user
+   * @param permission - Permission action cần kiểm tra
+   * @returns true nếu user có permission, false nếu không
+   */
+  async hasPermission(userId: string, permission: string): Promise<boolean> {
+    const count = await this.userRepository
+      .createQueryBuilder("user")
+      .innerJoin("user.roles", "role")
+      .innerJoin("role.permissions", "permission")
+      .where("user.id = :userId", { userId })
+      .andWhere("permission.action = :permission", { permission })
+      .getCount();
+
+    return count > 0;
+  }
 }

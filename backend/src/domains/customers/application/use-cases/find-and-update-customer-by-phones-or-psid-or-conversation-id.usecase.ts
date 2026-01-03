@@ -1,8 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import {
-  ICustomerRepository,
-  CUSTOMER_REPOSITORY_TOKEN,
-} from "../../domain/repositories/customer.repository.interface";
+import { ICustomerRepository } from "../../domain/repositories/customer.repository.interface";
+import { CustomerRepositoryToken } from "src/shared/tokens/di.tokens";
 import { CustomerEntity } from "../../domain/entities/customer.entity";
 import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helper";
 import { CustomerSourceMetadata } from "../../domain/entities/customer.entity";
@@ -18,7 +16,7 @@ import { UpdateCustomerPhonesUseCase } from "./update-customer-phones.usecase";
 @Injectable()
 export class FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase {
   constructor(
-    @Inject(CUSTOMER_REPOSITORY_TOKEN)
+    @Inject(CustomerRepositoryToken)
     private readonly customerRepository: ICustomerRepository,
     private readonly findCustomerByIdUseCase: FindCustomerByIdUseCase,
     private readonly updateCustomerMetadataWithSourceUseCase: UpdateCustomerMetadataWithSourceUseCase,

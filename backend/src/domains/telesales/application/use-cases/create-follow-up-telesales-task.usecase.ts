@@ -9,7 +9,7 @@ import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-rob
 import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
 import { NotificationStatus } from "src/domains/notifications/application/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
-import { FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase } from "src/domains/customers/application/use-cases/find-and-update-customer-by-phones-or-psid-or-conversation-id.usecase";
+import { DetermineCustomerUseCase } from "./determine-customer.usecase";
 import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
 
 interface CreateFollowUpTaskParams {
@@ -28,10 +28,10 @@ export class CreateFollowUpTelesalesTaskUseCase {
     private readonly resolveUserPool: ResolveUserPoolUseCase,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
     private readonly notifyUserUseCase: NotifyUserUseCase,
-    private readonly findAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase: FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase,
+    private readonly determineCustomerUseCase: DetermineCustomerUseCase,
     @InjectRepository(UserGroupMemberEntity)
     private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
-  ) {}
+  ) { }
 
   async execute({
     sourceTask,
@@ -51,12 +51,13 @@ export class CreateFollowUpTelesalesTaskUseCase {
     // ============================================
     // Không lấy từ sourceTask.customerId, phải check lại từ database
     const { customer } =
-      await this.findAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase.execute(
+      await this.determineCustomerUseCase.execute({
         phones,
-        psid || undefined,
+        psid: psid || undefined,
         pageId,
-        conversationId || undefined,
-      );
+        conversationId: conversationId || undefined,
+        channelId: channelId || undefined,
+      });
 
     // Check lại isExistingCustomer và isOldCustomer dựa trên customer thực tế
     const isExistingCustomer = !!customer;
@@ -69,10 +70,10 @@ export class CreateFollowUpTelesalesTaskUseCase {
     // Resolve lại user pool với thông tin customer chính xác
     const userPool = sourceTask.flowId
       ? await this.resolveUserPool.execute({
-          flowId: sourceTask.flowId,
-          isExistingCustomer,
-          existingGroupUserId: sourceTask.groupUserId ?? undefined,
-        })
+        flowId: sourceTask.flowId,
+        isExistingCustomer,
+        existingGroupUserId: sourceTask.groupUserId ?? undefined,
+      })
       : null;
 
     if (!userPool) {
@@ -96,10 +97,7 @@ export class CreateFollowUpTelesalesTaskUseCase {
 
     // Step 1: Tìm task theo conversation (ưu tiên cao nhất vì cùng page)
     if (conversationId) {
-      const taskByConversation =
-        await this.taskRepository.findByConversationIdIncludeComplete(
-          conversationId,
-        );
+      const taskByConversation = await this.taskRepository.findByConversationId(conversationId);
       if (taskByConversation?.assignedUserId) {
         preferredAssignedUserId = taskByConversation.assignedUserId;
         this.logger.debug(
@@ -232,7 +230,7 @@ export class CreateFollowUpTelesalesTaskUseCase {
     if (!assignedUserId) {
       this.logger.error(
         "Không có user được assign cho follow-up task, userPool: " +
-          JSON.stringify(userPool),
+        JSON.stringify(userPool),
       );
       throw new Error("Cannot create follow-up task without assigned user");
     }
@@ -268,9 +266,8 @@ export class CreateFollowUpTelesalesTaskUseCase {
           type: NotificationType.INFO,
           status: NotificationStatus.DEFAULT,
           title: "Tác nghiệp telesale",
-          content: `Bạn vừa nhận được liên hệ mới (follow-up): ${sourceTask.phone}${
-            sourceTask.customerName ? ` - ${sourceTask.customerName}` : ""
-          }`,
+          content: `Bạn vừa nhận được liên hệ mới (follow-up): ${sourceTask.phone}${sourceTask.customerName ? ` - ${sourceTask.customerName}` : ""
+            }`,
           meta: {
             taskId: newTask.id,
             phone: sourceTask.phone,

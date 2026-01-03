@@ -18,7 +18,7 @@ export interface PreparedTelesalesTaskData {
 
   // Customer data
   customer: CustomerEntity | null;
-  isExistingCustomer: boolean;
+  // isExistingCustomer: boolean;
   isOldCustomer: boolean;
 
   // Existing task

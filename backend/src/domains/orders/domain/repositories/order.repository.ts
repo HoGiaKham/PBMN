@@ -448,9 +448,9 @@ export class OrderRepository implements IOrderRepository {
     // WHERE (phone conditions OR conversationId)
     queryBuilder.where(`(${orConditions.join(" OR ")})`);
 
-    // Filter: Chỉ lấy order có status COMPLETED (đã hoàn tất)
-    queryBuilder.andWhere("order.orderStatus = :completedStatus", {
-      completedStatus: OrderStatus.COMPLETED,
+    // Filter: Chỉ lấy order có status COMPLETED hoặc DELIVERED (đã hoàn tất hoặc đã giao)
+    queryBuilder.andWhere("order.orderStatus IN (:...statuses)", {
+      statuses: [OrderStatus.COMPLETED, OrderStatus.DELIVERED],
     });
 
     // Query nhanh: chỉ select 1 để check existence

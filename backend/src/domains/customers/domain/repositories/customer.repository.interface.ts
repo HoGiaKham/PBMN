@@ -5,8 +5,6 @@ import {
   CustomerStatus,
 } from "src/shared/enums/customer.enums";
 
-export const CUSTOMER_REPOSITORY_TOKEN = "CUSTOMER_REPOSITORY";
-
 export interface ICustomerRepository {
   findAll(params: {
     source?: CustomerSource;

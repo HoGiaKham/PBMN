@@ -177,13 +177,7 @@ export class CreateOrUpdateOrderUseCase {
           orderType: dto.orderType || OrderType.INBOX,
           conversationId: dto.conversationId,
           sourcePlatformId: dto.sourcePlatformId,
-          channelId:
-            dto.channelId &&
-
-              typeof dto.channelId === "string" &&
-              dto.channelId.trim() !== ""
-              ? dto.channelId
-              : null,
+          channelId: dto.channelId,
           customerId: finalCustomerId,
           customerPhone: dto.customerPhone,
           orderStatus: OrderStatus.NEW,
@@ -207,6 +201,7 @@ export class CreateOrUpdateOrderUseCase {
           isOldCustomer: isOldCustomer,
           needCheck: true,
           sourceOrderCode: sourceOrderCode,
+          isUrgent: dto.isUrgent || false,
         }),
       );
 
@@ -440,6 +435,8 @@ export class CreateOrUpdateOrderUseCase {
         orderUpdates.customerNote = dto.customerNote;
       if (dto.assignedUserId !== undefined)
         orderUpdates.assignedUserId = dto.assignedUserId || null;
+      if (dto.isUrgent !== undefined)
+        orderUpdates.isUrgent = dto.isUrgent;
 
       const totalWeight = calculateTotalWeight(dto.items) || 0;
       if (totalWeight !== undefined) {
@@ -606,6 +603,9 @@ export class CreateOrUpdateOrderUseCase {
       );
     }
 
+    // codAmount: chỉ set nếu có trong DTO, không có fallback
+    const codAmount = dto.codAmount;
+
     const createdShipment = await shipmentRepo.save(
       shipmentRepo.create({
         orderId: orderId,
@@ -640,6 +640,7 @@ export class CreateOrUpdateOrderUseCase {
           configName: config?.name || undefined,
           shopId: dto.shopId,
         },
+        codAmount: codAmount,
         createdBy: userId,
         needCheck: true,
       }),

@@ -1,8 +1,6 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import {
-  ICustomerRepository,
-  CUSTOMER_REPOSITORY_TOKEN,
-} from "../../domain/repositories/customer.repository.interface";
+import { ICustomerRepository } from "../../domain/repositories/customer.repository.interface";
+import { CustomerRepositoryToken } from "src/shared/tokens/di.tokens";
 import { UpdateCustomerDto } from "../dto/update-customer.dto";
 import { CustomerEntity } from "../../domain/entities/customer.entity";
 
@@ -12,7 +10,7 @@ import { CustomerEntity } from "../../domain/entities/customer.entity";
 @Injectable()
 export class UpdateCustomerUseCase {
   constructor(
-    @Inject(CUSTOMER_REPOSITORY_TOKEN)
+    @Inject(CustomerRepositoryToken)
     private readonly customerRepository: ICustomerRepository,
   ) {}
 

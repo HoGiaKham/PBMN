@@ -313,6 +313,7 @@ export function useTelesaleOrderForm({
         customerNote: formValues.customerNote?.trim() || "",
         internalNotes,
         assignedUserId: formValues.assignedUserId || null,
+        isUrgent: formValues.isUrgent || false,
         pickName: formValues.pickName || shipmentPick?.name || "",
         pickPhone: formValues.pickPhone || shipmentPick?.phone || "",
         pickAddress: formValues.pickAddress || shipmentPick?.address || "",

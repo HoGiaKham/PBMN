@@ -7,12 +7,6 @@ export class CreateOrderMapper {
    * Payload từ frontend đã có providerProvinceId, providerDistrictId, providerWardId là names
    */
   static toGHTK(input: CreateShipmentPayload) {
-    // Tính tổng giá trị đơn hàng từ items (value = sum of price * quantity)
-    const orderValue = input.items.reduce(
-      (sum, item) => sum + (item.price || 0) * item.quantity,
-      0,
-    );
-
     const totalWeight = input.items.reduce(
       (sum, item) => sum + (item.weight || 0) * item.quantity,
       0,
@@ -24,13 +18,13 @@ export class CreateOrderMapper {
       products: input.items.map((item) => ({
         name: item.title,
         weight: parseInt(item.weight.toString()) / 1000, // khối lượng của hệ thống lưu là gram, cần chú ý thêm field weight_option = 'gram'
-        quantity: item.quantity,
+      quantity: item.quantity,
         product_code: item.sku,
         width: 10,
         height: 10,
         length: 10,
       })),
-      order: {
+    order: {
         id: input.orderId,
 
         pick_name: input.pick.name,
@@ -54,7 +48,7 @@ export class CreateOrderMapper {
         // is_freeship: input.isFreeShip ? "1" : "0",
         is_freeship: "1",
         pick_money: input.codAmount ?? 0,
-        value: orderValue,
+        value: input.codAmount ?? 0,
         pick_option: "cod",
         note: input.note,
         // pick_date: input.pickDate,

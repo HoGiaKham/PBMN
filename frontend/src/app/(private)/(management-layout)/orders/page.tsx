@@ -29,6 +29,7 @@ import { ORDERS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
 import {
   ORDER_STATUS_CONFIG,
+  OrderStatus,
   SHIPMENT_STATUS_CONFIG,
   ShipmentStatus,
   SHIPPING_PROVIDER_COLORS,
@@ -42,14 +43,11 @@ import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { ImPrinter } from "react-icons/im"
 import {
   LuColumns3 as Columns3,
-  LuHistory,
   LuLoader,
-  LuRefreshCw,
-  LuTruck,
-  LuRotateCcw as RotateCcw,
-  LuTrash2 as Trash2,
-  LuPackage
+  LuPackage,
+  LuRotateCcw as RotateCcw
 } from "react-icons/lu"
+import { TbClipboardCheck, TbHistory, TbTruckDelivery } from "react-icons/tb"
 import OrderHistoryModal from "./components/OrderHistoryModal"
 import OrderShippingModal from "./components/OrderShippingModal"
 import UpdateOrderShippingModal from "./components/UpdateOrderShippingModal"
@@ -647,16 +645,16 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "action",
         label: "Hành động",
-        className: "w-[150px] min-w-[150px] max-w-[150px] whitespace-nowrap text-center",
+        className: "text-center",
         render: (_: any, row) => (
-          <div className="w-[150px] min-w-[150px] max-w-[150px] justify-center flex items-center gap-1">
+          <div className="w-[120px] min-w-[120px] max-w-[120px] justify-center flex items-center gap-1">
 
             <SingleIconButton
               tabIndex={-1}
               onClick={() => onViewHistory(row)}
               title="Xem lịch sử"
               variant="primary"
-              icon={<LuHistory size={14} />}
+              icon={<TbHistory size={15} />}
             />
 
             <SingleIconButton
@@ -664,7 +662,7 @@ const OrderTable = React.memo(function OrderTable({
               onClick={() => onUpdateTelesales(row)}
               title="Cập nhật telesales"
               variant="primary"
-              icon={<LuRefreshCw size={14} />}
+              icon={<TbClipboardCheck size={16} />}
             />
 
             <SingleIconButton
@@ -672,16 +670,16 @@ const OrderTable = React.memo(function OrderTable({
               onClick={() => onShip(row)}
               title="Gửi vận đơn"
               variant="primary"
-              icon={<LuTruck size={14} />}
+              icon={<TbTruckDelivery size={16} />}
             />
 
-            <SingleIconButton
+            {/* <SingleIconButton
               tabIndex={-1}
               onClick={() => onDelete(row)}
               title="Xoá"
               variant="danger"
               icon={<Trash2 size={14} />}
-            />
+            /> */}
           </div>
         ),
       },
@@ -703,7 +701,7 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "trackingNumber",
         label: "Mã vận đơn",
-        className: "w-[160px] min-w-[160px] max-w-[160px]",
+        className: "w-[180px] min-w-[180px] max-w-[180px]",
         render: (_: any, row: Order) => {
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment
@@ -849,6 +847,14 @@ const OrderTable = React.memo(function OrderTable({
     [onDelete, onShip, onViewHistory, onUpdateTelesales, onUpdateShipping, selectedOrders, onToggleSelect, allSelected, onToggleSelectAll],
   )
 
+  // Function để style row: background vàng nhẹ nếu đơn urgent và confirmed
+  const getRowClassName = useCallback((row: Order) => {
+    if (row.isUrgent && row.orderStatus === OrderStatus.CONFIRMED) {
+      return "bg-yellow-50 hover:bg-yellow-100"
+    }
+    return ""
+  }, [])
+
   return (
     <DataTable
       data={columnsData}
@@ -860,6 +866,7 @@ const OrderTable = React.memo(function OrderTable({
       onPageChange={onChangePage}
       setLimit={setLimit}
       size="compact"
+      getRowClassName={getRowClassName}
     />
   )
 })

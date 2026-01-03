@@ -11,10 +11,5 @@ export class FindNextUserForRoundRobinDto {
   @IsOptional()
   @IsArray()
   @IsString({ each: true })
-  roleIds?: string[];
-
-  @IsOptional()
-  @IsArray()
-  @IsString({ each: true })
   userIds?: string[];
 }

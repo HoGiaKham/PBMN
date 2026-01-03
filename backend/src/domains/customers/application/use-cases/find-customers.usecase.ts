@@ -1,8 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
-import {
-  ICustomerRepository,
-  CUSTOMER_REPOSITORY_TOKEN,
-} from "../../domain/repositories/customer.repository.interface";
+import { ICustomerRepository } from "../../domain/repositories/customer.repository.interface";
+import { CustomerRepositoryToken } from "src/shared/tokens/di.tokens";
 import { GetCustomerDto } from "../dto/get-customer.dto";
 import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { CustomerEntity } from "../../domain/entities/customer.entity";
@@ -13,7 +11,7 @@ import { CustomerEntity } from "../../domain/entities/customer.entity";
 @Injectable()
 export class FindCustomersUseCase {
   constructor(
-    @Inject(CUSTOMER_REPOSITORY_TOKEN)
+    @Inject(CustomerRepositoryToken)
     private readonly customerRepository: ICustomerRepository,
   ) {}
 

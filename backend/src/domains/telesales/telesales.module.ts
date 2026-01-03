@@ -51,6 +51,7 @@ import { DeleteTelesalesTaskActionUseCase } from "./application/use-cases/delete
 import { DeleteTelesalesTaskActivityUseCase } from "./application/use-cases/delete-telesales-task-activity.usecase";
 import { DeleteTelesalesTaskStatusUseCase } from "./application/use-cases/delete-telesales-task-status.usecase";
 import { DeleteTelesalesTasksUseCase } from "./application/use-cases/delete-telesales-tasks.usecase";
+import { DetermineCustomerUseCase } from "./application/use-cases/determine-customer.usecase";
 import { DetermineInitialStatusUseCase } from "./application/use-cases/determine-initial-status.usecase";
 import { ExecuteScheduledActionImmediatelyUseCase } from "./application/use-cases/execute-scheduled-action-immediately.usecase";
 import { FindNextUserForRoundRobinUseCase } from "./application/use-cases/find-next-user-for-round-robin.usecase";
@@ -172,6 +173,7 @@ import { TelesalesController } from "./interface/controllers/telesales.controlle
     CheckAndReassignUserUseCase,
     UpdateExistingTelesalesTaskUseCase,
     CreateNewTelesalesTaskUseCase,
+    DetermineCustomerUseCase,
     LookupTelesalesTaskUseCase,
     GetTelesalesUserSettingsUseCase,
     GetTelesalesTaskStatisticsUseCase,

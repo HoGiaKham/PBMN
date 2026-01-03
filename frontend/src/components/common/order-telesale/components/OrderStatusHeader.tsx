@@ -1,6 +1,7 @@
 "use client"
 
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import type { Order } from "@/features/orders"
 import { ORDER_STATUS_CONFIG } from "@/features/orders"
@@ -95,6 +96,25 @@ export const OrderStatusHeader = memo(({ order, onStatusUpdated, updateField, di
             dropdownClassName="!min-w-[200px]"
             disabled={disabled}
           />
+        </div>
+
+        {/* Is Urgent Checkbox */}
+        <div className="flex items-center gap-1.5 text-xs">
+          <DefaultCheckbox
+            checked={watch("isUrgent") || false}
+            onChange={(checked) => {
+              if (updateField) {
+                updateField("isUrgent", checked)
+              } else {
+                setValue("isUrgent", checked)
+              }
+            }}
+            disabled={disabled}
+            title="Đánh dấu đơn hàng cần xử lý gấp"
+          />
+          <span className="text-slate-600 font-medium select-none">
+            Đơn gấp
+          </span>
         </div>
 
         {/* Order Status */}

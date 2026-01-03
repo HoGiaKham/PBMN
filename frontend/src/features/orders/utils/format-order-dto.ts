@@ -36,6 +36,7 @@ interface FormData {
     username?: string
   }>
   assignedUserId?: string | null
+  isUrgent?: boolean
   // Pick address fields (optional)
   pickName?: string
   pickPhone?: string
@@ -195,6 +196,7 @@ export function formatCreateOrderDto({
     ...(formData.internalNotes && formData.internalNotes.length > 0 ? { internalNotes: formData.internalNotes } : {}),
     ...(assignedUserId !== undefined && assignedUserId !== null ? { assignedUserId } : {}),
     ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null ? { assignedUserId: formData.assignedUserId } : {}),
+    ...(formData.isUrgent !== undefined ? { isUrgent: formData.isUrgent } : {}),
     // Pick address fields (nếu có)
     ...(pickName && { pickName }),
     ...(pickPhone && { pickPhone }),
@@ -291,6 +293,7 @@ export function formatUpdateOrderDto({
     // Khi update, không gửi internalNotes (chỉ dùng API riêng để thêm note)
     ...(assignedUserId !== undefined && assignedUserId !== null ? { assignedUserId } : {}),
     ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null ? { assignedUserId: formData.assignedUserId } : {}),
+    ...(formData.isUrgent !== undefined ? { isUrgent: formData.isUrgent } : {}),
     // Pick address fields (nếu có)
     ...(pickName && { pickName }),
     ...(pickPhone && { pickPhone }),
