@@ -1,14 +1,12 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { CustomerEntity } from "src/domains/customers/domain/entities/customer.entity";
-import { ICustomerRepository } from "src/domains/customers/domain/repositories/customer.repository.interface";
-import { OrderStatus } from "src/shared/enums/order.enums";
-import { CustomerRepositoryToken, TelesalesTaskRepositoryToken } from "src/shared/tokens/di.tokens";
-import { Repository } from "typeorm";
-import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
-import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
-import { DetermineCustomerDto } from "../dto/determine-customer.dto";
 import { OrderEntity } from "src/domains/orders/domain/entities/order.entity";
+import { ITelesalesFlowAssignmentRepository } from "src/domains/telesale-flow/domain/repositories/telesales-flow-assignment.repository.interface";
+import { OrderStatus } from "src/shared/enums/order.enums";
+import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tokens";
+import { Repository } from "typeorm";
+import { DetermineCustomerDto } from "../dto/determine-customer.dto";
 
 /**
  * Use case: Xác định customer theo phones, psid, hoặc conversationId
@@ -18,14 +16,10 @@ import { OrderEntity } from "src/domains/orders/domain/entities/order.entity";
 @Injectable()
 export class DetermineCustomerUseCase {
   constructor(
-    @Inject(CustomerRepositoryToken)
-    private readonly customerRepository: ICustomerRepository,
-    @Inject(TelesalesTaskRepositoryToken)
-    private readonly telesalesTaskRepository: ITelesalesTaskRepository,
-    @InjectRepository(TelesalesTaskEntity)
-    private readonly taskRepository: Repository<TelesalesTaskEntity>,
     @InjectRepository(OrderEntity)
     private readonly orderRepository: Repository<OrderEntity>,
+    @Inject(TelesalesFlowAssignmentRepositoryToken)
+    private readonly telesalesFlowRepository: ITelesalesFlowAssignmentRepository,
   ) { }
 
   async execute(
@@ -34,14 +28,14 @@ export class DetermineCustomerUseCase {
     customer: CustomerEntity | null;
     hasDeliveredOrder: boolean;
   }> {
-    const { phones, conversationId, flowId } = dto;
+    const { phones, conversationId, channelId } = dto;
 
-    // Chuyển PhoneNumberVariants thành format cho task phones (cần international, national, và raw)
-    const taskPhones = phones.map((p) => ({
-      international: p.international,
-      national: p.national,
-      raw: p.raw || p.international || p.national,
-    }));
+    let flowId: string | undefined = dto.flowId;
+
+    if (channelId && !flowId) {
+      const flow = await this.telesalesFlowRepository.findByChannelId(channelId);
+      flowId = flow?.id;
+    }
 
     let customer: CustomerEntity | null = null;
     let hasDeliveredOrder = false;
@@ -70,9 +64,9 @@ export class DetermineCustomerUseCase {
       }
 
       // Điều kiện 2: Tìm theo phones trong order.customerPhone hoặc task.phones
-      if (taskPhones && taskPhones.length > 0) {
+      if (phones && phones.length > 0) {
         const phoneConditions: string[] = [];
-        taskPhones.forEach((phone, index) => {
+        phones.forEach((phone, index) => {
           const intKey = `phoneInt${index}`;
           const natKey = `phoneNat${index}`;
           parameters[intKey] = phone.international;

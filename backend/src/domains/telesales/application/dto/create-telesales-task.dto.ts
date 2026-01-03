@@ -1,5 +1,4 @@
 import {
-  IsBoolean,
   IsEnum,
   IsOptional,
   IsString,
@@ -19,10 +18,6 @@ export class CreateTelesalesTaskDto {
 
   @IsOptional()
   @IsUUID7()
-  customerId?: string; // Liên quan đến customer nếu là khách hàng cũ
-
-  @IsOptional()
-  @IsUUID7()
   assignedUserId?: string | null; // User được assign task (người đảm nhận)
 
   @IsOptional()
@@ -36,10 +31,6 @@ export class CreateTelesalesTaskDto {
   @IsOptional()
   @IsUUID7()
   adsUserId?: string; // Nhân viên digital marketing ads (tính KPI)
-
-  @IsOptional()
-  @IsBoolean()
-  isOldCustomer?: boolean; // Đánh dấu là khách hàng cũ nếu tìm thấy customer
 
   @IsOptional()
   @IsUUID7()

@@ -26,6 +26,8 @@ export interface TelesalesTaskMetadata {
   duplicatePhoneDifferentChannel?: boolean; // ID Channel này là duplicate số điện thoại từ page khác
   duplicatePhoneSameFlow?: boolean; // ID Flow này là duplicate số điện thoại từ page khác
   duplicatePhoneDifferentFlow?: boolean; // ID Flow này là duplicate số điện thoại từ page khác
+  isFollowUpTask?: boolean; // Đánh dấu task này là follow-up task
+  sourceTaskId?: string | null; // ID của task gốc
 }
 
 /**

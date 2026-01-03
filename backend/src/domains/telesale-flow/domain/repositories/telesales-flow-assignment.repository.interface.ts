@@ -15,6 +15,31 @@ export interface ITelesalesFlowAssignmentRepository {
     data: Partial<TelesalesFlowAssignmentEntity>,
   ): Promise<TelesalesFlowAssignmentEntity>;
   delete(id: string): Promise<void>;
+
+  findByChannelId(channelId: string): Promise<TelesalesFlowAssignmentEntity | null>;
+  
+  /**
+   * Lấy danh sách groupIds và adsUserIds cho marketing mode
+   * Dựa trên role của user trong DIGITAL_MARKETING groups
+   */
+  getUserGroupIdsForMarketing(
+    userId: string,
+  ): Promise<{
+    leaderGroupIds: string[];
+    memberGroupIds: string[];
+    adsUserIds: string[];
+  }>;
+  /**
+   * Lấy danh sách groupIds cho telesales mode
+   * Dựa trên flow assignments và canManageTasks/canReceiveTasks
+   */
+  getUserGroupIdsForTelesales(
+    userId: string,
+    groupId?: string,
+  ): Promise<{
+    leaderGroupIds: string[];
+    memberGroupIds: string[];
+  }>;
 }
 
 export interface ITelesalesFlowAssignmentChannelRepository {
