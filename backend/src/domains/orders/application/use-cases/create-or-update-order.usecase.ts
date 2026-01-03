@@ -8,6 +8,7 @@ import {
   buildPhoneVariantsFromList,
   formatPhoneToNewObject,
 } from "src/common/helper/handle-phone-number.helper";
+import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
 import {
   CustomerSource,
   CustomerStatus,
@@ -15,33 +16,37 @@ import {
 } from "src/shared/enums/customer.enums";
 import {
   OrderStatus,
-  OrderType,
+  ShipmentHistorySource,
   ShipmentStatus,
   ShippingMethod,
-  ShippingProvider,
-  ShipmentHistorySource,
+  ShippingProvider
 } from "src/shared/enums/order.enums";
 import {
   TelesalesActivityType,
   TelesalesTaskSourceType,
 } from "src/shared/enums/telesales.enums";
+import { mapOrDefault } from "src/shared/utils/map.util";
 import { DataSource, EntityManager } from "typeorm";
+import { SyncCustomerFromOrderUseCase } from "../../../customers/application/use-cases/sync-customer-from-order.usecase";
 import {
   CustomerEntity,
   CustomerMetadata,
   CustomerSourceMetadata,
 } from "../../../customers/domain/entities/customer.entity";
-import { SyncCustomerFromOrderUseCase } from "../../../customers/application/use-cases/sync-customer-from-order.usecase";
+import { TelesalesFlowAssignmentChannelEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-channel.entity";
 import { TelesalesTaskLogEntity } from "../../../telesales/domain/entities/telesales-task-log.entity";
 import { TelesalesTaskEntity } from "../../../telesales/domain/entities/telesales-task.entity";
+import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 import { OrderItemEntity } from "../../domain/entities/order-item.entity";
-import { mapOrDefault } from "src/shared/utils/map.util";
 import { OrderShipmentItemEntity } from "../../domain/entities/order-shipment-item.entity";
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
-import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 import { CreateOrUpdateOrderDto } from "../dto/create-or-update-order.dto";
-import { TelesalesFlowAssignmentChannelEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-channel.entity";
+import {
+  OrderHistoryAction,
+  OrderHistoryLogMessage,
+  formatHistoryMessage,
+} from "../utils/order-history-log-messages.utils";
 import {
   calculateOrderTotalsFromItems,
   calculateTotalWeight,
@@ -51,12 +56,6 @@ import {
   validateCustomerInfoForShipment,
   validateShippingAddressForShipment,
 } from "../utils/order.utils";
-import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
-import {
-  OrderHistoryAction,
-  OrderHistoryLogMessage,
-  formatHistoryMessage,
-} from "../utils/order-history-log-messages.utils";
 import { FindOrderByIdUseCase } from "./find-order-by-id.usecase";
 
 /**
@@ -174,7 +173,7 @@ export class CreateOrUpdateOrderUseCase {
 
       const order = await orderRepo.save(
         orderRepo.create({
-          orderType: dto.orderType || OrderType.INBOX,
+          orderType: dto.orderType,
           conversationId: dto.conversationId,
           sourcePlatformId: dto.sourcePlatformId,
           channelId: dto.channelId,
@@ -259,6 +258,7 @@ export class CreateOrUpdateOrderUseCase {
           dto,
           shippingDestination!,
           config,
+          { totalAmount: totals.totalAmount }
         );
       }
 
@@ -393,14 +393,14 @@ export class CreateOrUpdateOrderUseCase {
       };
 
       // Chỉ tính totals khi có items
-      if (dto.items && dto.items.length > 0) {
-        const totals = calculateOrderTotalsFromItems(
-          dto.items,
-          dto.discount,
-          dto.shippingFee,
-          dto.tax,
-        );
+      const totals = calculateOrderTotalsFromItems(
+        dto.items,
+        dto.discount,
+        dto.shippingFee,
+        dto.tax,
+      );
 
+      if (dto.items && dto.items.length > 0) {
         orderUpdates.subtotal = totals.subtotal;
         orderUpdates.discount = totals.discount;
         orderUpdates.shippingFee = totals.shippingFee;
@@ -491,6 +491,7 @@ export class CreateOrUpdateOrderUseCase {
           shippingDestination!,
           config,
           productIdToOrderItemIdMap,
+          { totalAmount: totals.totalAmount },
         );
       }
 
@@ -568,10 +569,9 @@ export class CreateOrUpdateOrderUseCase {
     orderId: string,
     userId: string,
     dto: CreateOrUpdateOrderDto,
-    shippingDestination: NonNullable<
-      ReturnType<typeof normalizeShippingAddress>
-    >,
+    shippingDestination: NonNullable<ReturnType<typeof normalizeShippingAddress>>,
     config: IntegrationConfigEntity | null,
+    metadata: { totalAmount: number },
   ): Promise<void> {
     const shipmentRepo = manager.getRepository(OrderShipmentEntity);
     const shipmentItemRepo = manager.getRepository(OrderShipmentItemEntity);
@@ -602,9 +602,6 @@ export class CreateOrUpdateOrderUseCase {
         `Invalid shipping address for shipment: ${error.message}`,
       );
     }
-
-    // codAmount: chỉ set nếu có trong DTO, không có fallback
-    const codAmount = dto.codAmount;
 
     const createdShipment = await shipmentRepo.save(
       shipmentRepo.create({
@@ -640,7 +637,7 @@ export class CreateOrUpdateOrderUseCase {
           configName: config?.name || undefined,
           shopId: dto.shopId,
         },
-        codAmount: codAmount,
+        codAmount: metadata.totalAmount,
         createdBy: userId,
         needCheck: true,
       }),
@@ -687,6 +684,7 @@ export class CreateOrUpdateOrderUseCase {
     >,
     config: IntegrationConfigEntity | null,
     productIdToOrderItemIdMap: Map<string, string>,
+    metadata: { totalAmount: number },
   ): Promise<void> {
     const shipmentRepo = manager.getRepository(OrderShipmentEntity);
     const shipmentItemRepo = manager.getRepository(OrderShipmentItemEntity);
@@ -756,6 +754,7 @@ export class CreateOrUpdateOrderUseCase {
           configName: config?.name || undefined,
           shopId: dto.shopId,
         },
+        codAmount: metadata.totalAmount,
         needCheck: true,
       });
 
