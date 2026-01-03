@@ -18,13 +18,13 @@ export class CreateOrderMapper {
       products: input.items.map((item) => ({
         name: item.title,
         weight: parseInt(item.weight.toString()) / 1000, // khối lượng của hệ thống lưu là gram, cần chú ý thêm field weight_option = 'gram'
-      quantity: item.quantity,
+        quantity: item.quantity,
         product_code: item.sku,
         width: 10,
         height: 10,
         length: 10,
       })),
-    order: {
+      order: {
         id: input.orderId,
 
         pick_name: input.pick.name,
@@ -47,8 +47,8 @@ export class CreateOrderMapper {
         transport: "road", // 'road' | 'fly'
         // is_freeship: input.isFreeShip ? "1" : "0",
         is_freeship: "1",
-        pick_money: input.codAmount ?? 0,
-        value: input.codAmount ?? 0,
+        pick_money: Math.floor(input.codAmount || 0),
+        value: Math.floor(input.codAmount || 0),
         pick_option: "cod",
         note: input.note,
         // pick_date: input.pickDate,
