@@ -81,6 +81,7 @@ export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {
   schedulerMetadata?: ScheduledActionMetadata[] | null
   orderId?: string | null
   order?: TelesalesTaskOrder | null
+  orderCreatedAt?: string | null
 }
 
 /**
@@ -200,7 +201,6 @@ export interface SearchTelesalesTaskDto {
   limit?: number
   phone?: string
   customerName?: string
-  statusId?: string // Single status ID (for backward compatibility)
   statusIds?: string[] // Array of status IDs for filtering multiple statuses
   assignedUserId?: string
   adsUserId?: string

@@ -37,4 +37,9 @@ export const VIETTEL_POST_API_ENDPOINTS = {
    * In mã vận đơn (printing code)
    */
   PRINT_LABEL: "/v2/order/printing-code",
+
+  /**
+   * Đăng nhập lấy token
+   */
+  VALIDATE_SHIPMENT: "/v2/user/Login",
 } as const;

@@ -14,8 +14,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
   async findAll(params: {
     phone?: string;
     customerName?: string;
-    status?: string;
-    statusId?: string;
+    // status?: string;
+    // statusId?: string;
     statusIds?: string[];
     assignedUserId?: string;
     adsUserId?: string;
@@ -50,8 +50,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     const {
       phone,
       customerName,
-      status,
-      statusId,
+      // status,
+      // statusId,
       statusIds,
       assignedUserId,
       adsUserId,
@@ -77,11 +77,17 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       isUpdateFlowPermission = false,
     } = params;
 
+
+    const enableTimeFilter = !search?.trim() && !phone?.trim() && !customerName?.trim();
+    const enablePermissionFilter = !phone?.trim();
+
     // Helper function để apply các điều kiện filter
     const applyFilters = (
       qb: ReturnType<typeof this.repository.createQueryBuilder>,
     ) => {
-      if (!phone) {
+
+      // Filter theo permission - nhóm của người dùng
+      if (enablePermissionFilter) {
         // Marketing mode: filter theo adsUserIds
         if (isMarketingMode && adsUserIds && adsUserIds.length > 0) {
           // Filter theo tác nghiệp chưa được gán adsUser
@@ -169,7 +175,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       // Filter theo thời gian - dựa vào dateFilterType để quyết định filter theo createdAt hay orderCreatedAt
       // Mặc định là createdAt nếu không có dateFilterType (backward compatible)
       // Nếu có search thì không filter theo time nữa
-      if (!search && (fromDate || toDate)) {
+      if (enableTimeFilter && (fromDate || toDate)) {
         const dateField =
           dateFilterType === "orderCreatedAt"
             ? "task.orderCreatedAt"
@@ -216,19 +222,19 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       if (search) {
         qb.andWhere(
           "(task.phone ILIKE :search OR task.customerName ILIKE :search OR task.metadata::text ILIKE :search)",
-          { search: `%${search}%` },
+          { search: `%${search.trim()}%` },
         );
       }
 
       // Search theo số điện thoại
       if (phone) {
-        qb.andWhere("task.phone ILIKE :phone", { phone: `%${phone}%` });
+        qb.andWhere("task.phone ILIKE :phone", { phone: `%${phone.trim()}%` });
       }
 
       // Search theo tên khách hàng
       if (customerName) {
         qb.andWhere("task.customerName ILIKE :customerName", {
-          customerName: `%${customerName}%`,
+          customerName: `%${customerName.trim()}%`,
         });
       }
 
@@ -239,14 +245,14 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         });
       }
       // Search theo statusId (ưu tiên hơn status)
-      else if (statusId) {
-        qb.andWhere("task.statusId = :statusId", { statusId });
-      } else if (status) {
-        // status luôn là UUID (statusId)
-        qb.andWhere("task.statusId = :statusId", {
-          statusId: status,
-        });
-      }
+      // else if (statusId) {
+      //   qb.andWhere("task.statusId = :statusId", { statusId });
+      // } else if (status) {
+      //   // status luôn là UUID (statusId)
+      //   qb.andWhere("task.statusId = :statusId", {
+      //     statusId: status,
+      //   });
+      // }
     };
 
     // Query để đếm tổng số records

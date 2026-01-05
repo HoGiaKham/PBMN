@@ -34,7 +34,7 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
     private readonly getWebhookLogByIdUseCase: GetWebhookLogByIdUseCase,
     private readonly updateWebhookLogUseCase: UpdateWebhookLogUseCase,
     private readonly checkBlacklistPhones: CheckBlacklistPhonesUseCase,
-  ) {}
+  ) { }
 
   /**
    * Job handler xử lý LadiPage webhook
@@ -75,14 +75,14 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
       // ============================================
       // STEP 1: TÌM FLOWID TỪ LINK
       // ============================================
-      const link = payload.link || payload.url_page;
+      const link = this.removeQuery(payload.link || payload.url_page);
       if (!link) {
         throw new Error("Link is required in LadiPage webhook payload");
       }
 
       const telesalesFlowData = await this.telesalesFlowDataRepository.findActiveByLink(link);
       let flowId: string | null = null;
-      
+
       if (telesalesFlowData && telesalesFlowData.flowId) {
         flowId = telesalesFlowData.flowId;
         executorMetadata.ladiPage = {
@@ -281,18 +281,18 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         hasOrder,
         userPool: updatedUserPool
           ? {
-              targetUserIds: updatedUserPool.targetUserIds || [],
-              targetUserIdsCount: updatedUserPool.targetUserIds?.length || 0,
-              roundRobinKey: updatedUserPool.roundRobinKey || null,
-              eligibleGroupIds: updatedUserPool.eligibleGroupIds || [],
-              initialStatusResult: updatedUserPool.initialStatusResult
-                ? {
-                    statusId: updatedUserPool.initialStatusResult.statusId,
-                    groupTypes:
-                      updatedUserPool.initialStatusResult.groupTypes || [],
-                  }
-                : null,
-            }
+            targetUserIds: updatedUserPool.targetUserIds || [],
+            targetUserIdsCount: updatedUserPool.targetUserIds?.length || 0,
+            roundRobinKey: updatedUserPool.roundRobinKey || null,
+            eligibleGroupIds: updatedUserPool.eligibleGroupIds || [],
+            initialStatusResult: updatedUserPool.initialStatusResult
+              ? {
+                statusId: updatedUserPool.initialStatusResult.statusId,
+                groupTypes:
+                  updatedUserPool.initialStatusResult.groupTypes || [],
+              }
+              : null,
+          }
           : null,
       };
 
@@ -307,8 +307,8 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         duplicatePhoneDifferentChannel,
         duplicatePhoneSameFlow,
         duplicatePhoneDifferentFlow,
-          providerId: telesalesFlowData ? telesalesFlowData.id : null,
-          providerName: telesalesFlowData ? telesalesFlowData.name : null,
+        providerId: telesalesFlowData ? telesalesFlowData.id : null,
+        providerName: telesalesFlowData ? telesalesFlowData.name : null,
         hasOrder,
       };
 
@@ -439,6 +439,11 @@ export class LadiPageWebhookHandler implements IJobHandler<LadiPageWebhookJob> {
         },
       };
     }
+  }
+
+  private removeQuery(url: string): string {
+    const u = new URL(url);
+    return u.origin + u.pathname;
   }
 
   /**

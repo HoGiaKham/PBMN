@@ -11,6 +11,7 @@ import type {
   IntegrationConfig,
   UpdateIntegrationConfigDto,
 } from "@/features/integration-config"
+import { showErrorToast } from "@/components/common/ToastMessage"
 
 interface IntegrationConfigPanelProps {
   integration: IntegrationOption
@@ -44,6 +45,8 @@ export default function IntegrationConfigPanel({
   const [formValues, setFormValues] = useState({
     name: integration.name,
     token: "",
+    username: "",
+    password: "",
     partnerCode: "",
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -54,6 +57,8 @@ export default function IntegrationConfigPanel({
     setFormValues({
       name: integration.name,
       token: "",
+      username: "",
+      password: "",
       partnerCode: "",
     })
     setIsModalOpen(true)
@@ -65,6 +70,8 @@ export default function IntegrationConfigPanel({
     setFormValues({
       name: config.name,
       token: config.config.token || "",
+      username: config.config.username || "",
+      password: config.config.password || "",
       partnerCode: config.config.partnerCode || "",
     })
     setIsModalOpen(true)
@@ -80,11 +87,9 @@ export default function IntegrationConfigPanel({
   }
 
   const handleSave = async () => {
-    if (!formValues.token) {
-      alert("Vui lòng nhập token hợp lệ")
-      return
-    }
+
     setIsSubmitting(true)
+
     try {
       const configPayload: Record<string, any> = {
         token: formValues.token,
@@ -92,6 +97,11 @@ export default function IntegrationConfigPanel({
 
       if (integration.provider === IntegrationProvider.GHTK) {
         configPayload.partnerCode = formValues.partnerCode
+      }
+
+      if (integration.provider === IntegrationProvider.VIETTEL_POST) {
+        configPayload.username = formValues.username
+        configPayload.password = formValues.password
       }
 
       if (modalMode === "edit" && selectedConfig) {
@@ -112,8 +122,12 @@ export default function IntegrationConfigPanel({
         })
       }
       closeModal()
-    } catch (error) {
-      console.error(error)
+    } catch (error: any) {
+      
+      showErrorToast({
+        title: "Lỗi khi lưu cấu hình",
+        content: error?.message as unknown as string || "Đã có lỗi xảy ra",
+      })
       setIsSubmitting(false)
     }
   }
@@ -126,21 +140,75 @@ export default function IntegrationConfigPanel({
   const renderProviderSpecificFields = () => {
     if (integration.provider === IntegrationProvider.GHTK) {
       return (
-        <div className="space-y-1.5">
-          <label className="text-xs font-medium uppercase tracking-wide text-gray-500">
-            Mã khách hàng / Partner Code
-          </label>
-          <input
-            value={formValues.partnerCode}
-            onChange={(event) => updateFormValues({ partnerCode: event.target.value })}
-            placeholder="Nhập mã khách hàng do GHTK cung cấp"
-            className="w-full rounded-df border border-line px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-          />
-        </div>
+        <>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              Token *
+            </label>
+            <input
+              value={formValues.token}
+              onChange={(event) => updateFormValues({ token: event.target.value })}
+              placeholder="Nhập token từ nhà cung cấp"
+              className="w-full rounded-df border border-line px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium uppercase tracking-wide text-gray-500">
+              Mã khách hàng / Partner Code
+            </label>
+            <input
+              value={formValues.partnerCode}
+              onChange={(event) => updateFormValues({ partnerCode: event.target.value })}
+              placeholder="Nhập mã khách hàng do GHTK cung cấp"
+              className="w-full rounded-df border border-line px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+        </>
       )
     }
 
-    return null
+    if (integration.provider === IntegrationProvider.VIETTEL_POST) {
+      return (
+        <>
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              Username *
+            </label>
+          </div>
+          <input
+            value={formValues.username}
+            onChange={(event) => updateFormValues({ username: event.target.value })}
+            placeholder="Nhập username từ Viettel Post"
+            className="w-full rounded-df border border-line px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          />
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              Password *
+            </label>
+          </div>
+          <input
+            value={formValues.password}
+            onChange={(event) => updateFormValues({ password: event.target.value })}
+            placeholder="Nhập password từ Viettel Post"
+            className="w-full rounded-df border border-line px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+          />
+        </>
+      )
+    }
+
+    return (
+      <div className="space-y-1.5">
+        <label className="text-xs font-medium uppercase tracking-wide text-slate-500">
+          Token *
+        </label>
+        <input
+          value={formValues.token}
+          onChange={(event) => updateFormValues({ token: event.target.value })}
+          placeholder="Nhập token từ nhà cung cấp"
+          className="w-full rounded-df border border-line px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
+        />
+      </div>
+    )
   }
 
   const handleCopyToken = async (config: IntegrationConfig) => {
@@ -155,67 +223,6 @@ export default function IntegrationConfigPanel({
       console.error("Failed to copy token", error)
       alert("Không thể sao chép token")
     }
-  }
-
-  const renderConfigCard = (config: IntegrationConfig) => {
-    const hasToken = typeof config.config.token === "string" && config.config.token.length > 0
-
-    return (
-      <div
-        key={config.id}
-        className="group rounded-md border border-line bg-slate-50 p-4 transition hover:border-primary/40 cursor-pointer h-40 flex flex-col justify-between"
-        onClick={() => openEditModal(config)}
-      >
-        <div
-          className="flex items-center justify-between"
-          onClick={(event) => event.stopPropagation()}
-        >
-          <ToggleSwitch
-            id={`config-toggle-${config.id}`}
-            checked={config.isActive}
-            onChange={(nextValue) => onToggleConfig(config, nextValue)}
-          />
-          <button
-            type="button"
-            className="rounded-full p-1 text-slate-500 hover:text-red-600 hover:bg-red-50 transition"
-            onClick={(event) => {
-              event.stopPropagation()
-              handleDelete(config)
-            }}
-            aria-label="Xóa cấu hình"
-          >
-            <LuTrash2 className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="space-y-2">
-          <p className="text-sm font-semibold text-slate-900">{config.name}</p>
-          <div className="flex items-center gap-2">
-            <input
-              type="password"
-              readOnly
-              value={hasToken ? "********" : ""}
-              placeholder={hasToken ? "" : "Chưa có token"}
-              className="flex-1 rounded-df border border-line px-3 py-2 text-sm outline-none bg-white cursor-pointer"
-            />
-            <button
-              type="button"
-              className="rounded-md border border-line px-2 py-1 text-xs font-medium text-slate-600 hover:border-primary hover:text-primary transition"
-              onClick={(event) => {
-                event.stopPropagation()
-                handleCopyToken(config)
-              }}
-              disabled={!hasToken}
-            >
-              <span className="flex items-center gap-1">
-                <LuCopy className="h-3.5 w-3.5" />
-                Sao chép
-              </span>
-            </button>
-          </div>
-        </div>
-      </div>
-    )
   }
 
   return (
@@ -233,7 +240,65 @@ export default function IntegrationConfigPanel({
           <p className="text-sm text-slate-500">Đang tải cấu hình...</p>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
-            {providerConfigs.map(renderConfigCard)}
+            {providerConfigs.map(config => {
+              const hasToken = typeof config.config.token === "string" && config.config.token.length > 0
+              return (
+                <div
+                  key={config.id}
+                  className="group rounded-md border border-line bg-slate-50 p-4 transition hover:border-primary/40 cursor-pointer h-40 flex flex-col justify-between"
+                  onClick={() => openEditModal(config)}
+                >
+                  <div
+                    className="flex items-center justify-between"
+                    onClick={(event) => event.stopPropagation()}
+                  >
+                    <ToggleSwitch
+                      id={`config-toggle-${config.id}`}
+                      checked={config.isActive}
+                      onChange={(nextValue) => onToggleConfig(config, nextValue)}
+                    />
+                    <button
+                      type="button"
+                      className="rounded-full p-1 text-slate-500 hover:text-red-600 hover:bg-red-50 transition"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        handleDelete(config)
+                      }}
+                      aria-label="Xóa cấu hình"
+                    >
+                      <LuTrash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-sm font-semibold text-slate-900">{config.name}</p>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="password"
+                        readOnly
+                        value={hasToken ? "********" : ""}
+                        placeholder={hasToken ? "" : "Chưa có token"}
+                        className="flex-1 rounded-df border border-line px-3 py-2 text-sm outline-none bg-white cursor-pointer"
+                      />
+                      <button
+                        type="button"
+                        className="rounded-md border border-line px-2 py-1 text-xs font-medium text-slate-600 hover:border-primary hover:text-primary transition"
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          handleCopyToken(config)
+                        }}
+                        disabled={!hasToken}
+                      >
+                        <span className="flex items-center gap-1">
+                          <LuCopy className="h-3.5 w-3.5" />
+                          Sao chép
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )
+            })}
             <button
               type="button"
               className="rounded-md border-2 border-dashed border-line text-[0.775rem] font-semibold text-slate-600 hover:border-primary hover:text-primary transition h-40 flex flex-col items-center justify-center text-center"
@@ -263,18 +328,6 @@ export default function IntegrationConfigPanel({
               value={formValues.name}
               onChange={(event) => updateFormValues({ name: event.target.value })}
               placeholder={integration.name}
-              className="w-full rounded-df border border-line px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-medium uppercase tracking-wide text-slate-500">
-              Token *
-            </label>
-            <input
-              value={formValues.token}
-              onChange={(event) => updateFormValues({ token: event.target.value })}
-              placeholder="Nhập token từ nhà cung cấp"
               className="w-full rounded-df border border-line px-3 py-2 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
           </div>

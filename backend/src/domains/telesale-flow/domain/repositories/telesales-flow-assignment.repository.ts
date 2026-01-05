@@ -125,6 +125,12 @@ export class TelesalesFlowAssignmentRepository
     });
   }
 
+  async findByProviderId(providerId: string): Promise<TelesalesFlowAssignmentEntity | null> {
+    return this.repository.findOne({
+      where: { channels: { channel: { providerId } } },
+    });
+  }
+
   async getUserGroupIdsForMarketing(
     userId: string,
   ): Promise<{

@@ -2,10 +2,9 @@ import { PhoneNumberVariants } from "src/common/helper/handle-phone-number.helpe
 
 export interface DetermineCustomerDto {
   phones?: PhoneNumberVariants | null;
-  flowId?: string;
-  // Facebook page 
-  pageId?: string | null;
+  flowId?: string | null;
+  providerId?: string | null;
   conversationId?: string | null;
-  channelId?: string | null; 
+  channelId?: string | null;
 }
 

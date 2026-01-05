@@ -48,7 +48,6 @@ export class PrepareTelesalesTaskDataUseCase {
     const channelId = dto.metadata?.channelId || undefined;
     const psid = dto.metadata?.psid || undefined;
     // const providerId = dto.metadata?.providerId || undefined;
-    const pageId = (dto.metadata as any)?.pageId || undefined;
 
     // ============================================
     // 2. TÌM VÀ VALIDATE CUSTOMER
@@ -58,7 +57,6 @@ export class PrepareTelesalesTaskDataUseCase {
     const { customer, hasDeliveredOrder } =
       await this.determineCustomer.execute({
         phones: allPhones,
-        pageId,
         conversationId,
         channelId,
       });
@@ -173,7 +171,6 @@ export class PrepareTelesalesTaskDataUseCase {
       conversationId,
       channelId,
       psid,
-      pageId,
       customer,
       isOldCustomer: hasDeliveredOrder,
       existingTask: null,

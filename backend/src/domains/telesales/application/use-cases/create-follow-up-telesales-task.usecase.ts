@@ -32,15 +32,14 @@ export class CreateFollowUpTelesalesTaskUseCase {
     if (!sourceTask.flowId) {
       throw new Error("Cannot create follow-up task without flowId");
     }
-    
+
     // ============================================
     // 1. CHUẨN BỊ DỮ LIỆU TỪ SOURCE TASK
     // ============================================
     // Extract phones và metadata từ source task
     const phones = sourceTask.phones || [];
     const metadata = sourceTask.metadata || {};
-    const { conversationId, channelId } = metadata;
-    const pageId = (metadata as any)?.pageId || channelId || undefined;
+    const { conversationId, channelId, providerId } = metadata;
 
     // ============================================
     // 2. CHECK LẠI CUSTOMER THỰC TẾ
@@ -49,9 +48,9 @@ export class CreateFollowUpTelesalesTaskUseCase {
     const { customer, hasDeliveredOrder } =
       await this.determineCustomerUseCase.execute({
         phones,
-        pageId,
-        conversationId: conversationId || undefined,
-        channelId: channelId || undefined,
+        providerId: providerId,
+        conversationId: conversationId,
+        channelId: channelId,
       });
 
     // Check lại isExistingCustomer và isOldCustomer dựa trên customer thực tế

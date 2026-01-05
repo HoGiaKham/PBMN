@@ -1,26 +1,30 @@
-import { Injectable, Inject } from "@nestjs/common";
-import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IIntegrationConfigRepository } from "../../domain/repositories/integration-config.repository.interface";
-import { UpdateIntegrationConfigDto } from "../dto/update-integration-config.dto";
-import { IntegrationConfigEntity } from "../../domain/entities/integration-config.entity";
+import { Inject, Injectable } from "@nestjs/common";
+import { ShippingProviderFactory } from "src/application/shipping";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import { IntegrationProvider } from "src/shared/enums/integration.enums";
+import { ShippingProvider } from "src/shared/enums/order.enums";
+import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
+import { IntegrationConfigEntity } from "../../domain/entities/integration-config.entity";
+import { IIntegrationConfigRepository } from "../../domain/repositories/integration-config.repository.interface";
 import {
-  IntegrationConfigData,
   GHNConfig,
   GHTKConfig,
-  ViettelPostConfig,
-  SPXConfig,
+  IntegrationConfigData,
   MISAConfig,
+  SPXConfig,
+  ViettelPostConfig,
 } from "../../domain/types/integration-config.types";
+import { UpdateIntegrationConfigDto } from "../dto/update-integration-config.dto";
 
 @Injectable()
 export class UpdateIntegrationConfigUseCase {
   constructor(
+    @Inject(ShippingProviderFactory)
+    private readonly shippingFactory: ShippingProviderFactory,
     @Inject(IntegrationConfigRepositoryToken)
     private readonly repository: IIntegrationConfigRepository,
     private readonly cacheService: CacheService,
-  ) {}
+  ) { }
 
   async execute(
     id: string,
@@ -45,9 +49,10 @@ export class UpdateIntegrationConfigUseCase {
       updateData.priority = dto.priority;
     }
     if (dto.config) {
-      updateData.config = this.validateAndCastConfig(existing.provider, {
+      updateData.config = await this.validateAndCastConfig(existing.provider, {
         ...existing.config,
         ...dto.config,
+        token: dto.config.token || existing.config.token,
       });
     }
 
@@ -70,14 +75,10 @@ export class UpdateIntegrationConfigUseCase {
   /**
    * Validate và cast config object theo provider type
    */
-  private validateAndCastConfig(
+  private async validateAndCastConfig(
     provider: IntegrationProvider,
     config: Record<string, any>,
-  ): IntegrationConfigData {
-    // Ensure token exists
-    if (!config.token || typeof config.token !== "string") {
-      throw new Error("Token is required in config");
-    }
+  ): Promise<IntegrationConfigData> {
 
     switch (provider) {
       case IntegrationProvider.GHN: {
@@ -94,9 +95,42 @@ export class UpdateIntegrationConfigUseCase {
         return ghtkConfig;
       }
       case IntegrationProvider.VIETTEL_POST: {
+        if (!config.username || typeof config.username !== "string") {
+          return {
+            token: config.token,
+          };
+        }
+
+        if (!config.password || typeof config.password !== "string") {
+          return {
+            token: config.token,
+          };
+        }
+
+        const shippingProvider = this.shippingFactory.getProviderByEnum(
+          ShippingProvider.VIETTEL_POST,
+        );
+        console.log(!shippingProvider, 'shippingProvider')
+        console.log(!shippingProvider?.validateShipment, 'shippingProvider.validateShipment')
+        console.log(!shippingProvider?.updateShipment, 'shippingProvider.createShipment')
+
+        if (!shippingProvider || !shippingProvider.validateShipment) {
+          throw new Error(`Shipping provider ${ShippingProvider.VIETTEL_POST} is not available`);
+        }
+
+        const validateShipmentResult = await shippingProvider.validateShipment({
+          username: config.username,
+          password: config.password,
+        });
+
+        if (!validateShipmentResult.token || typeof validateShipmentResult.token !== "string") {
+          throw new Error("Token is required in config");
+        }
+
         const vtpConfig: ViettelPostConfig = {
-          token: config.token,
+          token: validateShipmentResult.token as any,
         };
+
         return vtpConfig;
       }
       case IntegrationProvider.SPX: {

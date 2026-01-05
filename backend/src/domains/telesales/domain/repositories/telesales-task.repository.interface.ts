@@ -4,8 +4,8 @@ export interface ITelesalesTaskRepository {
   findAll(params: {
     phone?: string;
     customerName?: string;
-    status?: string;
-    statusId?: string;
+    // status?: string;
+    // statusId?: string;
     statusIds?: string[];
     assignedUserId?: string;
     adsUserId?: string;

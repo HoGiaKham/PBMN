@@ -50,15 +50,15 @@ export class UpdateTelesalesTaskByOrderUseCase {
           throw new Error(`Order ${orderId} not found`);
         }
 
-        if (order.orderStatus === OrderStatus.DELIVERED) {
-          return {
-            success: false,
-            message: `Order ${orderId} is already delivered`,
-            data: {
-              orderId,
-            },
-          };
-        }
+        // if (order.orderStatus === OrderStatus.DELIVERED) {
+        //   return {
+        //     success: false,
+        //     message: `Order ${orderId} is already delivered`,
+        //     data: {
+        //       orderId,
+        //     },
+        //   };
+        // }
 
         // 2. Tìm task theo orderId
         const task = await taskRepo.findOne({
