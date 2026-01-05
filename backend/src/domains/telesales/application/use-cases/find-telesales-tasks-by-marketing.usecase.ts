@@ -51,8 +51,6 @@ export class FindTelesalesTasksByMarketingUseCase {
     const result = await this.taskRepository.findAll({
       phone: dto.phone,
       customerName: dto.customerName,
-      status: dto.status,
-      statusId: dto.statusId,
       statusIds: dto.statusIds,
       assignedUserId: dto.assignedUserId,
       adsUserId: dto.adsUserId, // Nếu có filter từ DTO, sẽ được áp dụng thêm

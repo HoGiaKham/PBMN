@@ -54,8 +54,8 @@ export class FindTelesalesTasksUseCase {
     const result = await this.taskRepository.findAll({
       phone: dto.phone,
       customerName: dto.customerName,
-      status: dto.status,
-      statusId: dto.statusId,
+      // status: dto.status,
+      // statusId: dto.statusId,
       statusIds: dto.statusIds,
       assignedUserId: dto.assignedUserId,
       adsUserId: dto.adsUserId,

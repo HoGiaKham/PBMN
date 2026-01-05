@@ -165,7 +165,7 @@ function ColumnCustomer({
       </div>
 
       <div className="absolute bottom-1 left-1 flex items-center justify-center">
-        {(!disabled ) && (
+        {(!disabled) && (
           <button
             type="button"
             onClick={(e) => {
@@ -257,13 +257,9 @@ function ColumnCustomer({
           <div className="flex items-center gap-1 flex-1 min-w-0">
             <button
               type="button"
-              onClick={disabled ? undefined : handleCopyPhone}
-              disabled={disabled}
-              className={disabled
-                ? "text-[0.75rem] text-gray-500 font-semibold truncate cursor-not-allowed"
-                : "text-[0.75rem] text-blue-700 font-semibold hover:text-blue-800 transition-colors truncate cursor-pointer"
-              }
-              title={disabled ? "Task đã bị khóa" : "Click để copy số điện thoại"}
+              onClick={handleCopyPhone}
+              className="text-[0.75rem] text-blue-700 font-semibold hover:text-blue-800 transition-colors truncate cursor-pointer"
+              title="Click để copy số điện thoại"
             >
               {task.phone || "-"}
             </button>

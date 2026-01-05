@@ -200,7 +200,6 @@ export interface SearchTelesalesTaskDto {
   limit?: number
   phone?: string
   customerName?: string
-  statusId?: string // Single status ID (for backward compatibility)
   statusIds?: string[] // Array of status IDs for filtering multiple statuses
   assignedUserId?: string
   adsUserId?: string

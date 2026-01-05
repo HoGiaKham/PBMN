@@ -29,14 +29,6 @@ export class FindTelesalesTasksDto extends PaginatedQuery {
   customerName?: string; // Search theo tên khách hàng
 
   @IsOptional()
-  @IsString()
-  status?: string; // Search theo trạng thái (code hoặc statusId)
-
-  @IsOptional()
-  @IsUUID7()
-  statusId?: string; // Search theo statusId (single)
-
-  @IsOptional()
   @Transform(({ value }) => {
     if (!value) return undefined;
     // case 1: ?statusIds=id1&statusIds=id2 → Nest sẽ đưa vào array sẵn
