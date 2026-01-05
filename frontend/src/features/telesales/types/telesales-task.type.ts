@@ -81,6 +81,7 @@ export interface TelesalesTask extends IdentifiableEntity, TimestampedEntity {
   schedulerMetadata?: ScheduledActionMetadata[] | null
   orderId?: string | null
   order?: TelesalesTaskOrder | null
+  orderCreatedAt?: string | null
 }
 
 /**

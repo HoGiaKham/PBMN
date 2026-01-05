@@ -1,5 +1,7 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { ValidateShipmentPayload } from "src/application/shipping/ports/payloads/validate-shipment.payload";
+import { ValidateShipmentResult } from "src/application/shipping/ports/results/validate-shipment.result";
 import {
   CalculateFeePayload,
   CancelResult,
@@ -21,8 +23,9 @@ import { CalculateFeeUseCase } from "./use-cases/calculate-fee.usecase";
 import { CancelOrderUseCase } from "./use-cases/cancel-order.usecase";
 import { CreateOrderUseCase } from "./use-cases/create-order.usecase";
 import { GetConfigUseCase } from "./use-cases/get-config.usecase";
-import { TrackingUseCase } from "./use-cases/tracking.usecase";
 import { PrintLabelUseCase } from "./use-cases/print-label.usecase";
+import { TrackingUseCase } from "./use-cases/tracking.usecase";
+import { ValidateShipmentUseCase } from "./use-cases/validate-shipment.usecase";
 
 @Injectable()
 export class ViettelPostShippingProvider implements ShippingProviderPort {
@@ -35,6 +38,7 @@ export class ViettelPostShippingProvider implements ShippingProviderPort {
     private readonly calculateFeeUC: CalculateFeeUseCase,
     private readonly getConfigUC: GetConfigUseCase,
     private readonly printLabelUC: PrintLabelUseCase,
+    private readonly validateShipmentUC: ValidateShipmentUseCase,
     @Inject(ConfigService)
     private readonly configService: ConfigService,
   ) {}
@@ -90,5 +94,9 @@ export class ViettelPostShippingProvider implements ShippingProviderPort {
 
   async printLabel(payload: PrintLabelPayload): Promise<PrintLabelResult> {
     return this.printLabelUC.execute(payload);
+  }
+  
+  async validateShipment(payload: ValidateShipmentPayload): Promise<ValidateShipmentResult> {
+    return this.validateShipmentUC.execute(payload);
   }
 }

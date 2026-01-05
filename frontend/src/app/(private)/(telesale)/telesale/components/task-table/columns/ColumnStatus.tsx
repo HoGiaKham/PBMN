@@ -1,6 +1,7 @@
 import { showToast } from "@/components/common/ToastMessage"
 import { revertToPreviousStatus } from "@/features/telesales/services/telesales-task.service"
 import type { TelesalesTask } from "@/features/telesales/types"
+import { formatDate } from "@/lib/server"
 import clsx from "clsx"
 import React, { useCallback, useState } from "react"
 import { IoMdArrowBack } from "react-icons/io"
@@ -44,7 +45,7 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }
 
   return (
     <td className="px-2 py-2 border-b border-line align-top relative">
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <span
           className={clsx(
             "font-semibold text-[0.825rem] flex items-center gap-1.5",
@@ -96,6 +97,11 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }
             <IoMdArrowBack />
             {isReverting ? "Đang xử lý..." : "Quay lại"}
           </button>
+        )}
+        {task.orderCreatedAt && (
+          <span className="text-[0.7rem] font-semibold text-slate-700">
+            {formatDate(task.orderCreatedAt)}
+          </span>
         )}
       </div>
       <div className="flex absolute top-1 right-1 gap-1 z-10">

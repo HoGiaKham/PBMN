@@ -20,6 +20,7 @@ export interface GHNConfig extends BaseIntegrationConfig {
  * - partnerCode: Mã đối tác (client source)
  */
 export interface GHTKConfig extends BaseIntegrationConfig {
+  readonly _brand?: "GHTK";
   partnerCode?: string; // Client Source / Partner Code
 }
 

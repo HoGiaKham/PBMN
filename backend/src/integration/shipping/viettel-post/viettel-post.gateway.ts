@@ -8,6 +8,7 @@ import {
   UpdateShipmentPayload,
   GetConfigPayload,
 } from "src/application/shipping/ports/shipping-provider.port";
+import { ValidateShipmentPayload } from "src/application/shipping/ports/payloads/validate-shipment.payload";
 
 /**
  * Gateway cho ViettelPost
@@ -65,5 +66,9 @@ export class ViettelPostGateway {
       return { message: "ViettelPost không cần cấu hình thêm" };
     }
     return providerPort.getConfig(payload);
+  }
+  
+  async validateShipment(payload: ValidateShipmentPayload) {
+    return this.provider.validateShipment(payload);
   }
 }
