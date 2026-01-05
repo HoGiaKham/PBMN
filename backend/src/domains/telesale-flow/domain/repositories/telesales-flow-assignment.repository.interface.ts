@@ -7,16 +7,21 @@ import { TelesalesFlowAssignmentProductEntity } from "../entities/telesales-flow
 export interface ITelesalesFlowAssignmentRepository {
   findAll(): Promise<TelesalesFlowAssignmentEntity[]>;
   findById(id: string): Promise<TelesalesFlowAssignmentEntity | null>;
+
   create(
     data: Partial<TelesalesFlowAssignmentEntity>,
   ): Promise<TelesalesFlowAssignmentEntity>;
+
   update(
     id: string,
     data: Partial<TelesalesFlowAssignmentEntity>,
   ): Promise<TelesalesFlowAssignmentEntity>;
+
   delete(id: string): Promise<void>;
 
   findByChannelId(channelId: string): Promise<TelesalesFlowAssignmentEntity | null>;
+
+  findByProviderId(providerId: string): Promise<TelesalesFlowAssignmentEntity | null>;
   
   /**
    * Lấy danh sách groupIds và adsUserIds cho marketing mode

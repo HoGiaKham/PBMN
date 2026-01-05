@@ -28,12 +28,15 @@ export class DetermineCustomerUseCase {
     customer: CustomerEntity | null;
     hasDeliveredOrder: boolean;
   }> {
-    const { phones, conversationId, channelId } = dto;
+    const { phones, conversationId, channelId, providerId } = dto;
 
-    let flowId: string | undefined = dto.flowId;
+    let flowId = dto.flowId;
 
     if (channelId && !flowId) {
       const flow = await this.telesalesFlowRepository.findByChannelId(channelId);
+      flowId = flow?.id;
+    } else if (providerId && !flowId) {
+      const flow = await this.telesalesFlowRepository.findByProviderId(providerId);
       flowId = flow?.id;
     }
 
