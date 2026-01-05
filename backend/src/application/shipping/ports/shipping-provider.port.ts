@@ -6,23 +6,25 @@ export * from "./results";
 
 // Import types for interface
 import type {
-  CreateShipmentPayload,
-  GetTrackingStatusPayload,
-  CancelShipmentPayload,
   CalculateFeePayload,
-  UpdateShipmentPayload,
+  CancelShipmentPayload,
+  CreateShipmentPayload,
   GetConfigPayload,
+  GetTrackingStatusPayload,
   PrintLabelPayload,
+  UpdateShipmentPayload,
 } from "./payloads";
+import { ValidateShipmentPayload } from "./payloads/validate-shipment.payload";
 import type {
+  CancelResult,
+  ConfigResult,
+  FeeResult,
+  PrintLabelResult,
   ShipmentResult,
   TrackingResult,
-  CancelResult,
-  FeeResult,
   UpdateShipmentResult,
-  ConfigResult,
-  PrintLabelResult,
 } from "./results";
+import { ValidateShipmentResult } from "./results/validate-shipment.result";
 
 export interface ShippingProviderPort {
   /** Mã định danh của hãng vận chuyển: 'ghtk', 'ghn', 'vtp'... */
@@ -35,9 +37,7 @@ export interface ShippingProviderPort {
   cancelShipment(payload: CancelShipmentPayload): Promise<CancelResult>;
 
   /** Cập nhật vận đơn - configId được truyền trong payload */
-  updateShipment?(
-    payload: UpdateShipmentPayload,
-  ): Promise<UpdateShipmentResult>;
+  updateShipment?(payload: UpdateShipmentPayload): Promise<UpdateShipmentResult>;
 
   /** Lấy trạng thái vận đơn - configId được truyền trong payload */
   getTrackingStatus(payload: GetTrackingStatusPayload): Promise<TrackingResult>;
@@ -50,4 +50,7 @@ export interface ShippingProviderPort {
 
   /** In mã vận đơn - configId được truyền trong payload */
   printLabel(payload: PrintLabelPayload): Promise<PrintLabelResult>;
+
+  /** Validate shipment - configId được truyền trong payload */
+  validateShipment?(payload: ValidateShipmentPayload): Promise<ValidateShipmentResult>;
 }

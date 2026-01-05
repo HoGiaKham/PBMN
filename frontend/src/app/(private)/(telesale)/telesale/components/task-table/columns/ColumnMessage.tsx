@@ -15,7 +15,7 @@ function ColumnMessage({ task }: ColumnMessageProps) {
         <textarea
           readOnly
           value={customerMessage}
-          className="custom-scrollbar w-full text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded px-2 py-1.5 resize-none focus:outline-none"
+          className="custom-scrollbar w-full text-xs text-slate-700 bg-slate-50 border border-slate-200 rounded px-2 py-1.5 resize-none focus:outline-none custom-scrollbar"
           rows={2}
         />
       ) : (

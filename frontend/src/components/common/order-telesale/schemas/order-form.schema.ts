@@ -87,7 +87,6 @@ export const orderFormSchema = z.object({
   // Payment (cho phép nhận string số rồi ép về number)
   discount: z.coerce.number().min(0, "Giảm giá không được âm").default(0),
   shippingFee: z.coerce.number().min(0, "Phí vận chuyển không được âm").default(0),
-  freeShipping: z.boolean().default(false),
   paymentMethod: z.enum(paymentMethodValues).default(PaymentMethod.COD),
 
   // Shipping Provider (optional - chỉ dùng khi có shipment)
@@ -114,11 +113,15 @@ export const orderFormSchema = z.object({
   pickProviderWardId: z.string().optional().default(""),
 
   // Notes
-  notes: z.string().default(""),
   customerNote: z.string().default(""),
+  // Internal notes text (string) - sẽ convert thành internalNotes array khi submit
+  internalNotesText: z.string().default(""),
 
   // Assigned User
   assignedUserId: z.string().nullable().optional(),
+
+  // Is Urgent
+  isUrgent: z.boolean().default(false),
 })
 
 export type OrderFormSchema = z.infer<typeof orderFormSchema>

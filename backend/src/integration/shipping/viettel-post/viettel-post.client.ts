@@ -21,11 +21,11 @@ export class ViettelPostClient {
     this.baseUrl = baseUrl;
   }
 
-  async post(url: string, data: any, token: string) {
+  async post(url: string, data: any, token?: string) {
     const res = await firstValueFrom(
       this.http.post(`${this.baseUrl}${url}`, data, {
         headers: {
-          Token: token,
+          ...(token ? { Token: token } : {}),
           "Content-Type": "application/json",
         },
       }),

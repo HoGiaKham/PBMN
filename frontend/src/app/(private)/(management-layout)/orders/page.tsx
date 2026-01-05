@@ -5,6 +5,7 @@ import { LabelLinksPanel } from "@/app/(private)/(management-layout)/orders/comp
 import OrderFilter from "@/app/(private)/(management-layout)/orders/components/OrderFilter"
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
+import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
@@ -19,15 +20,16 @@ import {
   getOrderStatistics,
   type GetOrderStatisticsParams,
   type Order,
-  type OrderStatisticsItem,
   type PrintShipmentLabelDto
 } from "@/features/orders"
+import { updateTelesalesTaskByOrder } from "@/features/telesales/services/telesales-task.service"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { ORDERS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
 import {
   ORDER_STATUS_CONFIG,
+  OrderStatus,
   SHIPMENT_STATUS_CONFIG,
   ShipmentStatus,
   SHIPPING_PROVIDER_COLORS,
@@ -41,15 +43,14 @@ import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { ImPrinter } from "react-icons/im"
 import {
   LuColumns3 as Columns3,
-  LuHistory,
   LuLoader,
-  LuTruck,
-  LuRotateCcw as RotateCcw,
-  LuTrash2 as Trash2
+  LuPackage,
+  LuRotateCcw as RotateCcw
 } from "react-icons/lu"
+import { TbClipboardCheck, TbHistory, TbTruckDelivery } from "react-icons/tb"
 import OrderHistoryModal from "./components/OrderHistoryModal"
 import OrderShippingModal from "./components/OrderShippingModal"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import UpdateOrderShippingModal from "./components/UpdateOrderShippingModal"
 
 // StatusDropdownCell Component - Simple display only
 interface StatusDropdownCellProps {
@@ -103,6 +104,14 @@ export default function OrdersPage() {
   const [orderNumber, setOrderNumber] = useState<number | null>(null)
   const [shippingConfigs, setShippingConfigs] = useState<IntegrationConfig[]>([])
   const [shippingConfigsLoading, setShippingConfigsLoading] = useState(false)
+
+  // Update shipping modal state
+  const [isUpdateShippingModalOpen, setIsUpdateShippingModalOpen] = useState(false)
+  const [updateShippingOrderId, setUpdateShippingOrderId] = useState<string | null>(null)
+  const [updateShippingOrderNumber, setUpdateShippingOrderNumber] = useState<number | null>(null)
+  const [updateShippingOrder, setUpdateShippingOrder] = useState<Order | null>(null)
+  const [updateShippingConfigs, setUpdateShippingConfigs] = useState<IntegrationConfig[]>([])
+  const [updateShippingConfigsLoading, setUpdateShippingConfigsLoading] = useState(false)
 
   // History modal state
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false)
@@ -214,6 +223,31 @@ export default function OrdersPage() {
     [refetch],
   )
 
+  const handleUpdateTelesalesByOrder = useCallback(
+    async (order: Order) => {
+      if (!confirm(`Bạn có chắc chắn muốn cập nhật tác nghiệp cho đơn hàng #${order.orderNumber}?`)) {
+        return
+      }
+
+      try {
+        const result = await updateTelesalesTaskByOrder(order.id)
+        showToast({
+          status: "success",
+          title: "Cập nhật thành công",
+          content: `Đã cập nhật tác nghiệp cho đơn hàng #${order.orderNumber}`,
+        })
+        refetch()
+      } catch (e: any) {
+        showToast({
+          status: "failed",
+          title: "Cập nhật thất bại",
+          content: e?.message || "Không thể cập nhật tác nghiệp",
+        })
+      }
+    },
+    [refetch],
+  )
+
   const handleChangePage = (newPage: number) => {
     setPage(newPage)
   }
@@ -305,6 +339,32 @@ export default function OrdersPage() {
   const closeHistoryModal = useCallback(() => {
     setIsHistoryModalOpen(false)
     setHistoryOrderId(null)
+  }, [])
+
+  const openUpdateShippingModal = useCallback(async (order: Order) => {
+    setUpdateShippingOrderId(order.id)
+    setUpdateShippingOrderNumber(order.orderNumber)
+    setUpdateShippingOrder(order)
+    setIsUpdateShippingModalOpen(true)
+    setUpdateShippingConfigsLoading(true)
+    try {
+      const data = await getIntegrationConfigs({ type: IntegrationType.SHIPPING })
+      setUpdateShippingConfigs(data.filter((item) => item.isActive))
+    } catch (error) {
+      console.error("Failed to load integration configs", error)
+      showToast({
+        status: "failed",
+        title: "Không thể tải danh sách cấu hình vận chuyển",
+      })
+    } finally {
+      setUpdateShippingConfigsLoading(false)
+    }
+  }, [])
+
+  const closeUpdateShippingModal = useCallback(() => {
+    setIsUpdateShippingModalOpen(false)
+    setUpdateShippingOrderId(null)
+    setUpdateShippingOrder(null)
   }, [])
 
   const handleSubmitShipment = useCallback(async () => {
@@ -439,6 +499,8 @@ export default function OrdersPage() {
           onChangePage={handleChangePage}
           onShip={openShippingModal}
           onViewHistory={openHistoryModal}
+          onUpdateTelesales={handleUpdateTelesalesByOrder}
+          onUpdateShipping={openUpdateShippingModal}
           selectedOrders={selectedOrders}
           onToggleSelect={toggleSelectOrder}
           onToggleSelectAll={toggleSelectAll}
@@ -459,6 +521,17 @@ export default function OrdersPage() {
         open={isHistoryModalOpen}
         orderId={historyOrderId}
         onClose={closeHistoryModal}
+      />
+
+      <UpdateOrderShippingModal
+        open={isUpdateShippingModalOpen}
+        orderId={updateShippingOrderId}
+        orderNumber={updateShippingOrderNumber}
+        order={updateShippingOrder}
+        configs={updateShippingConfigs}
+        loadingConfigs={updateShippingConfigsLoading}
+        onClose={closeUpdateShippingModal}
+        onSuccess={handleSubmitShipment}
       />
 
       {/* Label Links Panel - Fixed bottom right, luôn hiển thị */}
@@ -520,6 +593,8 @@ interface OrderTableProps {
   onDelete: (order: Order) => void
   onShip: (order: Order) => void
   onViewHistory: (order: Order) => void
+  onUpdateTelesales: (order: Order) => void
+  onUpdateShipping: (order: Order) => void
   setLimit: (limit: number) => void
   onChangePage: (page: number) => void
   selectedOrders: Set<string>
@@ -536,6 +611,8 @@ const OrderTable = React.memo(function OrderTable({
   onDelete,
   onShip,
   onViewHistory,
+  onUpdateTelesales,
+  onUpdateShipping,
   setLimit,
   onChangePage,
   selectedOrders,
@@ -568,24 +645,24 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "action",
         label: "Hành động",
-        className: "w-[120px] min-w-[120px] max-w-[120px] whitespace-nowrap text-center",
+        className: "text-center",
         render: (_: any, row) => (
-          <div className="justify-center flex items-center gap-1">
-            {/* Tạm thời bỏ nút edit - không dùng */}
-            {/* <SingleIconButton
-              tabIndex={-1}
-              onClick={() => onUpdate(row)}
-              title="Chỉnh sửa"
-              variant="primary"
-              icon={<PencilLine size={14} />}
-            /> */}
+          <div className="w-[120px] min-w-[120px] max-w-[120px] justify-center flex items-center gap-1">
 
             <SingleIconButton
               tabIndex={-1}
               onClick={() => onViewHistory(row)}
               title="Xem lịch sử"
               variant="primary"
-              icon={<LuHistory size={14} />}
+              icon={<TbHistory size={15} />}
+            />
+
+            <SingleIconButton
+              tabIndex={-1}
+              onClick={() => onUpdateTelesales(row)}
+              title="Cập nhật telesales"
+              variant="primary"
+              icon={<TbClipboardCheck size={16} />}
             />
 
             <SingleIconButton
@@ -593,16 +670,16 @@ const OrderTable = React.memo(function OrderTable({
               onClick={() => onShip(row)}
               title="Gửi vận đơn"
               variant="primary"
-              icon={<LuTruck size={14} />}
+              icon={<TbTruckDelivery size={16} />}
             />
 
-            <SingleIconButton
+            {/* <SingleIconButton
               tabIndex={-1}
               onClick={() => onDelete(row)}
               title="Xoá"
               variant="danger"
               icon={<Trash2 size={14} />}
-            />
+            /> */}
           </div>
         ),
       },
@@ -624,23 +701,38 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "trackingNumber",
         label: "Mã vận đơn",
-        className: "w-[150px] min-w-[150px] max-w-[150px]",
+        className: "w-[180px] min-w-[180px] max-w-[180px]",
         render: (_: any, row: Order) => {
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment
-          if (!shipment?.trackingNumber) {
-            return <div className="text-slate-400 text-[0.72rem]">-</div>
-          }
+
           return (
-            <div className="flex flex-col gap-1">
-              <div className="text-[0.72rem] tracking-normal truncate">{shipment.trackingNumber}</div>
-              {/* Text trạng thái in vận đơn */}
-              {shipment.printedAt ? (
-                <div className="text-[0.65rem] text-green-700">
-                  Đã in lúc {formatDate(shipment.printedAt, "HH:mm dd/MM/yyyy")}
+            <div className="flex justify-between gap-3 items-center">
+              <div className="">
+                {shipment && (
+                  <>
+                    <div className="text-[0.725rem] font-semibold tracking-normal truncate leading-6">{shipment.trackingNumber}</div>
+
+                    {shipment.printedAt ? (
+                      <div className="text-[0.65rem] text-green-700">
+                        Đã in lúc {formatDate(shipment.printedAt, "HH:mm dd/MM/yyyy")}
+                      </div>
+                    ) : (
+                      <div className="text-[0.65rem] text-amber-700">Chưa in vận đơn</div>
+                    )}
+                  </>
+                )}
+              </div>
+              {shipment && (
+                <div className="min-w-max">
+                  <SingleIconButton
+                    tabIndex={-1}
+                    onClick={() => onUpdateShipping(row)}
+                    title="Cập nhật vận chuyển"
+                    variant="primary"
+                    icon={<LuPackage size={14} />}
+                  />
                 </div>
-              ) : (
-                <div className="text-[0.65rem] text-amber-700">Chưa in vận đơn</div>
               )}
             </div>
           )
@@ -752,8 +844,16 @@ const OrderTable = React.memo(function OrderTable({
         ),
       },
     ],
-    [onDelete, onShip, onViewHistory, selectedOrders, onToggleSelect, allSelected, onToggleSelectAll],
+    [onDelete, onShip, onViewHistory, onUpdateTelesales, onUpdateShipping, selectedOrders, onToggleSelect, allSelected, onToggleSelectAll],
   )
+
+  // Function để style row: background vàng nhẹ nếu đơn urgent và confirmed
+  const getRowClassName = useCallback((row: Order) => {
+    if (row.isUrgent && row.orderStatus === OrderStatus.CONFIRMED) {
+      return "!bg-yellow-100 hover:!bg-yellow-200"
+    }
+    return ""
+  }, [])
 
   return (
     <DataTable
@@ -766,6 +866,7 @@ const OrderTable = React.memo(function OrderTable({
       onPageChange={onChangePage}
       setLimit={setLimit}
       size="compact"
+      getRowClassName={getRowClassName}
     />
   )
 })

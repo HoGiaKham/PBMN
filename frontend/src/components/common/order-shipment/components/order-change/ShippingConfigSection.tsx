@@ -169,6 +169,41 @@ const ShippingConfigSection = memo(() => {
           {errors.configId && <p className="mt-2 text-xs text-red-600">{errors.configId.message}</p>}
         </div>
 
+        {/* COD Amount Fields - Chung cho tất cả providers */}
+        <div className="grid grid-cols-2 gap-3">
+          {/* COD Amount */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-600">Số tiền COD</label>
+            <input
+              type="number"
+              value={watch("codAmount") || 0}
+              onChange={(e) => setValue("codAmount", Number(e.target.value) || 0)}
+              placeholder="0"
+              className="input-normal"
+              min="0"
+            />
+            {errors.codAmount && (
+              <p className="text-xs text-red-600">{errors.codAmount.message}</p>
+            )}
+          </div>
+
+          {/* COD Failed Amount */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-600">Số tiền COD thất bại</label>
+            <input
+              type="number"
+              value={watch("codFailedAmount") || 50000}
+              onChange={(e) => setValue("codFailedAmount", Number(e.target.value) || 50000)}
+              placeholder="50000"
+              className="input-normal"
+              min="0"
+            />
+            {errors.codFailedAmount && (
+              <p className="text-xs text-red-600">{errors.codFailedAmount.message}</p>
+            )}
+          </div>
+        </div>
+
         {/* Provider-specific Configuration - chỉ hiển thị khi không phải INTERNAL */}
         {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHN && <GHNConfigSection />}
         {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHTK && <GHTKConfigSection />}

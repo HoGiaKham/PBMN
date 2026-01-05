@@ -1,6 +1,7 @@
 "use client"
 
 import TimeFilter from "@/components/common/TimeFilter"
+import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
@@ -8,13 +9,13 @@ import type { UserInGroup } from "@/features/telesales/types"
 import { useTaskStatisticsQuery } from "@/hooks/queries/useTelesalesDataQuery"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import clsx from "clsx"
-import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import React, { useCallback, useEffect, useRef, useState } from "react"
-import { LuFilter, LuSearch, LuRotateCcw as RotateCcw, LuRefreshCw } from "react-icons/lu"
+import { LuFilter, LuSearch } from "react-icons/lu"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 
-import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
+import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
+import { useAllUsersQuery, type User } from "@/features/user"
 
 export interface AdvancedSearchFilters {
   phone?: string
@@ -41,8 +42,6 @@ export interface AdvancedSearchFilters {
 interface TelesaleHeaderSearchProps {
   filters: AdvancedSearchFilters
   onFiltersChange: (filters: AdvancedSearchFilters) => void
-  loading?: boolean
-  onRefresh?: () => void // Clear filters and reload
   onReloadData?: () => void // Reload data from page 1 without clearing filters
 }
 
@@ -50,12 +49,12 @@ interface TelesaleHeaderSearchProps {
 function HeaderSearchContent({
   filters,
   onFiltersChange,
-  loading = false,
-  onRefresh,
   onReloadData,
 }: TelesaleHeaderSearchProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const { data: statistics } = useTaskStatisticsQuery()
+  const { data: users } = useAllUsersQuery({})
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -292,11 +291,6 @@ function HeaderSearchContent({
     return filteredUserOptions.find((u) => u.userId === localFilters.assignedUserId) || null
   }, [filteredUserOptions, localFilters.assignedUserId])
 
-  const selectedAdsUser = React.useMemo(() => {
-    if (!localFilters.adsUserId) return null
-    return userOptions.find((u) => u.userId === localFilters.adsUserId) || null
-  }, [userOptions, localFilters.adsUserId])
-
   // Handle click outside to close dropdown
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -377,7 +371,10 @@ function HeaderSearchContent({
 
           {/* Main Search Input */}
           <div className="relative flex items-center border border-line rounded-sm pl-2 pr-2 h-[32px] bg-white transition-all duration-300 w-[400px]">
-            <LuSearch className="w-4 h-4 mr-1.5 text-slate-500 shrink-0" />
+            <LuSearch
+              className="w-4 h-4 mr-1.5 text-slate-500 shrink-0 cursor-pointer"
+              onClick={onReloadData}
+            />
             <input
               type="text"
               value={localSearchText}
@@ -391,37 +388,15 @@ function HeaderSearchContent({
               placeholder="Tìm kiếm theo số điện thoại, tên khách hàng..."
               className="flex-1 border-none outline-none bg-transparent font-medium placeholder:font-semibold text-[0.775rem]"
             />
-            {onReloadData && (
-              <button
-                type="button"
-                onClick={onReloadData}
-                disabled={loading}
-                className="ml-1.5 outline-none h-5 w-5 flex items-center justify-center rounded-sm hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
-                title="Tải lại dữ liệu"
-              >
-                <LuRefreshCw
-                  size={14}
-                  className={loading ? "animate-spin text-gray-400" : "text-gray-600"}
-                />
-              </button>
-            )}
           </div>
 
-          {/* Refresh Button - Clear filters and reload */}
-          {onRefresh && (
-            <button
-              type="button"
-              onClick={onRefresh}
-              disabled={loading}
-              className="outline-none h-[32px] w-[32px] flex items-center justify-center rounded-sm border border-line bg-white hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              title="Làm mới và xóa bộ lọc"
-            >
-              <RotateCcw
-                size={14}
-                className={loading ? "animate-spin text-gray-400" : "text-gray-600"}
-              />
-            </button>
-          )}
+          {/* Clear Filters Button */}
+          <button
+            onClick={handleClearFilters}
+            className="px-3 py-1.5 rounded border border-line bg-white hover:bg-gray-50 transition-colors text-xs text-gray-600 whitespace-nowrap h-[32px]"
+          >
+            Xóa bộ lọc
+          </button>
         </div>
         {/* Time Filter và Date Filter Type - Ngang hàng với các nút khác */}
         <div className="flex items-center gap-2">
@@ -473,7 +448,7 @@ function HeaderSearchContent({
             />
             <div
               className={clsx(
-                "presence-slide motion-item relative bg-white border border-line rounded-sm h-[660px] max-h-[calc(100vh-120px)] overflow-y-auto",
+                "presence-slide motion-item relative bg-white border border-line rounded-sm h-[450px] overflow-y-auto",
                 {
                   "presence-slide--enter": state === "enter",
                   "presence-slide--exit": state === "exit",
@@ -484,18 +459,6 @@ function HeaderSearchContent({
               <div className="p-4 space-y-4">
                 {/* Advanced Search Section - Hiển thị trước */}
                 <div className="bg-white space-y-3">
-                  {/* Clear Filters Button */}
-                  {hasActiveFilters && (
-                    <div className="flex justify-end">
-                      <button
-                        onClick={handleClearFilters}
-                        className="px-3 py-1.5 rounded border border-line bg-white hover:bg-gray-50 transition-colors text-xs text-gray-600 whitespace-nowrap"
-                      >
-                        Xóa bộ lọc
-                      </button>
-                    </div>
-                  )}
-
                   {/* Advanced Filters - Luôn hiển thị */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                     <div>
@@ -530,7 +493,7 @@ function HeaderSearchContent({
                         <label className="block text-xs font-medium text-gray-700 mb-1">
                           Nguồn dữ liệu
                         </label>
-                        <DefaultSelectDropdown<{ flowId: string; flowName: string }>
+                        <DefaultSelectDropdown
                           options={flowOptions}
                           value={selectedFlow ? getFlowValue(selectedFlow) : null}
                           onChange={(flow) =>
@@ -590,25 +553,23 @@ function HeaderSearchContent({
                     )}
 
                     {/* Nhân viên marketing */}
-                    {userOptions.length > 0 && (
-                      <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">
-                          Nhân viên marketing
-                        </label>
-                        <DefaultSelectDropdown<UserInGroup>
-                          options={userOptions}
-                          value={selectedAdsUser ? getUserValue(selectedAdsUser) : null}
-                          onChange={(user) =>
-                            handleLocalFilterChange("adsUserId", user ? user.userId : null)
-                          }
-                          getLabel={getUserLabel}
-                          getValue={getUserValue}
-                          placeholder="Chọn nhân viên marketing"
-                          allowClear
-                          buttonClassName="h-9 !py-0 !text-sm"
-                        />
-                      </div>
-                    )}
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Nhân viên marketing
+                      </label>
+                      <DefaultSelectDropdown
+                        options={users || []}
+                        value={localFilters.adsUserId}
+                        onChange={(user) =>
+                          handleLocalFilterChange("adsUserId", user ? user.id : null)
+                        }
+                        getLabel={(user) => user.fullName || "Không có tên"}
+                        getValue={(user) => user.id}
+                        placeholder="Chọn nhân viên marketing"
+                        allowClear
+                        buttonClassName="h-9 !py-0 !text-sm"
+                      />
+                    </div>
 
                     {/* Có đơn hàng / Không có đơn hàng */}
                     <div>
@@ -778,16 +739,12 @@ function HeaderSearchContent({
 export default function TelesaleHeaderSearch({
   filters,
   onFiltersChange,
-  loading = false,
-  onRefresh,
   onReloadData,
 }: TelesaleHeaderSearchProps) {
   return (
     <HeaderSearchContent
       filters={filters}
       onFiltersChange={onFiltersChange}
-      loading={loading}
-      onRefresh={onRefresh}
       onReloadData={onReloadData}
     />
   )

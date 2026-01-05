@@ -315,9 +315,6 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
 
       if (filters.statusIds && filters.statusIds.length > 0) {
         params.statusIds = filters.statusIds
-        if (filters.statusIds.length === 1) {
-          params.statusId = filters.statusIds[0]
-        }
       }
 
       return params

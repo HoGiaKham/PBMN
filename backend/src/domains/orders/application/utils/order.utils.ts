@@ -203,7 +203,6 @@ export function calculateSubtotal(items: OrderItem[]): number {
  * @param discount - Giảm giá (optional, default: 0)
  * @param shippingFee - Phí vận chuyển (optional, default: 0)
  * @param tax - Thuế (optional, default: 0)
- * @param freeShipping - Miễn phí vận chuyển (optional, default: false)
  * @returns Object chứa các giá trị đã tính toán
  */
 export function calculateOrderTotals(
@@ -211,10 +210,9 @@ export function calculateOrderTotals(
   discount?: number,
   shippingFee?: number,
   tax?: number,
-  freeShipping?: boolean,
 ): OrderTotalsDto {
   const finalDiscount = discount || 0;
-  const finalShippingFee = freeShipping ? 0 : shippingFee || 0;
+  const finalShippingFee = shippingFee || 0;
   const finalTax = tax || 0;
   const totalAmount = subtotal - finalDiscount + finalShippingFee + finalTax;
 
@@ -234,7 +232,6 @@ export function calculateOrderTotals(
  * @param discount - Giảm giá (optional, default: 0)
  * @param shippingFee - Phí vận chuyển (optional, default: 0)
  * @param tax - Thuế (optional, default: 0)
- * @param freeShipping - Miễn phí vận chuyển (optional, default: false)
  * @returns Object chứa các giá trị đã tính toán
  */
 export function calculateOrderTotalsFromItems(
@@ -242,7 +239,6 @@ export function calculateOrderTotalsFromItems(
   discount?: number,
   shippingFee?: number,
   tax?: number,
-  freeShipping?: boolean,
 ): OrderTotalsDto {
   const subtotal = calculateSubtotal(items);
   return calculateOrderTotals(
@@ -250,7 +246,6 @@ export function calculateOrderTotalsFromItems(
     discount,
     shippingFee,
     tax,
-    freeShipping,
   );
 }
 

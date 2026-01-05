@@ -26,11 +26,17 @@ interface FormData {
   }>
   discount: number
   shippingFee: number
-  freeShipping: boolean
   paymentMethod: PaymentMethod
-  notes: string
   customerNote: string
+  internalNotes?: Array<{
+    content: string
+    createdAt: string
+    createdBy: string
+    fullName?: string
+    username?: string
+  }>
   assignedUserId?: string | null
+  isUrgent?: boolean
   // Pick address fields (optional)
   pickName?: string
   pickPhone?: string
@@ -135,9 +141,7 @@ export function formatCreateOrderDto({
     products,
     discount,
     shippingFee,
-    freeShipping,
     paymentMethod,
-    notes,
     customerNote,
     pickName,
     pickPhone,
@@ -180,8 +184,7 @@ export function formatCreateOrderDto({
       height: p.height !== undefined && p.height !== null ? Number(p.height) : undefined,
     })),
     discount: Number(discount),
-    shippingFee: Number(freeShipping ? 0 : shippingFee),
-    freeShipping,
+    shippingFee: Number(shippingFee),
     paymentMethod,
     shippingAddressLine: addressLine || undefined,
     shippingProvinceId: provinceId || undefined,
@@ -189,10 +192,11 @@ export function formatCreateOrderDto({
     shippingWardId: wardId || undefined,
     shippingCountry: country || "VN",
     shippingMethod: ShippingMethod.STANDARD,
-    notes: notes || undefined,
     customerNote: customerNote || undefined,
+    ...(formData.internalNotes && formData.internalNotes.length > 0 ? { internalNotes: formData.internalNotes } : {}),
     ...(assignedUserId !== undefined && assignedUserId !== null ? { assignedUserId } : {}),
     ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null ? { assignedUserId: formData.assignedUserId } : {}),
+    ...(formData.isUrgent !== undefined ? { isUrgent: formData.isUrgent } : {}),
     // Pick address fields (nếu có)
     ...(pickName && { pickName }),
     ...(pickPhone && { pickPhone }),
@@ -240,9 +244,7 @@ export function formatUpdateOrderDto({
     products,
     discount,
     shippingFee,
-    freeShipping,
     paymentMethod,
-    notes,
     customerNote,
     pickName,
     pickPhone,
@@ -279,8 +281,7 @@ export function formatUpdateOrderDto({
       height: p.height !== undefined && p.height !== null ? Number(p.height) : undefined,
     })),
     discount: Number(discount),
-    shippingFee: Number(freeShipping ? 0 : shippingFee),
-    freeShipping,
+    shippingFee: Number(shippingFee),
     paymentMethod,
     shippingAddressLine: addressLine || undefined,
     shippingProvinceId: provinceId || undefined,
@@ -288,10 +289,11 @@ export function formatUpdateOrderDto({
     shippingWardId: wardId || undefined,
     shippingCountry: country || "VN",
     shippingMethod: ShippingMethod.STANDARD,
-    notes: notes || undefined,
     customerNote: customerNote || undefined,
+    // Khi update, không gửi internalNotes (chỉ dùng API riêng để thêm note)
     ...(assignedUserId !== undefined && assignedUserId !== null ? { assignedUserId } : {}),
     ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null ? { assignedUserId: formData.assignedUserId } : {}),
+    ...(formData.isUrgent !== undefined ? { isUrgent: formData.isUrgent } : {}),
     // Pick address fields (nếu có)
     ...(pickName && { pickName }),
     ...(pickPhone && { pickPhone }),

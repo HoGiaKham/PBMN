@@ -1,5 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
-import { InjectDataSource, InjectRepository } from "@nestjs/typeorm";
+import { InjectDataSource } from "@nestjs/typeorm";
 import {
   PhoneNumberVariants,
   ensurePhoneNumberVariants,
@@ -8,13 +8,13 @@ import { NotificationStatus } from "src/domains/notifications/application/enums/
 import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
 import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
 import { TelesalesFlowDataEntity } from "src/domains/telesales-flow-data/domain/entities/telesales-flow-data.entity";
-import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
-import { DataSource, In, Repository } from "typeorm";
+import { DataSource } from "typeorm";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { CreateNewTaskDto } from "../dto/create-new-telesales-task.dto";
 import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-robin.usecase";
 import { FindUserOwnerChannelUseCase } from "src/domains/channels/application/use-cases/find-user-owner-channel.usecase";
+import { DetermineGroupUseCase } from "./determine-group.usecase";
 
 @Injectable()
 export class CreateNewTelesalesTaskUseCase {
@@ -25,8 +25,7 @@ export class CreateNewTelesalesTaskUseCase {
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
     private readonly notifyUserUseCase: NotifyUserUseCase,
     private readonly findUserOwnerChannel: FindUserOwnerChannelUseCase,
-    @InjectRepository(UserGroupMemberEntity)
-    private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
+    private readonly determineGroupUseCase: DetermineGroupUseCase,
   ) { }
 
   /**
@@ -73,41 +72,28 @@ export class CreateNewTelesalesTaskUseCase {
     const eligibleTargetUserIds = Array.isArray(targetUserIds) ? targetUserIds : [];
     const hasEligibleUserPool = eligibleTargetUserIds.length > 0;
 
-    if (
-      assignedUserId &&
-      hasEligibleUserPool &&
-      !eligibleTargetUserIds.includes(assignedUserId)
-    ) {
+    if (assignedUserId && !eligibleTargetUserIds.includes(assignedUserId)) {
       assignedUserId = null;
     }
 
-    if (assignedUserId) {
-      if (eligibleGroupIds && eligibleGroupIds.length > 0) {
-        groupUserId = await this.findUserGroupInFlow(
-          assignedUserId,
-          eligibleGroupIds,
-        );
-      }
-    } else if (hasEligibleUserPool && roundRobinKey) {
+    if (!assignedUserId && hasEligibleUserPool && roundRobinKey) {
       const user = await this.findNextUserForRoundRobin.execute({
         key: roundRobinKey,
         isActive: true,
         userIds: eligibleTargetUserIds,
       });
 
-      if (user) {
-        assignedUserId = user.id;
-
-        // Tìm group của user được chọn từ các groups trong flow
-        if (eligibleGroupIds && eligibleGroupIds.length > 0) {
-          groupUserId = await this.findUserGroupInFlow(
-            user.id,
-            eligibleGroupIds,
-          );
-        }
-      }
+      assignedUserId = user?.id || null;
     }
 
+    if (assignedUserId && eligibleGroupIds && eligibleGroupIds.length > 0) {
+      const { groupId } = await this.determineGroupUseCase.execute({
+        userId: assignedUserId,
+        groupIds: eligibleGroupIds,
+        flowId: flow?.id || null,
+      });
+      groupUserId = groupId;
+    }
     // ============================================
     // 3. TẠO TASK MỚI
     // Cho phép tạo task ngay cả khi không có assignedUserId (assignedUserId có thể là null)
@@ -206,27 +192,5 @@ export class CreateNewTelesalesTaskUseCase {
     }
 
     return task;
-  }
-
-  /**
-   * Tìm group của một user từ các groups trong flow
-   */
-  private async findUserGroupInFlow(
-    userId: string,
-    flowGroupIds: string[],
-  ): Promise<string | null> {
-    if (flowGroupIds.length === 0) {
-      return null;
-    }
-
-    const userMembership = await this.groupMemberRepository.findOne({
-      where: {
-        userId,
-        groupId: In(flowGroupIds),
-      },
-      select: ["groupId"],
-    });
-
-    return userMembership?.groupId || null;
   }
 }

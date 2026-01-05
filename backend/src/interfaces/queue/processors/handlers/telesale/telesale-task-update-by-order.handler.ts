@@ -5,6 +5,7 @@ import { IOrderRepository } from "src/domains/orders/domain/repositories/order.r
 import { CreateFollowUpTelesalesTaskUseCase } from "src/domains/telesales/application/use-cases/create-follow-up-telesales-task.usecase";
 import { DeleteScheduledActionFromMetadataUseCase } from "src/domains/telesales/application/use-cases/delete-scheduled-action-from-metadata.usecase";
 import { FindTelesalesTaskActivityByIdUseCase } from "src/domains/telesales/application/use-cases/find-telesales-task-activity-by-id.usecase";
+import { UpdateTelesalesTaskByOrderUseCase } from "src/domains/telesales/application/use-cases/update-telesales-task-by-order.usecase";
 import { UpdateTelesalesTaskStatusBySchedulerUseCase } from "src/domains/telesales/application/use-cases/update-telesales-task-status-by-scheduler.usecase";
 import { OrderStatusBasedScheduledAction } from "src/domains/telesales/domain/entities/telesales-task-activity.entity";
 import {
@@ -13,6 +14,7 @@ import {
 } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { IJobHandler } from "src/interfaces/queue/interfaces/job-handler.interface";
 import { TelesaleTaskUpdateByOrderJob } from "src/interfaces/queue/interfaces/telesale-jobs";
+import { OrderStatus } from "src/shared/enums/order.enums";
 import { OrderRepositoryToken } from "src/shared/tokens/di.tokens";
 import { JOBS } from "src/shared/value-objects/queue.constants";
 import { Repository } from "typeorm";
@@ -32,6 +34,7 @@ export class TelesaleTaskUpdateByOrderHandler
     private readonly deleteScheduledActionUseCase: DeleteScheduledActionFromMetadataUseCase,
     private readonly createFollowUpTaskUseCase: CreateFollowUpTelesalesTaskUseCase,
     private readonly updateTaskStatusBySchedulerUseCase: UpdateTelesalesTaskStatusBySchedulerUseCase,
+    private readonly updateTelesalesTaskByOrderUseCase: UpdateTelesalesTaskByOrderUseCase,
   ) { }
 
   /**
@@ -41,7 +44,7 @@ export class TelesaleTaskUpdateByOrderHandler
    */
   async handle(job: Job<TelesaleTaskUpdateByOrderJob>) {
     this.logger.log(`Processing update order task for orderId ${job.data.orderId}`);
-    
+
     const { orderId } = job.data;
     try {
       // 1. Lấy order để check status
@@ -76,6 +79,10 @@ export class TelesaleTaskUpdateByOrderHandler
       );
 
       if (orderStatusScheduledActions.length === 0) {
+        if (order.orderStatus === OrderStatus.DELIVERED) {
+          await this.updateTelesalesTaskByOrderUseCase.execute(null, { orderId });
+        }
+
         return {
           ok: true,
           result: {

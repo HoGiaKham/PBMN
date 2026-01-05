@@ -73,7 +73,7 @@ export class CreateOrderMapper {
       ORDER_NOTE: input.note || "",
 
       // Money collection (COD)
-      MONEY_COLLECTION: input.codAmount || 0,
+      MONEY_COLLECTION: Math.floor(input.codAmount || 0),
       MONEY_TOTALFEE: 0,
       MONEY_FEECOD: 0,
       MONEY_FEEVAS: 0,

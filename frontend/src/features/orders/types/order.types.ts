@@ -61,6 +61,7 @@ export interface OrderShipment extends IdentifiableEntity, TimestampedEntity {
   shippingProvider?: ShippingProvider
   shippingMethod?: ShippingMethod
   status: ShipmentStatus
+  codAmount?: number | null
   createdBy?: string | null
   creator?: {
     id: string
@@ -188,6 +189,14 @@ export interface Order extends IdentifiableEntity, TimestampedEntity {
   lastShipment?: OrderShipment | null
   notes?: string
   customerNote?: string
+  internalNotes?: Array<{
+    content: string
+    createdAt: string
+    createdBy: string
+    fullName?: string
+    username?: string
+  }> | null
+  isUrgent?: boolean
   cancelReason?: string
   confirmedAt?: string
   shippedAt?: string
@@ -270,7 +279,6 @@ export interface CreateOrderDto {
   discount?: number
   shippingFee?: number
   tax?: number
-  freeShipping?: boolean
   paymentStatus?: PaymentStatus
   paymentMethod?: PaymentMethod
   shippingAddress?: ShippingAddress // legacy support; prefer structured fields below
@@ -300,8 +308,14 @@ export interface CreateOrderDto {
   providerProvinceId?: string
   providerDistrictId?: string
   providerWardId?: string
-  notes?: string
   customerNote?: string
+  internalNotes?: Array<{
+    content: string
+    createdAt: string
+    createdBy: string
+    fullName?: string
+    username?: string
+  }>
 }
 
 export interface UpdateOrderDto extends Partial<CreateOrderDto> {

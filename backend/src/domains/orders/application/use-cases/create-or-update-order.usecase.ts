@@ -8,6 +8,7 @@ import {
   buildPhoneVariantsFromList,
   formatPhoneToNewObject,
 } from "src/common/helper/handle-phone-number.helper";
+import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
 import {
   CustomerSource,
   CustomerStatus,
@@ -15,33 +16,37 @@ import {
 } from "src/shared/enums/customer.enums";
 import {
   OrderStatus,
-  OrderType,
+  ShipmentHistorySource,
   ShipmentStatus,
   ShippingMethod,
-  ShippingProvider,
-  ShipmentHistorySource,
+  ShippingProvider
 } from "src/shared/enums/order.enums";
 import {
   TelesalesActivityType,
   TelesalesTaskSourceType,
 } from "src/shared/enums/telesales.enums";
+import { mapOrDefault } from "src/shared/utils/map.util";
 import { DataSource, EntityManager } from "typeorm";
+import { SyncCustomerFromOrderUseCase } from "../../../customers/application/use-cases/sync-customer-from-order.usecase";
 import {
   CustomerEntity,
   CustomerMetadata,
   CustomerSourceMetadata,
 } from "../../../customers/domain/entities/customer.entity";
-import { SyncCustomerFromOrderUseCase } from "../../../customers/application/use-cases/sync-customer-from-order.usecase";
+import { TelesalesFlowAssignmentChannelEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-channel.entity";
 import { TelesalesTaskLogEntity } from "../../../telesales/domain/entities/telesales-task-log.entity";
 import { TelesalesTaskEntity } from "../../../telesales/domain/entities/telesales-task.entity";
+import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 import { OrderItemEntity } from "../../domain/entities/order-item.entity";
-import { mapOrDefault } from "src/shared/utils/map.util";
 import { OrderShipmentItemEntity } from "../../domain/entities/order-shipment-item.entity";
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
-import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 import { CreateOrUpdateOrderDto } from "../dto/create-or-update-order.dto";
-import { TelesalesFlowAssignmentChannelEntity } from "../../../telesale-flow/domain/entities/telesales-flow-assignment-channel.entity";
+import {
+  OrderHistoryAction,
+  OrderHistoryLogMessage,
+  formatHistoryMessage,
+} from "../utils/order-history-log-messages.utils";
 import {
   calculateOrderTotalsFromItems,
   calculateTotalWeight,
@@ -51,12 +56,6 @@ import {
   validateCustomerInfoForShipment,
   validateShippingAddressForShipment,
 } from "../utils/order.utils";
-import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
-import {
-  OrderHistoryAction,
-  OrderHistoryLogMessage,
-  formatHistoryMessage,
-} from "../utils/order-history-log-messages.utils";
 import { FindOrderByIdUseCase } from "./find-order-by-id.usecase";
 
 /**
@@ -170,20 +169,14 @@ export class CreateOrUpdateOrderUseCase {
         dto.discount,
         dto.shippingFee,
         dto.tax,
-        dto.freeShipping,
       );
-      
+
       const order = await orderRepo.save(
         orderRepo.create({
-          orderType: dto.orderType || OrderType.INBOX,
+          orderType: dto.orderType,
           conversationId: dto.conversationId,
           sourcePlatformId: dto.sourcePlatformId,
-          channelId:
-            dto.channelId &&
-              typeof dto.channelId === "string" &&
-              dto.channelId.trim() !== ""
-              ? dto.channelId
-              : null,
+          channelId: dto.channelId,
           customerId: finalCustomerId,
           customerPhone: dto.customerPhone,
           orderStatus: OrderStatus.NEW,
@@ -200,13 +193,14 @@ export class CreateOrUpdateOrderUseCase {
           shippingWardId: shippingDestination?.wardId,
           shippingCountry: shippingDestination?.country ?? "VN",
           totalWeight: calculateTotalWeight(dto.items) || 0,
-          notes: dto.notes,
           customerNote: dto.customerNote,
+          internalNotes: dto.internalNotes && dto.internalNotes.length > 0 ? dto.internalNotes : [],
           createdBy: userId,
           assignedUserId: dto.assignedUserId || null,
           isOldCustomer: isOldCustomer,
           needCheck: true,
           sourceOrderCode: sourceOrderCode,
+          isUrgent: dto.isUrgent || false,
         }),
       );
 
@@ -264,6 +258,7 @@ export class CreateOrUpdateOrderUseCase {
           dto,
           shippingDestination!,
           config,
+          { totalAmount: totals.totalAmount }
         );
       }
 
@@ -275,12 +270,12 @@ export class CreateOrUpdateOrderUseCase {
             orderId: order.id,
             customerId: finalCustomerId || undefined,
           };
-          
+
           // Chỉ set orderCreatedAt nếu chưa có giá trị
           if (!task.orderCreatedAt) {
             updateData.orderCreatedAt = new Date();
           }
-          
+
           await taskRepo.update(dto.taskId, updateData);
 
           const orderWithNumber = await orderRepo.findOne({
@@ -398,15 +393,14 @@ export class CreateOrUpdateOrderUseCase {
       };
 
       // Chỉ tính totals khi có items
-      if (dto.items && dto.items.length > 0) {
-        const totals = calculateOrderTotalsFromItems(
-          dto.items,
-          dto.discount,
-          dto.shippingFee,
-          dto.tax,
-          dto.freeShipping,
-        );
+      const totals = calculateOrderTotalsFromItems(
+        dto.items,
+        dto.discount,
+        dto.shippingFee,
+        dto.tax,
+      );
 
+      if (dto.items && dto.items.length > 0) {
         orderUpdates.subtotal = totals.subtotal;
         orderUpdates.discount = totals.discount;
         orderUpdates.shippingFee = totals.shippingFee;
@@ -414,38 +408,35 @@ export class CreateOrUpdateOrderUseCase {
         orderUpdates.totalAmount = totals.totalAmount;
       }
 
-      if (dto.customerPhone !== undefined) {
+      if (dto.customerPhone !== undefined)
         orderUpdates.customerPhone = dto.customerPhone;
-      }
-
-      if (updatedCustomerId !== order.customerId) {
+      if (updatedCustomerId !== order.customerId)
         orderUpdates.customerId = updatedCustomerId;
-      }
-
-      if (dto.orderStatus !== undefined) {
+      if (dto.orderStatus !== undefined)
         orderUpdates.orderStatus = dto.orderStatus;
-      }
-      if (dto.cancelReason !== undefined) {
+      if (dto.cancelReason !== undefined)
         orderUpdates.cancelReason = dto.cancelReason;
-      }
       if (dto.channelId !== undefined) orderUpdates.channelId = dto.channelId;
       if (dto.paymentStatus !== undefined)
         orderUpdates.paymentStatus = dto.paymentStatus;
       if (dto.paymentMethod !== undefined)
         orderUpdates.paymentMethod = dto.paymentMethod;
-      if (dto.shippingAddress !== undefined) {
+      if (shippingDestination?.addressLine !== undefined)
         orderUpdates.shippingAddressLine = shippingDestination?.addressLine;
+      if (shippingDestination?.provinceId !== undefined)
         orderUpdates.shippingProvinceId = shippingDestination?.provinceId;
+      if (shippingDestination?.districtId !== undefined)
         orderUpdates.shippingDistrictId = shippingDestination?.districtId;
+      if (shippingDestination?.wardId !== undefined)
         orderUpdates.shippingWardId = shippingDestination?.wardId;
+      if (shippingDestination?.country !== undefined)
         orderUpdates.shippingCountry = shippingDestination?.country ?? "VN";
-      }
-
-      if (dto.notes !== undefined) orderUpdates.notes = dto.notes;
       if (dto.customerNote !== undefined)
         orderUpdates.customerNote = dto.customerNote;
       if (dto.assignedUserId !== undefined)
         orderUpdates.assignedUserId = dto.assignedUserId || null;
+      if (dto.isUrgent !== undefined)
+        orderUpdates.isUrgent = dto.isUrgent;
 
       const totalWeight = calculateTotalWeight(dto.items) || 0;
       if (totalWeight !== undefined) {
@@ -500,6 +491,7 @@ export class CreateOrUpdateOrderUseCase {
           shippingDestination!,
           config,
           productIdToOrderItemIdMap,
+          { totalAmount: totals.totalAmount },
         );
       }
 
@@ -577,10 +569,9 @@ export class CreateOrUpdateOrderUseCase {
     orderId: string,
     userId: string,
     dto: CreateOrUpdateOrderDto,
-    shippingDestination: NonNullable<
-      ReturnType<typeof normalizeShippingAddress>
-    >,
+    shippingDestination: NonNullable<ReturnType<typeof normalizeShippingAddress>>,
     config: IntegrationConfigEntity | null,
+    metadata: { totalAmount: number },
   ): Promise<void> {
     const shipmentRepo = manager.getRepository(OrderShipmentEntity);
     const shipmentItemRepo = manager.getRepository(OrderShipmentItemEntity);
@@ -646,6 +637,7 @@ export class CreateOrUpdateOrderUseCase {
           configName: config?.name || undefined,
           shopId: dto.shopId,
         },
+        codAmount: metadata.totalAmount,
         createdBy: userId,
         needCheck: true,
       }),
@@ -692,6 +684,7 @@ export class CreateOrUpdateOrderUseCase {
     >,
     config: IntegrationConfigEntity | null,
     productIdToOrderItemIdMap: Map<string, string>,
+    metadata: { totalAmount: number },
   ): Promise<void> {
     const shipmentRepo = manager.getRepository(OrderShipmentEntity);
     const shipmentItemRepo = manager.getRepository(OrderShipmentItemEntity);
@@ -761,6 +754,7 @@ export class CreateOrUpdateOrderUseCase {
           configName: config?.name || undefined,
           shopId: dto.shopId,
         },
+        codAmount: metadata.totalAmount,
         needCheck: true,
       });
 
@@ -784,7 +778,7 @@ export class CreateOrUpdateOrderUseCase {
         // Map subtitle từ order item nếu có orderItemId
         const orderItem = newOrderItemId ? orderItemMap.get(newOrderItemId) : null;
         const subtitle = mapOrDefault(item.subtitle, orderItem?.subtitle || "");
-        
+
         // Combine title + subtitle cho title của shipment item
         const combinedTitle = subtitle && subtitle.trim() !== "" ? `${item.title} - ${subtitle}` : item.title;
 
@@ -870,7 +864,7 @@ export class CreateOrUpdateOrderUseCase {
         // Map subtitle từ order item nếu có orderItemId
         const orderItem = newOrderItemId ? orderItemMap.get(newOrderItemId) : null;
         const subtitle = mapOrDefault(item.subtitle, orderItem?.subtitle || "");
-        
+
         // Combine title + subtitle cho title của shipment item
         const combinedTitle = subtitle && subtitle.trim() !== "" ? `${item.title} - ${subtitle}` : item.title;
 

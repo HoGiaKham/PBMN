@@ -8,9 +8,6 @@ export class FetchProviderConfigDto {
   @IsString()
   configId: string;
 
-  @IsString()
-  token: string;
-
   @IsOptional()
   @IsString()
   clientSource?: string; // Client source cho GHTK (format: number)

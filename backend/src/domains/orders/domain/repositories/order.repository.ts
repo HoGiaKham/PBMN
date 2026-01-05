@@ -10,7 +10,7 @@ export class OrderRepository implements IOrderRepository {
   constructor(
     @InjectRepository(OrderEntity)
     private readonly repository: Repository<OrderEntity>,
-  ) {}
+  ) { }
 
   async findAll(params: {
     page?: number;
@@ -135,18 +135,20 @@ export class OrderRepository implements IOrderRepository {
 
     // Filter theo fromDate: chỉ lấy ngày, bỏ phần giờ
     // fromDate format: YYYY-MM-DD, set giờ về 00:00:00
-    if (fromDate) {
-      const fromDateTime = new Date(fromDate);
-      fromDateTime.setHours(0, 0, 0, 0);
-      query.andWhere("order.createdAt >= :fromDate", { fromDate: fromDateTime });
-    }
+    if (!customerSearch && !orderSearch && !shipmentSearch) {
+      if (fromDate) {
+        const fromDateTime = new Date(fromDate);
+        fromDateTime.setHours(0, 0, 0, 0);
+        query.andWhere("order.createdAt >= :fromDate", { fromDate: fromDateTime });
+      }
 
-    // Filter theo toDate: chỉ lấy ngày, bỏ phần giờ
-    // toDate format: YYYY-MM-DD, set giờ về 23:59:59.999
-    if (toDate) {
-      const toDateTime = new Date(toDate);
-      toDateTime.setHours(23, 59, 59, 999);
-      query.andWhere("order.createdAt <= :toDate", { toDate: toDateTime });
+      // Filter theo toDate: chỉ lấy ngày, bỏ phần giờ
+      // toDate format: YYYY-MM-DD, set giờ về 23:59:59.999
+      if (toDate) {
+        const toDateTime = new Date(toDate);
+        toDateTime.setHours(23, 59, 59, 999);
+        query.andWhere("order.createdAt <= :toDate", { toDate: toDateTime });
+      }
     }
 
     const total = await query.getCount();
@@ -446,9 +448,9 @@ export class OrderRepository implements IOrderRepository {
     // WHERE (phone conditions OR conversationId)
     queryBuilder.where(`(${orConditions.join(" OR ")})`);
 
-    // Filter: Chỉ lấy order có status COMPLETED (đã hoàn tất)
-    queryBuilder.andWhere("order.orderStatus = :completedStatus", {
-      completedStatus: OrderStatus.COMPLETED,
+    // Filter: Chỉ lấy order có status COMPLETED hoặc DELIVERED (đã hoàn tất hoặc đã giao)
+    queryBuilder.andWhere("order.orderStatus IN (:...statuses)", {
+      statuses: [OrderStatus.COMPLETED, OrderStatus.DELIVERED],
     });
 
     // Query nhanh: chỉ select 1 để check existence

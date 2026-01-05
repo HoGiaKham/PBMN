@@ -21,7 +21,7 @@ export class CreateOrderMapper {
     const firstItem = input.items[0];
 
     return {
-      payment_type_id: input.codAmount && input.codAmount > 0 ? 2 : 1, // 1: Người gửi trả, 2: Người nhận trả
+      payment_type_id: 1, // 1: Người gửi trả, 2: Người nhận trả
       note: input.note || null,
       service_type_id: totalWeight >= 20 * 1000 ? 5 : 2,
       required_note: "CHOXEMHANGKHONGTHU", // Có thể config
@@ -30,8 +30,8 @@ export class CreateOrderMapper {
       to_address: input.customer.address,
       to_ward_code: String(toWardCode),
       to_district_id: toDistrictId,
-      cod_amount: input.codAmount,
-      cod_failed_amount: input.codFailedAmount,
+      cod_amount: Math.floor(input.codAmount || 0),
+      cod_failed_amount: Math.floor(input.codFailedAmount || 0),
       weight: Math.floor(totalWeight),
       length: Math.floor(firstItem.length || 0),
       width: Math.floor(firstItem.width || 0),

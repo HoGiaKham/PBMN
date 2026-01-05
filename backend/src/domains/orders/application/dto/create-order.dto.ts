@@ -232,13 +232,6 @@ export class CreateOrderDto {
   @IsOptional()
   tax?: number;
 
-  /**
-   * Miễn phí vận chuyển - flag từ frontend
-   */
-  @IsBoolean()
-  @IsOptional()
-  freeShipping?: boolean;
-
   // ============ PAYMENT ============
   /**
    * Trạng thái thanh toán
@@ -385,13 +378,6 @@ export class CreateOrderDto {
   shippingAddress?: ShippingAddressDto;
 
   // ============ NOTES ============
-  /**
-   * Ghi chú nội bộ
-   */
-  @IsString()
-  @IsOptional()
-  notes?: string;
-
   /**
    * Ghi chú khách hàng
    */

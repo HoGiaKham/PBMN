@@ -40,7 +40,6 @@ export function useProviderConfig(config: IntegrationConfig | null) {
       const result = await fetchProviderConfig({
         provider: config.provider,
         configId: config.id,
-        token: config.config?.token || "",
       })
 
       return result

@@ -22,6 +22,7 @@ import { AddChannelsToGroupUseCase } from "../../application/use-cases/add-chann
 import { RemoveChannelsFromGroupUseCase } from "../../application/use-cases/remove-channels-from-group.usecase";
 import { UpdateGroupUseCase } from "../../application/use-cases/update-group.usecase";
 import { DeleteGroupUseCase } from "../../application/use-cases/delete-group.usecase";
+import { HttpResult } from "src/shared/dtos/http-result.dto";
 
 @UseGuards(JwtAuthGuard)
 @Controller("group-channel-chat/channels")
@@ -122,7 +123,7 @@ export class GroupChannelChatController {
   async deleteGroup(
     @CurrentUserId() userId: string,
     @Param("groupId") groupId: string,
-  ): Promise<{ success: boolean; message: string }> {
+  ): Promise<HttpResult> {
     return this.deleteGroupUseCase.execute(userId, groupId);
   }
 }

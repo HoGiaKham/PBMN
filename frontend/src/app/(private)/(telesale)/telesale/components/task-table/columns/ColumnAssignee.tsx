@@ -188,7 +188,7 @@ function ColumnAssignee({
     <td className="px-2 py-2 border-b border-line align-top">
       {isEditingAssignee ? (
         <div className="flex flex-col gap-1.5">
-          {!taskFlowId && canEditAssignee && flowOptions.length > 0 && (
+          {canEditAssignee && flowOptions.length > 0 && (
             <DefaultSelectDropdown
               options={flowOptions}
               value={currentFlowId}

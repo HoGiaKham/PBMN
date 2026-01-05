@@ -14,8 +14,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
   async findAll(params: {
     phone?: string;
     customerName?: string;
-    status?: string;
-    statusId?: string;
+    // status?: string;
+    // statusId?: string;
     statusIds?: string[];
     assignedUserId?: string;
     adsUserId?: string;
@@ -50,8 +50,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     const {
       phone,
       customerName,
-      status,
-      statusId,
+      // status,
+      // statusId,
       statusIds,
       assignedUserId,
       adsUserId,
@@ -77,89 +77,85 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       isUpdateFlowPermission = false,
     } = params;
 
+
+    const enableTimeFilter = !search?.trim() && !phone?.trim() && !customerName?.trim();
+    const enablePermissionFilter = !phone?.trim();
+
     // Helper function để apply các điều kiện filter
     const applyFilters = (
       qb: ReturnType<typeof this.repository.createQueryBuilder>,
     ) => {
-      // Marketing mode: filter theo adsUserIds
-      if (isMarketingMode && adsUserIds && adsUserIds.length > 0) {
-        // Filter theo tác nghiệp chưa được gán adsUser
-        if (isUnassignedAdsUser === true) {
-          qb.andWhere("task.adsUserId IS NULL");
-        } else {
-          // Filter theo adsUserIds nếu không phải unassigned
-          if (leaderGroupIds && leaderGroupIds.length > 0) {
-            qb.andWhere("(task.adsUserId IN (:...adsUserIds))", {
-              adsUserIds: adsUserIds,
-            });
+
+      // Filter theo permission - nhóm của người dùng
+      if (enablePermissionFilter) {
+        // Marketing mode: filter theo adsUserIds
+        if (isMarketingMode && adsUserIds && adsUserIds.length > 0) {
+          // Filter theo tác nghiệp chưa được gán adsUser
+          if (isUnassignedAdsUser === true) {
+            qb.andWhere("task.adsUserId IS NULL");
           } else {
-            qb.andWhere("task.adsUserId IN (:...adsUserIds)", {
-              adsUserIds: adsUserIds,
-            });
+            // Filter theo adsUserIds nếu không phải unassigned
+            if (leaderGroupIds && leaderGroupIds.length > 0) {
+              qb.andWhere("(task.adsUserId IN (:...adsUserIds))", {
+                adsUserIds: adsUserIds,
+              });
+            } else {
+              qb.andWhere("task.adsUserId IN (:...adsUserIds)", {
+                adsUserIds: adsUserIds,
+              });
+            }
+          }
+        } else {
+          // Group-based filtering logic (cho telesale thông thường)
+          const groupConditions: string[] = [];
+          const groupParams: Record<string, any> = {};
+
+          // Điều kiện cho member groups: chỉ lấy task của chính user trong các group này
+          if (memberGroupIds && memberGroupIds.length > 0 && userId) {
+            groupConditions.push(
+              "(task.groupUserId IN (:...memberGroupIds) AND task.assignedUserId = :userId)",
+            );
+            groupParams.memberGroupIds = memberGroupIds;
+            groupParams.userId = userId;
+          }
+
+          // Điều kiện cho leader groups: lấy tất cả task trong các group này
+          if (leaderGroupIds && leaderGroupIds.length > 0) {
+            if (isUpdateFlowPermission)
+              groupConditions.push("(task.groupUserId IN (:...leaderGroupIds) OR task.groupUserId IS NULL)");
+            else
+              groupConditions.push("(task.groupUserId IN (:...leaderGroupIds))");
+            groupParams.leaderGroupIds = leaderGroupIds;
+          }
+
+          // Kết hợp các điều kiện với OR
+          // QUAN TRỌNG: Chỉ thêm điều kiện group nếu có ít nhất một điều kiện hợp lệ
+          // LƯU Ý: Khi không có group conditions, tất cả records (kể cả groupUserId = null) đều được trả về
+          // Khi có group conditions, cũng bao gồm các record có groupUserId = null
+          if (groupConditions.length > 0) {
+            qb.andWhere(`(${groupConditions.join(" OR ")})`, groupParams);
           }
         }
+      }
 
-        // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
-        if (isUnassigned === true) {
-          qb.andWhere(
-            "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL)",
-          );
-        }
-      } else {
-        // Group-based filtering logic (cho telesale thông thường)
-        const groupConditions: string[] = [];
-        const groupParams: Record<string, any> = {};
-
-        // Điều kiện cho member groups: chỉ lấy task của chính user trong các group này
-        if (memberGroupIds && memberGroupIds.length > 0 && userId) {
-          groupConditions.push(
-            "(task.groupUserId IN (:...memberGroupIds) AND task.assignedUserId = :userId)",
-          );
-          groupParams.memberGroupIds = memberGroupIds;
-          groupParams.userId = userId;
-        }
-
-        // Điều kiện cho leader groups: lấy tất cả task trong các group này
-        if (leaderGroupIds && leaderGroupIds.length > 0) {
-          if (isUpdateFlowPermission)
-            groupConditions.push("(task.groupUserId IN (:...leaderGroupIds) OR task.groupUserId IS NULL)");
-          else
-            groupConditions.push("(task.groupUserId IN (:...leaderGroupIds))");
-          groupParams.leaderGroupIds = leaderGroupIds;
-        }
-
-        // Kết hợp các điều kiện với OR
-        // QUAN TRỌNG: Chỉ thêm điều kiện group nếu có ít nhất một điều kiện hợp lệ
-        // LƯU Ý: Khi không có group conditions, tất cả records (kể cả groupUserId = null) đều được trả về
-        // Khi có group conditions, cũng bao gồm các record có groupUserId = null
-        if (groupConditions.length > 0) {
-          qb.andWhere(`(${groupConditions.join(" OR ")})`, groupParams);
-        }
-
-        // Filter theo tác nghiệp chưa được gán (flowId IS NULL OR groupUserId IS NULL OR assignedUserId IS NULL)
-        if (isUnassigned === true) {
-          qb.andWhere(
-            "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL)",
-          );
-        }
+      // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupUserId đều null)
+      if (isUnassigned === true) {
+        qb.andWhere(
+          "(task.flowId IS NULL OR task.groupUserId IS NULL OR task.assignedUserId IS NULL)",
+        );
       }
 
       // // Nếu có assignedUserId từ DTO, áp dụng như filter bổ sung (AND với group conditions)
       // // Điều này cho phép user filter thêm theo assignedUserId trong phạm vi các groups
       // // LƯU Ý: Khi filter theo assignedUserId, cũng bao gồm các record có assignedUserId = null
       if (assignedUserId) {
-        qb.andWhere(
-          "(task.assignedUserId = :assignedUserId)",
-          {
-            assignedUserId,
-          },
-        );
+        qb.andWhere("(task.assignedUserId = :assignedUserId)", { assignedUserId });
       }
 
       // // Search theo nhân viên ads (filter theo ID, không cần join)
       // // LƯU Ý: Nếu đang ở marketing mode, adsUserIds đã được filter ở trên
       // // Chỉ áp dụng filter này nếu không phải marketing mode hoặc có filter bổ sung từ DTO
-      if (adsUserId && !isMarketingMode) {
+      if (adsUserId) {
         qb.andWhere("task.adsUserId = :adsUserId", { adsUserId });
       }
 
@@ -179,7 +175,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       // Filter theo thời gian - dựa vào dateFilterType để quyết định filter theo createdAt hay orderCreatedAt
       // Mặc định là createdAt nếu không có dateFilterType (backward compatible)
       // Nếu có search thì không filter theo time nữa
-      if (!search && (fromDate || toDate)) {
+      if (enableTimeFilter && (fromDate || toDate)) {
         const dateField =
           dateFilterType === "orderCreatedAt"
             ? "task.orderCreatedAt"
@@ -226,19 +222,19 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       if (search) {
         qb.andWhere(
           "(task.phone ILIKE :search OR task.customerName ILIKE :search OR task.metadata::text ILIKE :search)",
-          { search: `%${search}%` },
+          { search: `%${search.trim()}%` },
         );
       }
 
       // Search theo số điện thoại
       if (phone) {
-        qb.andWhere("task.phone ILIKE :phone", { phone: `%${phone}%` });
+        qb.andWhere("task.phone ILIKE :phone", { phone: `%${phone.trim()}%` });
       }
 
       // Search theo tên khách hàng
       if (customerName) {
         qb.andWhere("task.customerName ILIKE :customerName", {
-          customerName: `%${customerName}%`,
+          customerName: `%${customerName.trim()}%`,
         });
       }
 
@@ -249,14 +245,14 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
         });
       }
       // Search theo statusId (ưu tiên hơn status)
-      else if (statusId) {
-        qb.andWhere("task.statusId = :statusId", { statusId });
-      } else if (status) {
-        // status luôn là UUID (statusId)
-        qb.andWhere("task.statusId = :statusId", {
-          statusId: status,
-        });
-      }
+      // else if (statusId) {
+      //   qb.andWhere("task.statusId = :statusId", { statusId });
+      // } else if (status) {
+      //   // status luôn là UUID (statusId)
+      //   qb.andWhere("task.statusId = :statusId", {
+      //     statusId: status,
+      //   });
+      // }
     };
 
     // Query để đếm tổng số records
@@ -360,84 +356,12 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
   }
 
   /**
-   * Tìm task theo conversationId, psid, hoặc phones từ metadata
-   * Chỉ lấy task có is_complete = false
-   */
-  async findByConversationIdOrPsidOrPhones(
-    conversationId?: string,
-    psid?: string,
-    phones?: Array<{ international: string; national: string; raw: string }>,
-  ): Promise<TelesalesTaskEntity | null> {
-    if (!conversationId && !psid && (!phones || phones.length === 0)) {
-      return null;
-    }
-
-    const queryBuilder = this.repository.createQueryBuilder("task");
-    const conditions: string[] = [];
-    const parameters: Record<string, any> = {};
-
-    // Điều kiện 1: Tìm theo conversationId trong metadata
-    if (conversationId) {
-      conditions.push("task.metadata->>'conversationId' = :conversationId");
-      parameters.conversationId = conversationId;
-    }
-
-    // Điều kiện 2: Tìm theo psid trong metadata
-    if (psid) {
-      conditions.push("task.metadata->>'psid' = :psid");
-      parameters.psid = psid;
-    }
-
-    // Điều kiện 3: Tìm theo phones (international hoặc national)
-    if (phones && phones.length > 0) {
-      const phoneConditions: string[] = [];
-      phones.forEach((phone, index) => {
-        const intKey = `phoneInt${index}`;
-        const natKey = `phoneNat${index}`;
-        parameters[intKey] = phone.international;
-        parameters[natKey] = phone.national;
-
-        // Fix: Cast parameters thành text để PostgreSQL xác định được kiểu dữ liệu
-        phoneConditions.push(
-          `(
-            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS TEXT))) OR
-            task.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${natKey} AS TEXT)))
-          )`,
-        );
-      });
-      if (phoneConditions.length > 0) {
-        conditions.push(`(${phoneConditions.join(" OR ")})`);
-      }
-    }
-
-    if (conditions.length === 0) {
-      return null;
-    }
-
-    queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
-
-    // Điều kiện bắt buộc: is_complete = false
-    queryBuilder.andWhere("task.isComplete = :isComplete", {
-      isComplete: false,
-    });
-
-    return queryBuilder
-      .leftJoinAndSelect("task.assignedUser", "assignedUser")
-      .leftJoinAndSelect("task.assignedByUser", "assignedByUser")
-      .leftJoinAndSelect("task.adsUser", "adsUser")
-      .leftJoinAndSelect("task.customer", "customer")
-      .leftJoinAndSelect("task.status", "status")
-      .leftJoinAndSelect("task.action", "action")
-      .orderBy("task.createdAt", "DESC")
-      .getOne();
-  }
-
-  /**
    * Tìm task theo conversationId hoặc psid từ metadata
    * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
    */
-  async findByConversationIdIncludeComplete(
+  async findByConversationId(
     conversationId?: string,
+    flowId?: string,
   ): Promise<TelesalesTaskEntity | null> {
     if (!conversationId) {
       return null;
@@ -453,11 +377,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       parameters.conversationId = conversationId;
     }
 
-    // Điều kiện 2: Tìm theo psid trong metadata
-    // if (psid) {
-    //   conditions.push("task.metadata->>'psid' = :psid");
-    //   parameters.psid = psid;
-    // }
+    if (flowId) {
+      queryBuilder.andWhere("task.flowId = :flowId", { flowId });
+    }
 
     if (conditions.length === 0) {
       return null;
@@ -482,8 +404,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
    * Tìm task theo phones (international hoặc national)
    * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
    */
-  async findByPhonesIncludeComplete(
+  async findByPhones(
     phones: Array<{ international: string; national: string; raw: string }>,
+    flowId?: string,
   ): Promise<TelesalesTaskEntity | null> {
     if (!phones || phones.length === 0) {
       return null;
@@ -514,7 +437,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
 
     queryBuilder.where(`(${phoneConditions.join(" OR ")})`, parameters);
 
-    // KHÔNG filter theo isComplete - lấy cả task đã complete và chưa complete
+    if (flowId) {
+      queryBuilder.andWhere("task.flowId = :flowId", { flowId });
+    }
 
     return queryBuilder
       .leftJoinAndSelect("task.assignedUser", "assignedUser")
@@ -526,121 +451,6 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .orderBy("task.createdAt", "DESC")
       .getOne();
   }
-
-  async findRecentTasksByPhones(
-    phones: Array<{ international: string; national: string; raw: string }>,
-    limit: number = 10,
-  ): Promise<TelesalesTaskEntity[]> {
-    if (!phones || phones.length === 0) {
-      return [];
-    }
-
-    const queryBuilder = this.repository.createQueryBuilder("task");
-    const phoneConditions: string[] = [];
-    const parameters: Record<string, any> = {};
-
-    // Tìm theo phones (international hoặc national)
-    phones.forEach((phone, index) => {
-      const intKey = `phoneInt${index}`;
-      const natKey = `phoneNat${index}`;
-      parameters[intKey] = phone.international;
-      parameters[natKey] = phone.national;
-
-      phoneConditions.push(
-        `(
-          task.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS TEXT))) OR
-          task.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${natKey} AS TEXT)))
-        )`,
-      );
-    });
-
-    if (phoneConditions.length === 0) {
-      return [];
-    }
-
-    queryBuilder.where(`(${phoneConditions.join(" OR ")})`, parameters);
-
-    return queryBuilder
-      .leftJoinAndSelect("task.assignedUser", "assignedUser")
-      .leftJoinAndSelect("task.assignedByUser", "assignedByUser")
-      .leftJoinAndSelect("task.adsUser", "adsUser")
-      .leftJoinAndSelect("task.customer", "customer")
-      .leftJoinAndSelect("task.status", "status")
-      .leftJoinAndSelect("task.action", "action")
-      .orderBy("task.createdAt", "DESC")
-      .limit(limit)
-      .getMany();
-  }
-
-  // /**
-  //  * Tìm task theo conversationId, psid, hoặc phones từ metadata
-  //  * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
-  //  * @deprecated Sử dụng findByConversationIdOrPsidIncludeComplete hoặc findByPhonesIncludeComplete thay thế
-  //  */
-  // async findByConversationIdOrPsidOrPhonesIncludeComplete(
-  //   conversationId?: string,
-  //   psid?: string,
-  //   phones?: Array<{ international: string; national: string; raw: string }>,
-  // ): Promise<TelesalesTaskEntity | null> {
-  //   if (!conversationId && !psid && (!phones || phones.length === 0)) {
-  //     return null;
-  //   }
-
-  //   const queryBuilder = this.repository.createQueryBuilder("task");
-  //   const conditions: string[] = [];
-  //   const parameters: Record<string, any> = {};
-
-  //   // Điều kiện 1: Tìm theo conversationId trong metadata
-  //   if (conversationId) {
-  //     conditions.push("task.metadata->>'conversationId' = :conversationId");
-  //     parameters.conversationId = conversationId;
-  //   }
-
-  //   // Điều kiện 2: Tìm theo psid trong metadata
-  //   if (psid) {
-  //     conditions.push("task.metadata->>'psid' = :psid");
-  //     parameters.psid = psid;
-  //   }
-
-  //   // Điều kiện 3: Tìm theo phones (international hoặc national)
-  //   if (phones && phones.length > 0) {
-  //     const phoneConditions: string[] = [];
-  //     phones.forEach((phone, index) => {
-  //       const intKey = `phoneInt${index}`;
-  //       const natKey = `phoneNat${index}`;
-  //       parameters[intKey] = phone.international;
-  //       parameters[natKey] = phone.national;
-
-  //       phoneConditions.push(
-  //         `(
-  //           task.phones::jsonb @> jsonb_build_array(jsonb_build_object('international', CAST(:${intKey} AS TEXT))) OR
-  //           task.phones::jsonb @> jsonb_build_array(jsonb_build_object('national', CAST(:${natKey} AS TEXT)))
-  //         )`,
-  //       );
-  //     });
-  //     if (phoneConditions.length > 0) {
-  //       conditions.push(`(${phoneConditions.join(" OR ")})`);
-  //     }
-  //   }
-
-  //   if (conditions.length === 0) {
-  //     return null;
-  //   }
-
-  //   queryBuilder.where(`(${conditions.join(" OR ")})`, parameters);
-
-  //   // KHÔNG filter theo isComplete - lấy cả task đã complete và chưa complete
-
-  //   return queryBuilder
-  //     .leftJoinAndSelect("task.assignedUser", "assignedUser")
-  //     .leftJoinAndSelect("task.assignedByUser", "assignedByUser")
-  //     .leftJoinAndSelect("task.adsUser", "adsUser")
-  //     .leftJoinAndSelect("task.customer", "customer")
-  //     .leftJoinAndSelect("task.status", "status")
-  //     .leftJoinAndSelect("task.action", "action")
-  //     .orderBy("task.createdAt", "DESC")
-  //     .getOne();
-  // }
 
   async create(
     data: Partial<TelesalesTaskEntity>,

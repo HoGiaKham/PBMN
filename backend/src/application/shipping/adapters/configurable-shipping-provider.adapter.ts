@@ -1,3 +1,5 @@
+import { ValidateShipmentPayload } from "../ports/payloads/validate-shipment.payload";
+import { ValidateShipmentResult } from "../ports/results/validate-shipment.result";
 import {
   CalculateFeePayload,
   CancelResult,
@@ -92,5 +94,12 @@ export class ConfigurableShippingProviderAdapter
       throw new Error(`Provider ${this.code} does not support printLabel`);
     }
     return this.baseProvider.printLabel(payload);
+  }
+
+  async validateShipment(payload: ValidateShipmentPayload): Promise<ValidateShipmentResult> {
+    if (!this.baseProvider.validateShipment) {
+      throw new Error(`Provider ${this.code} does not support validateShipment`);
+    }
+    return this.baseProvider.validateShipment(payload);
   }
 }

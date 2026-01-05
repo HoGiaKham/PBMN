@@ -6,9 +6,7 @@ import { LuLoader } from "react-icons/lu"
 import { MdAdd } from "react-icons/md"
 import RecentActivitiesButton from "../telesale/components/RecentActivitiesButton"
 import { TelesalesModalsProvider, useTelesalesModals } from "../telesale/contexts/TelesalesModalsContext"
-import {
-  TelesalesUserSettingsProvider,
-} from "../telesale/contexts/TelesalesUserSettingsContext"
+import { TelesalesUserSettingsProvider } from "../telesale/contexts/TelesalesUserSettingsContext"
 import ModalTaskMarketing from "./components/ModalTaskMarketing"
 import TaskCard from "./components/TaskCard"
 import MarketingHeaderSearch from "./components/MarketingHeaderSearch"
@@ -59,8 +57,6 @@ function TelesaleMarketingPageContent() {
         <MarketingHeaderSearch
           filters={filters}
           onFiltersChange={setFilters}
-          loading={isLoading}
-          onRefresh={refresh}
           onReloadData={reloadData}
         />
       </div>

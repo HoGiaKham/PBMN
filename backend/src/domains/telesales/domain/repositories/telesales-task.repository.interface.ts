@@ -4,8 +4,8 @@ export interface ITelesalesTaskRepository {
   findAll(params: {
     phone?: string;
     customerName?: string;
-    status?: string;
-    statusId?: string;
+    // status?: string;
+    // statusId?: string;
     statusIds?: string[];
     assignedUserId?: string;
     adsUserId?: string;
@@ -48,52 +48,22 @@ export interface ITelesalesTaskRepository {
   findById(id: string): Promise<TelesalesTaskEntity | null>;
 
   /**
-   * Tìm task theo conversationId, psid, hoặc phones từ metadata
-   * Chỉ lấy task có is_complete = false
-   */
-  findByConversationIdOrPsidOrPhones(
-    conversationId?: string,
-    psid?: string,
-    phones?: Array<{ international: string; national: string; raw: string }>,
-  ): Promise<TelesalesTaskEntity | null>;
-
-  /**
    * Tìm task theo conversationId hoặc psid từ metadata
    * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
    */
-  findByConversationIdIncludeComplete(
+  findByConversationId(
     conversationId?: string,
+    flowId?: string,
   ): Promise<TelesalesTaskEntity | null>;
 
   /**
    * Tìm task theo phones (international hoặc national)
    * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
    */
-  findByPhonesIncludeComplete(
-    phones: Array<{ international: string; national: string; raw: string }>,
+  findByPhones(
+    phones: Array<{ international: string; national: string; raw?: string }>,
+    flowId?: string,
   ): Promise<TelesalesTaskEntity | null>;
-
-  /**
-   * Tìm các task gần đây theo phones, sắp xếp theo createdAt DESC
-   * @param phones Mảng phones để tìm kiếm
-   * @param limit Số lượng task tối đa trả về (mặc định 10)
-   * @returns Mảng các task tìm được, sắp xếp theo thời gian gần đây nhất
-   */
-  findRecentTasksByPhones(
-    phones: Array<{ international: string; national: string; raw: string }>,
-    limit?: number,
-  ): Promise<TelesalesTaskEntity[]>;
-
-  // /**
-  //  * Tìm task theo conversationId, psid, hoặc phones từ metadata
-  //  * Bao gồm cả task đã complete (is_complete = true) và chưa complete (is_complete = false)
-  //  * @deprecated Sử dụng findByConversationIdOrPsidIncludeComplete hoặc findByPhonesIncludeComplete thay thế
-  //  */
-  // findByConversationIdOrPsidOrPhonesIncludeComplete(
-  //   conversationId?: string,
-  //   psid?: string,
-  //   phones?: Array<{ international: string; national: string; raw: string }>,
-  // ): Promise<TelesalesTaskEntity | null>;
 
   create(data: Partial<TelesalesTaskEntity>): Promise<TelesalesTaskEntity>;
 

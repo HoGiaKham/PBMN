@@ -3,6 +3,7 @@ import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 import { User } from "src/domains/users/domain/entities/user.entity";
 import { TelesalesRoundRobinStateEntity } from "../../domain/entities/telesales-round-robin-state.entity";
+import { TelesalesRoundRobinUserAssignmentEntity } from "../../domain/entities/telesales-round-robin-user-assignment.entity";
 import { FindNextUserForRoundRobinDto } from "../dto/find-next-user-for-round-robin.dto";
 
 @Injectable()
@@ -10,92 +11,87 @@ export class FindNextUserForRoundRobinUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   /**
-   * Execute use case: Lấy user theo round robin với database lock để đảm bảo đồng bộ
+   * Execute use case: Lấy user theo LRA (Least Recently Assigned) với database lock để đảm bảo đồng bộ
+   * Thuật toán: Chọn user có thời gian nhận task lâu nhất (hoặc chưa từng nhận task)
+   * - User chưa từng nhận task (không có record) sẽ được ưu tiên
+   * - Nếu tất cả đều đã nhận task, chọn user có lastAssignedAt lâu nhất
    */
   async execute(dto: FindNextUserForRoundRobinDto): Promise<User | null> {
+    const { userIds } = dto;
+
+    if (!userIds || userIds.length === 0) {
+      return null;
+    }
+
     // Sử dụng transaction với lock để đảm bảo atomicity
     return this.dataSource.transaction(async (manager) => {
-      // 1. Lock và lấy round robin state
-      const roundRobinState = await manager
+      // 1. Insert key nếu chưa có, sau đó lock row để đảm bảo chỉ 1 instance xử lý tại 1 thời điểm
+      // Lock sẽ được giữ cho đến khi transaction commit/rollback
+      await manager.query(
+        `
+        INSERT INTO telesales_round_robin_state (key)
+        VALUES ($1)
+        ON CONFLICT (key) DO NOTHING
+        `,
+        [dto.key],
+      );
+
+      // Lock row sau khi đảm bảo nó tồn tại
+      await manager
         .createQueryBuilder(TelesalesRoundRobinStateEntity, "state")
-        .setLock("pessimistic_write") // Pessimistic write lock để đảm bảo chỉ 1 instance xử lý tại 1 thời điểm
+        .setLock("pessimistic_write")
         .where("state.key = :key", { key: dto.key })
         .getOne();
 
-      // 2. Lấy danh sách users active (có thể filter theo role)
-      const queryBuilder = manager
-        .createQueryBuilder(User, "user")
-        .where("user.isActive = :isActive", {
-          isActive: dto.isActive ?? true,
-        })
-        .andWhere("user.deletedAt IS NULL");
+      // 2. Lấy danh sách user assignments cho key và userIds
+      // Order by lastAssignedAt ASC NULLS FIRST để ưu tiên user có thời gian nhận task lâu nhất
+      const existingStates = await manager
+        .createQueryBuilder(TelesalesRoundRobinUserAssignmentEntity, "assignment")
+        .where("assignment.key = :key", { key: dto.key })
+        .andWhere("assignment.userId IN (:...userIds)", { userIds })
+        .orderBy("assignment.lastAssignedAt", "ASC", "NULLS FIRST")
+        .getMany();
 
-      // Filter theo role nếu có
-      if (dto.roleIds && dto.roleIds.length > 0) {
-        queryBuilder
-          .innerJoin("user.roles", "role")
-          .andWhere("role.id IN (:...roleIds)", { roleIds: dto.roleIds });
-      }
+      // 3. Tìm user chưa từng nhận task (không có trong existingStates)
+      const existingUserIds = new Set(existingStates.map((s) => s.userId));
 
-      if (dto.userIds && dto.userIds.length > 0) {
-        queryBuilder.andWhere("user.id IN (:...userIds)", {
-          userIds: dto.userIds,
-        });
-      }
+      // Tìm user đầu tiên trong userIds không thuộc existingStates (chưa từng nhận task)
+      const selectedUserId =
+        userIds.find((userId) => !existingUserIds.has(userId)) ||
+        (existingStates.length > 0
+          ? existingStates[0].userId
+          : userIds[0]);
 
-      const users = await queryBuilder.getMany();
-
-      if (users.length === 0) {
+      if (!selectedUserId) {
         return null;
       }
 
-      // 3. Xác định index tiếp theo
-      // Kiểm tra xem lastUserId có còn hợp lệ trong danh sách users hiện tại không
-      // (trường hợp user bị remove khỏi flow)
-      let nextIndex = 0;
-      if (
-        roundRobinState &&
-        roundRobinState.lastUserId &&
-        roundRobinState.lastIndex !== undefined
-      ) {
-        // Tìm index của lastUserId trong danh sách users hiện tại
-        const lastUserIndex = users.findIndex(
-          (u) => u.id === roundRobinState.lastUserId,
-        );
+      // 4. Lấy thông tin user được chọn
+      const selectedUser = await manager.getRepository(User).findOne({
+        where: { id: selectedUserId },
+      });
 
-        if (lastUserIndex >= 0) {
-          // Nếu lastUserId vẫn còn trong danh sách, tiếp tục từ index tiếp theo
-          nextIndex = (lastUserIndex + 1) % users.length;
-        } else {
-          // Nếu lastUserId không còn trong danh sách (bị remove khỏi flow), reset về 0
-          nextIndex = 0;
-        }
+      if (!selectedUser) {
+        return null;
       }
 
-      // 4. Lấy user tại index tiếp theo
-      const selectedUser = users[nextIndex];
-
-      // 5. Cập nhật round robin state
-      if (roundRobinState) {
-        roundRobinState.lastUserId = selectedUser.id;
-        roundRobinState.lastIndex = nextIndex;
-        roundRobinState.lastUpdatedAt = new Date();
-        await manager.save(roundRobinState);
-      } else {
-        // Tạo mới state nếu chưa có
-        const newState = manager.create(TelesalesRoundRobinStateEntity, {
-          key: dto.key,
-          lastUserId: selectedUser.id,
-          lastIndex: nextIndex,
-          lastUpdatedAt: new Date(),
-        });
-        await manager.save(newState);
-      }
+      // 5. Insert hoặc update record cho user được chọn bằng ON CONFLICT
+      // Sử dụng database function now() để đảm bảo thời gian nhất quán
+      await manager.query(
+        `
+        INSERT INTO telesales_round_robin_user_assignment (key, user_id, last_assigned_at)
+        VALUES ($1, $2, now())
+        ON CONFLICT (key, user_id)
+        DO UPDATE SET last_assigned_at = now()
+        `,
+        [dto.key, selectedUserId],
+      );
 
       return selectedUser;
     });
   }
 }
+

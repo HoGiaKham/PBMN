@@ -1,22 +1,15 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { In, Repository } from "typeorm";
-import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
-import { TelesalesTaskRepositoryToken } from "src/shared/tokens/di.tokens";
-import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
-import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
-import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-robin.usecase";
-import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
 import { NotificationStatus } from "src/domains/notifications/application/enums/notification-status.enum";
 import { NotificationType } from "src/domains/notifications/application/enums/notification-type.enum";
-import { FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase } from "src/domains/customers/application/use-cases/find-and-update-customer-by-phones-or-psid-or-conversation-id.usecase";
-import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
-
-interface CreateFollowUpTaskParams {
-  sourceTask: TelesalesTaskEntity;
-  targetStatusId: string;
-  initiatedBy?: string;
-}
+import { NotifyUserUseCase } from "src/domains/notifications/application/use-cases/notify-user.usecase";
+import { TelesalesTaskRepositoryToken } from "src/shared/tokens/di.tokens";
+import { TelesalesTaskEntity, TelesalesTaskMetadata } from "../../domain/entities/telesales-task.entity";
+import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
+import { CreateFollowUpTaskParams } from "../dto/create-follow-up-telesales-task.dto";
+import { DetermineCustomerUseCase } from "./determine-customer.usecase";
+import { FindNextUserForRoundRobinUseCase } from "./find-next-user-for-round-robin.usecase";
+import { ResolveUserPoolUseCase } from "./resolve-user-pool.usecase";
+import { DetermineGroupUseCase } from "./determine-group.usecase";
 
 @Injectable()
 export class CreateFollowUpTelesalesTaskUseCase {
@@ -28,155 +21,68 @@ export class CreateFollowUpTelesalesTaskUseCase {
     private readonly resolveUserPool: ResolveUserPoolUseCase,
     private readonly findNextUserForRoundRobin: FindNextUserForRoundRobinUseCase,
     private readonly notifyUserUseCase: NotifyUserUseCase,
-    private readonly findAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase: FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase,
-    @InjectRepository(UserGroupMemberEntity)
-    private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
-  ) {}
+    private readonly determineCustomerUseCase: DetermineCustomerUseCase,
+    private readonly determineGroupUseCase: DetermineGroupUseCase,
+  ) { }
 
   async execute({
     sourceTask,
     targetStatusId,
   }: CreateFollowUpTaskParams): Promise<TelesalesTaskEntity> {
+    if (!sourceTask.flowId) {
+      throw new Error("Cannot create follow-up task without flowId");
+    }
+
     // ============================================
     // 1. CHUẨN BỊ DỮ LIỆU TỪ SOURCE TASK
     // ============================================
     // Extract phones và metadata từ source task
     const phones = sourceTask.phones || [];
     const metadata = sourceTask.metadata || {};
-    const { conversationId, psid, channelId } = metadata;
-    const pageId = (metadata as any)?.pageId || channelId || undefined;
+    const { conversationId, channelId, providerId } = metadata;
 
     // ============================================
     // 2. CHECK LẠI CUSTOMER THỰC TẾ
     // ============================================
     // Không lấy từ sourceTask.customerId, phải check lại từ database
-    const { customer } =
-      await this.findAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase.execute(
+    const { customer, hasDeliveredOrder } =
+      await this.determineCustomerUseCase.execute({
         phones,
-        psid || undefined,
-        pageId,
-        conversationId || undefined,
-      );
+        providerId: providerId,
+        conversationId: conversationId,
+        channelId: channelId,
+      });
 
     // Check lại isExistingCustomer và isOldCustomer dựa trên customer thực tế
     const isExistingCustomer = !!customer;
-    const isOldCustomer = !!customer;
+    const isOldCustomer = hasDeliveredOrder;
     const customerId = customer?.id;
 
     // ============================================
     // 3. RESOLVE USER POOL TỪ FLOW
     // ============================================
     // Resolve lại user pool với thông tin customer chính xác
-    const userPool = sourceTask.flowId
-      ? await this.resolveUserPool.execute({
-          flowId: sourceTask.flowId,
-          isExistingCustomer,
-          existingGroupUserId: sourceTask.groupUserId ?? undefined,
-        })
-      : null;
+    const userPool = await this.resolveUserPool.execute({
+      flowId: sourceTask.flowId,
+      isExistingCustomer,
+      existingGroupUserId: sourceTask.groupUserId ?? undefined,
+    })
 
     if (!userPool) {
       throw new Error("Cannot create follow-up task without valid user pool");
     }
 
     const { targetUserIds, roundRobinKey, eligibleGroupIds } = userPool;
-    const eligibleTargetUserIds = Array.isArray(targetUserIds)
-      ? targetUserIds
-      : [];
+    const eligibleTargetUserIds = Array.isArray(targetUserIds) ? targetUserIds : [];
     const hasEligibleUserPool = eligibleTargetUserIds.length > 0;
-
-    // ============================================
-    // 4. TÌM PREFERRED ASSIGNED USER
-    // ============================================
-    // Logic tìm preferredAssignedUserId:
-    // 1. Tìm task theo conversation (cùng page/channel)
-    // 2. Nếu không có conversation, tìm task gần đây theo phones
-    // 3. Nếu assignedUserId từ các task trên không eligible, tìm task gần đây khác có assignedUserId eligible
-    let preferredAssignedUserId: string | null = null;
-
-    // Step 1: Tìm task theo conversation (ưu tiên cao nhất vì cùng page)
-    if (conversationId) {
-      const taskByConversation =
-        await this.taskRepository.findByConversationIdIncludeComplete(
-          conversationId,
-        );
-      if (taskByConversation?.assignedUserId) {
-        preferredAssignedUserId = taskByConversation.assignedUserId;
-        this.logger.debug(
-          `Found preferred user from conversation: ${preferredAssignedUserId}`,
-        );
-      }
-    }
-
-    // Step 2: Nếu chưa có preferred user, tìm theo phones
-    if (!preferredAssignedUserId && phones.length > 0) {
-      const phoneArray = phones.map((p) => ({
-        international: p.international || "",
-        national: p.national || "",
-        raw: p.raw || "",
-      }));
-
-      const recentTasks = await this.taskRepository.findRecentTasksByPhones(
-        phoneArray,
-        10,
-      );
-
-      // Tìm task gần đây nhất có assignedUserId
-      for (const task of recentTasks) {
-        if (task.assignedUserId) {
-          preferredAssignedUserId = task.assignedUserId;
-          this.logger.debug(
-            `Found preferred user from recent phone tasks: ${preferredAssignedUserId}`,
-          );
-          break;
-        }
-      }
-    }
-
-    // Step 3: Nếu preferred user không eligible, tìm task gần đây có assignedUserId eligible
-    if (
-      preferredAssignedUserId &&
-      hasEligibleUserPool &&
-      !eligibleTargetUserIds.includes(preferredAssignedUserId)
-    ) {
-      this.logger.debug(
-        `Preferred user ${preferredAssignedUserId} not eligible, finding alternative...`,
-      );
-
-      // Tìm task gần đây (có thể khác channel) có assignedUserId eligible
-      if (phones.length > 0) {
-        const phoneArray = phones.map((p) => ({
-          international: p.international || "",
-          national: p.national || "",
-          raw: p.raw || "",
-        }));
-
-        const recentTasks = await this.taskRepository.findRecentTasksByPhones(
-          phoneArray,
-          20,
-        );
-
-        // Tìm task có assignedUserId eligible
-        for (const task of recentTasks) {
-          if (
-            task.assignedUserId &&
-            eligibleTargetUserIds.includes(task.assignedUserId)
-          ) {
-            preferredAssignedUserId = task.assignedUserId;
-            this.logger.debug(
-              `Found eligible user from alternative tasks: ${preferredAssignedUserId}`,
-            );
-            break;
-          }
-        }
-      }
-    }
 
     // ============================================
     // 6. ASSIGN USER VỚI LOGIC ƯU TIÊN
     // ============================================
     // Ưu tiên 1: preferredAssignedUserId nếu eligible
     // Ưu tiên 2: Round robin từ targetUserIds
+
+    const preferredAssignedUserId: string | null = sourceTask.assignedUserId;
     let assignedUserId: string | null = null;
     let groupUserId: string | null = null;
 
@@ -188,7 +94,6 @@ export class CreateFollowUpTelesalesTaskUseCase {
     ) {
       // Preferred user eligible, dùng user đó
       assignedUserId = preferredAssignedUserId;
-      this.logger.debug(`Using preferred user: ${assignedUserId}`);
     } else {
       // Preferred user không eligible hoặc không có, dùng round robin
       if (hasEligibleUserPool && roundRobinKey) {
@@ -198,10 +103,7 @@ export class CreateFollowUpTelesalesTaskUseCase {
           userIds: eligibleTargetUserIds,
         });
 
-        if (user) {
-          assignedUserId = user.id;
-          this.logger.debug(`Using round robin user: ${assignedUserId}`);
-        }
+        assignedUserId = user?.id || null;
       }
     }
 
@@ -209,22 +111,22 @@ export class CreateFollowUpTelesalesTaskUseCase {
     // 7. TÌM GROUP CỦA USER ĐƯỢC ASSIGN
     // ============================================
     if (assignedUserId && eligibleGroupIds && eligibleGroupIds.length > 0) {
-      groupUserId = await this.findUserGroupInFlow(
-        assignedUserId,
-        eligibleGroupIds,
-      );
+      const { groupId } = await this.determineGroupUseCase.execute({
+        userId: assignedUserId,
+        groupIds: eligibleGroupIds,
+        flowId: sourceTask.flowId || null,
+      });
+      groupUserId = groupId;
     }
 
     // ============================================
     // 8. CHUẨN BỊ METADATA
     // ============================================
-    const metadataClone = sourceTask.metadata
-      ? JSON.parse(JSON.stringify(sourceTask.metadata))
-      : {};
-
-    // Thêm thông tin follow-up vào metadata
+    const metadataClone: TelesalesTaskMetadata = sourceTask.metadata || {};
     metadataClone.isFollowUpTask = true;
     metadataClone.sourceTaskId = sourceTask.id;
+    metadataClone.duplicatePhoneSameChannel = true;
+    metadataClone.duplicatePhoneDifferentChannel = true;
 
     // ============================================
     // 9. TẠO TASK MỚI
@@ -232,16 +134,14 @@ export class CreateFollowUpTelesalesTaskUseCase {
     if (!assignedUserId) {
       this.logger.error(
         "Không có user được assign cho follow-up task, userPool: " +
-          JSON.stringify(userPool),
+        JSON.stringify(userPool),
       );
       throw new Error("Cannot create follow-up task without assigned user");
     }
 
     const newTask = await this.taskRepository.create({
       phone: sourceTask.phone,
-      phones: sourceTask.phones
-        ? JSON.parse(JSON.stringify(sourceTask.phones))
-        : undefined,
+      phones: sourceTask.phones,
       customerName: sourceTask.customerName,
       customerId: customerId ?? undefined,
       assignedUserId,
@@ -251,7 +151,7 @@ export class CreateFollowUpTelesalesTaskUseCase {
       actionId: null,
       isPendingInteraction: true,
       isComplete: false,
-      isOldCustomer, // Check lại từ customer thực tế
+      isOldCustomer,
       sourceType: sourceTask.sourceType,
       metadata: metadataClone,
       adsUserId: sourceTask.adsUserId ?? undefined,
@@ -268,9 +168,8 @@ export class CreateFollowUpTelesalesTaskUseCase {
           type: NotificationType.INFO,
           status: NotificationStatus.DEFAULT,
           title: "Tác nghiệp telesale",
-          content: `Bạn vừa nhận được liên hệ mới (follow-up): ${sourceTask.phone}${
-            sourceTask.customerName ? ` - ${sourceTask.customerName}` : ""
-          }`,
+          content: `Bạn vừa nhận được liên hệ mới (follow-up): ${sourceTask.phone}${sourceTask.customerName ? ` - ${sourceTask.customerName}` : ""
+            }`,
           meta: {
             taskId: newTask.id,
             phone: sourceTask.phone,
@@ -287,27 +186,5 @@ export class CreateFollowUpTelesalesTaskUseCase {
     }
 
     return newTask;
-  }
-
-  /**
-   * Tìm group của một user từ các groups trong flow
-   */
-  private async findUserGroupInFlow(
-    userId: string,
-    flowGroupIds: string[],
-  ): Promise<string | null> {
-    if (flowGroupIds.length === 0) {
-      return null;
-    }
-
-    const userMembership = await this.groupMemberRepository.findOne({
-      where: {
-        userId,
-        groupId: In(flowGroupIds),
-      },
-      select: ["groupId"],
-    });
-
-    return userMembership?.groupId || null;
   }
 }

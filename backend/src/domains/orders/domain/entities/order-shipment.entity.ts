@@ -160,6 +160,18 @@ export class OrderShipmentEntity extends BaseSnowflakeEntity {
   cancelReason?: string;
 
   /**
+   * Số tiền thu hộ COD (Cash on Delivery)
+   */
+  @Column({
+    type: "numeric",
+    precision: 15,
+    scale: 2,
+    nullable: true,
+    name: "cod_amount",
+  })
+  codAmount?: number | null;
+
+  /**
    * Metadata bổ sung (JSONB) - Thông tin cấu hình và provider
    */
   @Column({ type: "jsonb", nullable: true, name: "metadata" })

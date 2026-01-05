@@ -1,8 +1,6 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import {
-  ICustomerRepository,
-  CUSTOMER_REPOSITORY_TOKEN,
-} from "../../domain/repositories/customer.repository.interface";
+import { ICustomerRepository } from "../../domain/repositories/customer.repository.interface";
+import { CustomerRepositoryToken } from "src/shared/tokens/di.tokens";
 
 /**
  * Use case: Xóa customer
@@ -10,7 +8,7 @@ import {
 @Injectable()
 export class DeleteCustomerUseCase {
   constructor(
-    @Inject(CUSTOMER_REPOSITORY_TOKEN)
+    @Inject(CustomerRepositoryToken)
     private readonly customerRepository: ICustomerRepository,
   ) {}
 

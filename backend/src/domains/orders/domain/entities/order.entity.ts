@@ -314,6 +314,25 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @Column({ type: "text", nullable: true, name: "customer_note" })
   customerNote?: string; // Ghi chú từ khách hàng
 
+  /**
+   * Ghi chú nội bộ dạng array (tương tự telesales task notes)
+   * Mỗi note có: content, createdAt, createdBy, fullName, username
+   */
+  @Column({ type: "jsonb", nullable: true, default: "[]", name: "internal_notes" })
+  internalNotes?: Array<{
+    content: string;
+    createdAt: string;
+    createdBy: string;
+    fullName?: string;
+    username?: string;
+  }> | null;
+
+  /**
+   * Đánh dấu đơn hàng cần xử lý gấp
+   */
+  @Column({ type: "boolean", default: false, name: "is_urgent" })
+  isUrgent: boolean;
+
   @Column({ type: "text", nullable: true, name: "cancel_reason" })
   cancelReason?: string; // Lý do hủy
 

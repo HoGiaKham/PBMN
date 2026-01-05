@@ -1,22 +1,21 @@
 "use client"
 
-import React, { useState, useCallback, useMemo, useRef, useEffect } from "react"
-import type { TelesalesTask } from "@/features/telesales/types"
+import Checkbox from "@/components/common/form/Checkbox"
+import { showToast } from "@/components/common/ToastMessage"
+import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import {
-  updateTelesalesTask,
-  updateTaskStatus,
   executeScheduledActionImmediately,
   rescheduleScheduledAction,
+  updateTaskStatus,
+  updateTelesalesTask,
 } from "@/features/telesales/services/telesales-task.service"
-import { showToast } from "@/components/common/ToastMessage"
-import TaskTableRow from "./task-table/TaskTableRow"
+import type { TelesalesTask } from "@/features/telesales/types"
+import { PERMISSIONS } from "@/lib/shared/permission.constants"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
 import { useTelesalesTasks } from "../contexts/TelesalesTasksContext"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
-import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
-import Checkbox from "@/components/common/form/Checkbox"
-import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-import { hasPermission } from "@/lib/shared/permissions-storage"
-import { PERMISSIONS } from "@/lib/shared/permission.constants"
+import TaskTableRow from "./task-table/TaskTableRow"
 
 function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
   return (

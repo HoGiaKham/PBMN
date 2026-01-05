@@ -45,7 +45,6 @@ function buildDefaultValuesFromOrder(order: Order): OrderFormSchema {
 		).filter((item): item is NonNullable<typeof item> => item !== null),
 		discount: order.discount || 0,
 		shippingFee: order.shippingFee || 0,
-		freeShipping: order.shippingFee === 0,
 		paymentMethod: order.paymentMethod || PaymentMethod.COD,
 		shippingProvider: (order.currentShipment?.shippingProvider ||
 			order.lastShipment?.shippingProvider) as ShippingProvider | undefined,
@@ -68,9 +67,11 @@ function buildDefaultValuesFromOrder(order: Order): OrderFormSchema {
 		pickProviderProvinceId: "",
 		pickProviderDistrictId: "",
 		pickProviderWardId: "",
-		notes: order.notes || "",
 		customerNote: order.customerNote || "",
+		// Khi có order, không hiển thị internalNotesText (sẽ dùng API để thêm note)
+		internalNotesText: "",
 		assignedUserId: order.assignedUserId || null,
+		isUrgent: order.isUrgent || false,
 	}
 }
 
@@ -112,8 +113,8 @@ function buildDefaultValuesFromTask(
 			},
 		],
 		discount: Number(task?.order?.discount) || 0,
-		shippingFee: Number(task?.order?.shippingFee) || 0,
-		freeShipping: Number(task?.order?.shippingFee) === 0,
+		// Nếu có order thì lấy từ order, nếu không thì set mặc định
+		shippingFee: task?.order ? Number(task?.order?.shippingFee) || 0 : 0,
 		paymentMethod: task?.order?.paymentMethod || PaymentMethod.COD,
 		shippingProvider: undefined as ShippingProvider | undefined,
 		shippingConfigId: "",
@@ -127,9 +128,10 @@ function buildDefaultValuesFromTask(
 		pickProviderProvinceId: "",
 		pickProviderDistrictId: "",
 		pickProviderWardId: "",
-		notes: task?.order?.notes || "",
 		customerNote: task?.order?.customerNote || "",
+		internalNotesText: "",
 		assignedUserId: task?.order?.assignedUserId || null,
+		isUrgent: task?.order?.isUrgent || false,
 	}
 }
 
@@ -161,7 +163,6 @@ function getEmptyDefaultValues(propCustomerId?: string | null): OrderFormSchema 
 		],
 		discount: 0,
 		shippingFee: 0,
-		freeShipping: false,
 		paymentMethod: PaymentMethod.COD,
 		shippingProvider: undefined as ShippingProvider | undefined,
 		shippingConfigId: "",
@@ -175,9 +176,10 @@ function getEmptyDefaultValues(propCustomerId?: string | null): OrderFormSchema 
 		pickProviderProvinceId: "",
 		pickProviderDistrictId: "",
 		pickProviderWardId: "",
-		notes: "",
 		customerNote: "",
+		internalNotesText: "",
 		assignedUserId: null,
+		isUrgent: false,
 	}
 }
 

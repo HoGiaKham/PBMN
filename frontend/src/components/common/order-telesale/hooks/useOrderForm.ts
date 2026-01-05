@@ -79,6 +79,19 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
   const onSubmit = useCallback(
     async (data: OrderFormSchema) => {
       try {
+        // Convert internalNotesText thành internalNotes array khi create
+        const internalNotes = !isEditMode && data.internalNotesText?.trim()
+          ? [
+              {
+                content: data.internalNotesText.trim(),
+                createdAt: new Date().toISOString(),
+                createdBy: "", // Will be set by backend
+                fullName: undefined,
+                username: undefined,
+              },
+            ]
+          : undefined
+
         const formData = {
           name: data.name.trim(),
           phone: data.phone.trim(),
@@ -90,11 +103,11 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
           country: data.country.trim() || "VN",
           products: data.items, // Map items to products for DTO compatibility
           discount: data.discount,
-          shippingFee: data.freeShipping ? 0 : data.shippingFee,
-          freeShipping: data.freeShipping,
+          shippingFee: data.shippingFee,
           paymentMethod: data.paymentMethod,
-          notes: data.notes?.trim() || "",
           customerNote: data.customerNote?.trim() || "",
+          internalNotes,
+          isUrgent: data.isUrgent || false,
         }
 
         let result: Order
@@ -177,10 +190,9 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
           ],
           discount: newInitialData.discount || 0,
           shippingFee: newInitialData.shippingFee || 0,
-          freeShipping: newInitialData.freeShipping ?? false,
           paymentMethod: newInitialData.paymentMethod || PaymentMethod.COD,
-          notes: newInitialData.notes || "",
           customerNote: newInitialData.customerNote || "",
+          internalNotesText: "",
         })
       } else {
         reset(defaultValues)

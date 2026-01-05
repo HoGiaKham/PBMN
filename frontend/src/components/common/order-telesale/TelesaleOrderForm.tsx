@@ -1,12 +1,8 @@
 "use client"
 
-import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
-import CurrencyInput from "../form/CurrencyInput"
 import { formatCurrency } from "@/lib/server"
-import { PaymentMethod, PaymentMethodOptions } from "@/features/orders"
 import { memo } from "react"
-import { FormProvider } from "react-hook-form"
+import { FormProvider, useWatch } from "react-hook-form"
 import type { Order } from "@/features/orders"
 import type { TelesalesTask, UserInGroup } from "@/features/telesales/types"
 import { CustomerInfoSection } from "./components/CustomerInfoSection"
@@ -17,7 +13,7 @@ import { useTelesaleOrderForm } from "./hooks/useTelesaleOrderForm"
 import { useCustomerLookup } from "./hooks/useCustomerLookup"
 import { useAddressManagement } from "./hooks/useAddressManagement"
 import { useOrderItemManagement } from "./hooks/useProductManagement"
-import { useWatch } from "react-hook-form"
+import CurrencyInput from "@/components/common/form/CurrencyInput"
 import type { ProductInFlow } from "./types"
 
 interface TelesaleOrderFormProps {
@@ -70,9 +66,7 @@ function TelesaleOrderFormContent({
   })
 
   // Chỉ watch các field cần thiết cho UI - không watch toàn form
-  const paymentMethod = useWatch({ control: form.control, name: "paymentMethod" })
-  const shippingFee = useWatch({ control: form.control, name: "shippingFee" })
-  const freeShipping = useWatch({ control: form.control, name: "freeShipping" })
+  const discount = useWatch({ control: form.control, name: "discount", defaultValue: 0 })
 
   return (
     <div className="overflow-hidden">
@@ -89,7 +83,7 @@ function TelesaleOrderFormContent({
           <div className="bg-white flex-1 min-h-[72vh] h-[72vh] max-h-[72vh] grid grid-cols-[2fr_3fr] gap-0">
             <div className="h-full flex flex-col overflow-hidden">
               <div className="h-full overflow-y-scroll custom-scrollbar">
-                <div className="border-r border-line">
+                <div className="border-r border-line h-full">
                   <CustomerInfoSection
                     control={form.control}
                     errors={errors}
@@ -111,63 +105,9 @@ function TelesaleOrderFormContent({
                     onProvinceChange={addressManagement.handleProvinceChange}
                     onDistrictChange={addressManagement.handleDistrictChange}
                     onWardChange={addressManagement.handleWardChange}
+                    orderId={order?.id}
+                    orderInternalNotes={order?.internalNotes}
                   />
-
-                  <div className="border-t border-line">
-                    <header className="border-b border-line px-3 py-2">
-                      <p className="text-[0.775rem] uppercase tracking-wide text-primary font-semibold">
-                        Thanh toán & vận chuyển
-                      </p>
-                      <h5 className="text-[0.8rem] font-semibold text-slate-900">
-                        Điều chỉnh chi phí
-                      </h5>
-                    </header>
-                    <div className="p-3 space-y-2">
-                      <div className="grid grid-cols-1 gap-2">
-                        <div className="space-y-1">
-                          <label className="text-[0.7rem] font-semibold text-slate-600">
-                            Phương thức
-                          </label>
-                          <DefaultSelectDropdown
-                            options={PaymentMethodOptions}
-                            value={paymentMethod}
-                            getLabel={(opt) => opt.label}
-                            getValue={(opt) => opt.value}
-                            placeholder="Chọn phương thức thanh toán"
-                            allowClear
-                            onChange={(option) => {
-                              if (option) updateField("paymentMethod", option.value)
-                              else updateField("paymentMethod", PaymentMethod.COD)
-                            }}
-                            buttonClassName="!py-1.5 !text-xs"
-                            dropdownClassName="!min-w-[280px]"
-                            disabled={isFormDisabled}
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-[0.7rem] font-semibold text-slate-600">
-                            Phí vận chuyển
-                          </label>
-                          <CurrencyInput
-                            value={shippingFee}
-                            onChange={(value) => updateField("shippingFee", value)}
-                            placeholder="0"
-                            disabled={isFormDisabled || freeShipping}
-                          />
-                        </div>
-                        <div className="flex items-center">
-                          <label className="inline-flex items-center gap-1.5 text-[0.7rem] text-slate-600">
-                            <DefaultCheckbox
-                              checked={freeShipping}
-                              onChange={(checked) => updateField("freeShipping", checked)}
-                              disabled={isFormDisabled}
-                            />
-                            Miễn phí vận chuyển
-                          </label>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
             </div>
@@ -195,11 +135,24 @@ function TelesaleOrderFormContent({
                   disabled={isFormDisabled}
                 />
 
-                <div className="shrink-0 px-3 py-2 flex items-center justify-between">
+                <div className="shrink-0 px-3 py-2 space-y-2">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs uppercase text-primary font-semibold">Tổng cộng:</span>
+                    <label className="text-xs font-semibold text-slate-600 min-w-[100px]">
+                      Giảm giá:
+                    </label>
+                    <CurrencyInput
+                      value={discount}
+                      onChange={(value) => updateField("discount", value)}
+                      placeholder="0"
+                      disabled={isFormDisabled}
+                    />
                   </div>
-                  <span className="text-lg font-bold text-primary">{formatCurrency(totalAmount)}</span>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs uppercase text-primary font-semibold">Tổng cộng:</span>
+                    </div>
+                    <span className="text-lg font-bold text-primary">{formatCurrency(totalAmount)}</span>
+                  </div>
                 </div>
               </div>
             </div>

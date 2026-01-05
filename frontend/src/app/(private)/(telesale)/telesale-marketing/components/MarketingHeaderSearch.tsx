@@ -1,6 +1,7 @@
 "use client"
 
 import TimeFilter from "@/components/common/TimeFilter"
+import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
@@ -8,12 +9,12 @@ import type { UserInGroup } from "@/features/telesales/types"
 import { useTaskStatisticsQuery } from "@/hooks/queries/useTelesalesDataQuery"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import clsx from "clsx"
-import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { LuFilter, LuSearch } from "react-icons/lu"
 
-import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
+import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
+import { useAllUsersQuery } from "@/features/user"
 import { useTelesalesUserSettings } from "../../telesale/contexts/TelesalesUserSettingsContext"
 
 export interface AdvancedSearchFilters {
@@ -41,8 +42,6 @@ export interface AdvancedSearchFilters {
 interface MarketingHeaderSearchProps {
   filters: AdvancedSearchFilters
   onFiltersChange: (filters: AdvancedSearchFilters) => void
-  loading?: boolean
-  onRefresh?: () => void // Clear filters and reload
   onReloadData?: () => void // Reload data from page 1 without clearing filters
 }
 
@@ -50,12 +49,11 @@ interface MarketingHeaderSearchProps {
 function HeaderSearchContent({
   filters,
   onFiltersChange,
-  loading = false,
-  onRefresh,
   onReloadData,
 }: MarketingHeaderSearchProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const { data: statistics } = useTaskStatisticsQuery()
+  const { data: users } = useAllUsersQuery({})
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
   const dropdownRef = useRef<HTMLDivElement>(null)
@@ -337,11 +335,7 @@ function HeaderSearchContent({
     if (!localFilters.assignedUserId) return null
     return filteredUserOptions.find((u) => u.userId === localFilters.assignedUserId) || null
   }, [filteredUserOptions, localFilters.assignedUserId])
-
-  const selectedAdsUser = React.useMemo(() => {
-    if (!localFilters.adsUserId) return null
-    return userOptions.find((u) => u.userId === localFilters.adsUserId) || null
-  }, [userOptions, localFilters.adsUserId])
+ 
 
   // Handle click outside to close dropdown
   useEffect(() => {
@@ -500,7 +494,7 @@ function HeaderSearchContent({
             />
             <div
               className={clsx(
-                "presence-slide motion-item relative bg-white border border-line rounded-sm h-[660px] max-h-[calc(100vh-120px)] overflow-y-auto",
+                "presence-slide motion-item relative bg-white border border-line rounded-sm h-[450px] overflow-y-auto",
                 {
                   "presence-slide--enter": state === "enter",
                   "presence-slide--exit": state === "exit",
@@ -605,25 +599,23 @@ function HeaderSearchContent({
                     )}
 
                     {/* Nhân viên marketing */}
-                    {userOptions.length > 0 && (
-                      <div>
-                        <label className="block text-xs font-medium text-gray-700 mb-1">
-                          Nhân viên quảng cáo
-                        </label>
-                        <DefaultSelectDropdown<UserInGroup>
-                          options={userOptions}
-                          value={selectedAdsUser ? getUserValue(selectedAdsUser) : null}
-                          onChange={(user) =>
-                            handleLocalFilterChange("adsUserId", user ? user.userId : null)
-                          }
-                          getLabel={getUserLabel}
-                          getValue={getUserValue}
-                          placeholder="Chọn nhân viên marketing"
-                          allowClear
-                          buttonClassName="h-9 !py-0 !text-sm"
-                        />
-                      </div>
-                    )}
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Nhân viên quảng cáo
+                      </label>
+                      <DefaultSelectDropdown
+                        options={users || []}
+                        value={localFilters.adsUserId}
+                        onChange={(user) =>
+                          handleLocalFilterChange("adsUserId", user ? user.id : null)
+                        }
+                        getLabel={(user) => user.fullName || "Không có tên"}
+                        getValue={(user) => user.id}
+                        placeholder="Chọn nhân viên marketing"
+                        allowClear
+                        buttonClassName="h-9 !py-0 !text-sm"
+                      />
+                    </div>
 
                     {/* Có đơn hàng / Không có đơn hàng */}
                     <div>
@@ -780,16 +772,12 @@ function HeaderSearchContent({
 export default function MarketingHeaderSearch({
   filters,
   onFiltersChange,
-  loading = false,
-  onRefresh,
   onReloadData,
 }: MarketingHeaderSearchProps) {
   return (
     <HeaderSearchContent
       filters={filters}
       onFiltersChange={onFiltersChange}
-      loading={loading}
-      onRefresh={onRefresh}
       onReloadData={onReloadData}
     />
   )

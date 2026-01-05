@@ -1,27 +1,26 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { CustomersController } from "./interface/controllers/customers.controller";
-import { CustomerEntity } from "./domain/entities/customer.entity";
-import { CustomerRepository } from "./domain/repositories/customer.repository";
-import { CUSTOMER_REPOSITORY_TOKEN } from "./domain/repositories/customer.repository.interface";
-import { LookupCustomerUseCase } from "./application/use-cases/lookup-customer.usecase";
-import { FindCustomersUseCase } from "./application/use-cases/find-customers.usecase";
-import { FindCustomerByIdUseCase } from "./application/use-cases/find-customer-by-id.usecase";
 import { CreateCustomerUseCase } from "./application/use-cases/create-customer.usecase";
-import { UpdateCustomerUseCase } from "./application/use-cases/update-customer.usecase";
 import { DeleteCustomerUseCase } from "./application/use-cases/delete-customer.usecase";
+import { FindCustomerByIdUseCase } from "./application/use-cases/find-customer-by-id.usecase";
+import { FindCustomersUseCase } from "./application/use-cases/find-customers.usecase";
 import { FindOrCreateCustomerByPsidUseCase } from "./application/use-cases/find-or-create-customer-by-psid.usecase";
+import { LookupCustomerUseCase } from "./application/use-cases/lookup-customer.usecase";
 import { SyncCustomerFromOrderUseCase } from "./application/use-cases/sync-customer-from-order.usecase";
 import { UpdateCustomerMetadataWithSourceUseCase } from "./application/use-cases/update-customer-metadata-with-source.usecase";
 import { UpdateCustomerPhonesUseCase } from "./application/use-cases/update-customer-phones.usecase";
-import { FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase } from "./application/use-cases/find-and-update-customer-by-phones-or-psid-or-conversation-id.usecase";
-
+import { UpdateCustomerUseCase } from "./application/use-cases/update-customer.usecase";
+import { CustomerEntity } from "./domain/entities/customer.entity";
+import { CustomerRepository } from "./domain/repositories/customer.repository";
+import { CustomerRepositoryToken } from "src/shared/tokens/di.tokens";
+import { CustomersController } from "./interface/controllers/customers.controller";
+ 
 @Module({
   imports: [TypeOrmModule.forFeature([CustomerEntity])],
   controllers: [CustomersController],
   providers: [
     {
-      provide: CUSTOMER_REPOSITORY_TOKEN,
+      provide: CustomerRepositoryToken,
       useClass: CustomerRepository,
     },
     // CRUD use cases
@@ -35,18 +34,16 @@ import { FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase } from "./ap
     FindOrCreateCustomerByPsidUseCase,
     SyncCustomerFromOrderUseCase,
     UpdateCustomerMetadataWithSourceUseCase,
-    UpdateCustomerPhonesUseCase,
-    FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase,
+    UpdateCustomerPhonesUseCase, 
   ],
   exports: [
-    CUSTOMER_REPOSITORY_TOKEN,
+    CustomerRepositoryToken,
     // Export các use cases để các module khác có thể sử dụng
     FindCustomerByIdUseCase,
     FindOrCreateCustomerByPsidUseCase,
     SyncCustomerFromOrderUseCase,
     UpdateCustomerMetadataWithSourceUseCase,
-    UpdateCustomerPhonesUseCase,
-    FindAndUpdateCustomerByPhonesOrPsidOrConversationIdUseCase,
+    UpdateCustomerPhonesUseCase, 
   ],
 })
 export class CustomersModule {}

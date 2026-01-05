@@ -7,14 +7,44 @@ import { TelesalesFlowAssignmentProductEntity } from "../entities/telesales-flow
 export interface ITelesalesFlowAssignmentRepository {
   findAll(): Promise<TelesalesFlowAssignmentEntity[]>;
   findById(id: string): Promise<TelesalesFlowAssignmentEntity | null>;
+
   create(
     data: Partial<TelesalesFlowAssignmentEntity>,
   ): Promise<TelesalesFlowAssignmentEntity>;
+
   update(
     id: string,
     data: Partial<TelesalesFlowAssignmentEntity>,
   ): Promise<TelesalesFlowAssignmentEntity>;
+
   delete(id: string): Promise<void>;
+
+  findByChannelId(channelId: string): Promise<TelesalesFlowAssignmentEntity | null>;
+
+  findByProviderId(providerId: string): Promise<TelesalesFlowAssignmentEntity | null>;
+  
+  /**
+   * Lấy danh sách groupIds và adsUserIds cho marketing mode
+   * Dựa trên role của user trong DIGITAL_MARKETING groups
+   */
+  getUserGroupIdsForMarketing(
+    userId: string,
+  ): Promise<{
+    leaderGroupIds: string[];
+    memberGroupIds: string[];
+    adsUserIds: string[];
+  }>;
+  /**
+   * Lấy danh sách groupIds cho telesales mode
+   * Dựa trên flow assignments và canManageTasks/canReceiveTasks
+   */
+  getUserGroupIdsForTelesales(
+    userId: string,
+    groupId?: string,
+  ): Promise<{
+    leaderGroupIds: string[];
+    memberGroupIds: string[];
+  }>;
 }
 
 export interface ITelesalesFlowAssignmentChannelRepository {

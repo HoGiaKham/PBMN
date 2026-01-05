@@ -7,3 +7,11 @@ export interface FilterUserRequestDto extends PaginatedQuery {
   roleId?: string | undefined
   groupId?: string | undefined
 }
+
+export interface GetAllUsersRequestDto {
+  username?: string | undefined
+  includeGroups?: boolean | undefined
+  isActive?: boolean | undefined
+  roleId?: string | undefined
+  groupId?: string | undefined
+}

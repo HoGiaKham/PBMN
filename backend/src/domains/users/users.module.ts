@@ -11,6 +11,7 @@ import { TelesalesRoundRobinStateEntity } from "../telesales/domain/entities/tel
 import { UserGroupMemberEntity } from "../user-groups/domain/entities/user-group-member.entity";
 import { FindUsersByPermissionUseCase } from "./application/use-cases/find-users-by-permission.usecase";
 import { FindUsersUseCase } from "./application/use-cases/find-users.usecase";
+import { FindAllUsersUseCase } from "./application/use-cases/find-all-users.usecase";
 import { FindUserByIdUseCase } from "./application/use-cases/find-user-by-id.usecase";
 import { FindUserByUsernameUseCase } from "./application/use-cases/find-user-by-username.usecase";
 import { CreateUserUseCase } from "./application/use-cases/create-user.usecase";
@@ -37,6 +38,7 @@ import { ValidatePasswordUseCase } from "./application/use-cases/validate-passwo
     },
     FindUsersByPermissionUseCase,
     FindUsersUseCase,
+    FindAllUsersUseCase,
     FindUserByIdUseCase,
     FindUserByUsernameUseCase,
     CreateUserUseCase,
@@ -48,6 +50,7 @@ import { ValidatePasswordUseCase } from "./application/use-cases/validate-passwo
     UserRepositoryToken,
     FindUsersByPermissionUseCase,
     FindUsersUseCase,
+    FindAllUsersUseCase,
     FindUserByIdUseCase,
     FindUserByUsernameUseCase,
     CreateUserUseCase,
