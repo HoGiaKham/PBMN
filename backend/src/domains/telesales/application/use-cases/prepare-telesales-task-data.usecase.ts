@@ -56,6 +56,7 @@ export class PrepareTelesalesTaskDataUseCase {
 
     const { customer, hasDeliveredOrder } =
       await this.determineCustomer.execute({
+        flowId: dto.flowId || undefined,
         phones: allPhones,
         conversationId,
         channelId,
@@ -67,6 +68,7 @@ export class PrepareTelesalesTaskDataUseCase {
     // Gọi flow service để lấy flow và user pool từ channelId
     // Resolve sau khi đã có thông tin customer để có isExistingCustomer chính xác
     const userPool = await this.resolveUserPool.execute({
+      flowId: dto.flowId || undefined,
       channelId,
       isExistingCustomer: hasDeliveredOrder,
     });

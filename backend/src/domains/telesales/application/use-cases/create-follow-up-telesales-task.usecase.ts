@@ -48,6 +48,7 @@ export class CreateFollowUpTelesalesTaskUseCase {
     const { customer, hasDeliveredOrder } =
       await this.determineCustomerUseCase.execute({
         phones,
+        flowId: sourceTask.flowId,
         providerId: providerId,
         conversationId: conversationId,
         channelId: channelId,
@@ -67,6 +68,8 @@ export class CreateFollowUpTelesalesTaskUseCase {
       isExistingCustomer,
       existingGroupUserId: sourceTask.groupUserId ?? undefined,
     })
+
+    // return {} as TelesalesTaskEntity;
 
     if (!userPool) {
       throw new Error("Cannot create follow-up task without valid user pool");
@@ -125,8 +128,10 @@ export class CreateFollowUpTelesalesTaskUseCase {
     const metadataClone: TelesalesTaskMetadata = sourceTask.metadata || {};
     metadataClone.isFollowUpTask = true;
     metadataClone.sourceTaskId = sourceTask.id;
-    metadataClone.duplicatePhoneSameChannel = true;
-    metadataClone.duplicatePhoneDifferentChannel = true;
+    metadataClone.duplicatePhoneSameChannel = false;
+    metadataClone.duplicatePhoneDifferentChannel = false;
+    metadataClone.duplicatePhoneSameFlow = false;
+    metadataClone.duplicatePhoneDifferentFlow = false;
 
     // ============================================
     // 9. TẠO TASK MỚI
