@@ -138,3 +138,22 @@ export interface ChannelLookupResponse {
   ownerUsername?: string
   isAvailable: boolean
 }
+
+export interface ManagedChannelDto {
+  id: string;
+  providerName: string;
+  providerId: string;
+  provider: string;
+  providerCategory?: string;
+  syncStatus: string;
+  flowId: string | null;
+  ownerUserId: string | null;
+}
+
+export interface ChannelConnectedUser {
+  userId: string
+  username?: string
+  fullName?: string
+  roles: string[]
+  isOwner: boolean
+}

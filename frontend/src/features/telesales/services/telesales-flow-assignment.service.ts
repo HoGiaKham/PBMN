@@ -9,6 +9,7 @@ import type {
   AssignmentFlowUserDto,
   FlowUserMatrixGroup,
   ChannelLookupResponse,
+  ManagedChannelDto,
 } from "../types"
 
 const BASE_URL = "/telesales-flow-assignments"
@@ -77,4 +78,42 @@ export async function updateFlowUserAssignment(
 
 export async function getChannelsLookup(): Promise<ChannelLookupResponse[]> {
   return httpRequest(`${BASE_URL}/channels-lookup`, { method: "GET" })
+}
+
+export async function getMyManagedChannels(): Promise<ManagedChannelDto[]> {
+  return httpRequest(`${BASE_URL}/my-managed-channels`, { method: "GET" })
+}
+
+export async function transferFlowOwner(flowId: string, newOwnerId: string): Promise<any> {
+  return httpRequest(`${BASE_URL}/${flowId}/transfer-owner`, {
+    method: "POST",
+    body: { newOwnerId }
+  })
+}
+
+export async function updateChannelFlowAssignment(channelId: string, flowId: string | null): Promise<any> {
+  return httpRequest(`${BASE_URL}/channels/${channelId}/flow`, {
+    method: "PATCH",
+    body: { flowId: flowId },
+  })
+}
+
+export async function getChannelConnectedUsers(channelId: string): Promise<any[]> {
+  return httpRequest(`/channels/${channelId}/connected-users`, { 
+    method: "GET" 
+  })
+}
+
+export async function transferChannelOwner(channelId: string, newOwnerId: string): Promise<any> {
+  return httpRequest(`/channels/${channelId}/transfer-owner`, {
+    method: "POST",
+    body: { newOwnerId }
+  })
+}
+
+export async function updateChannelApproval(channelId: string, status: string): Promise<any> {
+  return httpRequest(`${BASE_URL}/channels/${channelId}/approval`, {
+    method: "PATCH",
+    body: { status },
+  })
 }
