@@ -19,12 +19,17 @@ import { ProductVariantOptionEntity } from "./product-variant-option.entity";
   where: `"is_active" = true AND "is_archived" = false`,
 })
 @Index("idx_product_variant_value_ids_gin", ["attributeValueIds"])
+@Index("idx_product_variant_sku_unique", ["sku"], { unique: true })
+// @Index("idx_product_variant_code_unique", ["code"], { unique: true })
 export class ProductVariantEntity extends BaseSnowflakeEntity {
   @Column({ type: "uuid", name: "product_id" })
   productId: string;
 
-  @Column({ type: "varchar", length: 128, name: "sku", unique: true, nullable: true })
+  @Column({ type: "varchar", length: 128, name: "sku", nullable: true })
   sku: string | null;
+
+  @Column({ type: "varchar", length: 30, name: "code", nullable: true })
+  code: string | null;
 
   @Column({ type: "varchar", length: 255, name: "name", nullable: true })
   name: string | null;
@@ -128,5 +133,14 @@ export class ProductVariantEntity extends BaseSnowflakeEntity {
 
   @OneToMany(() => ProductVariantOptionEntity, (option) => option.variant)
   options?: ProductVariantOptionEntity[];
+
+  @Column({
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    name: "tax_percent",
+    default: 0,
+  })
+  taxPercent: number;
 }
 

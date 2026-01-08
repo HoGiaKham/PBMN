@@ -7,12 +7,18 @@ import {
   Post,
   Put,
   Query,
+  Res,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
 } from "@nestjs/common";
+import { FileInterceptor } from "@nestjs/platform-express";
+import { Response } from "express";
 import { CurrentUserId } from "src/common/decorators";
 import { CurrentUserInfo } from "src/common/decorators/current-user-info.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { User } from "../../../users/domain/entities/user.entity";
+import { CreateInternalNoteDto } from "../../application/dto/create-internal-note.dto";
 import { CreateOrUpdateOrderDto } from "../../application/dto/create-or-update-order.dto";
 import { GetOrderDashboardDto } from "../../application/dto/get-order-dashboard.dto";
 import { GetOrderStatisticsDto } from "../../application/dto/get-order-statistics.dto";
@@ -20,22 +26,22 @@ import { GetOrderDto } from "../../application/dto/get-order.dto";
 import { LookupOrdersDto } from "../../application/dto/lookup-orders.dto";
 import { OrderDashboardResponse } from "../../application/dto/order-dashboard-response.dto";
 import { OrderStatisticsResponse } from "../../application/dto/order-statistics-response.dto";
+import { UpdateOrderShippingDto } from "../../application/dto/update-order-shipping.dto";
 import { UpdateOrderStatusDto } from "../../application/dto/update-order-status.dto";
+import { CreateInternalNoteUseCase } from "../../application/use-cases/create-internal-note.usecase";
 import { CreateOrUpdateOrderUseCase } from "../../application/use-cases/create-or-update-order.usecase";
 import { DeleteOrderUseCase } from "../../application/use-cases/delete-order.usecase";
+import { ExcelReportOrderUseCase } from "../../application/use-cases/excel-report-order.usecase";
 import { FindOrderByIdUseCase } from "../../application/use-cases/find-order-by-id.usecase";
+import { FindOrderHistoryUseCase } from "../../application/use-cases/find-order-history.usecase";
 import { FindOrdersByConversationIdUseCase } from "../../application/use-cases/find-orders-by-conversation-id.usecase";
 import { FindOrdersByCustomerIdUseCase } from "../../application/use-cases/find-orders-by-customer-id.usecase";
 import { FindOrdersUseCase } from "../../application/use-cases/find-orders.usecase";
 import { GetOrderDashboardUseCase } from "../../application/use-cases/get-order-dashboard.usecase";
 import { GetOrderStatisticsUseCase } from "../../application/use-cases/get-order-statistics.usecase";
 import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.usecase";
-import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
-import { FindOrderHistoryUseCase } from "../../application/use-cases/find-order-history.usecase";
-import { CreateInternalNoteUseCase } from "../../application/use-cases/create-internal-note.usecase";
-import { CreateInternalNoteDto } from "../../application/dto/create-internal-note.dto";
 import { UpdateOrderShippingUseCase } from "../../application/use-cases/update-order-shipping.usecase";
-import { UpdateOrderShippingDto } from "../../application/dto/update-order-shipping.dto";
+import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
 
 /**
  * Controller quản lý các API endpoint liên quan đến đơn hàng
@@ -58,7 +64,8 @@ export class OrdersController {
     private readonly findOrderHistory: FindOrderHistoryUseCase,
     private readonly createInternalNoteUseCase: CreateInternalNoteUseCase,
     private readonly updateOrderShipping: UpdateOrderShippingUseCase,
-  ) {}
+    private readonly excelReportOrderUseCase: ExcelReportOrderUseCase,
+  ) { }
 
   /**
    * Tạo mới hoặc cập nhật đơn hàng
@@ -128,6 +135,33 @@ export class OrdersController {
   @Get("lookup")
   async lookup(@Query() dto: LookupOrdersDto) {
     return this.lookupOrders.execute(dto);
+  }
+
+  /**
+   * Tra cứu đơn hàng theo phone, psid, hoặc conversationId
+   * GET /orders/lookup?phone=...&psid=...&conversationId=...
+   * Phải đặt trước route :id để tránh conflict
+   */
+  @Post("excel-report-order")
+  @UseInterceptors(FileInterceptor('file'))
+  async excelReportOrder(
+    @UploadedFile() file: Express.Multer.File,
+    @Res() res: Response
+  ) {
+
+    const buffer = await this.excelReportOrderUseCase.execute(file.buffer);
+
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    );
+    res.setHeader(
+      'Content-Disposition',
+      'attachment; filename="order-report.xlsx"',
+    );
+    res.setHeader('Content-Length', buffer.length);
+
+    res.end(buffer);
   }
 
   /**

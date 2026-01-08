@@ -26,7 +26,7 @@ import { updateTelesalesTaskByOrder } from "@/features/telesales/services/telesa
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { ORDERS_KEY } from "@/lib/constants"
-import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
+import { formatDate, formatViCurrency, httpUploadRequest, queryClientParams } from "@/lib/server"
 import {
   ORDER_STATUS_CONFIG,
   OrderStatus,
@@ -457,6 +457,24 @@ export default function OrdersPage() {
     })
   }, [data?.data, selectedOrders])
 
+  const [file, setFile] = useState<File | null>(null);
+
+  const handleUpload = async () => {
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const blob = await httpUploadRequest('/orders/excel-report-order', formData, { responseType: 'blob' })
+
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'result.xlsx';
+    a.click();
+  };
+
   return (
     <section className="pb-20">
       <div className="bg-white">
@@ -505,6 +523,30 @@ export default function OrdersPage() {
           onToggleSelect={toggleSelectOrder}
           onToggleSelectAll={toggleSelectAll}
         />
+        <div className="border border-line rounded-md p-4 w-full space-y-3 mt-10">
+          <label className="block">
+            <div className="border-2 border-dashed rounded-df p-4 text-center cursor-pointer hover:bg-gray-50">
+              <p className="text-sm text-gray-500">
+                {file ? file.name : "Click to select Excel file (.xlsx, .xls)"}
+              </p>
+            </div>
+            <input
+              type="file"
+              accept=".xlsx,.xls"
+              hidden
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+            />
+          </label>
+
+          <button
+            onClick={handleUpload}
+            disabled={!file}
+            className="w-full py-2 font-bold text-[0.75rem] rounded-df bg-primary text-white hover:bg-primary-hover disabled:opacity-50"
+          >
+            Upload & Process
+          </button>
+        </div>
+
       </div>
 
       <OrderShippingModal

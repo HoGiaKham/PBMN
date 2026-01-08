@@ -14,10 +14,8 @@ export class CreateProductDto {
   name: string;
 
   @IsOptional()
-  @Type(() => Number)
-  @IsNumber()
-  @Min(0)
-  quantity?: number;
+  @IsString()
+  code?: string;
 
   @Type(() => Number)
   @IsNumber()
@@ -27,6 +25,12 @@ export class CreateProductDto {
   @IsOptional()
   @IsString()
   taxName?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  taxPercent?: number;
 
   @IsOptional()
   @IsString()

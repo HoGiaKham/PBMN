@@ -1,8 +1,6 @@
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { ProductVariantRepositoryToken } from "src/shared/tokens/di.tokens";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { DataSource } from "typeorm";
 import { ProductVariantEntity } from "../../../domain/entities/product-variant.entity";
-import { IProductVariantRepository } from "../../../domain/repositories/product-variant.repository.interface";
 import { UpdateProductVariantDto } from "../../dto/update-product-variant.dto";
 
 /**
@@ -10,11 +8,7 @@ import { UpdateProductVariantDto } from "../../dto/update-product-variant.dto";
  */
 @Injectable()
 export class UpdateProductVariantUseCase {
-  constructor(
-    private readonly dataSource: DataSource,
-    @Inject(ProductVariantRepositoryToken)
-    private readonly productVariantRepository: IProductVariantRepository,
-  ) {}
+  constructor(private readonly dataSource: DataSource) { }
 
   async execute(
     productId: string,
@@ -62,6 +56,12 @@ export class UpdateProductVariantUseCase {
       }
       if (dto.isActive !== undefined) {
         variant.isActive = dto.isActive;
+      }
+      if (dto.code !== undefined) {
+        variant.code = dto.code;
+      }
+      if (dto.taxPercent !== undefined) {
+        variant.taxPercent = dto.taxPercent || 0;
       }
 
       const updated = await variantRepository.save(variant);

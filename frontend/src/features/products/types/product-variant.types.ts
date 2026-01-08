@@ -27,9 +27,11 @@ export interface ProductVariantOption {
 export interface ProductVariant extends IdentifiableEntity, TimestampedEntity {
   productId: string
   sku: string | null
+  code: string | null
   name: string | null
   price: number
   taxName?: string
+  taxPercent?: number | null
   unit?: string | null
   weight?: number | null
   length?: number | null
@@ -55,10 +57,13 @@ export interface CreateProductVariantsDto {
       sortOrder?: number
     }>
   }>
+  code?: string | null
+  name?: string | null
   price: number
   stock?: number
   isActive?: boolean
   taxName?: string
+  taxPercent?: number | null
   sku?: string | null
   unit?: string | null
   weight?: number | null
@@ -87,11 +92,13 @@ export interface UpdateProductAttributeDto {
 }
 
 export interface UpdateProductVariantDto {
+  code?: string | null
   name?: string | null
   price?: number
   stock?: number
   isActive?: boolean
   taxName?: string
+  taxPercent?: number | null
   sku?: string | null
   unit?: string | null
   weight?: number | null
