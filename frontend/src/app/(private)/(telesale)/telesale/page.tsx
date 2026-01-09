@@ -172,7 +172,7 @@ function TelesalePageContent() {
           {/* Right side: Actions */}
           <div className="flex items-center gap-3">
             {/* Delete Button - chỉ hiện khi có task được chọn */}
-            {selectedTaskIds.length > 0 && (
+            {/* {selectedTaskIds.length > 0 && (
               <button
                 onClick={handleDeleteTasks}
                 disabled={isDeleting || isLoading}
@@ -190,7 +190,7 @@ function TelesalePageContent() {
                   </>
                 )}
               </button>
-            )}
+            )} */}
             {/* Recent Activities Button */}
             <RecentActivitiesButton />
             {/* <button
