@@ -1,17 +1,16 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
+import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
 import { ResolveTelesalesFlowUsersDto } from "../dto/resolve-telesales-flow-users.dto";
 import { AssignmentFlowUserDto } from "../dto/telesales-flow-assignment-response.dto";
-import { UserGroupMemberEntity } from "../../../user-groups/domain/entities/user-group-member.entity";
-import { User } from "../../../users/domain/entities/user.entity";
 
 @Injectable()
 export class ResolveTelesalesFlowUsersUseCase {
   constructor(
     @InjectRepository(UserGroupMemberEntity)
     private readonly groupMemberRepository: Repository<UserGroupMemberEntity>,
-  ) {}
+  ) { }
 
   async execute(
     dto: ResolveTelesalesFlowUsersDto,
