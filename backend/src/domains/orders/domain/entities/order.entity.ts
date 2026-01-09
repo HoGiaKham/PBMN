@@ -333,6 +333,28 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @Column({ type: "boolean", default: false, name: "is_urgent" })
   isUrgent: boolean;
 
+  /**
+   * Đánh dấu đơn hàng đã xuất hóa đơn GTGT hay chưa
+   * true  : đã phát hành hóa đơn
+   * false : chưa phát hành
+   */
+  // @Column({
+  //   type: "boolean",
+  //   default: false,
+  //   name: "is_vat_invoiced",
+  // })
+  // isVatInvoiced: boolean;
+
+  // /**
+  //  * Thời điểm xuất hóa đơn GTGT
+  //  */
+  // @Column({
+  //   type: "timestamptz",
+  //   nullable: true,
+  //   name: "vat_invoiced_at",
+  // })
+  // vatInvoicedAt?: Date | null;
+
   @Column({ type: "text", nullable: true, name: "cancel_reason" })
   cancelReason?: string; // Lý do hủy
 

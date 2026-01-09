@@ -14,14 +14,14 @@ export class FindIntegrationConfigsUseCase {
   constructor(
     @Inject(IntegrationConfigRepositoryToken)
     private readonly repository: IIntegrationConfigRepository,
-  ) {}
+  ) { }
 
   async execute(
     provider?: IntegrationProvider,
     type?: IntegrationType,
   ): Promise<IntegrationConfigResponseDto[]> {
     let entities: IntegrationConfigEntity[];
-    
+
     if (provider) {
       entities = await this.repository.findByProvider(provider);
     } else if (type) {
@@ -36,16 +36,16 @@ export class FindIntegrationConfigsUseCase {
         excludeExtraneousValues: true,
         enableImplicitConversion: true,
       });
-      
+
       // Remove token from config if it exists
-      if (entity.config && typeof entity.config === 'object' && 'token' in entity.config) {
+      if (entity.config && typeof entity.config === 'object') {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { token, ...configWithoutToken } = entity.config as any;
+        const { token, accessToken, refreshToken, ...configWithoutToken } = entity.config as any;
         dto.config = configWithoutToken;
       } else {
         dto.config = entity.config as any;
       }
-      
+
       return dto;
     });
   }

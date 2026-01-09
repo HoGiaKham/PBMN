@@ -2,6 +2,7 @@ import { ProductVariantEntity } from "src/domains/products/domain/entities/produ
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 import { OrderEntity } from "./order.entity";
+import { ProductEntity } from "src/domains/products/domain/entities/product.entity";
 
 /**
  * Entity cho OrderItem (Chi tiết sản phẩm trong đơn hàng)
@@ -81,9 +82,9 @@ export class OrderItemEntity extends BaseSnowflakeEntity {
   @Column({ nullable: true, name: "product_id" })
   productId?: string; // ID sản phẩm (nếu có)
 
-  // @ManyToOne(() => ProductEntity, { nullable: true, onDelete: "SET NULL" })
-  // @JoinColumn({ name: "product_id" })
-  // product?: ProductEntity | null; // Product relation (chỉ lấy id và name)
+  @ManyToOne(() => ProductEntity, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "product_id" })
+  product?: ProductEntity | null; // Product relation (chỉ lấy id và name)
 
   @Column({ nullable: true, name: "variant_id" })
   variantId?: string; // ID variant sản phẩm (nếu có)

@@ -10,6 +10,7 @@ import { FetchProviderConfigDto } from "../dto/fetch-provider-config.dto";
 import { ProviderConfigGateway } from "../../domain/types/provider-response.types";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IIntegrationConfigRepository } from "../../domain/repositories/integration-config.repository.interface";
+import { ShippingConfigData } from "../../domain/types/integration-config.types";
 
 @Injectable()
 export class FetchProviderConfigUseCase {
@@ -17,7 +18,7 @@ export class FetchProviderConfigUseCase {
     private readonly shippingFactory: ShippingProviderFactory,
     @Inject(IntegrationConfigRepositoryToken)
     private readonly integrationConfigRepository: IIntegrationConfigRepository,
-  ) {}
+  ) { }
 
   async execute(dto: FetchProviderConfigDto): Promise<ProviderConfigGateway> {
     const integrationType = getIntegrationType(dto.provider);
@@ -39,22 +40,23 @@ export class FetchProviderConfigUseCase {
     dto: FetchProviderConfigDto,
   ): Promise<ProviderConfigGateway> {
     // Get config from database to retrieve token
-    const config = await this.integrationConfigRepository.findById(dto.configId);
-    if (!config) {
+    const integration = await this.integrationConfigRepository.findById(dto.configId);
+    if (!integration) {
       throw new NotFoundException(
         `Integration config with id ${dto.configId} not found`,
       );
     }
 
     // Validate provider matches
-    if (config.provider !== dto.provider) {
+    if (integration.provider !== dto.provider) {
       throw new Error(
-        `Config provider ${config.provider} does not match requested provider ${dto.provider}`,
+        `Config provider ${integration.provider} does not match requested provider ${dto.provider}`,
       );
     }
 
+    const config = (integration.config as ShippingConfigData)
     // Extract token from config
-    const token = config.config?.token;
+    const token = config?.token;
     if (!token || typeof token !== "string") {
       throw new Error(`Token not found in config for id ${dto.configId}`);
     }

@@ -12,6 +12,7 @@ import type {
   UpdateIntegrationConfigDto,
 } from "@/features/integration-config"
 import { showErrorToast } from "@/components/common/ToastMessage"
+import IntegrationMisa from "./IntegrationMisa"
 
 interface IntegrationConfigPanelProps {
   integration: IntegrationOption
@@ -42,12 +43,15 @@ export default function IntegrationConfigPanel({
   const [modalMode, setModalMode] = useState<ModalMode>("create")
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedConfig, setSelectedConfig] = useState<IntegrationConfig | null>(null)
-  const [formValues, setFormValues] = useState({
+  const [formValues, setFormValues] = useState<{
+    name: string,
+    token?: string,
+    username?: string,
+    password?: string,
+    partnerCode?: string,
+    taxCode?: string,
+  }>({
     name: integration.name,
-    token: "",
-    username: "",
-    password: "",
-    partnerCode: "",
   })
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -56,10 +60,6 @@ export default function IntegrationConfigPanel({
     setSelectedConfig(null)
     setFormValues({
       name: integration.name,
-      token: "",
-      username: "",
-      password: "",
-      partnerCode: "",
     })
     setIsModalOpen(true)
   }
@@ -72,7 +72,7 @@ export default function IntegrationConfigPanel({
       token: config.config.token || "",
       username: config.config.username || "",
       password: config.config.password || "",
-      partnerCode: config.config.partnerCode || "",
+      partnerCode: config.config.partnerCode || ""
     })
     setIsModalOpen(true)
   }
@@ -104,6 +104,12 @@ export default function IntegrationConfigPanel({
         configPayload.password = formValues.password
       }
 
+      if (integration.provider === IntegrationProvider.MISA) {
+        configPayload.username = formValues.username;
+        configPayload.password = formValues.password;
+        configPayload.taxCode = formValues.taxCode;
+      }
+
       if (modalMode === "edit" && selectedConfig) {
         await onUpdate(selectedConfig.id, {
           name: formValues.name,
@@ -123,7 +129,7 @@ export default function IntegrationConfigPanel({
       }
       closeModal()
     } catch (error: any) {
-      
+
       showErrorToast({
         title: "Lỗi khi lưu cấu hình",
         content: error?.message as unknown as string || "Đã có lỗi xảy ra",
@@ -194,6 +200,10 @@ export default function IntegrationConfigPanel({
           />
         </>
       )
+    }
+
+    if (integration.provider === IntegrationProvider.MISA) {
+      return <IntegrationMisa formValues={formValues} updateFormValues={updateFormValues} />
     }
 
     return (

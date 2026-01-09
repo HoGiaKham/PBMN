@@ -1,17 +1,11 @@
-/**
- * Base config interface - tất cả config đều có token
- */
-export interface BaseIntegrationConfig {
-  token: string;
-}
 
 /**
  * GHN Config
  * - token: API token từ GHN
  * - shopIds: Danh sách shop IDs được chọn để sử dụng (có thể có nhiều shop)
  */
-export interface GHNConfig extends BaseIntegrationConfig {
-  readonly _brand?: "GHN";
+export interface GHNConfig {
+  token: string;
 }
 
 /**
@@ -19,8 +13,8 @@ export interface GHNConfig extends BaseIntegrationConfig {
  * - token: API token từ GHTK
  * - partnerCode: Mã đối tác (client source)
  */
-export interface GHTKConfig extends BaseIntegrationConfig {
-  readonly _brand?: "GHTK";
+export interface GHTKConfig {
+  token: string;
   partnerCode?: string; // Client Source / Partner Code
 }
 
@@ -28,32 +22,52 @@ export interface GHTKConfig extends BaseIntegrationConfig {
  * Viettel Post Config
  * - token: API token từ Viettel Post
  */
-export interface ViettelPostConfig extends BaseIntegrationConfig {
-  readonly _brand?: "ViettelPost";
+export interface ViettelPostConfig {
+  token: string;
 }
 
 /**
  * SPX (Shopee Express) Config
  * - token: API token từ Shopee Express
  */
-export interface SPXConfig extends BaseIntegrationConfig {
-  readonly _brand?: "SPX";
+export interface SPXConfig {
+  token: string;
 }
 
 /**
  * MISA Config
  * - token: API key từ MISA
  */
-export interface MISAConfig extends BaseIntegrationConfig {
-  companyCode?: string; // Mã doanh nghiệp trong MISA (nếu có)
+export interface MISAConfig {
+  companyId?: string; // Mã doanh nghiệp trong MISA (nếu có)
+  accessToken?: string;
+  refreshToken?: string;
+  userId?: string;
+  userName?: string;
+  fullName?: string;
+  taxCode?: string;
+  organizationUnitID?: string;
+  expiredAt?: Date;
 }
 
 /**
  * Union type cho tất cả config types
  */
 export type IntegrationConfigData =
+  | ShippingConfigData
+  | AccountingConfigData
+
+/**
+ * Union type cho tất cả config types
+ */
+export type ShippingConfigData =
   | GHNConfig
   | GHTKConfig
   | ViettelPostConfig
   | SPXConfig
-  | MISAConfig;
+
+/**
+* Union type cho tất cả config types
+*/
+export type AccountingConfigData =
+  | MISAConfig

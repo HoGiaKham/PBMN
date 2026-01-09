@@ -1,7 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { AccountingProviderFactory } from "src/application/accouting/factories/accounting-provider.factory";
 import { ShippingProviderFactory } from "src/application/shipping";
 import { CacheService } from "src/infrastructure/cache/cache.service";
 import {
+  AccountingProvider,
   getIntegrationType,
   IntegrationProvider,
 } from "src/shared/enums/integration.enums";
@@ -13,15 +15,16 @@ import {
   GHNConfig,
   GHTKConfig,
   IntegrationConfigData,
-  MISAConfig,
   SPXConfig,
-  ViettelPostConfig,
+  ViettelPostConfig
 } from "../../domain/types/integration-config.types";
 import { CreateIntegrationConfigDto } from "../dto/create-integration-config.dto";
 
 @Injectable()
 export class CreateIntegrationConfigUseCase {
   constructor(
+    @Inject(AccountingProviderFactory)
+    private readonly accountingFactory: AccountingProviderFactory,
     @Inject(ShippingProviderFactory)
     private readonly shippingFactory: ShippingProviderFactory,
     @Inject(IntegrationConfigRepositoryToken)
@@ -131,14 +134,23 @@ export class CreateIntegrationConfigUseCase {
         return spxConfig;
       }
       case IntegrationProvider.MISA: {
-        if (!config.token || typeof config.token !== "string") {
+        if (!config.username || typeof config.username !== "string") {
           throw new Error("Token is required in config");
         }
 
-        const misaConfig: MISAConfig = {
-          token: config.token,
-        };
-        return misaConfig;
+        const accoutingProvider = this.accountingFactory.getProviderByEnum(AccountingProvider.MISA);
+
+        const validateResult = await accoutingProvider.validate({
+          username: config.username,
+          password: config.password,
+          taxCode: config.taxCode,
+        });
+
+        if (!validateResult.success) {
+          throw new Error(`Failed to validate account Misa: ${config.username}`);
+        }
+
+        return { ...validateResult };
       }
       default:
         throw new Error(`Unsupported provider: ${provider}`);

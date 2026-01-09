@@ -19,8 +19,16 @@ export enum IntegrationProvider {
   SPX = "spx", // Shopee Express
 
   // Accounting Providers
-  MISA = "misa", // MISA Accounting
+  MISA = "misa", // MISA kế toán
 }
+
+/**
+ * Tích hợp kế toán
+ */
+export enum AccountingProvider {
+  MISA = "misa", // Misa kế toán 
+}
+
 
 /**
  * Map IntegrationProvider sang IntegrationType
