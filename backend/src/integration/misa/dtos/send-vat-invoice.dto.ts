@@ -164,7 +164,7 @@ export interface MisaInvoice {
 	IsTaxReduction43: boolean;
 
 	/** Danh sách chi tiết hàng hóa */
-	Details: MisaInvoiceDetail[];
+	InvoiceDetails: MisaInvoiceDetail[];
 }
 
 export interface MisaInvoiceDetail {

@@ -138,9 +138,9 @@ export const menuItems: MenuItem[] = [
     children: [
       {
         label: "Cài đặt tài khoản",
-        href: "/accounting-flow",
+        href: "/accounting-flow" as Route,
         icon: <Settings size={sizeIcon} />,
-        permission: PERMISSIONS.ADMIN_SYSTEM,
+        permission: PERMISSIONS.MAIN_ACCOUNT,
       },
 
     ],
@@ -187,7 +187,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         label: "Quản lý blacklist",
-        href: "/blacklist" as Route,
+        href: "/blacklist",
         icon: <FolderCog size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_BLACKLIST,
       },

@@ -12,6 +12,10 @@ export class ListAccountingFlowsUseCase {
 
 	async execute() {
 		return this.flowRepo.find({
+			relations: {
+				sourceConfig: true,
+				targetConfig: true,
+			},
 			order: { createdAt: "DESC" },
 		});
 	}

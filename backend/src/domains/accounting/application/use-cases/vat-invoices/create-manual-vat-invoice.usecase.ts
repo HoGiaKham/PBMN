@@ -10,7 +10,7 @@ import { User } from "src/domains/users/domain/entities/user.entity";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import { AccountingProvider, IntegrationType } from "src/shared/enums/integration.enums";
 import { OrderStatus } from "src/shared/enums/order.enums";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { CreateManualVatInvoiceDto } from "../../dto/create-manual-vat-invoice.dto";
 
 @Injectable()
@@ -33,40 +33,42 @@ export class CreateManualVatInvoiceUseCase {
     dto: CreateManualVatInvoiceDto,
     user: User,
   ): Promise<HttpResult> {
-    // const orders = await this.orderRepository.find({
-    //   where: { id: In(dto.orderIds), orderStatus: OrderStatus.DELIVERED },
-    //   relations: [
-    //     "customer",
-    //     "items",
-    //     "currentShipment",
-    //     "shippingProvince",
-    //     "shippingDistrict",
-    //     "shippingWard",
-    //   ],
-    // });
+    const orders = await this.orderRepository.find({
+      where: { id: In(dto.orderIds), orderStatus: OrderStatus.DELIVERED },
+      relations: [
+        "customer",
+        "items",
+        "items.variant",
+        "items.product",
+        "currentShipment",
+        "shippingProvince",
+        "shippingDistrict",
+        "shippingWard",
+      ],
+    });
 
-    const orders = await this.orderRepository
-      .createQueryBuilder("o")
-      .leftJoinAndSelect("o.customer", "customer")
-      .leftJoinAndSelect("o.items", "items")
-      .leftJoinAndSelect("o.shippingProvince", "province")
-      .leftJoinAndSelect("o.shippingDistrict", "district")
-      .leftJoinAndSelect("o.shippingWard", "ward")
-      .where("o.id IN (:...ids)", { ids: dto.orderIds })
-      .andWhere("o.orderStatus = :status", {
-        status: OrderStatus.DELIVERED,
-      })
-      .getMany();
+    // const orders = await this.orderRepository
+    //   .createQueryBuilder("o")
+    //   .leftJoinAndSelect("o.customer", "customer")
+    //   .leftJoinAndSelect("o.items", "items")
+    //   .leftJoinAndSelect("o.shippingProvince", "province")
+    //   .leftJoinAndSelect("o.shippingDistrict", "district")
+    //   .leftJoinAndSelect("o.shippingWard", "ward")
+    //   .where("o.id IN (:...ids)", { ids: dto.orderIds })
+    //   .andWhere("o.orderStatus = :status", {
+    //     status: OrderStatus.DELIVERED,
+    //   })
+    //   .getMany();
 
     if (orders.length !== dto.orderIds.length) {
       throw new NotFoundException("Một hoặc nhiều đơn hàng không tồn tại");
     }
 
-    const sourceConfigId = orders[0].currentShipment?.metadata?.configId;
+    // const sourceConfigId = orders[0].currentShipment?.metadata?.configId;
 
-    if (!sourceConfigId) {
-      throw new NotFoundException("Không tìm thấy source config từ shipment");
-    }
+    // if (!sourceConfigId) {
+    //   throw new NotFoundException("Không tìm thấy source config từ shipment");
+    // }
 
     // const flow = await this.flowRepository.findOne({
     //   where: {
@@ -133,24 +135,25 @@ export class CreateManualVatInvoiceUseCase {
             const name = item.variant?.taxName ?? item.product?.taxName;
             const unit = item.variant?.unit ?? item.product?.unit;
             const taxPercent = item.variant?.taxPercent ?? item.product?.taxPercent;
+            const weight = item.variant?.weight || item.product?.weight;
 
-            if (!code || !name || !unit || taxPercent == null) {
+            if (!code || !name || !unit || (weight === null || weight === undefined) || taxPercent == null) {
               return null;
             }
 
             return {
               orderId: item.orderId,
               id: item.id,
-              type: 1,
+              type: item.isGift ? 2 : 1,
               code: code,
               name: name,
               unit: unit,
-              quantity: item.quantity,
+              quantity: weight / 1000,
               price: item.price,
               totalAmount: item.total,
               taxPercent: taxPercent,
-              sortOrder: index,
-              sortOrderView: index,
+              sortOrder: index + 1,
+              sortOrderView: index + 1,
             };
           })
           .filter(
@@ -161,7 +164,7 @@ export class CreateManualVatInvoiceUseCase {
           orderId: order.id,
           totalAmount: order.totalAmount,
           customerName: order.currentShipment?.customer?.name,
-          paymentMethod: 'CK',
+          paymentMethod: 'TM/CK',
           items: items,
         };
       }),

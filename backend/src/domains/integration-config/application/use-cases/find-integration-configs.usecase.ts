@@ -40,7 +40,7 @@ export class FindIntegrationConfigsUseCase {
       // Remove token from config if it exists
       if (entity.config && typeof entity.config === 'object') {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { token, accessToken, refreshToken, ...configWithoutToken } = entity.config as any;
+        const { token, accessToken, refreshToken, password, ...configWithoutToken } = entity.config as any;
         dto.config = configWithoutToken;
       } else {
         dto.config = entity.config as any;

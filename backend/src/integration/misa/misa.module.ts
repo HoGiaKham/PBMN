@@ -5,6 +5,7 @@ import { AccountingProviderFactory } from "src/application/accouting/factories/a
 import { IntegrationConfigModule } from "src/domains/integration-config/integration-config.module";
 import { MisaAccountingProvider } from "./misa.accounting-provider";
 import { MisaClient } from "./misa.client";
+import { GetTemplateConfigUseCase } from "./use-cases/get-template-config.usecase";
 import { ValidateUseCase } from "./use-cases/validate.usecase";
 import { SendVatInvoicesUseCase } from "./use-cases/send-vat-invoices.usecase";
 
@@ -18,6 +19,7 @@ import { SendVatInvoicesUseCase } from "./use-cases/send-vat-invoices.usecase";
     MisaClient,
     ValidateUseCase,
     SendVatInvoicesUseCase,
+    GetTemplateConfigUseCase,
     MisaAccountingProvider,
   ],
   exports: [MisaAccountingProvider],
@@ -29,7 +31,7 @@ export class MisaAccountingModule implements OnModuleInit {
   ) { }
 
   onModuleInit() {
-    // Đăng ký GHN provider vào factory khi module khởi tạo
+    // Đăng ký MISA provider vào factory khi module khởi tạo
     this.factory.register(this.provider);
   }
 }

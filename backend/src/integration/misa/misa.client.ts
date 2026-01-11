@@ -27,7 +27,7 @@ export class MisaClient {
     };
 
     const res = await firstValueFrom(
-      this.http.post(`${this.baseUrl}${url}`, { ...body }, { headers }),
+      this.http.post(`${this.baseUrl}${url}`, body, { headers }),
     );
 
     return res.data;

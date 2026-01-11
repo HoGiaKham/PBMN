@@ -4,17 +4,13 @@ import { AccountingIntegrationFlowEntity } from "src/domains/accounting/domain/e
 import { Repository } from "typeorm";
 
 @Injectable()
-export class UpdateAccountingFlowUseCase {
+export class DeleteAccountingFlowUseCase {
 	constructor(
 		@InjectRepository(AccountingIntegrationFlowEntity)
 		private readonly flowRepo: Repository<AccountingIntegrationFlowEntity>,
 	) { }
 
-	async execute(
-		flowId: string,
-		input: Partial<AccountingIntegrationFlowEntity>,
-	) {
-		await this.flowRepo.update(flowId, input);
-		return this.flowRepo.findOneBy({ id: flowId });
+	async execute(flowId: string) {
+		await this.flowRepo.delete(flowId);
 	}
 }

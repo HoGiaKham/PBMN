@@ -11,6 +11,11 @@ export const MISA_API_ENDPOINTS = {
   /**
    * Tạo hóa đơn thuế giá trị gia tăng
    */
-  SEND_VAT_INVOICES: "/api/v2/v3sainvoice",
+  SEND_VAT_INVOICES: "/api/v2/v3sainvoice/Code",
+
+  /**
+   * Lấy danh sách template/biểu mẫu
+   */
+  GET_TEMPLATES: "/api/v2/v3common/code/template",
 
 } as const;

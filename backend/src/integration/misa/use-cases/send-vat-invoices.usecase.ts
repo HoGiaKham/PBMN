@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { SendVatInvoicesPayload } from "src/application/accouting/ports/payloads";
 import { SendVatInvoicesResult } from "src/application/accouting/ports/results";
+import { MISA_API_ENDPOINTS } from "../constants/misa-api.constants";
 import { SendVatInvoicesToMisaMapper } from "../mappers/send-vat-invoices.mapper";
 import { MisaClient } from "../misa.client";
 
@@ -14,18 +15,20 @@ export class SendVatInvoicesUseCase {
 
     const config = input.config;
 
-    console.log(payload);
-    console.log(config);
+    // console.log(input.orders);
+    console.dir(payload, { depth: null });
+    // console.log(config);
 
-    // const response = await this.client.post({
-    //   url: MISA_API_ENDPOINTS.SEND_VAT_INVOICES,
-    //   body: { ...payload },
-    //   header: {
-    //     taxcode: config.taxCode,
-    //   },
-    // });
+    const response = await this.client.post({
+      url: MISA_API_ENDPOINTS.SEND_VAT_INVOICES,
+      body: payload,
+      header: {
+        taxcode: config.taxCode,
+        Authorization: `Bearer ${config.accessToken}`,
+      },
+    });
 
-    const response = true
+
     console.log(response)
 
     if (response) {

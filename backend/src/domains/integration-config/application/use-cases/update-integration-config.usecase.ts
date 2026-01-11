@@ -154,7 +154,7 @@ export class UpdateIntegrationConfigUseCase {
           throw new Error(`Failed to validate account Misa: ${config.username}`);
         }
 
-        return { ...validateResult };
+        return { ...validateResult, password: config.password, userName: config.username };
       }
       default:
         throw new Error(`Unsupported provider: ${provider}`);

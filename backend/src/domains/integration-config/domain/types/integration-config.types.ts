@@ -44,6 +44,7 @@ export interface MISAConfig {
   refreshToken?: string;
   userId?: string;
   userName?: string;
+  password?: string;
   fullName?: string;
   taxCode?: string;
   organizationUnitID?: string;

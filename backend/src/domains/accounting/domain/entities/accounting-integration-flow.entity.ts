@@ -5,6 +5,7 @@ import {
 	IntegrationType,
 } from "src/shared/enums/integration.enums";
 import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
+import { AccountingTemplate } from "src/domains/integration-config/domain/types/provider-response.types";
 
 /**
  * Entity quản lý flow tích hợp:
@@ -84,6 +85,9 @@ export class AccountingIntegrationFlowEntity extends BaseSnowflakeEntity {
 
 	/**
 	 * Metadata cho flow
+	 * - templateId: ID của template được chọn từ accounting provider (MISA, etc.)
+	 * - templateCode: Code của template
+	 * - templateName: Tên template
 	 */
 	@Column({
 		type: "jsonb",
@@ -91,20 +95,6 @@ export class AccountingIntegrationFlowEntity extends BaseSnowflakeEntity {
 		name: "metadata",
 	})
 	metadata?: {
-		description?: string;
-
-		mapping?: {
-			invoiceType?: number;
-			autoPublish?: boolean;
-			defaultCurrency?: string;
-		};
-
-		behavior?: {
-			createInvoiceOn?: "DELIVERED" | "PAID" | "MANUAL";
-			retryOnFail?: boolean;
-			maxRetry?: number;
-		};
-
-		version?: number;
+		template?: AccountingTemplate;
 	};
 }
