@@ -25,15 +25,16 @@ export interface AccountingFlow {
 	id: string;
 	createdAt: string;
 	updatedAt: string;
-	sourceType: IntegrationType | string;
-	sourceProvider: IntegrationProvider | string;
-	sourceConfigId: string;
-	sourceConfig?: IntegrationConfig;
+	sourceType?: IntegrationType | string | null;
+	sourceProvider?: IntegrationProvider | string | null;
+	sourceConfigId?: string | null;
+	sourceConfig?: IntegrationConfig | null;
 	targetType: IntegrationType | string;
 	targetProvider: IntegrationProvider | string;
 	targetConfigId: string;
 	targetConfig?: IntegrationConfig;
 	isActive: boolean;
+	isDefault?: boolean;
 	metadata?: {
 		template?: AccountingFlowTemplate;
 		templateId?: string;

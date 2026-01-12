@@ -5,8 +5,10 @@ import { AccountingConfigData } from "src/domains/integration-config/domain/type
  * Giống với CreateShipmentPayload nhưng có thêm trackingCode/orderCode để identify shipment
  */
 export interface SendVatInvoicesPayload {
-  configId: string;
   config: AccountingConfigData;
+  templateId: string;
+  templateType: string;
+  templateCode: string;
   orders: SendVatInvoice[];
 }
 
@@ -19,6 +21,7 @@ export interface SendVatInvoice {
   orderId: string; // Id đơn hàng
   totalAmount: number; // Tổng tiền (đã trừ phần giảm giá)
   customerName?: string; // Tên khách hàng
+  customerPhone?: string; // Số điện thoại khách hàng
   paymentMethod: string; // Phương thức thanh toán
   items: {
     orderId: string, // Id đơn hàng

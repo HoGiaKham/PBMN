@@ -48,6 +48,10 @@ export const ProductVariantRepositoryToken = Symbol(
   "IProductVariantRepository",
 );
 
+export const ProductAccessoryRepositoryToken = Symbol(
+  "IProductAccessoryRepository",
+);
+
 export const TelesalesTaskRepositoryToken = Symbol("ITelesalesTaskRepository");
 
 export const TelesalesTaskActivityRepositoryToken = Symbol(

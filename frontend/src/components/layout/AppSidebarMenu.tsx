@@ -35,6 +35,8 @@ import {
   LuUsers as Users,
   LuWorkflow as Workflow,
   LuDatabase as Database,
+  LuClipboardList,
+  LuWorkflow,
 } from "react-icons/lu"
 
 const sizeIcon = 16
@@ -134,12 +136,12 @@ export const menuItems: MenuItem[] = [
   },
   {
     label: "Kế toán",
-    icon: <MonitorCog size={sizeIcon} />,
+    icon: <LuClipboardList size={sizeIcon} />,
     children: [
       {
         label: "Cài đặt tài khoản",
         href: "/accounting-flow" as Route,
-        icon: <Settings size={sizeIcon} />,
+        icon: <LuWorkflow size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_ACCOUNT,
       },
 

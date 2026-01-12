@@ -8,7 +8,7 @@ export class SendVatInvoicesToMisaMapper {
 	 * Dùng khi gửi nhiều hóa đơn cùng lúc
 	 */
 	static map(payload: SendVatInvoicesPayload): MisaInvoice[] {
-		const { orders, config } = payload;
+		const { orders, config, templateId, templateType, templateCode } = payload;
 
 		const now = new Date().toISOString();
 		const companyId = Number(config.companyId);
@@ -21,8 +21,9 @@ export class SendVatInvoicesToMisaMapper {
 
 			const details: MisaInvoiceDetail[] = invoice.items.map((item) => {
 				// Tính tiền hàng trước thuế
-				const amountOC = item.totalAmount * (1 + (item.taxPercent / 100));
-				const vatAmountOC = (amountOC * item.taxPercent) / 100;
+				const amountOC = item.totalAmount / (1 + (item.taxPercent / 100));
+				const unitPriceOC = amountOC / item.quantity;
+				const vatAmountOC = (unitPriceOC * item.quantity * item.taxPercent) / 100;
 
 				return {
 					RefDetailID: item.id,
@@ -32,9 +33,9 @@ export class SendVatInvoicesToMisaMapper {
 					Description: item.name,
 					UnitName: item.unit, // hoặc lấy từ product nếu có
 					Quantity: item.quantity,
-					UnitPrice: item.price,
+					UnitPrice: unitPriceOC,
 
-					AmountOC: amountOC,
+					AmountOC: amountOC, // Thành tiền trước thuế
 					Amount: amountOC, // ExchangeRate = 1
 
 					DiscountRate: 0,
@@ -69,11 +70,11 @@ export class SendVatInvoicesToMisaMapper {
 				UserID: userId,
 
 				/* ================== TEMPLATE ================== */
-				InvoiceType: '10',
-				InvTemplateNo: '1',
-				InvoiceTemplateID: '4507f0b2-4a1d-4540-a90a-50ce6a3469ea',
+				InvoiceType: templateType,
+				InvTemplateNo: templateCode,
+				InvoiceTemplateID: templateId,
 				IsInheritFromOldTemplate: false,
-				
+
 				/* ================== INVOICE ================== */
 				InvDate: now,
 				InvNo: '<Chưa cấp số>',
@@ -106,6 +107,7 @@ export class SendVatInvoicesToMisaMapper {
 				TotalAmountOC: totalAmountOC,
 				TotalAmount: totalAmountOC,
 				ContactName: invoice.customerName,
+				ReceiverMobile: invoice.customerPhone,
 				PaymentMethod: invoice.paymentMethod,
 				IsTaxReduction43: false,
 				InvoiceDetails: details

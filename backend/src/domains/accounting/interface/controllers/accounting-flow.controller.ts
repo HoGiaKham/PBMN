@@ -58,21 +58,22 @@ export class AccountingIntegrationFlowController {
 	/**
 	 * Create or Update flow: Shipping → Accounting
 	 * Nếu targetConfigId null thì xóa flow nếu tồn tại
-	 * Tự động tìm flow theo sourceConfigId, nếu có thì update, không thì create
+	 * Tự động tìm flow theo sourceConfigId (hoặc isDefault), nếu có thì update, không thì create
 	 *
 	 * PUT /accounting/flows
 	 */
 	@Put()
 	async createOrUpdate(
 		@Body() body: {
-			sourceConfigId: string;
-			sourceType?: IntegrationType;
-			sourceProvider?: IntegrationProvider;
+			sourceConfigId?: string | null;
+			sourceType?: IntegrationType | null;
+			sourceProvider?: IntegrationProvider | null;
 			targetConfigId?: string | null;
 			targetType?: IntegrationType;
 			targetProvider?: IntegrationProvider | null;
 			metadata?: any;
 			isActive?: boolean;
+			isDefault?: boolean;
 		},
 	) {
 		return this.createOrUpdateFlowUseCase.execute(body);

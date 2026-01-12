@@ -1,4 +1,5 @@
-export { default as Input } from './DefaultInput'
+export { default as Input } from './Input'
 export { default as CurrencyInput } from './CurrencyInput'
 export { default as NumberInput } from './NumberInput'
 export { default as PercentInput } from './PercentInput'
+export { default as Button } from './Button'

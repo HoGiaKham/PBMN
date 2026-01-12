@@ -5,6 +5,7 @@ import {
   ProductCategoryRepositoryToken,
   ProductRepositoryToken,
   ProductVariantRepositoryToken,
+  ProductAccessoryRepositoryToken,
 } from "src/shared/tokens/di.tokens";
 import { CheckProductsStockUseCase } from "./application/use-cases/products/check-products-stock.usecase";
 import { CreateCategoryUseCase } from "./application/use-cases/product-categories/create-category.usecase";
@@ -28,20 +29,28 @@ import { UpsertProductAttributeUseCase } from "./application/use-cases/product-a
 import { UpsertSingleAttributeUseCase } from "./application/use-cases/product-attributes/upsert-single-attribute.usecase";
 import { UpdateCategoryUseCase } from "./application/use-cases/product-categories/update-category.usecase";
 import { UpdateProductUseCase } from "./application/use-cases/products/update-product.usecase";
+import { FindProductAccessoriesUseCase } from "./application/use-cases/product-accessories/find-product-accessories.usecase";
+import { CreateProductAccessoryUseCase } from "./application/use-cases/product-accessories/create-product-accessory.usecase";
+import { UpdateProductAccessoryUseCase } from "./application/use-cases/product-accessories/update-product-accessory.usecase";
+import { DeleteProductAccessoryUseCase } from "./application/use-cases/product-accessories/delete-product-accessory.usecase";
+import { BulkUpsertProductAccessoriesUseCase } from "./application/use-cases/product-accessories/bulk-upsert-product-accessories.usecase";
 import { ProductAttributeValueEntity } from "./domain/entities/product-attribute-value.entity";
 import { ProductAttributeEntity } from "./domain/entities/product-attribute.entity";
 import { ProductCategoryEntity } from "./domain/entities/product-category.entity";
 import { ProductVariantOptionEntity } from "./domain/entities/product-variant-option.entity";
 import { ProductVariantEntity } from "./domain/entities/product-variant.entity";
 import { ProductEntity } from "./domain/entities/product.entity";
+import { ProductAccessoryEntity } from "./domain/entities/product-accessory.entity";
 import { ProductAttributeRepository } from "./domain/repositories/product-attribute.repository";
 import { ProductCategoryRepository } from "./domain/repositories/product-category.repository";
 import { ProductVariantRepository } from "./domain/repositories/product-variant.repository";
 import { ProductRepository } from "./domain/repositories/product.repository";
+import { ProductAccessoryRepository } from "./domain/repositories/product-accessory.repository";
 import { ProductAttributesController } from "./interface/controllers/product-attributes.controller";
 import { ProductCategoriesController } from "./interface/controllers/product-categories.controller";
 import { ProductVariantsController } from "./interface/controllers/product-variants.controller";
 import { ProductsController } from "./interface/controllers/products.controller";
+import { ProductAccessoriesController } from "./interface/controllers/product-accessories.controller";
 
 @Module({
   imports: [
@@ -52,6 +61,7 @@ import { ProductsController } from "./interface/controllers/products.controller"
       ProductAttributeValueEntity,
       ProductVariantEntity,
       ProductVariantOptionEntity,
+      ProductAccessoryEntity,
     ]),
   ],
   controllers: [
@@ -59,6 +69,7 @@ import { ProductsController } from "./interface/controllers/products.controller"
     ProductVariantsController,
     ProductCategoriesController,
     ProductsController,
+    ProductAccessoriesController,
   ],
   providers: [
     {
@@ -76,6 +87,10 @@ import { ProductsController } from "./interface/controllers/products.controller"
     {
       provide: ProductVariantRepositoryToken,
       useClass: ProductVariantRepository,
+    },
+    {
+      provide: ProductAccessoryRepositoryToken,
+      useClass: ProductAccessoryRepository,
     },
     // Product use cases
     FindAllProductsUseCase,
@@ -104,6 +119,12 @@ import { ProductsController } from "./interface/controllers/products.controller"
     ImportProductsUseCase,
     DeductProductsQuantityUseCase,
     CheckProductsStockUseCase,
+    // Product Accessory use cases
+    FindProductAccessoriesUseCase,
+    CreateProductAccessoryUseCase,
+    UpdateProductAccessoryUseCase,
+    DeleteProductAccessoryUseCase,
+    BulkUpsertProductAccessoriesUseCase,
   ],
   exports: [
     // Export use cases that might be used by other modules

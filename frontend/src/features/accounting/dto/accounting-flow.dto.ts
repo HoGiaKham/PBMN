@@ -13,12 +13,13 @@ export interface CreateAccountingFlowPayload {
 }
 
 export interface CreateOrUpdateAccountingFlowPayload {
-	sourceConfigId: string;
-	sourceType?: string;
-	sourceProvider?: string;
+	sourceConfigId?: string | null;
+	sourceType?: string | null;
+	sourceProvider?: string | null;
 	targetConfigId?: string | null;
 	targetType?: string;
 	targetProvider?: string | null;
 	metadata?: any;
 	isActive?: boolean;
+	isDefault?: boolean;
 }

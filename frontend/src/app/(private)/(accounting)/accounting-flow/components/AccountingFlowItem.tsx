@@ -13,7 +13,7 @@ import type { TemplateItem } from "../types";
 
 interface AccountingFlowItemProps {
 	flow: AccountingFlow;
-	shippingConfig: IntegrationConfig;
+	shippingConfig: IntegrationConfig | null;
 	accountingConfigs: IntegrationConfig[];
 	templates: TemplateItem[];
 	isLoadingTemplates: boolean;
@@ -22,8 +22,8 @@ interface AccountingFlowItemProps {
 	hasChanges?: boolean;
 	onEdit: () => void;
 	onCancel: () => void;
-	onAccountingConfigChange: (shippingConfigId: string, configId: string | null) => void;
-	onTemplateChange: (shippingConfigId: string, templateId: string | null) => void;
+	onAccountingConfigChange: (flowId: string, configId: string | null) => void;
+	onTemplateChange: (flowId: string, templateId: string | null) => void;
 	onSave: () => void;
 	onToggleFlow: () => void;
 }
@@ -47,16 +47,16 @@ function AccountingFlowItemInner({
 	// All hooks MUST be called unconditionally at the top level
 	const handleAccountingChange = useCallback(
 		(config: IntegrationConfig | null) => {
-			onAccountingConfigChange(flow.sourceConfigId, config?.id || null);
+			onAccountingConfigChange(flow.id, config?.id || null);
 		},
-		[flow.sourceConfigId, onAccountingConfigChange],
+		[flow.id, onAccountingConfigChange],
 	);
 
 	const handleTemplateChange = useCallback(
 		(templateId: string | null) => {
-			onTemplateChange(flow.sourceConfigId, templateId);
+			onTemplateChange(flow.id, templateId);
 		},
-		[flow.sourceConfigId, onTemplateChange],
+		[flow.id, onTemplateChange],
 	);
 
 	const handleSave = useCallback(() => {
@@ -119,15 +119,24 @@ function AccountingFlowItemInner({
 							</div>
 							<div className="flex-1">
 								<h3 className="text-[0.8rem] font-semibold text-slate-900 mb-1">
-									{shippingConfig.name}
+									{flow.isDefault ? "Flow mặc định" : shippingConfig?.name || "N/A"}
 								</h3>
 								<div className="flex items-center gap-2">
-									<Badge
-										colorClasses="bg-slate-100 text-slate-700 ring-1 ring-slate-200"
-										className="text-xs uppercase tracking-wide"
-									>
-										{shippingConfig.provider}
-									</Badge>
+									{flow.isDefault ? (
+										<Badge
+											colorClasses="bg-blue-100 text-blue-700 ring-1 ring-blue-200"
+											className="text-xs"
+										>
+											Mặc định
+										</Badge>
+									) : shippingConfig ? (
+										<Badge
+											colorClasses="bg-slate-100 text-slate-700 ring-1 ring-slate-200"
+											className="text-xs uppercase tracking-wide"
+										>
+											{shippingConfig.provider}
+										</Badge>
+									) : null}
 									{flow.isActive && (
 										<Badge
 											colorClasses="bg-green-100 text-green-700 ring-1 ring-green-200"

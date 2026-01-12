@@ -230,7 +230,7 @@ const ProductTable = React.memo(function ProductTable({
               onClick={() => onView(row)}
               className="text-left text-blue-800 hover:text-blue-900 hover:underline truncate max-w-[220px]"
             >
-              <span className="italic font-semibold text-red-800">{row.code || 'Mã sản phẩm'}</span> - {row.name}
+              <span className="italic font-semibold text-red-800">{row.code || 'N/A'}</span> - {row.name}
             </button>
             <p>
 

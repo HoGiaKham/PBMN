@@ -9,7 +9,7 @@ import type { TimePreset } from "@/components/common/chat/conversation-filter/ty
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
-import { showToast } from "@/components/common/ToastMessage"
+import { showErrorToast, showSuccessToast, showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useTheme } from "@/context/ThemeContext"
 import { createManualVatInvoices } from "@/features/accounting"
@@ -437,37 +437,46 @@ export default function OrdersPage() {
       return
     }
 
-    // Lấy orders từ data hiện tại
-    const ordersToPrint = (data?.data || []).filter((order) => selectedOrders.has(order.id))
+    try {
+      // Lấy orders từ data hiện tại
+      const ordersToPrint = (data?.data || []).filter((order) => selectedOrders.has(order.id))
 
-    // Lọc các orders có shipment với đầy đủ thông tin
-    const validOrders: string[] = []
+      // Lọc các orders có shipment với đầy đủ thông tin
+      const validOrders: string[] = []
 
-    for (const order of ordersToPrint) {
-      const shipment = order.currentShipment || order.lastShipment
-      if (
-        shipment?.id &&
-        shipment.trackingNumber &&
-        shipment.shippingProvider &&
-        shipment.metadata?.configId
-      ) {
-        validOrders.push(order.id)
+      for (const order of ordersToPrint) {
+        const shipment = order.currentShipment || order.lastShipment
+        if (
+          shipment?.id &&
+          shipment.trackingNumber &&
+          shipment.shippingProvider &&
+          shipment.metadata?.configId
+        ) {
+          validOrders.push(order.id)
+        }
       }
-    }
 
-    if (validOrders.length === 0) {
-      showToast({
-        status: "failed",
-        title: "Không có đơn hàng hợp lệ",
-        content: "Các đơn hàng đã chọn không có đầy đủ thông tin vận đơn để xuất hóa đơn",
+      if (validOrders.length === 0) {
+        showToast({
+          status: "failed",
+          title: "Không có đơn hàng hợp lệ",
+          content: "Các đơn hàng đã chọn không có đầy đủ thông tin vận đơn để xuất hóa đơn",
+        })
+        return
+      }
+
+      // Sử dụng hook để xử lý in đơn - không autoOpen để hiển thị list
+      const result = await createManualVatInvoices({ orderIds: validOrders })
+      showSuccessToast({
+        title: "Xuất hóa đơn thành công",
+        content: `Đã xuất hóa đơn cho ${result.data.length} đơn hàng`,
       })
-      return
+    } catch (error: any) {
+      showErrorToast({
+        title: "Xuất hóa đơn thất bại",
+        content: error?.message || "Đã có lỗi xảy ra",
+      })
     }
-
-    // Sử dụng hook để xử lý in đơn - không autoOpen để hiển thị list
-    const result = await createManualVatInvoices({ orderIds: validOrders })
-
-    console.log(result)
   }, [selectedOrders, data?.data, printLabels])
 
   // Toggle select order

@@ -22,28 +22,31 @@ export class AccountingIntegrationFlowEntity extends BaseSnowflakeEntity {
 		type: "enum",
 		enum: IntegrationType,
 		name: "source_type",
+		nullable: true,
 	})
-	sourceType: IntegrationType; // SHIPPING
+	sourceType?: IntegrationType | null; // SHIPPING (nullable when isDefault = true)
 
 	@Column({
 		type: "enum",
 		enum: IntegrationProvider,
 		name: "source_provider",
+		nullable: true,
 	})
-	sourceProvider: IntegrationProvider;
+	sourceProvider?: IntegrationProvider | null;
 
 	@Column({
 		type: "uuid",
 		name: "source_config_id",
+		nullable: true,
 	})
-	sourceConfigId: string;
+	sourceConfigId?: string | null;
 
 	/**
 	 * JOIN tới IntegrationConfig (SOURCE)
 	 */
-	@ManyToOne(() => IntegrationConfigEntity, { eager: false })
+	@ManyToOne(() => IntegrationConfigEntity, { eager: false, nullable: true })
 	@JoinColumn({ name: "source_config_id" })
-	sourceConfig: IntegrationConfigEntity;
+	sourceConfig?: IntegrationConfigEntity | null;
 
 	/* ================== TARGET ================== */
 
@@ -82,6 +85,18 @@ export class AccountingIntegrationFlowEntity extends BaseSnowflakeEntity {
 		name: "is_active",
 	})
 	isActive: boolean;
+
+	/**
+	 * Flag để đánh dấu flow mặc định
+	 * - Khi isDefault = true, sourceConfigId có thể null (dùng cho các sourceConfig chưa được cấu hình)
+	 * - Chỉ có 1 flow với isDefault = true trong hệ thống
+	 */
+	@Column({
+		type: "boolean",
+		default: false,
+		name: "is_default",
+	})
+	isDefault: boolean;
 
 	/**
 	 * Metadata cho flow
