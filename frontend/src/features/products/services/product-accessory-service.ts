@@ -11,8 +11,12 @@ import type {
  */
 export async function getProductAccessories(
   productId: string,
+  variantId?: string,
 ): Promise<ProductAccessory[]> {
-  return httpRequest(`/products/${productId}/accessories`, { method: "GET" })
+  const url = variantId
+    ? `/products/${productId}/accessories?variantId=${variantId}`
+    : `/products/${productId}/accessories`
+  return httpRequest(url, { method: "GET" })
 }
 
 /**

@@ -12,6 +12,7 @@ import { AccountingIntegrationFlowController } from "./interface/controllers/acc
 import { AccountingIntegrationFlowEntity } from "./domain/entities/accounting-integration-flow.entity";
 import { OrderEntity } from "../orders/domain/entities/order.entity";
 import { IntegrationConfigEntity } from "../integration-config/domain/entities/integration-config.entity";
+import { ProductAccessoryEntity } from "../products/domain/entities/product-accessory.entity";
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { IntegrationConfigEntity } from "../integration-config/domain/entities/i
       AccountingVatInvoiceEntity,
       AccountingIntegrationFlowEntity,
       OrderEntity,
+      ProductAccessoryEntity,
       IntegrationConfigEntity,
     ]),
 

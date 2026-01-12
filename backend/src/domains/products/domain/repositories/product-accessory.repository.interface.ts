@@ -7,6 +7,11 @@ export interface IProductAccessoryRepository {
   findByMainProductId(mainProductId: string): Promise<ProductAccessoryEntity[]>;
 
   /**
+   * Lấy tất cả sản phẩm đi kèm của một variant của sản phẩm chính
+   */
+  findByMainVariantId(mainVariantId: string): Promise<ProductAccessoryEntity[]>;
+
+  /**
    * Lấy một sản phẩm đi kèm theo ID
    */
   findById(id: string): Promise<ProductAccessoryEntity | null>;
@@ -35,10 +40,17 @@ export interface IProductAccessoryRepository {
   deleteByMainProductId(mainProductId: string): Promise<void>;
 
   /**
+   * Xóa tất cả sản phẩm đi kèm của một variant của sản phẩm chính
+   */
+  deleteByMainVariantId(mainVariantId: string): Promise<void>;
+
+  /**
    * Kiểm tra xem sản phẩm đi kèm đã tồn tại chưa
    */
   exists(
     mainProductId: string,
     accessoryProductId: string,
+    mainVariantId?: string | null,
+    accessoryVariantId?: string | null,
   ): Promise<boolean>;
 }

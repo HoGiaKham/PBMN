@@ -1,6 +1,7 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { ProductCategoryEntity } from "./product-category.entity";
+import { ProductAccessoryEntity } from "./product-accessory.entity";
 
 /**
  * Entity cho Product (Sản phẩm)
@@ -131,4 +132,13 @@ export class ProductEntity extends BaseSnowflakeEntity {
     default: 0,
   })
   taxPercent: number;
+
+  /**
+   * Danh sách sản phẩm đi kèm (khi product này là sản phẩm chính)
+   */
+  @OneToMany(
+    () => ProductAccessoryEntity,
+    (accessory) => accessory.mainProduct,
+  )
+  accessories?: ProductAccessoryEntity[];
 }

@@ -8,13 +8,15 @@ import {
 	getProductAccessories,
 	bulkUpsertProductAccessories,
 	deleteProductAccessory,
+	getProductVariants,
 } from "@/features/products"
 import type {
 	ProductAccessory,
 	ProductAccessoryItemDto,
 } from "@/features/products/types/product-accessory.types"
 import type { Product } from "@/features/products/types/product.types"
-import { PRODUCTS_KEY } from "@/lib/constants"
+import type { ProductVariant } from "@/features/products/types/product-variant.types"
+import { PRODUCTS_KEY, PRODUCT_VARIANTS_KEY } from "@/lib/constants"
 import { getAllProducts } from "@/features/products"
 import { queryClientParams } from "@/lib/server"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
@@ -30,6 +32,7 @@ interface AccessoryRow {
 	id?: string // accessoryId nếu là accessory hiện có
 	tempId: string // ID tạm cho row mới
 	accessoryProductId: string | null
+	accessoryVariantId: string | null
 	quantity: number
 	displayOrder: number
 	note?: string
@@ -40,8 +43,17 @@ export default function ProductAccessoryForm({
 	product,
 }: ProductAccessoryFormProps) {
 	const queryClient = useQueryClient()
+	const [selectedMainVariantId, setSelectedMainVariantId] = useState<string | null>(null)
 	const [accessoryRows, setAccessoryRows] = useState<AccessoryRow[]>([])
 	const [isSaving, setIsSaving] = useState(false)
+
+	// Load variants của main product
+	const { data: mainProductVariants = [] } = useQuery({
+		queryKey: [PRODUCT_VARIANTS_KEY, product.id],
+		queryFn: () => getProductVariants(product.id),
+		...queryClientParams,
+		enabled: !!product.id,
+	})
 
 	// Fetch all products for selection
 	const { data: allProductsData } = useQuery({
@@ -52,49 +64,76 @@ export default function ProductAccessoryForm({
 
 	const availableProducts = useMemo(() => {
 		if (!allProductsData?.data) return []
-		// Filter out the current product and already selected products
-		const selectedProductIds = accessoryRows
+		return allProductsData.data.filter(
+			(p) => p.id !== product.id,
+		)
+	}, [allProductsData, product.id])
+
+	// Get unique product IDs that need variants loaded
+	const productIdsNeedingVariants = useMemo(() => {
+		const ids = accessoryRows
 			.map((row) => row.accessoryProductId)
 			.filter((id): id is string => id !== null)
-		return allProductsData.data.filter(
-			(p) => p.id !== product.id && !selectedProductIds.includes(p.id),
-		)
-	}, [allProductsData, product.id, accessoryRows])
+		return [...new Set(ids)]
+	}, [accessoryRows])
 
-	// Fetch existing accessories
+	// Load variants for all selected accessory products
+	const variantsQueries = useQuery({
+		queryKey: [PRODUCT_VARIANTS_KEY, "accessories", productIdsNeedingVariants],
+		queryFn: async () => {
+			const variantsMap: Record<string, ProductVariant[]> = {}
+			await Promise.all(
+				productIdsNeedingVariants.map(async (productId) => {
+					try {
+						const variants = await getProductVariants(productId)
+						variantsMap[productId] = variants
+					} catch (error) {
+						variantsMap[productId] = []
+					}
+				}),
+			)
+			return variantsMap
+		},
+		...queryClientParams,
+		enabled: productIdsNeedingVariants.length > 0,
+	})
+
+	const variantsMap = variantsQueries.data || {}
+
+	// Fetch existing accessories (theo mainVariantId nếu có, nếu không thì theo mainProductId)
 	const {
 		data: existingAccessories = [],
 		isLoading: isLoadingAccessories,
 		refetch: refetchAccessories,
 	} = useQuery({
-		queryKey: ["product-accessories", product.id],
-		queryFn: () => getProductAccessories(product.id),
+		queryKey: ["product-accessories", product.id, selectedMainVariantId],
+		queryFn: () => getProductAccessories(product.id, selectedMainVariantId || undefined),
 		...queryClientParams,
 		enabled: !!product.id,
 	})
 
-	// Load existing accessories into rows
+	// Load existing accessories into rows khi variant thay đổi
 	useEffect(() => {
-		if (existingAccessories.length > 0 && accessoryRows.length === 0) {
-			const loadedRows: AccessoryRow[] = existingAccessories.map(
-				(accessory, index) => ({
-					id: accessory.id,
-					tempId: `existing-${accessory.id}`,
-					accessoryProductId: accessory.accessoryProductId,
-					quantity: accessory.quantity,
-					displayOrder: accessory.displayOrder,
-					note: accessory.note || undefined,
-					isSaving: false,
-				}),
-			)
-			setAccessoryRows(loadedRows)
-		}
+		const loadedRows: AccessoryRow[] = existingAccessories.map(
+			(accessory, index) => ({
+				id: accessory.id,
+				tempId: `existing-${accessory.id}`,
+				accessoryProductId: accessory.accessoryProductId,
+				accessoryVariantId: accessory.accessoryVariantId || null,
+				quantity: accessory.quantity,
+				displayOrder: accessory.displayOrder,
+				note: accessory.note || undefined,
+				isSaving: false,
+			}),
+		)
+		setAccessoryRows(loadedRows)
 	}, [existingAccessories])
 
 	const handleAddRow = useCallback(() => {
 		const newRow: AccessoryRow = {
 			tempId: `new-${Date.now()}`,
 			accessoryProductId: null,
+			accessoryVariantId: null,
 			quantity: 1,
 			displayOrder: accessoryRows.length,
 			note: "",
@@ -122,7 +161,7 @@ export default function ProductAccessoryForm({
 	)
 
 	const bulkUpsertMutation = useMutation({
-		mutationFn: (dto: { accessories: ProductAccessoryItemDto[] }) =>
+		mutationFn: (dto: { mainVariantId?: string; accessories: ProductAccessoryItemDto[] }) =>
 			bulkUpsertProductAccessories(product.id, dto),
 		onSuccess: () => {
 			showToast({
@@ -178,18 +217,38 @@ export default function ProductAccessoryForm({
 			return
 		}
 
+		// Check for duplicate combinations (same product + same variant)
+		const combinations = new Set<string>()
+		for (const row of accessoryRows) {
+			if (!row.accessoryProductId) continue
+			const key = `${row.accessoryProductId}-${row.accessoryVariantId || "null"}`
+			if (combinations.has(key)) {
+				showToast({
+					status: "failed",
+					title: "Không được trùng lặp sản phẩm/variant đi kèm",
+					content: "Mỗi sản phẩm/variant chỉ có thể được thêm một lần",
+				})
+				return
+			}
+			combinations.add(key)
+		}
+
 		setIsSaving(true)
 		try {
 			const accessories: ProductAccessoryItemDto[] = accessoryRows.map(
 				(row) => ({
 					accessoryProductId: row.accessoryProductId!,
+					accessoryVariantId: row.accessoryVariantId || undefined,
 					quantity: row.quantity,
 					displayOrder: row.displayOrder,
 					note: row.note || undefined,
 				}),
 			)
 
-			await bulkUpsertMutation.mutateAsync({ accessories })
+			await bulkUpsertMutation.mutateAsync({
+				mainVariantId: selectedMainVariantId || undefined,
+				accessories,
+			})
 			// Reset rows after successful save
 			setAccessoryRows([])
 		} catch (error) {
@@ -197,7 +256,7 @@ export default function ProductAccessoryForm({
 		} finally {
 			setIsSaving(false)
 		}
-	}, [accessoryRows, bulkUpsertMutation])
+	}, [accessoryRows, bulkUpsertMutation, selectedMainVariantId])
 
 	const handleDeleteExisting = useCallback(
 		async (accessoryId: string) => {
@@ -220,6 +279,11 @@ export default function ProductAccessoryForm({
 		},
 		[allProductsData],
 	)
+
+	const selectedMainVariant = useMemo(() => {
+		if (!selectedMainVariantId) return null
+		return mainProductVariants.find((v) => v.id === selectedMainVariantId)
+	}, [selectedMainVariantId, mainProductVariants])
 
 	if (isLoadingAccessories) {
 		return (
@@ -253,6 +317,46 @@ export default function ProductAccessoryForm({
 					</Button>
 				</div>
 			</div>
+
+			{/* Variant Selection */}
+			{mainProductVariants.length > 0 && (
+				<div className="border border-line rounded-df p-3 bg-slate-50">
+					<label className="block text-xs font-semibold text-slate-700 mb-2">
+						Chọn biến thể sản phẩm chính:
+					</label>
+					<DefaultSelectDropdown
+						options={[
+							{ value: null, label: "Sản phẩm chính (không chọn variant)", variant: null },
+							...mainProductVariants.map((v) => ({
+								value: v.id,
+								label: v.name || `${v.code || "N/A"}`,
+								variant: v,
+							})),
+						]}
+						value={selectedMainVariantId}
+						onChange={(option) => {
+							setSelectedMainVariantId(option?.value || null)
+							setAccessoryRows([]) // Reset rows khi đổi variant
+						}}
+						getLabel={(option) => option.label}
+						getValue={(option) => option.value}
+						placeholder="Chọn variant của sản phẩm chính"
+						usePortal={true}
+						allowClear={true}
+					/>
+					{selectedMainVariant && (
+						<div className="mt-2 text-xs text-blue-600">
+							Đang quản lý sản phẩm đi kèm cho: <strong>{selectedMainVariant.name || selectedMainVariant.code || "N/A"}</strong>
+						</div>
+					)}
+					{!selectedMainVariantId && (
+						<div className="mt-2 text-xs text-slate-600">
+							Đang quản lý sản phẩm đi kèm cho: <strong>Sản phẩm chính</strong>
+						</div>
+					)}
+				</div>
+			)}
+
 			{/* Table */}
 			<div className="overflow-x-auto">
 				<div className="border border-line rounded-df">
@@ -292,14 +396,31 @@ export default function ProductAccessoryForm({
 							) : (
 								accessoryRows.map((row, index) => {
 									const selectedProduct = getSelectedProduct(row.accessoryProductId)
-									const availableProductsForRow = row.accessoryProductId
-										? [
-											...availableProducts,
-											...(allProductsData?.data?.filter(
-												(p) => p.id === row.accessoryProductId,
-											) || []),
-										]
-										: availableProducts
+									
+									// Get variants for selected product
+									const productVariants = row.accessoryProductId
+										? variantsMap[row.accessoryProductId] || []
+										: []
+
+									const selectedVariant = row.accessoryVariantId
+										? productVariants.find((v) => v.id === row.accessoryVariantId)
+										: null
+
+									// Use variant price/stock if variant is selected, otherwise use product
+									const displayPrice = selectedVariant
+										? selectedVariant.price
+										: selectedProduct?.price
+									const displayStock = selectedVariant
+										? selectedVariant.stock
+										: selectedProduct?.quantity
+
+									// Check if this combination (product + variant) is already used in other rows
+									const isDuplicate = accessoryRows.some(
+										(otherRow, otherIndex) =>
+											otherIndex !== index &&
+											otherRow.accessoryProductId === row.accessoryProductId &&
+											otherRow.accessoryVariantId === row.accessoryVariantId,
+									)
 
 									return (
 										<tr
@@ -334,32 +455,72 @@ export default function ProductAccessoryForm({
 
 											{/* Product Selection column */}
 											<td className="px-3 py-2 border-r border-line">
-												<DefaultSelectDropdown
-													options={availableProductsForRow.map((p) => ({
-														value: p.id,
-														label: `${p.code || "N/A"} - ${p.name}`,
-														product: p,
-													}))}
-													value={row.accessoryProductId}
-													onChange={(option) => {
-														if (option) {
-															handleUpdateRow(row.tempId, {
-																accessoryProductId: option.value,
-															})
-														}
-													}}
-													getLabel={(option) => option.label}
-													getValue={(option) => option.value}
-													placeholder="Chọn sản phẩm đi kèm"
-													usePortal={true}
-												/>
+												<div className="space-y-1">
+													<div>
+														<DefaultSelectDropdown
+															options={availableProducts.map((p) => ({
+																value: p.id,
+																label: `${p.code || "N/A"} - ${p.name}`,
+																product: p,
+															}))}
+															value={row.accessoryProductId}
+															onChange={(option) => {
+																if (option) {
+																	handleUpdateRow(row.tempId, {
+																		accessoryProductId: option.value,
+																		accessoryVariantId: null, // Reset variant when product changes
+																	})
+																}
+															}}
+															getLabel={(option) => option.label}
+															getValue={(option) => option.value}
+															placeholder="Chọn sản phẩm đi kèm"
+															usePortal={true}
+														/>
+													</div>
+													{selectedProduct && productVariants.length > 0 && (
+														<div>
+															<DefaultSelectDropdown
+																options={[
+																	{ value: null, label: "Sản phẩm chính (không chọn variant)", variant: null },
+																	...productVariants.map((v) => ({
+																		value: v.id,
+																		label: v.name || `${v.code || "N/A"}`,
+																		variant: v,
+																	})),
+																]}
+																value={row.accessoryVariantId}
+																onChange={(option) => {
+																	handleUpdateRow(row.tempId, {
+																		accessoryVariantId: option?.value || null,
+																	})
+																}}
+																getLabel={(option) => option.label}
+																getValue={(option) => option.value}
+																placeholder="Chọn variant (tùy chọn)"
+																usePortal={true}
+																allowClear={true}
+															/>
+															{selectedVariant && (
+																<div className="mt-1 text-xs text-blue-600">
+																	Variant: {selectedVariant.name || selectedVariant.code || "N/A"}
+																</div>
+															)}
+														</div>
+													)}
+													{isDuplicate && (
+														<div className="mt-1 text-xs text-amber-600">
+															⚠ Đã có sản phẩm/variant này trong danh sách
+														</div>
+													)}
+												</div>
 											</td>
 
 											{/* Price column */}
 											<td className="px-3 py-2 border-r border-line">
-												{selectedProduct ? (
+												{displayPrice !== undefined && displayPrice !== null ? (
 													<div className="text-xs text-slate-700 font-medium">
-														{formatViCurrency(selectedProduct.price)}
+														{formatViCurrency(displayPrice)}
 													</div>
 												) : (
 													<div className="text-xs text-slate-400">-</div>
@@ -368,9 +529,9 @@ export default function ProductAccessoryForm({
 
 											{/* Stock column */}
 											<td className="px-3 py-2 border-r border-line">
-												{selectedProduct ? (
+												{displayStock !== undefined && displayStock !== null ? (
 													<div className="text-xs text-slate-700 font-medium">
-														{selectedProduct.quantity}
+														{displayStock}
 													</div>
 												) : (
 													<div className="text-xs text-slate-400">-</div>

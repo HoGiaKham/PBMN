@@ -18,6 +18,11 @@ export interface IProductVariantRepository {
     manager?: EntityManager,
   ): Promise<ProductVariantEntity[]>;
 
+  findById(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<ProductVariantEntity | null>;
+
   getExistingHashes(
     productId: string,
     hashes: string[],
