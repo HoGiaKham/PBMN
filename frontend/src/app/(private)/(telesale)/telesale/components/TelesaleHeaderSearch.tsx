@@ -501,7 +501,7 @@ function HeaderSearchContent({
                           }
                           getLabel={getFlowLabel}
                           getValue={getFlowValue}
-                          placeholder="Chọn flow"
+                          placeholder="Chọn nguồn"
                           allowClear
                           buttonClassName="h-9 !py-0 !text-sm"
                         />

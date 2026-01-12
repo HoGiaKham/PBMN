@@ -43,8 +43,6 @@ export const OrderProductRow = memo(function OrderProductRow({
 	// Watch item từ form state để tự động re-render khi thay đổi
 	const item = useWatch({ control, name: `items.${index}` as any })
 
-	console.log(item)
-	
 	// State để lưu selectedProduct thay vì dùng find
 	const [selectedProduct, setSelectedProduct] = useState<ProductInFlow | null>(null)
 	// State để lưu selected attribute values: { attributeId: attributeValueId }

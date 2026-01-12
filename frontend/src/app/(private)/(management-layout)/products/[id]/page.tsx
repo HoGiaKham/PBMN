@@ -13,8 +13,9 @@ import TabButton from "@/components/common/button/TabButton"
 import ProductForm from "../components/ProductForm"
 import ProductAttributeForm from "../components/ProductAttributeForm"
 import ProductVariantForm from "../components/ProductVariantForm"
+import ProductAccessoryForm from "../components/ProductAccessoryForm"
 
-type TabKey = "attributes" | "variants"
+type TabKey = "attributes" | "variants" | "accessories"
 
 export default function ProductDetailPage() {
   const params = useParams()
@@ -22,7 +23,7 @@ export default function ProductDetailPage() {
   const productId = params.id as string
   const { setHeaderSectionPage } = useManagementLayoutState()
   const queryClient = useQueryClient()
-  const [activeTab, setActiveTab] = useState<TabKey>("variants")
+  const [activeTab, setActiveTab] = useState<TabKey>("accessories")
 
   const { data: product, isLoading: isLoadingProduct } = useQuery({
     queryKey: [PRODUCTS_KEY, productId],
@@ -120,6 +121,11 @@ export default function ProductDetailPage() {
         {/* Tab Buttons */}
         <div className="bg-slate-50 flex gap-0 border-b border-line px-3 pt-3">
           <TabButton
+            active={activeTab === "accessories"}
+            onClick={() => setActiveTab("accessories")}
+            label="Sản phẩm đi kèm"
+          />
+          <TabButton
             active={activeTab === "variants"}
             onClick={() => setActiveTab("variants")}
             label="Biến thể sản phẩm"
@@ -133,6 +139,9 @@ export default function ProductDetailPage() {
 
         {/* Tab Content */}
         <div className="p-content">
+          {activeTab === "accessories" && (
+            <ProductAccessoryForm product={product} />
+          )}
           {activeTab === "variants" && (
             <ProductVariantForm
               product={product}

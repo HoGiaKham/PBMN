@@ -2,10 +2,12 @@ import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
 import type { ProductCategory } from "./product-category.types"
 
 export interface Product extends IdentifiableEntity, TimestampedEntity {
+  code?: string
   name: string
   quantity: number
   price: number
   taxName?: string
+  taxPercent?: number | null
   categoryId?: string | null
   isActive: boolean
   unit?: string | null

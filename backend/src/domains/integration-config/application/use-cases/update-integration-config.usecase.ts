@@ -1,7 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { AccountingProviderFactory } from "src/application/accouting/factories/accounting-provider.factory";
 import { ShippingProviderFactory } from "src/application/shipping";
 import { CacheService } from "src/infrastructure/cache/cache.service";
-import { IntegrationProvider } from "src/shared/enums/integration.enums";
+import { AccountingProvider, IntegrationProvider } from "src/shared/enums/integration.enums";
 import { ShippingProvider } from "src/shared/enums/order.enums";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IntegrationConfigEntity } from "../../domain/entities/integration-config.entity";
@@ -10,15 +11,16 @@ import {
   GHNConfig,
   GHTKConfig,
   IntegrationConfigData,
-  MISAConfig,
   SPXConfig,
-  ViettelPostConfig,
+  ViettelPostConfig
 } from "../../domain/types/integration-config.types";
 import { UpdateIntegrationConfigDto } from "../dto/update-integration-config.dto";
 
 @Injectable()
 export class UpdateIntegrationConfigUseCase {
   constructor(
+    @Inject(AccountingProviderFactory)
+    private readonly accountingFactory: AccountingProviderFactory,
     @Inject(ShippingProviderFactory)
     private readonly shippingFactory: ShippingProviderFactory,
     @Inject(IntegrationConfigRepositoryToken)
@@ -52,7 +54,6 @@ export class UpdateIntegrationConfigUseCase {
       updateData.config = await this.validateAndCastConfig(existing.provider, {
         ...existing.config,
         ...dto.config,
-        token: dto.config.token || existing.config.token,
       });
     }
 
@@ -110,9 +111,6 @@ export class UpdateIntegrationConfigUseCase {
         const shippingProvider = this.shippingFactory.getProviderByEnum(
           ShippingProvider.VIETTEL_POST,
         );
-        console.log(!shippingProvider, 'shippingProvider')
-        console.log(!shippingProvider?.validateShipment, 'shippingProvider.validateShipment')
-        console.log(!shippingProvider?.updateShipment, 'shippingProvider.createShipment')
 
         if (!shippingProvider || !shippingProvider.validateShipment) {
           throw new Error(`Shipping provider ${ShippingProvider.VIETTEL_POST} is not available`);
@@ -140,10 +138,23 @@ export class UpdateIntegrationConfigUseCase {
         return spxConfig;
       }
       case IntegrationProvider.MISA: {
-        const misaConfig: MISAConfig = {
-          token: config.token,
-        };
-        return misaConfig;
+        if (!config.username || typeof config.username !== "string") {
+          throw new Error("Token is required in config");
+        }
+
+        const accoutingProvider = this.accountingFactory.getProviderByEnum(AccountingProvider.MISA);
+
+        const validateResult = await accoutingProvider.validate({
+          username: config.username,
+          password: config.password,
+          taxCode: config.taxCode,
+        });
+
+        if (!validateResult.success) {
+          throw new Error(`Failed to validate account Misa: ${config.username}`);
+        }
+
+        return { ...validateResult, password: config.password, userName: config.username };
       }
       default:
         throw new Error(`Unsupported provider: ${provider}`);

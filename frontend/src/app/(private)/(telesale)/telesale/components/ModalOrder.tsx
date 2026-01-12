@@ -83,7 +83,7 @@ const ModalOrder = memo(({ task, isOpen, onClose, readOnly = false }: ModalOrder
   }
 
   // Xác định readOnly dựa trên task.isEditable
-  const isReadOnly = task ? task.isEditable === false : false
+  // const isReadOnly = task ? task.isEditable === false : false
 
   return (
     <Modal title={title} isOpen={isOpen} onClose={onClose}>
@@ -92,7 +92,8 @@ const ModalOrder = memo(({ task, isOpen, onClose, readOnly = false }: ModalOrder
         order={order || undefined}
         availableProducts={availableProductList}
         availableUsers={availableUsersList}
-        readOnly={isReadOnly}
+        // readOnly={isReadOnly}
+        readOnly={false}
         onCancel={onClose}
         onSuccess={(updatedOrder) => {
           // Update local state ngay lập tức, không reload để tránh lag

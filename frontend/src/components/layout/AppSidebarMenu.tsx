@@ -35,9 +35,11 @@ import {
   LuUsers as Users,
   LuWorkflow as Workflow,
   LuDatabase as Database,
+  LuClipboardList,
+  LuWorkflow,
 } from "react-icons/lu"
 
-const sizeIcon = 15
+const sizeIcon = 16
 
 export type MenuItem = {
   label: string
@@ -133,6 +135,19 @@ export const menuItems: MenuItem[] = [
     ],
   },
   {
+    label: "Kế toán",
+    icon: <LuClipboardList size={sizeIcon} />,
+    children: [
+      {
+        label: "Cài đặt tài khoản",
+        href: "/accounting-flow" as Route,
+        icon: <LuWorkflow size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_ACCOUNT,
+      },
+
+    ],
+  },
+  {
     label: "Thiết lập danh mục",
     icon: <FolderCog size={sizeIcon} />,
     children: [
@@ -174,7 +189,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         label: "Quản lý blacklist",
-        href: "/blacklist" as Route,
+        href: "/blacklist",
         icon: <FolderCog size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_BLACKLIST,
       },
@@ -222,7 +237,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         label: "Tác nghiệp Marketing",
-        href: "/telesale-marketing" as Route,
+        href: "/telesale-marketing",
         icon: <LuHeadphones size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_TELESALE_TASK_MARKETING,
       },

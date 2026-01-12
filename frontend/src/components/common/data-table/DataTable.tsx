@@ -33,6 +33,7 @@ interface DataTableProps<T> {
   getRowClassName?: (row: T, rowIndex: number) => string
   hidePagination?: boolean // Ẩn phân trang và footer
   hideIndexColumn?: boolean // Ẩn cột thứ tự (#)
+  containerClassName?: string
 }
 
 function DataTableInner<T>({
@@ -49,6 +50,7 @@ function DataTableInner<T>({
   getRowClassName,
   hidePagination = false,
   hideIndexColumn = false,
+  containerClassName,
 }: DataTableProps<T>) {
   const [showLoading, setShowLoading] = useState(false)
 
@@ -85,7 +87,10 @@ function DataTableInner<T>({
   return (
     <div className="w-full max-w-full relative">
       <TableLoadingOverlay show={showLoading} />
-      <div className="overflow-scroll 2xl:max-h-[65vh] 3xl:max-h-[65vh] max-h-[50vh] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar">
+      <div className={clsx(
+        "overflow-scroll 2xl:max-h-[65vh] 3xl:max-h-[65vh] max-h-[50vh] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar",
+        containerClassName
+      )}>
         <table className="min-w-full border-separate border-spacing-0">
           <thead>
             <tr className={clsx("text-left", headerTextClass)}>

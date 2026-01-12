@@ -15,7 +15,11 @@ import { ProductCategoryEntity } from "./product-category.entity";
 // Lưu ý: Index partial với WHERE clause sẽ được tạo trong migration
 // CREATE INDEX idx_product_active_not_archived ON product (is_active) WHERE is_active = true AND is_archived = false;
 @Index("idx_product_active", ["isActive"])
+// @Index("idx_product_code_unique", ["code"], { unique: true })
 export class ProductEntity extends BaseSnowflakeEntity {
+  @Column({ name: "code", nullable: true })
+  code: string;
+
   @Column({ name: "name" })
   name: string;
 
@@ -118,4 +122,13 @@ export class ProductEntity extends BaseSnowflakeEntity {
   })
   @JoinColumn({ name: "category_id" })
   category?: ProductCategoryEntity | null;
+
+  @Column({
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    name: "tax_percent",
+    default: 0,
+  })
+  taxPercent: number;
 }

@@ -9,9 +9,10 @@ import type { TimePreset } from "@/components/common/chat/conversation-filter/ty
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
-import { showToast } from "@/components/common/ToastMessage"
+import { showErrorToast, showSuccessToast, showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useTheme } from "@/context/ThemeContext"
+import { createManualVatInvoices } from "@/features/accounting"
 import { type IntegrationConfig } from "@/features/integration-config"
 import { getIntegrationConfigs } from "@/features/integration-config/services/integration-config.service"
 import {
@@ -26,7 +27,7 @@ import { updateTelesalesTaskByOrder } from "@/features/telesales/services/telesa
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { ORDERS_KEY } from "@/lib/constants"
-import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
+import { formatDate, formatViCurrency, httpUploadRequest, queryClientParams } from "@/lib/server"
 import {
   ORDER_STATUS_CONFIG,
   OrderStatus,
@@ -40,14 +41,13 @@ import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
 import React, { useCallback, useEffect, useMemo, useState } from "react"
-import { ImPrinter } from "react-icons/im"
 import {
   LuColumns3 as Columns3,
   LuLoader,
   LuPackage,
   LuRotateCcw as RotateCcw
 } from "react-icons/lu"
-import { TbClipboardCheck, TbHistory, TbTruckDelivery } from "react-icons/tb"
+import { TbClipboardCheck, TbFileInvoice, TbHistory, TbPrinter, TbTruckDelivery } from "react-icons/tb"
 import OrderHistoryModal from "./components/OrderHistoryModal"
 import OrderShippingModal from "./components/OrderShippingModal"
 import UpdateOrderShippingModal from "./components/UpdateOrderShippingModal"
@@ -426,6 +426,59 @@ export default function OrdersPage() {
     }
   }, [selectedOrders, data?.data, printLabels])
 
+  // Handle print labels for selected orders
+  const handleCreateManualVatInvoices = useCallback(async () => {
+    if (selectedOrders.size === 0) {
+      showToast({
+        status: "failed",
+        title: "Chưa chọn đơn hàng",
+        content: "Vui lòng chọn ít nhất một đơn hàng để xuất hóa đơn",
+      })
+      return
+    }
+
+    try {
+      // Lấy orders từ data hiện tại
+      const ordersToPrint = (data?.data || []).filter((order) => selectedOrders.has(order.id))
+
+      // Lọc các orders có shipment với đầy đủ thông tin
+      const validOrders: string[] = []
+
+      for (const order of ordersToPrint) {
+        const shipment = order.currentShipment || order.lastShipment
+        if (
+          shipment?.id &&
+          shipment.trackingNumber &&
+          shipment.shippingProvider &&
+          shipment.metadata?.configId
+        ) {
+          validOrders.push(order.id)
+        }
+      }
+
+      if (validOrders.length === 0) {
+        showToast({
+          status: "failed",
+          title: "Không có đơn hàng hợp lệ",
+          content: "Các đơn hàng đã chọn không có đầy đủ thông tin vận đơn để xuất hóa đơn",
+        })
+        return
+      }
+
+      // Sử dụng hook để xử lý in đơn - không autoOpen để hiển thị list
+      const result = await createManualVatInvoices({ orderIds: validOrders })
+      showSuccessToast({
+        title: "Xuất hóa đơn thành công",
+        content: `Đã xuất hóa đơn cho ${result.data.length} đơn hàng`,
+      })
+    } catch (error: any) {
+      showErrorToast({
+        title: "Xuất hóa đơn thất bại",
+        content: error?.message || "Đã có lỗi xảy ra",
+      })
+    }
+  }, [selectedOrders, data?.data, printLabels])
+
   // Toggle select order
   const toggleSelectOrder = useCallback((orderId: string) => {
     setSelectedOrders((prev) => {
@@ -457,6 +510,24 @@ export default function OrdersPage() {
     })
   }, [data?.data, selectedOrders])
 
+  const [file, setFile] = useState<File | null>(null);
+
+  const handleUpload = async () => {
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const blob = await httpUploadRequest('/orders/excel-report-order', formData, { responseType: 'blob' })
+
+    const url = window.URL.createObjectURL(blob);
+
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'result.xlsx';
+    a.click();
+  };
+
   return (
     <section className="pb-20">
       <div className="bg-white">
@@ -487,7 +558,7 @@ export default function OrdersPage() {
         </div>
       </div>
 
-      <div className="p-content min-h-[calc(100vh-var(--header-height)-var(--header-section-height)-120px)]">
+      <div className="p-content">
         <OrderTable
           columnsData={data?.data || []}
           total={data?.total}
@@ -505,6 +576,32 @@ export default function OrdersPage() {
           onToggleSelect={toggleSelectOrder}
           onToggleSelectAll={toggleSelectAll}
         />
+      </div>
+
+      <div className="p-content !pt-10 mt-10 border-t border-line hidden">
+        <div className="border border-line rounded-md p-4 w-full space-y-3">
+          <label className="block">
+            <div className="border border-dashed border-line rounded-df p-4 text-center cursor-pointer hover:bg-gray-50 min-h-[150px] flex items-center justify-center">
+              <p className="text-sm text-gray-500">
+                {file ? file.name : "Click to select Excel file (.xlsx, .xls)"}
+              </p>
+            </div>
+            <input
+              type="file"
+              accept=".xlsx,.xls"
+              hidden
+              onChange={(e) => setFile(e.target.files?.[0] || null)}
+            />
+          </label>
+
+          <button
+            onClick={handleUpload}
+            disabled={!file}
+            className="w-full py-2 font-bold text-[0.75rem] rounded-df bg-primary text-white hover:bg-primary-hover disabled:opacity-50"
+          >
+            Upload & Process
+          </button>
+        </div>
       </div>
 
       <OrderShippingModal
@@ -545,7 +642,7 @@ export default function OrdersPage() {
 
       <div
         className={clsx(
-          "z-[103] fixed bottom-0 p-content",
+          "z-[103] fixed bottom-0 p-content flex gap-2",
           sidebarCollapsed
             ? "left-[var(--sidebar-width-collapsed)]"
             : "left-[var(--sidebar-width)]",
@@ -558,14 +655,14 @@ export default function OrdersPage() {
             onClick={handlePrintLabels}
             disabled={printingLabels || selectedOrders.size === 0}
             className={clsx(
-              "w-12 h-12 rounded-full bg-primary text-white hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center shadow-lg",
+              "w-12 h-12 rounded-full bg-primary text-white hover:bg-primary-dark disabled:opacity-100 disabled:cursor-not-allowed transition-all flex items-center justify-center shadow-lg",
               "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
             )}
           >
             {printingLabels ? (
               <LuLoader size={20} className="animate-spin" />
             ) : (
-              <ImPrinter size={20} />
+              <TbPrinter size={20} />
             )}
           </button>
 
@@ -574,6 +671,34 @@ export default function OrdersPage() {
             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
               <div className="bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded whitespace-nowrap shadow-lg">
                 In vận đơn {selectedOrders.size > 0 && `(${selectedOrders.size})`}
+                <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-slate-900"></div>
+              </div>
+            </div>
+          )}
+        </div>
+        {/* Fixed Print Label Button - Icon Circle with Tooltip */}
+        <div className="relative group">
+          <button
+            type="button"
+            onClick={handleCreateManualVatInvoices}
+            disabled={selectedOrders.size === 0}
+            className={clsx(
+              "w-12 h-12 rounded-full bg-primary text-white hover:bg-primary-dark disabled:opacity-100 disabled:cursor-not-allowed transition-all flex items-center justify-center shadow-lg",
+              "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
+            )}
+          >
+            {printingLabels ? (
+              <LuLoader size={20} className="animate-spin" />
+            ) : (
+              <TbFileInvoice size={20} />
+            )}
+          </button>
+
+          {/* Tooltip on hover */}
+          {!printingLabels && (
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+              <div className="bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded whitespace-nowrap shadow-lg">
+                Xuất hóa đơn VAT {selectedOrders.size > 0 && `(${selectedOrders.size})`}
                 <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-slate-900"></div>
               </div>
             </div>
@@ -850,7 +975,7 @@ const OrderTable = React.memo(function OrderTable({
   // Function để style row: background vàng nhẹ nếu đơn urgent và confirmed
   const getRowClassName = useCallback((row: Order) => {
     if (row.isUrgent && row.orderStatus === OrderStatus.CONFIRMED) {
-      return "!bg-yellow-100 hover:!bg-yellow-200"
+      return "!bg-yellow-50 hover:!bg-yellow-100"
     }
     return ""
   }, [])
@@ -867,6 +992,7 @@ const OrderTable = React.memo(function OrderTable({
       setLimit={setLimit}
       size="compact"
       getRowClassName={getRowClassName}
+      containerClassName={'2xl:!max-h-[60vh] 3xl:!max-h-[60vh] max-h-[50vh]'}
     />
   )
 })

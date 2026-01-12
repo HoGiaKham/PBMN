@@ -1,16 +1,16 @@
 import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
+import { PDFDocument } from "pdf-lib";
 import {
   PrintLabelPayload,
   PrintLabelResult,
 } from "src/application/shipping/ports/shipping-provider.port";
 import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
-import { DataSource } from "typeorm";
-import { ShippingProvider } from "src/shared/enums/order.enums";
-import { GHTKClient } from "../ghtk.client";
-import { GHTK_API_ENDPOINTS } from "../constants/ghtk-api.constants";
 import { GHTKConfig } from "src/domains/integration-config/domain/types/integration-config.types";
-import { PDFDocument } from "pdf-lib";
+import { ShippingProvider } from "src/shared/enums/order.enums";
+import { DataSource } from "typeorm";
+import { GHTK_API_ENDPOINTS } from "../constants/ghtk-api.constants";
+import { GHTKClient } from "../ghtk.client";
 
 @Injectable()
 export class PrintLabelUseCase {
@@ -18,7 +18,7 @@ export class PrintLabelUseCase {
     private client: GHTKClient,
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async execute(input: PrintLabelPayload): Promise<PrintLabelResult> {
     if (!input.orders || input.orders.length === 0) {
@@ -28,17 +28,19 @@ export class PrintLabelUseCase {
     // Lấy config từ order đầu tiên (tất cả orders phải cùng config)
     const firstOrder = input.orders[0];
     const configRepo = this.dataSource.getRepository(IntegrationConfigEntity);
-    const config = await configRepo.findOne({
+    const integration = await configRepo.findOne({
       where: { id: firstOrder.configId },
     });
 
-    if (!config) {
+    if (!integration) {
       throw new Error(
         `Integration config with id ${firstOrder.configId} not found`,
       );
     }
 
-    if (!config.config?.token) {
+    const config = integration.config as GHTKConfig;
+
+    if (!config?.token) {
       throw new Error("GHTK token is required in config");
     }
 
@@ -54,8 +56,8 @@ export class PrintLabelUseCase {
         method: "GET",
         responseType: "arraybuffer", // Xử lý binary PDF response
         metadata: {
-          token: config.config.token,
-          partnerCode: (config.config as GHTKConfig).partnerCode,
+          token: config.token,
+          partnerCode: config.partnerCode,
         },
       }),
     );
@@ -166,7 +168,7 @@ export class PrintLabelUseCase {
       console.error("Error merging PDFs:", error);
       throw new Error(
         "Failed to merge PDFs: " +
-          (error instanceof Error ? error.message : String(error)),
+        (error instanceof Error ? error.message : String(error)),
       );
     }
   }

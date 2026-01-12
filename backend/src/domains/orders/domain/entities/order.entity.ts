@@ -333,6 +333,16 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @Column({ type: "boolean", default: false, name: "is_urgent" })
   isUrgent: boolean;
 
+  /**
+   * Thời điểm xuất hóa đơn GTGT
+   */
+  @Column({
+    type: "timestamptz",
+    nullable: true,
+    name: "vat_invoiced_at",
+  })
+  vatInvoicedAt?: Date | null;
+
   @Column({ type: "text", nullable: true, name: "cancel_reason" })
   cancelReason?: string; // Lý do hủy
 

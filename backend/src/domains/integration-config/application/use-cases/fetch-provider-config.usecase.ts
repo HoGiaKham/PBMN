@@ -1,23 +1,27 @@
 import { Injectable, Inject, NotFoundException } from "@nestjs/common";
 import {
+  AccountingProvider,
   IntegrationProvider,
   IntegrationType,
   getIntegrationType,
 } from "src/shared/enums/integration.enums";
 import { ShippingProvider } from "src/shared/enums/order.enums";
+import { AccountingProviderFactory } from "src/application/accouting/factories/accounting-provider.factory";
 import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
 import { FetchProviderConfigDto } from "../dto/fetch-provider-config.dto";
 import { ProviderConfigGateway } from "../../domain/types/provider-response.types";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 import { IIntegrationConfigRepository } from "../../domain/repositories/integration-config.repository.interface";
+import { AccountingConfigData, ShippingConfigData } from "../../domain/types/integration-config.types";
 
 @Injectable()
 export class FetchProviderConfigUseCase {
   constructor(
     private readonly shippingFactory: ShippingProviderFactory,
+    private readonly accountingFactory: AccountingProviderFactory,
     @Inject(IntegrationConfigRepositoryToken)
     private readonly integrationConfigRepository: IIntegrationConfigRepository,
-  ) {}
+  ) { }
 
   async execute(dto: FetchProviderConfigDto): Promise<ProviderConfigGateway> {
     const integrationType = getIntegrationType(dto.provider);
@@ -39,22 +43,23 @@ export class FetchProviderConfigUseCase {
     dto: FetchProviderConfigDto,
   ): Promise<ProviderConfigGateway> {
     // Get config from database to retrieve token
-    const config = await this.integrationConfigRepository.findById(dto.configId);
-    if (!config) {
+    const integration = await this.integrationConfigRepository.findById(dto.configId);
+    if (!integration) {
       throw new NotFoundException(
         `Integration config with id ${dto.configId} not found`,
       );
     }
 
     // Validate provider matches
-    if (config.provider !== dto.provider) {
+    if (integration.provider !== dto.provider) {
       throw new Error(
-        `Config provider ${config.provider} does not match requested provider ${dto.provider}`,
+        `Config provider ${integration.provider} does not match requested provider ${dto.provider}`,
       );
     }
 
+    const config = (integration.config as ShippingConfigData)
     // Extract token from config
-    const token = config.config?.token;
+    const token = config?.token;
     if (!token || typeof token !== "string") {
       throw new Error(`Token not found in config for id ${dto.configId}`);
     }
@@ -112,12 +117,59 @@ export class FetchProviderConfigUseCase {
   private async fetchAccountingProviderConfig(
     dto: FetchProviderConfigDto,
   ): Promise<ProviderConfigGateway> {
-    // Handle MISA and other accounting providers
-    switch (dto.provider) {
-      case IntegrationProvider.MISA:
-        return { message: "MISA config chưa được triển khai" };
-      default:
-        throw new Error(`Unsupported accounting provider: ${dto.provider}`);
+    // Get config from database to retrieve authentication info
+    const integration = await this.integrationConfigRepository.findById(dto.configId);
+    if (!integration) {
+      throw new NotFoundException(
+        `Integration config with id ${dto.configId} not found`,
+      );
     }
+
+    // Validate provider matches
+    if (integration.provider !== dto.provider) {
+      throw new Error(
+        `Config provider ${integration.provider} does not match requested provider ${dto.provider}`,
+      );
+    }
+
+    const config = integration.config as AccountingConfigData;
+
+    // Map IntegrationProvider to AccountingProvider enum
+    const accountingProviderMap: Partial<Record<IntegrationProvider, AccountingProvider>> = {
+      [IntegrationProvider.MISA]: AccountingProvider.MISA,
+    };
+
+    const accountingProviderEnum = accountingProviderMap[dto.provider];
+
+    if (!accountingProviderEnum) {
+      throw new Error(`No accounting provider mapping for: ${dto.provider}`);
+    }
+
+    // Get provider from factory
+    const provider = this.accountingFactory.getProviderByEnum(accountingProviderEnum);
+
+    if (!provider) {
+      return {
+        message: `${dto.provider.toUpperCase()} provider not found`,
+      };
+    }
+
+    // Check if provider has getTemplateConfig method
+    if (!provider.getTemplateConfig) {
+      return {
+        message: `${dto.provider.toUpperCase()} does not support template config fetching`,
+      };
+    }
+
+    // Call getTemplateConfig with config from database
+    const result = await provider.getTemplateConfig({
+      configId: dto.configId,
+      config: config,
+    });
+
+    return {
+      templates: result.templates,
+      message: result.message,
+    };
   }
 }

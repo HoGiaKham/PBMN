@@ -8,7 +8,7 @@
   --sidebar-width: clamp(228px, 16vw + 118px, 268px);
   --sidebar-width-collapsed: clamp(60px, 5vw + 48px, 74px);
   --header-height: clamp(56px, 1.2vw + 52px, 64px);
-  --header-section-height: clamp(64px, 2vw + 58px, 78px);
+  --header-section-height: clamp(64px, 2vw + 58px, 70px);
 
   /* Colors */
   --background: #ffffff;
@@ -54,7 +54,8 @@
     /* --header-height: 56px; */
     /* --header-section-height: 70px; */
     --padding-content: 0.75rem;
-    font-size: 14px; /* Smaller font for 14in */
+    font-size: 14px;
+    /* Smaller font for 14in */
   }
 }
 
@@ -66,7 +67,8 @@
     /* --header-height: 60px; */
     /* --header-section-height: 76px; */
     --padding-content: 0.75rem;
-    font-size: 15px; /* Normal font for 15.6in */
+    font-size: 15px;
+    /* Normal font for 15.6in */
   }
 }
 

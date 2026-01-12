@@ -33,6 +33,7 @@ import { AddressModule } from "./address/address.module";
 import { CommentModule } from "./comments/comment.module";
 import { BlacklistModule } from "./blacklist/blacklist.module";
 import { TelesalesFlowDataModule } from "./telesales-flow-data/telesales-flow-data.module";
+import { AccountingModule } from "./accounting/accounting.module";
 
 @Module({
   imports: [
@@ -70,6 +71,7 @@ import { TelesalesFlowDataModule } from "./telesales-flow-data/telesales-flow-da
     CommentModule,
     BlacklistModule,
     TelesalesFlowDataModule,
+    AccountingModule,
   ],
 })
-export class DomainsModule {}
+export class DomainsModule { }

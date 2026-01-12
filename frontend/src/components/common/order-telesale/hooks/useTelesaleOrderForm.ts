@@ -287,14 +287,14 @@ export function useTelesaleOrderForm({
       // Convert internalNotesText thành internalNotes array khi create (chỉ khi chưa có order)
       const internalNotes = !isEditMode && formValues.internalNotesText?.trim()
         ? [
-            {
-              content: formValues.internalNotesText.trim(),
-              createdAt: new Date().toISOString(),
-              createdBy: currentUser?.id || "",
-              fullName: currentUser?.fullName || undefined,
-              username: currentUser?.username || undefined,
-            },
-          ]
+          {
+            content: formValues.internalNotesText.trim(),
+            createdAt: new Date().toISOString(),
+            createdBy: currentUser?.id || "",
+            fullName: currentUser?.fullName || undefined,
+            username: currentUser?.username || undefined,
+          },
+        ]
         : undefined
 
       const formData = {

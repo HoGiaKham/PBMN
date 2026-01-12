@@ -14,7 +14,7 @@ export class CreateOrderUseCase {
     private client: GHTKClient,
     @Inject(IntegrationConfigRepositoryToken)
     private integrationConfigRepository: IIntegrationConfigRepository,
-  ) {}
+  ) { }
 
   /**
    * Response từ API GHTK khi tạo đơn hàng thành công
@@ -61,9 +61,11 @@ export class CreateOrderUseCase {
       throw new Error(`Integration config with id ${input.configId} not found`);
     }
 
+    const config = integrationConfig.config as GHTKConfig;
+
     // 2. Extract token from config
-    const partnerCode = (integrationConfig.config as GHTKConfig).partnerCode;
-    const token = integrationConfig.config.token;
+    const partnerCode = config.partnerCode;
+    const token = config.token;
 
     if (!partnerCode || !token) {
       throw new Error("Partner code and token are required");

@@ -124,4 +124,7 @@ export const PERMISSIONS = {
   ADMIN_LOG_ADS_CREATOR_BATCH_READ: "admin.log.ads-creator-batch.read",
   ADMIN_LOG_WORKFLOW: "admin.log.workflow",
   ADMIN_LOG_WORKFLOW_READ: "admin.log.workflow.read",
+
+  // Quyền phần mềm kế toán
+
 } as const
