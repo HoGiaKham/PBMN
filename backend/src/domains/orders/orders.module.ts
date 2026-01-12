@@ -56,6 +56,7 @@ import { OrderHistoryRepository } from "./domain/repositories/order-history.repo
 import { OrderShipmentsController } from "./interface/controllers/order-shipments.controller";
 import { OrdersController } from "./interface/controllers/orders.controller";
 import { ExcelReportOrderUseCase } from "./application/use-cases/excel-report-order.usecase";
+import { AccountingModule } from "../accounting/accounting.module";
 
 @Module({
   imports: [
@@ -75,6 +76,7 @@ import { ExcelReportOrderUseCase } from "./application/use-cases/excel-report-or
     IntegrationConfigModule,
     AddressModule,
     ProducersModule,
+    AccountingModule,
   ],
   controllers: [OrdersController, OrderShipmentsController],
   providers: [

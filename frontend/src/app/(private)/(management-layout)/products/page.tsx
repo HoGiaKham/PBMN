@@ -223,18 +223,15 @@ const ProductTable = React.memo(function ProductTable({
         key: "name",
         field: "name",
         label: "Tên sản phẩm",
-        className: "w-[300px] min-w-[300px] max-w-[300px]",
+        className: "w-[400px] min-w-[400px] max-w-[400px]",
         render: (_: any, row: Product) => (
-          <div className="max-w-[220px]">
+          <div className="max-w-full">
             <button
               onClick={() => onView(row)}
-              className="text-left text-blue-800 hover:text-blue-900 hover:underline truncate max-w-[220px]"
+              className="text-left text-blue-800 hover:text-blue-900 hover:underline truncate max-w-full"
             >
               <span className="italic font-semibold text-red-800">{row.code || 'N/A'}</span> - {row.name}
             </button>
-            <p>
-
-            </p>
           </div>
         ),
       },

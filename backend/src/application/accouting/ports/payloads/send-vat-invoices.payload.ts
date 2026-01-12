@@ -26,7 +26,7 @@ export interface SendVatInvoice {
   items: {
     orderId: string, // Id đơn hàng
     id: string, // Id hàng hóa
-    type: number, // Loại hàng hóa
+    type: number, // Loại hàng hóa // 1: Product, 2: Promotion, 3: Description, 4: Discount
     code: string, // Mã hàng hóa
     name: string,// Tên hàng hóa
     unit: string, // Đơn vị tính

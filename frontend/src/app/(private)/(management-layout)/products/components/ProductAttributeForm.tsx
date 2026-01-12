@@ -8,7 +8,7 @@ import { deleteProductAttribute, getProductAttributes, upsertSingleAttribute } f
 import { PRODUCT_ATTRIBUTES_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
 import { slugify } from "@/lib/shared/utils/slugify"
-import { useQuery, useQueryClient } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query"
 import { memo, useCallback, useEffect, useState } from "react"
 import { LuPlus, LuSave, LuTrash2, LuX } from "react-icons/lu"
 
@@ -47,7 +47,6 @@ interface AttributeRowState {
 const ProductAttributeForm = memo(function ProductAttributeForm({
   product,
 }: ProductAttributeFormProps) {
-  const queryClient = useQueryClient()
   const [rows, setRows] = useState<AttributeRowState[]>([])
   const [manuallyEditedCodes, setManuallyEditedCodes] = useState<Set<number>>(new Set())
 
@@ -195,6 +194,7 @@ const ProductAttributeForm = memo(function ProductAttributeForm({
 
   const handleSaveRow = useCallback(async (index: number) => {
     const row = rows[index]
+    console.log(row)
     if (!row.name || !row.name.trim()) {
       showToast({
         status: "failed",
@@ -219,15 +219,22 @@ const ProductAttributeForm = memo(function ProductAttributeForm({
     })
 
     try {
+      console.log(validValues)
       const result = await upsertSingleAttribute(product.id, row.id, {
         code: row.code || slugify(row.name),
         name: row.name,
         sortOrder: row.sortOrder,
-        values: validValues.map((v, i) => ({
-          id: v.id,
-          value: v.value.trim(),
-          sortOrder: v.sortOrder ?? i,
-        })),
+        values: validValues.map((v, i) => {
+          const valueDto: { id?: string; value: string; sortOrder?: number } = {
+            value: v.value.trim(),
+            sortOrder: v.sortOrder ?? i,
+          }
+          // Only include id if it exists (for existing values)
+          if (v.id) {
+            valueDto.id = v.id
+          }
+          return valueDto
+        }),
       })
 
       if (result.success && result.data) {

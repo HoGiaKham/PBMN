@@ -793,7 +793,7 @@ export default function ProductVariantForm({
                     {attributes.map((attr) => (
                       <th
                         key={attr.id}
-                        className="px-2.5 py-2.5 text-left text-xs font-semibold text-slate-700 border-r border-line min-w-[120px]"
+                        className="px-2.5 py-2.5 text-left text-xs font-semibold text-slate-700 border-r border-line min-w-[200px]"
                       >
                         {attr.name}
                       </th>
