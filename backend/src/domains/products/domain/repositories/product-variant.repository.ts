@@ -46,6 +46,18 @@ export class ProductVariantRepository implements IProductVariantRepository {
     });
   }
 
+  async findById(
+    id: string,
+    manager?: EntityManager,
+  ): Promise<ProductVariantEntity | null> {
+    const repo =
+      manager?.getRepository(ProductVariantEntity) ?? this.variantRepo;
+    return repo.findOne({
+      where: { id, isArchived: false },
+      relations: ["options"],
+    });
+  }
+
   async getExistingHashes(
     productId: string,
     hashes: string[],

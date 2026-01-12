@@ -18,4 +18,8 @@ export class FindProductAccessoriesUseCase {
   async execute(mainProductId: string): Promise<ProductAccessoryEntity[]> {
     return this.productAccessoryRepository.findByMainProductId(mainProductId);
   }
+
+  async executeByVariantId(mainVariantId: string): Promise<ProductAccessoryEntity[]> {
+    return this.productAccessoryRepository.findByMainVariantId(mainVariantId);
+  }
 }

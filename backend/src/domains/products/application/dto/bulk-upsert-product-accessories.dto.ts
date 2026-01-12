@@ -19,6 +19,14 @@ export class ProductAccessoryItemDto {
   accessoryProductId: string;
 
   /**
+   * ID của variant đi kèm (optional, nếu sản phẩm đi kèm là variant)
+   */
+  @IsOptional()
+  @IsString()
+  @IsUUID()
+  accessoryVariantId?: string;
+
+  /**
    * Số lượng sản phẩm đi kèm (mặc định: 1)
    */
   @IsOptional()
@@ -51,6 +59,15 @@ export class BulkUpsertProductAccessoriesDto {
   @IsString()
   @IsUUID()
   mainProductId: string;
+
+  /**
+   * ID của variant của sản phẩm chính (optional)
+   * Nếu có, accessories sẽ chỉ áp dụng cho variant này
+   */
+  @IsOptional()
+  @IsString()
+  @IsUUID()
+  mainVariantId?: string;
 
   /**
    * Danh sách sản phẩm đi kèm

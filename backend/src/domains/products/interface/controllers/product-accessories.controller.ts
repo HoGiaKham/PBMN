@@ -6,6 +6,7 @@ import {
   Param,
   Post,
   Put,
+  Query,
   UseGuards,
 } from "@nestjs/common";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
@@ -30,17 +31,25 @@ export class ProductAccessoriesController {
   ) {}
 
   /**
-   * Lấy danh sách sản phẩm đi kèm của một sản phẩm chính
+   * Lấy danh sách sản phẩm đi kèm của một sản phẩm chính hoặc variant
    *
    * @route GET /products/:productId/accessories
    * @param productId - ID của sản phẩm chính
+   * @param variantId - ID của variant (optional, nếu có sẽ lấy accessories của variant đó)
    * @returns Danh sách sản phẩm đi kèm
    *
    * @example
    * GET /products/123e4567-e89b-12d3-a456-426614174000/accessories
+   * GET /products/123e4567-e89b-12d3-a456-426614174000/accessories?variantId=456e7890-e89b-12d3-a456-426614174000
    */
   @Get()
-  async findProductAccessories(@Param("productId") productId: string) {
+  async findProductAccessories(
+    @Param("productId") productId: string,
+    @Query("variantId") variantId?: string,
+  ) {
+    if (variantId) {
+      return this.findProductAccessoriesUseCase.executeByVariantId(variantId);
+    }
     return this.findProductAccessoriesUseCase.execute(productId);
   }
 
