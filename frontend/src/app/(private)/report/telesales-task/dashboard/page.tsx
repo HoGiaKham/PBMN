@@ -13,20 +13,20 @@ export default function TelesalesTaskDashboardPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
-  // Mặc định là tháng trước
-  const getPreviousMonthDates = () => {
+  // Mặc định là hôm nay
+  const getTodayDates = () => {
     const now = new Date()
-    const fromDate = new Date(now.getFullYear(), now.getMonth() - 1, 1)
-    const toDate = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59, 999)
+    const fromDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0)
+    const toDate = new Date()
     return { fromDate, toDate }
   }
 
-  const [selectedPreset, setSelectedPreset] = useState<TimePreset>("previousMonth")
+  const [selectedPreset, setSelectedPreset] = useState<TimePreset>("today")
   const [selectedFromDate, setSelectedFromDate] = useState<Date | null>(() => {
-    return getPreviousMonthDates().fromDate
+    return getTodayDates().fromDate
   })
   const [selectedToDate, setSelectedToDate] = useState<Date | null>(() => {
-    return getPreviousMonthDates().toDate
+    return getTodayDates().toDate
   })
 
   const fetchData = async (fromDate: Date, toDate: Date) => {
