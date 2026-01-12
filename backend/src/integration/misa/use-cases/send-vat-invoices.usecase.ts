@@ -14,9 +14,9 @@ export class SendVatInvoicesUseCase {
     const payload = SendVatInvoicesToMisaMapper.map(input);
 
     const config = input.config;
- 
-    console.dir(payload, { depth: null }); 
-    
+
+    // console.dir(payload, { depth: null }); 
+
     const response = await this.client.post({
       url: MISA_API_ENDPOINTS.SEND_VAT_INVOICES,
       body: payload,
@@ -27,18 +27,30 @@ export class SendVatInvoicesUseCase {
     });
 
 
-    console.log(response)
 
     if (response) {
+      console.log(JSON.parse(response.data))
+      const rawData = JSON.parse(response.data);
+
+      const results = Object.entries(rawData).map(
+        ([orderId, value]: [string, any]) => ({
+          id: orderId,
+          success: value.Success,
+          message: value.Success
+            ? value.Message || 'Success'
+            : value.ErrorMessage,
+        })
+      );
+
       return {
         success: true,
-        orderIds: response.data.map((item: any) => item.RefID),
+        results: results,
       };
     }
 
     return {
       success: false,
-      orderIds: [],
+      results: [],
     }
   }
 }

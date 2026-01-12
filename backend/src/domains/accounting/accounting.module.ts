@@ -38,6 +38,8 @@ import { ProductAccessoryEntity } from "../products/domain/entities/product-acce
     DeleteAccountingFlowUseCase,
     ListAccountingFlowsUseCase,
   ],
-  exports: [],
+  exports: [
+    CreateManualVatInvoiceUseCase,
+  ],
 })
 export class AccountingModule { }

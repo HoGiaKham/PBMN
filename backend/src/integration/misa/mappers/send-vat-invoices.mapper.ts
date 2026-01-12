@@ -21,9 +21,9 @@ export class SendVatInvoicesToMisaMapper {
 
 			const details: MisaInvoiceDetail[] = invoice.items.map((item) => {
 				// Tính tiền hàng trước thuế
-				const amountOC = item.totalAmount / (1 + (item.taxPercent / 100));
-				const unitPriceOC = amountOC / item.quantity;
-				const vatAmountOC = (unitPriceOC * item.quantity * item.taxPercent) / 100;
+				const amountOC = item.type === 2 ? 0 : item.totalAmount / (1 + (item.taxPercent / 100));
+				const unitPriceOC = item.type === 2 ? 0 : amountOC / item.quantity;
+				const vatAmountOC = item.type === 2 ? 0 : (unitPriceOC * item.quantity * item.taxPercent) / 100;
 
 				return {
 					RefDetailID: item.id,
@@ -33,18 +33,18 @@ export class SendVatInvoicesToMisaMapper {
 					Description: item.name,
 					UnitName: item.unit, // hoặc lấy từ product nếu có
 					Quantity: item.quantity,
-					UnitPrice: unitPriceOC,
+					UnitPrice: unitPriceOC || 0,
 
-					AmountOC: amountOC, // Thành tiền trước thuế
-					Amount: amountOC, // ExchangeRate = 1
+					AmountOC: amountOC || 0, // Thành tiền trước thuế
+					Amount: amountOC || 0, // ExchangeRate = 1
 
 					DiscountRate: 0,
 					DiscountAmountOC: 0,
 					DiscountAmount: 0,
 
 					VATRate: item.taxPercent,
-					VATAmountOC: vatAmountOC, // Nguyên giá thuế
-					VATAmount: vatAmountOC, // Thuế theo tỉ lệ chuyển đổi
+					VATAmountOC: vatAmountOC || 0, // Nguyên giá thuế
+					VATAmount: vatAmountOC || 0, // Thuế theo tỉ lệ chuyển đổi
 
 					SortOrder: item.sortOrder,
 					SortOrderView: item.sortOrderView,

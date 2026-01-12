@@ -20,7 +20,7 @@ export class TelesaleProducer {
    */
   async enqueueTelesaleTask(payload: TelesaleTaskJob) {
     // Tạo job ID unique dựa trên mid và phone numbers
-    const jobId = `telesale_task:${payload.metadata.messageId}`;
+    const jobId = `telesale_task:${payload.metadata.psid || 'unknown'}:${payload.newPhoneNumbers.map(p => p.raw).join('-')}`;
 
     return this.queue.add(JOBS.TELESALE_TASK, payload, {
       jobId,

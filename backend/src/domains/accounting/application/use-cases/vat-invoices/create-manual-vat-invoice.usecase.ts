@@ -16,6 +16,17 @@ import { OrderItemEntity } from "src/domains/orders/domain/entities/order-item.e
 import { ProductAccessoryEntity } from "src/domains/products/domain/entities/product-accessory.entity";
 import { generateUuidV7 } from "src/shared/utils/uuid.util";
 
+type InvoiceItemResult = {
+  id: string;
+  success: boolean;
+  message?: string;
+};
+
+type GroupTaskResult = {
+  successOrders: InvoiceItemResult[];
+  failedOrders: InvoiceItemResult[];
+};
+
 @Injectable()
 export class CreateManualVatInvoiceUseCase {
   constructor(
@@ -37,8 +48,8 @@ export class CreateManualVatInvoiceUseCase {
 
   async execute(
     dto: CreateManualVatInvoiceDto,
-    user: User,
-  ): Promise<HttpResult> {
+    user: User | null = null,
+  ): Promise<HttpResult<GroupTaskResult>> {
     const orders = await this.orderRepository.find({
       where: {
         id: In(dto.orderIds),
@@ -66,7 +77,7 @@ export class CreateManualVatInvoiceUseCase {
     // Collect all product IDs and variant IDs from order items
     const productIds = new Set<string>();
     const variantIds = new Set<string>();
-    
+
     for (const order of orders) {
       for (const item of order.items) {
         if (item.productId) {
@@ -80,7 +91,7 @@ export class CreateManualVatInvoiceUseCase {
 
     // Load all accessories for products and variants in one query
     const allAccessories: ProductAccessoryEntity[] = [];
-    
+
     if (productIds.size > 0) {
       // Load accessories for products (mainVariantId is null)
       const productAccessories = await this.productAccessoryRepository.find({
@@ -117,7 +128,7 @@ export class CreateManualVatInvoiceUseCase {
     const accessoriesByProductId = new Map<string, ProductAccessoryEntity[]>();
     // Map: variantId -> accessories (for variant-level accessories)
     const accessoriesByVariantId = new Map<string, ProductAccessoryEntity[]>();
-    
+
     for (const accessory of allAccessories) {
       if (accessory.mainVariantId) {
         // Variant-level accessory
@@ -209,30 +220,40 @@ export class CreateManualVatInvoiceUseCase {
             orders: groupOrders,
           });
 
-          if (resultFromProvider.success) {
+          const successOrders = resultFromProvider.results.filter(r => r.success);
+          const failedOrders = resultFromProvider.results.filter(r => !r.success);
 
-            await this.orderRepository.update(groupOrders.map(order => order.orderId), {
+          if (successOrders.length > 0) {
+            await this.orderRepository.update(successOrders.map(order => order.id), {
               vatInvoicedAt: new Date(),
-              updatedBy: user.id,
+              updatedBy: user?.id,
             });
-
-            return {
-              success: true,
-              orderIds: resultFromProvider.orderIds,
-            };
           }
 
           return {
-            success: false,
-            orderIds: resultFromProvider.orderIds,
+            success: successOrders.length > 0,
+            successOrders,
+            failedOrders,
           };
         },
       ),
     );
 
+    const summary: GroupTaskResult = {
+      successOrders: [],
+      failedOrders: [],
+    };
+
+    for (const r of result) {
+      if (r.status !== 'fulfilled' || !r.value) continue;
+
+      summary.successOrders.push(...(r.value.successOrders || []));
+      summary.failedOrders.push(...(r.value.failedOrders || []));
+    }
+
     return {
       success: true,
-      data: result,
+      data: summary,
     };
   }
 
@@ -264,18 +285,18 @@ export class CreateManualVatInvoiceUseCase {
       if (accessories.length === 0) {
         accessories = accessoriesByProductId.get(orderItem.productId) || [];
       }
-      
+
       for (const accessory of accessories) {
         // Calculate quantity: accessory quantity * order item quantity
         const accessoryQuantity = accessory.quantity * orderItem.quantity;
-        
+
         const accessoryItem = this.mapAccessoryItem(
           order,
           accessory,
           accessoryIndex,
           accessoryQuantity,
         );
-        
+
         if (accessoryItem) {
           accessoryItems.push(accessoryItem);
           accessoryIndex++;
@@ -332,7 +353,7 @@ export class CreateManualVatInvoiceUseCase {
       code: code,
       name: name,
       unit: unit,
-      quantity: weight / 1000,
+      quantity: weight / 1000 * item.quantity,
       price: item.price,
       totalAmount: item.total,
       taxPercent: taxPercent,
@@ -349,7 +370,7 @@ export class CreateManualVatInvoiceUseCase {
   ): SendVatInvoice['items'][number] | null {
     // Use variant if available, otherwise use product
     const product = accessory.accessoryVariant || accessory.accessoryProduct;
-    
+
     if (!product) {
       return null;
     }

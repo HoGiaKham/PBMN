@@ -467,10 +467,35 @@ export default function OrdersPage() {
 
       // Sử dụng hook để xử lý in đơn - không autoOpen để hiển thị list
       const result = await createManualVatInvoices({ orderIds: validOrders })
-      showSuccessToast({
-        title: "Xuất hóa đơn thành công",
-        content: `Đã xuất hóa đơn cho ${result.data.length} đơn hàng`,
-      })
+
+      const { successOrders, failedOrders } = result.data ?? {}
+
+      if (successOrders && successOrders.length > 0) {
+        setSelectedOrders(prev => {
+          const next = new Set(prev)
+
+          successOrders.forEach(o => {
+            next.delete(o.id)
+          })
+
+          return next
+        })
+
+        showSuccessToast({
+          title: `${successOrders.length} đơn hàng xuất hóa đơn thành công`,
+          content: `Đã xuất hóa đơn cho ${successOrders.length} đơn hàng`,
+        })
+      }
+
+      if (failedOrders && failedOrders.length > 0) {
+        showToast({
+          status: "failed",
+          title: `${failedOrders.length} đơn hàng xuất hóa đơn thất bại`,
+          content: failedOrders
+            .map(o => `• ${o.id}: ${o.message}`)
+            .join("\n"),
+        })
+      }
     } catch (error: any) {
       showErrorToast({
         title: "Xuất hóa đơn thất bại",
@@ -770,9 +795,9 @@ const OrderTable = React.memo(function OrderTable({
       {
         key: "action",
         label: "Hành động",
-        className: "text-center",
+        className: "text-center w-[120px] min-w-[120px] max-w-[120px]",
         render: (_: any, row) => (
-          <div className="w-[120px] min-w-[120px] max-w-[120px] justify-center flex items-center gap-1">
+          <div className="w-full justify-center flex items-center gap-1">
 
             <SingleIconButton
               tabIndex={-1}
@@ -844,6 +869,11 @@ const OrderTable = React.memo(function OrderTable({
                       </div>
                     ) : (
                       <div className="text-[0.65rem] text-amber-700">Chưa in vận đơn</div>
+                    )}
+                    {row.vatInvoicedAt && (
+                      <div className="mt-1 text-[0.65rem] text-green-700">
+                        Đã xuất hóa đơn lúc {formatDate(row.vatInvoicedAt, "HH:mm dd/MM/yyyy")}
+                      </div>
                     )}
                   </>
                 )}

@@ -3,5 +3,5 @@
  */
 export interface SendVatInvoicesResult {
   success: boolean;
-  orderIds: string[];
+  results: { id: string, success: boolean, message: string }[];
 }
