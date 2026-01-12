@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable, Inject } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { In, Repository } from "typeorm";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
@@ -9,6 +9,10 @@ import { UserGroupEntity } from "src/domains/user-groups/domain/entities/user-gr
 import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
 import { formatDateToYMD } from "src/common/helper/date-time.helper";
 import { OrderStatus } from "src/shared/enums/order.enums";
+import { UserGroupRole } from "src/shared/enums/user-group.enums";
+import { IUserRepository } from "src/domains/users/domain/repositories/user.repository.interface";
+import { PERMISSIONS } from "src/shared/value-objects/permission.contants";
+import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
 import {
   TaskPerformanceRequestDto,
   TaskPerformanceResponseDto,
@@ -34,11 +38,63 @@ export class GetTaskPerformanceUseCase {
     private readonly userGroupRepo: Repository<UserGroupEntity>,
     @InjectRepository(UserGroupMemberEntity)
     private readonly userGroupMemberRepo: Repository<UserGroupMemberEntity>,
+    @Inject(UserRepositoryToken)
+    private readonly userRepository: IUserRepository,
   ) {}
 
+  /**
+   * list of users for the team leader
+   * Kiểm tra user có phải là leader, nếu có thì return list user id trong nhóm
+   * */
+  async getListUserId(userId: string): Promise<string[]> {
+    // Lấy tất cả groups mà user là leader hoặc manager
+    const leaderMemberships = await this.userGroupMemberRepo.find({
+      where: {
+        userId,
+        role: In([UserGroupRole.LEAD]),
+      },
+      select: ["groupId"],
+    });
+
+    // Nếu không phải leader ở bất kỳ group nào, chỉ return userId của chính họ
+    if (leaderMemberships.length === 0) {
+      return [userId];
+    }
+
+    // Lấy tất cả groupIds mà user là leader
+    const leaderGroupIds = leaderMemberships.map((m) => m.groupId);
+
+    // Lấy tất cả members trong các groups đó
+    const groupMembers = await this.userGroupMemberRepo.find({
+      where: {
+        groupId: In(leaderGroupIds),
+      },
+      select: ["userId"],
+    });
+
+    // Trả về danh sách userIds duy nhất
+    const userIds = Array.from(new Set(groupMembers.map((m) => m.userId)));
+    return userIds;
+  }
+
   async execute(
+    userId: string,
     payload: TaskPerformanceRequestDto,
   ): Promise<TaskPerformanceResponseDto> {
+    const isAdminPermission = await this.userRepository.hasPermission(
+      userId,
+      PERMISSIONS.ADMIN_SYSTEM,
+    );
+
+    /**
+     * admin: bỏ qua
+     * còn lại quyền lead và user thường thì lấy list ids
+     */
+    let listUserIdFilter: string[] = [];
+    if (!isAdminPermission) {
+      listUserIdFilter = await this.getListUserId(userId);
+    }
+
     const start = new Date(payload.fromDate);
     const end = new Date(payload.toDate);
 
@@ -65,24 +121,32 @@ export class GetTaskPerformanceUseCase {
       .select("task.groupUserId", "groupId")
       .addSelect("task.assignedUserId", "userId")
       .addSelect("COUNT(DISTINCT task.id)", "contact")
-      .where("task.createdAt + INTERVAL '7 hours' >= :start", { start })
-      .andWhere("task.createdAt + INTERVAL '7 hours' <= :end", { end })
+      .where("task.createdAt >= :start", { start })
+      .andWhere("task.createdAt <= :end", { end })
       .andWhere("task.assignedUserId IS NOT NULL")
       .andWhere("task.groupUserId IS NOT NULL")
+
       // Skip nếu duplicatePhoneSameFlow = true
-      .andWhere(
-        "(task.metadata->>'duplicatePhoneSameFlow' IS NULL OR task.metadata->>'duplicatePhoneSameFlow' != 'true')",
-      )
-      // Skip nếu duplicatePhoneSameChannel = true
-      .andWhere(
-        "(task.metadata->>'duplicatePhoneSameChannel' IS NULL OR task.metadata->>'duplicatePhoneSameChannel' != 'true')",
-      )
-      // Skip nếu duplicatePhoneDifferentChannel = false (vẫn same flow)
-      .andWhere(
-        "(task.metadata->>'duplicatePhoneDifferentChannel' IS NULL OR task.metadata->>'duplicatePhoneDifferentChannel' != 'false')",
-      )
+      // .andWhere(
+      //   "(task.metadata->>'duplicatePhoneSameFlow' IS NULL OR task.metadata->>'duplicatePhoneSameFlow' != 'true')",
+      // )
+      // // Skip nếu duplicatePhoneSameChannel = true
+      // .andWhere(
+      //   "(task.metadata->>'duplicatePhoneSameChannel' IS NULL OR task.metadata->>'duplicatePhoneSameChannel' != 'true')",
+      // )
+      // // Skip nếu duplicatePhoneDifferentChannel = false (vẫn same flow)
+      // .andWhere(
+      //   "(task.metadata->>'duplicatePhoneDifferentChannel' IS NULL OR task.metadata->>'duplicatePhoneDifferentChannel' != 'false')",
+      // )
       .groupBy("task.groupUserId")
       .addGroupBy("task.assignedUserId");
+
+    // Filter theo listUserIdFilter nếu có
+    if (listUserIdFilter.length > 0) {
+      contactQuery.andWhere("task.assignedUserId IN (:...listUserIdFilter)", {
+        listUserIdFilter,
+      });
+    }
 
     // Query 2: Lấy closedOrders và revenue từ orders - group theo groupId và userId, phân loại khách mới/cũ
     const orderStatsQuery = this.orderRepo
@@ -116,13 +180,28 @@ export class GetTaskPerformanceUseCase {
         "userGroupMember",
         "userGroupMember.user_id = assignedUser.id",
       )
-      .where("order.createdAt + INTERVAL '7 hours' >= :start", { start })
-      .andWhere("order.createdAt + INTERVAL '7 hours' <= :end", { end })
+      .where("order.createdAt >= :start", { start })
+      .andWhere("order.createdAt <= :end", { end })
       .andWhere("order.assignedUserId IS NOT NULL")
-      .andWhere("order.orderStatus = :cancelledStatus", { cancelledStatus: OrderStatus.DELIVERED })
+
+      /**
+       * chỉ cần có đơn thì lấy ra trước
+       * sau này addfilter by status order
+       * mặc định hiển thị ko tính đơn huỷ
+       */
+      .andWhere("order.orderStatus != :cancelledStatus", {
+        cancelledStatus: OrderStatus.CANCELLED,
+      })
       .andWhere("userGroupMember.group_id IS NOT NULL")
       .groupBy("userGroupMember.group_id")
       .addGroupBy("order.assignedUserId");
+
+    // Filter theo listUserIdFilter nếu có
+    if (listUserIdFilter.length > 0) {
+      orderStatsQuery.andWhere("order.assignedUserId IN (:...listUserIdFilter)", {
+        listUserIdFilter,
+      });
+    }
 
     // Query 3: Lấy productCount từ order_items - group theo groupId và userId, phân loại khách mới/cũ
     const productCountQuery = this.orderRepo
@@ -144,37 +223,47 @@ export class GetTaskPerformanceUseCase {
         "userGroupMember2",
         "userGroupMember2.user_id = assignedUser2.id",
       )
-      .where("order.createdAt + INTERVAL '7 hours' >= :start", { start })
-      .andWhere("order.createdAt + INTERVAL '7 hours' <= :end", { end })
+      .where("order.createdAt >= :start", { start })
+      .andWhere("order.createdAt <= :end", { end })
       .andWhere("order.assignedUserId IS NOT NULL")
-      .andWhere("order.orderStatus != :cancelledStatus", { cancelledStatus: OrderStatus.CANCELLED })
+      .andWhere("order.orderStatus != :cancelledStatus", {
+        cancelledStatus: OrderStatus.CANCELLED,
+      })
       .andWhere("userGroupMember2.group_id IS NOT NULL")
       .groupBy("userGroupMember2.group_id")
       .addGroupBy("order.assignedUserId");
 
-    const [contactResults, orderStatsResults, productCountResults] = await Promise.all([
-      contactQuery.getRawMany<{
-        groupId: string;
-        userId: string;
-        contact: string;
-      }>(),
-      orderStatsQuery.getRawMany<{
-        groupId: string;
-        userId: string;
-        closedOrders: string;
-        revenue: string;
-        newCustomerClosedOrders: string;
-        newCustomerRevenue: string;
-        oldCustomerClosedOrders: string;
-        oldCustomerRevenue: string;
-      }>(),
-      productCountQuery.getRawMany<{
-        groupId: string;
-        userId: string;
-        newCustomerProductCount: string;
-        oldCustomerProductCount: string;
-      }>(),
-    ]);
+    // Filter theo listUserIdFilter nếu có
+    if (listUserIdFilter.length > 0) {
+      productCountQuery.andWhere("order.assignedUserId IN (:...listUserIdFilter)", {
+        listUserIdFilter,
+      });
+    }
+
+    const [contactResults, orderStatsResults, productCountResults] =
+      await Promise.all([
+        contactQuery.getRawMany<{
+          groupId: string;
+          userId: string;
+          contact: string;
+        }>(),
+        orderStatsQuery.getRawMany<{
+          groupId: string;
+          userId: string;
+          closedOrders: string;
+          revenue: string;
+          newCustomerClosedOrders: string;
+          newCustomerRevenue: string;
+          oldCustomerClosedOrders: string;
+          oldCustomerRevenue: string;
+        }>(),
+        productCountQuery.getRawMany<{
+          groupId: string;
+          userId: string;
+          newCustomerProductCount: string;
+          oldCustomerProductCount: string;
+        }>(),
+      ]);
 
     // Tạo maps để merge dữ liệu từ 3 queries
     const contactMap = new Map<string, number>(
@@ -199,9 +288,15 @@ export class GetTaskPerformanceUseCase {
         {
           closedOrders: parseInt(r.closedOrders || "0", 10),
           revenue: parseFloat(r.revenue || "0"),
-          newCustomerClosedOrders: parseInt(r.newCustomerClosedOrders || "0", 10),
+          newCustomerClosedOrders: parseInt(
+            r.newCustomerClosedOrders || "0",
+            10,
+          ),
           newCustomerRevenue: parseFloat(r.newCustomerRevenue || "0"),
-          oldCustomerClosedOrders: parseInt(r.oldCustomerClosedOrders || "0", 10),
+          oldCustomerClosedOrders: parseInt(
+            r.oldCustomerClosedOrders || "0",
+            10,
+          ),
           oldCustomerRevenue: parseFloat(r.oldCustomerRevenue || "0"),
         },
       ]),
@@ -303,12 +398,15 @@ export class GetTaskPerformanceUseCase {
       const newCustomerContact = contact; // Contact từ task (không phân loại được khách mới/cũ ở task level)
       const newCustomerClosedOrders = orderStats.newCustomerClosedOrders;
       const newCustomerRevenue = orderStats.newCustomerRevenue;
-      const newCustomerProductCount =
-        newCustomerProductCountMap.get(key) || 0;
+      const newCustomerProductCount = newCustomerProductCountMap.get(key) || 0;
       const newCustomerClosingRate =
-        newCustomerContact > 0 ? (newCustomerClosedOrders / newCustomerContact) * 100 : 0;
+        newCustomerContact > 0
+          ? (newCustomerClosedOrders / newCustomerContact) * 100
+          : 0;
       const newCustomerAverageOrderValue =
-        newCustomerClosedOrders > 0 ? newCustomerRevenue / newCustomerClosedOrders : 0;
+        newCustomerClosedOrders > 0
+          ? newCustomerRevenue / newCustomerClosedOrders
+          : 0;
 
       const newCustomer: NewCustomerStatsDto = {
         contact: newCustomerContact,
@@ -324,9 +422,13 @@ export class GetTaskPerformanceUseCase {
       const oldCustomerClosedOrders = orderStats.oldCustomerClosedOrders;
       const oldCustomerRevenue = orderStats.oldCustomerRevenue;
       const oldCustomerClosingRate =
-        oldCustomerContact > 0 ? (oldCustomerClosedOrders / oldCustomerContact) * 100 : 0;
+        oldCustomerContact > 0
+          ? (oldCustomerClosedOrders / oldCustomerContact) * 100
+          : 0;
       const oldCustomerAverageOrderValue =
-        oldCustomerClosedOrders > 0 ? oldCustomerRevenue / oldCustomerClosedOrders : 0;
+        oldCustomerClosedOrders > 0
+          ? oldCustomerRevenue / oldCustomerClosedOrders
+          : 0;
 
       const oldCustomer: OldCustomerStatsDto = {
         contact: oldCustomerContact,
@@ -338,7 +440,8 @@ export class GetTaskPerformanceUseCase {
 
       // Doanh số tổng - tính từ tổng contact, closedOrders, revenue
       const totalClosingRate = contact > 0 ? (closedOrders / contact) * 100 : 0;
-      const totalAverageOrderValue = closedOrders > 0 ? revenue / closedOrders : 0;
+      const totalAverageOrderValue =
+        closedOrders > 0 ? revenue / closedOrders : 0;
       const totalRevenue: TotalRevenueStatsDto = {
         closingRate: Number(totalClosingRate.toFixed(2)),
         revenue: Number(revenue.toFixed(2)),
@@ -396,4 +499,3 @@ export class GetTaskPerformanceUseCase {
     };
   }
 }
-
