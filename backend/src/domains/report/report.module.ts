@@ -25,6 +25,7 @@ import { GetAdSpendChannelsReportUseCase } from "./application/use-cases/get-ad-
 import { GetDailyRevenueReportUseCase } from "./application/use-cases/get-daily-revenue-report.usecase";
 import { UpdateAdSpendReportUseCase } from "./application/use-cases/update-ad-spend-report.usecase";
 import { ReportHelperService } from "./application/services/report-helper.service";
+import { UsersModule } from "../users/users.module";
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { ReportHelperService } from "./application/services/report-helper.servic
       OrderItemEntity,
     ]),
     ProducersModule,
+    UsersModule,
   ],
   controllers: [ReportController],
   providers: [

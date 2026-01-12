@@ -79,7 +79,7 @@ export const menuItems: MenuItem[] = [
         permission: PERMISSIONS.MAIN_REPORT_ORDER,
       },
       {
-        label: "Báo cáo hiệu suất tác nghiệp",
+        label: "Báo cáo doanh số sale",
         href: "/report/telesales-task/dashboard",
         icon: <GrLineChart size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_REPORT_TELESALES_TASK,

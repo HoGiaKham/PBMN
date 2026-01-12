@@ -35,10 +35,14 @@ export default function TelesalesTaskDashboardPage() {
       setError(null)
 
       const result = await getTaskPerformance({
-        fromDate: fromDate.toISOString().split("T")[0],
-        toDate: toDate.toISOString().split("T")[0],
+        /**
+         * toISOString().split("T")[0]
+         * nếu dùng method trên auto bị lùi 1 ngày ko phải lùi 7 tiếng,
+         * Lệch ngày với user UTC+7
+         */
+        fromDate: fromDate.toLocaleDateString("en-CA"),
+        toDate: toDate.toLocaleDateString("en-CA"),
       })
-
       setData(result)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Có lỗi xảy ra")
@@ -53,11 +57,7 @@ export default function TelesalesTaskDashboardPage() {
     }
   }, [selectedFromDate, selectedToDate])
 
-  const handleTimeRangeChange = (
-    preset: TimePreset,
-    from: Date | null,
-    to: Date | null,
-  ) => {
+  const handleTimeRangeChange = (preset: TimePreset, from: Date | null, to: Date | null) => {
     setSelectedPreset(preset)
     setSelectedFromDate(from)
     setSelectedToDate(to)
@@ -112,10 +112,7 @@ export default function TelesalesTaskDashboardPage() {
                     {group.groupName}
                   </h2>
                   <div className="p-4 border border-line rounded-b-df">
-                    <TaskPerformanceTable
-                      users={group.users}
-                      isLoading={false}
-                    />
+                    <TaskPerformanceTable users={group.users} isLoading={false} />
                   </div>
                 </div>
               ))

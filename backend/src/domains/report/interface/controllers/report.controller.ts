@@ -159,8 +159,9 @@ export class ReportController {
    */
   @Post("task-performance")
   async getTaskPerformance(
+    @CurrentUserId() currentUserId: string,
     @Body() body: TaskPerformanceRequestDto,
   ): Promise<TaskPerformanceResponseDto> {
-    return this.getTaskPerformanceUseCase.execute(body);
+    return this.getTaskPerformanceUseCase.execute(currentUserId, body);
   }
 }
