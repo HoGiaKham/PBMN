@@ -47,6 +47,15 @@ export class GetOrderDto extends PaginatedQuery {
   isPrinted?: boolean; // true: đã in vận đơn, false: chưa in vận đơn, undefined: tất cả
 
   @IsOptional()
+  @Transform(({ value }) => {
+    if (value === "true" || value === true) return true;
+    if (value === "false" || value === false) return false;
+    return undefined;
+  })
+  @IsBoolean()
+  hasVatInvoice?: boolean; // true: đã xuất hóa đơn, false: chưa xuất hóa đơn, undefined: tất cả
+
+  @IsOptional()
   @IsDateString()
   fromDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
 

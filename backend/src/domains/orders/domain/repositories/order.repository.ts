@@ -23,6 +23,7 @@ export class OrderRepository implements IOrderRepository {
     hasShipment?: boolean; // true: đã vận đơn, false: chưa vận đơn, undefined: tất cả
     shippingProvider?: string; // Filter theo đơn vị vận chuyển
     isPrinted?: boolean; // true: đã in vận đơn, false: chưa in vận đơn, undefined: tất cả
+    hasVatInvoice?: boolean; // true: đã xuất hóa đơn, false: chưa xuất hóa đơn, undefined: tất cả
     fromDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
     toDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
   }): Promise<{
@@ -42,6 +43,7 @@ export class OrderRepository implements IOrderRepository {
       hasShipment,
       shippingProvider,
       isPrinted,
+      hasVatInvoice,
       fromDate,
       toDate,
     } = params;
@@ -130,6 +132,17 @@ export class OrderRepository implements IOrderRepository {
         query.andWhere(
           "(currentShipment.id IS NULL OR currentShipment.printedAt IS NULL)",
         );
+      }
+    }
+
+    // Filter theo hasVatInvoice: check order có vatInvoicedAt hay không
+    if (hasVatInvoice !== undefined) {
+      if (hasVatInvoice) {
+        // Đã xuất hóa đơn: order có vatInvoicedAt
+        query.andWhere("order.vatInvoicedAt IS NOT NULL");
+      } else {
+        // Chưa xuất hóa đơn: order không có vatInvoicedAt hoặc null
+        query.andWhere("order.vatInvoicedAt IS NULL");
       }
     }
 

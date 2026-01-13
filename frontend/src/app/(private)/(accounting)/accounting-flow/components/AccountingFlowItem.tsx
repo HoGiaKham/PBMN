@@ -10,6 +10,8 @@ import Button from "@/components/common/button/Button";
 import type { AccountingFlow } from "@/features/accounting/types/accounting-flow.types";
 import type { IntegrationConfig } from "@/features/integration-config/types/integration-config.types";
 import type { TemplateItem } from "../types";
+import { INTEGRATION_CONFIGS_KEY } from "@/lib/constants";
+import { getProviderName, IntegrationProvider, ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums";
 
 interface AccountingFlowItemProps {
 	flow: AccountingFlow;
@@ -19,11 +21,10 @@ interface AccountingFlowItemProps {
 	isLoadingTemplates: boolean;
 	isSaving: boolean;
 	isEditing: boolean;
-	hasChanges?: boolean;
 	onEdit: () => void;
 	onCancel: () => void;
-	onAccountingConfigChange: (flowId: string, configId: string | null) => void;
-	onTemplateChange: (flowId: string, templateId: string | null) => void;
+	onAccountingConfigChange: (flow: AccountingFlow, configId: string | null) => void;
+	onTemplateChange: (flow: AccountingFlow, templateId: string | null) => void;
 	onSave: () => void;
 	onToggleFlow: () => void;
 }
@@ -36,7 +37,6 @@ function AccountingFlowItemInner({
 	isLoadingTemplates,
 	isSaving,
 	isEditing,
-	hasChanges = false,
 	onEdit,
 	onCancel,
 	onAccountingConfigChange,
@@ -47,14 +47,14 @@ function AccountingFlowItemInner({
 	// All hooks MUST be called unconditionally at the top level
 	const handleAccountingChange = useCallback(
 		(config: IntegrationConfig | null) => {
-			onAccountingConfigChange(flow.id, config?.id || null);
+			onAccountingConfigChange(flow, config?.id || null);
 		},
 		[flow.id, onAccountingConfigChange],
 	);
 
 	const handleTemplateChange = useCallback(
 		(templateId: string | null) => {
-			onTemplateChange(flow.id, templateId);
+			onTemplateChange(flow, templateId);
 		},
 		[flow.id, onTemplateChange],
 	);
@@ -106,7 +106,6 @@ function AccountingFlowItemInner({
 		<div
 			className={clsx(
 				"bg-white rounded-md border border-line hover:shadow-md transition-shadow flex flex-col",
-				hasChanges && "border-primary/50 ring-1 ring-primary/20",
 			)}
 		>
 			<div className="h-full flex-1">
@@ -114,8 +113,14 @@ function AccountingFlowItemInner({
 				<div className="p-3 border-b border-line bg-slate-50 rounded-t-md">
 					<div className="flex items-center justify-between">
 						<div className="flex items-center gap-4 flex-1">
-							<div className="p-2.5 bg-blue-100 rounded-lg">
-								<TruckIcon className="w-5 h-5 text-blue-800" />
+							<div className={clsx(
+								"p-2.5 rounded-df border",
+								flow.isActive ? 'bg-green-50 border-green-700' : 'bg-yellow-50 border-yellow-300',
+							)}>
+								<TruckIcon className={clsx(
+									"w-5 h-5",
+									flow.isActive ? 'text-green-800' : 'text-yellow-800',
+								)} />
 							</div>
 							<div className="flex-1">
 								<h3 className="text-[0.8rem] font-semibold text-slate-900 mb-1">
@@ -132,27 +137,11 @@ function AccountingFlowItemInner({
 									) : shippingConfig ? (
 										<Badge
 											colorClasses="bg-slate-100 text-slate-700 ring-1 ring-slate-200"
-											className="text-xs uppercase tracking-wide"
+											className="text-xs tracking-wide"
 										>
-											{shippingConfig.provider}
+											{getProviderName(shippingConfig.provider as IntegrationProvider)}
 										</Badge>
 									) : null}
-									{flow.isActive && (
-										<Badge
-											colorClasses="bg-green-100 text-green-700 ring-1 ring-green-200"
-											className="text-xs"
-										>
-											Đang hoạt động
-										</Badge>
-									)}
-									{hasChanges && (
-										<Badge
-											colorClasses="bg-amber-100 text-amber-700 ring-1 ring-amber-200"
-											className="text-xs"
-										>
-											Đã thay đổi
-										</Badge>
-									)}
 								</div>
 							</div>
 						</div>
@@ -162,21 +151,21 @@ function AccountingFlowItemInner({
 									onClick={handleToggle}
 									disabled={isSaving || isEditing}
 									className={clsx(
-										"flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-colors",
+										"flex items-center gap-2 px-3 py-1.5 rounded-df text-xs font-semibold transition-colors",
 										flow.isActive
-											? "bg-green-50 text-green-700 hover:bg-green-100 border border-green-200"
+											? "bg-green-50 text-green-800 hover:bg-green-100 border border-green-300"
 											: "bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200",
 										(isSaving || isEditing) && "opacity-50 cursor-not-allowed",
 									)}
 								>
 									{flow.isActive ? (
 										<>
-											<CheckIcon className="w-4 h-4" />
+											<CheckIcon className="w-3.5 h-3.5" />
 											<span>Đang hoạt động</span>
 										</>
 									) : (
 										<>
-											<XIcon className="w-4 h-4" />
+											<XIcon className="w-3.5 h-3.5" />
 											<span>Đã tắt</span>
 										</>
 									)}
@@ -195,7 +184,7 @@ function AccountingFlowItemInner({
 									<Button
 										variant="primary"
 										size="sm"
-										disabled={isSaving || !hasChanges}
+										disabled={isSaving}
 										onClick={handleSave}
 									>
 										{isSaving ? (
@@ -266,43 +255,35 @@ function AccountingFlowItemInner({
 							{/* View Mode: Show info từ flow */}
 							{selectedAccountingConfig && (
 								<div className="space-y-2">
-									<div className="p-2 bg-blue-50 border border-blue-200 rounded-md">
-										<p className="text-xs font-medium text-blue-900 mb-1">Accounting Integration</p>
-										<p className="text-sm text-blue-700">
-											{selectedAccountingConfig.name} ({selectedAccountingConfig.provider})
-										</p>
-									</div>
+									<p className="text-sm text-blue-800 font-semibold italic">
+										{selectedAccountingConfig.name} ({selectedAccountingConfig.provider})
+									</p>
 
 									{/* Template Info từ flow.metadata.template */}
 									{flowTemplate && (
-										<div className="flex items-start gap-3 p-3 bg-green-50 border border-green-200 rounded-md">
-											<div className="p-1 bg-green-100 rounded-full mt-0.5 flex-shrink-0">
-												<CheckIcon className="w-4 h-4 text-green-600" />
-											</div>
-											<div className="flex-1">
-												<p className="text-sm font-medium text-green-900 mb-0.5">Template</p>
-												<p className="text-sm text-green-700">
-													{flowTemplate.TemplateName || flowTemplate.name || "N/A"}
-												</p>
-												{flowTemplate.IPTemplateID && (
-													<p className="text-xs text-green-600 mt-1">
-														Code: {flowTemplate.IPTemplateID}
-													</p>
-												)}
-												{flowTemplate.metadata && (
-													<div className="mt-2 space-y-1 text-xs text-green-700">
-														{flowTemplate.metadata.sellerLegalNameCustom && (
-															<p>{flowTemplate.metadata.sellerLegalNameCustom}</p>
-														)}
-														{flowTemplate.metadata.sellerAddressCustom && (
-															<p>{flowTemplate.metadata.sellerAddressCustom}</p>
-														)}
-														{flowTemplate.metadata.invSeries && (
-															<p>Series: {flowTemplate.metadata.invSeries}</p>
-														)}
-													</div>
-												)}
-											</div>
+										<div className="space-y-2">
+											<p className="text-sm text-slate-800 font-medium">
+												Mẫu hóa đơn: <span className="text-red-800 font-bold">{flowTemplate.TemplateName || flowTemplate.name || "N/A"}</span>
+											</p>
+											{flowTemplate.metadata && (
+												<div className="space-y-2 text-sm text-slate-800 font-medium">
+													{flowTemplate.metadata.sellerLegalNameCustom && (
+														<p className="">
+															Tên công ty: <span className="text-red-800 font-bold">{flowTemplate.metadata.sellerLegalNameCustom}</span>
+														</p>
+													)}
+													{flowTemplate.metadata.sellerAddressCustom && (
+														<p className="">
+															Địa chỉ: {flowTemplate.metadata.sellerAddressCustom}
+														</p>
+													)}
+													{flowTemplate.metadata.invSeries && (
+														<p className="">
+															Series: {flowTemplate.metadata.invSeries}
+														</p>
+													)}
+												</div>
+											)}
 										</div>
 									)}
 

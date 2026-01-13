@@ -4,24 +4,27 @@ import { createOrUpdateAccountingFlow } from "@/features/accounting";
 import { useAccountingFlowsQuery } from "@/features/accounting/queries/accounting-flow.query";
 import type { AccountingFlow } from "@/features/accounting/types/accounting-flow.types";
 import {
-	useIntegrationConfigsQuery,
 	useFetchProviderConfigQuery,
+	useIntegrationConfigsQuery,
 } from "@/features/integration-config";
 import type { IntegrationConfig } from "@/features/integration-config/types/integration-config.types";
-import type { TemplateItem } from "./types";
-import { IntegrationType, IntegrationProvider } from "@/lib/shared/enums";
-import { useCallback, useMemo, useState } from "react";
+import { IntegrationProvider, IntegrationType } from "@/lib/shared/enums";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { LuLoader as LoaderIcon, LuPackage as PackageIcon, LuPlus as PlusIcon } from "react-icons/lu";
 import AccountingFlowItem from "./components/AccountingFlowItem";
+import type { TemplateItem } from "./types";
 
 export default function AccountingFlowPage() {
 	const { data: flows = [], isLoading: flowsLoading, refetch: refetchFlows } = useAccountingFlowsQuery();
 	const { data: configs = [], isLoading: configsLoading } = useIntegrationConfigsQuery();
 
-	const [editingFlowId, setEditingFlowId] = useState<string | null>(null);
-	const [localFlows, setLocalFlows] = useState<AccountingFlow[]>([]); // Flows chưa lưu (tạm)
+	const [editingFlow, setEditingFlow] = useState<AccountingFlow | null>(null);
 	const [savingId, setSavingId] = useState<string | null>(null);
+	const [allFlows, setAllFlows] = useState<AccountingFlow[]>(flows);
 
+	useEffect(() => {
+		setAllFlows(flows);
+	}, [flows]);
 	/* ================== DATA ================== */
 
 	const shippingConfigs = useMemo(
@@ -33,11 +36,6 @@ export default function AccountingFlowPage() {
 		() => (configs || []).filter((c: IntegrationConfig) => c.type === IntegrationType.ACCOUNTING),
 		[configs],
 	);
-
-	// Get flows that are actually saved + local flows (temporary)
-	const allFlows = useMemo(() => {
-		return [...flows, ...localFlows];
-	}, [flows, localFlows]);
 
 	// Get default flow (isDefault = true)
 	const defaultFlow = useMemo(() => {
@@ -56,20 +54,24 @@ export default function AccountingFlowPage() {
 		return shippingConfigs.filter((c) => !usedSourceIds.has(c.id));
 	}, [configs, shippingConfigs, nonDefaultFlows]);
 
+	const [templateQueryParams, setTemplateQueryParams] = useState<{
+		provider: IntegrationProvider;
+		configId: string;
+	} | null>(null);
 	/* ================== TEMPLATE FETCHING ================== */
-	// Chỉ fetch templates khi đang edit một flow cụ thể
-	const editingFlow = editingFlowId ? allFlows.find((f) => f.id === editingFlowId) : null;
-	const templateQueryParams = useMemo(() => {
-		if (!editingFlow || !editingFlow.targetConfigId) return null;
-		const accountingConfig = accountingConfigs.find((c) => c.id === editingFlow.targetConfigId);
-		if (!accountingConfig) return null;
-		return {
-			provider: accountingConfig.provider,
-			configId: accountingConfig.id,
-		};
-	}, [editingFlow, accountingConfigs]);
 
-	const { data: templateData, isLoading: templatesLoading } = useFetchProviderConfigQuery(templateQueryParams);
+	// const templateQueryParams = useMemo(() => {
+	// 	if (!editingFlow || !editingFlow.targetConfigId) return null;
+	// 	const accountingConfig = accountingConfigs.find((c) => c.id === editingFlow.targetConfigId);
+	// 	if (!accountingConfig) return null;
+	// 	return {
+	// 		provider: accountingConfig.provider,
+	// 		configId: accountingConfig.id,
+	// 	};
+	// }, [editingFlow, accountingConfigs]);
+
+	const { data: templateData, isLoading: templatesLoading, refetch: refetchTemplates } =
+		useFetchProviderConfigQuery(templateQueryParams);
 	const templates = useMemo(() => (templateData?.templates || []) as TemplateItem[], [templateData]);
 
 	/* ================== ACTIONS ================== */
@@ -91,8 +93,8 @@ export default function AccountingFlowPage() {
 			isDefault: false,
 			metadata: undefined,
 		};
-		setLocalFlows((prev) => [...prev, tempFlow]);
-		setEditingFlowId(tempFlow.id);
+		setAllFlows((prev) => [...prev, tempFlow]);
+		setEditingFlow(tempFlow);
 	}, []);
 
 	const handleAddDefaultFlow = useCallback(() => {
@@ -112,73 +114,43 @@ export default function AccountingFlowPage() {
 			isDefault: true,
 			metadata: undefined,
 		};
-		setLocalFlows((prev) => [...prev, tempFlow]);
-		setEditingFlowId(tempFlow.id);
-	}, []);
-
-	const handleEditFlow = useCallback((flowId: string) => {
-		setEditingFlowId(flowId);
+		setAllFlows((prev) => [...prev, tempFlow]);
+		setEditingFlow(tempFlow);
 	}, []);
 
 	const handleAccountingConfigChange = useCallback(
-		(flowId: string, targetConfigId: string | null) => {
-			// Update flow trong localFlows hoặc flows
-			const isLocalFlow = localFlows.some((f) => f.id === flowId);
+		(flow: AccountingFlow, targetConfigId: string | null) => {
+			const accountingConfig = accountingConfigs.find((c) => c.id === targetConfigId);
+			if (!accountingConfig) return;
 
-			if (isLocalFlow) {
-				setLocalFlows((prev) =>
-					prev.map((f) => {
-						if (f.id !== flowId) return f;
-						const accountingConfig = accountingConfigs.find((c) => c.id === targetConfigId);
-						return {
-							...f,
-							targetConfigId: targetConfigId || "",
-							targetProvider: (accountingConfig?.provider || f.targetProvider) as IntegrationProvider,
-							targetConfig: accountingConfig || undefined,
-						};
-					}),
-				);
-			} else {
-				// Update trong flows (saved flows) - tạo bản copy tạm để edit
-				const flow = flows.find((f) => f.id === flowId);
-				if (flow) {
+			setTemplateQueryParams({
+				provider: accountingConfig.provider,
+				configId: accountingConfig.id,
+			});
+
+			setAllFlows((prev) =>
+				prev.map((f) => {
+					if (f.id !== flow.id) return f;
 					const accountingConfig = accountingConfigs.find((c) => c.id === targetConfigId);
-					setLocalFlows((prev) => {
-						const existing = prev.find((f) => f.id === flowId);
-						if (existing) {
-							return prev.map((f) =>
-								f.id === flowId
-									? {
-										...f,
-										targetConfigId: targetConfigId || "",
-										targetProvider: (accountingConfig?.provider || f.targetProvider) as IntegrationProvider,
-										targetConfig: accountingConfig || undefined,
-									}
-									: f,
-							);
-						}
-						return [
-							...prev,
-							{
-								...flow,
-								targetConfigId: targetConfigId || "",
-								targetProvider: (accountingConfig?.provider || flow.targetProvider) as IntegrationProvider,
-								targetConfig: accountingConfig || undefined,
-							},
-						];
-					});
-				}
-			}
+					return {
+						...f,
+						targetConfigId: targetConfigId || "",
+						targetProvider: (accountingConfig?.provider || f.targetProvider) as IntegrationProvider,
+						targetConfig: accountingConfig || undefined,
+						metadata: undefined,
+					};
+				}),
+			);
 		},
-		[localFlows, flows, accountingConfigs],
+		[allFlows, accountingConfigs],
 	);
 
-	const handleTemplateChange = useCallback((flowId: string, templateId: string | null) => {
+	const handleTemplateChange = useCallback((flow: AccountingFlow, templateId: string | null) => {
 		const template = templates.find((t) => t.id === templateId) || null;
 
-		setLocalFlows((prev) =>
+		setAllFlows((prev) =>
 			prev.map((f) => {
-				if (f.id !== flowId) return f;
+				if (f.id !== flow.id) return f;
 
 				// Convert TemplateItem sang AccountingFlowTemplate format
 				const flowTemplate = template ? {
@@ -238,13 +210,10 @@ export default function AccountingFlowPage() {
 					isDefault: flow.isDefault || false,
 				});
 
-				// Remove from localFlows
-				setLocalFlows((prev) => prev.filter((f) => f.id !== flow.id));
-
 				// Refetch lại toàn bộ danh sách flows
 				await refetchFlows();
 
-				setEditingFlowId(null);
+				setEditingFlow(null);
 			} catch (error) {
 				console.error("Failed to save flow:", error);
 			} finally {
@@ -296,45 +265,36 @@ export default function AccountingFlowPage() {
 		);
 	}
 
-	const defaultFlowForDisplay = defaultFlow ? (localFlows.find((f) => f.id === defaultFlow.id) || defaultFlow) : null;
-	const defaultFlowId = defaultFlowForDisplay?.id;
-	const isDefaultEditing = editingFlowId === defaultFlowId;
+	const defaultFlowId = defaultFlow?.id;
+	const isDefaultEditing = editingFlow?.id === defaultFlowId;
 	const defaultFlowTemplates = isDefaultEditing ? templates : [];
 	const defaultFlowTemplatesLoading = isDefaultEditing ? templatesLoading : false;
-	const defaultLocalFlow = defaultFlow ? localFlows.find((f) => f.id === defaultFlow.id) : null;
-	const defaultOriginalFlow = defaultFlow ? flows.find((f) => f.id === defaultFlow.id) : null;
-	const defaultHasChanges = !!defaultLocalFlow && defaultOriginalFlow ? (
-		defaultLocalFlow.targetConfigId !== defaultOriginalFlow.targetConfigId ||
-		JSON.stringify(defaultLocalFlow.metadata?.template) !== JSON.stringify(defaultOriginalFlow.metadata?.template)
-	) : !!defaultLocalFlow;
 
 	return (
-		<div className="min-h-screen bg-slate-50 p-content">
+		<div className="min-h-screen bg-slate-50 p-content pb-[200px]">
 			<div className="space-y-6">
 				{/* Default Flow Card - Hiển thị đầu tiên */}
 				<div>
-					<h2 className="text-lg font-semibold text-slate-900 mb-3">Flow mặc định</h2>
-					{defaultFlowForDisplay ? (
+					<h2 className="text-lg font-semibold text-slate-900 mb-3">Luồng tạo hóa đơn mặc định</h2>
+					{defaultFlowId ? (
 						<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
 							<AccountingFlowItem
-								key={defaultFlowForDisplay.id}
-								flow={defaultLocalFlow || defaultFlowForDisplay}
+								key={defaultFlow?.id}
+								flow={defaultFlow}
 								shippingConfig={null}
 								accountingConfigs={accountingConfigs}
 								templates={defaultFlowTemplates}
 								isLoadingTemplates={defaultFlowTemplatesLoading}
 								isSaving={savingId === defaultFlowId}
 								isEditing={isDefaultEditing}
-								hasChanges={defaultHasChanges}
-								onEdit={() => handleEditFlow(defaultFlowId!)}
+								onEdit={() => setEditingFlow(defaultFlow)}
 								onCancel={() => {
-									setEditingFlowId(null);
-									setLocalFlows((prev) => prev.filter((f) => f.id !== defaultFlowId));
+									setEditingFlow(null);
 								}}
 								onAccountingConfigChange={handleAccountingConfigChange}
 								onTemplateChange={handleTemplateChange}
-								onSave={() => handleSave(defaultLocalFlow || defaultFlowForDisplay)}
-								onToggleFlow={() => handleToggleFlow(defaultLocalFlow || defaultFlowForDisplay)}
+								onSave={() => handleSave(defaultFlow)}
+								onToggleFlow={() => handleToggleFlow(defaultFlow)}
 							/>
 						</div>
 					) : (
@@ -344,10 +304,10 @@ export default function AccountingFlowPage() {
 								className="w-full flex items-center justify-center gap-2 p-4 border-2 border-dashed border-primary rounded-lg hover:bg-primary/5 transition-colors"
 							>
 								<PlusIcon className="w-5 h-5 text-primary" />
-								<span className="text-sm font-medium text-primary">Thiết lập flow mặc định</span>
+								<span className="text-sm font-medium text-primary">Thiết lập luồng mặc định</span>
 							</button>
 							<p className="text-xs text-slate-500 mt-2 text-center">
-								Flow mặc định sẽ được sử dụng cho các shipping config chưa được cấu hình
+								Luồng mặc định sẽ được sử dụng cho các shipping config chưa được cấu hình
 							</p>
 						</div>
 					)}
@@ -355,7 +315,7 @@ export default function AccountingFlowPage() {
 
 				{/* Non-Default Flows */}
 				<div>
-					<h2 className="text-lg font-semibold text-slate-900 mb-3">Flow theo shipping config</h2>
+					<h2 className="text-lg font-semibold text-slate-900 mb-3">Luồng tạo hóa đơn theo đơn vị vận chuyển</h2>
 					{/* Grid cho shipping configs chưa có flow */}
 					{availableShippingConfigs.length > 0 && (
 						<div className="mb-4">
@@ -364,12 +324,13 @@ export default function AccountingFlowPage() {
 									<button
 										key={config.id}
 										onClick={() => handleAddNewFlow(config)}
-										className="bg-white rounded-md border border-line hover:border-primary hover:shadow-md transition-all p-3 text-left flex flex-col items-center gap-2"
+										className="p-3 bg-white rounded-df border border-line flex items-center gap-3 hover:border-primary hover:shadow-md transition-all"
 									>
-										<PlusIcon className="w-6 h-6 text-primary" />
+										<div className="p-2 rounded-full bg-blue-50 border border-blue-300">
+											<PlusIcon className="w-4 h-4 text-primary" />
+										</div>
 										<div className="text-left">
-											<p className="text-sm font-medium text-slate-900">{config.name}</p>
-											<p className="text-xs text-slate-500 mt-1">{config.provider}</p>
+											<p className="text-sm font-semibold text-blue-800">{config.name}</p>
 										</div>
 									</button>
 								))}
@@ -385,40 +346,30 @@ export default function AccountingFlowPage() {
 								const shippingConfig = flow.sourceConfig || shippingConfigs.find((c) => c.id === flow.sourceConfigId);
 								if (!shippingConfig) return null;
 
-								const isEditing = editingFlowId === flow.id;
+								const isEditing = editingFlow?.id === flow.id;
 								const currentTemplates = isEditing ? templates : [];
 								const currentTemplatesLoading = isEditing ? templatesLoading : false;
-
-								// Check if flow has changes: có trong localFlows nghĩa là đã có thay đổi
-								const localFlow = localFlows.find((f) => f.id === flow.id);
-								const originalFlow = flows.find((f) => f.id === flow.id);
-								const hasChanges = !!localFlow && originalFlow ? (
-									localFlow.targetConfigId !== originalFlow.targetConfigId ||
-									JSON.stringify(localFlow.metadata?.template) !== JSON.stringify(originalFlow.metadata?.template)
-								) : !!localFlow; // Nếu không có originalFlow (flow mới) thì có localFlow = có changes
 
 								const savingKey = flow.sourceConfigId || flow.id;
 
 								return (
 									<AccountingFlowItem
 										key={flow.id}
-										flow={localFlow || flow} // Sử dụng localFlow nếu có (đã có thay đổi)
+										flow={flow}
 										shippingConfig={shippingConfig}
 										accountingConfigs={accountingConfigs}
 										templates={currentTemplates}
 										isLoadingTemplates={currentTemplatesLoading}
 										isSaving={savingId === savingKey}
 										isEditing={isEditing}
-										hasChanges={hasChanges}
-										onEdit={() => handleEditFlow(flow.id)}
+										onEdit={() => setEditingFlow(flow)}
 										onCancel={() => {
-											setEditingFlowId(null);
-											setLocalFlows((prev) => prev.filter((f) => f.id !== flow.id));
+											setEditingFlow(null);
 										}}
 										onAccountingConfigChange={handleAccountingConfigChange}
 										onTemplateChange={handleTemplateChange}
-										onSave={() => handleSave(localFlow || flow)}
-										onToggleFlow={() => handleToggleFlow(localFlow || flow)}
+										onSave={() => handleSave(flow)}
+										onToggleFlow={() => handleToggleFlow(flow)}
 									/>
 								);
 							})}

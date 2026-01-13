@@ -114,12 +114,12 @@ export const SHIPMENT_STATUS_CONFIG = {
   [ShipmentStatus.DRAFT]: {
     label: "Nháp",
     bgColor: "bg-gray-100",
-    textColor: "text-gray-700",
+    textColor: "text-gray-600",
   },
   [ShipmentStatus.PENDING]: {
     label: "Chờ xử lý",
-    bgColor: "bg-slate-100",
-    textColor: "text-slate-700",
+    bgColor: "bg-blue-100",
+    textColor: "text-blue-700",
   },
   [ShipmentStatus.PICKING]: {
     label: "Đang lấy hàng",

@@ -1,8 +1,6 @@
 // src/app/(management)/columns/page.tsx
 "use client"
 
-import { LabelLinksPanel } from "@/app/(private)/(management-layout)/orders/components/LabelLinksPanel"
-import OrderFilter from "@/app/(private)/(management-layout)/orders/components/OrderFilter"
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
@@ -10,9 +8,7 @@ import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 import { showErrorToast, showSuccessToast, showToast } from "@/components/common/ToastMessage"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useTheme } from "@/context/ThemeContext"
-import { createManualVatInvoices } from "@/features/accounting"
 import { type IntegrationConfig } from "@/features/integration-config"
 import { getIntegrationConfigs } from "@/features/integration-config/services/integration-config.service"
 import {
@@ -40,64 +36,20 @@ import {
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
-import React, { useCallback, useEffect, useMemo, useState } from "react"
+import React, { useCallback, useMemo, useState } from "react"
 import {
-  LuColumns3 as Columns3,
   LuLoader,
-  LuPackage,
-  LuRotateCcw as RotateCcw
+  LuPackage
 } from "react-icons/lu"
 import { TbClipboardCheck, TbFileInvoice, TbHistory, TbPrinter, TbTruckDelivery } from "react-icons/tb"
 import OrderHistoryModal from "./components/OrderHistoryModal"
 import OrderShippingModal from "./components/OrderShippingModal"
 import UpdateOrderShippingModal from "./components/UpdateOrderShippingModal"
-
-// StatusDropdownCell Component - Simple display only
-interface StatusDropdownCellProps {
-  order: Order
-}
-
-function StatusDropdownCell({ order }: StatusDropdownCellProps) {
-  const statusConfig = ORDER_STATUS_CONFIG[order.orderStatus as keyof typeof ORDER_STATUS_CONFIG]
-  return (
-    <Badge colorClasses={statusConfig?.badgeColor || "bg-slate-50 text-slate-700 ring-1 ring-slate-200"}>
-      {statusConfig?.label || order.orderStatus}
-    </Badge>
-  )
-}
-
-// ShipmentStatusDropdownCell Component - Simple display only
-interface ShipmentStatusDropdownCellProps {
-  shipment: Order["currentShipment"] | Order["lastShipment"]
-}
-
-function ShipmentStatusDropdownCell({ shipment }: ShipmentStatusDropdownCellProps) {
-  if (!shipment?.status) {
-    return <div className="text-slate-400 text-[0.72rem]">-</div>
-  }
-
-  const statusConfig = SHIPMENT_STATUS_CONFIG[shipment.status as ShipmentStatus]
-  if (!statusConfig) {
-    return <div className="text-slate-400 text-[0.72rem]">-</div>
-  }
-
-  // Map bgColor từ bg-{color}-100 sang pattern Badge
-  const getShipmentBadgeClasses = (bgColor: string) => {
-    const colorMatch = bgColor.match(/bg-(\w+)-100/)
-    if (!colorMatch) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
-    const color = colorMatch[1]
-    return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
-  }
-
-  return (
-    <Badge colorClasses={getShipmentBadgeClasses(statusConfig.bgColor)}>
-      {statusConfig.label}
-    </Badge>
-  )
-}
+import OrderFilter from "./components/OrderFilter"
+import { LabelLinksPanel } from "./components/LabelLinksPanel"
+import { createManualVatInvoices } from "@/features/accounting"
 
 export default function OrdersPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const { sidebarCollapsed } = useTheme()
   const [isShippingModalOpen, setIsShippingModalOpen] = useState(false)
   const [shippingOrderId, setShippingOrderId] = useState<string | null>(null)
@@ -128,6 +80,9 @@ export default function OrdersPage() {
 
   // Printed filter: "all" | "printed" | "not_printed"
   const [printedFilter, setPrintedFilter] = useState<"all" | "printed" | "not_printed">("all")
+
+  // Invoice filter: "all" | "has_invoice" | "no_invoice"
+  const [invoiceFilter, setInvoiceFilter] = useState<"all" | "has_invoice" | "no_invoice">("all")
 
   // Date filter - Mặc định chọn "Hôm nay"
   const getTodayDateRange = () => {
@@ -178,10 +133,11 @@ export default function OrdersPage() {
     if (shipmentFilter !== "all") params.hasShipment = shipmentFilter === "has_shipment"
     if (providerFilter !== "all") params.shippingProvider = providerFilter
     if (printedFilter !== "all") params.isPrinted = printedFilter === "printed"
+    if (invoiceFilter !== "all") params.hasVatInvoice = invoiceFilter === "has_invoice"
     if (fromDate) params.fromDate = formatDateForAPI(fromDate)
     if (toDate) params.toDate = formatDateForAPI(toDate)
     return params
-  }, [selectedStatus, customerSearch, orderSearch, shipmentSearch, shipmentFilter, providerFilter, printedFilter, fromDate, toDate, page, limit])
+  }, [selectedStatus, customerSearch, orderSearch, shipmentSearch, shipmentFilter, providerFilter, printedFilter, invoiceFilter, fromDate, toDate, page, limit])
 
   // Build query params for statistics (same filters but no pagination/status)
   const statisticsParams: GetOrderStatisticsParams = useMemo(() => {
@@ -272,6 +228,11 @@ export default function OrdersPage() {
     setPage(1) // Reset to first page when changing filter
   }
 
+  const handleInvoiceFilterChange = (filter: "all" | "has_invoice" | "no_invoice") => {
+    setInvoiceFilter(filter)
+    setPage(1) // Reset to first page when changing filter
+  }
+
   const handleTimeRangeChange = useCallback(
     (preset: TimePreset, from: Date | null, to: Date | null) => {
       setTimePreset(preset)
@@ -287,25 +248,6 @@ export default function OrdersPage() {
     refetch()
     refetchStatistics()
   }, [refetch, refetchStatistics])
-
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý đơn hàng",
-      subTitle: "Quản lý danh mục đơn hàng",
-      icon: <Columns3 className="text-primary" />,
-      actions: [
-        {
-          icon: <RotateCcw size={16} />,
-          variant: "outline",
-          type: "reset",
-          onClick: () => {
-            refetch()
-            refetchStatistics()
-          },
-        },
-      ],
-    })
-  }, [setHeaderSectionPage, refetch, refetchStatistics])
 
   const openShippingModal = useCallback(async (order: Order) => {
     setShippingOrderId(order.id)
@@ -570,6 +512,8 @@ export default function OrdersPage() {
             onShipmentFilterChange={handleShipmentFilterChange}
             printedFilter={printedFilter}
             onPrintedFilterChange={handlePrintedFilterChange}
+            invoiceFilter={invoiceFilter}
+            onInvoiceFilterChange={handleInvoiceFilterChange}
             providerFilter={providerFilter}
             onProviderFilterChange={handleProviderFilterChange}
             customerSearch={customerSearch}
@@ -776,6 +720,15 @@ const OrderTable = React.memo(function OrderTable({
     return columnsData.every((order) => selectedOrders.has(order.id))
   }, [columnsData, selectedOrders])
 
+  // Map bgColor từ bg-{color}-100 sang pattern Badge
+  const getBadgeClasses = (bgColor: string) => {
+    const colorMatch = bgColor.match(/bg-(\w+)-100/)
+    if (!colorMatch) return "bg-slate-50 text-slate-700 ring-1 ring-slate-200"
+    const color = colorMatch[1]
+    return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
+  }
+
+
   const columns: DataColumn<Order>[] = useMemo(
     () => [
       {
@@ -841,17 +794,46 @@ const OrderTable = React.memo(function OrderTable({
         render: (_: any, row: Order) => <div className="text-[0.72rem]">#{row.orderNumber}</div>,
       },
       {
+        key: "date",
+        label: "Thông tin đơn hàng",
+        className: "w-[200px] min-w-[200px] max-w-[200px] truncate",
+        render: (_: any, row: Order) => (
+          <div className="space-y-1 font-semibold text-[0.675rem]">
+            {row.currentShipment && row.currentShipment.printedAt ? (
+              <div className="text-green-700">
+                Đã in lúc {formatDate(row.currentShipment.printedAt, "HH:mm dd/MM/yyyy")}
+              </div>
+            ) : (
+              <div className="text-amber-700">- Chưa in vận đơn</div>
+            )}
+            {row.vatInvoicedAt ? (
+              <div className="mt-1 text-green-700">
+                Đã xuất hóa đơn lúc {formatDate(row.vatInvoicedAt, "HH:mm dd/MM/yyyy")}
+              </div>
+            ) : (
+              <div className="mt-1 text-yellow-700">- Chưa xuất hóa đơn</div>
+            )}
+          </div>
+        ),
+      },
+      {
         key: "orderStatus",
         label: "Trạng thái đơn hàng",
         className: "w-[140px] min-w-[140px] max-w-[140px]",
         render: (_: any, row: Order) => {
-          return <StatusDropdownCell order={row} />
+          const statusConfig = ORDER_STATUS_CONFIG[row.orderStatus as keyof typeof ORDER_STATUS_CONFIG];
+
+          return (
+            <Badge colorClasses={getBadgeClasses(statusConfig.badgeColor)}>
+              {statusConfig.label}
+            </Badge>
+          )
         },
       },
       {
         key: "trackingNumber",
         label: "Mã vận đơn",
-        className: "w-[180px] min-w-[180px] max-w-[180px]",
+        className: "w-[150px] min-w-[150px] max-w-[150px]",
         render: (_: any, row: Order) => {
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment
@@ -859,24 +841,9 @@ const OrderTable = React.memo(function OrderTable({
           return (
             <div className="flex justify-between gap-3 items-center">
               <div className="">
-                {shipment && (
-                  <>
-                    <div className="text-[0.725rem] font-semibold tracking-normal truncate leading-6">{shipment.trackingNumber}</div>
-
-                    {shipment.printedAt ? (
-                      <div className="text-[0.65rem] text-green-700">
-                        Đã in lúc {formatDate(shipment.printedAt, "HH:mm dd/MM/yyyy")}
-                      </div>
-                    ) : (
-                      <div className="text-[0.65rem] text-amber-700">Chưa in vận đơn</div>
-                    )}
-                    {row.vatInvoicedAt && (
-                      <div className="mt-1 text-[0.65rem] text-green-700">
-                        Đã xuất hóa đơn lúc {formatDate(row.vatInvoicedAt, "HH:mm dd/MM/yyyy")}
-                      </div>
-                    )}
-                  </>
-                )}
+                <div className="text-[0.725rem] font-semibold tracking-normal truncate leading-6">
+                  {shipment?.trackingNumber || '-'}
+                </div>
               </div>
               {shipment && (
                 <div className="min-w-max">
@@ -900,7 +867,21 @@ const OrderTable = React.memo(function OrderTable({
         render: (_: any, row: Order) => {
           // Ưu tiên currentShipment, fallback sang lastShipment
           const shipment = row.currentShipment || row.lastShipment
-          return <ShipmentStatusDropdownCell shipment={shipment} />
+          if (!shipment?.status) {
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
+          }
+
+          const statusConfig = SHIPMENT_STATUS_CONFIG[shipment.status as ShipmentStatus]
+
+          if (!statusConfig) {
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
+          }
+
+          return (
+            <Badge colorClasses={getBadgeClasses(statusConfig.bgColor)}>
+              {statusConfig.label}
+            </Badge>
+          )
         },
       },
       {

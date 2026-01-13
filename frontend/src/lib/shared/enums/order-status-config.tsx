@@ -70,10 +70,3 @@ export const ORDER_STATUS_CONFIG = {
     icon: <FaTimesCircle className="w-3.5 h-3.5" />,
   },
 } as const
-
-/**
- * Helper function to get order status label
- */
-export function getOrderStatusLabel(status: OrderStatus): string {
-  return ORDER_STATUS_CONFIG[status]?.label || status
-}

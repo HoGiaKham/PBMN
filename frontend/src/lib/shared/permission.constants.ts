@@ -126,5 +126,6 @@ export const PERMISSIONS = {
   ADMIN_LOG_WORKFLOW_READ: "admin.log.workflow.read",
 
   // Quyền phần mềm kế toán
+  MAIN_ACCOUNTING: "main.accounting",
 
 } as const

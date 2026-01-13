@@ -35,6 +35,10 @@ interface OrderFilterProps {
 	printedFilter: "all" | "printed" | "not_printed"
 	onPrintedFilterChange: (filter: "all" | "printed" | "not_printed") => void
 
+	// Invoice filter
+	invoiceFilter: "all" | "has_invoice" | "no_invoice"
+	onInvoiceFilterChange: (filter: "all" | "has_invoice" | "no_invoice") => void
+
 	// Provider filter
 	providerFilter: ShippingProvider | "all"
 	onProviderFilterChange: (provider: ShippingProvider | "all") => void
@@ -69,6 +73,10 @@ export default function OrderFilter({
 	// Printed
 	printedFilter,
 	onPrintedFilterChange,
+
+	// Invoice
+	invoiceFilter,
+	onInvoiceFilterChange,
 
 	// Provider
 	providerFilter,
@@ -117,8 +125,41 @@ export default function OrderFilter({
 
 	return (
 		<div className="flex flex-col gap-2">
-			{/* Hàng trên: 5 ô dropdown filters */}
+			{/* Hàng trên: 6 ô dropdown filters */}
 			<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 items-center">
+
+				{/* Tìm kiếm theo khách hàng */}
+				<div>
+					<SearchInput
+						className="w-full"
+						placeholder="Tìm theo tên khách hàng hoặc số điện thoại"
+						onChange={onCustomerSearchChange}
+						onSubmit={handleCustomerSearchSubmit}
+						debounceDelay={300}
+					/>
+				</div>
+
+				{/* Tìm kiếm theo đơn hàng */}
+				<div>
+					<SearchInput
+						className="w-full"
+						placeholder="Tìm theo mã đơn hàng, mã đơn ngoài hoặc người tạo đơn"
+						onChange={onOrderSearchChange}
+						onSubmit={handleOrderSearchSubmit}
+						debounceDelay={300}
+					/>
+				</div>
+
+				{/* Tìm kiếm theo vận đơn */}
+				<div>
+					<SearchInput
+						className="w-full"
+						placeholder="Tìm theo mã vận đơn"
+						onChange={onShipmentSearchChange}
+						onSubmit={handleShipmentSearchSubmit}
+						debounceDelay={300}
+					/>
+				</div>
 				{/* Status Dropdown */}
 				<div>
 					<DefaultSelectDropdown
@@ -136,7 +177,17 @@ export default function OrderFilter({
 						usePortal={true}
 					/>
 				</div>
-
+				{/* Time Filter */}
+				<div>
+					<TimeFilter
+						selectedPreset={timePreset}
+						selectedFromDate={fromDate}
+						selectedToDate={toDate}
+						onTimeRangeChange={onTimeRangeChange}
+						position="right"
+						buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto !text-xs"
+					/>
+				</div>
 				{/* Shipment Filter Dropdown */}
 				<div>
 					<DefaultSelectDropdown
@@ -183,6 +234,28 @@ export default function OrderFilter({
 					/>
 				</div>
 
+				{/* Invoice Filter Dropdown */}
+				<div>
+					<DefaultSelectDropdown
+						options={[
+							{ value: "all", label: "Tất cả" },
+							{ value: "has_invoice", label: "Đã xuất hóa đơn" },
+							{ value: "no_invoice", label: "Chưa xuất hóa đơn" },
+						]}
+						value={invoiceFilter}
+						label="Trạng thái hóa đơn"
+						getLabel={(opt) => opt.label}
+						getValue={(opt) => opt.value}
+						onChange={(opt) => onInvoiceFilterChange(opt?.value as "all" | "has_invoice" | "no_invoice")}
+						buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full !text-xs"
+						labelTextClassName="!text-xs"
+						dropdownClassName="!min-w-[150px]"
+						optionTextClassName="!text-xs"
+						labelClassName="!py-2 !px-3 !text-xs"
+						usePortal={true}
+					/>
+				</div>
+
 				{/* Provider Filter Dropdown */}
 				<div>
 					<DefaultSelectDropdown
@@ -215,54 +288,11 @@ export default function OrderFilter({
 						placeholder="Đơn vị vận chuyển"
 					/>
 				</div>
-
-				{/* Time Filter */}
-				<div>
-					<TimeFilter
-						selectedPreset={timePreset}
-						selectedFromDate={fromDate}
-						selectedToDate={toDate}
-						onTimeRangeChange={onTimeRangeChange}
-						position="right"
-						buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto !text-xs"
-					/>
-				</div>
 			</div>
 
 			{/* Hàng dưới: 3 ô input search */}
 			<div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-				{/* Tìm kiếm theo khách hàng */}
-				<div>
-					<SearchInput
-						className="w-full"
-						placeholder="Tìm theo tên khách hàng hoặc số điện thoại"
-						onChange={onCustomerSearchChange}
-						onSubmit={handleCustomerSearchSubmit}
-						debounceDelay={300}
-					/>
-				</div>
 
-				{/* Tìm kiếm theo đơn hàng */}
-				<div>
-					<SearchInput
-						className="w-full"
-						placeholder="Tìm theo mã đơn hàng, mã đơn ngoài hoặc người tạo đơn"
-						onChange={onOrderSearchChange}
-						onSubmit={handleOrderSearchSubmit}
-						debounceDelay={300}
-					/>
-				</div>
-
-				{/* Tìm kiếm theo vận đơn */}
-				<div>
-					<SearchInput
-						className="w-full"
-						placeholder="Tìm theo mã vận đơn"
-						onChange={onShipmentSearchChange}
-						onSubmit={handleShipmentSearchSubmit}
-						debounceDelay={300}
-					/>
-				</div>
 			</div>
 		</div>
 	)
