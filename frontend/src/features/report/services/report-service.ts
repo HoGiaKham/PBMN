@@ -200,3 +200,17 @@ export async function getTaskPerformance(
     body,
   })
 }
+
+export async function getReportMarketing(
+  payload: TaskPerformanceRequest,
+): Promise<TaskPerformanceResponse> {
+  const body: Record<string, unknown> = {
+    fromDate: payload.fromDate,
+    toDate: payload.toDate,
+  }
+
+  return httpRequest("/report/task-marketing", {
+    method: "POST",
+    body,
+  })
+}

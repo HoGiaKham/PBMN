@@ -15,6 +15,7 @@ import { GetGroupsUseCase } from "./application/use-cases/get-groups.usecase";
 import { GetChannelsUseCase } from "./application/use-cases/get-channels.usecase";
 import { GetTelesalesTaskStatisticUseCase } from "./application/use-cases/get-telesales-task-statistic.usecase";
 import { GetTaskPerformanceUseCase } from "./application/use-cases/get-task-performance.usecase";
+import { GetReportMarketingPerformanceUseCase } from "./application/use-cases/get-report-marketing-performance.usecase";
 import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
 import { TelesalesFlowAssignmentEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment.entity";
 import { OrderEntity } from "../orders/domain/entities/order.entity";
@@ -60,6 +61,7 @@ import { UsersModule } from "../users/users.module";
     GetChannelsUseCase,
     GetTelesalesTaskStatisticUseCase,
     GetTaskPerformanceUseCase,
+    GetReportMarketingPerformanceUseCase,
   ],
 })
 export class ReportModule { }
