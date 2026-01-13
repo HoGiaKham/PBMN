@@ -15,6 +15,7 @@ import { GetGroupsUseCase } from "./application/use-cases/get-groups.usecase";
 import { GetChannelsUseCase } from "./application/use-cases/get-channels.usecase";
 import { GetTelesalesTaskStatisticUseCase } from "./application/use-cases/get-telesales-task-statistic.usecase";
 import { GetTaskPerformanceUseCase } from "./application/use-cases/get-task-performance.usecase";
+import { GetReportMarketingPerformanceUseCase } from "./application/use-cases/get-report-marketing-performance.usecase";
 import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
 import { TelesalesFlowAssignmentEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment.entity";
 import { OrderEntity } from "../orders/domain/entities/order.entity";
@@ -25,6 +26,7 @@ import { GetAdSpendChannelsReportUseCase } from "./application/use-cases/get-ad-
 import { GetDailyRevenueReportUseCase } from "./application/use-cases/get-daily-revenue-report.usecase";
 import { UpdateAdSpendReportUseCase } from "./application/use-cases/update-ad-spend-report.usecase";
 import { ReportHelperService } from "./application/services/report-helper.service";
+import { UsersModule } from "../users/users.module";
 
 @Module({
   imports: [
@@ -44,6 +46,7 @@ import { ReportHelperService } from "./application/services/report-helper.servic
       OrderItemEntity,
     ]),
     ProducersModule,
+    UsersModule,
   ],
   controllers: [ReportController],
   providers: [
@@ -58,6 +61,7 @@ import { ReportHelperService } from "./application/services/report-helper.servic
     GetChannelsUseCase,
     GetTelesalesTaskStatisticUseCase,
     GetTaskPerformanceUseCase,
+    GetReportMarketingPerformanceUseCase,
   ],
 })
 export class ReportModule { }
