@@ -22,6 +22,7 @@ export const WEBHOOK_LOGS_KEY = "webhook-logs"
 export const GROUP_CHANNEL_CHAT_KEY = "group-channel-chat"
 export const PAGE_ATTACHMENTS_KEY = "page-attachments"
 export const ORDERS_KEY = "orders"
+export const TELESALES_FLOW_ASSIGNMENT_KEY = "telesales-flow-assignment"
 export const TELESALES_TASKS_KEY = "telesales-tasks"
 export const TELESALES_TASK_STATUS_KEY = "telesales-task-status"
 export const TELESALES_TASK_ACTIVITY_KEY = "telesales-task-activity"
@@ -59,7 +60,7 @@ export const QUICK_REPLY_TEMPLATES_KEY = "quick-reply-templates"
 export const TAGS_KEY = "tags"
 
 // TEMPLATES
-export const TEMPLATES_KEY = "templates" 
+export const TEMPLATES_KEY = "templates"
 
 // ORDERS
 export const ORDERS_DETAIL_KEY = "orders:detail"

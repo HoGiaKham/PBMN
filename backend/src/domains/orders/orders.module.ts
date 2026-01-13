@@ -57,6 +57,7 @@ import { OrderShipmentsController } from "./interface/controllers/order-shipment
 import { OrdersController } from "./interface/controllers/orders.controller";
 import { ExcelReportOrderUseCase } from "./application/use-cases/excel-report-order.usecase";
 import { AccountingModule } from "../accounting/accounting.module";
+import { UpdateOrderPaymentUseCase } from "./application/use-cases/update-order-payment.usecase";
 
 @Module({
   imports: [
@@ -130,6 +131,7 @@ import { AccountingModule } from "../accounting/accounting.module";
     CreateInternalNoteUseCase,
     UpdateOrderShippingUseCase,
     ExcelReportOrderUseCase,
+    UpdateOrderPaymentUseCase,
   ],
   exports: [
     OrderRepositoryToken,

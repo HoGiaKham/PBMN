@@ -15,8 +15,6 @@ export class SendVatInvoicesUseCase {
 
     const config = input.config;
 
-    // console.dir(payload, { depth: null }); 
-
     const response = await this.client.post({
       url: MISA_API_ENDPOINTS.SEND_VAT_INVOICES,
       body: payload,

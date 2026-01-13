@@ -81,8 +81,17 @@ const OrderSummarySection = memo(() => {
           )}
 
           <div className="flex items-center justify-between text-sm font-semibold pt-2 border-t border-slate-200">
-            <span className="text-slate-900">Tổng cộng:</span>
-            <span className="text-primary text-base">{formatCurrency(order.totalAmount)}</span>
+            <span className="text-slate-900 min-w-max">Tổng cộng:</span>
+            <div className="">
+              <input
+                type="text"
+                value={order.totalAmount}
+                onChange={(e) => { console.log(e.target.value) }}
+                className="input-normal text-right"
+              />
+            </div>
+            {/* <span className="text-primary text-base">
+              {formatCurrency(order.totalAmount)}</span> */}
           </div>
         </div>
 
