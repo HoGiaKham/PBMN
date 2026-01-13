@@ -142,7 +142,7 @@ export const menuItems: MenuItem[] = [
         label: "Cài đặt tài khoản",
         href: "/accounting-flow" as Route,
         icon: <LuWorkflow size={sizeIcon} />,
-        permission: PERMISSIONS.MAIN_ACCOUNT,
+        permission: PERMISSIONS.MAIN_ACCOUNTING,
       },
 
     ],
@@ -256,9 +256,15 @@ export const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "Quản lý sản phẩm",
+    label: "Quản lý kho",
     icon: <LuWarehouse size={sizeIcon} />,
     children: [
+      {
+        label: "Quản lý đơn hàng",
+        href: "/orders",
+        icon: <History size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_ORDER_LIST,
+      },
       {
         label: "Danh mục loại sản phẩm",
         href: "/product-categories",
@@ -270,18 +276,6 @@ export const menuItems: MenuItem[] = [
         href: "/products",
         icon: <LuWarehouse size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_PRODUCT_LIST,
-      },
-    ],
-  },
-  {
-    label: "Quản lý đơn hàng",
-    icon: <FolderCog size={sizeIcon} />,
-    children: [
-      {
-        label: "Quản lý đơn hàng",
-        href: "/orders",
-        icon: <History size={sizeIcon} />,
-        permission: PERMISSIONS.MAIN_ORDER_LIST,
       },
       {
         label: "Quản lý khách hàng",
