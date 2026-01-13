@@ -69,6 +69,8 @@ import { WorkflowDispatcherProcessor } from "./processors/workflow-dispatcher.pr
 import { ProducersModule } from "./producers/producers.module";
 import { JobRegistry } from "./registry/job-registry.service";
 import { BlacklistModule } from "src/domains/blacklist/blacklist.module";
+import { AccountingVatInvoiceLogHandler } from "./processors/handlers/accouting/accounting-vat-invoice-log.handler";
+import { AccountingDispatcherProcessor } from "./processors/accounting-dispatcher.processor";
 
 @Module({
   imports: [
@@ -162,6 +164,7 @@ import { BlacklistModule } from "src/domains/blacklist/blacklist.module";
     ReportDispatcherProcessor,
     TelesaleDispatcherProcessor,
     NotificationDispatcherProcessor,
+    AccountingDispatcherProcessor,
 
     // Facebook Sync Handlers
     FacebookSyncAccountHandler,
@@ -178,6 +181,9 @@ import { BlacklistModule } from "src/domains/blacklist/blacklist.module";
     WorkflowFacebookHandler,
     WorkflowActionHandler,
     WorkflowActionProcessorHandler,
+
+    // Accounting Handlers
+    AccountingVatInvoiceLogHandler,
 
     // Report Handlers
     ReportAutomationHandler,
@@ -217,6 +223,7 @@ export class QueueModule {
     telesaleTaskUpdateByOrderHandler: TelesaleTaskUpdateByOrderHandler,
     telesaleTaskConversionOrderHandler: TelesaleTaskConversionOrderHandler,
     notificationByPermissionHandler: NotificationByPermissionHandler,
+    accountingVatInvoiceLogHandler: AccountingVatInvoiceLogHandler,
   ) {
     this.registry.register(facebookSyncAccountHandler);
     this.registry.register(facebookSyncAdAccountHandler);
@@ -236,5 +243,6 @@ export class QueueModule {
     this.registry.register(telesaleTaskUpdateByOrderHandler);
     this.registry.register(telesaleTaskConversionOrderHandler);
     this.registry.register(notificationByPermissionHandler);
+    this.registry.register(accountingVatInvoiceLogHandler);
   }
 }

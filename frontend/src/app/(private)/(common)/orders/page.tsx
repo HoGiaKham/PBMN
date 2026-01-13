@@ -9,6 +9,7 @@ import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 import { showErrorToast, showSuccessToast, showToast } from "@/components/common/ToastMessage"
 import { useTheme } from "@/context/ThemeContext"
+import { createManualVatInvoices } from "@/features/accounting"
 import { type IntegrationConfig } from "@/features/integration-config"
 import { getIntegrationConfigs } from "@/features/integration-config/services/integration-config.service"
 import {
@@ -22,7 +23,7 @@ import {
 import { updateTelesalesTaskByOrder } from "@/features/telesales/services/telesales-task.service"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import { useTablePagination } from "@/hooks/useTablePagination"
-import { ORDERS_KEY } from "@/lib/constants"
+import { ORDERS_KEY, ORDERS_STATISTICS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, httpUploadRequest, queryClientParams } from "@/lib/server"
 import {
   ORDER_STATUS_CONFIG,
@@ -42,12 +43,11 @@ import {
   LuPackage
 } from "react-icons/lu"
 import { TbClipboardCheck, TbFileInvoice, TbHistory, TbPrinter, TbTruckDelivery } from "react-icons/tb"
+import { LabelLinksPanel } from "./components/LabelLinksPanel"
+import OrderFilter from "./components/OrderFilter"
 import OrderHistoryModal from "./components/OrderHistoryModal"
 import OrderShippingModal from "./components/OrderShippingModal"
 import UpdateOrderShippingModal from "./components/UpdateOrderShippingModal"
-import OrderFilter from "./components/OrderFilter"
-import { LabelLinksPanel } from "./components/LabelLinksPanel"
-import { createManualVatInvoices } from "@/features/accounting"
 
 export default function OrdersPage() {
   const { sidebarCollapsed } = useTheme()
@@ -155,7 +155,7 @@ export default function OrdersPage() {
   })
 
   const { data: statisticsData, refetch: refetchStatistics } = useQuery({
-    queryKey: [`${ORDERS_KEY}-statistics`, statisticsParams],
+    queryKey: [ORDERS_STATISTICS_KEY, statisticsParams],
     queryFn: () => getOrderStatistics(statisticsParams),
     ...queryClientParams,
   })
@@ -516,9 +516,6 @@ export default function OrdersPage() {
             onInvoiceFilterChange={handleInvoiceFilterChange}
             providerFilter={providerFilter}
             onProviderFilterChange={handleProviderFilterChange}
-            customerSearch={customerSearch}
-            orderSearch={orderSearch}
-            shipmentSearch={shipmentSearch}
             onCustomerSearchChange={setCustomerSearch}
             onOrderSearchChange={setOrderSearch}
             onShipmentSearchChange={setShipmentSearch}

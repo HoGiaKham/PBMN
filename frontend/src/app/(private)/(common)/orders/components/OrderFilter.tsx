@@ -13,6 +13,12 @@ import {
 } from "@/lib/shared/enums"
 import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import type { OrderStatisticsItem } from "@/features/orders"
+import { useQuery } from "@tanstack/react-query"
+import { TELESALES_FLOW_ASSIGNMENT_KEY } from "@/lib/constants"
+import { getTelesalesFlowAssignments } from "@/features/telesales/services"
+import { queryClientParams } from "@/lib/server"
+import type { TelesalesFlowAssignment } from "@/features/telesales/types"
+import type { Product } from "@/features/products"
 
 interface OrderFilterProps {
 	// Status filter
@@ -43,10 +49,15 @@ interface OrderFilterProps {
 	providerFilter: ShippingProvider | "all"
 	onProviderFilterChange: (provider: ShippingProvider | "all") => void
 
-	// Search filters
-	customerSearch: string
-	orderSearch: string
-	shipmentSearch: string
+	// Provider filter
+	// flowFilter: string | null
+	// onFlowFilterChange: (flow: TelesalesFlowAssignment) => void
+
+
+	// // Provider filter
+	// productFilter: string | null
+	// onProductFilterChange: (product: Product) => void
+
 	onCustomerSearchChange: (value: string) => void
 	onOrderSearchChange: (value: string) => void
 	onShipmentSearchChange: (value: string) => void
@@ -54,11 +65,12 @@ interface OrderFilterProps {
 }
 
 export default function OrderFilter({
+	statistics = [],
+	total = 0,
+
 	// Status
 	selectedStatus,
 	onStatusChange,
-	statistics = [],
-	total = 0,
 
 	// Date
 	timePreset,
@@ -82,15 +94,20 @@ export default function OrderFilter({
 	providerFilter,
 	onProviderFilterChange,
 
-	// Search
-	customerSearch,
-	orderSearch,
-	shipmentSearch,
+	// Search 
 	onCustomerSearchChange,
 	onOrderSearchChange,
 	onShipmentSearchChange,
 	onSearchSubmit,
 }: OrderFilterProps) {
+
+	const { data: flowData } = useQuery({
+		queryKey: [TELESALES_FLOW_ASSIGNMENT_KEY],
+		queryFn: () => getTelesalesFlowAssignments(),
+		...queryClientParams,
+		staleTime: 5000
+	})
+
 	const handleCustomerSearchSubmit = useCallback(() => {
 		onSearchSubmit()
 	}, [onSearchSubmit])
@@ -290,10 +307,20 @@ export default function OrderFilter({
 				</div>
 			</div>
 
-			{/* Hàng dưới: 3 ô input search */}
-			<div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-
-			</div>
+			{/* <DefaultSelectDropdown
+						label="Nguồn"
+						options={flowFilter}
+						value={selectedStatus}
+						getLabel={(opt) => opt.name}
+						getValue={(opt) => opt.id}
+						onChange={(opt) => }
+						buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full !text-xs"
+						labelTextClassName="!text-xs"
+						dropdownClassName="!min-w-[200px]"
+						optionTextClassName="!text-xs"
+						labelClassName="!py-2 !px-3 !text-xs"
+						usePortal={true}
+					/> */}
 		</div>
 	)
 }

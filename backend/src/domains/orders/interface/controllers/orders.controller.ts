@@ -26,6 +26,7 @@ import { GetOrderDto } from "../../application/dto/get-order.dto";
 import { LookupOrdersDto } from "../../application/dto/lookup-orders.dto";
 import { OrderDashboardResponse } from "../../application/dto/order-dashboard-response.dto";
 import { OrderStatisticsResponse } from "../../application/dto/order-statistics-response.dto";
+import { UpdateOrderPaymentDto } from "../../application/dto/update-order-payment.dto";
 import { UpdateOrderShippingDto } from "../../application/dto/update-order-shipping.dto";
 import { UpdateOrderStatusDto } from "../../application/dto/update-order-status.dto";
 import { CreateInternalNoteUseCase } from "../../application/use-cases/create-internal-note.usecase";
@@ -40,6 +41,7 @@ import { FindOrdersUseCase } from "../../application/use-cases/find-orders.useca
 import { GetOrderDashboardUseCase } from "../../application/use-cases/get-order-dashboard.usecase";
 import { GetOrderStatisticsUseCase } from "../../application/use-cases/get-order-statistics.usecase";
 import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.usecase";
+import { UpdateOrderPaymentUseCase } from "../../application/use-cases/update-order-payment.usecase";
 import { UpdateOrderShippingUseCase } from "../../application/use-cases/update-order-shipping.usecase";
 import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
 
@@ -64,9 +66,9 @@ export class OrdersController {
     private readonly findOrderHistory: FindOrderHistoryUseCase,
     private readonly createInternalNoteUseCase: CreateInternalNoteUseCase,
     private readonly updateOrderShipping: UpdateOrderShippingUseCase,
+    private readonly updateOrderPayment: UpdateOrderPaymentUseCase,
     private readonly excelReportOrderUseCase: ExcelReportOrderUseCase,
   ) { }
-
   /**
    * Tạo mới hoặc cập nhật đơn hàng
    * POST /orders
@@ -212,6 +214,23 @@ export class OrdersController {
     @Body() dto: UpdateOrderStatusDto,
   ) {
     return this.updateOrderStatus.execute(id, user.id, dto);
+  }
+
+  /**
+   * Cập nhật tổng tiền đơn hàng
+   * PUT /orders/:id/status
+   * @param id - ID của đơn hàng cần cập nhật
+   * @param user - Thông tin người dùng thực hiện cập nhật
+   * @param dto - Dữ liệu trạng thái mới
+   * @returns Đơn hàng đã được cập nhật trạng thái
+   */
+  @Put(":id/payment")
+  async updatePayment(
+    @Param("id") id: string,
+    @CurrentUserInfo() user: User,
+    @Body() dto: UpdateOrderPaymentDto,
+  ) {
+    return this.updateOrderPayment.execute(id, user.id, dto);
   }
 
   /**

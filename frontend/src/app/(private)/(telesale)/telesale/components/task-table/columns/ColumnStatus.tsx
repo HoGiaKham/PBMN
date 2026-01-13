@@ -95,7 +95,7 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }
             }
           >
             <IoMdArrowBack />
-            {isReverting ? "Đang xử lý..." : "Quay lại"}
+            {isReverting ? "Đang xử lý..." : `Quay lại ${task.previousStatus?.label}`}
           </button>
         )}
         {task.orderCreatedAt && (
