@@ -135,9 +135,7 @@ export async function getTaskLogs(taskId: string): Promise<TelesalesTaskLog[]> {
 /**
  * Lấy hoạt động gần đây của user hiện tại
  */
-export async function getUserRecentActivities(
-  limit?: number,
-): Promise<TelesalesTaskLog[]> {
+export async function getUserRecentActivities(limit?: number): Promise<TelesalesTaskLog[]> {
   const query = limit ? buildQueryParams({ limit }) : undefined
   return httpRequest("/telesales/recent-activities", { method: "GET", query })
 }
@@ -170,8 +168,8 @@ export async function createTelesalesTask(payload: {
  */
 export async function getFlowDataSource(flowId: string): Promise<{
   channels: Array<{
-    channelId: string;
-    providerId: string;
+    channelId: string
+    providerId: string
     providerName: string
   }>
   sources: Array<{
@@ -239,9 +237,7 @@ export async function rescheduleScheduledAction(
 /**
  * Back về trạng thái trước đó
  */
-export async function revertToPreviousStatus(
-  taskId: string,
-): Promise<TelesalesTask> {
+export async function revertToPreviousStatus(taskId: string): Promise<TelesalesTask> {
   return httpRequest(`/telesales/${taskId}/revert-status`, {
     method: "POST",
   })
@@ -252,7 +248,11 @@ export async function revertToPreviousStatus(
  */
 export async function deleteTelesalesTasks(
   taskIds: string[],
-): Promise<{ success: boolean; message: string; data: { deletedCount: number; taskIds: string[] } }> {
+): Promise<{
+  success: boolean
+  message: string
+  data: { deletedCount: number; taskIds: string[] }
+}> {
   return httpRequest("/telesales/batch/delete", {
     method: "POST",
     body: { taskIds },
@@ -262,9 +262,7 @@ export async function deleteTelesalesTasks(
 /**
  * Update telesales task by order
  */
-export async function updateTelesalesTaskByOrder(
-  orderId: string,
-): Promise<HttpResult> {
+export async function updateTelesalesTaskByOrder(orderId: string): Promise<HttpResult> {
   return httpRequest("/telesales/update-by-order", {
     method: "POST",
     body: { orderId },

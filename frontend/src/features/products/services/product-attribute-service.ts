@@ -15,7 +15,9 @@ export async function getProductAttributes(productId: string): Promise<ProductAt
 /**
  * Tạo attribute mới (batch)
  */
-export async function upsertProductAttributes(dto: UpsertProductAttributeDto): Promise<HttpResult<ProductAttribute[]>> {
+export async function upsertProductAttributes(
+  dto: UpsertProductAttributeDto,
+): Promise<HttpResult<ProductAttribute[]>> {
   return httpRequest(`/products/${dto.productId}/attributes`, {
     method: "POST",
     body: dto,
@@ -72,4 +74,3 @@ export async function deleteAttributeValue(
     method: "DELETE",
   })
 }
-

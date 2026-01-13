@@ -56,19 +56,16 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
   const [phone, setPhone] = useState("")
   const [note, setNote] = useState("")
   const [selectedSourceType, setSelectedSourceType] = useState<TelesalesTaskSourceType | null>(null)
-  const [selectedSource, setSelectedSource] = useState<
-    | {
-        type: TelesalesTaskSourceType
-        channelId?: string
-        sourceId?: string
-        providerId?: string
-        providerName?: string
-        adsUserId?: string
-        flowId: string
-        flowName: string
-      }
-    | null
-  >(null)
+  const [selectedSource, setSelectedSource] = useState<{
+    type: TelesalesTaskSourceType
+    channelId?: string
+    sourceId?: string
+    providerId?: string
+    providerName?: string
+    adsUserId?: string
+    flowId: string
+    flowName: string
+  } | null>(null)
   const [selectedFlow, setSelectedFlow] = useState<FlowWithGroups | null>(null)
   const [selectedGroup, setSelectedGroup] = useState<GroupWithUsers | null>(null)
   const [selectedUser, setSelectedUser] = useState<UserInGroup | null>(null)
@@ -337,9 +334,11 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
       await createTelesalesTask({
         phone: phone.trim(),
         customerName: customerName.trim() || undefined,
-        assignedUserId: assignmentType === "manual" && selectedUser ? selectedUser.userId : undefined,
+        assignedUserId:
+          assignmentType === "manual" && selectedUser ? selectedUser.userId : undefined,
         assignedByUserId: currentUserId,
-        groupUserId: assignmentType === "manual" && selectedGroup ? selectedGroup.groupId : undefined,
+        groupUserId:
+          assignmentType === "manual" && selectedGroup ? selectedGroup.groupId : undefined,
         sourceType: selectedSourceType,
         note: note.trim() || undefined,
         channelId: selectedSource.channelId,
@@ -442,11 +441,7 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
               </label>
               <DefaultSelectDropdown
                 options={filteredOptions}
-                value={
-                  selectedSource?.channelId ||
-                  selectedSource?.sourceId ||
-                  undefined
-                }
+                value={selectedSource?.channelId || selectedSource?.sourceId || undefined}
                 onChange={(opt) => setSelectedSource(opt || null)}
                 getLabel={(opt) => {
                   if (selectedSourceType === TelesalesTaskSourceType.FACEBOOK_PAGE) {
@@ -455,7 +450,7 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
                     return `${opt.providerName || "Không có tên"} (${opt.flowName})`
                   }
                 }}
-                getValue={(opt) => (opt.channelId || opt.sourceId) || ""}
+                getValue={(opt) => opt.channelId || opt.sourceId || ""}
                 placeholder={
                   selectedSourceType === TelesalesTaskSourceType.FACEBOOK_PAGE
                     ? isLoadingChannels
@@ -506,8 +501,7 @@ export default function ModalTask({ isOpen, onClose, onSuccess }: ModalTaskProps
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Nhóm{" "}
-                {assignmentType === "manual" && <span className="text-red-500">*</span>}
+                Nhóm {assignmentType === "manual" && <span className="text-red-500">*</span>}
               </label>
               <DefaultSelectDropdown
                 options={availableGroups}

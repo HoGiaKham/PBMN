@@ -294,9 +294,7 @@ function ColumnAssignee({
               "rounded border border-line bg-white px-2 py-1 text-[0.775rem]",
               "hover:bg-gray-50 transition-colors",
               "disabled:opacity-60 disabled:cursor-not-allowed",
-              !assigneeLoading && canEditAssignee
-                ? "cursor-pointer"
-                : "cursor-default",
+              !assigneeLoading && canEditAssignee ? "cursor-pointer" : "cursor-default",
             )}
             title={
               !assigneeLoading && canEditAssignee
@@ -322,4 +320,3 @@ function ColumnAssignee({
 }
 
 export default React.memo(ColumnAssignee)
-

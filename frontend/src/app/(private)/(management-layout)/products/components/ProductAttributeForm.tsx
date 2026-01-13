@@ -4,7 +4,11 @@ import Button from "@/components/common/button/Button"
 import { BaseTextInput } from "@/components/common/form"
 import { showToast } from "@/components/common/ToastMessage"
 import type { Product, ProductAttribute } from "@/features/products"
-import { deleteProductAttribute, getProductAttributes, upsertSingleAttribute } from "@/features/products/services/product-attribute-service"
+import {
+  deleteProductAttribute,
+  getProductAttributes,
+  upsertSingleAttribute,
+} from "@/features/products/services/product-attribute-service"
 import { PRODUCT_ATTRIBUTES_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
 import { slugify } from "@/lib/shared/utils/slugify"
@@ -114,22 +118,25 @@ const ProductAttributeForm = memo(function ProductAttributeForm({
     })
   }, [])
 
-  const handleNameChange = useCallback((index: number, name: string) => {
-    setRows((prev) => {
-      const next = [...prev]
-      next[index] = { ...next[index], name }
+  const handleNameChange = useCallback(
+    (index: number, name: string) => {
+      setRows((prev) => {
+        const next = [...prev]
+        next[index] = { ...next[index], name }
 
-      // Auto-generate code
-      if (!manuallyEditedCodes.has(index)) {
-        const slugifiedCode = slugify(name)
-        if (slugifiedCode) {
-          next[index].code = slugifiedCode
+        // Auto-generate code
+        if (!manuallyEditedCodes.has(index)) {
+          const slugifiedCode = slugify(name)
+          if (slugifiedCode) {
+            next[index].code = slugifiedCode
+          }
         }
-      }
 
-      return next
-    })
-  }, [manuallyEditedCodes])
+        return next
+      })
+    },
+    [manuallyEditedCodes],
+  )
 
   const handleCodeChange = useCallback((index: number, code: string) => {
     setRows((prev) => {
@@ -169,7 +176,7 @@ const ProductAttributeForm = memo(function ProductAttributeForm({
       if (newValue) {
         // Check if value already exists
         const exists = next[rowIndex].values.some(
-          (v) => !v.isPendingDelete && v.value.trim().toLowerCase() === newValue.toLowerCase()
+          (v) => !v.isPendingDelete && v.value.trim().toLowerCase() === newValue.toLowerCase(),
         )
         if (!exists) {
           next[rowIndex].values.push({
@@ -192,113 +199,119 @@ const ProductAttributeForm = memo(function ProductAttributeForm({
     })
   }, [])
 
-  const handleSaveRow = useCallback(async (index: number) => {
-    const row = rows[index]
-    console.log(row)
-    if (!row.name || !row.name.trim()) {
-      showToast({
-        status: "failed",
-        title: "Tên thuộc tính không được để trống",
-      })
-      return
-    }
+  const handleSaveRow = useCallback(
+    async (index: number) => {
+      const row = rows[index]
+      console.log(row)
+      if (!row.name || !row.name.trim()) {
+        showToast({
+          status: "failed",
+          title: "Tên thuộc tính không được để trống",
+        })
+        return
+      }
 
-    const validValues = row.values.filter((v) => !v.isPendingDelete && v.value && v.value.trim())
-    if (validValues.length === 0) {
-      showToast({
-        status: "failed",
-        title: "Cần ít nhất một giá trị",
-      })
-      return
-    }
+      const validValues = row.values.filter((v) => !v.isPendingDelete && v.value && v.value.trim())
+      if (validValues.length === 0) {
+        showToast({
+          status: "failed",
+          title: "Cần ít nhất một giá trị",
+        })
+        return
+      }
 
-    setRows((prev) => {
-      const next = [...prev]
-      next[index].isSaving = true
-      return next
-    })
-
-    try {
-      console.log(validValues)
-      const result = await upsertSingleAttribute(product.id, row.id, {
-        code: row.code || slugify(row.name),
-        name: row.name,
-        sortOrder: row.sortOrder,
-        values: validValues.map((v, i) => {
-          const valueDto: { id?: string; value: string; sortOrder?: number } = {
-            value: v.value.trim(),
-            sortOrder: v.sortOrder ?? i,
-          }
-          // Only include id if it exists (for existing values)
-          if (v.id) {
-            valueDto.id = v.id
-          }
-          return valueDto
-        }),
+      setRows((prev) => {
+        const next = [...prev]
+        next[index].isSaving = true
+        return next
       })
 
-      if (result.success && result.data) {
+      try {
+        console.log(validValues)
+        const result = await upsertSingleAttribute(product.id, row.id, {
+          code: row.code || slugify(row.name),
+          name: row.name,
+          sortOrder: row.sortOrder,
+          values: validValues.map((v, i) => {
+            const valueDto: { id?: string; value: string; sortOrder?: number } = {
+              value: v.value.trim(),
+              sortOrder: v.sortOrder ?? i,
+            }
+            // Only include id if it exists (for existing values)
+            if (v.id) {
+              valueDto.id = v.id
+            }
+            return valueDto
+          }),
+        })
+
+        if (result.success && result.data) {
+          showToast({
+            status: "success",
+            title: row.id ? "Cập nhật thành công" : "Tạo mới thành công",
+          })
+          await refetchAttributes()
+        } else {
+          throw new Error(result.message || "Lỗi không xác định")
+        }
+      } catch (error: any) {
+        showToast({
+          status: "failed",
+          title: "Lưu thất bại",
+          content: error?.message || "Vui lòng thử lại",
+        })
+      } finally {
+        setRows((prev) => {
+          const next = [...prev]
+          next[index].isSaving = false
+          return next
+        })
+      }
+    },
+    [rows, product.id, refetchAttributes],
+  )
+
+  const handleDeleteRow = useCallback(
+    async (index: number) => {
+      const row = rows[index]
+      if (!row.id) {
+        // New row, just remove from state
+        handleRemoveRow(index)
+        return
+      }
+
+      if (!confirm(`Bạn có chắc chắn muốn xóa thuộc tính "${row.name}"?`)) {
+        return
+      }
+
+      setRows((prev) => {
+        const next = [...prev]
+        next[index].isDeleting = true
+        return next
+      })
+
+      try {
+        await deleteProductAttribute(product.id, row.id)
         showToast({
           status: "success",
-          title: row.id ? "Cập nhật thành công" : "Tạo mới thành công",
+          title: "Xóa thành công",
         })
         await refetchAttributes()
-      } else {
-        throw new Error(result.message || "Lỗi không xác định")
+      } catch (error: any) {
+        showToast({
+          status: "failed",
+          title: "Xóa thất bại",
+          content: error?.message || "Vui lòng thử lại",
+        })
+        setRows((prev) => {
+          const next = [...prev]
+          next[index].isDeleting = false
+          return next
+        })
       }
-    } catch (error: any) {
-      showToast({
-        status: "failed",
-        title: "Lưu thất bại",
-        content: error?.message || "Vui lòng thử lại",
-      })
-    } finally {
-      setRows((prev) => {
-        const next = [...prev]
-        next[index].isSaving = false
-        return next
-      })
-    }
-  }, [rows, product.id, refetchAttributes])
-
-  const handleDeleteRow = useCallback(async (index: number) => {
-    const row = rows[index]
-    if (!row.id) {
-      // New row, just remove from state
-      handleRemoveRow(index)
-      return
-    }
-
-    if (!confirm(`Bạn có chắc chắn muốn xóa thuộc tính "${row.name}"?`)) {
-      return
-    }
-
-    setRows((prev) => {
-      const next = [...prev]
-      next[index].isDeleting = true
-      return next
-    })
-
-    try {
-      await deleteProductAttribute(product.id, row.id)
-      showToast({
-        status: "success",
-        title: "Xóa thành công",
-      })
-      await refetchAttributes()
-    } catch (error: any) {
-      showToast({
-        status: "failed",
-        title: "Xóa thất bại",
-        content: error?.message || "Vui lòng thử lại",
-      })
-      setRows((prev) => {
-        const next = [...prev]
-        next[index].isDeleting = false
-        return next
-      })
-    }
-  }, [rows, product.id, refetchAttributes, handleRemoveRow])
+    },
+    [rows, product.id, refetchAttributes, handleRemoveRow],
+  )
 
   const hasPendingDeletes = (row: AttributeRowState) => {
     return row.values.some((v) => v.isPendingDelete)
@@ -307,14 +320,8 @@ const ProductAttributeForm = memo(function ProductAttributeForm({
   return (
     <div className="bg-white rounded-df border border-line p-3 space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <h6 className="text-sm font-semibold text-slate-700">
-          Thuộc tính sản phẩm
-        </h6>
-        <Button
-          onClick={handleAddRow}
-          size="sm"
-          variant="primary"
-        >
+        <h6 className="text-sm font-semibold text-slate-700">Thuộc tính sản phẩm</h6>
+        <Button onClick={handleAddRow} size="sm" variant="primary">
           <LuPlus size={14} />
           Thêm thuộc tính
         </Button>
@@ -412,10 +419,11 @@ const ProductAttributeForm = memo(function ProductAttributeForm({
                             />
                             <button
                               onClick={() => handleDeleteValue(index, valIndex)}
-                              className={`absolute right-0.5 top-1/2 -translate-y-1/2 p-1 rounded transition-colors ${val.isPendingDelete
-                                ? "text-red-400 cursor-not-allowed"
-                                : "text-red-600 hover:bg-red-50"
-                                }`}
+                              className={`absolute right-0.5 top-1/2 -translate-y-1/2 p-1 rounded transition-colors ${
+                                val.isPendingDelete
+                                  ? "text-red-400 cursor-not-allowed"
+                                  : "text-red-600 hover:bg-red-50"
+                              }`}
                               type="button"
                               disabled={val.isPendingDelete}
                               title={val.isPendingDelete ? "Đã xóa, đang đợi lưu" : "Xóa giá trị"}

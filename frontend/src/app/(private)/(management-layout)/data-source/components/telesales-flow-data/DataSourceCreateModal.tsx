@@ -3,7 +3,10 @@
 import Modal from "@/components/common/modal/Modal"
 import { BaseTextInput, BaseTextarea } from "@/components/common/form"
 import Checkbox from "@/components/common/form/Checkbox"
-import type { CreateTelesalesFlowDataDto, TelesalesFlowDataType } from "@/features/telesales-flow-data"
+import type {
+  CreateTelesalesFlowDataDto,
+  TelesalesFlowDataType,
+} from "@/features/telesales-flow-data"
 import { TelesalesFlowDataType as TypeEnum } from "@/features/telesales-flow-data"
 import { useState, useEffect } from "react"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
@@ -51,10 +54,7 @@ export default function DataSourceCreateModal({
 
   const flowOptions = useMemo(() => {
     if (!flows) return []
-    return [
-      { id: "", name: "-- Chọn Flow --" },
-      ...flows,
-    ]
+    return [{ id: "", name: "-- Chọn Flow --" }, ...flows]
   }, [flows])
 
   useEffect(() => {
@@ -91,7 +91,7 @@ export default function DataSourceCreateModal({
     }
 
     let metadata: Record<string, any> | undefined = undefined
-    
+
     // Nếu là LADI_PAGE, lưu link vào metadata
     if (type === TypeEnum.LADI_PAGE) {
       metadata = {
@@ -203,5 +203,3 @@ export default function DataSourceCreateModal({
     </Modal>
   )
 }
-
-

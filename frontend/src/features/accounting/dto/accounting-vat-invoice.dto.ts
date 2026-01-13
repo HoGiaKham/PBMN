@@ -1,4 +1,3 @@
-
 export interface CreateManualVatInvoiceDto {
-	orderIds: string[];
+  orderIds: string[]
 }

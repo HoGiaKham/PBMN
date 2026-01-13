@@ -1,11 +1,19 @@
 import { httpRequest, buildQueryParams } from "@/lib/server"
-import type { TelesalesFlowData, CreateTelesalesFlowDataDto, UpdateTelesalesFlowDataDto, GetTelesalesFlowDataParams, ApproveStatus } from "../types/telesales-flow-data.types"
+import type {
+  TelesalesFlowData,
+  CreateTelesalesFlowDataDto,
+  UpdateTelesalesFlowDataDto,
+  GetTelesalesFlowDataParams,
+  ApproveStatus,
+} from "../types/telesales-flow-data.types"
 import type { PaginatedResult } from "@/lib/shared/types"
 
 /**
  * Lấy danh sách TelesalesFlowData của user hiện tại
  */
-export async function getAllTelesalesFlowData(params?: GetTelesalesFlowDataParams): Promise<PaginatedResult<TelesalesFlowData>> {
+export async function getAllTelesalesFlowData(
+  params?: GetTelesalesFlowDataParams,
+): Promise<PaginatedResult<TelesalesFlowData>> {
   const query = params ? buildQueryParams(params) : undefined
   return httpRequest("/telesales-flow-data", { method: "GET", query })
 }
@@ -13,7 +21,9 @@ export async function getAllTelesalesFlowData(params?: GetTelesalesFlowDataParam
 /**
  * Lấy tất cả TelesalesFlowData (không filter theo userId) - dùng cho admin
  */
-export async function getAllTelesalesFlowDataAdmin(params?: GetTelesalesFlowDataParams): Promise<PaginatedResult<TelesalesFlowData>> {
+export async function getAllTelesalesFlowDataAdmin(
+  params?: GetTelesalesFlowDataParams,
+): Promise<PaginatedResult<TelesalesFlowData>> {
   const query = params ? buildQueryParams(params) : undefined
   return httpRequest("/telesales-flow-data/all", { method: "GET", query })
 }
@@ -28,14 +38,19 @@ export async function getTelesalesFlowDataById(id: string): Promise<TelesalesFlo
 /**
  * Tạo TelesalesFlowData mới
  */
-export async function createTelesalesFlowData(dto: CreateTelesalesFlowDataDto): Promise<TelesalesFlowData> {
+export async function createTelesalesFlowData(
+  dto: CreateTelesalesFlowDataDto,
+): Promise<TelesalesFlowData> {
   return httpRequest("/telesales-flow-data", { method: "POST", body: dto })
 }
 
 /**
  * Cập nhật TelesalesFlowData
  */
-export async function updateTelesalesFlowData(id: string, dto: UpdateTelesalesFlowDataDto): Promise<TelesalesFlowData> {
+export async function updateTelesalesFlowData(
+  id: string,
+  dto: UpdateTelesalesFlowDataDto,
+): Promise<TelesalesFlowData> {
   return httpRequest(`/telesales-flow-data/${id}`, { method: "PUT", body: dto })
 }
 
@@ -52,12 +67,10 @@ export async function deleteTelesalesFlowData(id: string): Promise<void> {
 export async function updateApproveStatusTelesalesFlowData(
   id: string,
   approveStatus: ApproveStatus,
-  flowId?: string
+  flowId?: string,
 ): Promise<TelesalesFlowData> {
   return httpRequest(`/telesales-flow-data/${id}/approve-status`, {
     method: "PUT",
     body: { approveStatus, flowId },
   })
 }
-
-

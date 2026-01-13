@@ -7,13 +7,7 @@ import clsx from "clsx"
 import { memo, useState } from "react"
 import { MiniPresence } from "@/components/common/animations"
 import Badge from "@/components/common/Badge"
-import {
-  LuMapPin,
-  LuPackage,
-  LuPhone,
-  LuSend,
-  LuUser,
-} from "react-icons/lu"
+import { LuMapPin, LuPackage, LuPhone, LuSend, LuUser } from "react-icons/lu"
 
 interface ConversationOrdersListProps {
   orders: Order[]
@@ -22,13 +16,7 @@ interface ConversationOrdersListProps {
 }
 
 const OrderItem = memo(
-  ({
-    order,
-    onSendReceipt,
-  }: {
-    order: Order
-    onSendReceipt?: (order: Order) => void
-  }) => {
+  ({ order, onSendReceipt }: { order: Order; onSendReceipt?: (order: Order) => void }) => {
     const [isExpanded, setIsExpanded] = useState(false)
 
     const statusConfig = ORDER_STATUS_CONFIG[order.orderStatus]
@@ -113,15 +101,15 @@ const OrderItem = memo(
                   </div>
                   {(order.customerPhone ||
                     (order.customer?.phones && order.customer.phones.length > 0)) && (
-                      <div className="flex items-center gap-3">
-                        <LuPhone className="w-4 h-4 text-slate-600" />
-                        <span className="text-[0.875rem] font-medium text-slate-900">
-                          {order.customerPhone ||
-                            order.customer?.phones?.[0]?.international ||
-                            order.customer?.phones?.[0]?.national}
-                        </span>
-                      </div>
-                    )}
+                    <div className="flex items-center gap-3">
+                      <LuPhone className="w-4 h-4 text-slate-600" />
+                      <span className="text-[0.875rem] font-medium text-slate-900">
+                        {order.customerPhone ||
+                          order.customer?.phones?.[0]?.international ||
+                          order.customer?.phones?.[0]?.national}
+                      </span>
+                    </div>
+                  )}
                   {order.shippingAddress && (
                     <div className="flex items-start gap-3">
                       <LuMapPin className="w-4 h-4 text-slate-600" />
@@ -234,11 +222,7 @@ const OrderItem = memo(
 OrderItem.displayName = "OrderItem"
 
 const ConversationOrdersList = memo(
-  ({
-    orders,
-    loading,
-    onSendReceipt,
-  }: ConversationOrdersListProps) => {
+  ({ orders, loading, onSendReceipt }: ConversationOrdersListProps) => {
     if (loading) {
       return (
         <div className="p-4">
@@ -262,11 +246,7 @@ const ConversationOrdersList = memo(
           <h5 className="text-[0.85rem] font-semibold">Đơn hàng ({orders.length})</h5>
         </div>
         {orders.map((order) => (
-          <OrderItem
-            key={order.id}
-            order={order}
-            onSendReceipt={onSendReceipt}
-          />
+          <OrderItem key={order.id} order={order} onSendReceipt={onSendReceipt} />
         ))}
       </div>
     )

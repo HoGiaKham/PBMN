@@ -15,7 +15,12 @@ interface ColumnStatusProps {
   disabled?: boolean
 }
 
-function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }: ColumnStatusProps) {
+function ColumnStatus({
+  task,
+  onOpenLogsModal,
+  onTaskUpdated,
+  disabled = false,
+}: ColumnStatusProps) {
   const [isReverting, setIsReverting] = useState(false)
 
   const handleRevertToPreviousStatus = useCallback(async () => {
@@ -51,8 +56,7 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }
             "font-semibold text-[0.825rem] flex items-center gap-1.5",
             task.isPendingInteraction && "text-red-700",
             task.isComplete && "text-emerald-700",
-            (!task.isPendingInteraction && !task.isComplete) && "text-slate-700",
-
+            !task.isPendingInteraction && !task.isComplete && "text-slate-700",
           )}
         >
           {task.isPendingInteraction && (
@@ -65,7 +69,7 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }
               <LuCircleCheckBig className="w-[14px] h-[14px]" />
             </span>
           )}
-          {(!task.isPendingInteraction && !task.isComplete) && (
+          {!task.isPendingInteraction && !task.isComplete && (
             <span className="inline-flex items-center gap-1 text-[0.7rem] font-semibold">
               <LuClipboardMinus className="w-[14px] h-[14px]" />
             </span>
@@ -84,14 +88,13 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }
             disabled={isReverting || disabled}
             className={clsx(
               "inline-flex items-center gap-1 text-[0.7rem] font-semibold transition-colors",
-              disabled
-                ? "text-gray-400 cursor-not-allowed"
-                : "text-blue-700 hover:text-blue-800",
+              disabled ? "text-gray-400 cursor-not-allowed" : "text-blue-700 hover:text-blue-800",
               "disabled:cursor-not-allowed",
             )}
-            title={disabled
-              ? "Task đã bị khóa"
-              : `Quay lại trạng thái: ${task.previousStatus?.label || task.previousStatusId}`
+            title={
+              disabled
+                ? "Task đã bị khóa"
+                : `Quay lại trạng thái: ${task.previousStatus?.label || task.previousStatusId}`
             }
           >
             <IoMdArrowBack />
@@ -114,9 +117,10 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }
             }
           }}
           disabled={disabled}
-          className={disabled
-            ? "outline-none flex items-center justify-center text-gray-300 cursor-not-allowed p-0.5"
-            : "outline-none flex items-center justify-center text-gray-400 hover:text-primary transition-colors p-0.5"
+          className={
+            disabled
+              ? "outline-none flex items-center justify-center text-gray-300 cursor-not-allowed p-0.5"
+              : "outline-none flex items-center justify-center text-gray-400 hover:text-primary transition-colors p-0.5"
           }
           title={disabled ? "Task đã bị khóa" : "Xem lịch sử xử lý"}
         >
@@ -128,4 +132,3 @@ function ColumnStatus({ task, onOpenLogsModal, onTaskUpdated, disabled = false }
 }
 
 export default React.memo(ColumnStatus)
-

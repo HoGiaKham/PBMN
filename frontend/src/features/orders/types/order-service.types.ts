@@ -58,7 +58,7 @@ export interface CreateShipmentDto {
   configId?: string // Integration config ID (uuid7) - optional cho INTERNAL
   shippingMethod?: string // 'STANDARD' | 'EXPRESS' | etc
   shipmentId?: string
-  
+
   // Items
   items: Array<{
     title: string

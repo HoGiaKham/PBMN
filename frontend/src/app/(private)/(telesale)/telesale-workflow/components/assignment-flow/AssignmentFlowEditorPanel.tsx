@@ -501,9 +501,9 @@ export default function AssignmentFlowEditorPanel({
       const currentConfig = prev.initialStatusConfig || {}
       const newItem: FlowInitialStatusItem | null = statusId
         ? {
-          statusId,
-          groupTypes: groupTypes && groupTypes.length > 0 ? groupTypes : undefined,
-        }
+            statusId,
+            groupTypes: groupTypes && groupTypes.length > 0 ? groupTypes : undefined,
+          }
         : null
 
       return {

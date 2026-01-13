@@ -97,7 +97,7 @@ export function ChannelSettingsProvider({
         return settings[channelId]
       },
     [settings],
-  ) 
+  )
 
   const refreshSettings = useCallback(async () => {
     if (channelIds.length === 0) {

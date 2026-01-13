@@ -94,4 +94,3 @@ export interface TaskPerformanceResponse {
   /** Danh sách thống kê theo từng group */
   groups: TaskPerformanceGroup[]
 }
-

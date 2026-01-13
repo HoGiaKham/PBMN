@@ -9,7 +9,12 @@ import LadiPageItem from "./LadiPageItem"
 import LadiPageCreateModal from "./LadiPageCreateModal"
 import { LuPlus } from "react-icons/lu"
 import { showToast } from "@/components/common/ToastMessage"
-import { createLadiPage, deleteLadiPage, updateLadiPage, requestApprovalLadiPage } from "@/features/ladi-page"
+import {
+  createLadiPage,
+  deleteLadiPage,
+  updateLadiPage,
+  requestApprovalLadiPage,
+} from "@/features/ladi-page"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import type { CreateLadiPageDto, UpdateLadiPageDto, LadiPage } from "@/features/ladi-page"
 import { LADI_PAGES_KEY } from "@/lib/constants/query-key"
@@ -17,7 +22,17 @@ import { LADI_PAGES_KEY } from "@/lib/constants/query-key"
 export default function LadiPageContainer() {
   const [searchQuery, setSearchQuery] = useState("")
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-  const [editingPage, setEditingPage] = useState<{ id: string; link: string; flowId?: string; name?: string; description?: string; isActive: boolean; approved: boolean; needApprove: boolean; approveDate?: string | null } | null>(null)
+  const [editingPage, setEditingPage] = useState<{
+    id: string
+    link: string
+    flowId?: string
+    name?: string
+    description?: string
+    isActive: boolean
+    approved: boolean
+    needApprove: boolean
+    approveDate?: string | null
+  } | null>(null)
   const queryClient = useQueryClient()
 
   const { data, isFetching } = useLadiPagesQuery({
@@ -224,4 +239,3 @@ export default function LadiPageContainer() {
     </div>
   )
 }
-

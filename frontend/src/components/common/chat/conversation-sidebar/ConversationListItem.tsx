@@ -45,7 +45,6 @@ function ConversationListItemComponent({
     height: 44,
   })
 
-
   useEffect(() => {
     if (hasBeenVisible) {
       setIsInView(false)
@@ -84,7 +83,6 @@ function ConversationListItemComponent({
       }
     }
   }, [hasBeenVisible])
-
 
   const isAssigned = !!conversation.assignedUserId
 

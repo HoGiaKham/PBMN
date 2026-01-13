@@ -41,9 +41,10 @@ function ColumnNotesContent({ notes, onOpen, disabled = false }: ColumnNotesCont
           rows={2}
           placeholder="Chưa có ghi chú"
           disabled={disabled}
-          className={disabled
-            ? "w-full bg-gray-100 border border-gray-200 rounded text-xs text-gray-500 px-2 py-1.5 resize-none focus:outline-none cursor-not-allowed custom-scrollbar"
-            : "w-full bg-gray-50 border border-gray-200 rounded text-xs text-gray-700 px-2 py-1.5 resize-none focus:outline-none cursor-pointer custom-scrollbar"
+          className={
+            disabled
+              ? "w-full bg-gray-100 border border-gray-200 rounded text-xs text-gray-500 px-2 py-1.5 resize-none focus:outline-none cursor-not-allowed custom-scrollbar"
+              : "w-full bg-gray-50 border border-gray-200 rounded text-xs text-gray-700 px-2 py-1.5 resize-none focus:outline-none cursor-pointer custom-scrollbar"
           }
         />
       </div>
@@ -52,4 +53,3 @@ function ColumnNotesContent({ notes, onOpen, disabled = false }: ColumnNotesCont
 }
 
 export default React.memo(ColumnNotesContent)
-

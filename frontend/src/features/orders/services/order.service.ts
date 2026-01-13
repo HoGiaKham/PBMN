@@ -116,17 +116,16 @@ export async function getOrderDashboard(
 /**
  * Lấy lịch sử đơn hàng và vận đơn
  */
-export async function getOrderHistory(orderId: string): Promise<import("../types/order.types").OrderHistoryResponse> {
+export async function getOrderHistory(
+  orderId: string,
+): Promise<import("../types/order.types").OrderHistoryResponse> {
   return httpRequest(`/orders/${orderId}/history`, { method: "GET" })
 }
 
 /**
  * Tạo ghi chú nội bộ cho đơn hàng
  */
-export async function createInternalNote(
-  orderId: string,
-  content: string,
-): Promise<Order> {
+export async function createInternalNote(orderId: string, content: string): Promise<Order> {
   return httpRequest(`/orders/${orderId}/internal-notes`, {
     method: "POST",
     body: { content },

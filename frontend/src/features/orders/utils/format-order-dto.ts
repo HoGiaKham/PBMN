@@ -193,9 +193,13 @@ export function formatCreateOrderDto({
     shippingCountry: country || "VN",
     shippingMethod: ShippingMethod.STANDARD,
     customerNote: customerNote || undefined,
-    ...(formData.internalNotes && formData.internalNotes.length > 0 ? { internalNotes: formData.internalNotes } : {}),
+    ...(formData.internalNotes && formData.internalNotes.length > 0
+      ? { internalNotes: formData.internalNotes }
+      : {}),
     ...(assignedUserId !== undefined && assignedUserId !== null ? { assignedUserId } : {}),
-    ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null ? { assignedUserId: formData.assignedUserId } : {}),
+    ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null
+      ? { assignedUserId: formData.assignedUserId }
+      : {}),
     ...(formData.isUrgent !== undefined ? { isUrgent: formData.isUrgent } : {}),
     // Pick address fields (nếu có)
     ...(pickName && { pickName }),
@@ -292,7 +296,9 @@ export function formatUpdateOrderDto({
     customerNote: customerNote || undefined,
     // Khi update, không gửi internalNotes (chỉ dùng API riêng để thêm note)
     ...(assignedUserId !== undefined && assignedUserId !== null ? { assignedUserId } : {}),
-    ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null ? { assignedUserId: formData.assignedUserId } : {}),
+    ...(formData.assignedUserId !== undefined && formData.assignedUserId !== null
+      ? { assignedUserId: formData.assignedUserId }
+      : {}),
     ...(formData.isUrgent !== undefined ? { isUrgent: formData.isUrgent } : {}),
     // Pick address fields (nếu có)
     ...(pickName && { pickName }),

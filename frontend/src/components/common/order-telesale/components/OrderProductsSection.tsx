@@ -15,10 +15,7 @@ interface OrderProductsSectionProps {
   onAddItem: () => void
   onRemoveItem: (index: number) => void
   onUpdateItem: (index: number, field: keyof OrderFormSchema["items"][0], value: any) => void
-  onSelectProduct: (
-    index: number,
-    product: ProductInFlow | null,
-  ) => void
+  onSelectProduct: (index: number, product: ProductInFlow | null) => void
   onSelectVariant?: (index: number, variantId: string | null) => void
   disabled?: boolean
 }
@@ -37,8 +34,6 @@ export const OrderProductsSection = memo(function OrderProductsSection({
   onSelectVariant,
   disabled = false,
 }: OrderProductsSectionProps) {
-
-
   return (
     <div className="flex-1 min-h-0 flex flex-col border-b border-line">
       <section className="flex-1 min-h-0 flex flex-col">

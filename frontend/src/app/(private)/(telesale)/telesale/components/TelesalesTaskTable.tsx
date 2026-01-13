@@ -84,7 +84,7 @@ export default function TelesalesTaskTable({
   onSelectedTasksChange,
   onTaskUpdated,
 }: TelesalesTaskTableProps) {
-  const { currentUser } = useAuthStore();
+  const { currentUser } = useAuthStore()
   const { tasks, isLoading, isLoadingMore, updateTask } = useTelesalesTasks()
   const { userSettings } = useTelesalesUserSettings()
   const { openOrderModal, openNotesModal, openLogsModal, openCustomerLookup } = useTelesalesModals()
@@ -92,8 +92,12 @@ export default function TelesalesTaskTable({
   const [assigneeLoadingMap, setAssigneeLoadingMap] = useState<Record<string, boolean>>({})
   const [actionUpdatingMap, setActionUpdatingMap] = useState<Record<string, boolean>>({})
   const [customerInfoSavingMap, setCustomerInfoSavingMap] = useState<Record<string, boolean>>({})
-  const [executingSchedulerMap, setExecutingSchedulerMap] = useState<Record<string, string | null>>({})
-  const [reschedulingSchedulerMap, setReschedulingSchedulerMap] = useState<Record<string, string | null>>({})
+  const [executingSchedulerMap, setExecutingSchedulerMap] = useState<Record<string, string | null>>(
+    {},
+  )
+  const [reschedulingSchedulerMap, setReschedulingSchedulerMap] = useState<
+    Record<string, string | null>
+  >({})
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
 
@@ -402,27 +406,17 @@ export default function TelesalesTaskTable({
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Nguồn dữ liệu & Ngày tạo
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Đơn hàng
-              </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Khách hàng
-              </th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Đơn hàng</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Khách hàng</th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Tin nhắn khách hàng
               </th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Người đảm nhận
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Trạng thái
-              </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Hành động
-              </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Ghi chú
-              </th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Trạng thái</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Hành động</th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Ghi chú</th>
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Lịch chuyển trạng thái
               </th>
@@ -432,9 +426,7 @@ export default function TelesalesTaskTable({
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Nhân viên quảng cáo
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Ngày cập nhật
-              </th>
+              <th className="px-2 py-2.5 border-r border-b border-line text-left">Ngày cập nhật</th>
             </tr>
           </thead>
           <tbody>

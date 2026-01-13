@@ -261,7 +261,6 @@ export default function WebhookLogsTab() {
       <div className="flex flex-col bg-[#0e141b] text-[#d4d4d4] border-r border-[#2b3240] max-h-full w-[700px] flex-shrink-0">
         {/* 🔁 Thanh refetch */}
         <div className="bg-[#141a22] border-b border-[#2b3240] px-2 py-2 sticky top-0 z-20">
-
           {/* Search form */}
           <form onSubmit={handleFormSubmit} className="flex gap-2">
             <div className="flex-1 grid grid-cols-2 gap-2">
@@ -398,8 +397,9 @@ export default function WebhookLogsTab() {
                   <tr
                     key={log.id}
                     onClick={() => setSelectedLog(log)}
-                    className={`cursor-pointer transition-colors ${selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
-                      }`}
+                    className={`cursor-pointer transition-colors ${
+                      selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
+                    }`}
                   >
                     <td className="px-2.5 py-1.5 text-[#cccccc]">
                       {formatDate(log.createdAt, "HH:mm:ss dd/MM/yyyy")}
@@ -409,22 +409,20 @@ export default function WebhookLogsTab() {
                     </td> */}
                     <td className="px-2.5 py-1.5 text-[#cccccc]">
                       {(() => {
-                        const duration = getProcessingDuration(log.createdAt, log.updatedAt);
-                        const isLong = duration > 10000; // > 10s thì đỏ
+                        const duration = getProcessingDuration(log.createdAt, log.updatedAt)
+                        const isLong = duration > 10000 // > 10s thì đỏ
                         return (
                           <span
                             className={clsx(
                               "flex items-center gap-1",
-                              isLong ? "text-red-400" : "text-yellow-400"
+                              isLong ? "text-red-400" : "text-yellow-400",
                             )}
                             title={`Thời gian xử lý: ${formatDuration(duration)}`}
                           >
                             <TbClock size={14} />
-                            <span className="text-xs">
-                              {formatDuration(duration)}
-                            </span>
+                            <span className="text-xs">{formatDuration(duration)}</span>
                           </span>
-                        );
+                        )
                       })()}
                     </td>
                     <td className="px-2.5 py-1.5 truncate">
@@ -474,7 +472,9 @@ export default function WebhookLogsTab() {
         {selectedLog && (
           <div className="border-t border-[#2b3240] p-3 bg-[#141a22]">
             <div className="mb-2.5 flex justify-between items-center">
-              <h4 className="text-[0.8rem] font-semibold text-[#cccccc] truncate">ID: {selectedLog.id}</h4>
+              <h4 className="text-[0.8rem] font-semibold text-[#cccccc] truncate">
+                ID: {selectedLog.id}
+              </h4>
               <h4 className="text-[0.8rem] font-semibold text-[#cccccc]">
                 {formatDate(selectedLog.createdAt, "HH:mm:ss dd/MM/yyyy")}
               </h4>

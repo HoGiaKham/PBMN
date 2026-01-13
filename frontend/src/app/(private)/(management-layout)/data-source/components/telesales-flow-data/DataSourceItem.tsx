@@ -16,15 +16,18 @@ interface DataSourceItemProps {
   onUpdateFlow?: (id: string, flowId: string | undefined) => void
 }
 
-export default function DataSourceItem({ data, onEdit, onDelete, onRequestApproval, onUpdateFlow }: DataSourceItemProps) {
+export default function DataSourceItem({
+  data,
+  onEdit,
+  onDelete,
+  onRequestApproval,
+  onUpdateFlow,
+}: DataSourceItemProps) {
   const { data: flows } = useTelesalesFlowAssignmentsQuery()
 
   const flowOptions = useMemo(() => {
     if (!flows) return []
-    return [
-      { id: "", name: "-- Chưa chọn Flow --" },
-      ...flows,
-    ]
+    return [{ id: "", name: "-- Chưa chọn Flow --" }, ...flows]
   }, [flows])
 
   const handleFlowChange = (flow: { id: string; name: string } | null) => {
@@ -37,7 +40,7 @@ export default function DataSourceItem({ data, onEdit, onDelete, onRequestApprov
   return (
     <div
       className={clsx(
-        "relative overflow-hidden rounded-df border transition-all group bg-white border-line hover:border-primary hover:shadow-md"
+        "relative overflow-hidden rounded-df border transition-all group bg-white border-line hover:border-primary hover:shadow-md",
       )}
     >
       <div className="p-2">
@@ -48,7 +51,11 @@ export default function DataSourceItem({ data, onEdit, onDelete, onRequestApprov
               {data.name || "Nguồn dữ liệu"}
             </h3>
             <span className="text-[0.7rem] px-2 py-0.5 rounded-full font-medium bg-blue-50 text-blue-700 shrink-0">
-              {data.type === "hotline" ? "Hotline" : data.type === "ladi_page" ? "Ladi Page" : "Khác"}
+              {data.type === "hotline"
+                ? "Hotline"
+                : data.type === "ladi_page"
+                  ? "Ladi Page"
+                  : "Khác"}
             </span>
           </div>
         </div>
@@ -73,8 +80,6 @@ export default function DataSourceItem({ data, onEdit, onDelete, onRequestApprov
           </div>
         )}
 
-
-
         {/* Link preview cho Ladi Page */}
         {data.type === "ladi_page" && data.metadata?.link && (
           <div className="mb-2">
@@ -98,9 +103,7 @@ export default function DataSourceItem({ data, onEdit, onDelete, onRequestApprov
           <span
             className={clsx(
               "text-[0.7rem] px-2 py-0.5 rounded-full font-medium",
-              data.isActive
-                ? "bg-green-50 text-green-700"
-                : "bg-gray-100 text-slate-600",
+              data.isActive ? "bg-green-50 text-green-700" : "bg-gray-100 text-slate-600",
             )}
           >
             {data.isActive ? "Hoạt động" : "Tạm dừng"}
@@ -160,5 +163,3 @@ export default function DataSourceItem({ data, onEdit, onDelete, onRequestApprov
     </div>
   )
 }
-
-

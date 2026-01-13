@@ -80,17 +80,18 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
     async (data: OrderFormSchema) => {
       try {
         // Convert internalNotesText thành internalNotes array khi create
-        const internalNotes = !isEditMode && data.internalNotesText?.trim()
-          ? [
-              {
-                content: data.internalNotesText.trim(),
-                createdAt: new Date().toISOString(),
-                createdBy: "", // Will be set by backend
-                fullName: undefined,
-                username: undefined,
-              },
-            ]
-          : undefined
+        const internalNotes =
+          !isEditMode && data.internalNotesText?.trim()
+            ? [
+                {
+                  content: data.internalNotesText.trim(),
+                  createdAt: new Date().toISOString(),
+                  createdBy: "", // Will be set by backend
+                  fullName: undefined,
+                  username: undefined,
+                },
+              ]
+            : undefined
 
         const formData = {
           name: data.name.trim(),
@@ -225,4 +226,3 @@ export function useOrderForm(options: UseOrderFormOptions = {}) {
     resetForm,
   }
 }
-

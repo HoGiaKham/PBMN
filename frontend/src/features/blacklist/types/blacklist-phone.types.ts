@@ -31,4 +31,3 @@ export interface GetBlacklistPhonesParams {
   page?: number
   limit?: number
 }
-

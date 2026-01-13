@@ -12,7 +12,7 @@ import {
   OrderStatus,
   OrderType,
   ShippingMethod,
-  ShippingProvider
+  ShippingProvider,
 } from "@/lib/shared/enums/order.enums"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -47,7 +47,9 @@ export function useTelesaleOrderForm({
 }: UseTelesaleOrderFormOptions) {
   const { updateTask, integrationConfigs, isLoadingIntegrationConfigs } = useTelesalesTasks()
   const { currentUser } = useAuthStore()
-  const [providerMappings, setProviderMappings] = useState<Record<string, ProviderMappingResult>>({})
+  const [providerMappings, setProviderMappings] = useState<Record<string, ProviderMappingResult>>(
+    {},
+  )
   const [isCheckingMappings, setIsCheckingMappings] = useState(false)
   const [isOrderConfirmed, setIsOrderConfirmed] = useState(false)
 
@@ -86,11 +88,11 @@ export function useTelesaleOrderForm({
     orderType: OrderType.PHONE,
     providerId,
     useStructuredAddress: true,
-    onSuccess: () => { },
-    onError: () => { },
+    onSuccess: () => {},
+    onError: () => {},
   })
 
-  const { form, setValue, } = orderForm
+  const { form, setValue } = orderForm
   const { getValues } = form
 
   // Chỉ watch các field cần cho logic (address mapping, submit) - không watch toàn form
@@ -285,17 +287,18 @@ export function useTelesaleOrderForm({
       const shipmentPick = order?.currentShipment?.pick
 
       // Convert internalNotesText thành internalNotes array khi create (chỉ khi chưa có order)
-      const internalNotes = !isEditMode && formValues.internalNotesText?.trim()
-        ? [
-          {
-            content: formValues.internalNotesText.trim(),
-            createdAt: new Date().toISOString(),
-            createdBy: currentUser?.id || "",
-            fullName: currentUser?.fullName || undefined,
-            username: currentUser?.username || undefined,
-          },
-        ]
-        : undefined
+      const internalNotes =
+        !isEditMode && formValues.internalNotesText?.trim()
+          ? [
+              {
+                content: formValues.internalNotesText.trim(),
+                createdAt: new Date().toISOString(),
+                createdBy: currentUser?.id || "",
+                fullName: currentUser?.fullName || undefined,
+                username: currentUser?.username || undefined,
+              },
+            ]
+          : undefined
 
       const formData = {
         name: formValues.name.trim(),
@@ -329,27 +332,27 @@ export function useTelesaleOrderForm({
 
       let shipmentData:
         | {
-          shippingProvider: string
-          shippingMethod: string
-          configId?: string
-          shopId?: string
-          serviceTypeId?: number
-          providerProvinceId?: string
-          providerDistrictId?: string
-          providerWardId?: string
-          shipmentItems: Array<{
-            title: string
-            quantity: number
-            price: number
-            weight?: number
-            length?: number
-            width?: number
-            height?: number
-            sku?: string
-            productId?: string
-            orderItemId?: string
-          }>
-        }
+            shippingProvider: string
+            shippingMethod: string
+            configId?: string
+            shopId?: string
+            serviceTypeId?: number
+            providerProvinceId?: string
+            providerDistrictId?: string
+            providerWardId?: string
+            shipmentItems: Array<{
+              title: string
+              quantity: number
+              price: number
+              weight?: number
+              length?: number
+              width?: number
+              height?: number
+              sku?: string
+              productId?: string
+              orderItemId?: string
+            }>
+          }
         | undefined
 
       if (formValues.shippingProvider) {
@@ -517,12 +520,7 @@ export function useTelesaleOrderForm({
   )
 
   // Sử dụng các field đã watch để check address - chỉ re-render khi address thay đổi
-  const hasAddressSelected = !!(
-    provinceId &&
-    districtId &&
-    wardId &&
-    addressLine?.trim()
-  )
+  const hasAddressSelected = !!(provinceId && districtId && wardId && addressLine?.trim())
   const isFormDisabled = isOrderConfirmed || !isEditable
   const isShippingConfigDisabled = isFormDisabled || !hasAddressSelected
 
@@ -566,4 +564,3 @@ export function useTelesaleOrderForm({
     onCancel,
   }
 }
-

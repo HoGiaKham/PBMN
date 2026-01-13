@@ -9,7 +9,13 @@ import { LuDatabase } from "react-icons/lu"
 import { SlSocialFacebook } from "react-icons/sl"
 import { TiFlowSwitch } from "react-icons/ti"
 
-type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow" | "channel-management" | "flow-data-management"
+type TabKey =
+  | "task-activity"
+  | "task-status"
+  | "task-action"
+  | "task-flow"
+  | "channel-management"
+  | "flow-data-management"
 
 interface MenuItem {
   id: TabKey

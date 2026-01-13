@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-import { FormProvider, type UseFormReturn, type FieldValues } from 'react-hook-form'
+import { FormProvider, type UseFormReturn, type FieldValues } from "react-hook-form"
 
 type Props<T extends FieldValues> = {
   form: UseFormReturn<T>
@@ -9,12 +9,7 @@ type Props<T extends FieldValues> = {
   className?: string
 }
 
-export function Form<T extends FieldValues>({
-  form,
-  onSubmit,
-  children,
-  className,
-}: Props<T>) {
+export function Form<T extends FieldValues>({ form, onSubmit, children, className }: Props<T>) {
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className={className}>

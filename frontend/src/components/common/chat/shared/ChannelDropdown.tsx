@@ -82,7 +82,9 @@ export default function ChannelDropdown({
 
           <div className="overflow-y-auto custom-scrollbar max-h-[50vh] sm:max-h-[400px] p-1">
             {filtered.length === 0 ? (
-              <p className="px-3 py-6 text-center text-xs sm:text-sm text-slate-500">Không có kết quả</p>
+              <p className="px-3 py-6 text-center text-xs sm:text-sm text-slate-500">
+                Không có kết quả
+              </p>
             ) : (
               filtered.map((ch) => (
                 <div
@@ -101,7 +103,9 @@ export default function ChannelDropdown({
                     className="min-w-[28px] min-h-[28px] max-w-[28px] max-h-[28px] sm:min-w-[34px] sm:max-h-[34px] rounded shrink-0"
                   />
                   <div className="flex-1 min-w-0">
-                    <div className="text-xs sm:text-[0.825rem] font-medium truncate">{ch.providerName}</div>
+                    <div className="text-xs sm:text-[0.825rem] font-medium truncate">
+                      {ch.providerName}
+                    </div>
                     <div className="text-[0.65rem] sm:text-[0.7rem] text-gray-500 font-medium truncate">
                       ID: {ch.providerId}
                     </div>

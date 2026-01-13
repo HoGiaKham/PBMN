@@ -2,7 +2,7 @@ import { httpRequest } from "@/lib/server"
 import type {
   CreateProductVariantsDto,
   ProductVariant,
-  UpdateProductVariantDto
+  UpdateProductVariantDto,
 } from "../types/product-variant.types"
 
 /**
@@ -44,12 +44,8 @@ export async function updateProductVariant(
 /**
  * Xóa variant (soft delete)
  */
-export async function deleteProductVariant(
-  productId: string,
-  variantId: string,
-): Promise<void> {
+export async function deleteProductVariant(productId: string, variantId: string): Promise<void> {
   return httpRequest(`/products/${productId}/variants/${variantId}`, {
     method: "DELETE",
   })
 }
-

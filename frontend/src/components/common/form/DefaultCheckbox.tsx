@@ -58,10 +58,7 @@ export default function DefaultCheckbox({
       >
         {checked && (
           <svg
-            className={clsx(
-              "h-4 w-4",
-              disabled ? "text-white" : "text-white",
-            )}
+            className={clsx("h-4 w-4", disabled ? "text-white" : "text-white")}
             fill="none"
             stroke="currentColor"
             strokeWidth={3}

@@ -86,7 +86,9 @@ const OrderSummarySection = memo(() => {
               <input
                 type="text"
                 value={order.totalAmount}
-                onChange={(e) => { console.log(e.target.value) }}
+                onChange={(e) => {
+                  console.log(e.target.value)
+                }}
                 className="input-normal text-right"
               />
             </div>
@@ -142,13 +144,9 @@ const OrderSummarySection = memo(() => {
                 >
                   <p className="text-slate-900 mb-1">{note.content}</p>
                   <div className="flex items-center gap-2 text-slate-500 text-[0.7rem]">
-                    <span>
-                      {note.fullName || note.username || "Người dùng"}
-                    </span>
+                    <span>{note.fullName || note.username || "Người dùng"}</span>
                     <span>•</span>
-                    <span>
-                      {format(new Date(note.createdAt), "dd/MM/yyyy HH:mm")}
-                    </span>
+                    <span>{format(new Date(note.createdAt), "dd/MM/yyyy HH:mm")}</span>
                   </div>
                 </div>
               ))}

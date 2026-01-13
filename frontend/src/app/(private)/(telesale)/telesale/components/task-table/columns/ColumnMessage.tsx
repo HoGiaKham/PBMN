@@ -26,4 +26,3 @@ function ColumnMessage({ task }: ColumnMessageProps) {
 }
 
 export default React.memo(ColumnMessage)
-

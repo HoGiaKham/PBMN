@@ -11,9 +11,9 @@
  */
 export function mapOrDefault<T>(value: T | null | undefined | "", defaultValue: T): T {
   if (value === null || value === undefined || value === "") {
-    return defaultValue;
+    return defaultValue
   }
-  return value;
+  return value
 }
 
 /**
@@ -29,8 +29,7 @@ export function mapArrayOrDefault<T, R>(
   defaultValue: R[] = [],
 ): R[] {
   if (!value || !Array.isArray(value) || value.length === 0) {
-    return defaultValue;
+    return defaultValue
   }
-  return value.map(mapper);
+  return value.map(mapper)
 }
-

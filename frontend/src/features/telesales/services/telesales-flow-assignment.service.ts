@@ -10,7 +10,6 @@ import type {
   FlowUserMatrixGroup,
   ChannelLookupResponse,
 } from "../types"
- 
 
 export async function getTelesalesFlowAssignments(): Promise<TelesalesFlowAssignment[]> {
   return httpRequest("/telesales-flow-assignments", { method: "GET" })

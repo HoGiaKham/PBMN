@@ -2,7 +2,12 @@
 
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import { getAllProductCategories, getProductAttributes, getProductById, updateProduct } from "@/features/products"
+import {
+  getAllProductCategories,
+  getProductAttributes,
+  getProductById,
+  updateProduct,
+} from "@/features/products"
 import { PRODUCT_ATTRIBUTES_KEY, PRODUCT_CATEGORIES_KEY, PRODUCTS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
@@ -33,19 +38,14 @@ export default function ProductDetailPage() {
   })
 
   // Fetch categories
-  const {
-    data: categoriesData
-  } = useQuery({
+  const { data: categoriesData } = useQuery({
     queryKey: [PRODUCT_CATEGORIES_KEY],
     queryFn: () => getAllProductCategories({ page: 1, limit: 1000 }),
     ...queryClientParams,
   })
 
   // Fetch attributes
-  const {
-    data: attributesData,
-    refetch: refetchAttributes
-  } = useQuery({
+  const { data: attributesData, refetch: refetchAttributes } = useQuery({
     queryKey: [PRODUCT_ATTRIBUTES_KEY, productId],
     queryFn: () => getProductAttributes(productId),
     ...queryClientParams,
@@ -71,24 +71,25 @@ export default function ProductDetailPage() {
     })
   }, [setHeaderSectionPage])
 
-
-  const handleSubmit = useCallback(async (productData: any) => {
-    try {
-      await updateProduct(productId, productData)
-      queryClient.invalidateQueries({ queryKey: [PRODUCTS_KEY, productId] })
-      showToast({
-        status: "success",
-        title: "Cập nhật sản phẩm thành công",
-      })
-    } catch (error: any) {
-      showToast({
-        status: "failed",
-        title: "Cập nhật sản phẩm thất bại",
-        content: error?.message || "Vui lòng thử lại",
-      })
-    }
-  }, [productId, queryClient])
-
+  const handleSubmit = useCallback(
+    async (productData: any) => {
+      try {
+        await updateProduct(productId, productData)
+        queryClient.invalidateQueries({ queryKey: [PRODUCTS_KEY, productId] })
+        showToast({
+          status: "success",
+          title: "Cập nhật sản phẩm thành công",
+        })
+      } catch (error: any) {
+        showToast({
+          status: "failed",
+          title: "Cập nhật sản phẩm thất bại",
+          content: error?.message || "Vui lòng thử lại",
+        })
+      }
+    },
+    [productId, queryClient],
+  )
 
   if (isLoadingProduct) {
     return (
@@ -113,7 +114,7 @@ export default function ProductDetailPage() {
         product={product}
         categories={categories}
         onSubmit={handleSubmit}
-        onCancel={() => { }}
+        onCancel={() => {}}
       />
 
       {/* Tabs Section */}
@@ -139,24 +140,15 @@ export default function ProductDetailPage() {
 
         {/* Tab Content */}
         <div className="p-content">
-          {activeTab === "accessories" && (
-            <ProductAccessoryForm product={product} />
-          )}
+          {activeTab === "accessories" && <ProductAccessoryForm product={product} />}
           {activeTab === "variants" && (
-            <ProductVariantForm
-              product={product}
-              attributes={attributes}
-            />
+            <ProductVariantForm product={product} attributes={attributes} />
           )}
           {activeTab === "attributes" && (
-            <ProductAttributeForm
-              product={product}
-              attributes={attributes}
-            />
+            <ProductAttributeForm product={product} attributes={attributes} />
           )}
         </div>
       </div>
     </div>
   )
 }
-

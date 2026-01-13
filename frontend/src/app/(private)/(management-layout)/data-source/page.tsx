@@ -16,9 +16,7 @@ import DataSourceSidebar from "./components/shared/DataSourceSidebar"
 type TabKey = "telesales-flow-data" | "ladi-page"
 
 export default function DataSourcePage() {
-  return (
-    <Layout />
-  )
+  return <Layout />
 }
 
 function Layout() {
@@ -52,4 +50,3 @@ function Layout() {
     </div>
   )
 }
-

@@ -2,11 +2,11 @@ import { PERMISSIONS } from "./permission.constants"
 
 /**
  * Route to Permission mapping
- * 
+ *
  * This configuration maps application routes to their required permissions.
  * It's used by both server-side (proxy.ts) and client-side (AppSidebarMenu.tsx)
  * to enforce access control.
- * 
+ *
  * Note: Routes are matched using prefix matching (startsWith), so order matters
  * for nested routes (more specific routes should come first).
  */
@@ -76,7 +76,7 @@ export const ROUTE_PERMISSION_MAP: Record<string, string> = {
 /**
  * Get the required permission for a given route path
  * Uses prefix matching (startsWith) to find the most specific match
- * 
+ *
  * @param pathname - The route pathname to check
  * @returns The required permission string, or null if no permission is required
  */
@@ -88,9 +88,7 @@ export function getRequiredPermission(pathname: string): string | null {
 
   // Prefix matching (more specific routes first)
   // Sort routes by length (descending) to match more specific routes first
-  const sortedRoutes = Object.keys(ROUTE_PERMISSION_MAP).sort(
-    (a, b) => b.length - a.length
-  )
+  const sortedRoutes = Object.keys(ROUTE_PERMISSION_MAP).sort((a, b) => b.length - a.length)
 
   for (const route of sortedRoutes) {
     if (pathname.startsWith(route)) {

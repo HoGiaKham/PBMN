@@ -11,7 +11,12 @@ interface LadiPageItemProps {
   onRequestApproval: (id: string) => void
 }
 
-export default function LadiPageItem({ page, onEdit, onDelete, onRequestApproval }: LadiPageItemProps) {
+export default function LadiPageItem({
+  page,
+  onEdit,
+  onDelete,
+  onRequestApproval,
+}: LadiPageItemProps) {
   const handleOpenLink = () => {
     window.open(page.link, "_blank")
   }
@@ -19,7 +24,7 @@ export default function LadiPageItem({ page, onEdit, onDelete, onRequestApproval
   return (
     <div
       className={clsx(
-        "relative overflow-hidden rounded-df border transition-all group bg-white border-line hover:border-primary hover:shadow-md"
+        "relative overflow-hidden rounded-df border transition-all group bg-white border-line hover:border-primary hover:shadow-md",
       )}
     >
       <div className="p-2">
@@ -63,9 +68,7 @@ export default function LadiPageItem({ page, onEdit, onDelete, onRequestApproval
           <span
             className={clsx(
               "text-[0.7rem] px-2 py-0.5 rounded-full font-medium",
-              page.isActive
-                ? "bg-green-50 text-green-700"
-                : "bg-gray-100 text-slate-600",
+              page.isActive ? "bg-green-50 text-green-700" : "bg-gray-100 text-slate-600",
             )}
           >
             {page.isActive ? "Hoạt động" : "Tạm dừng"}
@@ -73,9 +76,7 @@ export default function LadiPageItem({ page, onEdit, onDelete, onRequestApproval
           <span
             className={clsx(
               "text-[0.7rem] px-2 py-0.5 rounded-full font-medium",
-              page.approved
-                ? "bg-blue-50 text-blue-700"
-                : "bg-orange-50 text-orange-700",
+              page.approved ? "bg-blue-50 text-blue-700" : "bg-orange-50 text-orange-700",
             )}
           >
             {page.approved ? "Đã duyệt" : "Chờ duyệt"}
@@ -124,4 +125,3 @@ export default function LadiPageItem({ page, onEdit, onDelete, onRequestApproval
     </div>
   )
 }
-

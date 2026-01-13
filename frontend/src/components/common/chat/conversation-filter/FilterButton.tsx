@@ -76,18 +76,13 @@ export function FilterDropdownItem({
       onClick={onClick}
       className={clsx(
         "w-full flex items-center gap-2.5 px-2 py-2 text-left rounded-sm transition-colors text-[0.8rem] tracking-[-0.15px]",
-        isActive
-          ? "bg-blue-50 text-blue-900 font-semibold"
-          : "text-slate-800 hover:bg-slate-100",
+        isActive ? "bg-blue-50 text-blue-900 font-semibold" : "text-slate-800 hover:bg-slate-100",
         className,
       )}
     >
       {iconWithClassName}
       <span className="flex-1">{children}</span>
-      {isActive && (
-        <span className="w-2 h-2 bg-blue-900 rounded-full shrink-0" />
-      )}
+      {isActive && <span className="w-2 h-2 bg-blue-900 rounded-full shrink-0" />}
     </button>
   )
 }
-

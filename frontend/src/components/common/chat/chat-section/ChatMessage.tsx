@@ -620,7 +620,8 @@ export default function ChatMessage({
               const uniqueKey = getMessageUniqueKey(msg, index)
 
               // Lấy accessToken từ channelMetadata
-              const currentChannel = channelId && channelMetadata ? channelMetadata[channelId] : undefined
+              const currentChannel =
+                channelId && channelMetadata ? channelMetadata[channelId] : undefined
               const accessToken = currentChannel?.accountChannels?.[0]?.accessToken
 
               // Sử dụng ChatCommentItem nếu conversationType === "comment"

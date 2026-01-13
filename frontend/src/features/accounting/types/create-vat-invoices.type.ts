@@ -1,10 +1,10 @@
 export type InvoiceItemResult = {
-	id: string;
-	success: boolean;
-	message?: string;
-};
+  id: string
+  success: boolean
+  message?: string
+}
 
 export type GroupTaskResult = {
-	successOrders: InvoiceItemResult[];
-	failedOrders: InvoiceItemResult[];
-};
+  successOrders: InvoiceItemResult[]
+  failedOrders: InvoiceItemResult[]
+}

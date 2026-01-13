@@ -8,54 +8,54 @@ import { queryClientParams } from "@/lib/server"
 import type { AccessoriesMap } from "../types"
 
 export function useProductAccessories(product: Product) {
-	// Load variants của main product
-	const { data: mainProductVariants = [] } = useQuery({
-		queryKey: [PRODUCT_VARIANTS_KEY, product.id],
-		queryFn: () => getProductVariants(product.id),
-		...queryClientParams,
-		enabled: !!product.id,
-	})
+  // Load variants của main product
+  const { data: mainProductVariants = [] } = useQuery({
+    queryKey: [PRODUCT_VARIANTS_KEY, product.id],
+    queryFn: () => getProductVariants(product.id),
+    ...queryClientParams,
+    enabled: !!product.id,
+  })
 
-	// Load accessories for all variants + main product
-	const variantIds = useMemo(() => {
-		return mainProductVariants.map((v) => v.id)
-	}, [mainProductVariants])
+  // Load accessories for all variants + main product
+  const variantIds = useMemo(() => {
+    return mainProductVariants.map((v) => v.id)
+  }, [mainProductVariants])
 
-	const accessoriesQueries = useQuery({
-		queryKey: ["product-accessories-all", product.id, variantIds],
-		queryFn: async (): Promise<AccessoriesMap> => {
-			const accessoriesMap: AccessoriesMap = {}
-			
-			// Load accessories for main product (no variant)
-			try {
-				const mainAccessories = await getProductAccessories(product.id)
-				accessoriesMap["main"] = mainAccessories
-			} catch (error) {
-				accessoriesMap["main"] = []
-			}
+  const accessoriesQueries = useQuery({
+    queryKey: ["product-accessories-all", product.id, variantIds],
+    queryFn: async (): Promise<AccessoriesMap> => {
+      const accessoriesMap: AccessoriesMap = {}
 
-			// Load accessories for each variant
-			await Promise.all(
-				variantIds.map(async (variantId) => {
-					try {
-						const variantAccessories = await getProductAccessories(product.id, variantId)
-						accessoriesMap[variantId] = variantAccessories
-					} catch (error) {
-						accessoriesMap[variantId] = []
-					}
-				}),
-			)
+      // Load accessories for main product (no variant)
+      try {
+        const mainAccessories = await getProductAccessories(product.id)
+        accessoriesMap["main"] = mainAccessories
+      } catch (error) {
+        accessoriesMap["main"] = []
+      }
 
-			return accessoriesMap
-		},
-		...queryClientParams,
-		enabled: !!product.id,
-	})
+      // Load accessories for each variant
+      await Promise.all(
+        variantIds.map(async (variantId) => {
+          try {
+            const variantAccessories = await getProductAccessories(product.id, variantId)
+            accessoriesMap[variantId] = variantAccessories
+          } catch (error) {
+            accessoriesMap[variantId] = []
+          }
+        }),
+      )
 
-	return {
-		mainProductVariants,
-		accessoriesMap: accessoriesQueries.data || {},
-		isLoading: accessoriesQueries.isLoading,
-		refetch: accessoriesQueries.refetch,
-	}
+      return accessoriesMap
+    },
+    ...queryClientParams,
+    enabled: !!product.id,
+  })
+
+  return {
+    mainProductVariants,
+    accessoriesMap: accessoriesQueries.data || {},
+    isLoading: accessoriesQueries.isLoading,
+    refetch: accessoriesQueries.refetch,
+  }
 }

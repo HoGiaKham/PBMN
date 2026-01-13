@@ -31,12 +31,10 @@ function ColumnSourceAndCreatedAt({
               </div>
             )}
             {flowName && (
-              <p className="text-[0.75rem] text-slate-500 line-clamp-1 italic">
-                Nguồn: {flowName}
-              </p>
+              <p className="text-[0.75rem] text-slate-500 line-clamp-1 italic">Nguồn: {flowName}</p>
             )}
             <div className="text-[0.75rem] text-slate-700 tracking-tight">
-              Ngày tạo:   {formatDate(createdAt, "HH:mm dd/MM/yyyy")}
+              Ngày tạo: {formatDate(createdAt, "HH:mm dd/MM/yyyy")}
             </div>
           </div>
         </div>
@@ -53,4 +51,3 @@ function ColumnSourceAndCreatedAt({
 }
 
 export default React.memo(ColumnSourceAndCreatedAt)
-

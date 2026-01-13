@@ -206,10 +206,11 @@ export default function ConversationTimeFilter({
                     key={option.id}
                     type="button"
                     onClick={() => handlePresetClick(option.id)}
-                    className={`w-full text-left px-2.5 py-2 rounded text-xs font-medium border border-transparent transition-colors mb-1 ${isSelected
+                    className={`w-full text-left px-2.5 py-2 rounded text-xs font-medium border border-transparent transition-colors mb-1 ${
+                      isSelected
                         ? "bg-red-50 text-red-600 border-red-200"
                         : "text-slate-700 hover:bg-white hover:border hover:border-gray-200"
-                      }`}
+                    }`}
                   >
                     {option.label}
                   </button>

@@ -141,16 +141,17 @@ export default function UpdateOrderShippingModal({
 
   return (
     <Modal isOpen={open} onClose={onClose} title={title}>
-       <div className="w-[700px]">
-         <div className="p-4">
-           <div className="mb-4">
-             <h3 className="text-base font-semibold text-gray-900 mb-1">
-               Cập nhật thông tin vận chuyển
-             </h3>
-             <p className="text-sm text-gray-600">
-               Chọn đơn vị vận chuyển và nhập mã đơn để cập nhật thông tin vận đơn cho đơn hàng #{orderNumber}
-             </p>
-           </div>
+      <div className="w-[700px]">
+        <div className="p-4">
+          <div className="mb-4">
+            <h3 className="text-base font-semibold text-gray-900 mb-1">
+              Cập nhật thông tin vận chuyển
+            </h3>
+            <p className="text-sm text-gray-600">
+              Chọn đơn vị vận chuyển và nhập mã đơn để cập nhật thông tin vận đơn cho đơn hàng #
+              {orderNumber}
+            </p>
+          </div>
           <div className="grid grid-cols-2 items-center gap-2">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -159,9 +160,7 @@ export default function UpdateOrderShippingModal({
               {loadingConfigs ? (
                 <div className="text-sm text-gray-500">Đang tải danh sách...</div>
               ) : shippingConfigs.length === 0 ? (
-                <div className="text-sm text-red-500">
-                  Không có đơn vị vận chuyển nào khả dụng
-                </div>
+                <div className="text-sm text-red-500">Không có đơn vị vận chuyển nào khả dụng</div>
               ) : (
                 <DefaultSelectDropdown
                   options={shippingConfigs}
@@ -191,11 +190,7 @@ export default function UpdateOrderShippingModal({
         </div>
 
         <div className="flex justify-end gap-2 p-4 border-t border-line">
-          <Button
-            variant="outline"
-            onClick={onClose}
-            disabled={isSubmitting}
-          >
+          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
             Hủy
           </Button>
           <Button
@@ -210,4 +205,3 @@ export default function UpdateOrderShippingModal({
     </Modal>
   )
 }
-

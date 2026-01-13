@@ -16,4 +16,3 @@ function ColumnUpdatedAt({ updatedAt }: ColumnUpdatedAtProps) {
 }
 
 export default React.memo(ColumnUpdatedAt)
-

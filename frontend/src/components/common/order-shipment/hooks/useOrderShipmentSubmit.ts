@@ -113,9 +113,7 @@ export function useOrderShipmentSubmit(
     }
 
     // So sánh providerConfig
-    if (
-      defaultSchema.providerConfig?.shopId !== current.providerConfig?.shopId
-    ) {
+    if (defaultSchema.providerConfig?.shopId !== current.providerConfig?.shopId) {
       return true
     }
 
@@ -156,10 +154,10 @@ export function useOrderShipmentSubmit(
 
       // Validate provider-specific config (shopId cho GHN, GHTK, VTP, SPX)
       if (
-        selectedConfig.provider === IntegrationProvider.GHN
-        || selectedConfig.provider === IntegrationProvider.GHTK
-        || selectedConfig.provider === IntegrationProvider.VIETTEL_POST
-        || selectedConfig.provider === IntegrationProvider.SPX
+        selectedConfig.provider === IntegrationProvider.GHN ||
+        selectedConfig.provider === IntegrationProvider.GHTK ||
+        selectedConfig.provider === IntegrationProvider.VIETTEL_POST ||
+        selectedConfig.provider === IntegrationProvider.SPX
       ) {
         if (!data.providerConfig?.shopId) {
           return "Vui lòng chọn địa chỉ lấy hàng"
@@ -242,9 +240,7 @@ export function useOrderShipmentSubmit(
           pick: data.pick,
           note: data.note,
           // Chỉ thêm providerMetadata nếu có và không phải INTERNAL
-          ...(isInternal || Object.keys(providerMetadata).length === 0
-            ? {}
-            : { providerMetadata }),
+          ...(isInternal || Object.keys(providerMetadata).length === 0 ? {} : { providerMetadata }),
         }
 
         // Check if this is update or create
@@ -264,16 +260,13 @@ export function useOrderShipmentSubmit(
         showToast({
           status: "success",
           title: isUpdate ? "Cập nhật vận đơn thành công" : "Tạo vận đơn thành công",
-          content: isUpdate
-            ? "Vận đơn đã được cập nhật"
-            : "Vận đơn đã được tạo",
+          content: isUpdate ? "Vận đơn đã được cập nhật" : "Vận đơn đã được tạo",
         })
 
         return result
       } catch (error: any) {
         console.error("=== SUBMIT ERROR ===", error)
-        const errorMessage =
-          error?.response?.data?.message || error?.message || "Đã có lỗi xảy ra"
+        const errorMessage = error?.response?.data?.message || error?.message || "Đã có lỗi xảy ra"
         showToast({
           status: "failed",
           title: "Lỗi",
@@ -342,4 +335,3 @@ export function useOrderShipmentSubmit(
     handleSendToProvider,
   }
 }
-

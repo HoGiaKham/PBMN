@@ -103,4 +103,3 @@ export interface UpdateProductVariantDto {
   unit?: string | null
   weight?: number | null
 }
-

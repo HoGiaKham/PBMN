@@ -49,10 +49,9 @@ export default function PreviewConversationModal({
   const { currentUser } = useAuthStore()
 
   // Fetch messages với infinite scroll
-  const {
-    data: messagesData,
-    isLoading: messagesLoading,
-  } = useMessagesInfiniteQuery(inboxConversation?.id)
+  const { data: messagesData, isLoading: messagesLoading } = useMessagesInfiniteQuery(
+    inboxConversation?.id,
+  )
 
   // Merge all pages của messages
   const messages = useMemo(() => {
@@ -325,10 +324,10 @@ export default function PreviewConversationModal({
           templateAttachments={[]}
           templateMessages={[]}
           currentMessageIndex={0}
-          onTemplateSelect={() => { }}
-          onTemplateClear={() => { }}
-          onTemplateNext={() => { }}
-          onTemplatePrev={() => { }}
+          onTemplateSelect={() => {}}
+          onTemplateClear={() => {}}
+          onTemplateNext={() => {}}
+          onTemplatePrev={() => {}}
           channelId={channelId}
           channelMetadata={channelMetadata}
         />
@@ -336,5 +335,3 @@ export default function PreviewConversationModal({
     </Modal>
   )
 }
-
-

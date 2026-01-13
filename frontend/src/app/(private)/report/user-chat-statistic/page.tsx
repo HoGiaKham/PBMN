@@ -8,7 +8,7 @@ import {
 } from "@/features/report/services/report-service"
 import type {
   UserChatStatisticRequest,
-  UserChatStatisticResponse
+  UserChatStatisticResponse,
 } from "@/features/report/types/UserChatStatistic.type"
 import { queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
@@ -239,9 +239,7 @@ export default function UserChatStatisticPage() {
         <div className="flex items-center gap-4">
           {/* Group Filter */}
           <div className="flex items-center gap-2">
-            <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
-              Nhóm:
-            </label>
+            <label className="text-sm font-medium text-gray-700 whitespace-nowrap">Nhóm:</label>
             <select
               value={selectedGroupId || ""}
               onChange={(e) => setSelectedGroupId(e.target.value || null)}
@@ -258,9 +256,7 @@ export default function UserChatStatisticPage() {
 
           {/* Channel Filter */}
           <div className="flex items-center gap-2">
-            <label className="text-sm font-medium text-gray-700 whitespace-nowrap">
-              Kênh:
-            </label>
+            <label className="text-sm font-medium text-gray-700 whitespace-nowrap">Kênh:</label>
             <select
               value={selectedChannelId || ""}
               onChange={(e) => setSelectedChannelId(e.target.value || null)}

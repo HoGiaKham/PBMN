@@ -144,7 +144,6 @@ export const menuItems: MenuItem[] = [
         icon: <LuWorkflow size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_ACCOUNTING,
       },
-
     ],
   },
   {

@@ -24,4 +24,3 @@ export function canEditOrder(order: Order | null | undefined): boolean {
   // Chỉ cho edit khi shipment status là DRAFT
   return shipment.status === ShipmentStatus.DRAFT
 }
- 

@@ -18,10 +18,7 @@ interface UseOrderItemManagementOptions {
  * OrderItem là item trong đơn hàng, có thể được tạo từ Product hoặc nhập tay
  * Xử lý add, remove, update order item, chọn Product và tính toán subtotal
  */
-export function useOrderItemManagement({
-  control,
-  name = "items",
-}: UseOrderItemManagementOptions) {
+export function useOrderItemManagement({ control, name = "items" }: UseOrderItemManagementOptions) {
   // Lấy setValue và getValues từ form context để update/read form state
   const { setValue, getValues } = useFormContext<OrderFormSchema>()
 
@@ -170,4 +167,3 @@ export function useOrderItemManagement({
     selectVariant,
   }
 }
-

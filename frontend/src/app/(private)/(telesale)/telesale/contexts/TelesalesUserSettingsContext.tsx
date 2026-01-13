@@ -13,7 +13,10 @@ interface TelesalesUserSettingsContextValue {
   userSettings: TelesalesUserSettings | undefined
   isLoading: boolean
   getProductsByFlowId: (flowId: string | null | undefined) => ProductInFlow[]
-  getUsersByFlowId: (flowId: string | null | undefined, groupId?: string | null | undefined) => UserInGroup[]
+  getUsersByFlowId: (
+    flowId: string | null | undefined,
+    groupId?: string | null | undefined,
+  ) => UserInGroup[]
   getGroupsByFlowId: (flowId: string | null | undefined) => GroupWithUsers[]
 }
 

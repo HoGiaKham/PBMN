@@ -52,9 +52,7 @@ export default function OrderStatusScheduledActionCard({
           </label>
           <MultiSelectDropdown
             options={orderStatusOptions}
-            value={
-              orderStatusOptions.filter((o) => action.orderStatuses?.includes(o.id)) ?? []
-            }
+            value={orderStatusOptions.filter((o) => action.orderStatuses?.includes(o.id)) ?? []}
             onChange={(selectedOptions) =>
               onUpdateOrderStatuses(
                 action.id,
@@ -94,4 +92,3 @@ export default function OrderStatusScheduledActionCard({
     </div>
   )
 }
-

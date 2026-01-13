@@ -36,7 +36,8 @@ function ColumnOrderItems({ items }: ColumnOrderItemsProps) {
                     )}
                     title={item.title}
                   >
-                    {item.title} {item.variant?.name ? `${item.variant.name}` : ""} {item.isGift ? "(Tặng)" : ""}
+                    {item.title} {item.variant?.name ? `${item.variant.name}` : ""}{" "}
+                    {item.isGift ? "(Tặng)" : ""}
                   </div>
                   <div
                     className={clsx(
@@ -67,4 +68,3 @@ function ColumnOrderItems({ items }: ColumnOrderItemsProps) {
 }
 
 export default React.memo(ColumnOrderItems)
-

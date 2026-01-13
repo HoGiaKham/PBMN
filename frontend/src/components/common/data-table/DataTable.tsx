@@ -87,10 +87,12 @@ function DataTableInner<T>({
   return (
     <div className="w-full max-w-full relative">
       <TableLoadingOverlay show={showLoading} />
-      <div className={clsx(
-        "overflow-scroll 2xl:max-h-[65vh] 3xl:max-h-[65vh] max-h-[50vh] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar",
-        containerClassName
-      )}>
+      <div
+        className={clsx(
+          "overflow-scroll 2xl:max-h-[65vh] 3xl:max-h-[65vh] max-h-[50vh] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar",
+          containerClassName,
+        )}
+      >
         <table className="min-w-full border-separate border-spacing-0">
           <thead>
             <tr className={clsx("text-left", headerTextClass)}>

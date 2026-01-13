@@ -8,12 +8,8 @@ import { LuTag as TagIcon } from "react-icons/lu"
 
 export default function ConversationTagsSelector() {
   const [isOpen, setIsOpen] = useState(false)
-  const {
-    selectedConversation,
-    handleAssignTag,
-    handleUnassignTag,
-    getSettings,
-  } = useConversationsContext()
+  const { selectedConversation, handleAssignTag, handleUnassignTag, getSettings } =
+    useConversationsContext()
   const containerRef = useRef<HTMLDivElement>(null)
   const [gridColsClass, setGridColsClass] = useState("grid-cols-6 xl:grid-cols-8")
 
@@ -101,7 +97,10 @@ export default function ConversationTagsSelector() {
 
       {/* Tags Panel - Only show when open */}
       {isOpen && (
-        <div ref={containerRef} className="relative space-y-3 bg-white p-3 border border-line border-b-0 rounded-tl-lg">
+        <div
+          ref={containerRef}
+          className="relative space-y-3 bg-white p-3 border border-line border-b-0 rounded-tl-lg"
+        >
           {/* Tags list */}
           <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
             {channelTags.length === 0 ? (

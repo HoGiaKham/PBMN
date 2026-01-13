@@ -44,12 +44,12 @@ export default function IntegrationConfigPanel({
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selectedConfig, setSelectedConfig] = useState<IntegrationConfig | null>(null)
   const [formValues, setFormValues] = useState<{
-    name: string,
-    token?: string,
-    username?: string,
-    password?: string,
-    partnerCode?: string,
-    taxCode?: string,
+    name: string
+    token?: string
+    username?: string
+    password?: string
+    partnerCode?: string
+    taxCode?: string
   }>({
     name: integration.name,
   })
@@ -72,7 +72,7 @@ export default function IntegrationConfigPanel({
       token: config.config.token || "",
       username: config.config.username || "",
       password: config.config.password || "",
-      partnerCode: config.config.partnerCode || ""
+      partnerCode: config.config.partnerCode || "",
     })
     setIsModalOpen(true)
   }
@@ -87,7 +87,6 @@ export default function IntegrationConfigPanel({
   }
 
   const handleSave = async () => {
-
     setIsSubmitting(true)
 
     try {
@@ -105,9 +104,9 @@ export default function IntegrationConfigPanel({
       }
 
       if (integration.provider === IntegrationProvider.MISA) {
-        configPayload.username = formValues.username;
-        configPayload.password = formValues.password;
-        configPayload.taxCode = formValues.taxCode;
+        configPayload.username = formValues.username
+        configPayload.password = formValues.password
+        configPayload.taxCode = formValues.taxCode
       }
 
       if (modalMode === "edit" && selectedConfig) {
@@ -129,10 +128,9 @@ export default function IntegrationConfigPanel({
       }
       closeModal()
     } catch (error: any) {
-
       showErrorToast({
         title: "Lỗi khi lưu cấu hình",
-        content: error?.message as unknown as string || "Đã có lỗi xảy ra",
+        content: (error?.message as unknown as string) || "Đã có lỗi xảy ra",
       })
       setIsSubmitting(false)
     }
@@ -250,8 +248,9 @@ export default function IntegrationConfigPanel({
           <p className="text-sm text-slate-500">Đang tải cấu hình...</p>
         ) : (
           <div className="grid gap-3 md:grid-cols-2">
-            {providerConfigs.map(config => {
-              const hasToken = typeof config.config.token === "string" && config.config.token.length > 0
+            {providerConfigs.map((config) => {
+              const hasToken =
+                typeof config.config.token === "string" && config.config.token.length > 0
               return (
                 <div
                   key={config.id}

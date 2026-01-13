@@ -87,9 +87,8 @@ export default function LoginPage() {
           </p>
         </div>
       </div>
-      
+
       <div className="bg-[#fff] p-6 lg:p-10 flex-1 flex-col relative flex justify-center items-center h-full max-h-full rounded-md pb-[12vh] lg:pb-0">
-        
         <div className="absolute top-[1.5vh] left-1/2 -translate-x-1/2 lg:left-5 lg:translate-x-0 w-[170px] h-[85px] lg:top-2.5">
           <Image src="/images/logo.png" alt="Logo" fill sizes="170px" className="object-contain" />
         </div>
@@ -98,7 +97,7 @@ export default function LoginPage() {
           <p className="text-slate-600 font-semibold text-center w-full lg:w-auto lg:text-left leading-tight text-[0.75rem] lg:text-[0.8rem]">
             © 2025 CÔNG TY TNHH TMDV
             <br className="block lg:hidden" />
-             XNK PHÂN BÓN MIỀN NAM
+            XNK PHÂN BÓN MIỀN NAM
           </p>
 
           <div className="w-full lg:w-auto flex justify-between lg:justify-end gap-0 lg:gap-6 border-b border-slate-200 pb-3 mb-1 lg:border-none lg:pb-0 lg:mb-0">
@@ -144,7 +143,7 @@ export default function LoginPage() {
           </div>
 
           <h1 className="text-4xl font-bold mb-[2vh] lg:mb-4">Welcome back!</h1>
-          
+
           <p className="mb-[3vh] lg:mb-6 font-medium text-gray-500 text-[0.95rem]">
             Start unlocking insights and managing everything in one place.
           </p>

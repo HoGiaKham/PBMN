@@ -148,9 +148,7 @@ export async function getGroups(): Promise<GetGroupsResponse> {
   })
 }
 
-export async function getChannels(
-  groupId?: string,
-): Promise<GetChannelsResponse> {
+export async function getChannels(groupId?: string): Promise<GetChannelsResponse> {
   const params = new URLSearchParams()
   if (groupId) {
     params.append("groupId", groupId)

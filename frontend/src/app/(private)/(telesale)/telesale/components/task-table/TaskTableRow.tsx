@@ -134,11 +134,7 @@ function TaskTableRow({
         onActionChange={onActionChange}
         disabled={!isEditable}
       />
-      <ColumnNotes
-        task={task}
-        onOpenNotesModal={onOpenNotesModal}
-        disabled={!isEditable}
-      />
+      <ColumnNotes task={task} onOpenNotesModal={onOpenNotesModal} disabled={!isEditable} />
       <ColumnScheduler
         task={task}
         userSettings={userSettings}

@@ -17,7 +17,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   return (
     <ThemeProvider>
       <SocketProvider user={currentUser || null}>
-        <HeaderProvider> 
+        <HeaderProvider>
           {/* <RouteLoading /> */}
           <PageLoadingOverlay show={showLoading} />
           {children}
