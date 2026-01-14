@@ -784,6 +784,18 @@ const OrderTable = React.memo(function OrderTable({
         ),
       },
       {
+        key: "totalAmount",
+        label: "Tổng tiền",
+        className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
+        render: (_: any, row: Order) => {
+          return (
+            <div className="text-[0.72rem] tracking-normal">
+              {formatViCurrency(row.totalAmount)}
+            </div>
+          )
+        },
+      },
+      {
         key: "orderNumber",
         field: "orderNumber",
         label: "Mã đơn hàng",
@@ -941,18 +953,6 @@ const OrderTable = React.memo(function OrderTable({
             return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
           return <div className="text-[0.72rem]">{phone}</div>
-        },
-      },
-      {
-        key: "totalAmount",
-        label: "Tổng tiền",
-        className: "w-[120px] min-w-[120px] max-w-[120px] truncate",
-        render: (_: any, row: Order) => {
-          return (
-            <div className="text-[0.72rem] tracking-normal">
-              {formatViCurrency(row.totalAmount)}
-            </div>
-          )
         },
       },
       {
