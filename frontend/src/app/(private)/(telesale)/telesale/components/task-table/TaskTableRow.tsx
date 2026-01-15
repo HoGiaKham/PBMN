@@ -50,6 +50,7 @@ interface TaskTableRowProps {
   assigneeLoading: boolean
   actionUpdating: boolean
   hasPermissionToEdit: boolean
+  isAdminOrLead: boolean
 }
 
 function TaskTableRow({
@@ -74,6 +75,7 @@ function TaskTableRow({
   assigneeLoading,
   actionUpdating,
   hasPermissionToEdit,
+  isAdminOrLead,
 }: TaskTableRowProps) {
   const { userSettings } = useTelesalesUserSettings()
 
@@ -146,7 +148,9 @@ function TaskTableRow({
         disabled={!isEditable}
       />
       <ColumnOrderItems items={task.order?.items} />
-      <ColumnAdsUser fullName={task.adsUser?.fullName} username={task.adsUser?.username} />
+      {isAdminOrLead && (
+        <ColumnAdsUser fullName={task.adsUser?.fullName} username={task.adsUser?.username} />
+      )}
       <ColumnUpdatedAt updatedAt={task.updatedAt} />
     </tr>
   )

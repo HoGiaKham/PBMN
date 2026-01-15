@@ -16,6 +16,8 @@ import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
 import { useTelesalesTasks } from "../contexts/TelesalesTasksContext"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 import TaskTableRow from "./task-table/TaskTableRow"
+import { useUserGroupsQuery } from "@/hooks/queries/useUserGroupsQuery"
+import { UserGroupRole } from "@/features/user-group/types"
 
 function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {
   return (
@@ -88,6 +90,12 @@ export default function TelesalesTaskTable({
   const { tasks, isLoading, isLoadingMore, updateTask } = useTelesalesTasks()
   const { userSettings } = useTelesalesUserSettings()
   const { openOrderModal, openNotesModal, openLogsModal, openCustomerLookup } = useTelesalesModals()
+  
+  // Lấy user groups để check role lead
+  const { data: userGroupsData } = useUserGroupsQuery({
+    page: 1,
+    limit: 100,
+  })
   const [selectedTaskIds, setSelectedTaskIds] = useState<Set<string>>(new Set())
   const [assigneeLoadingMap, setAssigneeLoadingMap] = useState<Record<string, boolean>>({})
   const [actionUpdatingMap, setActionUpdatingMap] = useState<Record<string, boolean>>({})
@@ -109,6 +117,23 @@ export default function TelesalesTaskTable({
   const hasPermissionToEdit = useMemo(() => {
     return currentUser?.permissions.includes(PERMISSIONS.MAIN_TELESALE_TASK_UPDATE) ?? false
   }, [currentUser])
+
+  // Kiểm tra xem user có phải admin hoặc lead không
+  const isAdminOrLead = useMemo(() => {
+    // Check admin permission
+    const isAdmin = currentUser?.permissions.includes(PERMISSIONS.ADMIN_SYSTEM) ?? false
+    
+    // Check lead role từ user groups
+    const isLead = userGroupsData?.data?.some((group) =>
+      group.members?.some(
+        (member) =>
+          member.userId === currentUser?.id &&
+          (member.role === UserGroupRole.LEAD || member.role === UserGroupRole.MANAGER)
+      )
+    ) ?? false
+
+    return isAdmin || isLead
+  }, [currentUser, userGroupsData])
 
   // Đồng bộ selectedTaskIds với parent component
   useEffect(() => {
@@ -355,7 +380,7 @@ export default function TelesalesTaskTable({
     [reschedulingSchedulerMap, onTaskUpdated, updateTask],
   )
 
-  const totalCols = 14
+  const totalCols = isAdminOrLead ? 14 : 13
 
   return (
     <div className="w-full bg-white overflow-hidden h-full">
@@ -389,8 +414,8 @@ export default function TelesalesTaskTable({
             <col style={{ width: "240px" }} />
             {/* Sản phẩm trong đơn */}
             <col style={{ width: "450px" }} />
-            {/* Nhân viên quảng cáo */}
-            <col style={{ width: "140px" }} />
+            {/* Nhân viên quảng cáo - chỉ hiện với admin/lead */}
+            {isAdminOrLead && <col style={{ width: "140px" }} />}
             {/* Ngày cập nhật */}
             <col style={{ width: "140px" }} />
           </colgroup>
@@ -423,9 +448,11 @@ export default function TelesalesTaskTable({
               <th className="px-2 py-2.5 border-r border-b border-line text-left">
                 Sản phẩm trong đơn
               </th>
-              <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                Nhân viên quảng cáo
-              </th>
+              {isAdminOrLead && (
+                <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                  Nhân viên quảng cáo
+                </th>
+              )}
               <th className="px-2 py-2.5 border-r border-b border-line text-left">Ngày cập nhật</th>
             </tr>
           </thead>
@@ -477,6 +504,7 @@ export default function TelesalesTaskTable({
                       assigneeLoading={assigneeLoading}
                       actionUpdating={actionUpdating}
                       hasPermissionToEdit={hasPermissionToEdit}
+                      isAdminOrLead={isAdminOrLead}
                     />
                   )
                 })}
