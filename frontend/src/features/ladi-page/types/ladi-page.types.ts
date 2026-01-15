@@ -37,4 +37,3 @@ export interface GetLadiPagesParams {
   page?: number
   limit?: number
 }
-

@@ -1,29 +1,28 @@
-'use client'
+"use client"
 
-import { forwardRef, useEffect, useRef } from 'react'
+import { forwardRef, useEffect, useRef } from "react"
 
 /**
  * Base props cho formatted input
  * - Nhận toàn bộ props input thường
  * - Nhưng KHÔNG cho override value / onChange / onBlur
  */
-export type CurrencyInputProps =
-  Omit<
-    React.InputHTMLAttributes<HTMLInputElement>,
-    'value' | 'onChange' | 'onBlur'
-  > & {
-    value?: number
-    onChange?: (value: number) => void
-    onBlur?: () => void
-  }
+export type CurrencyInputProps = Omit<
+  React.InputHTMLAttributes<HTMLInputElement>,
+  "value" | "onChange" | "onBlur"
+> & {
+  value?: number
+  onChange?: (value: number) => void
+  onBlur?: () => void
+}
 
 function formatCurrency(value?: number) {
-  if (value == null) return ''
-  return new Intl.NumberFormat('vi-VN').format(value)
+  if (value == null) return ""
+  return new Intl.NumberFormat("vi-VN").format(value)
 }
 
 function parseCurrency(text: string) {
-  return Number(text.replace(/[^\d]/g, ''))
+  return Number(text.replace(/[^\d]/g, ""))
 }
 
 const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
@@ -42,7 +41,7 @@ const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
         {...rest} // 🔥 PASS TOÀN BỘ PROPS INPUT THUẦN
         ref={(node) => {
           innerRef.current = node
-          if (typeof ref === 'function') ref(node)
+          if (typeof ref === "function") ref(node)
           else if (ref) (ref as React.MutableRefObject<HTMLInputElement | null>).current = node
         }}
         inputMode="numeric"
@@ -54,8 +53,8 @@ const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
         }}
       />
     )
-  }
+  },
 )
 
-CurrencyInput.displayName = 'CurrencyInput'
+CurrencyInput.displayName = "CurrencyInput"
 export default CurrencyInput

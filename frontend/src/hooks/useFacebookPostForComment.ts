@@ -10,12 +10,12 @@ interface UseFacebookPostForCommentProps {
 
 /**
  * Hook để lấy thông tin bài viết Facebook cho conversation type "comment"
- * 
+ *
  * Logic:
  * - Chỉ gọi API khi conversationType === "comment"
  * - Parse conversationId từ format "psid_pageid_postid" thành "pageid_postid"
  * - Chỉ gọi API nếu format conversationId đúng
- * 
+ *
  * @param conversation - Conversation object
  * @param channelMetadata - Metadata của channels để lấy internalChannelId
  * @returns Query result với post detail hoặc undefined nếu không cần fetch
@@ -72,12 +72,9 @@ export function useFacebookPostForComment({
   }, [conversation.channelId, channelMetadata])
 
   // Gọi API chỉ khi cần fetch và có đủ thông tin
-  const query = useFacebookPostDetailQuery(
-    shouldFetch && postId ? postId : null,
-    {
-      internalChannelId: internalChannelId ? String(internalChannelId) : undefined,
-    },
-  )
+  const query = useFacebookPostDetailQuery(shouldFetch && postId ? postId : null, {
+    internalChannelId: internalChannelId ? String(internalChannelId) : undefined,
+  })
 
   return {
     ...query,
@@ -85,4 +82,3 @@ export function useFacebookPostForComment({
     shouldFetch,
   }
 }
-

@@ -150,7 +150,9 @@ export const LabelLinksPanel = memo(({ links, onClose, onOpenLink }: LabelLinksP
                       {link.subtitle ? (
                         <div className="text-xs text-gray-500 mt-0.5">{link.subtitle}</div>
                       ) : (
-                        <div className="text-xs text-gray-500 mt-0.5">{getProviderName(link.provider)}</div>
+                        <div className="text-xs text-gray-500 mt-0.5">
+                          {getProviderName(link.provider)}
+                        </div>
                       )}
                     </div>
                     <button

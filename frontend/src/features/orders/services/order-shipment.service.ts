@@ -108,10 +108,7 @@ export async function printShipmentLabel(dto: PrintShipmentLabelDto): Promise<Pr
 /**
  * Cập nhật trạng thái vận đơn
  */
-export async function updateShipmentStatus(
-  shipmentId: string,
-  status: string,
-): Promise<any> {
+export async function updateShipmentStatus(shipmentId: string, status: string): Promise<any> {
   return httpRequest(`/orders/shipments/${shipmentId}/status`, {
     method: "POST",
     body: { status },

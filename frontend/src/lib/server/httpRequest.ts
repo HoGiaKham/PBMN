@@ -89,7 +89,7 @@ export async function httpUploadRequest<T = any>(
     onUploadProgress: options.onUploadProgress,
     // KHÔNG set Content-Type - axios sẽ tự động set multipart/form-data với boundary cho FormData
     headers: options.headers || {},
-    responseType: options?.responseType
+    responseType: options?.responseType,
   }
 
   try {

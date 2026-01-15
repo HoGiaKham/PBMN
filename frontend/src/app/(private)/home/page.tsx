@@ -26,7 +26,9 @@ export default function HomePage() {
           <div className="rounded-lg border border-slate-100 bg-white shadow-sm p-4 sm:p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-primary">Tổng quan</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-primary">
+                  Tổng quan
+                </p>
                 <h2 className="text-xl sm:text-2xl font-bold text-slate-800 mt-1">
                   Hi SocialFlow, đây là snapshot hôm nay
                 </h2>
@@ -47,8 +49,18 @@ export default function HomePage() {
             <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
               {[
                 { label: "Đơn hàng mới", value: "+86", tone: "text-emerald-600", badge: "Hôm nay" },
-                { label: "Tin nhắn chưa đọc", value: "24", tone: "text-amber-600", badge: "Cần xử lý" },
-                { label: "Chiến dịch đang chạy", value: "12", tone: "text-sky-700", badge: "Marketing" },
+                {
+                  label: "Tin nhắn chưa đọc",
+                  value: "24",
+                  tone: "text-amber-600",
+                  badge: "Cần xử lý",
+                },
+                {
+                  label: "Chiến dịch đang chạy",
+                  value: "12",
+                  tone: "text-sky-700",
+                  badge: "Marketing",
+                },
               ].map((item) => (
                 <div
                   key={item.label}
@@ -67,7 +79,9 @@ export default function HomePage() {
           </div>
 
           <div className="rounded-lg border border-slate-100 bg-gradient-to-br from-primary to-primary/90 text-white shadow-sm p-4 sm:p-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-white/80">Tình trạng máy chủ</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-white/80">
+              Tình trạng máy chủ
+            </p>
             <h3 className="text-lg sm:text-xl font-bold mt-2">Live sync dữ liệu OK</h3>
             <p className="text-sm text-white/80 mt-1">Realtime notifications & chat sẵn sàng.</p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -84,75 +98,75 @@ export default function HomePage() {
 
       <section className="p-content space-y-4 pb-6">
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-        <StatCard
-          title="Tổng doanh thu"
-          value="₫125M"
-          icon={LuDollarSign}
-          trend={{ value: 12.5, isPositive: true }}
-          color="green"
-        />
-        <StatCard
-          title="Đơn hàng"
-          value="1,234"
-          icon={LuShoppingCart}
-          trend={{ value: 8.3, isPositive: true }}
-          color="blue"
-        />
-        <StatCard
-          title="Người dùng"
-          value="8,456"
-          icon={LuUsers}
-          trend={{ value: 3.2, isPositive: false }}
-          color="purple"
-        />
-        <StatCard
-          title="Chuyển đổi"
-          value="3.24%"
-          icon={LuTrendingUp}
-          trend={{ value: 1.5, isPositive: true }}
-          color="orange"
-        />
-        <StatCard
-          title="Lượt xem"
-          value="45.2K"
-          icon={LuEye}
-          trend={{ value: 7.8, isPositive: true }}
-          color="indigo"
-        />
-        <StatCard
-          title="Hoạt động"
-          value="892"
-          icon={LuActivity}
-          trend={{ value: 2.4, isPositive: true }}
-          color="red"
-        />
-      </div>
+          <StatCard
+            title="Tổng doanh thu"
+            value="₫125M"
+            icon={LuDollarSign}
+            trend={{ value: 12.5, isPositive: true }}
+            color="green"
+          />
+          <StatCard
+            title="Đơn hàng"
+            value="1,234"
+            icon={LuShoppingCart}
+            trend={{ value: 8.3, isPositive: true }}
+            color="blue"
+          />
+          <StatCard
+            title="Người dùng"
+            value="8,456"
+            icon={LuUsers}
+            trend={{ value: 3.2, isPositive: false }}
+            color="purple"
+          />
+          <StatCard
+            title="Chuyển đổi"
+            value="3.24%"
+            icon={LuTrendingUp}
+            trend={{ value: 1.5, isPositive: true }}
+            color="orange"
+          />
+          <StatCard
+            title="Lượt xem"
+            value="45.2K"
+            icon={LuEye}
+            trend={{ value: 7.8, isPositive: true }}
+            color="indigo"
+          />
+          <StatCard
+            title="Hoạt động"
+            value="892"
+            icon={LuActivity}
+            trend={{ value: 2.4, isPositive: true }}
+            color="red"
+          />
+        </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        <LineChart />
-        <BarChart />
-      </div>
+          <LineChart />
+          <BarChart />
+        </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        <AreaChart />
-        <MixedChart />
-      </div>
+          <AreaChart />
+          <MixedChart />
+        </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-3">
-        <PieChart />
-        <DoughnutChart />
-        <RadarChart />
-      </div>
+          <PieChart />
+          <DoughnutChart />
+          <RadarChart />
+        </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        <PolarAreaChart />
-        <div className="bg-gradient-to-br from-white to-slate-50/30 rounded-lg border border-slate-100 shadow-sm p-6 h-[400px] flex items-center justify-center">
-          <div className="text-center">
-            <h3 className="text-xl font-bold text-gray-700 mb-2">Thêm Charts Tùy Chỉnh</h3>
-            <p className="text-gray-500">Bạn có thể thêm nhiều loại biểu đồ khác ở đây</p>
+          <PolarAreaChart />
+          <div className="bg-gradient-to-br from-white to-slate-50/30 rounded-lg border border-slate-100 shadow-sm p-6 h-[400px] flex items-center justify-center">
+            <div className="text-center">
+              <h3 className="text-xl font-bold text-gray-700 mb-2">Thêm Charts Tùy Chỉnh</h3>
+              <p className="text-gray-500">Bạn có thể thêm nhiều loại biểu đồ khác ở đây</p>
+            </div>
           </div>
         </div>
-      </div>
       </section>
     </div>
   )

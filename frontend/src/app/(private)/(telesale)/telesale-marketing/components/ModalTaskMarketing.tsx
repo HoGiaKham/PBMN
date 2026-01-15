@@ -51,10 +51,8 @@ export default function ModalTaskMarketing({
   const [submitting, setSubmitting] = useState(false)
 
   // Query channels và flow_data của user hiện tại
-  const {
-    data: channelsAndFlowData,
-    isLoading: isLoadingChannelsAndFlowData,
-  } = useUserChannelsAndFlowDataQuery()
+  const { data: channelsAndFlowData, isLoading: isLoadingChannelsAndFlowData } =
+    useUserChannelsAndFlowDataQuery()
 
   // Danh sách source type options
   const sourceTypeOptions = useMemo(
@@ -298,7 +296,9 @@ export default function ModalTaskMarketing({
                           ? "Không có Trang"
                           : "Chọn Trang"
                     }
-                    disabled={submitting || isLoadingChannelsAndFlowData || availableChannels.length === 0}
+                    disabled={
+                      submitting || isLoadingChannelsAndFlowData || availableChannels.length === 0
+                    }
                     buttonClassName="w-full"
                     contentMaxHeight="200px"
                   />
@@ -374,4 +374,3 @@ export default function ModalTaskMarketing({
     </Modal>
   )
 }
-

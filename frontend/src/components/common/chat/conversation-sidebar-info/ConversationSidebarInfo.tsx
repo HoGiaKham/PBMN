@@ -180,12 +180,12 @@ export default function ConversationSidebarInfo({
           })),
           address: order.shippingAddress
             ? {
-              address: order.shippingAddress.address,
-              city: order.shippingAddress.city,
-              state: order.shippingAddress.state,
-              postal_code: order.shippingAddress.postalCode,
-              country: order.shippingAddress.country,
-            }
+                address: order.shippingAddress.address,
+                city: order.shippingAddress.city,
+                state: order.shippingAddress.state,
+                postal_code: order.shippingAddress.postalCode,
+                country: order.shippingAddress.country,
+              }
             : undefined,
         })
       } catch (error) {

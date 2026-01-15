@@ -18,7 +18,10 @@ export const parseGHTKAddress = (address: string): { provinceId: string; distric
   }
 
   // Split bằng dấu phẩy và trim
-  const parts = address.split(",").map((part) => part.trim()).filter(Boolean)
+  const parts = address
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean)
 
   if (parts.length < 2) {
     return { provinceId: "", districtId: "" }
@@ -56,7 +59,6 @@ const GHTKConfigSection = memo(({ selectedConfig, disabled = false }: GHTKConfig
   const { shops: pickAddresses } = useProviderConfig(selectedConfig)
 
   const shopId = watch("providerConfig.shopId")
-
 
   useEffect(() => {
     const selected = pickAddresses.find((inv) => inv.id === shopId)

@@ -32,7 +32,6 @@ export const ShippingConfigSelector = memo(
     hasAddressSelected = false,
     disabled = false,
   }: ShippingConfigSelectorProps) => {
-
     if (isLoading) {
       return (
         <div className="space-y-2">

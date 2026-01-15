@@ -34,9 +34,9 @@ export interface GetIntegrationConfigsParams {
 }
 
 export interface AccountingTemplate {
-  id: string;
-  name: string;
-  metadata: Record<string, any>;
+  id: string
+  name: string
+  metadata: Record<string, any>
 }
 
 export interface ProviderConfigGateway {

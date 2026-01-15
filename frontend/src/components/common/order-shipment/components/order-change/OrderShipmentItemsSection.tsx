@@ -185,8 +185,9 @@ const OrderShipmentItemsSection = memo(() => {
                           type="text"
                           value={item.title || ""}
                           onChange={(e) => setValue(`items.${index}.title`, e.target.value)}
-                          className={`w-full min-w-[300px] text-xs font-medium text-slate-900 rounded border px-1.5 py-2 outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.title ? "border-red-500" : "border-line"
-                            }`}
+                          className={`w-full min-w-[300px] text-xs font-medium text-slate-900 rounded border px-1.5 py-2 outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                            errors.items?.[index]?.title ? "border-red-500" : "border-line"
+                          }`}
                           placeholder="Tên sản phẩm"
                         />
                         {/* {item.orderItemId && (
@@ -207,8 +208,9 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 0),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.price ? "border-red-500" : "border-line"
-                            }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                            errors.items?.[index]?.price ? "border-red-500" : "border-line"
+                          }`}
                           placeholder="0"
                         />
                       </td>
@@ -226,8 +228,9 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 1),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.quantity ? "border-red-500" : "border-line"
-                            }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                            errors.items?.[index]?.quantity ? "border-red-500" : "border-line"
+                          }`}
                         />
                       </td>
 
@@ -244,8 +247,9 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 100),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.weight ? "border-red-500" : "border-line"
-                            }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                            errors.items?.[index]?.weight ? "border-red-500" : "border-line"
+                          }`}
                           placeholder="100"
                         />
                       </td>
@@ -263,8 +267,9 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 10),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.length ? "border-red-500" : "border-line"
-                            }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                            errors.items?.[index]?.length ? "border-red-500" : "border-line"
+                          }`}
                           placeholder="10"
                         />
                       </td>
@@ -282,8 +287,9 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 10),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.width ? "border-red-500" : "border-line"
-                            }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                            errors.items?.[index]?.width ? "border-red-500" : "border-line"
+                          }`}
                           placeholder="10"
                         />
                       </td>
@@ -301,8 +307,9 @@ const OrderShipmentItemsSection = memo(() => {
                               Math.floor(Number(e.target.value) || 10),
                             )
                           }
-                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${errors.items?.[index]?.height ? "border-red-500" : "border-line"
-                            }`}
+                          className={`w-full text-right rounded border px-1.5 py-2 text-xs outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 ${
+                            errors.items?.[index]?.height ? "border-red-500" : "border-line"
+                          }`}
                           placeholder="10"
                         />
                       </td>

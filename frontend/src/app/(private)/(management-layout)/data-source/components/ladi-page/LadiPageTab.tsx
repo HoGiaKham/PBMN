@@ -9,16 +9,34 @@ import DataSourceItem from "../telesales-flow-data/DataSourceItem"
 import DataSourceCreateModal from "../telesales-flow-data/DataSourceCreateModal"
 import { LuPlus, LuRefreshCw } from "react-icons/lu"
 import { showToast } from "@/components/common/ToastMessage"
-import { createTelesalesFlowData, deleteTelesalesFlowData, updateTelesalesFlowData, updateApproveStatusTelesalesFlowData } from "@/features/telesales-flow-data"
+import {
+  createTelesalesFlowData,
+  deleteTelesalesFlowData,
+  updateTelesalesFlowData,
+  updateApproveStatusTelesalesFlowData,
+} from "@/features/telesales-flow-data"
 import { TelesalesFlowDataType, ApproveStatus } from "@/features/telesales-flow-data"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type { CreateTelesalesFlowDataDto, UpdateTelesalesFlowDataDto, TelesalesFlowData } from "@/features/telesales-flow-data"
+import type {
+  CreateTelesalesFlowDataDto,
+  UpdateTelesalesFlowDataDto,
+  TelesalesFlowData,
+} from "@/features/telesales-flow-data"
 import type { PaginatedResult } from "@/lib/shared/types"
 
 export default function LadiPageTab() {
   const [searchQuery, setSearchQuery] = useState("")
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-  const [editingData, setEditingData] = useState<{ id: string; flowId?: string; name?: string; metadata?: Record<string, any>; isActive: boolean; approveStatus: string; approveDate?: string | null; type?: string } | null>(null)
+  const [editingData, setEditingData] = useState<{
+    id: string
+    flowId?: string
+    name?: string
+    metadata?: Record<string, any>
+    isActive: boolean
+    approveStatus: string
+    approveDate?: string | null
+    type?: string
+  } | null>(null)
   const queryClient = useQueryClient()
 
   const { data, isFetching, refetch } = useTelesalesFlowDataQuery({
@@ -39,14 +57,17 @@ export default function LadiPageTab() {
       return (
         item.name?.toLowerCase().includes(query) ||
         item.metadata?.link?.toLowerCase().includes(query) ||
-        JSON.stringify(item.metadata || {}).toLowerCase().includes(query)
+        JSON.stringify(item.metadata || {})
+          .toLowerCase()
+          .includes(query)
       )
     })
   }, [data, searchQuery])
 
   // Create mutation
   const createMutation = useMutation({
-    mutationFn: (dto: CreateTelesalesFlowDataDto) => createTelesalesFlowData({ ...dto, type: TelesalesFlowDataType.LADI_PAGE }),
+    mutationFn: (dto: CreateTelesalesFlowDataDto) =>
+      createTelesalesFlowData({ ...dto, type: TelesalesFlowDataType.LADI_PAGE }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["telesales-flow-data"] })
       setIsCreateModalOpen(false)
@@ -67,7 +88,8 @@ export default function LadiPageTab() {
 
   // Update mutation
   const updateMutation = useMutation({
-    mutationFn: ({ id, dto }: { id: string; dto: UpdateTelesalesFlowDataDto }) => updateTelesalesFlowData(id, dto),
+    mutationFn: ({ id, dto }: { id: string; dto: UpdateTelesalesFlowDataDto }) =>
+      updateTelesalesFlowData(id, dto),
     onSuccess: (updatedData, variables) => {
       // Cập nhật cache trực tiếp thay vì gọi lại API
       queryClient.setQueriesData<PaginatedResult<TelesalesFlowData>>(
@@ -77,10 +99,10 @@ export default function LadiPageTab() {
           return {
             ...oldData,
             data: oldData.data.map((item) =>
-              item.id === variables.id ? { ...item, ...variables.dto } : item
+              item.id === variables.id ? { ...item, ...variables.dto } : item,
             ),
           }
-        }
+        },
       )
       setEditingData(null)
       showToast({
@@ -120,8 +142,15 @@ export default function LadiPageTab() {
 
   // Update approve status mutation
   const updateApproveStatusMutation = useMutation({
-    mutationFn: ({ id, approveStatus, flowId }: { id: string; approveStatus: ApproveStatus; flowId?: string }) =>
-      updateApproveStatusTelesalesFlowData(id, approveStatus, flowId),
+    mutationFn: ({
+      id,
+      approveStatus,
+      flowId,
+    }: {
+      id: string
+      approveStatus: ApproveStatus
+      flowId?: string
+    }) => updateApproveStatusTelesalesFlowData(id, approveStatus, flowId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["telesales-flow-data"] })
       showToast({
@@ -182,9 +211,7 @@ export default function LadiPageTab() {
       <div className="flex items-end justify-between">
         <div>
           <h1 className="text-sm font-bold text-slate-800">Quản lý Ladi Page</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Quản lý các trang Ladi Page của bạn
-          </p>
+          <p className="text-xs text-slate-500 mt-1">Quản lý các trang Ladi Page của bạn</p>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -244,7 +271,11 @@ export default function LadiPageTab() {
           onClose={() => setIsCreateModalOpen(false)}
           onSubmit={handleCreate}
           isLoading={createMutation.isPending}
-          initialData={{ type: TelesalesFlowDataType.LADI_PAGE, isActive: true, approveStatus: ApproveStatus.PENDING }}
+          initialData={{
+            type: TelesalesFlowDataType.LADI_PAGE,
+            isActive: true,
+            approveStatus: ApproveStatus.PENDING,
+          }}
         />
       )}
 

@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-import { forwardRef, useEffect, useRef } from 'react'
+import { forwardRef, useEffect, useRef } from "react"
 
 export type NumberInputProps = {
   value?: number
@@ -28,7 +28,7 @@ const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
       <input
         ref={(node) => {
           innerRef.current = node
-          if (typeof ref === 'function') ref(node)
+          if (typeof ref === "function") ref(node)
           else if (ref) (ref as any).current = node
         }}
         type="number"
@@ -39,8 +39,8 @@ const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(
         }}
       />
     )
-  }
+  },
 )
 
-NumberInput.displayName = 'NumberInput'
+NumberInput.displayName = "NumberInput"
 export default NumberInput

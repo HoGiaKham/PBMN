@@ -18,7 +18,7 @@ import {
   getOrderStatistics,
   type GetOrderStatisticsParams,
   type Order,
-  type PrintShipmentLabelDto
+  type PrintShipmentLabelDto,
 } from "@/features/orders"
 import { updateTelesalesTaskByOrder } from "@/features/telesales/services/telesales-task.service"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
@@ -38,11 +38,14 @@ import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
 import React, { useCallback, useMemo, useState } from "react"
+import { LuLoader, LuPackage } from "react-icons/lu"
 import {
-  LuLoader,
-  LuPackage
-} from "react-icons/lu"
-import { TbClipboardCheck, TbFileInvoice, TbHistory, TbPrinter, TbTruckDelivery } from "react-icons/tb"
+  TbClipboardCheck,
+  TbFileInvoice,
+  TbHistory,
+  TbPrinter,
+  TbTruckDelivery,
+} from "react-icons/tb"
 import { LabelLinksPanel } from "./components/LabelLinksPanel"
 import OrderFilter from "./components/OrderFilter"
 import OrderHistoryModal from "./components/OrderHistoryModal"
@@ -73,7 +76,9 @@ export default function OrdersPage() {
   const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
 
   // Shipment filter: "all" | "has_shipment" | "no_shipment"
-  const [shipmentFilter, setShipmentFilter] = useState<"all" | "has_shipment" | "no_shipment">("all")
+  const [shipmentFilter, setShipmentFilter] = useState<"all" | "has_shipment" | "no_shipment">(
+    "all",
+  )
 
   // Provider filter
   const [providerFilter, setProviderFilter] = useState<ShippingProvider | "all">("all")
@@ -137,7 +142,20 @@ export default function OrdersPage() {
     if (fromDate) params.fromDate = formatDateForAPI(fromDate)
     if (toDate) params.toDate = formatDateForAPI(toDate)
     return params
-  }, [selectedStatus, customerSearch, orderSearch, shipmentSearch, shipmentFilter, providerFilter, printedFilter, invoiceFilter, fromDate, toDate, page, limit])
+  }, [
+    selectedStatus,
+    customerSearch,
+    orderSearch,
+    shipmentSearch,
+    shipmentFilter,
+    providerFilter,
+    printedFilter,
+    invoiceFilter,
+    fromDate,
+    toDate,
+    page,
+    limit,
+  ])
 
   // Build query params for statistics (same filters but no pagination/status)
   const statisticsParams: GetOrderStatisticsParams = useMemo(() => {
@@ -181,7 +199,9 @@ export default function OrdersPage() {
 
   const handleUpdateTelesalesByOrder = useCallback(
     async (order: Order) => {
-      if (!confirm(`Bạn có chắc chắn muốn cập nhật tác nghiệp cho đơn hàng #${order.orderNumber}?`)) {
+      if (
+        !confirm(`Bạn có chắc chắn muốn cập nhật tác nghiệp cho đơn hàng #${order.orderNumber}?`)
+      ) {
         return
       }
 
@@ -413,10 +433,10 @@ export default function OrdersPage() {
       const { successOrders, failedOrders } = result.data ?? {}
 
       if (successOrders && successOrders.length > 0) {
-        setSelectedOrders(prev => {
+        setSelectedOrders((prev) => {
           const next = new Set(prev)
 
-          successOrders.forEach(o => {
+          successOrders.forEach((o) => {
             next.delete(o.id)
           })
 
@@ -433,9 +453,7 @@ export default function OrdersPage() {
         showToast({
           status: "failed",
           title: `${failedOrders.length} đơn hàng xuất hóa đơn thất bại`,
-          content: failedOrders
-            .map(o => `• ${o.id}: ${o.message}`)
-            .join("\n"),
+          content: failedOrders.map((o) => `• ${o.id}: ${o.message}`).join("\n"),
         })
       }
     } catch (error: any) {
@@ -477,23 +495,25 @@ export default function OrdersPage() {
     })
   }, [data?.data, selectedOrders])
 
-  const [file, setFile] = useState<File | null>(null);
+  const [file, setFile] = useState<File | null>(null)
 
   const handleUpload = async () => {
-    if (!file) return;
+    if (!file) return
 
-    const formData = new FormData();
-    formData.append('file', file);
+    const formData = new FormData()
+    formData.append("file", file)
 
-    const blob = await httpUploadRequest('/orders/excel-report-order', formData, { responseType: 'blob' })
+    const blob = await httpUploadRequest("/orders/excel-report-order", formData, {
+      responseType: "blob",
+    })
 
-    const url = window.URL.createObjectURL(blob);
+    const url = window.URL.createObjectURL(blob)
 
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'result.xlsx';
-    a.click();
-  };
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "result.xlsx"
+    a.click()
+  }
 
   return (
     <section className="pb-20">
@@ -725,12 +745,13 @@ const OrderTable = React.memo(function OrderTable({
     return `bg-${color}-50 text-${color}-700 ring-1 ring-${color}-200`
   }
 
-
   const columns: DataColumn<Order>[] = useMemo(
     () => [
       {
         key: "select",
-        label: <DefaultCheckbox checked={allSelected} onChange={onToggleSelectAll} title="Chọn tất cả" />,
+        label: (
+          <DefaultCheckbox checked={allSelected} onChange={onToggleSelectAll} title="Chọn tất cả" />
+        ),
         className: "w-[50px] min-w-[50px] max-w-[50px] text-center",
         render: (_: any, row: Order) => (
           <div className="flex items-center justify-center">
@@ -748,7 +769,6 @@ const OrderTable = React.memo(function OrderTable({
         className: "text-center w-[120px] min-w-[120px] max-w-[120px]",
         render: (_: any, row) => (
           <div className="w-full justify-center flex items-center gap-1">
-
             <SingleIconButton
               tabIndex={-1}
               onClick={() => onViewHistory(row)}
@@ -830,7 +850,8 @@ const OrderTable = React.memo(function OrderTable({
         label: "Trạng thái đơn hàng",
         className: "w-[140px] min-w-[140px] max-w-[140px]",
         render: (_: any, row: Order) => {
-          const statusConfig = ORDER_STATUS_CONFIG[row.orderStatus as keyof typeof ORDER_STATUS_CONFIG];
+          const statusConfig =
+            ORDER_STATUS_CONFIG[row.orderStatus as keyof typeof ORDER_STATUS_CONFIG]
 
           return (
             <Badge colorClasses={getBadgeClasses(statusConfig.badgeColor)}>
@@ -851,7 +872,7 @@ const OrderTable = React.memo(function OrderTable({
             <div className="flex justify-between gap-3 items-center">
               <div className="">
                 <div className="text-[0.725rem] font-semibold tracking-normal truncate leading-6">
-                  {shipment?.trackingNumber || '-'}
+                  {shipment?.trackingNumber || "-"}
                 </div>
               </div>
               {shipment && (
@@ -887,9 +908,7 @@ const OrderTable = React.memo(function OrderTable({
           }
 
           return (
-            <Badge colorClasses={getBadgeClasses(statusConfig.bgColor)}>
-              {statusConfig.label}
-            </Badge>
+            <Badge colorClasses={getBadgeClasses(statusConfig.bgColor)}>{statusConfig.label}</Badge>
           )
         },
       },
@@ -977,7 +996,17 @@ const OrderTable = React.memo(function OrderTable({
         ),
       },
     ],
-    [onDelete, onShip, onViewHistory, onUpdateTelesales, onUpdateShipping, selectedOrders, onToggleSelect, allSelected, onToggleSelectAll],
+    [
+      onDelete,
+      onShip,
+      onViewHistory,
+      onUpdateTelesales,
+      onUpdateShipping,
+      selectedOrders,
+      onToggleSelect,
+      allSelected,
+      onToggleSelectAll,
+    ],
   )
 
   // Function để style row: background vàng nhẹ nếu đơn urgent và confirmed
@@ -1000,7 +1029,7 @@ const OrderTable = React.memo(function OrderTable({
       setLimit={setLimit}
       size="compact"
       getRowClassName={getRowClassName}
-      containerClassName={'2xl:!max-h-[60vh] 3xl:!max-h-[60vh] max-h-[50vh]'}
+      containerClassName={"2xl:!max-h-[60vh] 3xl:!max-h-[60vh] max-h-[50vh]"}
     />
   )
 })

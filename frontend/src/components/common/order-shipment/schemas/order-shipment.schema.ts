@@ -24,7 +24,9 @@ export const shipmentItemSchema = z.object({
  */
 export const orderShipmentSchema = z.object({
   // Shipping Provider - để xác định có cần configId hay không
-  shippingProvider: z.enum(Object.values(ShippingProvider) as [ShippingProvider, ...ShippingProvider[]]).optional(),
+  shippingProvider: z
+    .enum(Object.values(ShippingProvider) as [ShippingProvider, ...ShippingProvider[]])
+    .optional(),
 
   // Shipping Config
   // Nếu là INTERNAL thì không cần configId, còn lại thì bắt buộc
@@ -32,8 +34,7 @@ export const orderShipmentSchema = z.object({
 
   // COD amounts - top level fields
   codAmount: z.coerce.number().min(0, "Số tiền COD phải lớn hơn hoặc bằng 0").default(0),
-  codFailedAmount: z
-    .coerce
+  codFailedAmount: z.coerce
     .number()
     .min(0, "Số tiền COD thất bại phải lớn hơn hoặc bằng 0")
     .default(50000),

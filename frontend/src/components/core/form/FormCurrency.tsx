@@ -1,13 +1,9 @@
-import { CurrencyInput } from '../ui'
-import { FormField } from './FormField'
+import { CurrencyInput } from "../ui"
+import { FormField } from "./FormField"
 
-type Props =
-  Omit<
-    React.ComponentProps<typeof CurrencyInput>,
-    'value' | 'onChange' | 'onBlur'
-  > & {
-    name: string
-  }
+type Props = Omit<React.ComponentProps<typeof CurrencyInput>, "value" | "onChange" | "onBlur"> & {
+  name: string
+}
 
 export function FormCurrency({ name, ...props }: Props) {
   return (

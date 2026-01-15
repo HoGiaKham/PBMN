@@ -23,7 +23,7 @@ import {
   LuEye,
   LuTrash2,
   LuPackage as Package,
-  LuRotateCcw as RotateCcw
+  LuRotateCcw as RotateCcw,
 } from "react-icons/lu"
 
 export default function ProductsPage() {
@@ -127,7 +127,6 @@ export default function ProductsPage() {
         categories={categories}
       /> */}
 
-
       <div className="p-content">
         {/* Bộ lọc nhanh */}
         <div className="mb-3 flex gap-3 items-center flex-wrap">
@@ -230,7 +229,8 @@ const ProductTable = React.memo(function ProductTable({
               onClick={() => onView(row)}
               className="text-left text-blue-800 hover:text-blue-900 hover:underline truncate max-w-full"
             >
-              <span className="italic font-semibold text-red-800">{row.code || 'N/A'}</span> - {row.name}
+              <span className="italic font-semibold text-red-800">{row.code || "N/A"}</span> -{" "}
+              {row.name}
             </button>
           </div>
         ),
@@ -252,9 +252,7 @@ const ProductTable = React.memo(function ProductTable({
         label: "Giá",
         className: "w-[150px] min-w-[150px] max-w-[150px] text-right",
         render: (_: any, row: Product) => (
-          <div className="font-medium text-right">
-            {formatViCurrency(row.price)}
-          </div>
+          <div className="font-medium text-right">{formatViCurrency(row.price)}</div>
         ),
       },
       {

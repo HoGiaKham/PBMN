@@ -9,9 +9,19 @@ import DataSourceItem from "./DataSourceItem"
 import DataSourceCreateModal from "./DataSourceCreateModal"
 import { LuPlus, LuRefreshCw } from "react-icons/lu"
 import { showToast } from "@/components/common/ToastMessage"
-import { createTelesalesFlowData, deleteTelesalesFlowData, updateTelesalesFlowData, updateApproveStatusTelesalesFlowData, ApproveStatus } from "@/features/telesales-flow-data"
+import {
+  createTelesalesFlowData,
+  deleteTelesalesFlowData,
+  updateTelesalesFlowData,
+  updateApproveStatusTelesalesFlowData,
+  ApproveStatus,
+} from "@/features/telesales-flow-data"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import type { CreateTelesalesFlowDataDto, UpdateTelesalesFlowDataDto, TelesalesFlowData } from "@/features/telesales-flow-data"
+import type {
+  CreateTelesalesFlowDataDto,
+  UpdateTelesalesFlowDataDto,
+  TelesalesFlowData,
+} from "@/features/telesales-flow-data"
 import { TelesalesFlowDataType } from "@/features/telesales-flow-data"
 import type { PaginatedResult } from "@/lib/shared/types"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
@@ -21,7 +31,16 @@ export default function TelesalesFlowDataTab() {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedFlowId, setSelectedFlowId] = useState<string | undefined>(undefined)
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
-  const [editingData, setEditingData] = useState<{ id: string; flowId?: string; name?: string; metadata?: Record<string, any>; isActive: boolean; approveStatus: string; approveDate?: string | null; type?: string } | null>(null)
+  const [editingData, setEditingData] = useState<{
+    id: string
+    flowId?: string
+    name?: string
+    metadata?: Record<string, any>
+    isActive: boolean
+    approveStatus: string
+    approveDate?: string | null
+    type?: string
+  } | null>(null)
   const queryClient = useQueryClient()
 
   const { data: flows } = useTelesalesFlowAssignmentsQuery()
@@ -41,9 +60,12 @@ export default function TelesalesFlowDataTab() {
 
     const query = searchQuery.toLowerCase()
     return data.data.filter((item) => {
-      const matchesSearch = !searchQuery.trim() || 
+      const matchesSearch =
+        !searchQuery.trim() ||
         item.name?.toLowerCase().includes(query) ||
-        JSON.stringify(item.metadata || {}).toLowerCase().includes(query)
+        JSON.stringify(item.metadata || {})
+          .toLowerCase()
+          .includes(query)
       const matchesFlow = !selectedFlowId || item.flowId === selectedFlowId
       return matchesSearch && matchesFlow
     })
@@ -52,7 +74,7 @@ export default function TelesalesFlowDataTab() {
   // Group data theo type
   const groupedData = useMemo(() => {
     const groups: Record<string, TelesalesFlowData[]> = {}
-    
+
     filteredData.forEach((item) => {
       const type = item.type || "unknown"
       if (!groups[type]) {
@@ -99,7 +121,8 @@ export default function TelesalesFlowDataTab() {
 
   // Update mutation
   const updateMutation = useMutation({
-    mutationFn: ({ id, dto }: { id: string; dto: UpdateTelesalesFlowDataDto }) => updateTelesalesFlowData(id, dto),
+    mutationFn: ({ id, dto }: { id: string; dto: UpdateTelesalesFlowDataDto }) =>
+      updateTelesalesFlowData(id, dto),
     onSuccess: (updatedData, variables) => {
       // Cập nhật cache trực tiếp thay vì gọi lại API
       queryClient.setQueriesData<PaginatedResult<TelesalesFlowData>>(
@@ -109,10 +132,10 @@ export default function TelesalesFlowDataTab() {
           return {
             ...oldData,
             data: oldData.data.map((item) =>
-              item.id === variables.id ? { ...item, ...variables.dto } : item
+              item.id === variables.id ? { ...item, ...variables.dto } : item,
             ),
           }
-        }
+        },
       )
       setEditingData(null)
       showToast({
@@ -132,7 +155,7 @@ export default function TelesalesFlowDataTab() {
 
   // Update flow mutation (chỉ cập nhật flowId)
   const updateFlowMutation = useMutation({
-    mutationFn: ({ id, flowId }: { id: string; flowId: string | undefined }) => 
+    mutationFn: ({ id, flowId }: { id: string; flowId: string | undefined }) =>
       updateTelesalesFlowData(id, { flowId }),
     onSuccess: (updatedData, variables) => {
       // Cập nhật cache trực tiếp thay vì gọi lại API
@@ -143,10 +166,10 @@ export default function TelesalesFlowDataTab() {
           return {
             ...oldData,
             data: oldData.data.map((item) =>
-              item.id === variables.id ? { ...item, flowId: variables.flowId } : item
+              item.id === variables.id ? { ...item, flowId: variables.flowId } : item,
             ),
           }
-        }
+        },
       )
     },
     onError: (error: any) => {
@@ -180,8 +203,15 @@ export default function TelesalesFlowDataTab() {
 
   // Update approve status mutation
   const updateApproveStatusMutation = useMutation({
-    mutationFn: ({ id, approveStatus, flowId }: { id: string; approveStatus: ApproveStatus; flowId?: string }) =>
-      updateApproveStatusTelesalesFlowData(id, approveStatus, flowId),
+    mutationFn: ({
+      id,
+      approveStatus,
+      flowId,
+    }: {
+      id: string
+      approveStatus: ApproveStatus
+      flowId?: string
+    }) => updateApproveStatusTelesalesFlowData(id, approveStatus, flowId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["telesales-flow-data"] })
       showToast({
@@ -242,10 +272,7 @@ export default function TelesalesFlowDataTab() {
 
   const flowOptions = useMemo(() => {
     if (!flows) return []
-    return [
-      { id: "", name: "-- Tất cả Flow --" },
-      ...flows,
-    ]
+    return [{ id: "", name: "-- Tất cả Flow --" }, ...flows]
   }, [flows])
 
   return (
@@ -254,9 +281,7 @@ export default function TelesalesFlowDataTab() {
       <div className="flex items-end justify-between">
         <div>
           <h1 className="text-sm font-bold text-slate-800">Quản lý nguồn dữ liệu</h1>
-          <p className="text-xs text-slate-500 mt-1">
-            Quản lý các nguồn dữ liệu telesales của bạn
-          </p>
+          <p className="text-xs text-slate-500 mt-1">Quản lý các nguồn dữ liệu telesales của bạn</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="min-w-[200px]">
@@ -307,33 +332,31 @@ export default function TelesalesFlowDataTab() {
             onChange={(value) => setSearchQuery(value)}
           />
         </div>
-        {Object.keys(groupedData).length > 0 ? (
-          Object.entries(groupedData).map(([type, items]) => (
-            <div key={type} className="mb-6 last:mb-0">
-              <h3 className="text-sm font-semibold text-slate-700 mb-3 px-1">
-                {getTypeLabel(type)} ({items.length})
-              </h3>
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
-                {items.map((item) => (
-                  <DataSourceItem
-                    key={item.id}
-                    data={item}
-                    onEdit={handleEdit}
-                    onDelete={handleDelete}
-                    onRequestApproval={handleRequestApproval}
-                    onUpdateFlow={handleUpdateFlow}
-                  />
-                ))}
+        {Object.keys(groupedData).length > 0
+          ? Object.entries(groupedData).map(([type, items]) => (
+              <div key={type} className="mb-6 last:mb-0">
+                <h3 className="text-sm font-semibold text-slate-700 mb-3 px-1">
+                  {getTypeLabel(type)} ({items.length})
+                </h3>
+                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3">
+                  {items.map((item) => (
+                    <DataSourceItem
+                      key={item.id}
+                      data={item}
+                      onEdit={handleEdit}
+                      onDelete={handleDelete}
+                      onRequestApproval={handleRequestApproval}
+                      onUpdateFlow={handleUpdateFlow}
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          ))
-        ) : (
-          !visibleLoading && (
-            <div className="text-center py-12 text-gray-500">
-              Chưa có nguồn dữ liệu nào. Hãy thêm nguồn dữ liệu mới để bắt đầu.
-            </div>
-          )
-        )}
+            ))
+          : !visibleLoading && (
+              <div className="text-center py-12 text-gray-500">
+                Chưa có nguồn dữ liệu nào. Hãy thêm nguồn dữ liệu mới để bắt đầu.
+              </div>
+            )}
       </div>
 
       {/* Create Modal */}
@@ -360,5 +383,3 @@ export default function TelesalesFlowDataTab() {
     </div>
   )
 }
-
-

@@ -8,7 +8,11 @@ import {
   updateOrderStatus,
   updateShipmentStatus,
 } from "@/features/orders"
-import { SHIPMENT_STATUS_CONFIG, ShipmentStatus, ShippingProvider } from "@/lib/shared/enums/order.enums"
+import {
+  SHIPMENT_STATUS_CONFIG,
+  ShipmentStatus,
+  ShippingProvider,
+} from "@/lib/shared/enums/order.enums"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { showToast } from "@/components/common/ToastMessage"
@@ -283,10 +287,8 @@ export const OrderShipmentHeader = memo(
             </button>
 
             {/* Send Shipment Button */}
-            {
-              shipmentPermissions.canSendShipment
-              && shipment?.shippingProvider !== ShippingProvider.INTERNAL
-              && (
+            {shipmentPermissions.canSendShipment &&
+              shipment?.shippingProvider !== ShippingProvider.INTERNAL && (
                 <button
                   type="button"
                   className="px-3 py-1.5 text-xs font-semibold bg-primary text-white rounded hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
@@ -299,10 +301,8 @@ export const OrderShipmentHeader = memo(
               )}
 
             {/* Cancel Shipment Button */}
-            {
-              shipmentPermissions.canCancelShipment
-              && shipment?.shippingProvider !== ShippingProvider.INTERNAL
-              && (
+            {shipmentPermissions.canCancelShipment &&
+              shipment?.shippingProvider !== ShippingProvider.INTERNAL && (
                 <button
                   type="button"
                   className="px-3 py-1.5 text-xs font-semibold bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition"

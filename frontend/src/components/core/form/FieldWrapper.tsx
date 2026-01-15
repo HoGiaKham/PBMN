@@ -1,4 +1,4 @@
-import { useFormContext } from 'react-hook-form'
+import { useFormContext } from "react-hook-form"
 
 type Props = {
   name: string
@@ -15,15 +15,11 @@ export function FieldWrapper({ name, label, children }: Props) {
 
   return (
     <div className="space-y-1">
-      {label && (
-        <label className="text-sm font-medium">{label}</label>
-      )}
+      {label && <label className="text-sm font-medium">{label}</label>}
 
       {children}
 
-      {error && (
-        <p className="text-xs text-red-500">{error}</p>
-      )}
+      {error && <p className="text-xs text-red-500">{error}</p>}
     </div>
   )
 }

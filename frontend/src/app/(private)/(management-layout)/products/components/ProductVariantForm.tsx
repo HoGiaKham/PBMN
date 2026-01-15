@@ -46,10 +46,7 @@ interface VariantRow {
   isDeleting?: boolean
 }
 
-export default function ProductVariantForm({
-  product,
-  attributes,
-}: ProductVariantFormProps) {
+export default function ProductVariantForm({ product, attributes }: ProductVariantFormProps) {
   const queryClient = useQueryClient()
   const [variantRows, setVariantRows] = useState<VariantRow[]>([])
   const [isSavingAll, setIsSavingAll] = useState(false)
@@ -255,53 +252,56 @@ export default function ProductVariantForm({
     ])
   }, [attributes, product.price, product.quantity, product.isActive])
 
-  const handleRemoveRow = useCallback(async (tempId: string) => {
-    const rowIndex = variantRows.findIndex((row) => row.tempId === tempId)
-    if (rowIndex === -1) return
+  const handleRemoveRow = useCallback(
+    async (tempId: string) => {
+      const rowIndex = variantRows.findIndex((row) => row.tempId === tempId)
+      if (rowIndex === -1) return
 
-    const row = variantRows[rowIndex]
+      const row = variantRows[rowIndex]
 
-    // Nếu chưa có id (row mới), chỉ xóa khỏi state
-    if (!row.id) {
-      setVariantRows((prev) => prev.filter((r) => r.tempId !== tempId))
-      return
-    }
+      // Nếu chưa có id (row mới), chỉ xóa khỏi state
+      if (!row.id) {
+        setVariantRows((prev) => prev.filter((r) => r.tempId !== tempId))
+        return
+      }
 
-    // Confirm xóa
-    if (!confirm(`Bạn có chắc chắn muốn xóa biến thể "${row.name || "này"}"?`)) {
-      return
-    }
+      // Confirm xóa
+      if (!confirm(`Bạn có chắc chắn muốn xóa biến thể "${row.name || "này"}"?`)) {
+        return
+      }
 
-    // Set isDeleting
-    setVariantRows((prev) => {
-      const next = [...prev]
-      next[rowIndex].isDeleting = true
-      return next
-    })
-
-    try {
-      await deleteProductVariant(product.id, row.id)
-      showToast({
-        status: "success",
-        title: "Xóa thành công",
-      })
-      await refetchVariants()
-    } catch (error: any) {
-      showToast({
-        status: "failed",
-        title: "Xóa thất bại",
-        content: error?.message || "Vui lòng thử lại",
-      })
+      // Set isDeleting
       setVariantRows((prev) => {
         const next = [...prev]
-        const idx = next.findIndex((r) => r.tempId === tempId)
-        if (idx !== -1) {
-          next[idx].isDeleting = false
-        }
+        next[rowIndex].isDeleting = true
         return next
       })
-    }
-  }, [variantRows, product.id, refetchVariants])
+
+      try {
+        await deleteProductVariant(product.id, row.id)
+        showToast({
+          status: "success",
+          title: "Xóa thành công",
+        })
+        await refetchVariants()
+      } catch (error: any) {
+        showToast({
+          status: "failed",
+          title: "Xóa thất bại",
+          content: error?.message || "Vui lòng thử lại",
+        })
+        setVariantRows((prev) => {
+          const next = [...prev]
+          const idx = next.findIndex((r) => r.tempId === tempId)
+          if (idx !== -1) {
+            next[idx].isDeleting = false
+          }
+          return next
+        })
+      }
+    },
+    [variantRows, product.id, refetchVariants],
+  )
 
   const handleAttributeChange = useCallback(
     (tempId: string, attributeId: string, valueId: string | null) => {
@@ -329,25 +329,15 @@ export default function ProductVariantForm({
   )
 
   const handleNameChange = useCallback((tempId: string, name: string | null) => {
-    setVariantRows((prev) =>
-      prev.map((row) =>
-        row.tempId === tempId ? { ...row, name } : row,
-      ),
-    )
+    setVariantRows((prev) => prev.map((row) => (row.tempId === tempId ? { ...row, name } : row)))
   }, [])
 
   const handleCodeChange = useCallback((tempId: string, code: string | null) => {
-    setVariantRows((prev) =>
-      prev.map((row) =>
-        row.tempId === tempId ? { ...row, code } : row,
-      ),
-    )
+    setVariantRows((prev) => prev.map((row) => (row.tempId === tempId ? { ...row, code } : row)))
   }, [])
 
   const handlePriceChange = useCallback((tempId: string, price: number | null) => {
-    setVariantRows((prev) =>
-      prev.map((row) => (row.tempId === tempId ? { ...row, price } : row)),
-    )
+    setVariantRows((prev) => prev.map((row) => (row.tempId === tempId ? { ...row, price } : row)))
   }, [])
 
   const handleTaxPercentChange = useCallback((tempId: string, taxPercent: number | null) => {
@@ -357,9 +347,7 @@ export default function ProductVariantForm({
   }, [])
 
   const handleStockChange = useCallback((tempId: string, stock: number | null) => {
-    setVariantRows((prev) =>
-      prev.map((row) => (row.tempId === tempId ? { ...row, stock } : row)),
-    )
+    setVariantRows((prev) => prev.map((row) => (row.tempId === tempId ? { ...row, stock } : row)))
   }, [])
 
   const handleIsActiveChange = useCallback((tempId: string, isActive: boolean) => {
@@ -381,9 +369,7 @@ export default function ProductVariantForm({
   }, [])
 
   const handleWeightChange = useCallback((tempId: string, weight: number | null) => {
-    setVariantRows((prev) =>
-      prev.map((row) => (row.tempId === tempId ? { ...row, weight } : row)),
-    )
+    setVariantRows((prev) => prev.map((row) => (row.tempId === tempId ? { ...row, weight } : row)))
   }, [])
 
   // Save single row
@@ -424,9 +410,12 @@ export default function ProductVariantForm({
           // Update existing variant
           // Parse price và stock thành number
           const parsedPrice = typeof row.price === "string" ? parseFloat(row.price) : row.price
-          const parsedStock = row.stock !== undefined && row.stock !== null
-            ? (typeof row.stock === "string" ? parseInt(row.stock, 10) : row.stock)
-            : (row.stock ?? 0)
+          const parsedStock =
+            row.stock !== undefined && row.stock !== null
+              ? typeof row.stock === "string"
+                ? parseInt(row.stock, 10)
+                : row.stock
+              : (row.stock ?? 0)
 
           await updateProductVariant(product.id, row.id, {
             code: row.code,
@@ -453,17 +442,18 @@ export default function ProductVariantForm({
               code: attr.code,
               name: attr.name,
               sortOrder: attr.sortOrder ?? index,
-              values: value
-                ? [{ value: value.value, sortOrder: value.sortOrder ?? 0 }]
-                : [],
+              values: value ? [{ value: value.value, sortOrder: value.sortOrder ?? 0 }] : [],
             }
           })
 
           // Parse price và stock thành number
           const parsedPrice = typeof row.price === "string" ? parseFloat(row.price) : row.price
-          const parsedStock = row.stock !== undefined && row.stock !== null
-            ? (typeof row.stock === "string" ? parseInt(row.stock, 10) : row.stock)
-            : (row.stock ?? 0)
+          const parsedStock =
+            row.stock !== undefined && row.stock !== null
+              ? typeof row.stock === "string"
+                ? parseInt(row.stock, 10)
+                : row.stock
+              : (row.stock ?? 0)
 
           const createdVariants = await createProductVariants(product.id, {
             attributes: attributesForApi,
@@ -487,7 +477,10 @@ export default function ProductVariantForm({
 
             // Tìm variant có attributeValueIds khớp
             const matchedVariant = createdVariants.find((variant) => {
-              if (!variant.attributeValueIds || variant.attributeValueIds.length !== rowValueIds.length) {
+              if (
+                !variant.attributeValueIds ||
+                variant.attributeValueIds.length !== rowValueIds.length
+              ) {
                 return false
               }
               const variantValueIds = [...variant.attributeValueIds].sort()
@@ -584,9 +577,12 @@ export default function ProductVariantForm({
             // Update existing variant
             // Parse price và stock thành number
             const parsedPrice = typeof row.price === "string" ? parseFloat(row.price) : row.price
-            const parsedStock = row.stock !== undefined && row.stock !== null
-              ? (typeof row.stock === "string" ? parseInt(row.stock, 10) : row.stock)
-              : (row.stock ?? 0)
+            const parsedStock =
+              row.stock !== undefined && row.stock !== null
+                ? typeof row.stock === "string"
+                  ? parseInt(row.stock, 10)
+                  : row.stock
+                : (row.stock ?? 0)
 
             await updateProductVariant(product.id, row.id, {
               name: row.name,
@@ -607,17 +603,18 @@ export default function ProductVariantForm({
                 code: attr.code,
                 name: attr.name,
                 sortOrder: attr.sortOrder ?? index,
-                values: value
-                  ? [{ value: value.value, sortOrder: value.sortOrder ?? 0 }]
-                  : [],
+                values: value ? [{ value: value.value, sortOrder: value.sortOrder ?? 0 }] : [],
               }
             })
 
             // Parse price và stock thành number
             const parsedPrice = typeof row.price === "string" ? parseFloat(row.price) : row.price
-            const parsedStock = row.stock !== undefined && row.stock !== null
-              ? (typeof row.stock === "string" ? parseInt(row.stock, 10) : row.stock)
-              : (row.stock ?? 0)
+            const parsedStock =
+              row.stock !== undefined && row.stock !== null
+                ? typeof row.stock === "string"
+                  ? parseInt(row.stock, 10)
+                  : row.stock
+                : (row.stock ?? 0)
 
             const createdVariants = await createProductVariants(product.id, {
               attributes: attributesForApi,
@@ -641,7 +638,10 @@ export default function ProductVariantForm({
 
               // Tìm variant có attributeValueIds khớp
               const matchedVariant = createdVariants.find((variant) => {
-                if (!variant.attributeValueIds || variant.attributeValueIds.length !== rowValueIds.length) {
+                if (
+                  !variant.attributeValueIds ||
+                  variant.attributeValueIds.length !== rowValueIds.length
+                ) {
                   return false
                 }
                 const variantValueIds = [...variant.attributeValueIds].sort()
@@ -725,9 +725,7 @@ export default function ProductVariantForm({
     <div className="space-y-4">
       <div className="bg-white rounded p-3 border border-line space-y-3">
         <div className="flex gap-2 items-center justify-between">
-          <h6 className="text-sm font-semibold text-slate-700">
-            Biến thể sản phẩm
-          </h6>
+          <h6 className="text-sm font-semibold text-slate-700">Biến thể sản phẩm</h6>
 
           <div className="flex gap-2">
             <Button variant="outline" onClick={generateCombinations} size="sm">
@@ -747,7 +745,6 @@ export default function ProductVariantForm({
               {isSavingAll ? "Đang lưu tất cả..." : "Lưu tất cả"}
             </Button>
           </div>
-
         </div>
 
         {/* Variants Table */}
@@ -858,7 +855,12 @@ export default function ProductVariantForm({
                         <input
                           type="number"
                           value={row.price ?? ""}
-                          onChange={(e) => handlePriceChange(row.tempId, e.target.value ? Number(e.target.value) : null)}
+                          onChange={(e) =>
+                            handlePriceChange(
+                              row.tempId,
+                              e.target.value ? Number(e.target.value) : null,
+                            )
+                          }
                           placeholder="0"
                           className="w-full px-1.5 py-2 text-sm border border-line rounded outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                           min="0"
@@ -880,7 +882,12 @@ export default function ProductVariantForm({
                         <input
                           type="number"
                           value={row.taxPercent ?? ""}
-                          onChange={(e) => handleTaxPercentChange(row.tempId, e.target.value ? Number(e.target.value) : null)}
+                          onChange={(e) =>
+                            handleTaxPercentChange(
+                              row.tempId,
+                              e.target.value ? Number(e.target.value) : null,
+                            )
+                          }
                           placeholder="0"
                           className="w-full px-1.5 py-2 text-sm border border-line rounded outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                           min="0"
@@ -903,7 +910,12 @@ export default function ProductVariantForm({
                         <input
                           type="number"
                           value={row.weight ?? ""}
-                          onChange={(e) => handleWeightChange(row.tempId, e.target.value ? Number(e.target.value) : null)}
+                          onChange={(e) =>
+                            handleWeightChange(
+                              row.tempId,
+                              e.target.value ? Number(e.target.value) : null,
+                            )
+                          }
                           placeholder="0"
                           className="w-full px-1.5 py-2 text-sm border border-line rounded outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                           min="0"
@@ -912,11 +924,16 @@ export default function ProductVariantForm({
                       </td>
 
                       {/* Stock */}
-                      <td className="px-1.5 py-2 border-r border-line" >
+                      <td className="px-1.5 py-2 border-r border-line">
                         <input
                           type="number"
                           value={row.stock ?? ""}
-                          onChange={(e) => handleStockChange(row.tempId, e.target.value ? Number(e.target.value) : null)}
+                          onChange={(e) =>
+                            handleStockChange(
+                              row.tempId,
+                              e.target.value ? Number(e.target.value) : null,
+                            )
+                          }
                           placeholder="0"
                           className="w-full px-1.5 py-2 text-sm border border-line rounded outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                           min="0"
@@ -940,17 +957,12 @@ export default function ProductVariantForm({
                         const selectedValueId = row.attributeSelections[attr.id]
 
                         return (
-                          <td
-                            key={attr.id}
-                            className="px-1.5 py-2 border-r border-line"
-                          >
+                          <td key={attr.id} className="px-1.5 py-2 border-r border-line">
                             <DefaultSelectDropdown
                               options={attr.values || []}
                               value={selectedValueId}
                               onChange={(value) => {
-                                const valueId = value
-                                  ? (value as ProductAttributeValue).id
-                                  : null
+                                const valueId = value ? (value as ProductAttributeValue).id : null
                                 handleAttributeChange(row.tempId, attr.id, valueId)
                               }}
                               getLabel={(val) => (val as ProductAttributeValue).value}
@@ -968,25 +980,20 @@ export default function ProductVariantForm({
                 </tbody>
               </table>
             </div>
-
-
           </div>
-        )
-        }
+        )}
 
         {/* Show existing variants count if no rows */}
-        {
-          existingVariants.length === 0 && variantRows.length === 0 && (
-            <div className="bg-white rounded border border-line p-4">
-              <h4 className="font-semibold text-slate-900 mb-3">
-                Biến thể hiện có ({existingVariants.length})
-              </h4>
-              <p className="text-sm text-slate-600">
-                Sử dụng nút "Tạo tất cả tổ hợp" hoặc "Thêm dòng thủ công" để tạo biến thể mới.
-              </p>
-            </div>
-          )
-        }
+        {existingVariants.length === 0 && variantRows.length === 0 && (
+          <div className="bg-white rounded border border-line p-4">
+            <h4 className="font-semibold text-slate-900 mb-3">
+              Biến thể hiện có ({existingVariants.length})
+            </h4>
+            <p className="text-sm text-slate-600">
+              Sử dụng nút "Tạo tất cả tổ hợp" hoặc "Thêm dòng thủ công" để tạo biến thể mới.
+            </p>
+          </div>
+        )}
       </div>
     </div>
   )

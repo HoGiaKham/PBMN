@@ -116,26 +116,23 @@ function HeaderSearchContent({
     })
   }, [filters, getMonthRange])
 
-  const handleLocalFilterChange = useCallback(
-    (key: keyof AdvancedSearchFilters, value: any) => {
-      setLocalFilters((prev) => {
-        const newFilters = { ...prev, [key]: value || undefined }
+  const handleLocalFilterChange = useCallback((key: keyof AdvancedSearchFilters, value: any) => {
+    setLocalFilters((prev) => {
+      const newFilters = { ...prev, [key]: value || undefined }
 
-        // Clear groupId khi flowId thay đổi
-        if (key === "flowId" && value !== prev.flowId) {
-          newFilters.groupId = undefined
-        }
+      // Clear groupId khi flowId thay đổi
+      if (key === "flowId" && value !== prev.flowId) {
+        newFilters.groupId = undefined
+      }
 
-        // Clear assignedUserId khi groupId thay đổi
-        if (key === "groupId" && value && prev.assignedUserId) {
-          newFilters.assignedUserId = undefined
-        }
+      // Clear assignedUserId khi groupId thay đổi
+      if (key === "groupId" && value && prev.assignedUserId) {
+        newFilters.assignedUserId = undefined
+      }
 
-        return newFilters
-      })
-    },
-    [],
-  )
+      return newFilters
+    })
+  }, [])
 
   // Sync localFilters changes to parent filters using useEffect to avoid setState during render
   useEffect(() => {
@@ -162,18 +159,18 @@ function HeaderSearchContent({
 
   const hasActiveFilters = Boolean(
     localFilters.phone ||
-    localFilters.customerName ||
-    (localFilters.statusIds && localFilters.statusIds.length > 0) ||
-    localFilters.assignedUserId ||
-    localFilters.adsUserId ||
-    localFilters.sourceType ||
-    localFilters.flowId ||
-    localFilters.groupId ||
-    localFilters.hasOrder !== undefined ||
-    localFilters.isPendingInteraction !== undefined ||
-    localFilters.isUnassigned ||
-    localSearchText ||
-    (localFilters.timePreset && localFilters.timePreset !== "month"),
+      localFilters.customerName ||
+      (localFilters.statusIds && localFilters.statusIds.length > 0) ||
+      localFilters.assignedUserId ||
+      localFilters.adsUserId ||
+      localFilters.sourceType ||
+      localFilters.flowId ||
+      localFilters.groupId ||
+      localFilters.hasOrder !== undefined ||
+      localFilters.isPendingInteraction !== undefined ||
+      localFilters.isUnassigned ||
+      localSearchText ||
+      (localFilters.timePreset && localFilters.timePreset !== "month"),
   )
 
   // Lấy tất cả users từ tất cả flows trong userSettings
@@ -653,9 +650,7 @@ function HeaderSearchContent({
                       <div className="flex items-center h-9">
                         <DefaultCheckbox
                           checked={localFilters.isUnassigned || false}
-                          onChange={(e) =>
-                            handleLocalFilterChange("isUnassigned", e || undefined)
-                          }
+                          onChange={(e) => handleLocalFilterChange("isUnassigned", e || undefined)}
                         />
                         <span className="ml-2 text-xs text-gray-700">
                           Chỉ hiển thị task chưa được gán flow/nhóm/người đảm nhận

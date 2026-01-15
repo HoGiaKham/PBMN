@@ -13,4 +13,3 @@ export {
   updateBlacklistPhone,
   deleteBlacklistPhone,
 } from "./services/blacklist-phone.service"
-

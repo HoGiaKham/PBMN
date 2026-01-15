@@ -51,7 +51,9 @@ interface TelesalesMarketingTasksContextValue {
   updateTaskOrderId: (taskId: string, orderId: string | null) => void
 }
 
-const TelesalesMarketingTasksContext = createContext<TelesalesMarketingTasksContextValue | undefined>(undefined)
+const TelesalesMarketingTasksContext = createContext<
+  TelesalesMarketingTasksContextValue | undefined
+>(undefined)
 
 // Helper functions (same as TelesalesTasksContext)
 function getDefaultFilters(): AdvancedSearchFilters {
@@ -206,10 +208,13 @@ function syncFiltersToURL(
   if (filters.search) params.set("search", filters.search)
   if (filters.flowId) params.set("flowId", filters.flowId)
   if (filters.groupId) params.set("groupId", filters.groupId)
-  if (filters.statusIds && filters.statusIds.length > 0) params.set("statusIds", JSON.stringify(filters.statusIds))
+  if (filters.statusIds && filters.statusIds.length > 0)
+    params.set("statusIds", JSON.stringify(filters.statusIds))
   if (filters.hasOrder !== undefined) params.set("hasOrder", String(filters.hasOrder))
-  if (filters.isPendingInteraction !== undefined) params.set("isPendingInteraction", String(filters.isPendingInteraction))
-  if (filters.isUnassignedAdsUser !== undefined) params.set("isUnassignedAdsUser", String(filters.isUnassignedAdsUser))
+  if (filters.isPendingInteraction !== undefined)
+    params.set("isPendingInteraction", String(filters.isPendingInteraction))
+  if (filters.isUnassignedAdsUser !== undefined)
+    params.set("isUnassignedAdsUser", String(filters.isUnassignedAdsUser))
   if (filters.fromDate) params.set("fromDate", filters.fromDate.toISOString())
   if (filters.toDate) params.set("toDate", filters.toDate.toISOString())
   if (filters.timePreset) params.set("timePreset", filters.timePreset)
@@ -281,37 +286,24 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
         orderDirection: filters.orderDirection || TelesalesTaskOrderDirection.DESC,
       }
 
-      if (filters.phone)
-        params.phone = filters.phone
-      if (filters.customerName)
-        params.customerName = filters.customerName
-      if (filters.assignedUserId)
-        params.assignedUserId = filters.assignedUserId
-      if (filters.adsUserId)
-        params.adsUserId = filters.adsUserId
-      if (filters.sourceType)
-        params.sourceType = filters.sourceType
-      if (filters.search)
-        params.search = filters.search
-      if (filters.flowId)
-        params.flowId = filters.flowId
-      if (filters.groupId)
-        params.groupId = filters.groupId
-      if (filters.hasOrder !== undefined)
-        params.hasOrder = filters.hasOrder
+      if (filters.phone) params.phone = filters.phone
+      if (filters.customerName) params.customerName = filters.customerName
+      if (filters.assignedUserId) params.assignedUserId = filters.assignedUserId
+      if (filters.adsUserId) params.adsUserId = filters.adsUserId
+      if (filters.sourceType) params.sourceType = filters.sourceType
+      if (filters.search) params.search = filters.search
+      if (filters.flowId) params.flowId = filters.flowId
+      if (filters.groupId) params.groupId = filters.groupId
+      if (filters.hasOrder !== undefined) params.hasOrder = filters.hasOrder
       if (filters.isPendingInteraction !== undefined)
         params.isPendingInteraction = filters.isPendingInteraction
-      if (filters.isUnassigned !== undefined)
-        params.isUnassigned = filters.isUnassigned
+      if (filters.isUnassigned !== undefined) params.isUnassigned = filters.isUnassigned
       if (filters.isUnassignedAdsUser !== undefined)
         params.isUnassignedAdsUser = filters.isUnassignedAdsUser
-      if (filters.fromDate)
-        params.fromDate = formatDate(filters.fromDate)
-      if (filters.toDate)
-        params.toDate = formatDate(filters.toDate)
+      if (filters.fromDate) params.fromDate = formatDate(filters.fromDate)
+      if (filters.toDate) params.toDate = formatDate(filters.toDate)
 
-      if (filters.timePreset)
-        params.timePreset = filters.timePreset
+      if (filters.timePreset) params.timePreset = filters.timePreset
 
       if (filters.statusIds && filters.statusIds.length > 0) {
         params.statusIds = filters.statusIds
@@ -469,8 +461,9 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
 export function useTelesalesMarketingTasks() {
   const context = useContext(TelesalesMarketingTasksContext)
   if (context === undefined) {
-    throw new Error("useTelesalesMarketingTasks must be used within TelesalesMarketingTasksProvider")
+    throw new Error(
+      "useTelesalesMarketingTasks must be used within TelesalesMarketingTasksProvider",
+    )
   }
   return context
 }
-

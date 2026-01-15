@@ -3,7 +3,11 @@
 import { ChatFacebookProfilePicture } from "@/components/common/chat/chat-section/ChatFacebookProfilePicture"
 import PreviewConversationModal from "@/components/common/chat/conversation-modal/PreviewConversationModal"
 import { type FacebookMessage } from "@/features/conversation/dtos"
-import { deleteComment, hideComment, likeComment } from "@/features/conversation/services/comment.service"
+import {
+  deleteComment,
+  hideComment,
+  likeComment,
+} from "@/features/conversation/services/comment.service"
 import clsx from "clsx"
 import { memo, useMemo, useState, useEffect } from "react"
 import { FiAlertCircle } from "react-icons/fi"
@@ -70,7 +74,7 @@ const ChatCommentItem = memo(
           commentId,
           channelId,
         })
-        
+
         if (result.success) {
           setIsLiked(!isLiked)
           showSuccessToast({
@@ -88,8 +92,9 @@ const ChatCommentItem = memo(
         // Error từ httpRequest khi success: false sẽ có structure:
         // error.message, error.errorCode, error.statusCode, error.details
         const errorTitle = error.details?.raw?.error_user_title || error?.message || "Lỗi"
-        const errorContent = error.details?.raw?.error_user_msg || error?.message || "Không thể thích/bỏ thích comment"
-        
+        const errorContent =
+          error.details?.raw?.error_user_msg || error?.message || "Không thể thích/bỏ thích comment"
+
         showErrorToast({
           title: errorTitle,
           content: errorContent,
@@ -110,7 +115,7 @@ const ChatCommentItem = memo(
           channelId,
           isHidden: !isHidden,
         })
-        
+
         if (result.success) {
           setIsHidden(!isHidden)
           showSuccessToast({
@@ -130,8 +135,9 @@ const ChatCommentItem = memo(
         // Nếu có error.details.raw (từ Facebook API) thì ưu tiên dùng
         // Nếu không thì dùng error.message từ backend
         const errorTitle = error.details?.raw?.error_user_title || error?.message || "Lỗi"
-        const errorContent = error.details?.raw?.error_user_msg || error?.message || "Không thể ẩn/hiện comment"
-        
+        const errorContent =
+          error.details?.raw?.error_user_msg || error?.message || "Không thể ẩn/hiện comment"
+
         showErrorToast({
           title: errorTitle,
           content: errorContent,
@@ -152,7 +158,7 @@ const ChatCommentItem = memo(
       setIsDeleting(true)
       try {
         const result = await deleteComment(commentId, channelId)
-        
+
         if (result.success) {
           setIsDeleted(true)
           showSuccessToast({
@@ -170,8 +176,9 @@ const ChatCommentItem = memo(
         // Error từ httpRequest khi success: false sẽ có structure:
         // error.message, error.errorCode, error.statusCode, error.details
         const errorTitle = error.details?.raw?.error_user_title || error?.message || "Lỗi"
-        const errorContent = error.details?.raw?.error_user_msg || error?.message || "Không thể xóa comment"
-        
+        const errorContent =
+          error.details?.raw?.error_user_msg || error?.message || "Không thể xóa comment"
+
         showErrorToast({
           title: errorTitle,
           content: errorContent,
@@ -348,7 +355,9 @@ const ChatCommentItem = memo(
                               : "text-slate-500 hover:text-orange-600 hover:bg-slate-100",
                           (isLoading || isDeleted) && "opacity-50 cursor-not-allowed",
                         )}
-                        title={isDeleted ? "Comment đã bị xóa" : isHidden ? "Hiện comment" : "Ẩn comment"}
+                        title={
+                          isDeleted ? "Comment đã bị xóa" : isHidden ? "Hiện comment" : "Ẩn comment"
+                        }
                       >
                         {isHidden ? (
                           <TbEyeOff className="w-[18px] h-[18px]" />
@@ -376,7 +385,13 @@ const ChatCommentItem = memo(
                               : "text-slate-500 hover:text-blue-600 hover:bg-blue-50",
                           isDeleted && "opacity-50 cursor-not-allowed",
                         )}
-                        title={isDeleted ? "Comment đã bị xóa" : !canReply ? "Mở inbox conversation" : "Nhắn tin riêng"}
+                        title={
+                          isDeleted
+                            ? "Comment đã bị xóa"
+                            : !canReply
+                              ? "Mở inbox conversation"
+                              : "Nhắn tin riêng"
+                        }
                       >
                         <TbMail className="w-[17px] h-[17px]" />
                       </button>
@@ -458,10 +473,9 @@ const ChatCommentItem = memo(
       prevProps.canReply === nextProps.canReply &&
       (prevProps.message as any).isDeleted === (nextProps.message as any).isDeleted &&
       (prevProps.message as any).deletedByUser?.fullName ===
-      (nextProps.message as any).deletedByUser?.fullName
+        (nextProps.message as any).deletedByUser?.fullName
     )
   },
 )
 
 export default ChatCommentItem
-

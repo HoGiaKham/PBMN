@@ -28,9 +28,7 @@ const DropdownHeader = memo(function DropdownHeader({
     <div className="p-3 border-b border-line">
       <div className="flex items-center justify-between">
         <div>
-          <div className="text-[0.85rem] font-semibold text-slate-700">
-            Lọc theo ID quảng cáo
-          </div>
+          <div className="text-[0.85rem] font-semibold text-slate-700">Lọc theo ID quảng cáo</div>
           <div className="text-[0.75rem] text-slate-500 mt-1">
             Chọn từ danh sách hoặc nhập thủ công
           </div>
@@ -60,7 +58,9 @@ const SelectedAdIdsList = memo(function SelectedAdIdsList({
   return (
     <div className="p-3 border-t border-line">
       <div className="text-[0.75rem] text-slate-600 font-semibold">
-        {selectedAdIds.length > 0 ? `ID Quảng cáo đã chọn (${selectedAdIds.length}):` : "Chưa chọn quảng cáo"}
+        {selectedAdIds.length > 0
+          ? `ID Quảng cáo đã chọn (${selectedAdIds.length}):`
+          : "Chưa chọn quảng cáo"}
       </div>
       {selectedAdIds.length > 0 && (
         <div className="flex flex-wrap gap-2 mt-2">
@@ -106,16 +106,19 @@ const AdChannelListItem = memo(function AdChannelListItem({
       onClick={handleClick}
       className={clsx(
         "w-full flex items-center gap-3 px-3 py-2.5 text-left rounded-md transition-colors",
-        isSelected
-          ? "bg-blue-800 text-white"
-          : "hover:bg-slate-50 text-slate-700",
+        isSelected ? "bg-blue-800 text-white" : "hover:bg-slate-50 text-slate-700",
       )}
     >
       <div className="flex-1 min-w-0">
         <div className={clsx("text-[0.75rem] font-medium truncate", isSelected && "text-white")}>
           {channel.adProviderName}
         </div>
-        <div className={clsx("text-[0.7rem] truncate", isSelected ? "text-blue-100" : "text-slate-500")}>
+        <div
+          className={clsx(
+            "text-[0.7rem] truncate",
+            isSelected ? "text-blue-100" : "text-slate-500",
+          )}
+        >
           {channel.adProviderId}
         </div>
       </div>
@@ -151,9 +154,7 @@ const AdListItem = memo(function AdListItem({
       <div
         className={clsx(
           "w-4 h-4 rounded border-2 flex items-center justify-center shrink-0 transition-colors",
-          isSelected
-            ? "bg-blue-800 border-blue-800"
-            : "border-slate-300 hover:border-blue-400",
+          isSelected ? "bg-blue-800 border-blue-800" : "border-slate-300 hover:border-blue-400",
         )}
       >
         {isSelected && (
@@ -166,9 +167,7 @@ const AdListItem = memo(function AdListItem({
         <div className="text-[0.75rem] font-medium text-slate-700 truncate">
           {ad.name || "Unnamed Ad"}
         </div>
-        <div className="text-[0.7rem] text-slate-500 truncate">
-          {ad.id}
-        </div>
+        <div className="text-[0.7rem] text-slate-500 truncate">{ad.id}</div>
       </div>
     </button>
   )
@@ -188,9 +187,7 @@ const AdChannelList = memo(function AdChannelList({
 }) {
   if (isLoading) {
     return (
-      <div className="p-4 text-center text-[0.85rem] text-slate-500">
-        Đang tải danh sách...
-      </div>
+      <div className="p-4 text-center text-[0.85rem] text-slate-500">Đang tải danh sách...</div>
     )
   }
 
@@ -230,18 +227,12 @@ const AdsList = memo(function AdsList({
 }) {
   if (isLoading) {
     return (
-      <div className="p-4 text-center text-[0.85rem] text-slate-500">
-        Đang tải quảng cáo...
-      </div>
+      <div className="p-4 text-center text-[0.85rem] text-slate-500">Đang tải quảng cáo...</div>
     )
   }
 
   if (ads.length === 0) {
-    return (
-      <div className="p-4 text-center text-[0.85rem] text-slate-500">
-        Chưa có quảng cáo
-      </div>
-    )
+    return <div className="p-4 text-center text-[0.85rem] text-slate-500">Chưa có quảng cáo</div>
   }
 
   return (
@@ -382,8 +373,7 @@ export default function ConversationAdIdFilter({
     if (!adsSearchQuery.trim()) return ads
     const query = adsSearchQuery.toLowerCase().trim()
     return ads.filter(
-      (ad) =>
-        ad.name?.toLowerCase().includes(query) || ad.id?.toLowerCase().includes(query),
+      (ad) => ad.name?.toLowerCase().includes(query) || ad.id?.toLowerCase().includes(query),
     )
   }, [ads, adsSearchQuery])
 
@@ -510,14 +500,15 @@ export default function ConversationAdIdFilter({
                     />
                   </div>
                 </div>
-
               </div>
 
               {/* Cột phải: Danh sách Ads */}
               <div className="overflow-hidden flex flex-col">
                 <div className="p-2 border-b border-line bg-slate-50">
                   <div className="text-[0.75rem] text-slate-600 font-semibold">
-                    {selectedChannel ? `Quảng cáo (${selectedChannel.adProviderName})` : "Chọn tài khoản quảng cáo"}
+                    {selectedChannel
+                      ? `Quảng cáo (${selectedChannel.adProviderName})`
+                      : "Chọn tài khoản quảng cáo"}
                   </div>
                 </div>
                 {selectedChannelId && (
@@ -549,9 +540,8 @@ export default function ConversationAdIdFilter({
                 </div>
               </div>
             </div>
-            
-            <SelectedAdIdsList selectedAdIds={selectedAdIds} onRemove={handleAdIdRemove} />
 
+            <SelectedAdIdsList selectedAdIds={selectedAdIds} onRemove={handleAdIdRemove} />
           </div>
         </div>
       )}

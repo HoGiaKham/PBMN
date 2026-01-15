@@ -17,5 +17,3 @@ export {
   deleteTelesalesFlowData,
   updateApproveStatusTelesalesFlowData,
 } from "./services/telesales-flow-data.service"
-
-

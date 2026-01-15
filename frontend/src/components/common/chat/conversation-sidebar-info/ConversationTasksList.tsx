@@ -32,9 +32,7 @@ const TaskItem = memo(({ task, orders }: { task: TelesalesTask; orders?: Order[]
     <div
       className={clsx(
         "border mb-2 rounded-md bg-white transition-colors",
-        task.isPendingInteraction
-          ? "border-yellow-300 bg-yellow-50/30"
-          : "border-line",
+        task.isPendingInteraction ? "border-yellow-300 bg-yellow-50/30" : "border-line",
       )}
     >
       <div className="p-2.5 space-y-1.5">
@@ -96,7 +94,10 @@ const TaskItem = memo(({ task, orders }: { task: TelesalesTask; orders?: Order[]
             </div>
           )}
           {task.metadata?.providerName && (
-            <div className="px-2 py-0.5 bg-indigo-100 rounded border border-indigo-300" title={task.metadata.providerName}>
+            <div
+              className="px-2 py-0.5 bg-indigo-100 rounded border border-indigo-300"
+              title={task.metadata.providerName}
+            >
               <span className="text-indigo-800 font-semibold truncate">
                 {task.metadata.providerName}
               </span>
@@ -118,11 +119,7 @@ const TaskItem = memo(({ task, orders }: { task: TelesalesTask; orders?: Order[]
               <span className="font-medium text-slate-500">
                 {task.updatedByUser.fullName || task.updatedByUser.username || "N/A"}
               </span>
-              {task.updatedAt && (
-                <>
-                  {" "}lúc {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
-                </>
-              )}
+              {task.updatedAt && <> lúc {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}</>}
             </div>
           )}
         </div>

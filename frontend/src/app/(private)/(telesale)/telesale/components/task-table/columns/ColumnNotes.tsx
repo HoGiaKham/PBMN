@@ -21,4 +21,3 @@ function ColumnNotes({ task, onOpenNotesModal, disabled = false }: ColumnNotesPr
 }
 
 export default React.memo(ColumnNotes)
-

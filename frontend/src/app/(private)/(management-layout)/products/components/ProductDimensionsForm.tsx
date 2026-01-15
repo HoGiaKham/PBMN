@@ -70,4 +70,3 @@ const ProductDimensionsForm = memo(function ProductDimensionsForm({
 })
 
 export default ProductDimensionsForm
-

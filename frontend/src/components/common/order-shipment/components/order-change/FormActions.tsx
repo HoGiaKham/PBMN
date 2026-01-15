@@ -14,14 +14,8 @@ const FormActions = memo(() => {
   const {
     formState: { errors },
   } = useFormContext<OrderShipmentFormData>()
-  const {
-    onSubmit,
-    onCancel,
-    onResetToDefault,
-    submitting,
-    hasChanges,
-    order,
-  } = useOrderShipmentContext()
+  const { onSubmit, onCancel, onResetToDefault, submitting, hasChanges, order } =
+    useOrderShipmentContext()
 
   const submitButtonText = useMemo(() => {
     if (submitting) return "Đang xử lý..."

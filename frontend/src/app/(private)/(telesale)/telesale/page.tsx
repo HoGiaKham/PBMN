@@ -137,7 +137,6 @@ function TelesalePageContent() {
         <div className="h-full px-4 flex items-center justify-between">
           {/* Left side: Status info */}
           <div className="flex items-center gap-4">
-
             {/* Load More Button */}
             <button
               onClick={loadMore}

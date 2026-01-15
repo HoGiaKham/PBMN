@@ -136,11 +136,11 @@ const normalizeMetadata = (
         }
         return false
       })
-      
-      console.log(metadata.scheduledActions);
 
-      console.log(sanitized);
-      
+    console.log(metadata.scheduledActions)
+
+    console.log(sanitized)
+
     if (sanitized.length > 0) {
       next.scheduledActions = sanitized
     }
@@ -163,12 +163,8 @@ export default function TaskActivityTab() {
   const [selectedFromStatusId, setSelectedFromStatusId] = useState<string | null>(
     ALL_STATUS_OPTION.id,
   )
-  const [selectedToStatusId, setSelectedToStatusId] = useState<string | null>(
-    ALL_STATUS_OPTION.id,
-  )
-  const [selectedActionId, setSelectedActionId] = useState<string | null>(
-    ALL_STATUS_OPTION.id,
-  )
+  const [selectedToStatusId, setSelectedToStatusId] = useState<string | null>(ALL_STATUS_OPTION.id)
+  const [selectedActionId, setSelectedActionId] = useState<string | null>(ALL_STATUS_OPTION.id)
   const configActivity = useMemo(
     () => localActivities.find((activity) => activity.id === configActivityId) ?? null,
     [configActivityId, localActivities],
@@ -435,8 +431,8 @@ export default function TaskActivityTab() {
 
       try {
         const metadata = normalizeMetadata(target.metadata)
-        console.log(metadata);
-        
+        console.log(metadata)
+
         const payload = {
           fromStatusId: target.fromStatusId ?? null,
           toStatusId: target.toStatusId,

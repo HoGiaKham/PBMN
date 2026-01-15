@@ -10,4 +10,3 @@ export type TimePreset =
   | "last30days"
   | "custom"
   | null
- 

@@ -1,6 +1,6 @@
-'use client'
+"use client"
 
-import { forwardRef, useEffect, useRef } from 'react'
+import { forwardRef, useEffect, useRef } from "react"
 
 export type PercentInputProps = {
   value?: number
@@ -9,12 +9,12 @@ export type PercentInputProps = {
 }
 
 function formatPercent(value?: number) {
-  if (value == null) return ''
+  if (value == null) return ""
   return `${value}%`
 }
 
 function parsePercent(text: string) {
-  return Number(text.replace('%', ''))
+  return Number(text.replace("%", ""))
 }
 
 const PercentInput = forwardRef<HTMLInputElement, PercentInputProps>(
@@ -32,7 +32,7 @@ const PercentInput = forwardRef<HTMLInputElement, PercentInputProps>(
       <input
         ref={(node) => {
           innerRef.current = node
-          if (typeof ref === 'function') ref(node)
+          if (typeof ref === "function") ref(node)
           else if (ref) (ref as any).current = node
         }}
         inputMode="numeric"
@@ -44,8 +44,8 @@ const PercentInput = forwardRef<HTMLInputElement, PercentInputProps>(
         }}
       />
     )
-  }
+  },
 )
 
-PercentInput.displayName = 'PercentInput'
+PercentInput.displayName = "PercentInput"
 export default PercentInput

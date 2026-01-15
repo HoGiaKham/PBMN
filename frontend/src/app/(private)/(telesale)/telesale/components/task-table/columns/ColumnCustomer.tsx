@@ -117,39 +117,39 @@ function ColumnCustomer({
       {((task.isOldCustomer && task.customerId) ||
         metadata?.duplicatePhoneSameChannel ||
         metadata?.duplicatePhoneDifferentChannel) && (
-          <div className="flex absolute bottom-1 right-1 gap-1 z-10">
-            {task.isOldCustomer && task.customerId && (
-              <p
-                className="outline-none flex items-center justify-center text-red-800 transition-colors p-0.5"
-                title="Khách hàng cũ"
-              >
-                <FiUserCheck size={15} />
-              </p>
-            )}
+        <div className="flex absolute bottom-1 right-1 gap-1 z-10">
+          {task.isOldCustomer && task.customerId && (
+            <p
+              className="outline-none flex items-center justify-center text-red-800 transition-colors p-0.5"
+              title="Khách hàng cũ"
+            >
+              <FiUserCheck size={15} />
+            </p>
+          )}
 
-            {metadata?.duplicatePhoneSameChannel && (
-              <p
-                className={clsx(
-                  "outline-none flex items-center justify-center text-red-800 transition-colors p-0.5",
-                )}
-                title="Số điện thoại trùng với trang này"
-              >
-                <HiOutlineDocumentDuplicate size={15} />
-              </p>
-            )}
+          {metadata?.duplicatePhoneSameChannel && (
+            <p
+              className={clsx(
+                "outline-none flex items-center justify-center text-red-800 transition-colors p-0.5",
+              )}
+              title="Số điện thoại trùng với trang này"
+            >
+              <HiOutlineDocumentDuplicate size={15} />
+            </p>
+          )}
 
-            {metadata?.duplicatePhoneDifferentChannel && metadata?.duplicatePhoneSameFlow && (
-              <p
-                className={clsx(
-                  "outline-none flex items-center justify-center transition-colors p-0.5 text-blue-800",
-                )}
-                title="Số điện thoại trùng với trang khác trong cùng nguồn"
-              >
-                <HiOutlineDocumentDuplicate size={15} />
-              </p>
-            )}
-          </div>
-        )}
+          {metadata?.duplicatePhoneDifferentChannel && metadata?.duplicatePhoneSameFlow && (
+            <p
+              className={clsx(
+                "outline-none flex items-center justify-center transition-colors p-0.5 text-blue-800",
+              )}
+              title="Số điện thoại trùng với trang khác trong cùng nguồn"
+            >
+              <HiOutlineDocumentDuplicate size={15} />
+            </p>
+          )}
+        </div>
+      )}
 
       <div className="absolute top-1 right-1 flex items-center justify-center">
         {onOpenCustomerLookup && !isEditingName && (
@@ -165,7 +165,7 @@ function ColumnCustomer({
       </div>
 
       <div className="absolute bottom-1 left-1 flex items-center justify-center">
-        {(!disabled) && (
+        {!disabled && (
           <button
             type="button"
             onClick={(e) => {
@@ -235,9 +235,10 @@ function ColumnCustomer({
                   }
                 }}
                 disabled={disabled}
-                className={disabled
-                  ? "text-[0.85rem] text-slate-800 font-semibold truncate flex-1 cursor-default text-left max-w-fit"
-                  : "text-[0.85rem] text-slate-800 font-semibold truncate flex-1 hover:text-blue-700 transition-colors cursor-pointer text-left max-w-fit"
+                className={
+                  disabled
+                    ? "text-[0.85rem] text-slate-800 font-semibold truncate flex-1 cursor-default text-left max-w-fit"
+                    : "text-[0.85rem] text-slate-800 font-semibold truncate flex-1 hover:text-blue-700 transition-colors cursor-pointer text-left max-w-fit"
                 }
                 title={disabled ? undefined : "Click để copy tên khách hàng"}
               >
@@ -276,4 +277,3 @@ function ColumnCustomer({
 }
 
 export default React.memo(ColumnCustomer)
-
