@@ -52,6 +52,8 @@ export function useTelesaleOrderForm({
   )
   const [isCheckingMappings, setIsCheckingMappings] = useState(false)
   const [isOrderConfirmed, setIsOrderConfirmed] = useState(false)
+  const submittingRef = useRef(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const isEditable = readOnly ? false : canEditOrder(order)
   const isEditMode = !!order
@@ -88,12 +90,11 @@ export function useTelesaleOrderForm({
     orderType: OrderType.PHONE,
     providerId,
     useStructuredAddress: true,
-    onSuccess: () => {},
-    onError: () => {},
+    onSuccess: () => { },
+    onError: () => { },
   })
 
-  const { form, setValue } = orderForm
-  const { getValues } = form
+  const { form, setValue, getValues, errors } = orderForm
 
   // Chỉ watch các field cần cho logic (address mapping, submit) - không watch toàn form
   const provinceId = useWatch({ control: form.control, name: "provinceId" })
@@ -281,6 +282,10 @@ export function useTelesaleOrderForm({
       return
     }
 
+    if (submittingRef.current) return
+    submittingRef.current = true
+    setIsSubmitting(true)
+
     try {
       // Đọc toàn bộ form values bằng getValues - chỉ chạy khi submit, không trigger re-render
       const formValues = getValues()
@@ -290,14 +295,14 @@ export function useTelesaleOrderForm({
       const internalNotes =
         !isEditMode && formValues.internalNotesText?.trim()
           ? [
-              {
-                content: formValues.internalNotesText.trim(),
-                createdAt: new Date().toISOString(),
-                createdBy: currentUser?.id || "",
-                fullName: currentUser?.fullName || undefined,
-                username: currentUser?.username || undefined,
-              },
-            ]
+            {
+              content: formValues.internalNotesText.trim(),
+              createdAt: new Date().toISOString(),
+              createdBy: currentUser?.id || "",
+              fullName: currentUser?.fullName || undefined,
+              username: currentUser?.username || undefined,
+            },
+          ]
           : undefined
 
       const formData = {
@@ -332,27 +337,27 @@ export function useTelesaleOrderForm({
 
       let shipmentData:
         | {
-            shippingProvider: string
-            shippingMethod: string
-            configId?: string
-            shopId?: string
-            serviceTypeId?: number
-            providerProvinceId?: string
-            providerDistrictId?: string
-            providerWardId?: string
-            shipmentItems: Array<{
-              title: string
-              quantity: number
-              price: number
-              weight?: number
-              length?: number
-              width?: number
-              height?: number
-              sku?: string
-              productId?: string
-              orderItemId?: string
-            }>
-          }
+          shippingProvider: string
+          shippingMethod: string
+          configId?: string
+          shopId?: string
+          serviceTypeId?: number
+          providerProvinceId?: string
+          providerDistrictId?: string
+          providerWardId?: string
+          shipmentItems: Array<{
+            title: string
+            quantity: number
+            price: number
+            weight?: number
+            length?: number
+            width?: number
+            height?: number
+            sku?: string
+            productId?: string
+            orderItemId?: string
+          }>
+        }
         | undefined
 
       if (formValues.shippingProvider) {
@@ -492,6 +497,9 @@ export function useTelesaleOrderForm({
         title: "Không thể lưu đơn hàng",
         content: error.message || "Vui lòng thử lại sau",
       })
+    } finally {
+      submittingRef.current = false
+      setIsSubmitting(false)
     }
   }, [
     getValues,
@@ -532,9 +540,9 @@ export function useTelesaleOrderForm({
   return {
     // Form
     form: orderForm.form,
-    errors: orderForm.errors,
-    isSubmitting: orderForm.isSubmitting,
-    isEditMode: orderForm.isEditMode,
+    errors,
+    isSubmitting: isSubmitting,
+    isEditMode: isEditMode,
 
     // Calculations
     totalAmount,

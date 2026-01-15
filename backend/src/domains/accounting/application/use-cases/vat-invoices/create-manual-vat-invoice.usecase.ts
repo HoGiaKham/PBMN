@@ -226,6 +226,7 @@ export class CreateManualVatInvoiceUseCase {
           if (successOrders.length > 0) {
             await this.orderRepository.update(successOrders.map(order => order.id), {
               vatInvoicedAt: new Date(),
+              vatInvoicedBy: user?.id,
               updatedBy: user?.id,
             });
           }

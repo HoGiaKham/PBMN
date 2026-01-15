@@ -112,17 +112,10 @@ function ColumnStatus({
           type="button"
           onClick={(e) => {
             e.stopPropagation()
-            if (!disabled) {
-              onOpenLogsModal(task.id)
-            }
+            onOpenLogsModal(task.id)
           }}
-          disabled={disabled}
-          className={
-            disabled
-              ? "outline-none flex items-center justify-center text-gray-300 cursor-not-allowed p-0.5"
-              : "outline-none flex items-center justify-center text-gray-400 hover:text-primary transition-colors p-0.5"
-          }
-          title={disabled ? "Task đã bị khóa" : "Xem lịch sử xử lý"}
+          className="outline-none flex items-center justify-center text-gray-400 hover:text-primary transition-colors p-0.5"
+          title={"Xem lịch sử xử lý"}
         >
           <MdSchedule size={14} />
         </button>

@@ -1,7 +1,7 @@
 "use client"
 
 import { memo, useMemo, useState, useCallback, useEffect } from "react"
-import { LuPlus as Plus, LuSearch as Search } from "react-icons/lu"
+import { LuSearch as Search } from "react-icons/lu"
 import clsx from "clsx"
 import { useWatch } from "react-hook-form"
 import PhoneInput from "@/components/common/form/PhoneInput"
