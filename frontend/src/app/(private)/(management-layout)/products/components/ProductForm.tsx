@@ -51,42 +51,24 @@ const ProductForm = memo(function ProductForm({ product, categories, onSubmit }:
     }
   }, [product])
 
-  const handleSubmit = useCallback(
-    (e: React.FormEvent) => {
-      e.preventDefault()
-      console.log(code)
-      onSubmit({
-        name,
-        code: code,
-        quantity: quantity ?? 0,
-        price: price ?? 0,
-        taxName: taxName || undefined,
-        taxPercent: taxPercent || undefined,
-        categoryId: categoryId || undefined,
-        isActive,
-        unit: unit || undefined,
-        weight: weight || undefined,
-        length: length || undefined,
-        width: width || undefined,
-        height: height || undefined,
-      } as unknown as Product)
-    },
-    [
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    onSubmit({
       name,
-      code,
-      quantity,
-      price,
-      taxName,
-      categoryId,
+      code: code,
+      quantity: quantity ?? 0,
+      price: price ?? 0,
+      taxName: taxName || undefined,
+      taxPercent: taxPercent || undefined,
+      categoryId: categoryId || undefined,
       isActive,
-      unit,
-      weight,
-      length,
-      width,
-      height,
-      onSubmit,
-    ],
-  )
+      unit: unit || undefined,
+      weight: weight || undefined,
+      length: length || undefined,
+      width: width || undefined,
+      height: height || undefined,
+    } as unknown as Product)
+  }
 
   return (
     <div className="bg-white rounded-df border border-line">
