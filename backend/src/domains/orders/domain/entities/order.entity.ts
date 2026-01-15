@@ -1,7 +1,7 @@
-import { CustomerEntity } from "src/domains/customers/domain/entities/customer.entity";
-import { ProvinceEntity } from "src/domains/address/domain/entities/province.entity";
 import { DistrictEntity } from "src/domains/address/domain/entities/district.entity";
+import { ProvinceEntity } from "src/domains/address/domain/entities/province.entity";
 import { WardEntity } from "src/domains/address/domain/entities/ward.entity";
+import { CustomerEntity } from "src/domains/customers/domain/entities/customer.entity";
 import { User } from "src/domains/users/domain/entities/user.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import {
@@ -19,9 +19,9 @@ import {
   ManyToOne,
   OneToMany,
 } from "typeorm";
+import { OrderHistoryEntity } from "./order-history.entity";
 import { OrderItemEntity } from "./order-item.entity";
 import { OrderShipmentEntity } from "./order-shipment.entity";
-import { OrderHistoryEntity } from "./order-history.entity";
 
 /**
  * Entity cho Order (Đơn hàng)
@@ -342,6 +342,24 @@ export class OrderEntity extends BaseSnowflakeEntity {
     name: "vat_invoiced_at",
   })
   vatInvoicedAt?: Date | null;
+
+  /**
+   * Thời điểm xuất hóa đơn GTGT
+   */
+  @Column({
+    type: "timestamptz",
+    nullable: true,
+    name: "vat_invoiced_by",
+  })
+  vatInvoicedBy?: string | null;
+
+  /**
+   * Thời điểm xuất hóa đơn GTGT
+   */
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "vat_invoiced_by" })
+  vatInvoicedUser?: User | null;
+
 
   @Column({ type: "text", nullable: true, name: "cancel_reason" })
   cancelReason?: string; // Lý do hủy
