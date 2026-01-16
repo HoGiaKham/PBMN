@@ -26,7 +26,6 @@ export enum OrderStatus {
   DELIVERED = "delivered", // Đã giao - Đã giao thành công
   FAILED_DELIVERY = "failed_delivery", // Giao thất bại - Không giao được
   RETURNED = "returned", // Đã hoàn - Đã hoàn về kho
-  COMPLETED = "completed", // Hoàn tất - Đã hoàn tất đơn hàng
   CANCELLED = "cancelled", // Đã hủy
 }
 

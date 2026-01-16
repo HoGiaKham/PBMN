@@ -70,7 +70,6 @@ export default function TelesalesTaskMarketingPage() {
     { value: null, label: "Tất cả" },
     { value: "all_no_cancelled", label: "Tất cả (Không hủy)" },
     ...Object.values(OrderStatus)
-      .filter((status) => status !== OrderStatus.COMPLETED) // Remove COMPLETED
       .map((status) => ({
         value: status,
         label: ORDER_STATUS_CONFIG[status].label,
