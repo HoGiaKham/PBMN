@@ -53,6 +53,7 @@ export class OrderRepository implements IOrderRepository {
     // Items sẽ được lấy khi xem detail
     const query = this.repository
       .createQueryBuilder("order")
+      .innerJoin("telesales_task", "telesalesTask", "telesalesTask.order_id = order.id")
       .leftJoin("order.customer", "customer")
       .addSelect(["customer.id", "customer.name", "customer.phones"])
       .leftJoinAndSelect("order.currentShipment", "currentShipment")
@@ -146,21 +147,21 @@ export class OrderRepository implements IOrderRepository {
       }
     }
 
+    query.andWhere("order.orderStatus not in (:...statuses)", {
+      statuses: [OrderStatus.CANCELLED, OrderStatus.NEW],
+    });
+
     // Filter theo fromDate: chỉ lấy ngày, bỏ phần giờ
     // fromDate format: YYYY-MM-DD, set giờ về 00:00:00
     if (!customerSearch && !orderSearch && !shipmentSearch) {
       if (fromDate) {
-        const fromDateTime = new Date(fromDate);
-        fromDateTime.setHours(0, 0, 0, 0);
-        query.andWhere("order.createdAt >= :fromDate", { fromDate: fromDateTime });
+        query.andWhere("order.createdAt >= :fromDate", { fromDate: fromDate });
       }
 
       // Filter theo toDate: chỉ lấy ngày, bỏ phần giờ
       // toDate format: YYYY-MM-DD, set giờ về 23:59:59.999
       if (toDate) {
-        const toDateTime = new Date(toDate);
-        toDateTime.setHours(23, 59, 59, 999);
-        query.andWhere("order.createdAt <= :toDate", { toDate: toDateTime });
+        query.andWhere("order.createdAt < :toDate", { toDate: toDate });
       }
     }
 

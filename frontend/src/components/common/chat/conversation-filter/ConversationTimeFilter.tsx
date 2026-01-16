@@ -8,6 +8,7 @@ import "react-date-range/dist/theme/default.css"
 import { TbClock } from "react-icons/tb"
 import FilterButton from "./FilterButton"
 import type { TimePreset } from "./types"
+import { startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 
 interface ConversationTimeFilterProps {
   selectedPreset: TimePreset
@@ -21,6 +22,60 @@ type PresetOption = {
   label: string
 }
 
+// ============================================
+// BACKEND RANGE HELPERS (KHÔNG BAO GIỜ ĐỔI)
+// ============================================
+// Backend luôn nhận: [fromInclusive, toExclusive)
+// from: start of day (00:00:00)
+// to: start of next day (00:00:00)
+// Helper functions được import từ @/lib/server/formatDate
+
+// ============================================
+// MAPPING FUNCTIONS: UI ↔ Backend
+// ============================================
+// UI Range: [displayFrom, displayTo] (inclusive)
+// Backend Range: [from, to) (exclusive)
+
+/**
+ * Convert Backend Range (exclusive) → Display Range (inclusive)
+ * Backend: [from, to) → UI: [displayFrom, displayTo]
+ */
+const backendToDisplay = (
+  backendFrom: Date | null,
+  backendTo: Date | null,
+): { from: Date | null; to: Date | null } => {
+  if (!backendFrom || !backendTo) {
+    return { from: null, to: null }
+  }
+
+  // Backend to is exclusive (next day), so subtract 1 day for display
+  const displayTo = new Date(backendTo)
+  displayTo.setDate(displayTo.getDate() - 1)
+
+  return {
+    from: backendFrom,
+    to: startOfDay(displayTo),
+  }
+}
+
+/**
+ * Convert Display Range (inclusive) → Backend Range (exclusive)
+ * UI: [displayFrom, displayTo] → Backend: [from, to)
+ */
+const displayToBackend = (
+  displayFrom: Date | null,
+  displayTo: Date | null,
+): { from: Date | null; to: Date | null } => {
+  if (!displayFrom || !displayTo) {
+    return { from: null, to: null }
+  }
+
+  return {
+    from: startOfDay(displayFrom),
+    to: startOfNextDay(displayTo),
+  }
+}
+
 export default function ConversationTimeFilter({
   selectedPreset,
   selectedFromDate,
@@ -30,10 +85,11 @@ export default function ConversationTimeFilter({
   const [isOpen, setIsOpen] = useState(false)
   const dropdownRef = useRef<HTMLDivElement>(null)
 
+  // State cho DateRangePicker component
   const [dateRange, setDateRange] = useState([
     {
-      startDate: selectedFromDate || new Date(),
-      endDate: selectedToDate || new Date(),
+      startDate: new Date(),
+      endDate: new Date(),
       key: "selection",
     },
   ])
@@ -55,63 +111,112 @@ export default function ConversationTimeFilter({
     }
   }, [isOpen])
 
-  // Update date range when external dates change
+  // Sync từ props (value range) → display range
+  // Khi component nhận props từ parent, convert value range → display range
+  // CHỈ sync state nội bộ, KHÔNG trigger onTimeRangeChange (để tránh duplicate API calls)
+  const syncedPropsRef = useRef<string>("")
+  
   useEffect(() => {
     if (selectedFromDate && selectedToDate) {
+      // Tạo key để check xem props đã thay đổi chưa
+      const propsKey = `${selectedPreset}-${selectedFromDate.getTime()}-${selectedToDate.getTime()}`
+      
+      // Nếu props không đổi, skip (tránh re-render không cần thiết)
+      if (syncedPropsRef.current === propsKey) {
+        return
+      }
+      
+      syncedPropsRef.current = propsKey
+      
+      const display = backendToDisplay(selectedFromDate, selectedToDate)
+
+      // Update DateRangePicker
       setDateRange([
         {
-          startDate: selectedFromDate,
-          endDate: selectedToDate,
+          startDate: display.from!,
+          endDate: display.to!,
+          key: "selection",
+        },
+      ])
+    } else if (!selectedFromDate && !selectedToDate) {
+      // Nếu không có props, giữ nguyên state hiện tại (không reset)
+      // Chỉ reset khi thực sự cần clear
+      syncedPropsRef.current = ""
+    }
+  }, [selectedFromDate, selectedToDate, selectedPreset])
+
+  const handlePresetClick = (preset: TimePreset) => {
+    const now = new Date()
+    let displayFrom: Date | null = null
+    let displayTo: Date | null = null
+
+    // Tính toán Display Range (inclusive) cho UI
+    switch (preset) {
+      case "today": {
+        displayFrom = startOfDay(now)
+        displayTo = startOfDay(now) // Cùng ngày
+        break
+      }
+
+      case "yesterday": {
+        const yesterday = new Date(now)
+        yesterday.setDate(yesterday.getDate() - 1)
+        displayFrom = startOfDay(yesterday)
+        displayTo = startOfDay(yesterday) // Cùng ngày
+        break
+      }
+
+      case "last7days": {
+        const start = new Date(now)
+        start.setDate(start.getDate() - 6) // 7 ngày: today - 6 days ago
+        displayFrom = startOfDay(start)
+        displayTo = startOfDay(now)
+        break
+      }
+
+      case "week": {
+        // Tuần này: từ thứ 2 đến hôm nay
+        const currentDay = now.getDay()
+        const diff = currentDay === 0 ? -6 : 1 - currentDay // Monday
+        const monday = new Date(now)
+        monday.setDate(monday.getDate() + diff)
+        displayFrom = startOfDay(monday)
+        displayTo = startOfDay(now)
+        break
+      }
+
+      case "month": {
+        // Tháng này: từ ngày 1 đến hôm nay
+        displayFrom = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
+        displayTo = startOfDay(now)
+        break
+      }
+
+      default:
+        displayFrom = null
+        displayTo = null
+    }
+
+    // Convert Display Range → Value Range (backend range exclusive)
+    const value = displayToBackend(displayFrom, displayTo)
+
+    // Update DateRangePicker
+    if (displayFrom && displayTo) {
+      setDateRange([
+        {
+          startDate: displayFrom,
+          endDate: displayTo,
           key: "selection",
         },
       ])
     }
-  }, [selectedFromDate, selectedToDate])
 
-  const handlePresetClick = (preset: TimePreset) => {
-    const now = new Date()
-    let from: Date | null = null
-    let to: Date | null = null
-
-    switch (preset) {
-      case "today":
-        from = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0)
-        to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
-        break
-
-      case "yesterday":
-        from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 0, 0, 0, 0)
-        to = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1, 23, 59, 59, 999)
-        break
-
-      case "last7days":
-        from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6, 0, 0, 0, 0)
-        to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
-        break
-
-      case "week":
-        const currentDay = now.getDay()
-        const diff = currentDay === 0 ? -6 : 1 - currentDay
-        from = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diff, 0, 0, 0, 0)
-        to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
-        break
-
-      case "month":
-        from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
-        to = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999)
-        break
-
-      case null:
-        from = null
-        to = null
-        break
-    }
-
-    onTimeRangeChange(preset, from, to)
+    // Gửi Value Range xuống parent
+    onTimeRangeChange(preset, value.from, value.to)
   }
 
   const handleClearAll = () => {
-    onTimeRangeChange(null, null, null)
+    // Clear tất cả
     setDateRange([
       {
         startDate: new Date(),
@@ -119,6 +224,7 @@ export default function ConversationTimeFilter({
         key: "selection",
       },
     ])
+    onTimeRangeChange(null, null, null)
   }
 
   const handleDateRangeChange = (ranges: any) => {
@@ -126,11 +232,15 @@ export default function ConversationTimeFilter({
     setDateRange([selection])
 
     if (selection.startDate && selection.endDate) {
-      const from = new Date(selection.startDate)
-      from.setHours(0, 0, 0, 0)
-      const to = new Date(selection.endDate)
-      to.setHours(23, 59, 59, 999)
-      onTimeRangeChange("custom", from, to)
+      // User chọn range từ calendar → đây là Display Range (inclusive)
+      const displayFrom = startOfDay(selection.startDate)
+      const displayTo = startOfDay(selection.endDate)
+
+      // Convert Display Range → Value Range (backend range exclusive)
+      const value = displayToBackend(displayFrom, displayTo)
+
+      // Gửi Value Range xuống parent
+      onTimeRangeChange("custom", value.from, value.to)
     }
   }
 

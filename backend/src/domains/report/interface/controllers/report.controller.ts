@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Post, Query, UseGuards } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators";
+import { Timezone } from "src/common/decorators/timezone.decorator";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
 import {
@@ -9,7 +10,6 @@ import {
 } from "../../application/dto/ad-spend-report.dto";
 import { DailyRevenueResponseDto } from "../../application/dto/daily-revenue.dto";
 import {
-  TaskMarketingPerformanceResponseDto,
   TaskPerformanceRequestDto,
   TaskPerformanceResponseDto,
 } from "../../application/dto/task-performance.dto";
@@ -29,12 +29,11 @@ import { GetChannelsUseCase } from "../../application/use-cases/get-channels.use
 import { GetDailyRevenueReportUseCase } from "../../application/use-cases/get-daily-revenue-report.usecase";
 import { GetDashboardDataUseCase } from "../../application/use-cases/get-dashboard-data.usecase";
 import { GetGroupsUseCase } from "../../application/use-cases/get-groups.usecase";
-import { GetReportMarketingPerformanceUseCase } from "../../application/use-cases/get-report-marketing-performance.usecase";
 import { GetStatisticUserChatUseCase } from "../../application/use-cases/get-statistic-user-chat.usecase";
+import { GetTaskMarketingPerformanceUseCase } from "../../application/use-cases/get-task-marketing-performance.usecase";
 import { GetTaskPerformanceUseCase } from "../../application/use-cases/get-task-performance.usecase";
 import { GetTelesalesTaskStatisticUseCase } from "../../application/use-cases/get-telesales-task-statistic.usecase";
 import { UpdateAdSpendReportUseCase } from "../../application/use-cases/update-ad-spend-report.usecase";
-import { Timezone } from "src/common/decorators/timezone.decorator";
 
 @UseGuards(JwtAuthGuard)
 @Controller("report")
@@ -50,7 +49,7 @@ export class ReportController {
     private readonly getChannelsUseCase: GetChannelsUseCase,
     private readonly getTelesalesTaskStatisticUseCase: GetTelesalesTaskStatisticUseCase,
     private readonly getTaskPerformanceUseCase: GetTaskPerformanceUseCase,
-    private readonly getReportMarketingPerformanceUseCase: GetReportMarketingPerformanceUseCase,
+    private readonly getTaskMarketingPerformanceUseCase: GetTaskMarketingPerformanceUseCase,
   ) {}
 
   /**
@@ -178,7 +177,8 @@ export class ReportController {
   async getTaskMarketing(
     @CurrentUserId() currentUserId: string,
     @Body() body: TaskPerformanceRequestDto,
-  ): Promise<TaskMarketingPerformanceResponseDto> {
-    return this.getReportMarketingPerformanceUseCase.execute(currentUserId, body);
+    @Timezone() timezone: string,
+  ): Promise<TaskPerformanceResponseDto> {
+    return this.getTaskMarketingPerformanceUseCase.execute(currentUserId, body, timezone);
   }
 }

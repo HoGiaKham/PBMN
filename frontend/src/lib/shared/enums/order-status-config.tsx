@@ -6,7 +6,7 @@ import { LuTrendingUp } from "react-icons/lu"
 
 export const ORDER_STATUS_CONFIG = {
   [OrderStatus.NEW]: {
-    label: "Mới",
+    label: "Lưu đơn",
     color: "bg-blue-50 text-blue-600",
     badgeColor: "bg-blue-100 text-blue-700",
     headerColor: "bg-blue-600",
@@ -22,7 +22,7 @@ export const ORDER_STATUS_CONFIG = {
     icon: <FaClock className="w-3.5 h-3.5" />,
   },
   [OrderStatus.CONFIRMED]: {
-    label: "Đã xác nhận",
+    label: "Chốt đơn",
     color: "bg-cyan-50 text-cyan-600",
     badgeColor: "bg-cyan-100 text-cyan-700",
     headerColor: "bg-cyan-600",
@@ -52,14 +52,6 @@ export const ORDER_STATUS_CONFIG = {
     headerColor: "bg-purple-600",
     borderColor: "border-purple-600",
     icon: <FaBoxOpen className="w-3.5 h-3.5" />,
-  },
-  [OrderStatus.COMPLETED]: {
-    label: "Hoàn tất",
-    color: "bg-emerald-50 text-emerald-600",
-    badgeColor: "bg-emerald-100 text-emerald-700",
-    headerColor: "bg-emerald-600",
-    borderColor: "border-emerald-600",
-    icon: <FaCheckCircle className="w-3.5 h-3.5 text-emerald-700" />,
   },
   [OrderStatus.CANCELLED]: {
     label: "Đã hủy",

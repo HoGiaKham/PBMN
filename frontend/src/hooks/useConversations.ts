@@ -3,6 +3,7 @@
 import { type TimePreset } from "@/components/common/chat/conversation-filter/types"
 import { showToast } from "@/components/common/ToastMessage"
 import { useChannelSettingsContext } from "@/context/ChannelSettingsContext"
+import { formatLocalDateTime } from "@/lib/server/formatDate"
 import {
   type ChangeItem,
   useChanges,
@@ -185,8 +186,8 @@ export function useConversations({
       unread: filters.unread,
       hasPhone: filters.hasPhone,
       readByMe: filters.readByMe,
-      fromDate: filters.fromDate || undefined, // Convert null to undefined
-      toDate: filters.toDate || undefined, // Convert null to undefined
+      fromDate: filters.fromDate ? formatLocalDateTime(filters.fromDate) : undefined, // Format local date (no Z)
+      toDate: filters.toDate ? formatLocalDateTime(filters.toDate) : undefined, // Format local date (no Z)
       adIds: filters.adIds && filters.adIds.length > 0 ? filters.adIds : undefined,
       conversationType: filters.conversationType,
       assignedToMe: filters.assignedToMe,

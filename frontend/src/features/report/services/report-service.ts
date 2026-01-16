@@ -193,6 +193,26 @@ export async function getTaskPerformance(
     toDate: payload.toDate,
   }
 
+  if (payload.dateFilterType !== undefined) {
+    body.dateFilterType = payload.dateFilterType
+  }
+
+  if (payload.orderStatus !== undefined) {
+    body.orderStatus = payload.orderStatus
+  }
+
+  if (payload.revenueType !== undefined) {
+    body.revenueType = payload.revenueType
+  }
+
+  if (payload.flowId !== undefined) {
+    body.flowId = payload.flowId
+  }
+
+  if (payload.limit !== undefined) {
+    body.limit = payload.limit
+  }
+
   return httpRequest("/report/task-performance", {
     method: "POST",
     body,
@@ -205,6 +225,26 @@ export async function getReportMarketing(
   const body: Record<string, unknown> = {
     fromDate: payload.fromDate,
     toDate: payload.toDate,
+  }
+
+  if (payload.dateFilterType !== undefined) {
+    body.dateFilterType = payload.dateFilterType
+  }
+
+  if (payload.orderStatus !== undefined) {
+    body.orderStatus = payload.orderStatus
+  }
+
+  if (payload.revenueType !== undefined) {
+    body.revenueType = payload.revenueType
+  }
+
+  if (payload.flowId !== undefined) {
+    body.flowId = payload.flowId
+  }
+
+  if (payload.limit !== undefined) {
+    body.limit = payload.limit
   }
 
   return httpRequest("/report/task-marketing", {

@@ -22,8 +22,9 @@ export class SearchConversationsUseCase {
   async execute(
     userId: string,
     query: GetConversationsSearchDto,
+    timezone: string,
   ): Promise<PaginatedResult<ConversationEntity>> {
-    const result = await this.conversationRepository.search(userId, query);
+    const result = await this.conversationRepository.search(userId, query, timezone);
 
     // Enrich với tags
     const enrichedData = await this.enrichWithTags(result.data);

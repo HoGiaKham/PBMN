@@ -381,7 +381,7 @@ export default function TimeFilter({
       {/* Dropdown */}
       {isOpen && (
         <div
-          className={`absolute ${position === "right" ? "right-0" : "left-0"} top-full mt-2 bg-white border border-line rounded-lg shadow-lg z-50 flex overflow-hidden`}
+          className={`absolute ${position === "right" ? "right-0" : "left-0"} top-full mt-2 bg-white border border-line rounded-lg shadow-lg z-[200] flex overflow-hidden`}
         >
           {/* Left Panel - Preset Options */}
           <div className="w-[160px] border-r border-line bg-slate-50">

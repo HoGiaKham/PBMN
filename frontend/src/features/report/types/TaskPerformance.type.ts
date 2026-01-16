@@ -1,64 +1,41 @@
 /**
- * Thống kê khách hàng mới
- */
-export interface NewCustomerStats {
-  /** Số lượng contact - tổng số telesales_task được assign cho user */
-  contact: number
-  /** Số đơn chốt - số lượng telesales_task có orderId */
-  closedOrders: number
-  /** Tỉ lệ chốt đơn (%) - (closedOrders / contact) * 100 */
-  closingRate: number
-  /** Số sản phẩm - tổng số order_items trong các order */
-  productCount: number
-  /** Doanh số - tổng totalAmount từ các order */
-  revenue: number
-  /** Giá trị đơn - revenue / closedOrders */
-  averageOrderValue: number
-}
-
-/**
- * Thống kê khách hàng cũ
- */
-export interface OldCustomerStats {
-  /** Số lượng contact - tổng số telesales_task được assign cho user */
-  contact: number
-  /** Số đơn chốt - số lượng telesales_task có orderId */
-  closedOrders: number
-  /** Doanh số - tổng totalAmount từ các order */
-  revenue: number
-  /** Giá trị đơn - revenue / closedOrders */
-  averageOrderValue: number
-  /** Tỉ lệ chốt đơn (%) - (closedOrders / contact) * 100 */
-  closingRate: number
-}
-
-/**
- * Thống kê tổng doanh số
- */
-export interface TotalRevenueStats {
-  /** Tỉ lệ chốt đơn tổng (%) */
-  closingRate: number
-  /** Doanh số tổng */
-  revenue: number
-  /** Giá trị đơn trung bình */
-  averageOrderValue: number
-}
-
-/**
- * Thống kê của một user
+ * Thống kê của một user - các field trực tiếp từ backend
  */
 export interface TaskPerformanceUser {
-  /** ID của user */
-  userId: string
+  /** ID của user (assignedUserId) */
+  assignedUserId: string
   /** Tên đầy đủ của user */
   fullName: string
-  /** Thống kê khách hàng mới */
-  newCustomer: NewCustomerStats
-  /** Thống kê khách hàng cũ */
-  oldCustomer: OldCustomerStats
-  /** Thống kê tổng doanh số */
-  totalRevenue: TotalRevenueStats
+  /** Số contact khách hàng mới */
+  newContact: number
+  /** Số đơn chốt khách hàng mới */
+  newOrder: number
+  /** Tỉ lệ chốt đơn khách hàng mới (%) */
+  newClosingRate: number
+  /** Số contact khách hàng cũ (đã trừ followup) */
+  oldContact: number
+  /** Số đơn chốt khách hàng cũ */
+  oldOrder: number
+  /** Tỉ lệ chốt đơn khách hàng cũ (%) */
+  oldClosingRate: number
+  /** Tổng doanh thu */
+  totalRevenue: number
+  /** Doanh thu khách hàng mới */
+  newRevenue: number
+  /** Doanh thu khách hàng cũ */
+  oldRevenue: number
+  /** Tổng số sản phẩm */
+  totalProductQuantity: number
+  /** Số sản phẩm khách hàng mới */
+  newProductQuantity: number
+  /** Số sản phẩm khách hàng cũ */
+  oldProductQuantity: number
 }
+
+import type {
+  TaskPerformanceDateFilterType,
+  TaskPerformanceRevenueType,
+} from "../enums/task-performance-filter.enum"
 
 /**
  * Request cho báo cáo hiệu suất task
@@ -68,6 +45,16 @@ export interface TaskPerformanceRequest {
   fromDate: string
   /** Ngày kết thúc (ISO string) */
   toDate: string
+  /** Kiểu lọc thời gian (1-5) */
+  dateFilterType?: TaskPerformanceDateFilterType
+  /** Trạng thái đơn hàng (null: Tất cả, "all_no_cancelled": Tất cả không hủy, hoặc OrderStatus) */
+  orderStatus?: string | null
+  /** Kiểu doanh thu (1-5) */
+  revenueType?: TaskPerformanceRevenueType
+  /** ID của flow (sản phẩm) */
+  flowId?: string | null
+  /** Giới hạn số dòng */
+  limit?: number
 }
 
 /**
@@ -81,4 +68,29 @@ export interface TaskPerformanceResponse {
   }
   /** Danh sách thống kê theo từng user */
   users: TaskPerformanceUser[]
+}
+
+/**
+ * DTO cho thống kê của một group
+ */
+export interface TaskPerformanceGroup {
+  /** ID của group */
+  groupId: string
+  /** Tên của group */
+  groupName: string
+  /** Danh sách thống kê theo từng user trong group */
+  users: TaskPerformanceUser[]
+}
+
+/**
+ * Response cho báo cáo hiệu suất task marketing (theo group)
+ */
+export interface TaskMarketingPerformanceResponse {
+  /** Khoảng thời gian báo cáo */
+  range: {
+    fromDate: string
+    toDate: string
+  }
+  /** Danh sách thống kê theo từng group */
+  groups: TaskPerformanceGroup[]
 }

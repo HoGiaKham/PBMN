@@ -4,6 +4,7 @@ import { PaginatedResult } from "src/shared/dtos/paginated-result.dto";
 import { OrderEntity } from "../../domain/entities/order.entity";
 import { GetOrderDto } from "../dto/get-order.dto";
 import { IOrderRepository } from "../../domain/repositories/order.repository.interface";
+import { convertLocalDateTimeToUtcIso } from "src/common/helper/timezone.helper";
 
 @Injectable()
 export class FindOrdersUseCase {
@@ -12,7 +13,7 @@ export class FindOrdersUseCase {
     private readonly orderRepository: IOrderRepository,
   ) {}
 
-  async execute(payload: GetOrderDto): Promise<PaginatedResult<OrderEntity>> {
+  async execute(payload: GetOrderDto, timezone: string): Promise<PaginatedResult<OrderEntity>> {
     const result = await this.orderRepository.findAll({
       page: payload.page,
       limit: payload.limit,
@@ -25,8 +26,8 @@ export class FindOrdersUseCase {
       shippingProvider: payload.shippingProvider,
       isPrinted: payload.isPrinted,
       hasVatInvoice: payload.hasVatInvoice,
-      fromDate: payload.fromDate,
-      toDate: payload.toDate,
+      fromDate: convertLocalDateTimeToUtcIso(payload.fromDate, timezone),
+      toDate: convertLocalDateTimeToUtcIso(payload.toDate, timezone),
     });
 
     return {

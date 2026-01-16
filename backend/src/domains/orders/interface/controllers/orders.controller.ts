@@ -44,6 +44,7 @@ import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.u
 import { UpdateOrderPaymentUseCase } from "../../application/use-cases/update-order-payment.usecase";
 import { UpdateOrderShippingUseCase } from "../../application/use-cases/update-order-shipping.usecase";
 import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
+import { Timezone } from "src/common/decorators/timezone.decorator";
 
 /**
  * Controller quản lý các API endpoint liên quan đến đơn hàng
@@ -95,8 +96,9 @@ export class OrdersController {
   async findAll(
     @CurrentUserId() userId: string,
     @Query() payload: GetOrderDto,
+    @Timezone() timezone: string,
   ) {
-    return this.findOrders.execute(payload);
+    return this.findOrders.execute(payload, timezone);
   }
 
   /**
