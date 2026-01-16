@@ -10,6 +10,7 @@ import type { UserInGroup } from "@/features/telesales/types"
 import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
 import { useAllUsersQuery } from "@/features/user"
 import { useTaskStatisticsQuery } from "@/hooks/queries/useTelesalesDataQuery"
+import { startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import clsx from "clsx"
 import React, { useCallback, useEffect, useRef, useState } from "react"
@@ -58,24 +59,24 @@ function HeaderSearchContent({
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Tính toán mặc định là tháng này
-  const getMonthRange = useCallback(() => {
+  // Tính toán mặc định là hôm nay
+  const getTodayRange = useCallback(() => {
     const now = new Date()
-    const from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
-    const to = new Date()
+    const from = startOfDay(now) // 00:00:00 hôm nay
+    const to = startOfNextDay(now) // 00:00:00 ngày mai (exclusive)
     return { from, to }
   }, [])
 
   // Local state cho advanced filters - không gọi API ngay
   const [localFilters, setLocalFilters] = useState<AdvancedSearchFilters>(() => {
-    // Nếu không có fromDate/toDate trong filters, set mặc định là tháng này
+    // Nếu không có fromDate/toDate trong filters, set mặc định là hôm nay
     if (!filters.fromDate || !filters.toDate) {
-      const { from, to } = getMonthRange()
+      const { from, to } = getTodayRange()
       return {
         ...filters,
         fromDate: from,
         toDate: to,
-        timePreset: filters.timePreset || "month",
+        timePreset: filters.timePreset || "today",
         dateFilterType: filters.dateFilterType || "createdAt",
       }
     }
@@ -108,12 +109,12 @@ function HeaderSearchContent({
         fromDate:
           typeof filters.fromDate === "string" ? new Date(filters.fromDate) : filters.fromDate,
         toDate: typeof filters.toDate === "string" ? new Date(filters.toDate) : filters.toDate,
-        timePreset: filters.timePreset || prev.timePreset || "month",
+        timePreset: filters.timePreset || prev.timePreset || "today",
       }
 
       return syncedFilters
     })
-  }, [filters, getMonthRange])
+  }, [filters, getTodayRange])
 
   const handleLocalFilterChange = useCallback((key: keyof AdvancedSearchFilters, value: any) => {
     setLocalFilters((prev) => {
@@ -144,17 +145,17 @@ function HeaderSearchContent({
   }, [localFilters, filters, onFiltersChange])
 
   const handleClearFilters = useCallback(() => {
-    // Reset về mặc định tháng này
-    const { from, to } = getMonthRange()
+    // Reset về mặc định hôm nay
+    const { from, to } = getTodayRange()
     const cleared: AdvancedSearchFilters = {
       fromDate: from,
       toDate: to,
-      timePreset: "month",
+      timePreset: "today",
     }
     setLocalFilters(cleared)
     setLocalSearchText("")
     onFiltersChange(cleared)
-  }, [onFiltersChange, getMonthRange])
+  }, [onFiltersChange, getTodayRange])
 
   const hasActiveFilters = Boolean(
     localFilters.phone ||
