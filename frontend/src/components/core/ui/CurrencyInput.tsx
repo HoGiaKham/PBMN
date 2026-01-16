@@ -17,8 +17,6 @@ export type CurrencyInputProps = Omit<
   onBlur?: () => void
 }
 
-import { LOCALE } from "@/lib/constants"
-
 function formatCurrency(value?: number) {
   if (value == null) return ""
   return new Intl.NumberFormat(LOCALE).format(value)
