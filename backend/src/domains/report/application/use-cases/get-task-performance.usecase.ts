@@ -1,26 +1,18 @@
-import { BadRequestException, Injectable, Inject } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, Repository } from "typeorm";
+import { convertLocalDateTimeToUtcIso } from "src/common/helper/timezone.helper";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
-import { OrderEntity } from "src/domains/orders/domain/entities/order.entity";
-import { OrderItemEntity } from "src/domains/orders/domain/entities/order-item.entity";
-import { User } from "src/domains/users/domain/entities/user.entity";
-import { UserGroupEntity } from "src/domains/user-groups/domain/entities/user-group.entity";
 import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
-import { formatDateToYMD } from "src/common/helper/date-time.helper";
-import { OrderStatus } from "src/shared/enums/order.enums";
-import { UserGroupRole } from "src/shared/enums/user-group.enums";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { IUserRepository } from "src/domains/users/domain/repositories/user.repository.interface";
-import { PERMISSIONS } from "src/shared/value-objects/permission.contants";
+import { UserGroupRole } from "src/shared/enums/user-group.enums";
 import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
+import { PERMISSIONS } from "src/shared/value-objects/permission.contants";
+import { In, Repository } from "typeorm";
 import {
   TaskPerformanceRequestDto,
   TaskPerformanceResponseDto,
-  TaskPerformanceGroupDto,
   TaskPerformanceUserDto,
-  NewCustomerStatsDto,
-  OldCustomerStatsDto,
-  TotalRevenueStatsDto,
 } from "../dto/task-performance.dto";
 
 @Injectable()
@@ -28,19 +20,13 @@ export class GetTaskPerformanceUseCase {
   constructor(
     @InjectRepository(TelesalesTaskEntity)
     private readonly telesalesTaskRepo: Repository<TelesalesTaskEntity>,
-    @InjectRepository(OrderEntity)
-    private readonly orderRepo: Repository<OrderEntity>,
-    @InjectRepository(OrderItemEntity)
-    private readonly orderItemRepo: Repository<OrderItemEntity>,
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
-    @InjectRepository(UserGroupEntity)
-    private readonly userGroupRepo: Repository<UserGroupEntity>,
     @InjectRepository(UserGroupMemberEntity)
     private readonly userGroupMemberRepo: Repository<UserGroupMemberEntity>,
     @Inject(UserRepositoryToken)
     private readonly userRepository: IUserRepository,
-  ) {}
+  ) { }
 
   /**
    * list of users for the team leader
@@ -80,6 +66,7 @@ export class GetTaskPerformanceUseCase {
   async execute(
     userId: string,
     payload: TaskPerformanceRequestDto,
+    timezone: string,
   ): Promise<TaskPerformanceResponseDto> {
     const isAdminPermission = await this.userRepository.hasPermission(
       userId,
@@ -94,408 +81,237 @@ export class GetTaskPerformanceUseCase {
     if (!isAdminPermission) {
       listUserIdFilter = await this.getListUserId(userId);
     }
-
-    const start = new Date(payload.fromDate);
-    const end = new Date(payload.toDate);
-
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-      throw new BadRequestException("fromDate/toDate không hợp lệ");
-    }
-
-    start.setHours(0, 0, 0, 0);
-    end.setHours(23, 59, 59, 999);
-
-    if (start > end) {
+    if (payload.fromDate > payload.toDate) {
       throw new BadRequestException("fromDate phải nhỏ hơn hoặc bằng toDate");
     }
 
-    // Query logic:
-    // Contact: COUNT(*) từ telesales_task (group theo groupUserId và assignedUserId)
-    // ClosedOrders, Revenue, ProductCount: từ orders với assigned_user_id (group theo groupId từ user_group_member và assignedUserId)
-    // Phân loại khách mới/cũ dựa trên is_old_customer trong orders
-
-    // Query 1: Lấy contact từ telesales_task - group theo groupUserId và assignedUserId
-    // Skip các task duplicate: duplicatePhoneSameFlow=true, duplicatePhoneSameChannel=true, hoặc duplicatePhoneDifferentChannel=false
-    const contactQuery = this.telesalesTaskRepo
-      .createQueryBuilder("task")
-      .select("task.groupUserId", "groupId")
-      .addSelect("task.assignedUserId", "userId")
-      .addSelect("COUNT(DISTINCT task.id)", "contact")
-      .where("task.createdAt >= :start", { start })
-      .andWhere("task.createdAt <= :end", { end })
-      .andWhere("task.assignedUserId IS NOT NULL")
-      .andWhere("task.groupUserId IS NOT NULL")
-
-      // Skip nếu duplicatePhoneSameFlow = true
-      // .andWhere(
-      //   "(task.metadata->>'duplicatePhoneSameFlow' IS NULL OR task.metadata->>'duplicatePhoneSameFlow' != 'true')",
-      // )
-      // // Skip nếu duplicatePhoneSameChannel = true
-      // .andWhere(
-      //   "(task.metadata->>'duplicatePhoneSameChannel' IS NULL OR task.metadata->>'duplicatePhoneSameChannel' != 'true')",
-      // )
-      // // Skip nếu duplicatePhoneDifferentChannel = false (vẫn same flow)
-      // .andWhere(
-      //   "(task.metadata->>'duplicatePhoneDifferentChannel' IS NULL OR task.metadata->>'duplicatePhoneDifferentChannel' != 'false')",
-      // )
-      .groupBy("task.groupUserId")
-      .addGroupBy("task.assignedUserId");
-
-    // Filter theo listUserIdFilter nếu có
+    // Build WHERE clause cho user filter
+    // Note: listUserIdFilter đã được validate từ database nên an toàn
+    let userFilterClause = "";
     if (listUserIdFilter.length > 0) {
-      contactQuery.andWhere("task.assignedUserId IN (:...listUserIdFilter)", {
-        listUserIdFilter,
-      });
+      // Escape UUIDs (they're already validated from DB)
+      const userIds = listUserIdFilter.map(id => `'${id.replace(/'/g, "''")}'`).join(",");
+      userFilterClause = `AND a.assigned_user_id IN (${userIds})`;
     }
 
-    // Query 2: Lấy closedOrders và revenue từ orders - group theo groupId và userId, phân loại khách mới/cũ
-    const orderStatsQuery = this.orderRepo
-      .createQueryBuilder("order")
-      .select("userGroupMember.group_id", "groupId")
-      .addSelect("order.assignedUserId", "userId")
-      .addSelect("COUNT(DISTINCT order.id)", "closedOrders")
-      .addSelect(
-        "COALESCE(SUM(CAST(order.totalAmount AS DECIMAL)), 0)",
-        "revenue",
-      )
-      .addSelect(
-        "COUNT(DISTINCT CASE WHEN order.isOldCustomer = false THEN order.id END)",
-        "newCustomerClosedOrders",
-      )
-      .addSelect(
-        "COALESCE(SUM(CASE WHEN order.isOldCustomer = false THEN CAST(order.totalAmount AS DECIMAL) ELSE 0 END), 0)",
-        "newCustomerRevenue",
-      )
-      .addSelect(
-        "COUNT(DISTINCT CASE WHEN order.isOldCustomer = true THEN order.id END)",
-        "oldCustomerClosedOrders",
-      )
-      .addSelect(
-        "COALESCE(SUM(CASE WHEN order.isOldCustomer = true THEN CAST(order.totalAmount AS DECIMAL) ELSE 0 END), 0)",
-        "oldCustomerRevenue",
-      )
-      .leftJoin("order.assignedUser", "assignedUser")
-      .leftJoin(
-        "user_group_member",
-        "userGroupMember",
-        "userGroupMember.user_id = assignedUser.id",
-      )
-      .where("order.createdAt >= :start", { start })
-      .andWhere("order.createdAt <= :end", { end })
-      .andWhere("order.assignedUserId IS NOT NULL")
-
-      /**
-       * chỉ cần có đơn thì lấy ra trước
-       * sau này addfilter by status order
-       * mặc định hiển thị ko tính đơn huỷ
-       */
-      .andWhere("order.orderStatus != :cancelledStatus", {
-        cancelledStatus: OrderStatus.CANCELLED,
-      })
-      .andWhere("userGroupMember.group_id IS NOT NULL")
-      .groupBy("userGroupMember.group_id")
-      .addGroupBy("order.assignedUserId");
-
-    // Filter theo listUserIdFilter nếu có
-    if (listUserIdFilter.length > 0) {
-      orderStatsQuery.andWhere("order.assignedUserId IN (:...listUserIdFilter)", {
-        listUserIdFilter,
-      });
+    // Convert local datetime to UTC ISO string
+    const fromDateUtc = convertLocalDateTimeToUtcIso(payload.fromDate, timezone);
+    const toDateUtc = convertLocalDateTimeToUtcIso(payload.toDate, timezone);
+    if (!fromDateUtc || !toDateUtc) {
+      throw new BadRequestException("Invalid date format");
     }
 
-    // Query 3: Lấy productCount từ order_items - group theo groupId và userId, phân loại khách mới/cũ
-    const productCountQuery = this.orderRepo
-      .createQueryBuilder("order")
-      .select("userGroupMember2.group_id", "groupId")
-      .addSelect("order.assignedUserId", "userId")
-      .addSelect(
-        "COALESCE(SUM(CASE WHEN order.isOldCustomer = false THEN orderItem.quantity ELSE 0 END), 0)",
-        "newCustomerProductCount",
-      )
-      .addSelect(
-        "COALESCE(SUM(CASE WHEN order.isOldCustomer = true THEN orderItem.quantity ELSE 0 END), 0)",
-        "oldCustomerProductCount",
-      )
-      .leftJoin("order.items", "orderItem")
-      .leftJoin("order.assignedUser", "assignedUser2")
-      .leftJoin(
-        "user_group_member",
-        "userGroupMember2",
-        "userGroupMember2.user_id = assignedUser2.id",
-      )
-      .where("order.createdAt >= :start", { start })
-      .andWhere("order.createdAt <= :end", { end })
-      .andWhere("order.assignedUserId IS NOT NULL")
-      .andWhere("order.orderStatus != :cancelledStatus", {
-        cancelledStatus: OrderStatus.CANCELLED,
-      })
-      .andWhere("userGroupMember2.group_id IS NOT NULL")
-      .groupBy("userGroupMember2.group_id")
-      .addGroupBy("order.assignedUserId");
-
-    // Filter theo listUserIdFilter nếu có
-    if (listUserIdFilter.length > 0) {
-      productCountQuery.andWhere("order.assignedUserId IN (:...listUserIdFilter)", {
-        listUserIdFilter,
-      });
+    let filterOrderStatus = "NOT IN ('new', 'cancelled')";
+    if (payload.orderStatus === "all_no_cancelled") {
+      filterOrderStatus = "NOT IN ('new', 'cancelled')";
+    } else if (payload.orderStatus !== undefined && payload.orderStatus !== null) {
+      filterOrderStatus = `IN ('${payload.orderStatus}')`;
     }
 
-    const [contactResults, orderStatsResults, productCountResults] =
-      await Promise.all([
-        contactQuery.getRawMany<{
-          groupId: string;
-          userId: string;
-          contact: string;
-        }>(),
-        orderStatsQuery.getRawMany<{
-          groupId: string;
-          userId: string;
-          closedOrders: string;
-          revenue: string;
-          newCustomerClosedOrders: string;
-          newCustomerRevenue: string;
-          oldCustomerClosedOrders: string;
-          oldCustomerRevenue: string;
-        }>(),
-        productCountQuery.getRawMany<{
-          groupId: string;
-          userId: string;
-          newCustomerProductCount: string;
-          oldCustomerProductCount: string;
-        }>(),
-      ]);
-
-    // Tạo maps để merge dữ liệu từ 3 queries
-    const contactMap = new Map<string, number>(
-      contactResults.map((r) => [
-        `${r.groupId}:${r.userId}`,
-        parseInt(r.contact || "0", 10),
-      ]),
-    );
-    const orderStatsMap = new Map<
-      string,
-      {
-        closedOrders: number;
-        revenue: number;
-        newCustomerClosedOrders: number;
-        newCustomerRevenue: number;
-        oldCustomerClosedOrders: number;
-        oldCustomerRevenue: number;
-      }
-    >(
-      orderStatsResults.map((r) => [
-        `${r.groupId}:${r.userId}`,
-        {
-          closedOrders: parseInt(r.closedOrders || "0", 10),
-          revenue: parseFloat(r.revenue || "0"),
-          newCustomerClosedOrders: parseInt(
-            r.newCustomerClosedOrders || "0",
-            10,
-          ),
-          newCustomerRevenue: parseFloat(r.newCustomerRevenue || "0"),
-          oldCustomerClosedOrders: parseInt(
-            r.oldCustomerClosedOrders || "0",
-            10,
-          ),
-          oldCustomerRevenue: parseFloat(r.oldCustomerRevenue || "0"),
-        },
-      ]),
-    );
-    const newCustomerProductCountMap = new Map<string, number>(
-      productCountResults.map((r) => [
-        `${r.groupId}:${r.userId}`,
-        parseInt(r.newCustomerProductCount || "0", 10),
-      ]),
-    );
-
-    // Lấy tất cả groupId và userId từ contactResults (vì contact là nguồn chính)
-    const allKeys = new Set<string>();
-    contactResults.forEach((r) => {
-      allKeys.add(`${r.groupId}:${r.userId}`);
-    });
-    orderStatsResults.forEach((r) => {
-      allKeys.add(`${r.groupId}:${r.userId}`);
-    });
-
-    if (allKeys.size === 0) {
-      return {
-        range: {
-          fromDate: formatDateToYMD(start),
-          toDate: formatDateToYMD(end),
-        },
-        groups: [],
-      };
-    }
-
-    // Lấy danh sách group IDs và user IDs
-    const groupIds = Array.from(
-      new Set(
-        Array.from(allKeys)
-          .map((key) => key.split(":")[0])
-          .filter((id) => id),
+    // Build raw SQL query - sử dụng đúng query gốc, chỉ thay thế params
+    const rawQuery = `
+      WITH params AS ( 
+        SELECT
+          TIMESTAMP '${fromDateUtc}' AS start_time,
+          TIMESTAMP '${toDateUtc}' AS end_time
       ),
-    );
-    const userIds = Array.from(
-      new Set(
-        Array.from(allKeys)
-          .map((key) => key.split(":")[1])
-          .filter((id) => id),
+      contact_stat AS (
+        SELECT
+          a.assigned_user_id,
+          COUNT(*) AS all_contact,
+          COUNT(*) FILTER (WHERE a.is_old_customer)  AS old_contact_count,
+          COUNT(*) FILTER (WHERE NOT a.is_old_customer) AS new_contact_count
+        FROM public.telesales_task a
+        CROSS JOIN params p
+        WHERE a.created_at >= p.start_time
+          AND a.created_at <  p.end_time
+          ${userFilterClause}
+        GROUP BY a.assigned_user_id
       ),
-    );
-
-    // Lấy thông tin groups và users
-    const [groupEntities, userEntities] = await Promise.all([
-      groupIds.length > 0
-        ? this.userGroupRepo.find({
-            where: { id: In(groupIds) },
-            select: ["id", "name"],
-          })
-        : Promise.resolve([]),
-      userIds.length > 0
-        ? this.userRepo.find({
-            where: { id: In(userIds) },
-            select: ["id", "fullName"],
-          })
-        : Promise.resolve([]),
-    ]);
-
-    // Tạo maps để lookup
-    const groupMap = new Map<string, string>(
-      groupEntities.map((g) => [g.id, g.name] as [string, string]),
-    );
-    const userMap = new Map<string, string>(
-      userEntities.map(
-        (u) => [u.id, u.fullName || `User ${u.id}`] as [string, string],
+      contact_stat_old AS (
+        SELECT
+          a.assigned_user_id,
+          COUNT(*) AS followup_count
+        FROM public.telesales_task a
+        JOIN public.telesales_task b
+          ON (a.metadata::json ->> 'sourceTaskId')::uuid = b.id
+        CROSS JOIN params p
+        WHERE a.metadata::json ->> 'sourceTaskId' IS NOT NULL
+          AND a.assigned_user_id = b.assigned_user_id
+          AND a.created_at >= p.start_time
+          AND a.created_at <  p.end_time
+          AND date_trunc('month', a.created_at) = date_trunc('month', b.created_at)
+          AND EXISTS (
+            SELECT 1
+            FROM public.orders o
+            WHERE o.id = b.order_id
+              AND o.order_status = 'delivered'
+          )
+          ${userFilterClause}
+        GROUP BY a.assigned_user_id
       ),
-    );
+      order_item_stat AS (
+        SELECT
+          b.id AS order_id,
+          COALESCE(SUM(oi.quantity), 0) AS total_product_quantity
+        FROM public.orders b
+        JOIN public.order_items oi ON oi.order_id = b.id
+        CROSS JOIN params p
+        WHERE b.created_at >= p.start_time
+          AND b.created_at <  p.end_time
+          AND b.order_status ${filterOrderStatus}
+        GROUP BY b.id
+      ),
+      order_stat AS (
+        SELECT
+          b.id AS order_id,
+          a.assigned_user_id,
+          a.is_old_customer,
+          b.total_amount
+        FROM public.telesales_task a
+        JOIN public.orders b ON a.order_id = b.id
+        CROSS JOIN params p
+        WHERE b.created_at >= p.start_time
+          AND b.created_at <  p.end_time
+          AND b.order_status ${filterOrderStatus}
+          ${userFilterClause}
+      ),
+      user_order_stat AS (
+        SELECT
+          o.assigned_user_id,
+          COUNT(*) AS all_order,
+          COUNT(*) FILTER (WHERE o.is_old_customer) AS old_order_count,
+          SUM(o.total_amount) FILTER (WHERE o.is_old_customer) AS old_revenue,
+          COUNT(*) FILTER (WHERE NOT o.is_old_customer) AS new_order_count,
+          SUM(o.total_amount) FILTER (WHERE NOT o.is_old_customer) AS new_revenue,
+          SUM(o.total_amount) AS total_revenue,
+          SUM(oi.total_product_quantity) AS total_product_quantity,
+          SUM(oi.total_product_quantity) FILTER (WHERE NOT o.is_old_customer) AS new_product_quantity,
+          SUM(oi.total_product_quantity) FILTER (WHERE o.is_old_customer) AS old_product_quantity
+        FROM order_stat o
+        LEFT JOIN order_item_stat oi ON oi.order_id = o.order_id
+        GROUP BY o.assigned_user_id
+      ), 
+      total_stat AS (
+        SELECT
+          SUM(COALESCE(a.new_contact_count, 0)) AS total_new_contact_count,
+          SUM(COALESCE(a.old_contact_count, 0) - COALESCE(a1.followup_count, 0)) AS total_old_contact_count,
+          SUM(COALESCE(b.new_order_count, 0)) AS total_new_order_count,
+          SUM(COALESCE(b.old_order_count, 0)) AS total_old_order_count,
+          SUM(COALESCE(b.total_revenue, 0)) AS total_revenue,
+          SUM(COALESCE(b.new_revenue, 0)) AS total_new_revenue,
+          SUM(COALESCE(b.old_revenue, 0)) AS total_old_revenue,
+          SUM(COALESCE(b.total_product_quantity, 0)) AS total_product_quantity,
+          SUM(COALESCE(b.new_product_quantity, 0)) AS new_product_quantity,
+          SUM(COALESCE(b.old_product_quantity, 0)) AS old_product_quantity
+        FROM public.user u
+        LEFT JOIN contact_stat a ON a.assigned_user_id = u.id
+        LEFT JOIN contact_stat_old a1 ON a1.assigned_user_id = u.id
+        LEFT JOIN user_order_stat b ON b.assigned_user_id = u.id
+        WHERE u.is_active = true
+          ${userFilterClause ? `AND u.id IN (${listUserIdFilter.map(id => `'${id.replace(/'/g, "''")}'`).join(",")})` : ""}
+      )
+      SELECT *
+      FROM (
+        SELECT
+          1 AS sort_key,
+          u.id AS assigned_user_id,
+          u.full_name,
+          COALESCE(a.new_contact_count, 0) AS new_contact_count,
+          COALESCE(b.new_order_count, 0) AS new_order_count,
+          COALESCE(b.new_order_count, 0) * 1.0
+            / COALESCE(NULLIF(a.new_contact_count, 0), 1) AS new_closing_rate,
+          COALESCE(a.old_contact_count, 0) - COALESCE(a1.followup_count, 0) AS old_contact_count,
+          COALESCE(b.old_order_count, 0) AS old_order_count,
+          COALESCE(b.old_order_count, 0) * 1.0
+            / COALESCE(NULLIF(COALESCE(a.old_contact_count, 0) - COALESCE(a1.followup_count, 0), 0), 1) AS old_closing_rate,
+          COALESCE(b.total_revenue, 0) AS total_revenue,
+          COALESCE(b.new_revenue, 0) AS new_revenue,
+          COALESCE(b.old_revenue, 0) AS old_revenue,
+          COALESCE(b.total_product_quantity, 0) AS total_product_quantity,
+          COALESCE(b.new_product_quantity, 0) AS new_product_quantity,
+          COALESCE(b.old_product_quantity, 0) AS old_product_quantity
+        FROM public.user u
+        LEFT JOIN contact_stat a ON a.assigned_user_id = u.id
+        LEFT JOIN contact_stat_old a1 ON a1.assigned_user_id = u.id
+        LEFT JOIN user_order_stat b ON b.assigned_user_id = u.id
+        WHERE u.is_active = true
+          ${userFilterClause ? `AND u.id IN (${listUserIdFilter.map(id => `'${id.replace(/'/g, "''")}'`).join(",")})` : ""}
+        
+        UNION ALL
+        
+        SELECT
+          0,
+          NULL,
+          'TỔNG',
+          total_new_contact_count,
+          total_new_order_count,
+          total_new_order_count * 1.0 / NULLIF(total_new_contact_count, 0),
+          total_old_contact_count,
+          total_old_order_count,
+          total_old_order_count * 1.0 / NULLIF(total_old_contact_count, 0),
+          total_revenue,
+          total_new_revenue,
+          total_old_revenue,
+          total_product_quantity,
+          new_product_quantity,
+          old_product_quantity
+        FROM total_stat
+      ) t
+      ORDER BY sort_key, total_revenue DESC
+    `;
+    // ${payload.limit ? `LIMIT ${payload.limit}` : ""}
 
-    // Group results theo groupId
-    const groupStatsMap = new Map<
-      string,
-      {
-        groupId: string;
-        groupName: string;
-        users: TaskPerformanceUserDto[];
-      }
-    >();
+    /**
+     * Type cho raw query result - mỗi cột từ SELECT statement
+     * PostgreSQL query trả về các giá trị dạng string hoặc number
+     */
+    interface RawQueryResult {
+      sort_key: string | number; // Sort key để phân biệt row tổng (0) và row user (1)
+      assigned_user_id: string | null; // ID của user được assign task, null nếu là row tổng
+      full_name: string | null; // Tên đầy đủ của user, 'TỔNG' nếu là row tổng
+      new_contact_count: string | number; // Số contact khách hàng mới
+      new_order_count: string | number; // Số đơn chốt khách hàng mới
+      new_closing_rate: string | number | null; // Tỉ lệ chốt đơn khách hàng mới
+      old_contact_count: string | number; // Số contact khách hàng cũ sau khi trừ followup
+      old_order_count: string | number; // Số đơn chốt khách hàng cũ
+      old_closing_rate: string | number | null; // Tỉ lệ chốt đơn khách hàng cũ
+      total_revenue: string | number; // Tổng doanh thu
+      new_revenue: string | number; // Doanh thu khách hàng mới
+      old_revenue: string | number; // Doanh thu khách hàng cũ
+      total_product_quantity: string | number; // Tổng số sản phẩm
+      new_product_quantity: string | number; // Số sản phẩm khách hàng mới
+      old_product_quantity: string | number; // Số sản phẩm khách hàng cũ
+    }
 
-    // Tính toán và format kết quả - merge dữ liệu từ contact và orders
-    Array.from(allKeys).forEach((key) => {
-      const [groupId, userId] = key.split(":");
-      const contact = contactMap.get(key) || 0;
-      const orderStats = orderStatsMap.get(key) || {
-        closedOrders: 0,
-        revenue: 0,
-        newCustomerClosedOrders: 0,
-        newCustomerRevenue: 0,
-        oldCustomerClosedOrders: 0,
-        oldCustomerRevenue: 0,
-      };
-      const closedOrders = orderStats.closedOrders;
-      const revenue = orderStats.revenue;
+    // Execute raw query
+    const rawResults = await this.telesalesTaskRepo.query(rawQuery);
 
-      // Khách hàng mới
-      const newCustomerContact = contact; // Contact từ task (không phân loại được khách mới/cũ ở task level)
-      const newCustomerClosedOrders = orderStats.newCustomerClosedOrders;
-      const newCustomerRevenue = orderStats.newCustomerRevenue;
-      const newCustomerProductCount = newCustomerProductCountMap.get(key) || 0;
-      const newCustomerClosingRate =
-        newCustomerContact > 0
-          ? (newCustomerClosedOrders / newCustomerContact) * 100
-          : 0;
-      const newCustomerAverageOrderValue =
-        newCustomerClosedOrders > 0
-          ? newCustomerRevenue / newCustomerClosedOrders
-          : 0;
-
-      const newCustomer: NewCustomerStatsDto = {
-        contact: newCustomerContact,
-        closedOrders: newCustomerClosedOrders,
-        closingRate: Number(newCustomerClosingRate.toFixed(2)),
-        productCount: newCustomerProductCount,
-        revenue: Number(newCustomerRevenue.toFixed(2)),
-        averageOrderValue: Number(newCustomerAverageOrderValue.toFixed(2)),
-      };
-
-      // Khách hàng cũ
-      const oldCustomerContact = contact; // Contact từ task (không phân loại được khách mới/cũ ở task level)
-      const oldCustomerClosedOrders = orderStats.oldCustomerClosedOrders;
-      const oldCustomerRevenue = orderStats.oldCustomerRevenue;
-      const oldCustomerClosingRate =
-        oldCustomerContact > 0
-          ? (oldCustomerClosedOrders / oldCustomerContact) * 100
-          : 0;
-      const oldCustomerAverageOrderValue =
-        oldCustomerClosedOrders > 0
-          ? oldCustomerRevenue / oldCustomerClosedOrders
-          : 0;
-
-      const oldCustomer: OldCustomerStatsDto = {
-        contact: oldCustomerContact,
-        closedOrders: oldCustomerClosedOrders,
-        revenue: Number(oldCustomerRevenue.toFixed(2)),
-        averageOrderValue: Number(oldCustomerAverageOrderValue.toFixed(2)),
-        closingRate: Number(oldCustomerClosingRate.toFixed(2)),
-      };
-
-      // Doanh số tổng - tính từ tổng contact, closedOrders, revenue
-      const totalClosingRate = contact > 0 ? (closedOrders / contact) * 100 : 0;
-      const totalAverageOrderValue =
-        closedOrders > 0 ? revenue / closedOrders : 0;
-      const totalRevenue: TotalRevenueStatsDto = {
-        closingRate: Number(totalClosingRate.toFixed(2)),
-        revenue: Number(revenue.toFixed(2)),
-        averageOrderValue: Number(totalAverageOrderValue.toFixed(2)),
-      };
-
-      const userDto: TaskPerformanceUserDto = {
-        userId,
-        fullName: userMap.get(userId) || `User ${userId}`,
-        newCustomer,
-        oldCustomer,
-        totalRevenue,
-      };
-
-      // Initialize group nếu chưa có
-      if (!groupStatsMap.has(groupId)) {
-        const groupName = groupMap.get(groupId) || `Group ${groupId}`;
-        groupStatsMap.set(groupId, {
-          groupId,
-          groupName,
-          users: [],
-        });
-      }
-
-      // Thêm user vào group
-      const groupStats = groupStatsMap.get(groupId)!;
-      groupStats.users.push(userDto);
-    });
-
-    // Sort users trong mỗi group theo revenue descending
-    groupStatsMap.forEach((groupStats) => {
-      groupStats.users.sort(
-        (a, b) => b.totalRevenue.revenue - a.totalRevenue.revenue,
-      );
-    });
-
-    // Convert map to array
-    const groups: TaskPerformanceGroupDto[] = Array.from(
-      groupStatsMap.values(),
-    ).map((groupStats) => ({
-      groupId: groupStats.groupId,
-      groupName: groupStats.groupName,
-      users: groupStats.users,
+    // Map results to DTO - handle tất cả null thành 0
+    // Row tổng (sort_key = 0) sẽ ở đầu danh sách do ORDER BY sort_key ASC
+    const users: TaskPerformanceUserDto[] = rawResults.map((row: RawQueryResult) => ({
+      assignedUserId: row.assigned_user_id || "TOTAL",
+      fullName: row.full_name || (row.assigned_user_id ? `User ${row.assigned_user_id}` : "TỔNG"),
+      newContact: parseInt(String(row.new_contact_count || "0"), 10),
+      newOrder: parseInt(String(row.new_order_count || "0"), 10),
+      newClosingRate: row.new_closing_rate != null ? parseFloat(String(row.new_closing_rate)) * 100 : 0, // Convert to percentage
+      oldContact: parseInt(String(row.old_contact_count || "0"), 10),
+      oldOrder: parseInt(String(row.old_order_count || "0"), 10),
+      oldClosingRate: row.old_closing_rate != null ? parseFloat(String(row.old_closing_rate)) * 100 : 0, // Convert to percentage
+      totalRevenue: parseFloat(String(row.total_revenue || "0")),
+      newRevenue: parseFloat(String(row.new_revenue || "0")),
+      oldRevenue: parseFloat(String(row.old_revenue || "0")),
+      totalProductQuantity: parseInt(String(row.total_product_quantity || "0"), 10),
+      newProductQuantity: parseInt(String(row.new_product_quantity || "0"), 10),
+      oldProductQuantity: parseInt(String(row.old_product_quantity || "0"), 10),
     }));
-
-    // Sort groups theo groupName
-    groups.sort((a, b) => a.groupName.localeCompare(b.groupName));
 
     return {
       range: {
-        fromDate: formatDateToYMD(start),
-        toDate: formatDateToYMD(end),
+        fromDate: payload.fromDate,
+        toDate: payload.toDate,
       },
-      groups,
+      users,
     };
   }
 }

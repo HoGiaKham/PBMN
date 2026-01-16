@@ -8,6 +8,7 @@ import {
 } from "@/features/customers"
 import type { Customer } from "@/features/customers"
 import { getOrdersByCustomerId, type Order, ORDER_STATUS_CONFIG } from "@/features/orders"
+import { LOCALE } from "@/lib/constants"
 import { formatDate, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
@@ -133,7 +134,7 @@ export default function CustomerModalForm({ customer, onClose }: CustomerModalFo
                           {statusConfig?.label || order.orderStatus}
                         </span>
                         <span className="text-sm font-semibold text-slate-900">
-                          {order.totalAmount.toLocaleString("vi-VN")} ₫
+                          {order.totalAmount.toLocaleString(LOCALE)} ₫
                         </span>
                       </div>
                     </div>
@@ -149,11 +150,11 @@ export default function CustomerModalForm({ customer, onClose }: CustomerModalFo
                                   <div className="text-slate-500 text-[11px]">{item.subtitle}</div>
                                 )}
                                 <div className="text-slate-500 mt-0.5">
-                                  SL: {item.quantity} × {item.price.toLocaleString("vi-VN")} ₫
+                                  SL: {item.quantity} × {item.price.toLocaleString(LOCALE)} ₫
                                 </div>
                               </div>
                               <div className="text-slate-700 font-medium ml-2">
-                                {(item.quantity * item.price).toLocaleString("vi-VN")} ₫
+                                {(item.quantity * item.price).toLocaleString(LOCALE)} ₫
                               </div>
                             </div>
                           ))}

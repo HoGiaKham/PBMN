@@ -2,6 +2,7 @@
 
 import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import type { GetOrderDashboardParams, OrderDashboardResponse } from "@/features/orders"
+import { LOCALE } from "@/lib/constants"
 import { formatViCurrency } from "@/lib/server"
 import { useMemo, useState, useEffect } from "react"
 import TimeFilter from "../../../../components/common/TimeFilter"
@@ -85,7 +86,7 @@ export default function OrderDashboardData({
   const chartLabels = useMemo(() => {
     return trendData.map((item) => {
       const date = new Date(item.date)
-      return date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" })
+      return date.toLocaleDateString(LOCALE, { day: "2-digit", month: "2-digit" })
     })
   }, [trendData])
 
@@ -140,7 +141,7 @@ export default function OrderDashboardData({
           callbacks: {
             label: (context: any) => {
               const value = context.parsed.y ?? 0
-              return `Số đơn hàng: ${value.toLocaleString("vi-VN")} đơn`
+              return `Số đơn hàng: ${value.toLocaleString(LOCALE)} đơn`
             },
           },
         },
@@ -156,7 +157,7 @@ export default function OrderDashboardData({
           },
           ticks: {
             callback: function (value: any) {
-              return value.toLocaleString("vi-VN")
+              return value.toLocaleString(LOCALE)
             },
           },
         },

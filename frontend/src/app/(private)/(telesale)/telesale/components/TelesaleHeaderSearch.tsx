@@ -3,19 +3,18 @@
 import TimeFilter from "@/components/common/TimeFilter"
 import { MiniPresence } from "@/components/common/animations/MiniPresence"
 import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 import SearchInput from "@/components/common/form/SearchInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import type { UserInGroup } from "@/features/telesales/types"
+import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
+import { useAllUsersQuery } from "@/features/user"
 import { useTaskStatisticsQuery } from "@/hooks/queries/useTelesalesDataQuery"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import clsx from "clsx"
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { LuFilter, LuSearch } from "react-icons/lu"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
-
-import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
-import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
-import { useAllUsersQuery, type User } from "@/features/user"
 
 export interface AdvancedSearchFilters {
   phone?: string
@@ -159,18 +158,18 @@ function HeaderSearchContent({
 
   const hasActiveFilters = Boolean(
     localFilters.phone ||
-      localFilters.customerName ||
-      (localFilters.statusIds && localFilters.statusIds.length > 0) ||
-      localFilters.assignedUserId ||
-      localFilters.adsUserId ||
-      localFilters.sourceType ||
-      localFilters.flowId ||
-      localFilters.groupId ||
-      localFilters.hasOrder !== undefined ||
-      localFilters.isPendingInteraction !== undefined ||
-      localFilters.isUnassigned ||
-      localSearchText ||
-      (localFilters.timePreset && localFilters.timePreset !== "month"),
+    localFilters.customerName ||
+    (localFilters.statusIds && localFilters.statusIds.length > 0) ||
+    localFilters.assignedUserId ||
+    localFilters.adsUserId ||
+    localFilters.sourceType ||
+    localFilters.flowId ||
+    localFilters.groupId ||
+    localFilters.hasOrder !== undefined ||
+    localFilters.isPendingInteraction !== undefined ||
+    localFilters.isUnassigned ||
+    localSearchText ||
+    (localFilters.timePreset && localFilters.timePreset !== "month"),
   )
 
   // Lấy tất cả users từ tất cả flows trong userSettings

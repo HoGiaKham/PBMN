@@ -3,6 +3,7 @@
 import { LuCalendar } from "react-icons/lu"
 import { useState, useRef, useEffect } from "react"
 import { DateRangePicker } from "react-date-range"
+import { LOCALE } from "@/lib/constants"
 import { viCustom } from "@/lib/server/formatLocale"
 import "react-date-range/dist/styles.css"
 import "react-date-range/dist/theme/default.css"
@@ -157,8 +158,8 @@ export default function TimeFilter({
 
   const formatDateRange = () => {
     if (!selectedFromDate || !selectedToDate) return "Chọn khoảng thời gian"
-    const from = selectedFromDate.toLocaleDateString("vi-VN")
-    const to = selectedToDate.toLocaleDateString("vi-VN")
+    const from = selectedFromDate.toLocaleDateString(LOCALE)
+    const to = selectedToDate.toLocaleDateString(LOCALE)
     return `${from} - ${to}`
   }
 

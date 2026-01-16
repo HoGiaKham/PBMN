@@ -1,5 +1,6 @@
-export const VI_LOCALE = "vi-VN"
-const nf = (opts?: Intl.NumberFormatOptions) => new Intl.NumberFormat(VI_LOCALE, opts)
+import { LOCALE } from "@/lib/constants"
+
+const nf = (opts?: Intl.NumberFormatOptions) => new Intl.NumberFormat(LOCALE, opts)
 
 export function formatViDecimal(value: number, fractionDigits = 0, useGrouping = true) {
   return nf({

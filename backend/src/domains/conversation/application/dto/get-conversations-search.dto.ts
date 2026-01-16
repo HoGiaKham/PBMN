@@ -1,11 +1,11 @@
-import { Transform, Type } from "class-transformer";
+import { Transform } from "class-transformer";
 import {
   IsArray,
   IsBoolean,
-  IsDate,
+  IsDateString,
   IsIn,
   IsOptional,
-  IsString,
+  IsString
 } from "class-validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 
@@ -54,14 +54,12 @@ export class GetConversationsSearchDto extends PaginatedQuery {
   readByMe?: boolean;
 
   @IsOptional()
-  @Type(() => Date)
-  @IsDate()
-  fromDate?: Date;
+  @IsDateString()
+  fromDate?: string;
 
   @IsOptional()
-  @Type(() => Date)
-  @IsDate()
-  toDate?: Date;
+  @IsDateString()
+  toDate?: string;
 
   @IsOptional()
   @Transform(({ value }) => {

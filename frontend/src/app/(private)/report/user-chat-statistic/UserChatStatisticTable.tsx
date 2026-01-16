@@ -1,6 +1,7 @@
 "use client"
 
 import { memo } from "react"
+import { LOCALE } from "@/lib/constants"
 import type { UserChatStatisticGroup } from "@/features/report/types/UserChatStatistic.type"
 import clsx from "clsx"
 
@@ -100,7 +101,7 @@ function UserChatStatisticTable({
                   {user.fullName || `User ${user.userId}`}
                 </td>
                 <td className="px-4 py-4 text-right text-gray-900 border-r border-line font-semibold">
-                  {user.messageCount.toLocaleString("vi-VN")}
+                  {user.messageCount.toLocaleString(LOCALE)}
                 </td>
                 <td className="px-4 py-4 text-right text-gray-900 border-r border-line font-semibold">
                   {percentage.toFixed(2)}%
@@ -131,7 +132,7 @@ function UserChatStatisticTable({
               Tổng cộng
             </td>
             <td className="px-4 py-4 text-right font-bold text-gray-900 border-r border-t border-line">
-              {group.totalMessages.toLocaleString("vi-VN")}
+              {group.totalMessages.toLocaleString(LOCALE)}
             </td>
             <td className="px-4 py-4 text-right font-bold text-gray-900 border-r border-t border-line">
               100.00%

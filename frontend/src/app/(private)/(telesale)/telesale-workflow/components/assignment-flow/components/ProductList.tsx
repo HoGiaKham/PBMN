@@ -14,8 +14,10 @@ type ProductListProps = {
   loading?: boolean
 }
 
+import { LOCALE } from "@/lib/constants"
+
 const formatPrice = (price: number) => {
-  return new Intl.NumberFormat("vi-VN", {
+  return new Intl.NumberFormat(LOCALE, {
     style: "currency",
     currency: "VND",
   }).format(price)

@@ -7,6 +7,7 @@ import { Repository } from "typeorm";
 import { GetConversationsSearchDto } from "../../application/dto/get-conversations-search.dto";
 import { ConversationEntity } from "../entities/conversation.entity";
 import { IConversationRepository } from "./conversation.repository.interface";
+import { convertLocalDateTimeToUtcIso } from "src/common/helper/timezone.helper";
 
 /**
  * TypeORM implementation của IConversationRepository
@@ -15,8 +16,7 @@ import { IConversationRepository } from "./conversation.repository.interface";
 @Injectable()
 export class ConversationRepository
   extends BaseRepository<ConversationEntity>
-  implements IConversationRepository
-{
+  implements IConversationRepository {
   constructor(
     @InjectRepository(ConversationEntity)
     protected readonly repository: Repository<ConversationEntity>,
@@ -47,6 +47,7 @@ export class ConversationRepository
   async search(
     userId: string,
     query: GetConversationsSearchDto,
+    timezone: string,
   ): Promise<PaginatedResult<ConversationEntity>> {
     let channelIds: string[] = [];
 
@@ -180,30 +181,13 @@ export class ConversationRepository
     // Xử lý filter theo khoảng thời gian
     // Normalize dates để chỉ so sánh ngày tháng năm, không tính giờ
     if (fromDate) {
-      // Normalize về start of day (00:00:00)
-      const fromDateOnly = new Date(
-        fromDate.getFullYear(),
-        fromDate.getMonth(),
-        fromDate.getDate(),
-        0,
-        0,
-        0,
-        0,
-      );
+      const fromDateOnly = convertLocalDateTimeToUtcIso(fromDate, timezone);
       qb.andWhere("c.last_message_at >= :fromDate", { fromDate: fromDateOnly });
     }
+
     if (toDate) {
-      // Normalize về end of day (23:59:59.999) để bao gồm cả ngày đó
-      const toDateOnly = new Date(
-        toDate.getFullYear(),
-        toDate.getMonth(),
-        toDate.getDate(),
-        23,
-        59,
-        59,
-        999,
-      );
-      qb.andWhere("c.last_message_at <= :toDate", { toDate: toDateOnly });
+      const toDateOnly = convertLocalDateTimeToUtcIso(toDate, timezone);
+      qb.andWhere("c.last_message_at < :toDate", { toDate: toDateOnly });
     }
 
     // Xử lý filter theo adIds trong referral

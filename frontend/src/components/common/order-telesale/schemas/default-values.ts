@@ -2,7 +2,7 @@ import { PaymentMethod, type ShippingProvider } from "@/lib/shared/enums/order.e
 import type { Order } from "@/features/orders"
 import type { TelesalesTask } from "@/features/telesales/types"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
-import { mapArrayOrDefault, mapOrDefault } from "@/lib/shared/utils/map.util"
+import { mapArrayOrDefault, mapOrDefault } from "@/lib/server/map.util"
 import type { OrderFormSchema } from "./order-form.schema"
 
 /**

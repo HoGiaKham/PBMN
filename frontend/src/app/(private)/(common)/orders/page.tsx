@@ -25,6 +25,7 @@ import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { ORDERS_KEY, ORDERS_STATISTICS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, httpUploadRequest, queryClientParams } from "@/lib/server"
+import { startOfDay, startOfNextDay, formatLocalDateTime } from "@/lib/server/formatDate"
 import {
   ORDER_STATUS_CONFIG,
   OrderStatus,
@@ -92,15 +93,18 @@ export default function OrdersPage() {
   // Date filter - Mặc định chọn "Hôm nay"
   const getTodayDateRange = () => {
     const now = new Date()
-    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0)
-    const to = new Date()
-    return { from, to }
+    const from = startOfDay(now)
+    const to = startOfNextDay(now)
+    return { 
+      from: formatLocalDateTime(from), 
+      to: formatLocalDateTime(to) 
+    }
   }
 
   const todayRange = getTodayDateRange()
   const [timePreset, setTimePreset] = useState<TimePreset>("today")
-  const [fromDate, setFromDate] = useState<Date | null>(todayRange.from)
-  const [toDate, setToDate] = useState<Date | null>(todayRange.to)
+  const [fromDate, setFromDate] = useState<string | null>(todayRange.from)
+  const [toDate, setToDate] = useState<string | null>(todayRange.to)
 
   // Search filters - tách riêng
   const [customerSearch, setCustomerSearch] = useState<string>("")
@@ -119,15 +123,6 @@ export default function OrdersPage() {
     clearLabelLinks,
   } = usePrintShipmentLabel()
 
-  // Helper function to format date to YYYY-MM-DD (chỉ ngày, bỏ giờ)
-  const formatDateForAPI = (date: Date | null): string | undefined => {
-    if (!date) return undefined
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, "0")
-    const day = String(date.getDate()).padStart(2, "0")
-    return `${year}-${month}-${day}`
-  }
-
   // Build query params for orders list
   const queryParams: GetAllOrdersParams = useMemo(() => {
     const params: GetAllOrdersParams = { page, limit }
@@ -139,8 +134,8 @@ export default function OrdersPage() {
     if (providerFilter !== "all") params.shippingProvider = providerFilter
     if (printedFilter !== "all") params.isPrinted = printedFilter === "printed"
     if (invoiceFilter !== "all") params.hasVatInvoice = invoiceFilter === "has_invoice"
-    if (fromDate) params.fromDate = formatDateForAPI(fromDate)
-    if (toDate) params.toDate = formatDateForAPI(toDate)
+    if (fromDate) params.fromDate = fromDate
+    if (toDate) params.toDate = toDate
     return params
   }, [
     selectedStatus,
@@ -256,8 +251,8 @@ export default function OrdersPage() {
   const handleTimeRangeChange = useCallback(
     (preset: TimePreset, from: Date | null, to: Date | null) => {
       setTimePreset(preset)
-      setFromDate(from)
-      setToDate(to)
+      setFromDate(from ? formatLocalDateTime(from) : null)
+      setToDate(to ? formatLocalDateTime(to) : null)
       setPage(1) // Reset to first page when changing date filter
     },
     [],
@@ -525,8 +520,8 @@ export default function OrdersPage() {
             statistics={statisticsData?.statistics}
             total={statisticsData?.total}
             timePreset={timePreset}
-            fromDate={fromDate}
-            toDate={toDate}
+            fromDate={fromDate ? new Date(fromDate) : null}
+            toDate={toDate ? new Date(toDate) : null}
             onTimeRangeChange={handleTimeRangeChange}
             shipmentFilter={shipmentFilter}
             onShipmentFilterChange={handleShipmentFilterChange}

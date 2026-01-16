@@ -7,6 +7,7 @@ import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity
 import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
 import { FindTelesalesTasksDto } from "../dto/find-telesales-tasks.dto";
 import { ITelesalesFlowAssignmentRepository } from "../../../telesale-flow/domain/repositories/telesales-flow-assignment.repository.interface";
+import { convertLocalDateTimeToUtcIso } from "src/common/helper/timezone.helper";
 
 @Injectable()
 export class FindTelesalesTasksUseCase {
@@ -25,6 +26,7 @@ export class FindTelesalesTasksUseCase {
   async execute(
     userId: string,
     dto: FindTelesalesTasksDto,
+    timezone: string,
   ): Promise<PaginatedResult<TelesalesTaskEntity>> {
     // Kiểm tra xem user có permission MAIN_TELESALE_TASK_UPDATE_FLOW không
     // Query: User -> Roles -> Permissions để tìm permission "main.telesale.task.update-flow"
@@ -49,6 +51,11 @@ export class FindTelesalesTasksUseCase {
       };
     }
 
+    // Convert từ Local datetime (với timezone) → UTC ISO string
+    // Client đã xử lý startOfDay/endOfDay rồi, backend chỉ cần convert timezone
+    const fromDateUtc = convertLocalDateTimeToUtcIso(dto.fromDate, timezone);
+    const toDateUtc = convertLocalDateTimeToUtcIso(dto.toDate, timezone);
+
     // Nếu có group memberships, sử dụng logic mới với group filtering
     // Nếu không có, fallback về logic cũ với assignedUserId
     const result = await this.taskRepository.findAll({
@@ -69,9 +76,9 @@ export class FindTelesalesTasksUseCase {
       userId: userId,
       // Filter theo flowId
       flowId: dto.flowId,
-      // Filter theo thời gian
-      fromDate: dto.fromDate,
-      toDate: dto.toDate,
+      // Filter theo thời gian (đã convert sang UTC)
+      fromDate: fromDateUtc,
+      toDate: toDateUtc,
       dateFilterType: dto.dateFilterType,
       // Filter theo ngày tạo đơn hàng (deprecated)
       orderFromDate: dto.orderFromDate,

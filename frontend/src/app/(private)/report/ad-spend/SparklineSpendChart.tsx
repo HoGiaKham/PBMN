@@ -8,6 +8,7 @@ import {
   Filler,
 } from "chart.js"
 import type { TooltipItem } from "chart.js"
+import { LOCALE } from "@/lib/constants"
 import { useMemo } from "react"
 
 ChartJS.register(LineElement, LinearScale, PointElement, CategoryScale, Filler)
@@ -66,7 +67,7 @@ export function SparklineSpendChart({ labels, values }: SparklineSpendChartProps
           callbacks: {
             label: (tooltipItem: TooltipItem<"line">) => {
               const value = tooltipItem.parsed.y ?? 0
-              return value.toLocaleString("vi-VN")
+              return value.toLocaleString(LOCALE)
             },
           },
         },

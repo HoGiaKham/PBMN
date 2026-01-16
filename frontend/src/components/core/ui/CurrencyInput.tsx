@@ -1,6 +1,7 @@
 "use client"
 
 import { forwardRef, useEffect, useRef } from "react"
+import { LOCALE } from "@/lib/constants"
 
 /**
  * Base props cho formatted input
@@ -16,9 +17,11 @@ export type CurrencyInputProps = Omit<
   onBlur?: () => void
 }
 
+import { LOCALE } from "@/lib/constants"
+
 function formatCurrency(value?: number) {
   if (value == null) return ""
-  return new Intl.NumberFormat("vi-VN").format(value)
+  return new Intl.NumberFormat(LOCALE).format(value)
 }
 
 function parseCurrency(text: string) {

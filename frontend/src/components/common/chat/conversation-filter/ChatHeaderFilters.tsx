@@ -1,15 +1,14 @@
 "use client"
 
-import type { ConversationsContextValue } from "@/context/ConversationsContext"
-import ConversationTimeFilter from "@/components/common/chat/conversation-filter/ConversationTimeFilter"
-import ConversationTagsFilter from "@/components/common/chat/conversation-filter/ConversationTagsFilter"
 import ConversationAdIdFilter from "@/components/common/chat/conversation-filter/ConversationAdIdFilter"
-import ConversationTypeFilter from "@/components/common/chat/conversation-filter/ConversationTypeFilter"
-import ConversationQuickFilters from "@/components/common/chat/conversation-filter/ConversationQuickFilters"
 import ConversationPhoneFilter from "@/components/common/chat/conversation-filter/ConversationPhoneFilter"
-import { useCallback, useContext, useMemo } from "react"
-import clsx from "clsx"
+import ConversationQuickFilters from "@/components/common/chat/conversation-filter/ConversationQuickFilters"
+import ConversationTagsFilter from "@/components/common/chat/conversation-filter/ConversationTagsFilter"
+import ConversationTimeFilter from "@/components/common/chat/conversation-filter/ConversationTimeFilter"
+import ConversationTypeFilter from "@/components/common/chat/conversation-filter/ConversationTypeFilter"
+import type { ConversationsContextValue } from "@/context/ConversationsContext"
 import { ConversationsContext } from "@/context/ConversationsContext"
+import { useCallback, useContext, useMemo } from "react"
 
 interface ChatHeaderFiltersProps {
   context?: ConversationsContextValue | null

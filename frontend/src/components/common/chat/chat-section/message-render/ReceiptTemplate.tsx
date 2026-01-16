@@ -1,6 +1,7 @@
 "use client"
 
 import { PaymentMethod, PaymentMethodMap } from "@/features/orders"
+import { LOCALE } from "@/lib/constants"
 import clsx from "clsx"
 import { LuPackage as Package } from "react-icons/lu"
 
@@ -46,7 +47,7 @@ export default function ReceiptTemplate({ attachment, direction }: ReceiptTempla
   const payload = attachment.payload
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("vi-VN", {
+    return new Intl.NumberFormat(LOCALE, {
       style: "currency",
       currency: "VND",
     }).format(amount)
