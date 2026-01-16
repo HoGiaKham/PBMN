@@ -15,7 +15,7 @@ import { PERMISSIONS } from "src/shared/value-objects/permission.contants";
 import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
 import {
   TaskPerformanceRequestDto,
-  TaskPerformanceResponseDto,
+  TaskMarketingPerformanceResponseDto,
   TaskPerformanceGroupDto,
   TaskPerformanceUserDto,
   NewCustomerStatsDto,
@@ -81,7 +81,7 @@ export class GetReportMarketingPerformanceUseCase {
   async execute(
     userId: string,
     payload: TaskPerformanceRequestDto,
-  ): Promise<TaskPerformanceResponseDto> {
+  ): Promise<TaskMarketingPerformanceResponseDto> {
     const isAdminPermission = await this.userRepository.hasPermission(
       userId,
       PERMISSIONS.ADMIN_SYSTEM,

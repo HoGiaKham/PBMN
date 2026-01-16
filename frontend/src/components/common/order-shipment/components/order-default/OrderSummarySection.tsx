@@ -1,7 +1,7 @@
 "use client"
 
 import { getPaymentMethodLabel, getPaymentStatusLabel } from "@/lib/shared/enums/order.enums"
-import { formatCurrency } from "@/lib/shared/utils/format"
+import { formatCurrency } from "@/lib/server/formatCurrency"
 import { memo, useState, useCallback } from "react"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import { createInternalNote } from "@/features/orders/services/order.service"

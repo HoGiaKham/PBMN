@@ -105,17 +105,10 @@ export default function TelesalesTaskDashboardPage() {
           </div>
         ) : (
           <div className="space-y-6">
-            {data?.groups && data.groups.length > 0 ? (
-              data.groups.map((group) => (
-                <div key={group.groupId} className="">
-                  <h2 className="p-2 max-w-max rounded-t-df text-[0.9rem] font-semibold text-white bg-blue-800">
-                    {group.groupName}
-                  </h2>
-                  <div className="p-4 border border-line rounded-b-df">
-                    <TaskPerformanceTable users={group.users} isLoading={false} />
-                  </div>
-                </div>
-              ))
+            {data?.users && data.users.length > 0 ? (
+              <div className="rounded-lg border border-line bg-white p-4">
+                <TaskPerformanceTable users={data.users} isLoading={false} />
+              </div>
             ) : (
               <div className="rounded-lg border border-line bg-white p-8">
                 <div className="flex items-center justify-center py-12">

@@ -71,18 +71,6 @@ export interface TaskPerformanceRequest {
 }
 
 /**
- * Thống kê của một group
- */
-export interface TaskPerformanceGroup {
-  /** ID của group */
-  groupId: string
-  /** Tên của group */
-  groupName: string
-  /** Danh sách thống kê theo từng user trong group */
-  users: TaskPerformanceUser[]
-}
-
-/**
  * Response cho báo cáo hiệu suất task
  */
 export interface TaskPerformanceResponse {
@@ -91,6 +79,6 @@ export interface TaskPerformanceResponse {
     fromDate: string
     toDate: string
   }
-  /** Danh sách thống kê theo từng group */
-  groups: TaskPerformanceGroup[]
+  /** Danh sách thống kê theo từng user */
+  users: TaskPerformanceUser[]
 }

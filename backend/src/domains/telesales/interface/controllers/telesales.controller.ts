@@ -43,6 +43,7 @@ import { DeleteTelesalesTasksDto } from "../../application/dto/delete-telesales-
 import { DeleteTelesalesTasksUseCase } from "../../application/use-cases/delete-telesales-tasks.usecase";
 import { GetUserChannelsAndFlowDataUseCase } from "../../application/use-cases/get-user-channels-and-flow-data.usecase";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { Timezone } from "src/common/decorators/timezone.decorator";
 
 @Controller("telesales")
 @UseGuards(JwtAuthGuard)
@@ -88,8 +89,9 @@ export class TelesalesController {
   async searchTasks(
     @CurrentUserId() userId: string,
     @Query() dto: FindTelesalesTasksDto,
+    @Timezone() timezone: string,
   ): Promise<PaginatedResult<TelesalesTaskEntity>> {
-    return this.taskFindUseCase.execute(userId, dto);
+    return this.taskFindUseCase.execute(userId, dto, timezone);
   }
 
   /**

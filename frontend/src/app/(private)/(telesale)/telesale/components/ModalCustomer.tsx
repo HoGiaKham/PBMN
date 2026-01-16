@@ -6,7 +6,7 @@ import type { TelesalesTask } from "@/features/telesales/types"
 import { lookupCustomerAndTasks } from "@/features/telesales/services/telesales-task.service"
 import type { Order } from "@/features/orders/types/order.types"
 import { showToast } from "@/components/common/ToastMessage"
-import { formatDate, formatMoney } from "@/lib/server"
+import { formatDate, formatCurrency } from "@/lib/server"
 import Badge from "@/components/common/Badge"
 import clsx from "clsx"
 import { LuPackage, LuPhone, LuUser } from "react-icons/lu"
@@ -185,7 +185,7 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                                           #{order.orderNumber}
                                         </span>
                                         <span className="text-slate-600">
-                                          {formatMoney(order.totalAmount)}
+                                          {formatCurrency(order.totalAmount)}
                                         </span>
                                       </div>
                                       {order.orderStatus && (
@@ -249,7 +249,7 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                                           #{order.orderNumber}
                                         </span>
                                         <span className="text-slate-600">
-                                          {formatMoney(order.totalAmount)}
+                                          {formatCurrency(order.totalAmount)}
                                         </span>
                                       </div>
                                       {order.orderStatus && (
@@ -316,7 +316,7 @@ export default function ModalCustomer({ task, isOpen, onClose }: ModalCustomerPr
                                     #{order.orderNumber}
                                   </span>
                                   <span className="text-slate-600">
-                                    {formatMoney(order.totalAmount)}
+                                    {formatCurrency(order.totalAmount)}
                                   </span>
                                 </div>
                                 {order.orderStatus && (

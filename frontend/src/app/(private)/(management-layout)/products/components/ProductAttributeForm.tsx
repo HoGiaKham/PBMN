@@ -11,7 +11,7 @@ import {
 } from "@/features/products/services/product-attribute-service"
 import { PRODUCT_ATTRIBUTES_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { slugify } from "@/lib/shared/utils/slugify"
+import { slugify } from "@/lib/server/slugify"
 import { useQuery } from "@tanstack/react-query"
 import { memo, useCallback, useEffect, useState } from "react"
 import { LuPlus, LuSave, LuTrash2, LuX } from "react-icons/lu"

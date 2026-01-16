@@ -1,6 +1,7 @@
 "use client"
 
 import clsx from "clsx"
+import { LOCALE } from "@/lib/constants"
 import { formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import { useMemo } from "react"
@@ -53,7 +54,7 @@ const formatCurrency = (value: number | null | undefined): string => {
 
 const formatNumber = (value: number | null | undefined): string => {
   if (value === null || value === undefined || isNaN(value)) return "--"
-  return value.toLocaleString("vi-VN")
+  return value.toLocaleString(LOCALE)
 }
 
 export default function DailyRevenueTable({

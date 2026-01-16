@@ -16,10 +16,16 @@ export default async function httpRequest<T = any, B = any>(
 ): Promise<T> {
   const { API_BASE_URL } = getRuntimeConfig()
   const url = `${API_BASE_URL}${endpoint}${options.query ? `?${options.query.toString()}` : ""}`
+
+  const clientTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
   const config: AxiosRequestConfig = {
     url,
     method: (options.method || "GET") as Method,
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+    headers: {
+      "Content-Type": "application/json",
+      "X-Timezone": clientTimeZone,
+      ...(options.headers || {})
+    },
     data: options.body,
     signal: options.signal,
     withCredentials: true,

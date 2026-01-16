@@ -1,3 +1,5 @@
+import { LOCALE } from "@/lib/constants"
+
 export function formatDate(
   inputDate: Date | string | number | null,
   pattern = "HH:mm dd/MM/yyyy",
@@ -44,7 +46,7 @@ export function formatMessageTime(sentAt: string | number | Date): string {
   }
 
   // Nếu muốn hiển thị giờ và ngày cụ thể
-  return date.toLocaleString("vi-VN", {
+  return date.toLocaleString(LOCALE, {
     hour: "2-digit",
     minute: "2-digit",
     day: "2-digit",
@@ -53,10 +55,35 @@ export function formatMessageTime(sentAt: string | number | Date): string {
   })
 }
 
-// Format time for chat messages (Facebook-style: just show HH:mm)
-export function formatChatMessageTime(sentAt: string | number | Date): string {
-  const date = new Date(sentAt)
-  const pad = (n: number) => n.toString().padStart(2, "0")
+/**
+ * Format Date to ISO string nhưng giữ nguyên LOCAL datetime (không convert timezone)
+ * Backend sẽ tự convert timezone, client chỉ cần truyền local datetime
+ * Format: YYYY-MM-DDTHH:mm:ss.SSS (local time, không có Z)
+ */
+export function formatLocalDateTime(date: Date): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, "0")
+  const day = String(date.getDate()).padStart(2, "0")
+  const hours = String(date.getHours()).padStart(2, "0")
+  const minutes = String(date.getMinutes()).padStart(2, "0")
+  const seconds = String(date.getSeconds()).padStart(2, "0")
+  const milliseconds = String(date.getMilliseconds()).padStart(3, "0")
 
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+  return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}.${milliseconds}`
+}
+
+/**
+ * Get start of day (00:00:00) for a given date
+ * Backend range helper: from: start of day (00:00:00)
+ */
+export function startOfDay(d: Date): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0)
+}
+
+/**
+ * Get start of next day (00:00:00) for a given date
+ * Backend range helper: to: start of next day (00:00:00) - exclusive
+ */
+export function startOfNextDay(d: Date): Date {
+  return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0)
 }

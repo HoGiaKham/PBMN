@@ -2,6 +2,7 @@
 
 import { memo } from "react"
 import { useFormContext } from "react-hook-form"
+import { LOCALE } from "@/lib/constants"
 import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 
 /**
@@ -44,7 +45,7 @@ const PackageSummarySection = memo(() => {
             <span className="text-sm text-slate-500">kg</span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            ({totalWeight.toLocaleString("vi-VN")} gram)
+            ({totalWeight.toLocaleString(LOCALE)} gram)
           </p>
         </div>
       </div>

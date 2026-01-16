@@ -3,6 +3,7 @@
 import { Doughnut } from "react-chartjs-2"
 import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js"
 import { useMemo } from "react"
+import { LOCALE } from "@/lib/constants"
 import type { UserChatStatisticGroup } from "@/features/report/types/UserChatStatistic.type"
 
 ChartJS.register(ArcElement, Tooltip, Legend)
@@ -95,7 +96,7 @@ export default function DonutChart({ group }: DonutChartProps) {
               const value = context.parsed || 0
               const percentage =
                 group.totalMessages > 0 ? ((value / group.totalMessages) * 100).toFixed(2) : "0"
-              return `${label}: ${value.toLocaleString("vi-VN")} tin nhắn (${percentage}%)`
+              return `${label}: ${value.toLocaleString(LOCALE)} tin nhắn (${percentage}%)`
             },
           },
         },

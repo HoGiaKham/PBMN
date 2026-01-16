@@ -6,6 +6,7 @@ import {
   getGroups,
   getUserChatStatistic,
 } from "@/features/report/services/report-service"
+import { LOCALE } from "@/lib/constants"
 import type {
   UserChatStatisticRequest,
   UserChatStatisticResponse,
@@ -285,7 +286,7 @@ export default function UserChatStatisticPage() {
                 <div className="flex items-center gap-6 text-sm text-gray-600">
                   <span>
                     <span className="font-semibold text-gray-700">Tổng số tin nhắn:</span>{" "}
-                    {filteredGroupData.totalMessages.toLocaleString("vi-VN")}
+                    {filteredGroupData.totalMessages.toLocaleString(LOCALE)}
                   </span>
                   <span>
                     <span className="font-semibold text-gray-700">Số người dùng:</span>{" "}
@@ -294,8 +295,8 @@ export default function UserChatStatisticPage() {
                   {data && (
                     <span>
                       <span className="font-semibold text-gray-700">Khoảng thời gian:</span>{" "}
-                      {new Date(data.range.fromDate).toLocaleDateString("vi-VN")} -{" "}
-                      {new Date(data.range.toDate).toLocaleDateString("vi-VN")}
+                      {new Date(data.range.fromDate).toLocaleDateString(LOCALE)} -{" "}
+                      {new Date(data.range.toDate).toLocaleDateString(LOCALE)}
                     </span>
                   )}
                 </div>

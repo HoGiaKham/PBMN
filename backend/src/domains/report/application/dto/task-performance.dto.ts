@@ -169,7 +169,26 @@ export class TaskPerformanceResponseDto {
   };
 
   /**
-   * Danh sách thống kê theo từng group
+   * Danh sách thống kê theo từng user
+   */
+  users: TaskPerformanceUserDto[];
+}
+
+
+/**
+ * Response DTO cho báo cáo hiệu suất task
+ */
+export class TaskMarketingPerformanceResponseDto {
+  /**
+   * Khoảng thời gian báo cáo
+   */
+  range: {
+    fromDate: string;
+    toDate: string;
+  };
+
+  /**
+   * Danh sách thống kê theo từng user
    */
   groups: TaskPerformanceGroupDto[];
 }

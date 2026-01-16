@@ -175,6 +175,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       // Filter theo thời gian - dựa vào dateFilterType để quyết định filter theo createdAt hay orderCreatedAt
       // Mặc định là createdAt nếu không có dateFilterType (backward compatible)
       // Nếu có search thì không filter theo time nữa
+      // Backend Range: [fromInclusive, toExclusive) - đã convert sang UTC timezone
       if (enableTimeFilter && (fromDate || toDate)) {
         const dateField =
           dateFilterType === "orderCreatedAt"
@@ -182,19 +183,20 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
             : "task.createdAt";
 
         if (fromDate && toDate) {
-          // Cả fromDate và toDate: lấy các task có dateField trong khoảng ngày này
-          qb.andWhere(`(DATE(${dateField}) BETWEEN DATE(:fromDate) AND DATE(:toDate))`, {
+          // Cả fromDate và toDate: lấy các task có dateField trong khoảng [fromDate, toDate)
+          // fromDate: inclusive (>=), toDate: exclusive (<)
+          qb.andWhere(`(${dateField} >= :fromDate AND ${dateField} < :toDate)`, {
             fromDate: fromDate,
             toDate: toDate,
           });
         } else if (fromDate) {
-          // Chỉ có fromDate: lấy các task có dateField >= ngày này
-          qb.andWhere(`(DATE(${dateField}) >= DATE(:fromDate))`, {
+          // Chỉ có fromDate: lấy các task có dateField >= fromDate (inclusive)
+          qb.andWhere(`(${dateField} >= :fromDate)`, {
             fromDate: fromDate,
           });
         } else if (toDate) {
-          // Chỉ có toDate: lấy các task có dateField <= ngày này
-          qb.andWhere(`(DATE(${dateField}) <= DATE(:toDate))`, {
+          // Chỉ có toDate: lấy các task có dateField < toDate (exclusive)
+          qb.andWhere(`(${dateField} < :toDate)`, {
             toDate: toDate,
           });
         }
