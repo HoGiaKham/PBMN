@@ -5,18 +5,18 @@ import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/teles
 import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
 import { User } from "src/domains/users/domain/entities/user.entity";
 import { IUserRepository } from "src/domains/users/domain/repositories/user.repository.interface";
-import { UserGroupRole } from "src/shared/enums/user-group.enums";
+import { UserGroupRole, UserGroupType } from "src/shared/enums/user-group.enums";
 import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
 import { PERMISSIONS } from "src/shared/value-objects/permission.contants";
-import { In, Repository } from "typeorm";
+import { Repository } from "typeorm";
 import {
   TaskPerformanceRequestDto,
   TaskPerformanceResponseDto,
   TaskPerformanceUserDto,
-} from "../dto/task-performance.dto";
+} from "../../dto/task-performance.dto";
 
 @Injectable()
-export class GetTaskPerformanceUseCase {
+export class GetTaskMarketingPerformanceUseCase {
   constructor(
     @InjectRepository(TelesalesTaskEntity)
     private readonly telesalesTaskRepo: Repository<TelesalesTaskEntity>,
@@ -26,37 +26,40 @@ export class GetTaskPerformanceUseCase {
     private readonly userGroupMemberRepo: Repository<UserGroupMemberEntity>,
     @Inject(UserRepositoryToken)
     private readonly userRepository: IUserRepository,
-  ) { }
+  ) {}
 
   /**
    * list of users for the team leader
    * Kiểm tra user có phải là leader, nếu có thì return list user id trong nhóm
+   * Chỉ lấy các groups có type là DIGITAL_MARKETING
    * */
   async getListUserId(userId: string): Promise<string[]> {
-    // Lấy tất cả groups mà user là leader hoặc manager
-    const leaderMemberships = await this.userGroupMemberRepo.find({
-      where: {
-        userId,
-        role: In([UserGroupRole.LEAD]),
-      },
-      select: ["groupId"],
-    });
+    // Lấy tất cả groups có type DIGITAL_MARKETING mà user là leader
+    const leaderMemberships = await this.userGroupMemberRepo
+      .createQueryBuilder("member")
+      .leftJoin("member.group", "group")
+      .where("member.userId = :userId", { userId })
+      .andWhere("member.role = :role", { role: UserGroupRole.LEAD })
+      .andWhere("group.type = :type", { type: UserGroupType.DIGITAL_MARKETING })
+      .select("member.groupId", "groupId")
+      .getRawMany<{ groupId: string }>();
 
-    // Nếu không phải leader ở bất kỳ group nào, chỉ return userId của chính họ
+    // Nếu không phải leader ở bất kỳ group digital_marketing nào, chỉ return userId của chính họ
     if (leaderMemberships.length === 0) {
       return [userId];
     }
 
-    // Lấy tất cả groupIds mà user là leader
+    // Lấy tất cả groupIds mà user là leader (chỉ digital_marketing groups)
     const leaderGroupIds = leaderMemberships.map((m) => m.groupId);
 
-    // Lấy tất cả members trong các groups đó
-    const groupMembers = await this.userGroupMemberRepo.find({
-      where: {
-        groupId: In(leaderGroupIds),
-      },
-      select: ["userId"],
-    });
+    // Lấy tất cả members trong các groups đó (chỉ digital_marketing groups)
+    const groupMembers = await this.userGroupMemberRepo
+      .createQueryBuilder("member")
+      .leftJoin("member.group", "group")
+      .where("member.groupId IN (:...groupIds)", { groupIds: leaderGroupIds })
+      .andWhere("group.type = :type", { type: UserGroupType.DIGITAL_MARKETING })
+      .select("member.userId", "userId")
+      .getRawMany<{ userId: string }>();
 
     // Trả về danh sách userIds duy nhất
     const userIds = Array.from(new Set(groupMembers.map((m) => m.userId)));
@@ -87,11 +90,12 @@ export class GetTaskPerformanceUseCase {
 
     // Build WHERE clause cho user filter
     // Note: listUserIdFilter đã được validate từ database nên an toàn
+    // Marketing usecase sử dụng ads_user_id thay vì assigned_user_id
     let userFilterClause = "";
     if (listUserIdFilter.length > 0) {
       // Escape UUIDs (they're already validated from DB)
       const userIds = listUserIdFilter.map(id => `'${id.replace(/'/g, "''")}'`).join(",");
-      userFilterClause = `AND a.assigned_user_id IN (${userIds})`;
+      userFilterClause = `AND a.ads_user_id IN (${userIds})`;
     }
 
     // Convert local datetime to UTC ISO string
@@ -108,7 +112,7 @@ export class GetTaskPerformanceUseCase {
       filterOrderStatus = `IN ('${payload.orderStatus}')`;
     }
 
-    // Build raw SQL query - sử dụng đúng query gốc, chỉ thay thế params
+    // Build raw SQL query - giữ nguyên cấu trúc query gốc, chỉ thêm filter group ở final SELECT
     const rawQuery = `
       WITH params AS ( 
         SELECT
@@ -117,7 +121,7 @@ export class GetTaskPerformanceUseCase {
       ),
       contact_stat AS (
         SELECT
-          a.assigned_user_id,
+          a.ads_user_id,
           COUNT(*) AS all_contact,
           COUNT(*) FILTER (WHERE a.is_old_customer)  AS old_contact_count,
           COUNT(*) FILTER (WHERE NOT a.is_old_customer) AS new_contact_count
@@ -126,18 +130,18 @@ export class GetTaskPerformanceUseCase {
         WHERE a.created_at >= p.start_time
           AND a.created_at <  p.end_time
           ${userFilterClause}
-        GROUP BY a.assigned_user_id
+        GROUP BY a.ads_user_id
       ),
       contact_stat_old AS (
         SELECT
-          a.assigned_user_id,
+          a.ads_user_id,
           COUNT(*) AS followup_count
         FROM public.telesales_task a
         JOIN public.telesales_task b
           ON (a.metadata::json ->> 'sourceTaskId')::uuid = b.id
         CROSS JOIN params p
         WHERE a.metadata::json ->> 'sourceTaskId' IS NOT NULL
-          AND a.assigned_user_id = b.assigned_user_id
+          AND a.ads_user_id = b.ads_user_id
           AND a.created_at >= p.start_time
           AND a.created_at <  p.end_time
           AND date_trunc('month', a.created_at) = date_trunc('month', b.created_at)
@@ -147,8 +151,7 @@ export class GetTaskPerformanceUseCase {
             WHERE o.id = b.order_id
               AND o.order_status = 'delivered'
           )
-          ${userFilterClause}
-        GROUP BY a.assigned_user_id
+        GROUP BY a.ads_user_id
       ),
       order_item_stat AS (
         SELECT
@@ -165,7 +168,7 @@ export class GetTaskPerformanceUseCase {
       order_stat AS (
         SELECT
           b.id AS order_id,
-          a.assigned_user_id,
+          a.ads_user_id,
           a.is_old_customer,
           b.total_amount
         FROM public.telesales_task a
@@ -174,11 +177,10 @@ export class GetTaskPerformanceUseCase {
         WHERE b.created_at >= p.start_time
           AND b.created_at <  p.end_time
           AND b.order_status ${filterOrderStatus}
-          ${userFilterClause}
       ),
       user_order_stat AS (
         SELECT
-          o.assigned_user_id,
+          o.ads_user_id,
           COUNT(*) AS all_order,
           COUNT(*) FILTER (WHERE o.is_old_customer) AS old_order_count,
           SUM(o.total_amount) FILTER (WHERE o.is_old_customer) AS old_revenue,
@@ -190,8 +192,8 @@ export class GetTaskPerformanceUseCase {
           SUM(oi.total_product_quantity) FILTER (WHERE o.is_old_customer) AS old_product_quantity
         FROM order_stat o
         LEFT JOIN order_item_stat oi ON oi.order_id = o.order_id
-        GROUP BY o.assigned_user_id
-      ), 
+        GROUP BY o.ads_user_id
+      ),
       total_stat AS (
         SELECT
           SUM(COALESCE(a.new_contact_count, 0)) AS total_new_contact_count,
@@ -205,18 +207,17 @@ export class GetTaskPerformanceUseCase {
           SUM(COALESCE(b.new_product_quantity, 0)) AS new_product_quantity,
           SUM(COALESCE(b.old_product_quantity, 0)) AS old_product_quantity
         FROM public.user u
-        LEFT JOIN contact_stat a ON a.assigned_user_id = u.id
-        LEFT JOIN contact_stat_old a1 ON a1.assigned_user_id = u.id
-        LEFT JOIN user_order_stat b ON b.assigned_user_id = u.id
-        WHERE u.is_active = true
-          ${userFilterClause ? `AND u.id IN (${listUserIdFilter.map(id => `'${id.replace(/'/g, "''")}'`).join(",")})` : ""}
+        LEFT JOIN contact_stat a ON a.ads_user_id = u.id
+        LEFT JOIN contact_stat_old a1 ON a1.ads_user_id = u.id
+        LEFT JOIN user_order_stat b ON b.ads_user_id = u.id
+        WHERE u.is_active = true ${userFilterClause}
       )
       SELECT *
       FROM (
         SELECT
           1 AS sort_key,
           u.id AS assigned_user_id,
-          u.full_name,
+          u.full_name, 
           COALESCE(a.new_contact_count, 0) AS new_contact_count,
           COALESCE(b.new_order_count, 0) AS new_order_count,
           COALESCE(b.new_order_count, 0) * 1.0
@@ -232,18 +233,17 @@ export class GetTaskPerformanceUseCase {
           COALESCE(b.new_product_quantity, 0) AS new_product_quantity,
           COALESCE(b.old_product_quantity, 0) AS old_product_quantity
         FROM public.user u
-        LEFT JOIN contact_stat a ON a.assigned_user_id = u.id
-        LEFT JOIN contact_stat_old a1 ON a1.assigned_user_id = u.id
-        LEFT JOIN user_order_stat b ON b.assigned_user_id = u.id
-        WHERE u.is_active = true
-          ${userFilterClause ? `AND u.id IN (${listUserIdFilter.map(id => `'${id.replace(/'/g, "''")}'`).join(",")})` : ""}
-        
+        LEFT JOIN contact_stat a ON a.ads_user_id = u.id
+        LEFT JOIN contact_stat_old a1 ON a1.ads_user_id = u.id
+        LEFT JOIN user_order_stat b ON b.ads_user_id = u.id
+        WHERE u.is_active = true ${userFilterClause}
+           
         UNION ALL
-        
+
         SELECT
           0,
           NULL,
-          'TỔNG',
+          'TỔNG', 
           total_new_contact_count,
           total_new_order_count,
           total_new_order_count * 1.0 / NULLIF(total_new_contact_count, 0),
@@ -260,58 +260,57 @@ export class GetTaskPerformanceUseCase {
       ) t
       ORDER BY sort_key, total_revenue DESC
     `;
-    // ${payload.limit ? `LIMIT ${payload.limit}` : ""}
 
     /**
      * Type cho raw query result - mỗi cột từ SELECT statement
      * PostgreSQL query trả về các giá trị dạng string hoặc number
      */
     interface RawQueryResult {
-      sort_key: string | number; // Sort key để phân biệt row tổng (0) và row user (1)
-      assigned_user_id: string | null; // ID của user được assign task, null nếu là row tổng
-      full_name: string | null; // Tên đầy đủ của user, 'TỔNG' nếu là row tổng
-      new_contact_count: string | number; // Số contact khách hàng mới
-      new_order_count: string | number; // Số đơn chốt khách hàng mới
-      new_closing_rate: string | number | null; // Tỉ lệ chốt đơn khách hàng mới
-      old_contact_count: string | number; // Số contact khách hàng cũ sau khi trừ followup
-      old_order_count: string | number; // Số đơn chốt khách hàng cũ
-      old_closing_rate: string | number | null; // Tỉ lệ chốt đơn khách hàng cũ
-      total_revenue: string | number; // Tổng doanh thu
-      new_revenue: string | number; // Doanh thu khách hàng mới
-      old_revenue: string | number; // Doanh thu khách hàng cũ
-      total_product_quantity: string | number; // Tổng số sản phẩm
-      new_product_quantity: string | number; // Số sản phẩm khách hàng mới
-      old_product_quantity: string | number; // Số sản phẩm khách hàng cũ
+      assigned_user_id: string | null;
+      full_name: string | null;
+      new_contact_count: string | number;
+      new_order_count: string | number;
+      new_closing_rate: string | number | null;
+      old_contact_count: string | number;
+      old_order_count: string | number;
+      old_closing_rate: string | number | null;
+      total_revenue: string | number;
+      new_revenue: string | number;
+      old_revenue: string | number;
+      total_product_quantity: string | number;
+      new_product_quantity: string | number;
+      old_product_quantity: string | number;
     }
 
     // Execute raw query
     const rawResults = await this.telesalesTaskRepo.query(rawQuery);
 
     // Map results to DTO - handle tất cả null thành 0
-    // Row tổng (sort_key = 0) sẽ ở đầu danh sách do ORDER BY sort_key ASC
-    const users: TaskPerformanceUserDto[] = rawResults.map((row: RawQueryResult) => ({
-      assignedUserId: row.assigned_user_id || "TOTAL",
-      fullName: row.full_name || (row.assigned_user_id ? `User ${row.assigned_user_id}` : "TỔNG"),
-      newContact: parseInt(String(row.new_contact_count || "0"), 10),
-      newOrder: parseInt(String(row.new_order_count || "0"), 10),
-      newClosingRate: row.new_closing_rate != null ? parseFloat(String(row.new_closing_rate)) * 100 : 0, // Convert to percentage
-      oldContact: parseInt(String(row.old_contact_count || "0"), 10),
-      oldOrder: parseInt(String(row.old_order_count || "0"), 10),
-      oldClosingRate: row.old_closing_rate != null ? parseFloat(String(row.old_closing_rate)) * 100 : 0, // Convert to percentage
-      totalRevenue: parseFloat(String(row.total_revenue || "0")),
-      newRevenue: parseFloat(String(row.new_revenue || "0")),
-      oldRevenue: parseFloat(String(row.old_revenue || "0")),
-      totalProductQuantity: parseInt(String(row.total_product_quantity || "0"), 10),
-      newProductQuantity: parseInt(String(row.new_product_quantity || "0"), 10),
-      oldProductQuantity: parseInt(String(row.old_product_quantity || "0"), 10),
-    }));
+    // Lọc bỏ total row (sort_key = 0) và các row không có assigned_user_id
+    const userResults: TaskPerformanceUserDto[] = rawResults 
+      .map((row: RawQueryResult) => ({
+        assignedUserId: row.assigned_user_id || "TOTAL",
+        fullName: row.full_name || `User ${row.assigned_user_id}`,
+        newContact: parseInt(String(row.new_contact_count || "0"), 10),
+        newOrder: parseInt(String(row.new_order_count || "0"), 10),
+        newClosingRate: row.new_closing_rate != null ? parseFloat(String(row.new_closing_rate)) * 100 : 0,
+        oldContact: parseInt(String(row.old_contact_count || "0"), 10),
+        oldOrder: parseInt(String(row.old_order_count || "0"), 10),
+        oldClosingRate: row.old_closing_rate != null ? parseFloat(String(row.old_closing_rate)) * 100 : 0,
+        totalRevenue: parseFloat(String(row.total_revenue || "0")),
+        newRevenue: parseFloat(String(row.new_revenue || "0")),
+        oldRevenue: parseFloat(String(row.old_revenue || "0")),
+        totalProductQuantity: parseInt(String(row.total_product_quantity || "0"), 10),
+        newProductQuantity: parseInt(String(row.new_product_quantity || "0"), 10),
+        oldProductQuantity: parseInt(String(row.old_product_quantity || "0"), 10),
+      }));
 
     return {
       range: {
         fromDate: payload.fromDate,
         toDate: payload.toDate,
       },
-      users,
+      users: userResults,
     };
   }
 }

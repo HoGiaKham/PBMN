@@ -22,7 +22,7 @@ import { getIntegrationConfigs, type IntegrationConfig } from "@/features/integr
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { INTEGRATION_CONFIGS_KEY } from "@/lib/constants/query-key"
 import { formatLocalDateTime } from "@/lib/server/formatDate"
-import { useFilterStorage } from "../hooks/useFilterStorage"
+import { useFilterStorage } from "@/hooks/useFilterStorage"
 
 interface TelesalesTasksContextValue {
   // Data

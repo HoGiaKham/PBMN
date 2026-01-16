@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { type AdvancedSearchFilters } from "../components/TelesaleHeaderSearch"
+import { type AdvancedSearchFilters } from "@/app/(private)/(telesale)/telesale/components/TelesaleHeaderSearch"
 
 const STORAGE_KEY = "telesales-tasks-filters"
 const DEFAULT_LIMIT = 30
@@ -11,6 +11,7 @@ interface StoredFilters extends AdvancedSearchFilters {
 }
 
 interface UseFilterStorageOptions {
+  storageKey?: string
   defaultFilters?: AdvancedSearchFilters
   defaultLimit?: number
 }
@@ -28,6 +29,7 @@ interface UseFilterStorageReturn {
  * Lưu bền vững để khi reload trang vẫn giữ nguyên filters
  */
 export function useFilterStorage({
+  storageKey = STORAGE_KEY,
   defaultFilters = {},
   defaultLimit = DEFAULT_LIMIT,
 }: UseFilterStorageOptions = {}): UseFilterStorageReturn {
@@ -36,7 +38,7 @@ export function useFilterStorage({
     if (typeof window === "undefined") return defaultFilters
 
     try {
-      const stored = localStorage.getItem(STORAGE_KEY)
+      const stored = localStorage.getItem(storageKey)
       if (stored) {
         const parsed: StoredFilters = JSON.parse(stored)
         // Convert date strings back to Date objects
@@ -60,7 +62,7 @@ export function useFilterStorage({
     if (typeof window === "undefined") return defaultLimit
 
     try {
-      const stored = localStorage.getItem(STORAGE_KEY)
+      const stored = localStorage.getItem(storageKey)
       if (stored) {
         const parsed: StoredFilters = JSON.parse(stored)
         return parsed.limit ?? defaultLimit
@@ -92,11 +94,11 @@ export function useFilterStorage({
         const d = toStore.toDate
         serializable.toDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}.${String(d.getMilliseconds()).padStart(3, "0")}`
       }
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializable))
+      localStorage.setItem(storageKey, JSON.stringify(serializable))
     } catch (error) {
       console.error("Failed to save filters to localStorage:", error)
     }
-  }, [filters, limit])
+  }, [filters, limit, storageKey])
 
   const setFilters = useCallback((newFilters: AdvancedSearchFilters) => {
     setFiltersState(newFilters)
@@ -110,9 +112,9 @@ export function useFilterStorage({
     setFiltersState(defaultFilters)
     setLimitState(defaultLimit)
     if (typeof window !== "undefined") {
-      localStorage.removeItem(STORAGE_KEY)
+      localStorage.removeItem(storageKey)
     }
-  }, [defaultFilters, defaultLimit])
+  }, [defaultFilters, defaultLimit, storageKey])
 
   return {
     filters,
