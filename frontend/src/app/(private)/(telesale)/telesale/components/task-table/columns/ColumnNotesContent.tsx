@@ -33,14 +33,14 @@ function ColumnNotesContent({ notes, onOpen, disabled = false }: ColumnNotesCont
             onOpen()
           }
         }}
-        className="cursor-pointer"
+        className="cursor-pointer mof-container"
       >
         <textarea
           readOnly
           value={latestNote}
           rows={2}
           placeholder="Chưa có ghi chú"
-          className="w-full bg-gray-50 border border-gray-200 rounded text-xs text-gray-700 px-2 py-1.5 resize-none focus:outline-none cursor-pointer custom-scrollbar"
+          className="txt-mof xt-mof-note w-full bg-gray-50 border border-gray-200 rounded text-xs px-2 py-1.5 resize-none focus:outline-none cursor-pointer custom-scrollbar"
         />
       </div>
     </div>

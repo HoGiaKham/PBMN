@@ -50,6 +50,7 @@ interface TaskTableRowProps {
   assigneeLoading: boolean
   actionUpdating: boolean
   hasPermissionToEdit: boolean
+  isAdminOrLead: boolean
 }
 
 function TaskTableRow({
@@ -74,6 +75,7 @@ function TaskTableRow({
   assigneeLoading,
   actionUpdating,
   hasPermissionToEdit,
+  isAdminOrLead,
 }: TaskTableRowProps) {
   const { userSettings } = useTelesalesUserSettings()
 
@@ -94,18 +96,17 @@ function TaskTableRow({
       )}
     >
       <ColumnIndex index={index} />
-      <ColumnCheckbox
+       {isAdminOrLead && (<ColumnCheckbox
         isSelected={isSelected}
         onToggleSelect={() => onToggleSelect(task.id)}
         disabled={!isEditable}
-      />
+      />)}
       <ColumnSourceAndCreatedAt
         sourceType={task.sourceType}
         providerName={(task.metadata as any)?.providerName}
         flowName={task.flow?.name}
         createdAt={task.createdAt}
       />
-      <ColumnOrder task={task} onOpenOrderModal={onOpenOrderModal} disabled={!isEditable} />
       <ColumnCustomer
         task={task}
         onOpenCustomerLookup={onOpenCustomerLookup}
@@ -115,18 +116,7 @@ function TaskTableRow({
         disabled={!isEditable || !hasPermissionToEdit}
       />
       <ColumnMessage task={task} />
-      <ColumnAssignee
-        task={task}
-        assigneeLoading={assigneeLoading}
-        onAssigneeChange={onAssigneeChange}
-        disabled={!isEditable}
-      />
-      <ColumnStatus
-        task={task}
-        onOpenLogsModal={onOpenLogsModal}
-        onTaskUpdated={onTaskUpdated}
-        disabled={!isEditable}
-      />
+      <ColumnNotes task={task} onOpenNotesModal={onOpenNotesModal} disabled={!isEditable} />
       <ColumnAction
         task={task}
         activityOptions={activityOptions}
@@ -134,7 +124,20 @@ function TaskTableRow({
         onActionChange={onActionChange}
         disabled={!isEditable}
       />
-      <ColumnNotes task={task} onOpenNotesModal={onOpenNotesModal} disabled={!isEditable} />
+      <ColumnOrder task={task} onOpenOrderModal={onOpenOrderModal} disabled={!isEditable} />
+      <ColumnStatus
+        task={task}
+        onOpenLogsModal={onOpenLogsModal}
+        onTaskUpdated={onTaskUpdated}
+        disabled={!isEditable}
+      />
+      <ColumnAssignee
+        task={task}
+        assigneeLoading={assigneeLoading}
+        onAssigneeChange={onAssigneeChange}
+        disabled={!isEditable}
+      />
+      <ColumnOrderItems items={task.order?.items} />
       <ColumnScheduler
         task={task}
         userSettings={userSettings}
@@ -145,8 +148,9 @@ function TaskTableRow({
         reschedulingSchedulerId={reschedulingSchedulerId}
         disabled={!isEditable}
       />
-      <ColumnOrderItems items={task.order?.items} />
-      <ColumnAdsUser fullName={task.adsUser?.fullName} username={task.adsUser?.username} />
+      {isAdminOrLead && (
+        <ColumnAdsUser fullName={task.adsUser?.fullName} username={task.adsUser?.username} />
+      )}
       <ColumnUpdatedAt updatedAt={task.updatedAt} />
     </tr>
   )

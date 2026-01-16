@@ -237,8 +237,8 @@ function ColumnCustomer({
                 disabled={disabled}
                 className={
                   disabled
-                    ? "text-[0.85rem] text-slate-800 font-semibold truncate flex-1 cursor-default text-left max-w-fit"
-                    : "text-[0.85rem] text-slate-800 font-semibold truncate flex-1 hover:text-blue-700 transition-colors cursor-pointer text-left max-w-fit"
+                    ? "text-[0.85rem] text-slate-800 font-semibold flex-1 cursor-default text-left max-w-fit"
+                    : "text-[0.85rem] text-slate-800 font-semibold flex-1 hover:text-blue-700 transition-colors cursor-pointer text-left max-w-fit"
                 }
                 title={disabled ? undefined : "Click để copy tên khách hàng"}
               >
@@ -259,7 +259,8 @@ function ColumnCustomer({
             <button
               type="button"
               onClick={handleCopyPhone}
-              className="text-[0.75rem] text-blue-700 font-semibold hover:text-blue-800 transition-colors truncate cursor-pointer"
+              /** chưa có nút gọi ở FE nên phóng to sđt nếu sale có gọi bằng đt khác */
+              className="text-[0.85rem] text-blue-700 font-semibold hover:text-blue-800 transition-colors cursor-pointer"
               title="Click để copy số điện thoại"
             >
               {task.phone || "-"}
