@@ -2,7 +2,7 @@
 
 import type { Channel } from "@/features/channel/types"
 import Image from "next/image"
-import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
+import { getFacebookPictureUrl } from "@/lib/constants"
 import Link from "next/link"
 import { LuSettings as Settings } from "react-icons/lu"
 import { PiCheckCircleBold, PiWarningCircleBold } from "react-icons/pi"

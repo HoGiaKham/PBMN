@@ -2,10 +2,11 @@ import type { Customer } from "@/features/customers"
 import type { User } from "@/features/user"
 import { OrderStatus, PaymentMethod } from "@/lib/shared/enums/order.enums"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
-import type { IdentifiableEntity, TimestampedEntity } from "@/lib/shared/types"
+import type { IdentifiableEntity, PaginatedQuery, TimestampedEntity } from "@/lib/shared/types"
 import type { PhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import type { TelesalesTaskAction } from "./telesales-task-action.type"
 import type { TelesalesTaskStatus } from "./telesales-task-status.type"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 
 /**
  * Metadata interface giống với backend TelesalesTaskMessageMetadata
@@ -196,9 +197,7 @@ export enum TelesalesTaskOrderDirection {
   DESC = "DESC",
 }
 
-export interface SearchTelesalesTaskDto {
-  page?: number
-  limit?: number
+export interface SearchTelesalesTaskDto extends PaginatedQuery {
   phone?: string
   customerName?: string
   statusIds?: string[] // Array of status IDs for filtering multiple statuses
@@ -216,6 +215,6 @@ export interface SearchTelesalesTaskDto {
   groupId?: string
   fromDate?: string
   toDate?: string
-  timePreset?: string
+  timePreset?: TimePreset
   dateFilterType?: "createdAt" | "orderCreatedAt" // Loại filter: createdAt hoặc orderCreatedAt
 }

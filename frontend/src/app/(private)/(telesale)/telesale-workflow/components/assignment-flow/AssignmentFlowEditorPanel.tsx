@@ -22,7 +22,7 @@ import {
   useAssignableChannelsQuery,
   useResolveTelesalesFlowUsersQuery,
   useTelesalesFlowAssignmentQuery,
-} from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
+} from "@/features/telesales/queries"
 import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
 import { queryClientParams } from "@/lib/server"
 import type { PaginatedResult } from "@/lib/shared/types"

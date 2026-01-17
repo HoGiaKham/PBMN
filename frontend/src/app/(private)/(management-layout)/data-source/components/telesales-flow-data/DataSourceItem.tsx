@@ -5,7 +5,7 @@ import { ApproveStatus } from "@/features/telesales-flow-data"
 import { LuPencil, LuTrash2, LuSend, LuExternalLink } from "react-icons/lu"
 import clsx from "clsx"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { useTelesalesFlowAssignmentsQuery } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
+import { useTelesalesFlowAssignmentsQuery } from "@/features/telesales/queries"
 import { useMemo } from "react"
 
 interface DataSourceItemProps {

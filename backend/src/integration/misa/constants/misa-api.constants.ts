@@ -18,4 +18,9 @@ export const MISA_API_ENDPOINTS = {
    */
   GET_TEMPLATES: "/api/v2/v3common/code/template",
 
+  /**
+   * Lấy thông tin hóa đơn VAT
+   */
+  GET_RECEIPT: "/api/v2/v3sainvoice/Code",
+
 } as const;

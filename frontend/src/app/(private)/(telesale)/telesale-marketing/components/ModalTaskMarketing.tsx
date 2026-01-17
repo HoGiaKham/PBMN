@@ -10,7 +10,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { LuLoader } from "react-icons/lu"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
 import { getPhoneValidationError } from "@/lib/server/phone-validation"
-import { useUserChannelsAndFlowDataQuery } from "@/hooks/queries/useTelesalesDataQuery"
+import { useUserChannelsAndFlowDataQuery } from "@/features/telesales/queries"
 
 interface ModalTaskMarketingProps {
   isOpen: boolean

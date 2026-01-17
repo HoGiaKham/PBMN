@@ -6,24 +6,14 @@ import { createProduct, getAllProductCategories } from "@/features/products"
 import type { ProductCategory } from "@/features/products"
 import type { CreateProductDto, Product } from "@/features/products/types/product.types"
 import { showToast } from "@/components/common/ToastMessage"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import ProductFormMode from "../components/ProductForm"
 import { LuPackage as Package } from "react-icons/lu"
 import type { Route } from "next"
 
 export default function CreateProductPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [categories, setCategories] = useState<ProductCategory[]>([])
-
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Tạo sản phẩm mới",
-      subTitle: "Thêm sản phẩm mới vào hệ thống",
-      icon: <Package className="text-primary" />,
-    })
-  }, [setHeaderSectionPage])
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -79,13 +69,26 @@ export default function CreateProductPage() {
   }, [router])
 
   return (
-    <div className="p-content">
-      <ProductFormMode
-        product={undefined}
-        categories={categories}
-        onSubmit={handleSubmit}
-        onCancel={handleCancel}
-      />
+    <div>
+      {/* Header Section */}
+      <div className="bg-white border-b border-gray-100 px-content pt-content pb-4">
+        <div className="flex items-center gap-3">
+          <Package className="text-primary" size={24} />
+          <div>
+            <h1 className="text-xl font-semibold text-gray-900">Tạo sản phẩm mới</h1>
+            <p className="text-sm text-gray-600">Thêm sản phẩm mới vào hệ thống</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="p-content">
+        <ProductFormMode
+          product={undefined}
+          categories={categories}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+        />
+      </div>
     </div>
   )
 }

@@ -9,10 +9,14 @@ export interface BuildQueryParams {
   userFilterClause: string;
   filterOrderStatus: string;
   listUserIdFilter: string[];
+  flowId?: string | null;
 }
 
 export function buildStandardQuery(params: BuildQueryParams): string {
-  const { fromDateUtc, toDateUtc, userFilterClause, filterOrderStatus, listUserIdFilter } = params;
+  const { fromDateUtc, toDateUtc, userFilterClause, filterOrderStatus, listUserIdFilter, flowId } = params;
+  
+  // Build flow_id filter clause if provided
+  const flowIdFilterClause = flowId ? `AND a.flow_id = '${flowId.replace(/'/g, "''")}'` : "";
 
   return `
     WITH params AS ( 
@@ -31,6 +35,7 @@ export function buildStandardQuery(params: BuildQueryParams): string {
       WHERE a.created_at >= p.start_time
         AND a.created_at <  p.end_time
         ${userFilterClause}
+        ${flowIdFilterClause}
       GROUP BY a.assigned_user_id
     ),
     contact_stat_old AS (
@@ -53,6 +58,7 @@ export function buildStandardQuery(params: BuildQueryParams): string {
             AND o.order_status = 'delivered'
         )
         ${userFilterClause}
+        ${flowIdFilterClause}
       GROUP BY a.assigned_user_id
     ),
     order_item_stat AS (
@@ -80,6 +86,7 @@ export function buildStandardQuery(params: BuildQueryParams): string {
         AND b.created_at <  p.end_time
         AND b.order_status ${filterOrderStatus}
         ${userFilterClause}
+        ${flowIdFilterClause}
     ),
     user_order_stat AS (
       SELECT

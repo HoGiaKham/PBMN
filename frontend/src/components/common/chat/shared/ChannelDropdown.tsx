@@ -4,7 +4,7 @@ import type { Channel } from "@/features/channel/types"
 import SearchInput from "@/components/common/form/SearchInput"
 import { useMemo, useState, useRef, useEffect } from "react"
 import Image from "next/image"
-import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
+import { getFacebookPictureUrl } from "@/lib/constants"
 import { MiniPresence } from "@/components/common/animations"
 import clsx from "clsx"
 
@@ -35,7 +35,7 @@ export default function ChannelDropdown({
 
       // Không đóng nếu click vào dropdown hoặc trigger button
       const isClickInsideDropdown = dropdownRef.current?.contains(target)
-      const isClickOnTrigger = triggerRef?.current?.contains(target)
+    const isClickOnTrigger = triggerRef?.current?.contains(target)
 
       if (!isClickInsideDropdown && !isClickOnTrigger) {
         onClose()

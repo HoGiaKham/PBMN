@@ -2,7 +2,7 @@
 
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import type { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { useAdChannelsQuery } from "@/hooks/queries/useAdChannelsQuery"
+import { useAdChannelsQuery } from "@/features/channel/queries"
 import { useState } from "react"
 import FacebookFileUploader from "./FacebookFileUploader"
 import FacebookImagesTab from "./FacebookImagesTab"

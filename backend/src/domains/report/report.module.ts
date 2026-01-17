@@ -18,6 +18,7 @@ import { GetTaskPerformanceUseCase } from "./application/use-cases/report-task-p
 import { GetTaskMarketingPerformanceUseCase } from "./application/use-cases/report-task-performance/get-task-marketing-performance.usecase";
 import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
 import { TelesalesFlowAssignmentEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentUserEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment-user.entity";
 import { OrderEntity } from "../orders/domain/entities/order.entity";
 import { OrderItemEntity } from "../orders/domain/entities/order-item.entity";
 import { GetDashboardDataUseCase } from "./application/use-cases/get-dashboard-data.usecase";
@@ -41,6 +42,7 @@ import { UsersModule } from "../users/users.module";
       Channel,
       TelesalesTaskEntity,
       TelesalesFlowAssignmentEntity,
+      TelesalesFlowAssignmentUserEntity,
       UserGroupEntity,
       OrderEntity,
       OrderItemEntity,

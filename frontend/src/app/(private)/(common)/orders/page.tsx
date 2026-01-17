@@ -3,7 +3,7 @@
 
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
@@ -111,15 +111,14 @@ export default function OrdersPage() {
   // Use filter storage hook
   const {
     filters,
-    page,
-    limit,
-    queryParams: filterQueryParams,
-    updateFilter,
-    setPage,
-    setLimit,
+    updateFilters,
   } = useFilterStorage<OrderFilters>({
     storageKey: FILTER_STORAGE_KEYS.ORDER,
     defaultFilters: getDefaultFilters(),
+    overrideFilters: {
+      page: 1,
+      limit: 50,
+    },
   })
 
   // Extract UI-specific values from filters (for backward compatibility with OrderFilter component)
@@ -155,9 +154,13 @@ export default function OrdersPage() {
 
   // Build query params for orders list - exclude timePreset (UI-only field)
   const queryParams: GetAllOrdersParams = useMemo(() => {
-    const { timePreset: _, ...params } = filterQueryParams
-    return params
-  }, [filterQueryParams])
+    const { timePreset: _, page: __, limit: ___, ...params } = filters
+    return {
+      ...params,
+      page: filters.page ?? 1,
+      limit: filters.limit ?? 50,
+    }
+  }, [filters])
 
   // Build query params for statistics (same filters but no pagination/status)
   const statisticsParams: GetOrderStatisticsParams = useMemo(() => {
@@ -220,41 +223,41 @@ export default function OrdersPage() {
   )
 
   const handleChangePage = (newPage: number) => {
-    setPage(newPage)
+    updateFilters({ page: newPage })
   }
 
   const handleStatusChange = (status: string | null) => {
-    updateFilter({ status: status ?? undefined })
+    updateFilters({ status: status ?? undefined })
   }
 
   const handleShipmentFilterChange = (filter: "all" | "has_shipment" | "no_shipment") => {
     const hasShipment = filter === "all" ? undefined : filter === "has_shipment"
-    updateFilter({ hasShipment })
+    updateFilters({ hasShipment })
   }
 
   const handleProviderFilterChange = (provider: ShippingProvider | "all") => {
-    updateFilter({ shippingProvider: provider === "all" ? undefined : provider })
+    updateFilters({ shippingProvider: provider === "all" ? undefined : provider })
   }
 
   const handlePrintedFilterChange = (filter: "all" | "printed" | "not_printed") => {
     const isPrinted = filter === "all" ? undefined : filter === "printed"
-    updateFilter({ isPrinted })
+    updateFilters({ isPrinted })
   }
 
   const handleInvoiceFilterChange = (filter: "all" | "has_invoice" | "no_invoice") => {
     const hasVatInvoice = filter === "all" ? undefined : filter === "has_invoice"
-    updateFilter({ hasVatInvoice })
+    updateFilters({ hasVatInvoice })
   }
 
   const handleTimeRangeChange = useCallback(
     (preset: TimePreset, from: Date | null, to: Date | null) => {
-      updateFilter({
+      updateFilters({
         timePreset: preset,
         fromDate: from ? formatLocalDateTime(from) : undefined,
         toDate: to ? formatLocalDateTime(to) : undefined,
       })
     },
-    [updateFilter],
+    [updateFilters],
   )
 
   const handleSearchSubmit = useCallback(() => {
@@ -263,16 +266,16 @@ export default function OrdersPage() {
   }, [refetch, refetchStatistics])
 
   const handleCustomerSearchChange = useCallback((value: string) => {
-    updateFilter({ customerSearch: value || undefined })
-  }, [updateFilter])
+    updateFilters({ customerSearch: value || undefined })
+  }, [updateFilters])
 
   const handleOrderSearchChange = useCallback((value: string) => {
-    updateFilter({ orderSearch: value || undefined })
-  }, [updateFilter])
+    updateFilters({ orderSearch: value || undefined })
+  }, [updateFilters])
 
   const handleShipmentSearchChange = useCallback((value: string) => {
-    updateFilter({ shipmentSearch: value || undefined })
-  }, [updateFilter])
+    updateFilters({ shipmentSearch: value || undefined })
+  }, [updateFilters])
 
   const openShippingModal = useCallback(async (order: Order) => {
     setShippingOrderId(order.id)
@@ -557,7 +560,7 @@ export default function OrdersPage() {
           limit={data?.limit}
           loading={isLoading || isRefetching}
           onDelete={handleDelete}
-          setLimit={setLimit}
+          setLimit={(limit: number) => updateFilters({ limit })}
           onChangePage={handleChangePage}
           onShip={openShippingModal}
           onViewHistory={openHistoryModal}

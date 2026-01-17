@@ -1,7 +1,6 @@
 "use client"
 
 import { showToast } from "@/components/common/ToastMessage"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import {
   getAllProductCategories,
   getProductAttributes,
@@ -12,7 +11,7 @@ import { PRODUCT_ATTRIBUTES_KEY, PRODUCT_CATEGORIES_KEY, PRODUCTS_KEY } from "@/
 import { queryClientParams } from "@/lib/server"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useParams, useRouter } from "next/navigation"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { LuChevronLeft, LuPackage } from "react-icons/lu"
 import TabButton from "@/components/common/button/TabButton"
 import ProductForm from "../components/ProductForm"
@@ -26,7 +25,6 @@ export default function ProductDetailPage() {
   const params = useParams()
   const router = useRouter()
   const productId = params.id as string
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const queryClient = useQueryClient()
   const [activeTab, setActiveTab] = useState<TabKey>("accessories")
 
@@ -54,22 +52,6 @@ export default function ProductDetailPage() {
 
   const categories = useMemo(() => categoriesData?.data || [], [categoriesData])
   const attributes = useMemo(() => attributesData || [], [attributesData])
-
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý sản phẩm",
-      subTitle: "Chi tiết sản phẩm",
-      icon: <LuPackage className="text-primary" size={20} />,
-      actions: [
-        {
-          icon: <LuChevronLeft size={16} />,
-          variant: "outline",
-          label: "Quay lại",
-          onClick: () => router.push("/products"),
-        },
-      ],
-    })
-  }, [setHeaderSectionPage])
 
   const handleSubmit = useCallback(
     async (productData: any) => {
@@ -108,7 +90,28 @@ export default function ProductDetailPage() {
   }
 
   return (
-    <div className="w-full h-full p-content space-y-3">
+    <div className="w-full h-full space-y-3">
+      {/* Header Section */}
+      <div className="bg-white border-b border-gray-100 px-content pt-content pb-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <LuPackage className="text-primary" size={24} />
+            <div>
+              <h1 className="text-xl font-semibold text-gray-900">Quản lý sản phẩm</h1>
+              <p className="text-sm text-gray-600">Chi tiết sản phẩm</p>
+            </div>
+          </div>
+          <button
+            onClick={() => router.push("/products")}
+            className="flex items-center gap-2 px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition-colors"
+          >
+            <LuChevronLeft size={16} />
+            <span>Quay lại</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="p-content space-y-3">
       {/* Product Info */}
       <ProductForm
         product={product}
@@ -148,6 +151,7 @@ export default function ProductDetailPage() {
             <ProductAttributeForm product={product} attributes={attributes} />
           )}
         </div>
+      </div>
       </div>
     </div>
   )

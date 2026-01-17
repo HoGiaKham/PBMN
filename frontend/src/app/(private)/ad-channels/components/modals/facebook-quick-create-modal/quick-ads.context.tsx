@@ -14,7 +14,7 @@ import {
   type FacebookCampaign,
 } from "@/features/facebook/types"
 import type { QuickAdsDto } from "@/features/marketing/facebook-ad/dto"
-import { useAllowedChannelsQuery } from "@/hooks/queries/useChannelsQuery"
+import { useAllowedChannelsQuery } from "@/features/channel/queries"
 import { formatDate } from "@/lib/server"
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 

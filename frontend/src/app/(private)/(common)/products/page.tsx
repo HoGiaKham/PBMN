@@ -6,7 +6,6 @@ import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import StatusBadge from "@/components/common/StatusBadge"
 import { showToast } from "@/components/common/ToastMessage"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import {
   deleteProduct,
   getAllProductCategories,
@@ -18,7 +17,7 @@ import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import type { Route } from "next"
 import { useRouter } from "next/navigation"
-import React, { useCallback, useEffect, useMemo, useState } from "react"
+import React, { useCallback, useMemo, useState } from "react"
 import {
   LuCirclePlus as CirclePlus,
   LuEye,
@@ -31,17 +30,11 @@ import type { GetAllProductsParams } from "@/features/products"
 
 export default function ProductsPage() {
   const router = useRouter()
-  const { setHeaderSectionPage } = useManagementLayoutState()
 
   // Quản lý toàn bộ query params (filters, page, limit)
   const {
     filters,
-    page,
-    limit,
-    queryParams,
-    updateFilter,
-    setPage,
-    setLimit,
+    updateFilters,
     resetFilters,
   } = useFilterStorage<GetAllProductsParams>({
     storageKey: FILTER_STORAGE_KEYS.PRODUCT,
@@ -57,6 +50,10 @@ export default function ProductsPage() {
       fromDate: "",
       toDate: "",
     },
+    overrideFilters: {
+      page: 1,
+      limit: 50,
+    },
   })
 
   const { data: categoriesData } = useQuery({
@@ -68,8 +65,8 @@ export default function ProductsPage() {
   const categories = useMemo(() => categoriesData?.data || [], [categoriesData])
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: [PRODUCTS_KEY, queryParams],
-    queryFn: () => getAllProducts(queryParams),
+    queryKey: [PRODUCTS_KEY, filters],
+    queryFn: () => getAllProducts(filters),
     ...queryClientParams,
   })
 
@@ -106,29 +103,33 @@ export default function ProductsPage() {
     [router],
   )
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý sản phẩm",
-      subTitle: "Quản lý danh mục sản phẩm",
-      icon: <Package className="text-primary" />,
-      actions: [
-        {
-          label: "Tạo sản phẩm",
-          onClick: handleCreate,
-          icon: <CirclePlus size={19} />,
-          variant: 'primary'
-        },
-      ],
-    })
-  }, [setHeaderSectionPage, handleCreate])
-
   return (
     <section className="pb-20">
+      {/* Header Section */}
+      <div className="bg-white border-b border-gray-100 px-content pt-content pb-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <Package className="text-primary" size={24} />
+            <div>
+              <h1 className="text-xl font-semibold text-gray-900">Quản lý sản phẩm</h1>
+              <p className="text-sm text-gray-600">Quản lý danh mục sản phẩm</p>
+            </div>
+          </div>
+          <button
+            onClick={handleCreate}
+            className="flex items-center gap-2 px-4 py-2 bg-primary text-white rounded-md hover:bg-primary-dark transition-colors"
+          >
+            <CirclePlus size={19} />
+            <span>Tạo sản phẩm</span>
+          </button>
+        </div>
+      </div>
+
       <div className="bg-white border-b border-gray-100">
         <div className="px-content pt-content pb-4">
           <ProductFilter
             filters={filters}
-            onUpdate={updateFilter}
+            onUpdate={updateFilters}
             onReset={resetFilters}
             categories={categories}
           />
@@ -139,11 +140,11 @@ export default function ProductsPage() {
         <ProductTable
           columnsData={data?.data || []}
           total={data?.total}
-          page={page}
-          limit={limit}
+          page={data?.page}
+          limit={data?.limit}
           loading={isLoading || isRefetching}
-          onChangePage={setPage}
-          onChangeLimit={setLimit}
+          onChangePage={(newPage: number) => updateFilters({ page: newPage })}
+          onChangeLimit={(newLimit: number) => updateFilters({ limit: newLimit })}
           onDelete={handleDelete}
           onView={handleViewProduct}
         />

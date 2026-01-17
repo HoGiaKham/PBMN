@@ -2,7 +2,7 @@
 
 import SearchInput from "@/components/common/form/SearchInput"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import { useTelesalesFlowDataQuery } from "@/hooks/queries/useTelesalesFlowDataQuery"
+import { useTelesalesFlowDataQuery } from "@/features/telesales/queries"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { useMemo, useState } from "react"
 import DataSourceItem from "../telesales-flow-data/DataSourceItem"

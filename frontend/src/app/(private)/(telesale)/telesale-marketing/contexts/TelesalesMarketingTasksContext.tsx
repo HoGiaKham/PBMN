@@ -10,19 +10,17 @@ import React, {
   useState,
   type ReactNode,
 } from "react"
-import { useTelesalesMarketingTasksQuery } from "@/hooks/queries/useTelesalesMarketingTasksQuery"
+import { useTelesalesMarketingTasksQuery } from "@/features/telesales/queries"
 import {
   type TelesalesTask,
   type SearchTelesalesTaskDto,
 } from "@/features/telesales/types"
 import { searchTelesalesTasksByMarketing } from "@/features/telesales/services/telesales-task.service"
-import { type AdvancedSearchFilters } from "../../telesale/components/TelesaleHeaderSearch"
 import { useQuery } from "@tanstack/react-query"
 import { getIntegrationConfigs, type IntegrationConfig } from "@/features/integration-config"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { INTEGRATION_CONFIGS_KEY } from "@/lib/constants/query-key"
-import { formatLocalDateTime } from "@/lib/server/formatDate"
-import { useFilterStorage } from "@/hooks/useFilterStorage"
+import { FILTER_STORAGE_KEYS, useFilterStorage } from "@/hooks/useFilterStorage"
 
 interface TelesalesMarketingTasksContextValue {
   // Data
@@ -33,8 +31,8 @@ interface TelesalesMarketingTasksContextValue {
   isLoadingMore: boolean
 
   // Filters
-  filters: AdvancedSearchFilters
-  setFilters: (filters: AdvancedSearchFilters) => void
+  filters: SearchTelesalesTaskDto
+  setFilters: (filters: SearchTelesalesTaskDto) => void
 
   // Integration Configs
   integrationConfigs: IntegrationConfig[]
@@ -52,22 +50,29 @@ const TelesalesMarketingTasksContext = createContext<
   TelesalesMarketingTasksContextValue | undefined
 >(undefined)
 
-// Default limit constant
-const DEFAULT_LIMIT = 30
-
-// Hàm helper để lấy default filters (TimeFilter sẽ tự init với preset "today")
-const getDefaultFilters = (): AdvancedSearchFilters => {
+// Hàm helper để lấy default filters (page, limit nằm trong filters)
+const getDefaultFilters = (): SearchTelesalesTaskDto => {
   return {
+    page: 1,
+    limit: 30,
     timePreset: "today",
   }
 }
 
 export function TelesalesMarketingTasksProvider({ children }: { children: ReactNode }) {
-  // Sử dụng useFilterStorage để lưu và lấy filters từ localStorage
-  const { filters, limit, setFilters, setLimit } = useFilterStorage({
-    storageKey: "telesales-marketing-tasks-filters",
+  // Quản lý toàn bộ query params (filters gồm page, limit bên trong)
+  const {
+    filters,
+    setFilters: setFiltersStorage,
+    updateFilters,
+    resetFilters,
+  } = useFilterStorage<SearchTelesalesTaskDto>({
+    storageKey: FILTER_STORAGE_KEYS.TELESALES_MARKETING_TASKS,
     defaultFilters: getDefaultFilters(),
-    defaultLimit: DEFAULT_LIMIT,
+    overrideFilters: {
+      page: 1,
+      limit: 30,
+    },
   })
 
   // Fetch integration configs (shipping only)
@@ -77,123 +82,60 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
     staleTime: 1000 * 60 * 5, // Cache 5 phút
   })
 
-  const [page, setPage] = useState(1)
   const [allTasks, setAllTasks] = useState<TelesalesTask[]>([])
   const [hasMore, setHasMore] = useState(true)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const loadingRef = useRef(false)
   const [total, setTotal] = useState(0)
 
-  // Helper function to convert filters to DTO
-  // TimeFilter là single source of truth - truyền Date objects với timezone
-  const convertFiltersToDto = useCallback(
-    (filters: AdvancedSearchFilters, pageNum: number = 1): SearchTelesalesTaskDto => {
-      const params: SearchTelesalesTaskDto = {
-        page: pageNum,
-        limit: limit,
-      }
-
-      // Copy filter fields
-      if (filters.phone) params.phone = filters.phone
-      if (filters.customerName) params.customerName = filters.customerName
-      if (filters.assignedUserId) params.assignedUserId = filters.assignedUserId
-      if (filters.adsUserId) params.adsUserId = filters.adsUserId
-      if (filters.sourceType) params.sourceType = filters.sourceType
-      if (filters.search) params.search = filters.search
-      if (filters.flowId) params.flowId = filters.flowId
-      if (filters.groupId) params.groupId = filters.groupId
-      if (filters.hasOrder !== undefined) params.hasOrder = filters.hasOrder
-      if (filters.isPendingInteraction !== undefined)
-        params.isPendingInteraction = filters.isPendingInteraction
-      if (filters.isUnassigned !== undefined) params.isUnassigned = filters.isUnassigned
-      if (filters.isUnassignedAdsUser !== undefined)
-        params.isUnassignedAdsUser = filters.isUnassignedAdsUser
-      if (filters.orderBy) params.orderBy = filters.orderBy
-      if (filters.orderDirection) params.orderDirection = filters.orderDirection
-
-      // Dates: TimeFilter truyền Date objects (local datetime)
-      // Format local ISO string (không convert timezone) - backend sẽ tự convert
-      if (filters.fromDate) params.fromDate = formatLocalDateTime(filters.fromDate)
-      if (filters.toDate) params.toDate = formatLocalDateTime(filters.toDate)
-
-      // Time preset
-      if (filters.timePreset) params.timePreset = filters.timePreset
-
-      // Date filter type
-      if (filters.dateFilterType) params.dateFilterType = filters.dateFilterType
-
-      // If statusIds has only one item, also set statusId for backward compatibility
-      if (filters.statusIds && filters.statusIds.length > 0) {
-        params.statusIds = filters.statusIds
-      }
-
-      return params
-    },
-    [limit],
-  )
-
   const queryParams: SearchTelesalesTaskDto = useMemo(
-    () => convertFiltersToDto(filters, 1),
-    [filters, convertFiltersToDto],
+    () => ({
+      ...filters,
+      page: filters.page ?? 1,
+      limit: filters.limit ?? 30,
+    }),
+    [filters],
   )
 
-  const { data, isLoading, refetch, isRefetching } = useTelesalesMarketingTasksQuery(queryParams)
+  const { data, isLoading, isRefetching } = useTelesalesMarketingTasksQuery(queryParams)
 
-  // Update allTasks when data changes (only for page 1, which is when filters change)
   useEffect(() => {
-    if (data?.data && page === 1) {
-      // Reset when filters change or initial load
+    const page = filters.page ?? 1
+    const limit = filters.limit ?? 30
+    if (data?.data && page === 1 && !isLoading) {
       setAllTasks(data.data)
       setTotal(data.total || 0)
       setHasMore(data.data.length === limit && data.data.length < (data.total || 0))
     }
-  }, [data, page, limit])
-
-  // Update when refetch completes (to handle refresh case)
-  useEffect(() => {
-    if (data?.data && page === 1 && !isRefetching && !isLoading) {
-      // Update allTasks when refetch completes
-      setAllTasks(data.data)
-      setTotal(data.total || 0)
-      setHasMore(data.data.length === limit && data.data.length < (data.total || 0))
-    }
-  }, [data, page, isRefetching, isLoading, limit])
-
-  useEffect(() => {
-    setPage(1)
-  }, [filters])
+  }, [data, filters.page, filters.limit, isLoading])
 
   const handleLoadMore = useCallback(async () => {
     if (!hasMore || isLoading || isLoadingMore || loadingRef.current) return
 
+    const page = filters.page ?? 1
+    const limit = filters.limit ?? 30
     loadingRef.current = true
     setIsLoadingMore(true)
     const nextPage = page + 1
 
-    const nextPageParams = convertFiltersToDto(filters, nextPage)
-
     try {
-      const result = await searchTelesalesTasksByMarketing(nextPageParams)
+      const result = await searchTelesalesTasksByMarketing({
+        ...filters,
+        page: nextPage,
+        limit,
+      })
 
       if (result.data) {
         setAllTasks((prev) => {
-          // Tạo Set các task IDs đã có để tránh duplicate
           const existingTaskIds = new Set(prev.map((task) => task.id))
-
-          // Filter ra các task mới chưa có trong danh sách hiện tại
           const uniqueNewTasks = result.data.filter((task) => !existingTaskIds.has(task.id))
-
-          // Nếu có task mới, thêm vào danh sách
           const newTasks = uniqueNewTasks.length > 0 ? [...prev, ...uniqueNewTasks] : prev
-
-          // Cập nhật hasMore: nếu số task mới < limit hoặc tổng số task đã đạt total
           setHasMore(uniqueNewTasks.length === limit && newTasks.length < (result.total || 0))
-
           return newTasks
         })
 
         setTotal(result.total || 0)
-        setPage(nextPage)
+        updateFilters({ page: nextPage })
       } else {
         setHasMore(false)
       }
@@ -205,42 +147,41 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
         loadingRef.current = false
       }, 300)
     }
-  }, [filters, page, hasMore, isLoading, isLoadingMore, convertFiltersToDto])
+  }, [filters, hasMore, isLoading, isLoadingMore, updateFilters])
 
   const handleRefresh = useCallback(async () => {
-    // Reset filters về mặc định (giống như xóa bộ lọc)
-    setFilters(getDefaultFilters())
-    setPage(1)
+    resetFilters()
     setAllTasks([])
     setHasMore(true)
 
-    const result = await refetch()
-    // Manually update allTasks after refetch completes
-    if (result.data?.data) {
-      setAllTasks(result.data.data)
-      setTotal(result.data.total || 0)
+    const def = getDefaultFilters()
+    const result = await searchTelesalesTasksByMarketing(def)
+    if (result.data) {
+      setAllTasks(result.data)
+      setTotal(result.total || 0)
       setHasMore(
-        result.data.data.length === limit && result.data.data.length < (result.data.total || 0),
+        (result.data?.length ?? 0) === def.limit &&
+          (result.data?.length ?? 0) < (result.total || 0),
       )
     }
-  }, [refetch, setFilters, limit])
+  }, [resetFilters])
 
   const handleReloadData = useCallback(async () => {
-    // Reload data from page 1 without clearing filters
-    setPage(1)
+    const limit = filters.limit ?? 30
     setAllTasks([])
     setHasMore(true)
 
-    const result = await refetch()
-    // Manually update allTasks after refetch completes
-    if (result.data?.data) {
-      setAllTasks(result.data.data)
-      setTotal(result.data.total || 0)
+    const result = await searchTelesalesTasksByMarketing({ ...filters, page: 1, limit })
+    if (result.data) {
+      setAllTasks(result.data)
+      setTotal(result.total || 0)
       setHasMore(
-        result.data.data.length === limit && result.data.data.length < (result.data.total || 0),
+        (result.data?.length ?? 0) === limit &&
+          (result.data?.length ?? 0) < (result.total || 0),
       )
+      updateFilters({ page: 1 })
     }
-  }, [refetch, limit])
+  }, [filters, updateFilters])
 
   const handleUpdateTask = useCallback((updatedTask: TelesalesTask) => {
     setAllTasks((prev) => prev.map((task) => (task.id === updatedTask.id ? updatedTask : task)))
@@ -258,7 +199,13 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
       isLoading: isLoading || isRefetching,
       isLoadingMore,
       filters,
-      setFilters,
+      setFilters: (newFilters: SearchTelesalesTaskDto) => {
+        setFiltersStorage({
+          ...newFilters,
+          page: 1,
+          limit: newFilters.limit ?? filters.limit ?? 30,
+        })
+      },
       integrationConfigs,
       isLoadingIntegrationConfigs,
       refresh: handleRefresh,
@@ -275,6 +222,7 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
       isRefetching,
       isLoadingMore,
       filters,
+      setFiltersStorage,
       integrationConfigs,
       isLoadingIntegrationConfigs,
       handleRefresh,

@@ -5,6 +5,7 @@ import { AccountingProviderFactory } from "src/application/accouting/factories/a
 import { IntegrationConfigModule } from "src/domains/integration-config/integration-config.module";
 import { MisaAccountingProvider } from "./misa.accounting-provider";
 import { MisaClient } from "./misa.client";
+import { GetReceiptUseCase } from "./use-cases/get-receipt.usecase";
 import { GetTemplateConfigUseCase } from "./use-cases/get-template-config.usecase";
 import { ValidateUseCase } from "./use-cases/validate.usecase";
 import { SendVatInvoicesUseCase } from "./use-cases/send-vat-invoices.usecase";
@@ -20,6 +21,7 @@ import { SendVatInvoicesUseCase } from "./use-cases/send-vat-invoices.usecase";
     ValidateUseCase,
     SendVatInvoicesUseCase,
     GetTemplateConfigUseCase,
+    GetReceiptUseCase,
     MisaAccountingProvider,
   ],
   exports: [MisaAccountingProvider],

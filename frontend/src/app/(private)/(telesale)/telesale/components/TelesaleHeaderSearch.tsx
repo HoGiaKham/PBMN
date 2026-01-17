@@ -2,46 +2,22 @@
 
 import TimeFilter from "@/components/common/TimeFilter"
 import { MiniPresence } from "@/components/common/animations/MiniPresence"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 import SearchInput from "@/components/common/form/SearchInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import type { UserInGroup } from "@/features/telesales/types"
-import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
+import { useTaskStatisticsQuery } from "@/features/telesales/queries"
+import type { SearchTelesalesTaskDto, UserInGroup } from "@/features/telesales/types"
 import { useAllUsersQuery } from "@/features/user"
-import { useTaskStatisticsQuery } from "@/hooks/queries/useTelesalesDataQuery"
-import { startOfDay, startOfNextDay } from "@/lib/server/formatDate"
-import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import clsx from "clsx"
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { LuFilter, LuSearch } from "react-icons/lu"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
-
-export interface AdvancedSearchFilters {
-  phone?: string
-  customerName?: string
-  statusIds?: string[] // Array of status IDs for filtering
-  assignedUserId?: string
-  adsUserId?: string
-  sourceType?: TelesalesTaskSourceType
-  flowId?: string // Flow ID for filtering
-  groupId?: string // Group ID in the selected flow
-  hasOrder?: boolean // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
-  isPendingInteraction?: boolean // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
-  isUnassigned?: boolean // Filter theo tác nghiệp chưa được gán (flowId, assignedUserId, groupId đều null)
-  isUnassignedAdsUser?: boolean // Filter theo tác nghiệp chưa được gán adsUser (adsUserId IS NULL)
-  search?: string // General search
-  fromDate?: Date | null // Filter theo thời gian (từ ngày)
-  toDate?: Date | null // Filter theo thời gian (đến ngày)
-  timePreset?: TimePreset // Preset cho time filter
-  dateFilterType?: "createdAt" | "orderCreatedAt" // Loại filter: createdAt hoặc orderCreatedAt
-  orderBy?: TelesalesTaskOrderBy // Sắp xếp theo: createdAt, updatedAt
-  orderDirection?: TelesalesTaskOrderDirection // Hướng sắp xếp: ASC, DESC
-}
+import type { TimePreset } from "@/components/common/TimeFilter.types"
+import { formatLocalDateTime } from "@/lib/server/formatDate"
 
 interface TelesaleHeaderSearchProps {
-  filters: AdvancedSearchFilters
-  onFiltersChange: (filters: AdvancedSearchFilters) => void
+  filters: SearchTelesalesTaskDto
+  onFiltersChange: (filters: SearchTelesalesTaskDto) => void
   onReloadData?: () => void // Reload data from page 1 without clearing filters
 }
 
@@ -53,14 +29,14 @@ function HeaderSearchContent({
 }: TelesaleHeaderSearchProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const { data: statistics } = useTaskStatisticsQuery()
-  const { data: users } = useAllUsersQuery({})
+  const { data: users } = useAllUsersQuery({ isActive: true })
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  const handleFilterChange = useCallback((key: keyof AdvancedSearchFilters, value: any) => {
-    const newFilters: AdvancedSearchFilters = { ...filters, [key]: value || undefined }
+  const handleFilterChange = useCallback((key: keyof SearchTelesalesTaskDto, value: any) => {
+    const newFilters: SearchTelesalesTaskDto = { ...filters, [key]: value || undefined }
 
     // Clear groupId khi flowId thay đổi
     if (key === "flowId" && value !== filters.flowId) {
@@ -77,7 +53,10 @@ function HeaderSearchContent({
 
   const handleClearFilters = useCallback(() => {
     setLocalSearchText("")
-    onFiltersChange({})
+    onFiltersChange({
+      page: 1,
+      limit: 30,
+    })
   }, [onFiltersChange])
 
   // Lấy tất cả users từ tất cả flows trong userSettings
@@ -170,7 +149,7 @@ function HeaderSearchContent({
 
   const selectedFlow = useMemo(() => {
     if (!filters.flowId) return null
-    return flowOptions.find((f) => f.flowId === filters.flowId) || null
+  return flowOptions.find((f) => f.flowId === filters.flowId) || null
   }, [flowOptions, filters.flowId])
 
   const selectedGroup = useMemo(() => {
@@ -225,18 +204,6 @@ function HeaderSearchContent({
           statusIds: [...currentStatusIds, statusId],
         })
       }
-    },
-    [filters, onFiltersChange],
-  )
-
-  const handleTimeRangeChange = useCallback(
-    (preset: any, from: Date | null, to: Date | null) => {
-      onFiltersChange({
-        ...filters,
-        timePreset: preset,
-        fromDate: from,
-        toDate: to,
-      })
     },
     [filters, onFiltersChange],
   )
@@ -315,10 +282,17 @@ function HeaderSearchContent({
           </div>
           <div className="[&>div>button]:!h-[32px] [&>div>button]:!px-2.5 [&>div>button]:!py-1.5 [&>div>button]:!text-[0.775rem] [&>div>button]:!gap-1.5 [&>div>button_.w-4]:!w-3.5 [&>div>button_.h-4]:!h-3.5 [&>div>button]:!bg-white [&>div>button]:!text-gray-700 [&>div>button]:!border-gray-300 [&>div>button]:hover:!bg-gray-50 [&>div>button.bg-blue-50]:!bg-gray-900 [&>div>button.bg-blue-50]:!text-white [&>div>button.bg-blue-50]:!border-gray-900 [&>div>button.bg-blue-50]:hover:!bg-gray-800">
             <TimeFilter
-              selectedPreset={filters.timePreset || "month"}
-              selectedFromDate={filters.fromDate || null}
-              selectedToDate={filters.toDate || null}
-              onTimeRangeChange={handleTimeRangeChange}
+              selectedPreset={filters.timePreset || "today"}
+              selectedFromDate={filters.fromDate ? new Date(filters.fromDate) : null}
+              selectedToDate={filters.toDate ? new Date(filters.toDate) : null}
+              onTimeRangeChange={(preset: TimePreset, from: Date | null, to: Date | null) => {
+                onFiltersChange({
+                  ...filters,
+                  timePreset: preset,
+                  fromDate: from ? formatLocalDateTime(from) : undefined,
+                  toDate: to ? formatLocalDateTime(to) : undefined,
+                })
+              }}
               position="right"
             />
           </div>

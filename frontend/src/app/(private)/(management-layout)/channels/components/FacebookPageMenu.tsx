@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { useGroupChannelChatsQuery } from "@/hooks/queries/useGroupChannelChatQuery"
+import { useGroupChannelChatsQuery } from "@/features/group-channel-chat/queries"
 import ChannelList from "./ChannelList"
 import GroupList from "./GroupList"
 

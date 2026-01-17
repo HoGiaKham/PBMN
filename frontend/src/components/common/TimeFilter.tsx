@@ -7,7 +7,7 @@ import { viCustom } from "@/lib/server/formatLocale"
 import { startOfDay, startOfNextDay, formatDate } from "@/lib/server/formatDate"
 import "react-date-range/dist/styles.css"
 import "react-date-range/dist/theme/default.css"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import clsx from "clsx"
 
 interface TimeFilterProps {

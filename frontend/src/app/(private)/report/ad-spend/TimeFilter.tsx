@@ -7,7 +7,7 @@ import { LOCALE } from "@/lib/constants"
 import { viCustom } from "@/lib/server/formatLocale"
 import "react-date-range/dist/styles.css"
 import "react-date-range/dist/theme/default.css"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 
 interface TimeFilterProps {
   selectedPreset: TimePreset

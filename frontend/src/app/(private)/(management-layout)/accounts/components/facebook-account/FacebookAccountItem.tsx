@@ -6,7 +6,7 @@ import { LuClock as Clock, LuLogOut as LogOut, LuMail as Mail } from "react-icon
 import Image from "next/image"
 import { memo, useMemo, useState } from "react"
 import type { MouseEvent } from "react"
-import { getFacebookPictureUrlWithToken } from "@/lib/server/getFacebookPublic"
+import { getFacebookPictureUrlWithToken } from "@/lib/constants"
 import { logoutAccount } from "@/features/account/services/account-service"
 import { useQueryClient } from "@tanstack/react-query"
 import { showToast } from "@/components/common/ToastMessage"

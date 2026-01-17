@@ -1,6 +1,6 @@
 "use client"
 
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import type { GetOrderDashboardParams, OrderDashboardResponse } from "@/features/orders"
 import { LOCALE } from "@/lib/constants"
 import { formatViCurrency } from "@/lib/server"

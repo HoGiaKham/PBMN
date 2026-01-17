@@ -14,14 +14,13 @@ import {
 import type {
   CreateProductVariantsDto,
   ProductAttribute,
-  ProductAttributeValue,
-  ProductVariant,
+  ProductAttributeValue
 } from "@/features/products/types/product-variant.types"
 import type { Product } from "@/features/products/types/product.types"
 import { PRODUCT_VARIANTS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { LuPlus, LuSave, LuTrash2 } from "react-icons/lu"
 
 interface ProductVariantFormProps {

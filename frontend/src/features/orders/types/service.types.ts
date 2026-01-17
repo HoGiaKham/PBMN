@@ -1,4 +1,6 @@
-export interface GetAllOrdersParams {
+import type { PaginatedQuery } from "@/lib/shared/types"
+
+export interface GetAllOrdersParams extends PaginatedQuery {
   status?: string
   search?: string // Deprecated: giữ lại để backward compatibility
   customerSearch?: string // Tìm kiếm theo tên khách hàng hoặc số điện thoại
@@ -11,9 +13,7 @@ export interface GetAllOrdersParams {
   flowId?: string // id telesales flow mapping theo table telesales_task của order
   productId?: string // id sản phẩm mapping exists theo table order_item product_id  của order
   fromDate?: string // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
-  toDate?: string // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
-  page?: number
-  limit?: number
+  toDate?: string // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ 
 }
 
 export interface GetOrderStatisticsParams {

@@ -1,17 +1,14 @@
 "use client"
 
 import {
-  ManagementLayoutProvider,
-  useManagementLayoutState,
+  useManagementLayoutState
 } from "@/context/ManagementLayoutContext"
-import { useTheme } from "@/context/ThemeContext"
-import clsx from "clsx"
 import { useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 import { LuDatabase } from "react-icons/lu"
-import TelesalesFlowDataTab from "./components/telesales-flow-data/TelesalesFlowDataTab"
 import LadiPageTab from "./components/ladi-page/LadiPageTab"
 import DataSourceSidebar from "./components/shared/DataSourceSidebar"
+import TelesalesFlowDataTab from "./components/telesales-flow-data/TelesalesFlowDataTab"
 
 type TabKey = "telesales-flow-data" | "ladi-page"
 
@@ -20,7 +17,6 @@ export default function DataSourcePage() {
 }
 
 function Layout() {
-  const { sidebarCollapsed } = useTheme()
   const { setHeaderSectionPage } = useManagementLayoutState()
   const searchParams = useSearchParams()
   const tab = (searchParams.get("tab") as TabKey) || "telesales-flow-data"

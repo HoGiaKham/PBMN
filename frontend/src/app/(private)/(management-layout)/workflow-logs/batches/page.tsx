@@ -5,7 +5,7 @@ import DataTable, { type DataColumn } from "@/components/common/data-table/DataT
 import { BaseTextInput } from "@/components/common/form"
 import SearchInput from "@/components/common/form/SearchInput"
 import type { WorkflowBatch } from "@/features/workflow-logs/types"
-import { useWorkflowBatchesQuery } from "@/hooks/queries/useWorkflowLogsQuery"
+import { useWorkflowBatchesQuery } from "@/features/workflow-logs/queries"
 import { formatDate } from "@/lib/server"
 import { useMemo, useState } from "react"
 

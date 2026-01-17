@@ -6,7 +6,7 @@ import Image from "next/image"
 import SearchInput from "@/components/common/form/SearchInput"
 import { getChannelsLookup } from "@/features/telesales/services/telesales-flow-assignment.service"
 import type { ChannelLookupResponse } from "@/features/telesales/types"
-import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
+import { getFacebookPictureUrl } from "@/lib/constants"
 
 export default function ChannelManagementTab() {
   const [search, setSearch] = useState("")

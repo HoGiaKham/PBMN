@@ -6,7 +6,7 @@ import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 // constant query key
 /**
- * Hook lấy toàn bộ workflows
+ * Hook lấy toàn bộ scheduler jobs
  */
 export function useSchedulerJobsQuery(): UseQueryResult<SchedulerJobInfo[], Error> {
   return useQuery<SchedulerJobInfo[], Error>({

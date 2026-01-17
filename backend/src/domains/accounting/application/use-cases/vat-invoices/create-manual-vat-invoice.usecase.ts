@@ -4,6 +4,7 @@ import { AccountingProviderFactory } from "src/application/accouting/factories/a
 import { SendVatInvoice } from "src/application/accouting/ports/payloads";
 import { ErrorCodes } from "src/common/exceptions/error-codes";
 import { AccountingIntegrationFlowEntity } from "src/domains/accounting/domain/entities/accounting-integration-flow.entity";
+import { AccountingVatInvoiceHistoryEntity } from "src/domains/accounting/domain/entities/accounting-vat-invoice-history.entity";
 import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
 import { AccountingConfigData } from "src/domains/integration-config/domain/types/integration-config.types";
 import { OrderEntity } from "src/domains/orders/domain/entities/order.entity";
@@ -44,6 +45,9 @@ export class CreateManualVatInvoiceUseCase {
 
     @InjectRepository(ProductAccessoryEntity)
     private readonly productAccessoryRepository: Repository<ProductAccessoryEntity>,
+
+    @InjectRepository(AccountingVatInvoiceHistoryEntity)
+    private readonly historyRepository: Repository<AccountingVatInvoiceHistoryEntity>,
   ) { }
 
   async execute(
@@ -206,36 +210,130 @@ export class CreateManualVatInvoiceUseCase {
 
           if (!accountingConfig) return;
 
-          const { invoiceType, invoiceTemplateNo } = flow.metadata.template.metadata;
+          // Đã được kiểm tra ở trên, nên flow.metadata và flow.metadata.template chắc chắn tồn tại
+          const templateId = flow.metadata?.template?.id;
+          const templateMetadata = flow.metadata?.template?.metadata;
+          
+          if (!templateId || !templateMetadata) return;
+
+          const { invoiceType, invoiceTemplateNo } = templateMetadata;
 
           const provider = this.accountingFactory.getProviderByEnum(
             flow.targetConfig.provider as any as AccountingProvider
           );
 
-          const resultFromProvider = await provider.sendVatInvoices({
-            templateId: flow.metadata.template.id,
-            templateType: invoiceType,
-            templateCode: invoiceTemplateNo,
-            config: accountingConfig.config as AccountingConfigData,
-            orders: groupOrders,
-          });
+          let resultFromProvider;
 
-          const successOrders = resultFromProvider.results.filter(r => r.success);
-          const failedOrders = resultFromProvider.results.filter(r => !r.success);
-
-          if (successOrders.length > 0) {
-            await this.orderRepository.update(successOrders.map(order => order.id), {
-              vatInvoicedAt: new Date(),
-              vatInvoicedBy: user?.id,
-              updatedBy: user?.id,
+          try {
+            resultFromProvider = await provider.sendVatInvoices({
+              templateId: templateId,
+              templateType: invoiceType,
+              templateCode: invoiceTemplateNo,
+              config: accountingConfig.config as AccountingConfigData,
+              orders: groupOrders,
             });
-          }
 
-          return {
-            success: successOrders.length > 0,
-            successOrders,
-            failedOrders,
-          };
+            const successOrders = resultFromProvider.results.filter(r => r.success);
+            const failedOrders = resultFromProvider.results.filter(r => !r.success);
+
+            // Ghi lịch sử hàng loạt cho các đơn hàng thành công
+            const successHistoryRecords = successOrders.map((result) =>
+              this.historyRepository.create({
+                orderId: result.id,
+                success: true,
+                message: result.message || 'Xuất hóa đơn thành công',
+                provider: flow.targetConfig.provider,
+                flowId: flow.id,
+                templateId: templateId,
+                templateCode: invoiceTemplateNo,
+                createdBy: user?.id,
+                metadata: {
+                  templateType: invoiceType,
+                  sourceConfigId: sourceConfigId,
+                },
+              })
+            );
+
+            // Ghi lịch sử hàng loạt cho các đơn hàng thất bại
+            const failedHistoryRecords = failedOrders.map((result) =>
+              this.historyRepository.create({
+                orderId: result.id,
+                success: false,
+                message: result.message || 'Xuất hóa đơn thất bại',
+                errorCode: result.errorCode || ErrorCodes.OPERATION_FAILED,
+                provider: flow.targetConfig.provider,
+                flowId: flow.id,
+                templateId: templateId,
+                templateCode: invoiceTemplateNo,
+                createdBy: user?.id,
+                metadata: {
+                  templateType: invoiceType,
+                  sourceConfigId: sourceConfigId,
+                },
+              })
+            );
+
+            // Lưu tất cả lịch sử vào database (batch insert)
+            const allHistoryRecords = [...successHistoryRecords, ...failedHistoryRecords];
+            if (allHistoryRecords.length > 0) {
+              await this.historyRepository.save(allHistoryRecords);
+            }
+
+            if (successOrders.length > 0) {
+              await this.orderRepository.update(successOrders.map(order => order.id), {
+                vatInvoicedAt: new Date(),
+                vatInvoicedBy: user?.id,
+                updatedBy: user?.id,
+              });
+            }
+
+            return {
+              success: successOrders.length > 0,
+              successOrders,
+              failedOrders,
+            };
+          } catch (error: any) {
+            // Ghi lịch sử hàng loạt cho tất cả đơn hàng trong group khi có exception
+            const errorMessage = error?.message || 'Lỗi khi gọi provider xuất hóa đơn';
+            const errorCode = error?.code || ErrorCodes.OPERATION_FAILED;
+
+            const errorHistoryRecords = groupOrders.map((order) =>
+              this.historyRepository.create({
+                orderId: order.orderId,
+                success: false,
+                message: errorMessage,
+                errorCode: errorCode,
+                provider: flow.targetConfig.provider,
+                flowId: flow.id,
+                templateId: templateId,
+                templateCode: invoiceTemplateNo,
+                createdBy: user?.id,
+                metadata: {
+                  templateType: invoiceType,
+                  sourceConfigId: sourceConfigId,
+                  error: error?.stack || error,
+                },
+              })
+            );
+
+            // Lưu lịch sử lỗi vào database (batch insert)
+            if (errorHistoryRecords.length > 0) {
+              await this.historyRepository.save(errorHistoryRecords);
+            }
+
+            // Return kết quả thất bại cho tất cả đơn hàng
+            const failedOrders = groupOrders.map(order => ({
+              id: order.orderId,
+              success: false,
+              message: errorMessage,
+            }));
+
+            return {
+              success: false,
+              successOrders: [],
+              failedOrders,
+            };
+          }
         },
       ),
     );

@@ -5,7 +5,7 @@ import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSe
 import SearchInput from "@/components/common/form/SearchInput"
 import StatusBadge from "@/components/common/StatusBadge"
 import type { ActionEventResult, WorkflowActionEvent } from "@/features/workflow-logs/types"
-import { useActionEventsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
+import { useActionEventsQuery } from "@/features/workflow-logs/queries"
 import { formatDate } from "@/lib/server"
 import { useSearchParams } from "next/navigation"
 import { useMemo, useState } from "react"

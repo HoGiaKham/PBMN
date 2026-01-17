@@ -7,20 +7,8 @@ import type { PaginatedResult } from "@/lib/shared/types"
 import {
   type InfiniteData,
   useInfiniteQuery,
-  useQuery,
-  type UseQueryResult,
-  type UseInfiniteQueryResult,
+  type UseInfiniteQueryResult
 } from "@tanstack/react-query"
-
-export function useConversationQuery(
-  params: GetConversationsSearchDto,
-): UseQueryResult<PaginatedResult<FacebookConversation>, Error> {
-  return useQuery<PaginatedResult<FacebookConversation>, Error>({
-    queryKey: [FACEBOOK_CONVERSATIONS_KEY, params],
-    queryFn: () => searchConversations(params),
-    ...queryClientParams,
-  })
-}
 
 export function useConversationInfiniteQuery(
   params: GetConversationsSearchDto,

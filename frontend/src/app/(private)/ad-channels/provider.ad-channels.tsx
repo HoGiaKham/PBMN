@@ -2,7 +2,7 @@
 
 import type { AccountWithAdChannels } from "@/features/account/types"
 import { TableConfigSourceEnum } from "@/features/table-config/types"
-import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
+import { useAccountsWithAdChannelsQuery } from "@/features/account/queries"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import type { Route } from "next"
 import React, {

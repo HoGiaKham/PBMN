@@ -2,7 +2,7 @@
 
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
@@ -93,22 +93,15 @@ export default function AccountingOrdersPage() {
   // Use filter storage hook
   const {
     filters,
-    page,
-    limit,
-    queryParams: filterQueryParams,
-    updateFilter,
-    setPage,
-    setLimit,
+    updateFilters,
   } = useFilterStorage<OrderFilters>({
     storageKey: FILTER_STORAGE_KEYS.ORDER,
     defaultFilters: getDefaultFilters(),
+    overrideFilters: {
+      page: 1,
+      limit: 50,
+    },
   })
-
-  // Build query params for orders list - exclude timePreset (UI-only field)
-  const queryParams: GetAllOrdersParams = useMemo(() => {
-    const { timePreset: _, ...params } = filterQueryParams
-    return params
-  }, [filterQueryParams])
 
   // Build query params for statistics
   const statisticsParams: GetOrderStatisticsParams = useMemo(() => {
@@ -120,7 +113,7 @@ export default function AccountingOrdersPage() {
   }, [filters.customerSearch, filters.orderSearch, filters.shipmentSearch])
 
   // Use query hooks
-  const { data, isLoading, refetch, isRefetching } = useOrdersQuery(queryParams)
+  const { data, isLoading, refetch, isRefetching } = useOrdersQuery(filters)
   const { data: statisticsData, refetch: refetchStatistics } =
     useOrderStatisticsQuery(statisticsParams)
 
@@ -144,7 +137,7 @@ export default function AccountingOrdersPage() {
   )
 
   const handleChangePage = (newPage: number) => {
-    setPage(newPage)
+    updateFilters({ page: newPage })
   }
 
   const handleSearchSubmit = useCallback(() => {
@@ -313,7 +306,7 @@ export default function AccountingOrdersPage() {
         <div className="px-content pt-content">
           <OrderFilter
             filters={filters}
-            onFilterChange={updateFilter}
+            onFilterChange={updateFilters}
             statistics={statisticsData?.statistics}
             total={statisticsData?.total}
             onSearchSubmit={handleSearchSubmit}
@@ -329,7 +322,7 @@ export default function AccountingOrdersPage() {
           limit={data?.limit}
           loading={isLoading || isRefetching}
           onDelete={handleDelete}
-          setLimit={setLimit}
+          setLimit={(limit: number) => updateFilters({ limit })}
           onChangePage={handleChangePage}
           onShip={openShippingModal}
           onViewHistory={openHistoryModal}

@@ -4,7 +4,7 @@ import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import {
   useLeadFlowAssignmentMatrixQuery,
   ASSIGNMENT_FLOW_KEY,
-} from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
+} from "@/features/telesales/queries"
 import type { FlowUserMatrixGroup } from "@/features/telesales/types"
 import { updateFlowUserAssignment } from "@/features/telesales/services/telesales-flow-assignment.service"
 import { LuLoader } from "react-icons/lu"

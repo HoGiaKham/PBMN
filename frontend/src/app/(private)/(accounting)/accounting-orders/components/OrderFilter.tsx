@@ -11,7 +11,7 @@ import {
   ShippingProvider,
   ShippingProviderNameMap,
 } from "@/lib/shared/enums"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import type { OrderStatisticsItem, GetAllOrdersParams } from "@/features/orders"
 import { useQuery } from "@tanstack/react-query"
 import { TELESALES_FLOW_ASSIGNMENT_KEY } from "@/lib/constants/query-key"

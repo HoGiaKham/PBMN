@@ -1,8 +1,8 @@
 "use client"
 
 import type { AdChannel } from "@/features/channel/types"
-import { useWorkflowsForAdChannelQuery } from "@/hooks/queries/useWorkflowsForAdChannelQuery"
-import { useWorkflowsQuery } from "@/hooks/queries/useWorkflowsQuery"
+import { useWorkflowsForAdChannelQuery } from "@/features/channel/queries"
+import { useWorkflowsQuery } from "@/features/workflow/queries"
 import {
   addWorkflowToAdChannel,
   removeWorkflowFromAdChannel,

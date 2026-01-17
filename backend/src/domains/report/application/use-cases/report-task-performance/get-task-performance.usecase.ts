@@ -2,13 +2,14 @@ import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { convertLocalDateTimeToUtcIso } from "src/common/helper/timezone.helper";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
+import { TelesalesFlowAssignmentUserEntity } from "src/domains/telesale-flow/domain/entities/telesales-flow-assignment-user.entity";
 import { UserGroupMemberEntity } from "src/domains/user-groups/domain/entities/user-group-member.entity";
 import { User } from "src/domains/users/domain/entities/user.entity";
 import { IUserRepository } from "src/domains/users/domain/repositories/user.repository.interface";
 import { UserGroupRole } from "src/shared/enums/user-group.enums";
 import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
 import { PERMISSIONS } from "src/shared/value-objects/permission.contants";
-import { In, Repository } from "typeorm";
+import { In, Repository, SelectQueryBuilder } from "typeorm";
 import {
   TaskPerformanceRequestDto,
   TaskPerformanceResponseDto,
@@ -31,16 +32,53 @@ export class GetTaskPerformanceUseCase {
     private readonly userRepo: Repository<User>,
     @InjectRepository(UserGroupMemberEntity)
     private readonly userGroupMemberRepo: Repository<UserGroupMemberEntity>,
+    @InjectRepository(TelesalesFlowAssignmentUserEntity)
+    private readonly flowAssignmentUserRepo: Repository<TelesalesFlowAssignmentUserEntity>,
     @Inject(UserRepositoryToken)
     private readonly userRepository: IUserRepository,
   ) { }
 
   /**
+   * Lấy danh sách user_id từ flow bằng JOIN query
+   */
+  async getFlowUserIds(flowId: string): Promise<string[]> {
+    const result = await this.flowAssignmentUserRepo
+      .createQueryBuilder("fau")
+      .select("DISTINCT fau.user_id", "userId")
+      .where("fau.flow_id = :flowId", { flowId })
+      .andWhere("fau.is_enabled = :isEnabled", { isEnabled: true })
+      .getRawMany<{ userId: string }>();
+
+    return result.map((r) => r.userId);
+  }
+
+  /**
    * list of users for the team leader
    * Kiểm tra user có phải là leader, nếu có thì return list user id trong nhóm
+   * Nếu có flowId, chỉ lấy những user được thêm vào flow đó
    * */
-  async getListUserId(userId: string): Promise<string[]> {
-    // Lấy tất cả groups mà user là leader hoặc manager
+  async getListUserId(userId: string, flowId?: string | null): Promise<string[]> {
+    // Query builder với JOIN để lấy user_id trực tiếp
+    let query: SelectQueryBuilder<UserGroupMemberEntity>;
+
+    // Nếu có flowId, JOIN với flow_assignment_user để filter
+    if (flowId) {
+      query = this.userGroupMemberRepo
+        .createQueryBuilder("ugm")
+        .innerJoin(
+          "telesales_flow_assignment_user",
+          "fau",
+          "fau.user_id = ugm.user_id AND fau.flow_id = :flowId AND fau.is_enabled = :isEnabled",
+          { flowId, isEnabled: true }
+        )
+        .select("DISTINCT ugm.user_id", "userId");
+    } else {
+      query = this.userGroupMemberRepo
+        .createQueryBuilder("ugm")
+        .select("DISTINCT ugm.user_id", "userId");
+    }
+
+    // Kiểm tra user có phải là leader không
     const leaderMemberships = await this.userGroupMemberRepo.find({
       where: {
         userId,
@@ -49,24 +87,31 @@ export class GetTaskPerformanceUseCase {
       select: ["groupId"],
     });
 
-    // Nếu không phải leader ở bất kỳ group nào, chỉ return userId của chính họ
+    // Nếu không phải leader ở bất kỳ group nào
     if (leaderMemberships.length === 0) {
+      // Nếu có flowId, kiểm tra user có trong flow không
+      if (flowId) {
+        const flowUserIds = await this.getFlowUserIds(flowId);
+        return flowUserIds.includes(userId) ? [userId] : [];
+      }
       return [userId];
     }
 
     // Lấy tất cả groupIds mà user là leader
     const leaderGroupIds = leaderMemberships.map((m) => m.groupId);
 
-    // Lấy tất cả members trong các groups đó
-    const groupMembers = await this.userGroupMemberRepo.find({
-      where: {
-        groupId: In(leaderGroupIds),
-      },
-      select: ["userId"],
-    });
+    // Thêm điều kiện filter theo groupIds của leader
+    query.andWhere("ugm.group_id IN (:...groupIds)", { groupIds: leaderGroupIds });
 
-    // Trả về danh sách userIds duy nhất
-    const userIds = Array.from(new Set(groupMembers.map((m) => m.userId)));
+    // Execute query và lấy kết quả
+    const result = await query.getRawMany<{ userId: string }>();
+    const userIds = result.map((r) => r.userId);
+
+    // Nếu có flowId và không có user nào, return empty array
+    if (flowId && userIds.length === 0) {
+      return [];
+    }
+
     return userIds;
   }
 
@@ -81,13 +126,17 @@ export class GetTaskPerformanceUseCase {
     );
 
     /**
-     * admin: bỏ qua
+     * admin: bỏ qua filter user, nhưng nếu có flowId thì vẫn phải lấy danh sách user trong flow
      * còn lại quyền lead và user thường thì lấy list ids
      */
     let listUserIdFilter: string[] = [];
     if (!isAdminPermission) {
-      listUserIdFilter = await this.getListUserId(userId);
+      listUserIdFilter = await this.getListUserId(userId, payload.flowId);
+    } else if (payload.flowId) {
+      // Admin nhưng có filter flowId, vẫn phải lấy danh sách user trong flow
+      listUserIdFilter = await this.getFlowUserIds(payload.flowId);
     }
+    
     if (payload.fromDate > payload.toDate) {
       throw new BadRequestException("fromDate phải nhỏ hơn hoặc bằng toDate");
     }
@@ -125,6 +174,7 @@ export class GetTaskPerformanceUseCase {
       userFilterClause,
       filterOrderStatus,
       listUserIdFilter,
+      flowId: payload.flowId || null,
     };
 
     // Build raw SQL query theo kiểu filter
