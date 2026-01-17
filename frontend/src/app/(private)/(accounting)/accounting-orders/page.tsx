@@ -6,7 +6,9 @@ import type { TimePreset } from "@/components/common/chat/conversation-filter/ty
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
-import { showToast } from "@/components/common/ToastMessage"
+import { showErrorToast, showSuccessToast, showToast } from "@/components/common/ToastMessage"
+import { useTheme } from "@/context/ThemeContext"
+import { createManualVatInvoices } from "@/features/accounting"
 import { type IntegrationConfig } from "@/features/integration-config"
 import { getIntegrationConfigs } from "@/features/integration-config/services/integration-config.service"
 import {
@@ -29,14 +31,17 @@ import {
   ShippingProviderNameMap,
 } from "@/lib/shared/enums"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
+import clsx from "clsx"
 import React, { useCallback, useMemo, useState } from "react"
-import { LuPackage } from "react-icons/lu"
-import { TbHistory, TbTruckDelivery } from "react-icons/tb"
+import { LuLoader, LuPackage } from "react-icons/lu"
+import { TbFileInvoice, TbHistory, TbTruckDelivery } from "react-icons/tb"
 import OrderFilter from "./components/OrderFilter"
 import OrderHistoryModal from "./components/OrderHistoryModal"
 import OrderShippingModal from "./components/OrderShippingModal"
 
 export default function AccountingOrdersPage() {
+  const { sidebarCollapsed } = useTheme()
+
   // Shipping modal state
   const [isShippingModalOpen, setIsShippingModalOpen] = useState(false)
   const [shippingOrderId, setShippingOrderId] = useState<string | null>(null)
@@ -185,8 +190,91 @@ export default function AccountingOrdersPage() {
     refetch()
   }, [refetch])
 
-  // Selected orders for display only (no bulk actions)
+  // Selected orders for bulk actions
   const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set())
+  const [creatingInvoices, setCreatingInvoices] = useState(false)
+
+  // Handle create manual VAT invoices
+  const handleCreateManualVatInvoices = useCallback(async () => {
+    if (selectedOrders.size === 0) {
+      showToast({
+        status: "failed",
+        title: "Chưa chọn đơn hàng",
+        content: "Vui lòng chọn ít nhất một đơn hàng để xuất hóa đơn",
+      })
+      return
+    }
+
+    try {
+      setCreatingInvoices(true)
+
+      // Lấy orders từ data hiện tại
+      const ordersToPrint = (data?.data || []).filter((order) => selectedOrders.has(order.id))
+
+      // Lọc các orders có shipment với đầy đủ thông tin
+      const validOrders: string[] = []
+
+      for (const order of ordersToPrint) {
+        const shipment = order.currentShipment || order.lastShipment
+        if (
+          shipment?.id &&
+          shipment.trackingNumber &&
+          shipment.shippingProvider &&
+          shipment.metadata?.configId
+        ) {
+          validOrders.push(order.id)
+        }
+      }
+
+      if (validOrders.length === 0) {
+        showToast({
+          status: "failed",
+          title: "Không có đơn hàng hợp lệ",
+          content: "Các đơn hàng đã chọn không có đầy đủ thông tin vận đơn để xuất hóa đơn",
+        })
+        return
+      }
+
+      // Sử dụng API để xuất hóa đơn
+      const result = await createManualVatInvoices({ orderIds: validOrders })
+
+      const { successOrders, failedOrders } = result.data ?? {}
+
+      if (successOrders && successOrders.length > 0) {
+        setSelectedOrders((prev) => {
+          const next = new Set(prev)
+
+          successOrders.forEach((o) => {
+            next.delete(o.id)
+          })
+
+          return next
+        })
+
+        showSuccessToast({
+          title: `${successOrders.length} đơn hàng xuất hóa đơn thành công`,
+          content: `Đã xuất hóa đơn cho ${successOrders.length} đơn hàng`,
+        })
+
+        refetch()
+      }
+
+      if (failedOrders && failedOrders.length > 0) {
+        showToast({
+          status: "failed",
+          title: `${failedOrders.length} đơn hàng xuất hóa đơn thất bại`,
+          content: failedOrders.map((o) => `• ${o.id}: ${o.message}`).join("\n"),
+        })
+      }
+    } catch (error: any) {
+      showErrorToast({
+        title: "Xuất hóa đơn thất bại",
+        content: error?.message || "Đã có lỗi xảy ra",
+      })
+    } finally {
+      setCreatingInvoices(false)
+    }
+  }, [selectedOrders, data?.data, refetch])
 
   // Toggle select order
   const toggleSelectOrder = useCallback((orderId: string) => {
@@ -265,6 +353,44 @@ export default function AccountingOrdersPage() {
         orderId={historyOrderId}
         onClose={closeHistoryModal}
       />
+
+      {/* Fixed Invoice Button - Icon Circle with Tooltip */}
+      <div
+        className={clsx(
+          "z-[103] fixed bottom-0 p-content flex gap-2",
+          sidebarCollapsed
+            ? "left-[var(--sidebar-width-collapsed)]"
+            : "left-[var(--sidebar-width)]",
+        )}
+      >
+        <div className="relative group">
+          <button
+            type="button"
+            onClick={handleCreateManualVatInvoices}
+            disabled={creatingInvoices || selectedOrders.size === 0}
+            className={clsx(
+              "w-12 h-12 rounded-full bg-primary text-white hover:bg-primary-dark disabled:opacity-100 disabled:cursor-not-allowed transition-all flex items-center justify-center shadow-lg",
+              "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
+            )}
+          >
+            {creatingInvoices ? (
+              <LuLoader size={20} className="animate-spin" />
+            ) : (
+              <TbFileInvoice size={20} />
+            )}
+          </button>
+
+          {/* Tooltip on hover */}
+          {!creatingInvoices && (
+            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+              <div className="bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded whitespace-nowrap shadow-lg">
+                Xuất hóa đơn VAT {selectedOrders.size > 0 && `(${selectedOrders.size})`}
+                <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-slate-900"></div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </section>
   )
 }
