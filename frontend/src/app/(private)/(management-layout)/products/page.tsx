@@ -52,20 +52,34 @@ export default function ProductsPage() {
     router.push("/products/create" as Route)
   }, [router])
 
-  const handleDelete = useCallback(async (product: Product) => {
-      if (!confirm(`Bạn có chắc chắn muốn xóa sản phẩm "${product.name}"?`)) return
+  const handleDelete = useCallback(
+    async (product: Product) => {
+      if (!confirm(`Bạn có chắc chắn muốn xóa sản phẩm "${product.name}"?`)) {
+        return
+      }
       try {
         await deleteProduct(product.id)
-        showToast({ status: "success", title: "Xóa sản phẩm thành công" })
+        showToast({
+          status: "success",
+          title: "Xóa sản phẩm thành công",
+        })
         refetch()
       } catch (e: any) {
-        showToast({ status: "failed", title: e?.message || "Xóa thất bại" })
+        showToast({
+          status: "failed",
+          title: e?.message || "Xóa thất bại",
+        })
       }
-    }, [refetch])
+    },
+    [refetch],
+  )
 
-  const handleViewProduct = useCallback((product: Product) => {
+    const handleViewProduct = useCallback(
+    (product: Product) => {
       router.push(`/products/${product.id}` as Route)
-    }, [router])
+    },
+    [router],
+  )
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -165,12 +179,12 @@ const ProductTable = React.memo(function ProductTable({
         key: "name",
         field: "name",
         label: "Tên sản phẩm",
-        className: "w-[400px] min-w-[400px] max-w-[400px]", 
+        className: "w-[300px] min-w-[300px] max-w-[300px]",
         render: (_: any, row: Product) => (
-          <div className="max-w-full">
+          <div className="max-w-[220px]">
             <button
               onClick={() => onView(row)}
-              className="text-left text-blue-800 hover:text-blue-900 hover:underline truncate max-w-full"
+              className="text-left text-blue-800 hover:text-blue-900 hover:underline truncate max-w-[220px]"
             >
               <span className="italic font-semibold text-red-800">{row.code || 'N/A'}</span> - {row.name}
             </button>
