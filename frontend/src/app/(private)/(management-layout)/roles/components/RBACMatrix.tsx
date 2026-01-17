@@ -12,6 +12,7 @@ import {
 } from "react-icons/lu"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { type ChangePermission } from "../page"
+import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
 
 type NestedGroupedPermission = {
   item: Permission
@@ -182,10 +183,8 @@ export default function RBACMatrix({
   const togglePermission = (
     role: Role,
     permission: Permission,
-    e: React.ChangeEvent<HTMLInputElement>,
+    checked: boolean,
   ) => {
-    const checked = e.target.checked
-
     // Tìm tất cả các parent permissions (hỗ trợ nhiều bậc)
     const getAllParents = (action: string): Permission[] => {
       const parents: Permission[] = []
@@ -344,7 +343,13 @@ export default function RBACMatrix({
                     return (
                       <td key={role.id} className="px-4 py-3 border-b border-r border-line">
                         <div className="flex justify-center items-center h-full">
-                          <input
+                          <DefaultCheckbox
+                            checked={checked}
+                            onChange={(checked) =>
+                              togglePermissionRecursive(role, group, checked)
+                            }
+                          />
+                          {/* <input
                             type="checkbox"
                             checked={checked}
                             onChange={(e) =>
@@ -352,7 +357,7 @@ export default function RBACMatrix({
                             }
                             className="w-[18px] h-[18px] rounded-df !outline-none accent-primary"
                             tabIndex={-1}
-                          />
+                          /> */}
                         </div>
                       </td>
                     )
@@ -375,12 +380,18 @@ export default function RBACMatrix({
                         return (
                           <td key={role.id} className="px-4 py-3 border-b border-r border-line">
                             <div className="flex justify-center items-center h-full">
-                              <input
+                              {/* <input
                                 type="checkbox"
                                 checked={checked}
                                 onChange={(e) => togglePermission(role, child.item, e)}
                                 className="w-[18px] h-[18px] rounded-df !outline-none accent-primary"
                                 tabIndex={-1}
+                              /> */}
+                              <DefaultCheckbox
+                                checked={checked}
+                                onChange={(checked) =>
+                                  togglePermission(role, child.item, checked)
+                                }
                               />
                             </div>
                           </td>
@@ -402,13 +413,19 @@ export default function RBACMatrix({
                           return (
                             <td key={role.id} className="px-4 py-3 border-b border-r border-line">
                               <div className="flex justify-center items-center h-full">
-                                <input
+                                <DefaultCheckbox
+                                  checked={checked}
+                                  onChange={(checked) =>
+                                    togglePermission(role, grandchild.item, checked)
+                                  }
+                                />
+                                {/* <input
                                   type="checkbox"
                                   checked={checked}
-                                  onChange={(e) => togglePermission(role, grandchild.item, e)}
+                                  onChange={(e) => togglePermission(role, grandchild.item, e.target.checked)}
                                   className="w-[18px] h-[18px] rounded-df !outline-none accent-primary"
                                   tabIndex={-1}
-                                />
+                                /> */}
                               </div>
                             </td>
                           )
