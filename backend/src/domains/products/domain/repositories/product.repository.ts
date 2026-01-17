@@ -100,7 +100,10 @@ export class ProductRepository implements IProductRepository {
   }
 
   async findById(id: string): Promise<ProductEntity | null> {
-    return this.repository.findOne({ where: { id }, relations: ["category"] });
+    return this.repository.findOne({
+      where: { id },
+      relations: ["category"],
+    });
   }
 
   async create(data: Partial<ProductEntity>): Promise<ProductEntity> {
@@ -108,10 +111,18 @@ export class ProductRepository implements IProductRepository {
     return this.repository.save(product);
   }
 
-  async update(id: string, data: Partial<ProductEntity>): Promise<ProductEntity> {
+  async update(
+    id: string,
+    data: Partial<ProductEntity>,
+  ): Promise<ProductEntity> {
     await this.repository.update(id, data);
-    const product = await this.repository.findOne({ where: { id }, relations: ["category"] });
-    if (!product) throw new Error(`Product with id ${id} not found`);
+    const product = await this.repository.findOne({
+      where: { id },
+      relations: ["category"],
+    });
+    if (!product) {
+      throw new Error(`Product with id ${id} not found`);
+    }
     return product;
   }
 
