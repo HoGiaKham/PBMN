@@ -29,6 +29,8 @@ import { UpdateFlowUserAssignmentUseCase } from "./application/use-cases/update-
 import { GetChannelsLookupUseCase } from "./application/use-cases/get-channels-lookup.usecase";
 import { AccountChannel } from "../channels/domain/entities/account-channel.entity";
 import { Account } from "../accounts/domain/entities/account.entity";
+import { FindManagedChannelsUseCase } from "./application/use-cases/find-managed-channels.usecase";
+import { UpdateChannelFlowAssignmentUseCase } from "./application/use-cases/update-channel-flow-assignment.usecase";
 
 @Module({
   imports: [
@@ -67,6 +69,8 @@ import { Account } from "../accounts/domain/entities/account.entity";
     GetLeadAssignmentMatrixUseCase,
     UpdateFlowUserAssignmentUseCase,
     GetChannelsLookupUseCase,
+    FindManagedChannelsUseCase,
+    UpdateChannelFlowAssignmentUseCase,
   ],
   exports: [
     TelesalesFlowAssignmentRepositoryToken,

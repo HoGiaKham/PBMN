@@ -6,11 +6,10 @@ import {
 import { useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 import { LuDatabase } from "react-icons/lu"
-import LadiPageTab from "./components/ladi-page/LadiPageTab"
-import DataSourceSidebar from "./components/shared/DataSourceSidebar"
 import TelesalesFlowDataTab from "./components/telesales-flow-data/TelesalesFlowDataTab"
-
-type TabKey = "telesales-flow-data" | "ladi-page"
+import DataSourceSidebar from "./components/shared/DataSourceSidebar"
+import FacebookPageTab from "./components/facebook-pages/FacebookPageTab"
+type TabKey = "telesales-flow-data" | "ladi-page" | "facebook-page"
 
 export default function DataSourcePage() {
   return <Layout />
@@ -41,7 +40,7 @@ function Layout() {
       {/* Scrollable Main Content */}
       <div className="h-screen-minus-header-section flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
         {tab === "telesales-flow-data" && <TelesalesFlowDataTab key="telesales-flow-data" />}
-        {tab === "ladi-page" && <LadiPageTab key="ladi-page" />}
+        {tab === "facebook-page" && <FacebookPageTab key="facebook-page"/>}
       </div>
     </div>
   )

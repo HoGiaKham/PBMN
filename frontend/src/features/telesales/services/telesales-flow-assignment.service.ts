@@ -76,3 +76,24 @@ export async function updateFlowUserAssignment(
 export async function getChannelsLookup(): Promise<ChannelLookupResponse[]> {
   return httpRequest(`/telesales-flow-assignments/channels-lookup`, { method: "GET" })
 }
+
+export async function transferFlowOwner(flowId: string, newOwnerId: string): Promise<any> {
+  return httpRequest(`${BASE_URL}/${flowId}/transfer-owner`, {
+    method: "POST",
+    body: { newOwnerId }
+  })
+}
+
+export async function updateChannelFlowAssignment(channelId: string, flowId: string | null): Promise<any> {
+  return httpRequest(`${BASE_URL}/channels/${channelId}/flow`, {
+    method: "PATCH",
+    body: { flowId: flowId },
+  })
+}
+
+export async function updateChannelApproval(channelId: string, status: string): Promise<any> {
+  return httpRequest(`${BASE_URL}/channels/${channelId}/approval`, {
+    method: "PATCH",
+    body: { status },
+  })
+}

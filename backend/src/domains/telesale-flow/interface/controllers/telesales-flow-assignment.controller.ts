@@ -25,6 +25,9 @@ import { ResolveTelesalesFlowUsersUseCase } from "../../application/use-cases/re
 import { UpdateFlowUserAssignmentUseCase } from "../../application/use-cases/update-flow-user-assignment.usecase";
 import { UpdateTelesalesFlowAssignmentUseCase } from "../../application/use-cases/update-telesales-flow-assignment.usecase";
 import { GetChannelsLookupUseCase } from "../../application/use-cases/get-channels-lookup.usecase";
+import { FindManagedChannelsUseCase } from "../../application/use-cases/find-managed-channels.usecase";
+import { UpdateChannelFlowAssignmentDto } from "../../application/dto/update-channel-flow-assignment.dto";
+import { UpdateChannelFlowAssignmentUseCase } from "../../application/use-cases/update-channel-flow-assignment.usecase";
 
 @UseGuards(JwtAuthGuard)
 @Controller("telesales-flow-assignments")
@@ -41,6 +44,8 @@ export class TelesalesFlowAssignmentController {
     private readonly getLeadAssignmentMatrixUseCase: GetLeadAssignmentMatrixUseCase,
     private readonly updateFlowUserAssignmentUseCase: UpdateFlowUserAssignmentUseCase,
     private readonly getChannelsLookupUseCase: GetChannelsLookupUseCase,
+    private readonly findManagedChannelsUseCase: FindManagedChannelsUseCase,
+    private readonly updateChannelFlowAssignmentUseCase: UpdateChannelFlowAssignmentUseCase,
   ) {}
 
   @Get()
@@ -71,6 +76,11 @@ export class TelesalesFlowAssignmentController {
   @Get("lead/matrix")
   getLeadMatrix(@CurrentUserId() userId: string) {
     return this.getLeadAssignmentMatrixUseCase.execute(userId);
+  }
+
+  @Get("my-managed-channels")
+  getMyManagedChannels(@CurrentUserId() userId: string) {
+    return this.findManagedChannelsUseCase.execute(userId);
   }
 
   @Post()
@@ -114,4 +124,12 @@ export class TelesalesFlowAssignmentController {
   remove(@Param("id") id: string) {
     return this.deleteUseCase.execute(id);
   }
+
+  @Patch("channels/:channelId/flow")
+  async updateChannelFlow(
+      @Param("channelId") channelId: string,
+      @Body() dto: UpdateChannelFlowAssignmentDto,
+      @CurrentUserId() userId: string,
+    ) {
+    return this.updateChannelFlowAssignmentUseCase.execute(userId, channelId, dto.flowId ?? null);  }
 }
