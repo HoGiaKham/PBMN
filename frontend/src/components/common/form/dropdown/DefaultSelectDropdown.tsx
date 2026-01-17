@@ -49,6 +49,8 @@ interface NonClearableProps<T> extends BaseProps<T> {
 }
 
 type Props<T> = ClearableProps<T> | NonClearableProps<T>
+//
+export type DefaultSelectDropdownProps<T> = Props<T>
 
 export default function DefaultSelectDropdown<T>({
   options,

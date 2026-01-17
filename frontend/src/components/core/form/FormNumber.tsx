@@ -1,15 +1,28 @@
 "use client"
 
-import { FormField } from "./FormField"
-import NumberInput from "../ui/NumberInput"
+import { FormField } from './FormField'
+import NumberInput, { type NumberInputProps } from '../ui/NumberInput'
+import { FieldWrapper } from './FieldWrapper'
 
-export function FormNumber({ name }: { name: string }) {
+type Props = NumberInputProps & {
+  name: string
+  label?: string
+}
+
+export function FormNumber({ name, label, ...props }: Props) {
   return (
-    <FormField<number>
-      name={name}
-      render={(field) => (
-        <NumberInput value={field.value} onChange={field.onChange} onBlur={field.onBlur} />
-      )}
-    />
+    <FieldWrapper name={name} label={label}>
+      <FormField<number>
+        name={name}
+        render={(field) => (
+          <NumberInput
+            {...props}
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+          />
+        )}
+      />
+    </FieldWrapper>
   )
 }

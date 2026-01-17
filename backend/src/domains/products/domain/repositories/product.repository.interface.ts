@@ -1,11 +1,18 @@
 import { ProductEntity } from "../entities/product.entity";
 
 export interface IProductRepository {
+  // Cập nhật params cho hàm findAll
   findAll(params: {
     categoryId?: string;
     search?: string;
     page?: number;
     limit?: number;
+    taxName?: string;
+    unit?: string;
+    isActive?: boolean;
+    outOfStock?: boolean;
+    fromDate?: string;
+    toDate?: string;
   }): Promise<{
     data: ProductEntity[];
     total: number;
