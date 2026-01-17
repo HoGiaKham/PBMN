@@ -108,8 +108,8 @@ export function TaskPerformanceTable({ users, isLoading = false }: TaskPerforman
             <th className="bg-red-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Doanh thu</th>
             <th className="bg-red-600 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">Trung bình đơn</th>
             {/* Doanh số - 2 cột */}
-            <th className="bg-blue-700 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">Doanh thu</th>
-            <th className="bg-blue-700 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Trung bình đơn</th>
+            <th className="bg-blue-700 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Doanh thu</th>
+            <th className="bg-blue-700 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">Trung bình đơn</th>
             {/* Giao hàng - 3 cột */}
             <th className="bg-purple-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center w-[70px]">Tỉ lệ hoàn (%)</th>
             <th className="bg-purple-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Phí COD</th>
@@ -160,10 +160,10 @@ export function TaskPerformanceTable({ users, isLoading = false }: TaskPerforman
               {total.oldOrder > 0 ? formatViCurrency(total.oldRevenue / total.oldOrder) : "-"}
             </td>
             {/* Doanh số tổng */}
-            <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
+            <td className="border-r border-b border-line px-1.5 py-1 text-right">
               {formatViCurrency(total.totalRevenue)}
             </td>
-            <td className="border-r border-b border-line px-1.5 py-1 text-right">
+            <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
               {(total.newOrder + total.oldOrder) > 0 ? formatViCurrency(total.totalRevenue / (total.newOrder + total.oldOrder)) : formatViCurrency(0)}
             </td>
             <td className="border-r border-b border-line px-1.5 py-1 text-center">
@@ -221,10 +221,10 @@ export function TaskPerformanceTable({ users, isLoading = false }: TaskPerforman
                 {user.oldOrder > 0 ? formatViCurrency(user.oldRevenue / user.oldOrder) : formatViCurrency(0)}
               </td>
               {/* Doanh số tổng */}
-              <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
+              <td className="border-r border-b border-line px-1.5 py-1 text-right">
                 {formatViCurrency(user.totalRevenue)}
               </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-right">
+              <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
                 {(user.newOrder + user.oldOrder) > 0 ? formatViCurrency(user.totalRevenue / (user.newOrder + user.oldOrder)) : formatViCurrency(0)}
               </td>
               <td className="border-r border-b border-line px-1.5 py-1 text-center">
