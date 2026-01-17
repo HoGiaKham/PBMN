@@ -165,6 +165,9 @@ export interface MisaInvoice {
 
 	/** Danh sách chi tiết hàng hóa */
 	InvoiceDetails: MisaInvoiceDetail[];
+
+	/** Dữ liệu tùy chỉnh */
+	CustomData?: string;
 }
 
 export interface MisaInvoiceDetail {
