@@ -32,6 +32,8 @@ export const ROUTE_PERMISSION_MAP: Record<string, string> = {
 
   // Accounting
   "/accounting-flow": PERMISSIONS.MAIN_ACCOUNTING,
+  "/accounting-orders": PERMISSIONS.MAIN_ACCOUNTING_ORDERS,
+  "/accounting-report": PERMISSIONS.MAIN_ACCOUNTING_REPORT,
 
   // Category Setup
   "/addresses": PERMISSIONS.MAIN_AUTOMATION,

@@ -127,4 +127,6 @@ export const PERMISSIONS = {
 
   // Quyền phần mềm kế toán
   MAIN_ACCOUNTING: "main.accounting",
+  MAIN_ACCOUNTING_REPORT: "main.accounting.report",
+  MAIN_ACCOUNTING_ORDERS: "main.accounting.orders",
 } as const

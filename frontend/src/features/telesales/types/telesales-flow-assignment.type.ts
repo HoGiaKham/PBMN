@@ -40,8 +40,19 @@ export interface TelesalesFlowAssignment {
   updatedAt: string
 }
 
+/**
+ * Danh sách user có quyền quản lý đơn hàng
+ * Tách biệt hoàn toàn với userResponsibilities
+ */
+export interface ManageOrdersUser {
+  userId: string
+  fullName?: string | null
+  username?: string | null
+}
+
 export interface TelesalesFlowAssignmentDetail extends TelesalesFlowAssignment {
   userResponsibilities?: UserResponsibility[]
+  manageOrdersUsers?: ManageOrdersUser[]
 }
 
 export interface AssignmentFlowChannelOption {
@@ -59,6 +70,14 @@ export interface UserResponsibility {
   isEnabled?: boolean
 }
 
+/**
+ * User permission trong flow
+ */
+export interface UserPermission {
+  userId: string
+  canManageOrders?: boolean
+}
+
 export interface CreateTelesalesFlowAssignmentPayload {
   name: string
   description?: string
@@ -70,6 +89,12 @@ export interface CreateTelesalesFlowAssignmentPayload {
   assignedUserIds?: string[]
   initialStatusConfig?: FlowInitialStatusConfig
   userResponsibilities?: UserResponsibility[]
+  /**
+   * Danh sách permissions của user trong flow
+   * Hỗ trợ các permission như canManageOrders và có thể mở rộng thêm
+   * Tách biệt hoàn toàn với userResponsibilities
+   */
+  userPermissions?: UserPermission[]
 }
 
 export type UpdateTelesalesFlowAssignmentPayload = Partial<CreateTelesalesFlowAssignmentPayload>
