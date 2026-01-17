@@ -4,55 +4,47 @@
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
-import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import SearchInput from "@/components/common/form/SearchInput"
 import StatusBadge from "@/components/common/StatusBadge"
 import { showToast } from "@/components/common/ToastMessage"
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
-import type { GetAllProductsParams, Product } from "@/features/products"
-import { deleteProduct, getAllProductCategories, getAllProducts } from "@/features/products"
-import { useTablePagination } from "@/hooks/useTablePagination"
+import {
+  deleteProduct,
+  getAllProductCategories,
+  getAllProducts,
+  useProductFilter,
+  type Product
+} from "@/features/products"
 import { PRODUCT_CATEGORIES_KEY, PRODUCTS_KEY } from "@/lib/constants"
 import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import type { Route } from "next"
 import { useRouter } from "next/navigation"
-import React, { useCallback, useEffect, useMemo, useState } from "react"
+import React, { useCallback, useEffect, useMemo } from "react"
 import {
   LuCirclePlus as CirclePlus,
   LuEye,
   LuTrash2,
   LuPackage as Package,
-  LuRotateCcw as RotateCcw
 } from "react-icons/lu"
+import ProductFilter from "./components/ProductFilter"
 
 export default function ProductsPage() {
   const router = useRouter()
   const { setHeaderSectionPage } = useManagementLayoutState()
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
-  const [searchQuery, setSearchQuery] = useState<string>("")
-  const { page, setPage, limit, setLimit } = useTablePagination(1, 20)
+  
+  const { filters, updateFilter, setPage, setLimit, resetFilters } = useProductFilter()
 
-  // Fetch categories for filter
   const { data: categoriesData } = useQuery({
     queryKey: [PRODUCT_CATEGORIES_KEY],
     queryFn: () => getAllProductCategories({ page: 1, limit: 1000 }),
     ...queryClientParams,
   })
-
+  
   const categories = useMemo(() => categoriesData?.data || [], [categoriesData])
 
-  // Build query params
-  const queryParams: GetAllProductsParams = useMemo(() => {
-    const params: GetAllProductsParams = { page, limit }
-    if (selectedCategoryId) params.categoryId = selectedCategoryId
-    if (searchQuery) params.search = searchQuery
-    return params
-  }, [selectedCategoryId, searchQuery, page, limit])
-
   const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: [PRODUCTS_KEY, queryParams],
-    queryFn: () => getAllProducts(queryParams),
+    queryKey: [PRODUCTS_KEY, filters],
+    queryFn: () => getAllProducts(filters),
     ...queryClientParams,
   })
 
@@ -60,40 +52,20 @@ export default function ProductsPage() {
     router.push("/products/create" as Route)
   }, [router])
 
-  const handleDelete = useCallback(
-    async (product: Product) => {
-      if (!confirm(`Bạn có chắc chắn muốn xóa sản phẩm "${product.name}"?`)) {
-        return
-      }
-
+  const handleDelete = useCallback(async (product: Product) => {
+      if (!confirm(`Bạn có chắc chắn muốn xóa sản phẩm "${product.name}"?`)) return
       try {
         await deleteProduct(product.id)
-        showToast({
-          status: "success",
-          title: "Xóa sản phẩm thành công",
-        })
+        showToast({ status: "success", title: "Xóa sản phẩm thành công" })
         refetch()
       } catch (e: any) {
-        showToast({
-          status: "failed",
-          title: e?.message || "Xóa thất bại",
-        })
+        showToast({ status: "failed", title: e?.message || "Xóa thất bại" })
       }
-    },
-    [refetch],
-  )
+    }, [refetch])
 
-  const handleViewProduct = useCallback(
-    (product: Product) => {
+  const handleViewProduct = useCallback((product: Product) => {
       router.push(`/products/${product.id}` as Route)
-    },
-    [router],
-  )
-
-  const handleCategoryChange = (categoryId: string | null) => {
-    setSelectedCategoryId(categoryId)
-    setPage(1)
-  }
+    }, [router])
 
   useEffect(() => {
     setHeaderSectionPage({
@@ -102,69 +74,39 @@ export default function ProductsPage() {
       icon: <Package className="text-primary" />,
       actions: [
         {
-          icon: <RotateCcw size={16} />,
-          variant: "outline",
-          type: "reset",
-          onClick: () => {
-            refetch()
-          },
-        },
-        {
           label: "Tạo sản phẩm",
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
+          variant: 'primary'
         },
       ],
     })
-  }, [setHeaderSectionPage, refetch, handleCreate])
+  }, [setHeaderSectionPage, handleCreate])
 
   return (
-    <section>
-      {/* Tabs for category filtering */}
-      {/* <CategoryTabs
-        selectedCategoryId={selectedCategoryId}
-        onCategoryChange={handleCategoryChange}
-        categories={categories}
-      /> */}
-
-
-      <div className="p-content">
-        {/* Bộ lọc nhanh */}
-        <div className="mb-3 flex gap-3 items-center flex-wrap">
-          <SearchInput
-            className="w-[320px]"
-            placeholder="Tìm kiếm sản phẩm…"
-            onChange={(value) => setSearchQuery(value)}
-            onSubmit={() => {
-              setPage(1)
-              refetch()
-            }}
-            debounceDelay={300}
+    <section className="pb-20">
+      <div className="bg-white border-b border-gray-100">
+        <div className="px-content pt-content pb-4">
+          <ProductFilter
+            filters={filters}
+            onUpdate={updateFilter}
+            onReset={resetFilters}
+            categories={categories}
           />
-          <div className="w-[320px]">
-            <DefaultSelectDropdown
-              options={categories.map((category) => ({
-                value: category.id,
-                label: category.name,
-              }))}
-              value={selectedCategoryId}
-              onChange={(value) => handleCategoryChange(value?.value)}
-              getLabel={(option) => option.label}
-              getValue={(option) => option.value}
-              label="Danh mục"
-            />
-          </div>
         </div>
+      </div>
+
+      <div className="p-content mt-4">
         <ProductTable
           columnsData={data?.data || []}
           total={data?.total}
-          page={data?.page}
-          limit={data?.limit}
+          page={filters.page}
+          limit={filters.limit}
           loading={isLoading || isRefetching}
           onChangePage={setPage}
+          onChangeLimit={setLimit}
           onDelete={handleDelete}
           onView={handleViewProduct}
-          onChangeLimit={setLimit}
         />
       </div>
     </section>
@@ -223,18 +165,15 @@ const ProductTable = React.memo(function ProductTable({
         key: "name",
         field: "name",
         label: "Tên sản phẩm",
-        className: "w-[300px] min-w-[300px] max-w-[300px]",
+        className: "w-[400px] min-w-[400px] max-w-[400px]", 
         render: (_: any, row: Product) => (
-          <div className="max-w-[220px]">
+          <div className="max-w-full">
             <button
               onClick={() => onView(row)}
-              className="text-left text-blue-800 hover:text-blue-900 hover:underline truncate max-w-[220px]"
+              className="text-left text-blue-800 hover:text-blue-900 hover:underline truncate max-w-full"
             >
               <span className="italic font-semibold text-red-800">{row.code || 'N/A'}</span> - {row.name}
             </button>
-            <p>
-
-            </p>
           </div>
         ),
       },

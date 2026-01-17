@@ -7,6 +7,12 @@ export interface GetAllProductsParams {
   search?: string
   page?: number
   limit?: number
+  taxName?: string
+  unit?: string
+  isActive?: boolean
+  outOfStock?: boolean
+  fromDate?: string
+  toDate?: string
 }
 
 /**

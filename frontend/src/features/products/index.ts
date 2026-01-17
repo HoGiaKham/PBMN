@@ -26,4 +26,4 @@ export * from "./types/product-category.types"
 export * from "./types/product-variant.types"
 export * from "./types/product.types"
 export * from "./types/product-accessory.types"
-
+export * from "./hooks/useProductFilter";

@@ -2,12 +2,19 @@
 
 import { useFormContext } from 'react-hook-form'
 import { Input } from '../ui'
+import { FieldWrapper } from './FieldWrapper'
 
 type Props = React.ComponentProps<typeof Input> & {
   name: string
+  label?: string
 }
 
-export function FormInput({ name, ...props }: Props) {
+export function FormInput({ name, label, ...props }: Props) {
   const { register } = useFormContext()
-  return <Input {...register(name)} {...props} />
+  
+  return (
+    <FieldWrapper name={name} label={label}>
+      <Input {...register(name)} {...props} />
+    </FieldWrapper>
+  )
 }
