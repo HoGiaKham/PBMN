@@ -53,7 +53,7 @@ export class OrderRepository implements IOrderRepository {
     // Items sẽ được lấy khi xem detail
     const query = this.repository
       .createQueryBuilder("order")
-      .innerJoin("telesales_task", "telesalesTask", "telesalesTask.order_id = order.id")
+      // .innerJoin("telesales_task", "telesalesTask", "telesalesTask.order_id = order.id")
       .leftJoin("order.customer", "customer")
       .addSelect(["customer.id", "customer.name", "customer.phones"])
       .leftJoinAndSelect("order.currentShipment", "currentShipment")
