@@ -7,10 +7,10 @@ import Modal from "@/components/common/modal/Modal"
 import { LuCircleCheck, LuUser, LuUserCheck, LuSearch, LuLock } from "react-icons/lu"
 import { showToast } from "@/components/common/ToastMessage"
 import type { ChannelLookupResponse } from "@/features/telesales/types"
-import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
+import { getFacebookPictureUrl } from "@/lib/constants/facebook"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { getChannelConnectedUsers, transferChannelOwner } from "@/features/channel/services/channel-service"
-import { isSearchMatch } from "@/lib/shared/utils/search-match.ts"
+import { isSearchMatch } from "@/lib/server/searchMatch"
 
 interface Props {
   channel: ChannelLookupResponse

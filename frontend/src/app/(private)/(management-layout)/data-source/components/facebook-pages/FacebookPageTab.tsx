@@ -15,7 +15,7 @@ import {
 
 import type { ManagedChannelDto } from "@/features/telesales/types"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { isSearchMatch } from "@/lib/shared/utils/search-match.ts"
+import { isSearchMatch } from "@/lib/server/searchMatch"
 import { getMyManagedChannels } from "@/features/channel/services/channel-service"
 
 export default function FacebookPageTab() {

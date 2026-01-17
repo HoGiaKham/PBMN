@@ -8,7 +8,7 @@ import { getChannelsLookup } from "@/features/telesales/services/telesales-flow-
 import type { ChannelLookupResponse } from "@/features/telesales/types"
 import { getFacebookPictureUrl } from "@/lib/constants/facebook"
 import ConfigureChannelModal from "./ConfigureChannelModal"
-import { isSearchMatch } from "@/lib/server/search-match.ts"
+import { isSearchMatch } from "@/lib/server/searchMatch"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 
 export default function ChannelManagementTab() {

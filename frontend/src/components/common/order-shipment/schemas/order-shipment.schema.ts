@@ -1,5 +1,5 @@
 import { z } from "zod"
-import { isValidVietnamesePhone } from "@/lib/server/phone-validation"
+import { isValidVietnamesePhone } from "@/lib/server/phoneValidation"
 import { ShippingProvider } from "@/lib/shared/enums/order.enums"
 
 /**

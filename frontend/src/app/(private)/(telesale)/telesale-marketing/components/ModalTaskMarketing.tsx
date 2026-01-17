@@ -9,7 +9,7 @@ import { createTelesalesTask } from "@/features/telesales/services/telesales-tas
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { LuLoader } from "react-icons/lu"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
-import { getPhoneValidationError } from "@/lib/server/phone-validation"
+import { getPhoneValidationError } from "@/lib/server/phoneValidation"
 import { useUserChannelsAndFlowDataQuery } from "@/features/telesales/queries"
 
 interface ModalTaskMarketingProps {
