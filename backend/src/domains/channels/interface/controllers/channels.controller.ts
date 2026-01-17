@@ -6,6 +6,7 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   UseGuards,
 } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
@@ -51,8 +52,10 @@ export class ChannelsController {
   }
   
   @Get(":channelId/connected-users")
-  async getChannelConnectedUsers(@Param("channelId") channelId: string) {
-    return this.getChannelConnectedUsersUseCase.execute(channelId);
+  async getChannelConnectedUsers(
+    @Req() req,
+    @Param("channelId") channelId: string) {
+    return this.getChannelConnectedUsersUseCase.execute(req.user.id,channelId);
   }
 
   @Post(":channelId/transfer-owner")

@@ -8,22 +8,15 @@ import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { showToast } from "@/components/common/ToastMessage"
 import ChangeOwnerModal from "./ChangeOwnerModal"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
-
 import {
-  getMyManagedChannels,
   getLeadFlowUserMatrix,
   updateChannelFlowAssignment,
 } from "@/features/telesales/services"
 
 import type { ManagedChannelDto } from "@/features/telesales/types"
-
-const removeAccents = (str: string) => {
-  return str
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/đ/g, "d")
-    .replace(/Đ/g, "D")
-}
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { isSearchMatch } from "@/lib/shared/utils/search-match.ts"
+import { getMyManagedChannels } from "@/features/channel/services/channel-service"
 
 export default function FacebookPageTab() {
   const [channels, setChannels] = useState<ManagedChannelDto[]>([])
@@ -33,7 +26,7 @@ export default function FacebookPageTab() {
   const [updatingChannelId, setUpdatingChannelId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedChannel, setSelectedChannel] = useState<ManagedChannelDto | null>(null)
-  
+  const [isModalOpen, setIsModalOpen] = useState(false)
   const visibleLoading = useDelayedLoading(loading, 800)
   const currentUserId = useAuthStore((s) => s.currentUser?.id)
 
@@ -65,23 +58,25 @@ export default function FacebookPageTab() {
     }
   }
 
+  const onOpenModal = (channel: ManagedChannelDto) => {
+    setSelectedChannel(channel)
+    setIsModalOpen(true)
+}
+  const onCloseModal = () => {
+      setIsModalOpen(false)
+  }
   useEffect(() => {
     fetchData()
   }, [])
 
-  const filteredChannels = useMemo(() => {
-    if (!channels) return []
-    if (!searchQuery.trim()) return channels
-    
-    const query = removeAccents(searchQuery.toLowerCase().trim())
-    
-    return channels.filter((c) => {
-      const name = removeAccents(c.providerName.toLowerCase())
-      const id = c.providerId.toLowerCase()
-      const statusText = c.flowId ? "hoat dong" : "tam dung"
-      
-      return name.includes(query) || id.includes(query) || statusText.includes(query)
-    })
+const filteredChannels = useMemo(() => {
+    return channels.filter((c) => 
+      isSearchMatch(c, searchQuery, [
+        (item) => item.providerName,
+        (item) => item.providerId,
+        (item) => item.flowId ? "hoat dong" : "tam dung"
+      ])
+    )
   }, [channels, searchQuery])
 
   const handleRefresh = () => fetchData()
@@ -178,22 +173,25 @@ export default function FacebookPageTab() {
                 </div>
 
                 <div className="w-full max-w-sm">
-                  <select
-                    value={channel.flowId ?? ""}
-                    onChange={(e) => handleFlowChange(channel, e.target.value)}
-                    disabled={!isOwner || updatingChannelId === channel.id || flowLoading}
-                    className={`w-full text-sm border-gray-300 rounded-md shadow-sm focus:border-primary focus:ring focus:ring-primary/20 ${
-                      !isOwner ? "bg-gray-100 text-gray-400 cursor-not-allowed" : ""
-                    } ${!hasFlow ? "text-slate-500 italic" : "text-slate-800 font-medium"}`}
-                  >
-                    <option value="">-- Ngắt kết nối (Tạm dừng) --</option>
-                    
-                    {myFlows.map((flow) => (
-                      <option key={flow.id} value={flow.id}>
-                        {flow.name}
-                      </option>
-                    ))}
-                  </select>
+                  <DefaultSelectDropdown
+                      options={myFlows}
+                      value={channel.flowId}
+                      allowClear
+                      clearLabel="-- Ngắt kết nối (Tạm dừng) --"
+                      disabled={!isOwner || updatingChannelId === channel.id || flowLoading}
+                      placeholder="-- Chọn luồng --"
+                      getLabel={(flow) => flow.name}
+                      getValue={(flow) => flow.id}
+                    onChange={(flow) => {
+                      const newFlowId = flow ? flow.id : null
+                      handleFlowChange(channel, newFlowId as any)
+                    }}
+                    className="w-full"
+                    contentMaxHeight="240px"
+                    usePortal={true}
+                    buttonClassName={!channel.flowId ? "text-slate-500 italic" : "text-slate-800 font-medium"}
+                  />
+
                   
                   {updatingChannelId === channel.id && (
                     <p className="text-xs text-primary animate-pulse mt-1">Đang cập nhật...</p>
@@ -208,7 +206,7 @@ export default function FacebookPageTab() {
                     <button
                       onClick={(e) => {
                         e.stopPropagation()
-                        setSelectedChannel(channel)
+                        onOpenModal(channel)
                       }}
                       title="Chuyển quyền sở hữu"
                       className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-500 hover:text-blue-600 
@@ -226,13 +224,14 @@ export default function FacebookPageTab() {
       </div>
 
       {selectedChannel && (
-        <ChangeOwnerModal
-          channel={selectedChannel}
-          open={true}
-          onOpenChange={(open) => !open && setSelectedChannel(null)}
-          onSuccess={handleRefresh}
-        />
+          <ChangeOwnerModal
+              channel={selectedChannel}
+              open={isModalOpen} 
+              onOpenChange={(open) => !open && onCloseModal()} 
+              onSuccess={handleRefresh}
+          />
       )}
+
     </div>
   )
 }

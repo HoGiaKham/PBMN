@@ -1,41 +1,29 @@
 import { Injectable } from '@nestjs/common';
-import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
-import { AccountChannel } from '../../domain/entities/account-channel.entity';
+import { GetChannelByIdUseCase } from './get-channel-by-id.usecase'; 
 import { AccountChannelRole } from '../../types/enums/account-channel-role.enum'; 
 
 @Injectable()
 export class GetChannelConnectedUsersUseCase {
   constructor(
-    @InjectRepository(AccountChannel)
-    private readonly accountChannelRepo: Repository<AccountChannel>,
+    private readonly getChannelByIdUseCase: GetChannelByIdUseCase,
   ) {}
 
-  async execute(channelId: string) {
-    const connections = await this.accountChannelRepo.find({
-      where: { 
-        channelId,
-        isActive: true
-      },
-      relations: ['user'],
-      select: {
-        id: true,
-        userId: true,
-        roles: true,
-        user: {
-          id: true,
-          username: true,
-          fullName: true,
-        }
-      }
+  async execute(currentUserId: string, channelId: string) {
+    
+    const channel = await this.getChannelByIdUseCase.execute(currentUserId, channelId, { 
+      includeAllMembers: true 
     });
 
-    return connections.map(conn => ({
-      userId: conn.userId,
-      username: conn.user?.username,
-      fullName: conn.user?.fullName,
-      roles: conn.roles || [],
-      isOwner: conn.roles?.includes(AccountChannelRole.AD_OWNER) 
-    }));
+    const connections = channel.accountChannels || [];
+
+    return connections
+      .filter(conn => conn.isActive) 
+      .map(conn => ({
+        userId: conn.userId,
+        username: conn.user?.username,
+        fullName: conn.user?.fullName,
+        roles: conn.roles || [],
+        isOwner: conn.roles?.includes(AccountChannelRole.AD_OWNER) 
+      }));
   }
 }

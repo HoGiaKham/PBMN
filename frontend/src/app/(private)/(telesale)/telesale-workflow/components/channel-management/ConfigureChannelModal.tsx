@@ -6,19 +6,16 @@ import Image from "next/image"
 import Modal from "@/components/common/modal/Modal"
 import { LuCircleCheck, LuUser, LuUserCheck, LuSearch, LuLock } from "react-icons/lu"
 import { showToast } from "@/components/common/ToastMessage"
-import { getChannelConnectedUsers, transferChannelOwner } from "@/features/telesales/services/telesales-flow-assignment.service"
 import type { ChannelLookupResponse } from "@/features/telesales/types"
 import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
+import { getChannelConnectedUsers, transferChannelOwner } from "@/features/channel/services/channel-service"
+import { isSearchMatch } from "@/lib/shared/utils/search-match.ts"
 
 interface Props {
   channel: ChannelLookupResponse
   onClose: () => void
   onSuccess: () => void
-}
-
-const removeAccents = (str: string) => {
-  return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D")
 }
 
 export default function ConfigureChannelModal({ channel, onClose, onSuccess }: Props) {
@@ -43,16 +40,15 @@ export default function ConfigureChannelModal({ channel, onClose, onSuccess }: P
     }
   }, [users])
 
-  const filteredUsers = useMemo(() => {
+const filteredUsers = useMemo(() => {
     if (!users) return []
-    if (!searchKeyword.trim()) return users
-
-    const query = removeAccents(searchKeyword.toLowerCase().trim())
-    return users.filter((u: any) => {
-      const name = removeAccents((u.fullName || "").toLowerCase())
-      const username = (u.username || "").toLowerCase()
-      return name.includes(query) || username.includes(query)
-    })
+    
+    return users.filter((u: any) => 
+      isSearchMatch(u, searchKeyword, [
+        (user) => user.fullName,
+        (user) => user.username
+      ])
+    )
   }, [users, searchKeyword])
 
   const mutation = useMutation({
@@ -209,7 +205,7 @@ export default function ConfigureChannelModal({ channel, onClose, onSuccess }: P
           {isCurrentUserOwner && (
             <button
                 onClick={handleSave}
-                disabled={!selectedUserId || mutation.isPending}
+                disabled={!selectedUserId || mutation.isPending || selectedUserId === currentUserId}
                 className="px-5 py-2 text-sm font-medium text-white bg-primary hover:bg-primary/90 rounded-md flex 
                 items-center gap-2 disabled:opacity-50 transition-all shadow-sm active:scale-95"
             >
