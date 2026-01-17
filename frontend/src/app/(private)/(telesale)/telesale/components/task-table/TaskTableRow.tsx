@@ -106,6 +106,7 @@ function TaskTableRow({
         providerName={(task.metadata as any)?.providerName}
         flowName={task.flow?.name}
         createdAt={task.createdAt}
+        channelId={(task.metadata as any)?.channelId}
       />
       <ColumnCustomer
         task={task}
