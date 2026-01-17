@@ -147,10 +147,6 @@ export class OrderRepository implements IOrderRepository {
       }
     }
 
-    query.andWhere("order.orderStatus not in (:...statuses)", {
-      statuses: [OrderStatus.CANCELLED, OrderStatus.NEW],
-    });
-
     // Filter theo fromDate: chỉ lấy ngày, bỏ phần giờ
     // fromDate format: YYYY-MM-DD, set giờ về 00:00:00
     if (!customerSearch && !orderSearch && !shipmentSearch) {
