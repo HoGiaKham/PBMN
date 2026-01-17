@@ -140,7 +140,13 @@ export const menuItems: MenuItem[] = [
     children: [
       {
         label: "Cài đặt tài khoản",
-        href: "/accounting-flow" as Route,
+        href: "/accounting-flow",
+        icon: <LuWorkflow size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_ACCOUNTING,
+      },
+      {
+        label: "Xuất hóa đơn VAT",
+        href: "/accounting-orders",
         icon: <LuWorkflow size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_ACCOUNTING,
       },

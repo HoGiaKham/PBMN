@@ -13,7 +13,7 @@ import { useTaskStatisticsQuery } from "@/hooks/queries/useTelesalesDataQuery"
 import { startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums"
 import clsx from "clsx"
-import React, { useCallback, useEffect, useRef, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { LuFilter, LuSearch } from "react-icons/lu"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 
@@ -59,122 +59,29 @@ function HeaderSearchContent({
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
   const dropdownRef = useRef<HTMLDivElement>(null)
 
-  // Tính toán mặc định là hôm nay
-  const getTodayRange = useCallback(() => {
-    const now = new Date()
-    const from = startOfDay(now) // 00:00:00 hôm nay
-    const to = startOfNextDay(now) // 00:00:00 ngày mai (exclusive)
-    return { from, to }
-  }, [])
+  const handleFilterChange = useCallback((key: keyof AdvancedSearchFilters, value: any) => {
+    const newFilters: AdvancedSearchFilters = { ...filters, [key]: value || undefined }
 
-  // Local state cho advanced filters - không gọi API ngay
-  const [localFilters, setLocalFilters] = useState<AdvancedSearchFilters>(() => {
-    // Nếu không có fromDate/toDate trong filters, set mặc định là hôm nay
-    if (!filters.fromDate || !filters.toDate) {
-      const { from, to } = getTodayRange()
-      return {
-        ...filters,
-        fromDate: from,
-        toDate: to,
-        timePreset: filters.timePreset || "today",
-        dateFilterType: filters.dateFilterType || "createdAt",
-      }
-    }
-    return {
-      ...filters,
-      dateFilterType: filters.dateFilterType || "createdAt",
-    }
-  })
-
-  const prevFiltersRef = useRef<AdvancedSearchFilters>(filters)
-
-  // Sync local state với props khi filters thay đổi từ bên ngoài
-  useEffect(() => {
-    // Bỏ qua nếu filters không thực sự thay đổi
-    if (JSON.stringify(prevFiltersRef.current) === JSON.stringify(filters)) {
-      return
+    // Clear groupId khi flowId thay đổi
+    if (key === "flowId" && value !== filters.flowId) {
+      newFilters.groupId = undefined
     }
 
-    prevFiltersRef.current = filters
-
-    setLocalFilters((prev) => {
-      // Nếu filters từ bên ngoài không có fromDate/toDate, giữ nguyên local state
-      if (!filters.fromDate || !filters.toDate) {
-        return prev
-      }
-
-      // Convert ISO string to Date nếu có
-      const syncedFilters: AdvancedSearchFilters = {
-        ...filters,
-        fromDate:
-          typeof filters.fromDate === "string" ? new Date(filters.fromDate) : filters.fromDate,
-        toDate: typeof filters.toDate === "string" ? new Date(filters.toDate) : filters.toDate,
-        timePreset: filters.timePreset || prev.timePreset || "today",
-      }
-
-      return syncedFilters
-    })
-  }, [filters, getTodayRange])
-
-  const handleLocalFilterChange = useCallback((key: keyof AdvancedSearchFilters, value: any) => {
-    setLocalFilters((prev) => {
-      const newFilters = { ...prev, [key]: value || undefined }
-
-      // Clear groupId khi flowId thay đổi
-      if (key === "flowId" && value !== prev.flowId) {
-        newFilters.groupId = undefined
-      }
-
-      // Clear assignedUserId khi groupId thay đổi
-      if (key === "groupId" && value && prev.assignedUserId) {
-        newFilters.assignedUserId = undefined
-      }
-
-      return newFilters
-    })
-  }, [])
-
-  // Sync localFilters changes to parent filters using useEffect to avoid setState during render
-  useEffect(() => {
-    // Chỉ sync khi localFilters thực sự khác với filters từ props (tránh infinite loop)
-    const filtersChanged = JSON.stringify(localFilters) !== JSON.stringify(filters)
-    if (filtersChanged) {
-      prevFiltersRef.current = localFilters
-      onFiltersChange(localFilters)
+    // Clear assignedUserId khi groupId thay đổi
+    if (key === "groupId" && value && filters.assignedUserId) {
+      newFilters.assignedUserId = undefined
     }
-  }, [localFilters, filters, onFiltersChange])
+
+    onFiltersChange(newFilters)
+  }, [filters, onFiltersChange])
 
   const handleClearFilters = useCallback(() => {
-    // Reset về mặc định hôm nay
-    const { from, to } = getTodayRange()
-    const cleared: AdvancedSearchFilters = {
-      fromDate: from,
-      toDate: to,
-      timePreset: "today",
-    }
-    setLocalFilters(cleared)
     setLocalSearchText("")
-    onFiltersChange(cleared)
-  }, [onFiltersChange, getTodayRange])
-
-  const hasActiveFilters = Boolean(
-    localFilters.phone ||
-    localFilters.customerName ||
-    (localFilters.statusIds && localFilters.statusIds.length > 0) ||
-    localFilters.assignedUserId ||
-    localFilters.adsUserId ||
-    localFilters.sourceType ||
-    localFilters.flowId ||
-    localFilters.groupId ||
-    localFilters.hasOrder !== undefined ||
-    localFilters.isPendingInteraction !== undefined ||
-    localFilters.isUnassigned ||
-    localSearchText ||
-    (localFilters.timePreset && localFilters.timePreset !== "month"),
-  )
+    onFiltersChange({})
+  }, [onFiltersChange])
 
   // Lấy tất cả users từ tất cả flows trong userSettings
-  const userOptions = React.useMemo(() => {
+  const userOptions = useMemo(() => {
     if (!userSettings?.flows) {
       return []
     }
@@ -199,7 +106,7 @@ function HeaderSearchContent({
   const getUserValue = (user: UserInGroup) => user.userId
 
   // Lấy danh sách flows từ userSettings
-  const flowOptions = React.useMemo(() => {
+  const flowOptions = useMemo(() => {
     if (!userSettings?.flows) {
       return []
     }
@@ -210,7 +117,7 @@ function HeaderSearchContent({
   }, [userSettings])
 
   // Lấy danh sách tất cả groups (unique) từ tất cả flows
-  const allGroupOptions = React.useMemo(() => {
+  const allGroupOptions = useMemo(() => {
     if (!userSettings?.flows) {
       return []
     }
@@ -234,59 +141,47 @@ function HeaderSearchContent({
   }, [userSettings, getGroupsByFlowId])
 
   // Lấy danh sách groups để hiển thị: nếu có chọn flow thì chỉ lấy groups thuộc flow đó
-  const groupOptions = React.useMemo(() => {
-    if (localFilters.flowId) {
-      return allGroupOptions.filter((group) => group.flowId === localFilters.flowId)
+  const groupOptions = useMemo(() => {
+    if (filters.flowId) {
+      return allGroupOptions.filter((group) => group.flowId === filters.flowId)
     }
     return allGroupOptions
-  }, [allGroupOptions, localFilters.flowId])
+  }, [allGroupOptions, filters.flowId])
 
-  // Lấy danh sách users để hiển thị: nếu có chọn group thì chỉ lấy users thuộc group đó
-  const filteredUserOptions = React.useMemo(() => {
-    if (!localFilters.groupId) {
+  const filteredUserOptions = useMemo(() => {
+    if (!filters.groupId) {
       return userOptions
     }
 
-    const selectedGroup = allGroupOptions.find((g) => g.groupId === localFilters.groupId)
+    const selectedGroup = allGroupOptions.find((g) => g.groupId === filters.groupId)
     if (!selectedGroup) {
       return userOptions
     }
 
     // Sử dụng getGroupsByFlowId từ context
     const groups = getGroupsByFlowId(selectedGroup.flowId)
-    const group = groups.find((g) => g.groupId === localFilters.groupId)
+    const group = groups.find((g) => g.groupId === filters.groupId)
     if (!group) {
       return userOptions
     }
 
     return group.users
-  }, [userOptions, localFilters.groupId, allGroupOptions, getGroupsByFlowId])
+  }, [userOptions, filters.groupId, allGroupOptions, getGroupsByFlowId])
 
-  // Helper functions for flow dropdown
-  const getFlowLabel = (flow: { flowId: string; flowName: string }) => flow.flowName
-  const getFlowValue = (flow: { flowId: string; flowName: string }) => flow.flowId
+  const selectedFlow = useMemo(() => {
+    if (!filters.flowId) return null
+    return flowOptions.find((f) => f.flowId === filters.flowId) || null
+  }, [flowOptions, filters.flowId])
 
-  // Helper functions for group dropdown
-  const getGroupLabel = (group: { groupId: string; groupName: string; flowId?: string }) =>
-    group.groupName
-  const getGroupValue = (group: { groupId: string; groupName: string; flowId?: string }) =>
-    group.groupId
+  const selectedGroup = useMemo(() => {
+    if (!filters.groupId) return null
+    return groupOptions.find((g) => g.groupId === filters.groupId) || null
+  }, [groupOptions, filters.groupId])
 
-  // Get selected values for dropdowns
-  const selectedFlow = React.useMemo(() => {
-    if (!localFilters.flowId) return null
-    return flowOptions.find((f) => f.flowId === localFilters.flowId) || null
-  }, [flowOptions, localFilters.flowId])
-
-  const selectedGroup = React.useMemo(() => {
-    if (!localFilters.groupId) return null
-    return groupOptions.find((g) => g.groupId === localFilters.groupId) || null
-  }, [groupOptions, localFilters.groupId])
-
-  const selectedAssignedUser = React.useMemo(() => {
-    if (!localFilters.assignedUserId) return null
-    return filteredUserOptions.find((u) => u.userId === localFilters.assignedUserId) || null
-  }, [filteredUserOptions, localFilters.assignedUserId])
+  const selectedAssignedUser = useMemo(() => {
+    if (!filters.assignedUserId) return null
+    return filteredUserOptions.find((u) => u.userId === filters.assignedUserId) || null
+  }, [filteredUserOptions, filters.assignedUserId])
 
   // Handle click outside to close dropdown
   useEffect(() => {
@@ -403,9 +298,9 @@ function HeaderSearchContent({
                 { id: "createdAt", label: "Theo ngày tạo" },
                 { id: "orderCreatedAt", label: "Theo ngày chốt đơn" },
               ]}
-              value={localFilters.dateFilterType || "createdAt"}
+              value={filters.dateFilterType || "createdAt"}
               onChange={(option) => {
-                handleLocalFilterChange("dateFilterType", option.id)
+                handleFilterChange("dateFilterType", option.id)
               }}
               getLabel={(opt) => opt.label}
               getValue={(opt) => opt.id}
@@ -464,8 +359,8 @@ function HeaderSearchContent({
                       </label>
                       <SearchInput
                         placeholder="Nhập số điện thoại..."
-                        defaultValue={localFilters.phone || ""}
-                        onChange={(value) => handleLocalFilterChange("phone", value)}
+                        defaultValue={filters.phone || ""}
+                        onChange={(value) => handleFilterChange("phone", value)}
                         className="w-full !h-9 !max-h-9"
                         debounceDelay={0}
                       />
@@ -477,8 +372,8 @@ function HeaderSearchContent({
                       </label>
                       <SearchInput
                         placeholder="Nhập tên khách hàng..."
-                        defaultValue={localFilters.customerName || ""}
-                        onChange={(value) => handleLocalFilterChange("customerName", value)}
+                        defaultValue={filters.customerName || ""}
+                        onChange={(value) => handleFilterChange("customerName", value)}
                         className="w-full !h-9 !max-h-9"
                         debounceDelay={0}
                       />
@@ -492,12 +387,12 @@ function HeaderSearchContent({
                         </label>
                         <DefaultSelectDropdown
                           options={flowOptions}
-                          value={selectedFlow ? getFlowValue(selectedFlow) : null}
+                          value={selectedFlow ? selectedFlow.flowId : null}
                           onChange={(flow) =>
-                            handleLocalFilterChange("flowId", flow ? flow.flowId : null)
+                            handleFilterChange("flowId", flow ? flow.flowId : null)
                           }
-                          getLabel={getFlowLabel}
-                          getValue={getFlowValue}
+                          getLabel={(flow) => flow.flowName}
+                          getValue={(flow) => flow.flowId}
                           placeholder="Chọn nguồn"
                           allowClear
                           buttonClassName="h-9 !py-0 !text-sm"
@@ -511,13 +406,13 @@ function HeaderSearchContent({
                         <label className="block text-xs font-medium text-gray-700 mb-1">Nhóm</label>
                         <DefaultSelectDropdown
                           options={groupOptions}
-                          value={selectedGroup ? getGroupValue(selectedGroup) : null}
+                          value={selectedGroup ? selectedGroup.groupId : null}
                           onChange={(group) =>
-                            handleLocalFilterChange("groupId", group ? group.groupId : null)
+                            handleFilterChange("groupId", group ? group.groupId : null)
                           }
-                          getLabel={getGroupLabel}
-                          getValue={getGroupValue}
-                          placeholder={localFilters.flowId ? "Chọn nhóm trong flow" : "Chọn nhóm"}
+                          getLabel={(group) => group.groupName}
+                          getValue={(group) => group.groupId}
+                          placeholder={filters.flowId ? "Chọn nhóm trong flow" : "Chọn nhóm"}
                           allowClear
                           buttonClassName="h-9 !py-0 !text-sm"
                         />
@@ -534,12 +429,12 @@ function HeaderSearchContent({
                           options={filteredUserOptions}
                           value={selectedAssignedUser ? getUserValue(selectedAssignedUser) : null}
                           onChange={(user) =>
-                            handleLocalFilterChange("assignedUserId", user ? user.userId : null)
+                            handleFilterChange("assignedUserId", user ? user.userId : null)
                           }
                           getLabel={getUserLabel}
                           getValue={getUserValue}
                           placeholder={
-                            localFilters.groupId
+                            filters.groupId
                               ? "Chọn người đảm nhận trong nhóm"
                               : "Chọn người đảm nhận"
                           }
@@ -556,9 +451,9 @@ function HeaderSearchContent({
                       </label>
                       <DefaultSelectDropdown
                         options={users || []}
-                        value={localFilters.adsUserId}
+                        value={filters.adsUserId}
                         onChange={(user) =>
-                          handleLocalFilterChange("adsUserId", user ? user.id : null)
+                          handleFilterChange("adsUserId", user ? user.id : null)
                         }
                         getLabel={(user) => user.fullName || "Không có tên"}
                         getValue={(user) => user.id}
@@ -579,14 +474,14 @@ function HeaderSearchContent({
                           { label: "Không có đơn hàng", value: 2 },
                         ]}
                         value={
-                          localFilters.hasOrder !== undefined
-                            ? localFilters.hasOrder
+                          filters.hasOrder !== undefined
+                            ? filters.hasOrder
                               ? 1
                               : 2
                             : null
                         }
                         onChange={(option) =>
-                          handleLocalFilterChange(
+                          handleFilterChange(
                             "hasOrder",
                             option
                               ? option.value === 1
@@ -616,14 +511,14 @@ function HeaderSearchContent({
                           { label: "Đã tương tác", value: -1 },
                         ]}
                         value={
-                          localFilters.isPendingInteraction !== undefined
-                            ? localFilters.isPendingInteraction
+                          filters.isPendingInteraction !== undefined
+                            ? filters.isPendingInteraction
                               ? 1
                               : -1
                             : null
                         }
                         onChange={(option) =>
-                          handleLocalFilterChange(
+                          handleFilterChange(
                             "isPendingInteraction",
                             option
                               ? option.value === 1
@@ -649,8 +544,8 @@ function HeaderSearchContent({
                       </label>
                       <div className="flex items-center h-9">
                         <DefaultCheckbox
-                          checked={localFilters.isUnassigned || false}
-                          onChange={(e) => handleLocalFilterChange("isUnassigned", e || undefined)}
+                          checked={filters.isUnassigned || false}
+                          onChange={(e) => handleFilterChange("isUnassigned", e || undefined)}
                         />
                         <span className="ml-2 text-xs text-gray-700">
                           Chỉ hiển thị task chưa được gán flow/nhóm/người đảm nhận

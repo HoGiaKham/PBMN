@@ -115,20 +115,20 @@ export default function TimeFilter({
   useEffect(() => {
     // Nếu đã init, skip
     if (initializedRef.current) return
-    
+
     // Nếu đã có props từ parent (từ localStorage), không cần init
     if (selectedPreset || selectedFromDate || selectedToDate) {
       initializedRef.current = true
       return
     }
-    
+
     // Chỉ init nếu thực sự không có props
     initializedRef.current = true
     const now = new Date()
     const displayFrom = startOfDay(now)
     const displayTo = startOfDay(now)
     const value = displayToBackend(displayFrom, displayTo)
-    
+
     setDisplayRange({ from: displayFrom, to: displayTo })
     setDateRange([
       {
@@ -137,7 +137,7 @@ export default function TimeFilter({
         key: "selection",
       },
     ])
-    
+
     // Chỉ gọi onTimeRangeChange khi thực sự cần init (không có props)
     // eslint-disable-next-line react-hooks/exhaustive-deps
     onTimeRangeChange("today", value.from, value.to)
@@ -164,19 +164,19 @@ export default function TimeFilter({
   // Khi component nhận props từ parent, convert value range → display range
   // CHỈ sync state nội bộ, KHÔNG trigger onTimeRangeChange (để tránh duplicate API calls)
   const syncedPropsRef = useRef<string>("")
-  
-  useEffect(() => {
+
+  useEffect(() => { 
     if (selectedFromDate && selectedToDate) {
       // Tạo key để check xem props đã thay đổi chưa
       const propsKey = `${selectedPreset}-${selectedFromDate.getTime()}-${selectedToDate.getTime()}`
-      
+
       // Nếu props không đổi, skip (tránh re-render không cần thiết)
       if (syncedPropsRef.current === propsKey) {
         return
       }
-      
+
       syncedPropsRef.current = propsKey
-      
+
       const display = backendToDisplay(selectedFromDate, selectedToDate)
       setDisplayRange(display)
 
@@ -300,7 +300,6 @@ export default function TimeFilter({
     onTimeRangeChange(preset, value.from, value.to)
   }
 
-
   const handleClearAll = () => {
     // Clear tất cả
     setDisplayRange({ from: null, to: null })
@@ -333,7 +332,6 @@ export default function TimeFilter({
       onTimeRangeChange("custom", value.from, value.to)
     }
   }
-
 
   const presetOptions: PresetOption[] = [
     { id: "today", label: "Hôm nay" },

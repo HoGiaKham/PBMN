@@ -22,7 +22,7 @@ import { getIntegrationConfigs, type IntegrationConfig } from "@/features/integr
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { INTEGRATION_CONFIGS_KEY } from "@/lib/constants/query-key"
 import { formatLocalDateTime } from "@/lib/server/formatDate"
-import { useFilterStorage } from "../hooks/useFilterStorage"
+import { useFilterStorage, FILTER_STORAGE_KEYS } from "../../../../../hooks/useFilterStorage"
 
 interface TelesalesTasksContextValue {
   // Data
@@ -35,6 +35,7 @@ interface TelesalesTasksContextValue {
   // Filters
   filters: AdvancedSearchFilters
   setFilters: (filters: AdvancedSearchFilters) => void
+  updateFilter: (newPart: Partial<AdvancedSearchFilters>) => void
 
   // Integration Configs
   integrationConfigs: IntegrationConfig[]
@@ -50,21 +51,29 @@ interface TelesalesTasksContextValue {
 
 const TelesalesTasksContext = createContext<TelesalesTasksContextValue | undefined>(undefined)
 
-// Default limit constant - có thể thay đổi
-const DEFAULT_LIMIT = 30
-
 // Hàm helper để lấy default filters (TimeFilter sẽ tự init với preset "today")
-const getDefaultFilters = (): AdvancedSearchFilters => {
+const getDefaultFilters = (): AdvancedSearchFilters & { page: number; limit: number } => {
   return {
+    page: 1,
+    limit: 30,
     timePreset: "today",
   }
 }
 
 export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
-  // Sử dụng useFilterStorage để lưu và lấy filters từ localStorage
-  const { filters, limit, setFilters, setLimit } = useFilterStorage({
+  // Quản lý toàn bộ query params (filters, page, limit)
+  const {
+    filters,
+    page,
+    limit,
+    updateFilter,
+    setFilters: setFiltersInternal,
+    setPage,
+    resetFilters,
+  } = useFilterStorage<AdvancedSearchFilters & { page: number; limit: number }>({
+    storageKey: FILTER_STORAGE_KEYS.TELESALES_TASKS,
     defaultFilters: getDefaultFilters(),
-    defaultLimit: DEFAULT_LIMIT,
+    dateFields: ["fromDate", "toDate"], // Tự động serialize/deserialize Date fields
   })
 
   // Fetch integration configs (shipping only)
@@ -74,23 +83,19 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
     staleTime: 1000 * 60 * 5, // Cache 5 phút
   })
 
-  const [page, setPage] = useState(1)
   const [allTasks, setAllTasks] = useState<TelesalesTask[]>([])
   const [hasMore, setHasMore] = useState(true)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
   const loadingRef = useRef(false)
   const [total, setTotal] = useState(0)
 
-  // Helper function to convert filters to DTO
-  // TimeFilter là single source of truth - truyền Date objects với timezone
   const convertFiltersToDto = useCallback(
-    (filters: AdvancedSearchFilters, pageNum: number = 1): SearchTelesalesTaskDto => {
+    (filters: AdvancedSearchFilters, pageNum: number, limitNum: number): SearchTelesalesTaskDto => {
       const params: SearchTelesalesTaskDto = {
         page: pageNum,
-        limit: limit,
+        limit: limitNum,
       }
 
-      // Copy filter fields
       if (filters.phone) params.phone = filters.phone
       if (filters.customerName) params.customerName = filters.customerName
       if (filters.assignedUserId) params.assignedUserId = filters.assignedUserId
@@ -106,60 +111,40 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       if (filters.orderBy) params.orderBy = filters.orderBy
       if (filters.orderDirection) params.orderDirection = filters.orderDirection
 
-      // Dates: TimeFilter truyền Date objects (local datetime)
-      // Format local ISO string (không convert timezone) - backend sẽ tự convert
-      if (filters.fromDate) params.fromDate = formatLocalDateTime(filters.fromDate)
-      if (filters.toDate) params.toDate = formatLocalDateTime(filters.toDate)
+      if (filters.fromDate instanceof Date) {
+        params.fromDate = formatLocalDateTime(filters.fromDate)
+      }
+      if (filters.toDate instanceof Date) {
+        params.toDate = formatLocalDateTime(filters.toDate)
+      }
 
-      // Time preset
       if (filters.timePreset) params.timePreset = filters.timePreset
-
-      // Date filter type
       if (filters.dateFilterType) params.dateFilterType = filters.dateFilterType
 
-      // If statusIds has only one item, also set statusId for backward compatibility
       if (filters.statusIds && filters.statusIds.length > 0) {
         params.statusIds = filters.statusIds
       }
 
       return params
     },
-    [limit],
+    [],
   )
 
-  // Build query params - convert statusIds to statusId if only one selected (for backward compatibility)
   const queryParams: SearchTelesalesTaskDto = useMemo(
-    () => convertFiltersToDto(filters, 1),
+    () => convertFiltersToDto(filters, page, limit),
     [filters, convertFiltersToDto],
   )
 
-  // Query for initial load or when filters change
   const { data, isLoading, refetch, isRefetching } = useTelesalesTasksQuery(queryParams)
 
-  // Update allTasks when data changes (only for page 1, which is when filters change)
   useEffect(() => {
-    if (data?.data && page === 1) {
-      // Reset when filters change or initial load
+    if (data?.data && page === 1 && !isLoading) {
       setAllTasks(data.data)
       setTotal(data.total || 0)
       setHasMore(data.data.length === limit && data.data.length < (data.total || 0))
     }
-  }, [data, page, limit])
+  }, [data, page, limit, isLoading])
 
-  // Update when refetch completes (to handle refresh case)
-  useEffect(() => {
-    if (data?.data && page === 1 && !isRefetching && !isLoading) {
-      // Update allTasks when refetch completes
-      setAllTasks(data.data)
-      setTotal(data.total || 0)
-      setHasMore(data.data.length === limit && data.data.length < (data.total || 0))
-    }
-  }, [data, page, isRefetching, isLoading, limit])
-
-  // Reset page when filters change
-  useEffect(() => {
-    setPage(1)
-  }, [filters])
 
   const handleLoadMore = useCallback(async () => {
     if (!hasMore || isLoading || isLoadingMore || loadingRef.current) return
@@ -169,7 +154,7 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
     const nextPage = page + 1
 
     // Fetch next page
-    const nextPageParams = convertFiltersToDto(filters, nextPage)
+    const nextPageParams = convertFiltersToDto(filters, nextPage, limit)
 
     try {
       const result = await searchTelesalesTasks(nextPageParams)
@@ -204,12 +189,11 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
         loadingRef.current = false
       }, 300)
     }
-  }, [filters, page, hasMore, isLoading, isLoadingMore, convertFiltersToDto])
+  }, [filters, page, limit, hasMore, isLoading, isLoadingMore, convertFiltersToDto])
 
   const handleRefresh = useCallback(async () => {
     // Reset filters về mặc định (giống như xóa bộ lọc)
-    setFilters(getDefaultFilters())
-    setPage(1)
+    resetFilters()
     setAllTasks([])
     setHasMore(true)
 
@@ -219,10 +203,10 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       setAllTasks(result.data.data)
       setTotal(result.data.total || 0)
       setHasMore(
-        result.data.data.length === 30 && result.data.data.length < (result.data.total || 0),
+        result.data.data.length === limit && result.data.data.length < (result.data.total || 0),
       )
     }
-  }, [refetch])
+  }, [refetch, resetFilters, limit])
 
   const handleReloadData = useCallback(async () => {
     // Reload data from page 1 without clearing filters
@@ -236,10 +220,10 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       setAllTasks(result.data.data)
       setTotal(result.data.total || 0)
       setHasMore(
-        result.data.data.length === 30 && result.data.data.length < (result.data.total || 0),
+        result.data.data.length === limit && result.data.data.length < (result.data.total || 0),
       )
     }
-  }, [refetch])
+  }, [refetch, setPage, limit])
 
   const handleUpdateTask = useCallback((updatedTask: TelesalesTask) => {
     setAllTasks((prev) => prev.map((task) => (task.id === updatedTask.id ? updatedTask : task)))
@@ -257,7 +241,11 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       isLoading: isLoading || isRefetching,
       isLoadingMore,
       filters,
-      setFilters,
+      setFilters: (newFilters: AdvancedSearchFilters) => {
+        // Set filters với page và limit mặc định
+        setFiltersInternal({ ...newFilters, page: 1, limit } as AdvancedSearchFilters & { page: number; limit: number })
+      },
+      updateFilter,
       integrationConfigs,
       isLoadingIntegrationConfigs,
       refresh: handleRefresh,
@@ -274,6 +262,9 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
       isRefetching,
       isLoadingMore,
       filters,
+      limit,
+      setFiltersInternal,
+      updateFilter,
       integrationConfigs,
       isLoadingIntegrationConfigs,
       handleRefresh,

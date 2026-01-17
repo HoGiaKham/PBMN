@@ -11,7 +11,6 @@ import {
   deleteProduct,
   getAllProductCategories,
   getAllProducts,
-  useProductFilter,
   type Product
 } from "@/features/products"
 import { PRODUCT_CATEGORIES_KEY, PRODUCTS_KEY } from "@/lib/constants"
@@ -19,7 +18,7 @@ import { formatDate, formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import type { Route } from "next"
 import { useRouter } from "next/navigation"
-import React, { useCallback, useEffect, useMemo } from "react"
+import React, { useCallback, useEffect, useMemo, useState } from "react"
 import {
   LuCirclePlus as CirclePlus,
   LuEye,
@@ -27,24 +26,50 @@ import {
   LuPackage as Package,
 } from "react-icons/lu"
 import ProductFilter from "./components/ProductFilter"
+import { useFilterStorage, FILTER_STORAGE_KEYS } from "@/hooks/useFilterStorage"
+import type { GetAllProductsParams } from "@/features/products"
 
 export default function ProductsPage() {
   const router = useRouter()
   const { setHeaderSectionPage } = useManagementLayoutState()
-  
-  const { filters, updateFilter, setPage, setLimit, resetFilters } = useProductFilter()
+
+  // Quản lý toàn bộ query params (filters, page, limit)
+  const {
+    filters,
+    page,
+    limit,
+    queryParams,
+    updateFilter,
+    setPage,
+    setLimit,
+    resetFilters,
+  } = useFilterStorage<GetAllProductsParams>({
+    storageKey: FILTER_STORAGE_KEYS.PRODUCT,
+    defaultFilters: {
+      page: 1,
+      limit: 20,
+      search: "",
+      categoryId: undefined,
+      taxName: "",
+      unit: "",
+      isActive: undefined,
+      outOfStock: false,
+      fromDate: "",
+      toDate: "",
+    },
+  })
 
   const { data: categoriesData } = useQuery({
     queryKey: [PRODUCT_CATEGORIES_KEY],
     queryFn: () => getAllProductCategories({ page: 1, limit: 1000 }),
     ...queryClientParams,
   })
-  
+
   const categories = useMemo(() => categoriesData?.data || [], [categoriesData])
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: [PRODUCTS_KEY, filters],
-    queryFn: () => getAllProducts(filters),
+    queryKey: [PRODUCTS_KEY, queryParams],
+    queryFn: () => getAllProducts(queryParams),
     ...queryClientParams,
   })
 
@@ -74,7 +99,7 @@ export default function ProductsPage() {
     [refetch],
   )
 
-    const handleViewProduct = useCallback(
+  const handleViewProduct = useCallback(
     (product: Product) => {
       router.push(`/products/${product.id}` as Route)
     },
@@ -114,8 +139,8 @@ export default function ProductsPage() {
         <ProductTable
           columnsData={data?.data || []}
           total={data?.total}
-          page={filters.page}
-          limit={filters.limit}
+          page={page}
+          limit={limit}
           loading={isLoading || isRefetching}
           onChangePage={setPage}
           onChangeLimit={setLimit}
