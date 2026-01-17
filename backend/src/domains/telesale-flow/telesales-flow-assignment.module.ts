@@ -5,6 +5,7 @@ import { TelesalesFlowAssignmentEntity } from "./domain/entities/telesales-flow-
 import { TelesalesFlowAssignmentChannelEntity } from "./domain/entities/telesales-flow-assignment-channel.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "./domain/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentUserEntity } from "./domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentUserPermissionEntity } from "./domain/entities/telesales-flow-assignment-user-permission.entity";
 import { TelesalesFlowAssignmentProductEntity } from "./domain/entities/telesales-flow-assignment-product.entity";
 import { Channel } from "../channels/domain/entities/channel.entity";
 import { UserGroupEntity } from "../user-groups/domain/entities/user-group.entity";
@@ -36,6 +37,7 @@ import { Account } from "../accounts/domain/entities/account.entity";
       TelesalesFlowAssignmentChannelEntity,
       TelesalesFlowAssignmentGroupEntity,
       TelesalesFlowAssignmentUserEntity,
+      TelesalesFlowAssignmentUserPermissionEntity,
       TelesalesFlowAssignmentProductEntity,
       Channel,
       UserGroupEntity,

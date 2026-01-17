@@ -13,6 +13,7 @@ import { TelesalesFlowAssignmentChannelEntity } from "../../domain/entities/tele
 import { TelesalesFlowAssignmentGroupEntity } from "../../domain/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentProductEntity } from "../../domain/entities/telesales-flow-assignment-product.entity";
 import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentUserPermissionEntity } from "../../domain/entities/telesales-flow-assignment-user-permission.entity";
 import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
 import { TelesalesFlowAssignmentDetailDto } from "../dto/telesales-flow-assignment-response.dto";
 import { UpdateTelesalesFlowAssignmentDto } from "../dto/update-telesales-flow-assignment.dto";
@@ -214,6 +215,21 @@ export class UpdateTelesalesFlowAssignmentUseCase {
         });
       }
 
+      // Xử lý userPermissions riêng biệt
+      const userPermissions = dto.userPermissions ?? [];
+
+      // Validate userPermissions nếu có
+      if (userPermissions.length > 0) {
+        const validUserIds = new Set(finalAssignedUserIds);
+        const invalidUsers = userPermissions.filter(p => !validUserIds.has(p.userId));
+        if (invalidUsers.length > 0) {
+          const invalidUserIds = invalidUsers.map(u => u.userId);
+          throw new BadRequestException(
+            `Các user ID sau không thuộc danh sách user trong flow: ${invalidUserIds.join(", ")}`
+          );
+        }
+      }
+
       // Thêm các user mới hoặc cập nhật cho user đã có
       const activeUserIds: string[] = [];
       for (const userId of finalAssignedUserIds) {
@@ -263,6 +279,30 @@ export class UpdateTelesalesFlowAssignmentUseCase {
       await flowRepo.update(id, {
         assignedUserIds: activeUserIds,
       });
+
+      // Xử lý userPermissions với canManageOrders
+      // Nếu có dto.userPermissions, xóa tất cả records cũ và tạo lại
+      if (dto.userPermissions !== undefined) {
+        const userPermissionRepo = manager.getRepository(
+          TelesalesFlowAssignmentUserPermissionEntity,
+        );
+        // Xóa tất cả records cũ của flow này
+        await userPermissionRepo.delete({ flowId: id });
+        // Tạo records mới (chỉ tạo nếu có ít nhất 1 permission được bật)
+        const permissionsToCreate = userPermissions.filter(p => p.canManageOrders === true);
+        if (permissionsToCreate.length > 0) {
+          const userPermissionEntities = permissionsToCreate.map((perm) =>
+            userPermissionRepo.create({
+              flowId: id,
+              userId: perm.userId,
+              canManageOrders: perm.canManageOrders ?? false,
+              createdBy: userId,
+              updatedBy: userId,
+            }),
+          );
+          await userPermissionRepo.save(userPermissionEntities);
+        }
+      }
 
       // Reload entity với relations
       const flowWithRelations = await flowRepo.findOne({
@@ -331,10 +371,11 @@ export class UpdateTelesalesFlowAssignmentUseCase {
         })),
       });
 
-      // Load user responsibilities
+      // Load user responsibilities với thông tin user
       const flowUsers = await flowUserRepo.find({
         where: { flowId: id },
         select: ["userId", "isEnabled", "canReceiveTasks", "canManageTasks"],
+        relations: ["user"],
       });
 
       const summary =
@@ -346,11 +387,27 @@ export class UpdateTelesalesFlowAssignmentUseCase {
         isEnabled: u.isEnabled,
       }));
 
+      // Load manageOrdersUsers từ userPermissions table (filter canManageOrders = true)
+      const userPermissionRepo = manager.getRepository(
+        TelesalesFlowAssignmentUserPermissionEntity,
+      );
+      const userPermissionsData = await userPermissionRepo.find({
+        where: { flowId: id, canManageOrders: true },
+        select: ["userId"],
+        relations: ["user"],
+      });
+      const manageOrdersUsers = userPermissionsData.map((u) => ({
+        userId: u.userId,
+        fullName: (u.user as any)?.fullName ?? null,
+        username: (u.user as any)?.username ?? null,
+      }));
+
       await this.cacheService.deleteKeysByTag('telesales-user-settings');
 
       return {
         ...summary,
         userResponsibilities,
+        manageOrdersUsers,
       };
     });
   }

@@ -27,7 +27,7 @@ import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
 import { queryClientParams } from "@/lib/server"
 import type { PaginatedResult } from "@/lib/shared/types"
 import { useQuery } from "@tanstack/react-query"
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { FiAlertTriangle, FiLoader } from "react-icons/fi"
 import { LuTrash2 } from "react-icons/lu"
 import ChannelList from "./components/ChannelList"
@@ -36,6 +36,7 @@ import InitialStatusConfigItem from "./components/InitialStatusConfigItem"
 import ProductList from "./components/ProductList"
 import SnapshotTile from "./components/SnapshotTile"
 import UsersByGroupList from "./components/UsersByGroupList"
+import ManageOrdersUserList from "./components/ManageOrdersUserList"
 import { getGroupTypeLabel } from "./utils/group-utils"
 
 type AssignmentFlowEditorPanelProps = {
@@ -51,6 +52,11 @@ type UserResponsibility = {
   isEnabled?: boolean
 }
 
+type UserPermission = {
+  userId: string
+  canManageOrders?: boolean
+}
+
 type FormState = {
   name: string
   description?: string
@@ -61,6 +67,7 @@ type FormState = {
   productIds: string[]
   assignedUserIds: string[]
   userResponsibilities: Map<string, UserResponsibility>
+  userPermissions: UserPermission[] // Danh sách permissions của user - tách biệt hoàn toàn
   initialStatusConfig: FlowInitialStatusConfig
 }
 
@@ -74,6 +81,7 @@ const initialState: FormState = {
   productIds: [],
   assignedUserIds: [],
   userResponsibilities: new Map(),
+  userPermissions: [],
   initialStatusConfig: {},
 }
 
@@ -228,6 +236,12 @@ export default function AssignmentFlowEditorPanel({
     // Debug: Log để kiểm tra
     const channelIds = flowDetail.channels?.map((item) => item.channelId) ?? []
 
+    // Load userPermissions từ manageOrdersUsers - tách biệt hoàn toàn với userResponsibilities
+    const userPermissions: UserPermission[] = flowDetail.manageOrdersUsers?.map((u) => ({
+      userId: u.userId,
+      canManageOrders: true, // Chỉ load users có canManageOrders = true từ API
+    })) ?? []
+
     setFormState({
       name: flowDetail.name,
       description: flowDetail.description,
@@ -238,6 +252,7 @@ export default function AssignmentFlowEditorPanel({
       productIds: flowDetail.products?.map((item) => item.productId) ?? [],
       assignedUserIds: activeUserIds, // Dùng activeUserIds thay vì flowDetail.assignedUserIds
       userResponsibilities: userResponsibilitiesMap,
+      userPermissions, // Tách biệt hoàn toàn
       initialStatusConfig: flowDetail.initialStatusConfig ?? {},
     })
   }, [flowDetail, isEditMode])
@@ -492,6 +507,68 @@ export default function AssignmentFlowEditorPanel({
     }))
   }
 
+  // Handlers cho userPermissions - tách biệt hoàn toàn
+  const handleToggleManageOrdersUser = useCallback((userId: string) => {
+    setFormState((prev) => {
+      const existingIndex = prev.userPermissions.findIndex((p) => p.userId === userId)
+      const existing = existingIndex >= 0 ? prev.userPermissions[existingIndex] : null
+      const hasPermission = existing?.canManageOrders === true
+
+      if (hasPermission) {
+        // Bỏ permission (xóa hoặc set canManageOrders = false)
+        const newPermissions = prev.userPermissions.filter((p) => p.userId !== userId)
+        return {
+          ...prev,
+          userPermissions: newPermissions,
+        }
+      } else {
+        // Thêm permission
+        const newPermission: UserPermission = {
+          userId,
+          canManageOrders: true,
+        }
+        if (existingIndex >= 0) {
+          // Update existing
+          const newPermissions = [...prev.userPermissions]
+          newPermissions[existingIndex] = newPermission
+          return {
+            ...prev,
+            userPermissions: newPermissions,
+          }
+        } else {
+          // Add new
+          return {
+            ...prev,
+            userPermissions: [...prev.userPermissions, newPermission],
+          }
+        }
+      }
+    })
+  }, [])
+
+  const handleSelectAllManageOrdersUsers = useCallback((userIds: string[]) => {
+    setFormState((prev) => {
+      const existingUserIds = new Set(prev.userPermissions.map((p) => p.userId))
+      const newPermissions: UserPermission[] = userIds
+        .filter((id) => !existingUserIds.has(id))
+        .map((userId) => ({
+          userId,
+          canManageOrders: true,
+        }))
+      return {
+        ...prev,
+        userPermissions: [...prev.userPermissions, ...newPermissions],
+      }
+    })
+  }, [])
+
+  const handleDeselectAllManageOrdersUsers = useCallback(() => {
+    setFormState((prev) => ({
+      ...prev,
+      userPermissions: prev.userPermissions.filter((p) => p.canManageOrders !== true),
+    }))
+  }, [])
+
   const handleInitialStatusChange = (
     field: keyof FlowInitialStatusConfig,
     statusId: string | null,
@@ -648,6 +725,7 @@ export default function AssignmentFlowEditorPanel({
         ...formState,
         assignedUserIds: enabledUserIds,
         userResponsibilities,
+        userPermissions: formState.userPermissions, // Tách biệt hoàn toàn
       }
 
       if (isEditMode && flowId) {
@@ -934,6 +1012,27 @@ export default function AssignmentFlowEditorPanel({
                   })
                 }}
               />
+            </section>
+
+            {/* Component quản lý danh sách user cho manageOrders - tách biệt hoàn toàn */}
+            <section className="bg-blue-50 border border-dashed border-blue-300 rounded">
+              <div className="p-3 flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-semibold text-slate-700">Quản lý đơn hàng</p>
+                  <p className="text-xs text-slate-500">
+                    Chọn danh sách nhân viên có quyền quản lý đơn hàng (tách biệt hoàn toàn với danh sách thành viên phía trên).
+                  </p>
+                </div>
+              </div>
+              <div className="p-3 pt-0">
+                <ManageOrdersUserList
+                  userPermissions={formState.userPermissions}
+                  onToggle={handleToggleManageOrdersUser}
+                  onSelectAll={handleSelectAllManageOrdersUsers}
+                  onDeselectAll={handleDeselectAllManageOrdersUsers}
+                  disabled={isSubmitting || isDeleting}
+                />
+              </div>
             </section>
           </>
         )}

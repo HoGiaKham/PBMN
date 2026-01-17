@@ -14,6 +14,7 @@ import { TelesalesFlowAssignmentChannelEntity } from "../../domain/entities/tele
 import { TelesalesFlowAssignmentGroupEntity } from "../../domain/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentProductEntity } from "../../domain/entities/telesales-flow-assignment-product.entity";
 import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentUserPermissionEntity } from "../../domain/entities/telesales-flow-assignment-user-permission.entity";
 import { TelesalesFlowAssignmentEntity } from "../../domain/entities/telesales-flow-assignment.entity";
 import { CreateTelesalesFlowAssignmentDto } from "../dto/create-telesales-flow-assignment.dto";
 import { TelesalesFlowAssignmentDetailDto } from "../dto/telesales-flow-assignment-response.dto";
@@ -100,6 +101,19 @@ export class CreateTelesalesFlowAssignmentUseCase {
           availableUserIds,
         );
 
+      // Validate userPermissions nếu có (phải nằm trong danh sách user trong flow)
+      const userPermissions = dto.userPermissions ?? [];
+      if (userPermissions.length > 0) {
+        const validUserIds = new Set(finalAssignedUserIds);
+        const invalidUsers = userPermissions.filter(p => !validUserIds.has(p.userId));
+        if (invalidUsers.length > 0) {
+          const invalidUserIds = invalidUsers.map(u => u.userId);
+          throw new BadRequestException(
+            `Các user ID sau không thuộc danh sách user trong flow: ${invalidUserIds.join(", ")}`
+          );
+        }
+      }
+
       // Create flow
       const flow = flowRepo.create({
         name: dto.name,
@@ -176,6 +190,24 @@ export class CreateTelesalesFlowAssignmentUseCase {
       });
       await flowUserRepo.save(userEntities);
 
+      // Tạo records cho userPermissions (chỉ tạo nếu có ít nhất 1 permission được bật)
+      const permissionsToCreate = userPermissions.filter(p => p.canManageOrders === true);
+      if (permissionsToCreate.length > 0) {
+        const userPermissionRepo = manager.getRepository(
+          TelesalesFlowAssignmentUserPermissionEntity,
+        );
+        const userPermissionEntities = permissionsToCreate.map((perm) =>
+          userPermissionRepo.create({
+            flowId: savedFlow.id,
+            userId: perm.userId,
+            canManageOrders: perm.canManageOrders ?? false,
+            createdBy: userId,
+            updatedBy: userId,
+          }),
+        );
+        await userPermissionRepo.save(userPermissionEntities);
+      }
+
       // Update assignedUserIds chỉ chứa user có isEnabled = true VÀ canReceiveTasks = true
       const activeUserIds = userEntities
         .filter((u) => u.isEnabled === true && u.canReceiveTasks === true)
@@ -251,10 +283,11 @@ export class CreateTelesalesFlowAssignmentUseCase {
         })),
       });
 
-      // Load user responsibilities
+      // Load user responsibilities với thông tin user
       const flowUsers = await flowUserRepo.find({
         where: { flowId: savedFlow.id },
         select: ["userId", "isEnabled", "canReceiveTasks", "canManageTasks"],
+        relations: ["user"],
       });
 
       const summary =
@@ -266,11 +299,27 @@ export class CreateTelesalesFlowAssignmentUseCase {
         isEnabled: u.isEnabled,
       }));
 
+      // Load manageOrdersUsers từ userPermissions table (filter canManageOrders = true)
+      const userPermissionRepo = manager.getRepository(
+        TelesalesFlowAssignmentUserPermissionEntity,
+      );
+      const userPermissionsData = await userPermissionRepo.find({
+        where: { flowId: savedFlow.id, canManageOrders: true },
+        select: ["userId"],
+        relations: ["user"],
+      });
+      const manageOrdersUsers = userPermissionsData.map((u) => ({
+        userId: u.userId,
+        fullName: (u.user as any)?.fullName ?? null,
+        username: (u.user as any)?.username ?? null,
+      }));
+
       await this.cacheService.deleteKeysByTag('telesales-user-settings');
 
       return {
         ...summary,
         userResponsibilities,
+        manageOrdersUsers,
       };
     });
   }

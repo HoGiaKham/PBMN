@@ -32,7 +32,7 @@ export default function ChannelList({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <label className="block text-sm font-semibold text-slate-600">Chọn page (channel)</label>
+        <label className="block text-sm font-semibold text-slate-600">Chọn nguồn dữ liệu</label>
         <div className="flex items-center gap-1">
           {channels.length > 0 && (
             <>
