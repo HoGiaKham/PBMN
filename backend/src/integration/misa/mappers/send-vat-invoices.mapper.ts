@@ -110,7 +110,13 @@ export class SendVatInvoicesToMisaMapper {
 				ReceiverMobile: invoice.customerPhone,
 				PaymentMethod: invoice.paymentMethod,
 				IsTaxReduction43: false,
-				InvoiceDetails: details
+				InvoiceDetails: details,
+				TrackingNumber: invoice.trackingNumber,
+
+				// Dữ liệu tùy chỉnh
+				CustomData: JSON.stringify({
+					TrackingNumber: invoice.trackingNumber,
+				}),
 			}
 		});
 

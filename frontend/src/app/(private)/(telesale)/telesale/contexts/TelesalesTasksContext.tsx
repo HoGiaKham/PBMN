@@ -1,28 +1,28 @@
 "use client"
 
-import React, {
+import { getIntegrationConfigs, type IntegrationConfig } from "@/features/integration-config"
+import { searchTelesalesTasks } from "@/features/telesales/services/telesales-task.service"
+import {
+  type SearchTelesalesTaskDto,
+  type TelesalesTask,
+} from "@/features/telesales/types"
+import { useTelesalesTasksQuery } from "@/hooks/queries/useTelesalesTasksQuery"
+import { INTEGRATION_CONFIGS_KEY } from "@/lib/constants/query-key"
+import { formatLocalDateTime } from "@/lib/server/formatDate"
+import { IntegrationType } from "@/lib/shared/enums/integration.enums"
+import { useQuery } from "@tanstack/react-query"
+import {
   createContext,
-  useContext,
   useCallback,
+  useContext,
+  useEffect,
   useMemo,
   useRef,
-  useEffect,
   useState,
   type ReactNode,
 } from "react"
-import { useTelesalesTasksQuery } from "@/hooks/queries/useTelesalesTasksQuery"
-import {
-  type TelesalesTask,
-  type SearchTelesalesTaskDto,
-} from "@/features/telesales/types"
-import { searchTelesalesTasks } from "@/features/telesales/services/telesales-task.service"
+import { FILTER_STORAGE_KEYS, useFilterStorage } from "../../../../../hooks/useFilterStorage"
 import { type AdvancedSearchFilters } from "../components/TelesaleHeaderSearch"
-import { useQuery } from "@tanstack/react-query"
-import { getIntegrationConfigs, type IntegrationConfig } from "@/features/integration-config"
-import { IntegrationType } from "@/lib/shared/enums/integration.enums"
-import { INTEGRATION_CONFIGS_KEY } from "@/lib/constants/query-key"
-import { formatLocalDateTime } from "@/lib/server/formatDate"
-import { useFilterStorage, FILTER_STORAGE_KEYS } from "../../../../../hooks/useFilterStorage"
 
 interface TelesalesTasksContextValue {
   // Data

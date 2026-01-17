@@ -53,7 +53,7 @@ export class OrderRepository implements IOrderRepository {
     // Items sẽ được lấy khi xem detail
     const query = this.repository
       .createQueryBuilder("order")
-      .innerJoin("telesales_task", "telesalesTask", "telesalesTask.order_id = order.id")
+      // .innerJoin("telesales_task", "telesalesTask", "telesalesTask.order_id = order.id")
       .leftJoin("order.customer", "customer")
       .addSelect(["customer.id", "customer.name", "customer.phones"])
       .leftJoinAndSelect("order.currentShipment", "currentShipment")
@@ -146,10 +146,6 @@ export class OrderRepository implements IOrderRepository {
         query.andWhere("order.vatInvoicedAt IS NULL");
       }
     }
-
-    query.andWhere("order.orderStatus not in (:...statuses)", {
-      statuses: [OrderStatus.CANCELLED, OrderStatus.NEW],
-    });
 
     // Filter theo fromDate: chỉ lấy ngày, bỏ phần giờ
     // fromDate format: YYYY-MM-DD, set giờ về 00:00:00

@@ -311,6 +311,7 @@ export class CreateManualVatInvoiceUseCase {
       customerName: order.currentShipment?.customer?.name,
       customerPhone: order.currentShipment?.customer?.phone,
       paymentMethod: 'TM/CK',
+      trackingNumber: order.currentShipment?.trackingNumber,
       items: [...items, ...accessoryItems],
     };
   }

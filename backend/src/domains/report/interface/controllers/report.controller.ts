@@ -30,8 +30,8 @@ import { GetDailyRevenueReportUseCase } from "../../application/use-cases/get-da
 import { GetDashboardDataUseCase } from "../../application/use-cases/get-dashboard-data.usecase";
 import { GetGroupsUseCase } from "../../application/use-cases/get-groups.usecase";
 import { GetStatisticUserChatUseCase } from "../../application/use-cases/get-statistic-user-chat.usecase";
-import { GetTaskMarketingPerformanceUseCase } from "../../application/use-cases/get-task-marketing-performance.usecase";
-import { GetTaskPerformanceUseCase } from "../../application/use-cases/get-task-performance.usecase";
+import { GetTaskMarketingPerformanceUseCase } from "../../application/use-cases/report-task-performance/get-task-marketing-performance.usecase";
+import { GetTaskPerformanceUseCase } from "../../application/use-cases/report-task-performance/get-task-performance.usecase";
 import { GetTelesalesTaskStatisticUseCase } from "../../application/use-cases/get-telesales-task-statistic.usecase";
 import { UpdateAdSpendReportUseCase } from "../../application/use-cases/update-ad-spend-report.usecase";
 
