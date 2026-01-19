@@ -3,6 +3,7 @@
 import type { TelesalesTask } from "@/features/telesales/types"
 import { formatDate } from "@/lib/server"
 import { TelesalesTaskSourceType, TelesalesTaskSourceTypeLabels } from "@/lib/shared/enums"
+import { ORDER_STATUS_CONFIG } from "@/features/orders"
 import clsx from "clsx"
 import ColumnNotesContent from "../../telesale/components/task-table/columns/ColumnNotesContent"
 
@@ -136,6 +137,57 @@ export default function TaskCard({ task, onOpenNotesModal }: TaskCardProps) {
           <div className="text-[0.775rem] text-slate-900 font-semibold truncate">
             {task.action?.label || "-"}
           </div>
+        </div>
+      </td>
+
+      {/* Đơn hàng */}
+      <td className="px-2 py-2 border-b border-line align-top overflow-hidden">
+        <div className="space-y-1 min-w-0">
+          {(() => {
+            const hasOrder = !!task.orderId && !!task.order
+            const orderNumber = task.order?.orderNumber
+            const orderCode = orderNumber ? `#${orderNumber}` : undefined
+            const sourceCode = task.flow?.sourceCode
+
+            // Nối chuỗi sourceCode với orderCode nếu có cả 2
+            const displayText =
+              sourceCode && orderCode ? `${sourceCode}${orderCode}` : orderCode || sourceCode || undefined
+
+            if (hasOrder && orderCode) {
+              return (
+                <div className="flex flex-col gap-2">
+                  {displayText && (
+                    <div className="text-[0.775rem] text-slate-900 font-semibold truncate">
+                      {displayText}
+                    </div>
+                  )}
+                  {task.order?.orderStatus ? (
+                    <span
+                      className={clsx(
+                        "inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold w-fit",
+                        ORDER_STATUS_CONFIG[
+                          task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG
+                        ]?.color,
+                        ORDER_STATUS_CONFIG[
+                          task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG
+                        ]?.badgeColor,
+                      )}
+                    >
+                      {
+                        ORDER_STATUS_CONFIG[
+                          task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG
+                        ]?.label
+                      }
+                    </span>
+                  ) : (
+                    <span className="text-[0.775rem] text-slate-400">-</span>
+                  )}
+                </div>
+              )
+            } else {
+              return <div className="text-[0.775rem] text-slate-400">Chưa có đơn hàng</div>
+            }
+          })()}
         </div>
       </td>
     </tr>
