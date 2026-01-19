@@ -10,9 +10,10 @@ import ColumnNotesContent from "../../telesale/components/task-table/columns/Col
 interface TaskCardProps {
   task: TelesalesTask
   onOpenNotesModal?: (taskId: string) => void
+  onOpenOrderModal?: (task: TelesalesTask) => void
 }
 
-export default function TaskCard({ task, onOpenNotesModal }: TaskCardProps) {
+export default function TaskCard({ task, onOpenNotesModal, onOpenOrderModal }: TaskCardProps) {
   const getStatusLabel = (): string => {
     return task.status?.label || task.statusId || "Chưa có trạng thái"
   }
@@ -155,7 +156,11 @@ export default function TaskCard({ task, onOpenNotesModal }: TaskCardProps) {
 
             if (hasOrder && orderCode) {
               return (
-                <div className="flex flex-col gap-2">
+                <div
+                  className="flex flex-col gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+                  onClick={() => onOpenOrderModal?.(task)}
+                  title="Xem chi tiết đơn hàng"
+                >
                   {displayText && (
                     <div className="text-[0.775rem] text-slate-900 font-semibold truncate">
                       {displayText}

@@ -11,6 +11,7 @@ import {
 } from "../telesale/contexts/TelesalesModalsContext"
 import { TelesalesUserSettingsProvider } from "../telesale/contexts/TelesalesUserSettingsContext"
 import ModalNoteMarketing from "./components/ModalNoteMarketing"
+import ModalOrderMarketing from "./components/ModalOrderMarketing"
 import ModalTaskMarketing from "./components/ModalTaskMarketing"
 import TaskCard from "./components/TaskCard"
 import MarketingHeaderSearch from "./components/MarketingHeaderSearch"
@@ -38,6 +39,9 @@ function TelesaleMarketingPageContent() {
     openCreateTaskModal,
     closeCreateTaskModal,
     openNotesModal,
+    orderTask,
+    openOrderModal,
+    closeOrderModal,
   } = useTelesalesModals()
 
   const handleCreateTaskSuccess = useCallback(() => {
@@ -142,6 +146,7 @@ function TelesaleMarketingPageContent() {
                       key={task.id}
                       task={task}
                       onOpenNotesModal={openNotesModal}
+                      onOpenOrderModal={openOrderModal}
                     />
                   ))}
                 </tbody>
@@ -213,6 +218,9 @@ function TelesaleMarketingPageContent() {
 
       {/* Notes Modal */}
       <ModalNoteMarketing />
+
+      {/* Order Modal - Read Only */}
+      <ModalOrderMarketing task={orderTask} isOpen={!!orderTask} onClose={closeOrderModal} readOnly={true} />
     </div>
   )
 }
