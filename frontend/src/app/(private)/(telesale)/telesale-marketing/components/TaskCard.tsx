@@ -4,12 +4,14 @@ import type { TelesalesTask } from "@/features/telesales/types"
 import { formatDate } from "@/lib/server"
 import { TelesalesTaskSourceType, TelesalesTaskSourceTypeLabels } from "@/lib/shared/enums"
 import clsx from "clsx"
+import ColumnNotesContent from "../../telesale/components/task-table/columns/ColumnNotesContent"
 
 interface TaskCardProps {
   task: TelesalesTask
+  onOpenNotesModal?: (taskId: string) => void
 }
 
-export default function TaskCard({ task }: TaskCardProps) {
+export default function TaskCard({ task, onOpenNotesModal }: TaskCardProps) {
   const getStatusLabel = (): string => {
     return task.status?.label || task.statusId || "Chưa có trạng thái"
   }
@@ -33,106 +35,109 @@ export default function TaskCard({ task }: TaskCardProps) {
   const providerName = metadata?.providerName || "-"
 
   return (
-    <div className="bg-white border border-line rounded-df p-3 hover:shadow transition-shadow relative overflow-hidden">
-      {/* Thanh màu vàng bên trái khi pending */}
+    <tr
+      className={clsx(
+        "hover:bg-blue-50/30 transition-colors divide-x divide-line border-b border-line",
+        "bg-white",
+      )}
+    >
+      {/* Thanh màu bên trái khi pending (trạng thái TN) */}
       {task.isPendingInteraction ? (
-        <div className="absolute left-1 top-1 bottom-1 w-1.5 rounded-full bg-red-700" />
+        <td className="w-1.5 bg-red-700 p-0" />
       ) : (
-        <div className="absolute left-1 top-1 bottom-1 w-1.5 rounded-full bg-green-700" />
+        <td className="w-1.5 bg-green-700 p-0" />
       )}
 
-      <div className="grid grid-cols-[1fr_1fr_2fr_1fr_1fr_1fr] pl-2">
-        {/* Customer Info */}
-        <div className="flex-1 min-w-0">
-          <div className="space-y-1">
-            <label className="text-[0.775rem] font-medium text-slate-500 block">Khách hàng</label>
-            <div className="text-[0.775rem] font-semibold text-slate-900 truncate">
-              {task.customerName || "-"}
+      {/* Loại TN */}
+      <td className="px-2 py-2 align-top overflow-hidden">
+        <div className="space-y-1 min-w-0">
+          <div>
+            <span
+              className={clsx(
+                "text-[0.775rem] font-semibold",
+                task.isPendingInteraction ? "text-red-800" : "text-green-800",
+              )}
+            >
+              {getStatusLabel()}
+            </span>
+          </div>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-1.5">
+              <span className="text-[0.775rem] text-slate-500">Ngày tạo:</span>
+              <span className="text-[0.775rem] text-slate-600">
+                {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
+              </span>
             </div>
-            <div className="text-[0.775rem] font-semibold text-blue-800 truncate">
-              {TelesalesTaskSourceTypeLabels[task.sourceType as TelesalesTaskSourceType] || "-"}
+            <div className="flex items-center gap-1.5">
+              <span className="text-[0.775rem] text-slate-500">Cập nhật lần cuối:</span>
+              <span className="text-[0.775rem] text-slate-600">
+                {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
+              </span>
             </div>
           </div>
         </div>
+      </td>
 
-        <div className="flex-1 min-w-0">
-          <div className="space-y-1">
-            <label className="text-[0.775rem] font-medium text-slate-500 block">
-              Số điện thoại
-            </label>
-            <div className="text-[0.775rem] text-blue-800 font-semibold">{task.phone || "-"}</div>
+      {/* Nguồn dữ liệu */}
+      <td className="px-2 py-2 align-top overflow-hidden">
+        <div className="space-y-1 min-w-0">
+          <div className="text-[0.775rem] text-slate-900 font-semibold truncate">
+            {getFlowName()}
+          </div>
+          {providerName !== "-" && (
+            <div className="text-[0.775rem] text-blue-800 font-semibold truncate">{providerName}</div>
+          )}
+          <div className="text-[0.775rem] text-slate-600 font-semibold truncate">
+            Nhân viên quảng cáo:{" "}
+            <span className="text-red-800 font-semibold">{task.adsUser?.fullName || "-"}</span>
           </div>
         </div>
+      </td>
 
-        {/* Source & Flow */}
-        <div className="flex-1 min-w-0">
-          <div className="space-y-1">
-            <label className="text-[0.775rem] font-medium text-slate-500 block">
-              Nguồn dữ liệu: {getFlowName()}
-            </label>
-            {providerName !== "-" && (
-              <div className="text-[0.775rem] text-blue-800 font-semibold">{providerName}</div>
-            )}
-            <div className="text-[0.775rem] text-slate-600 font-semibold truncate">
-              Nhân viên quảng cáo:{" "}
-              <span className="text-red-800 font-semibold">{task.adsUser?.fullName || "-"}</span>
-            </div>
+      {/* Khách hàng */}
+      <td className="px-2 py-2 align-top overflow-hidden">
+        <div className="space-y-1 min-w-0">
+          <div className="text-[0.775rem] font-semibold text-slate-900 truncate">
+            {task.customerName || "-"}
+            <div className="text-[0.775rem] text-blue-800 font-semibold truncate">{task.phone || "-"}</div>
+          </div>
+          <div className="text-[0.775rem] font-semibold text-blue-800 truncate">
+            {TelesalesTaskSourceTypeLabels[task.sourceType as TelesalesTaskSourceType] || "-"}
           </div>
         </div>
+      </td>
 
-        {/* Assignee & Group */}
-        <div className="flex-1 min-w-0">
-          <div className="space-y-1">
-            <div className="space-y-1">
-              <label className="text-[0.775rem] font-medium text-slate-500 block">
-                Nhân viên xử lý
-              </label>
-              <div className="text-[0.775rem] text-slate-900 font-semibold truncate">
-                {getAssigneeName()}
-              </div>
-            </div>
-            <div className="space-y-1">
-              <label className="text-[0.775rem] font-medium text-slate-500 block">Nhóm</label>
-              <div className="text-[0.775rem] text-slate-690000 font-semibold truncate">
-                {getGroupName()}
-              </div>
-            </div>
+      {/* Nhân viên xử lý */}
+      <td className="px-2 py-2 align-top overflow-hidden">
+        <div className="space-y-1 min-w-0">
+          <div className="text-[0.775rem] text-slate-900 font-semibold truncate">
+            {getAssigneeName()}
+          </div>
+          <div className="text-[0.775rem] text-slate-600 font-semibold truncate">
+            Nhóm: {getGroupName()}
           </div>
         </div>
+      </td>
 
-        {/* Status & Dates */}
-        <div className="flex-1 min-w-0">
-          <div className="space-y-1">
-            <div>
-              <label className="text-[0.775rem] font-medium text-slate-500 flex items-center gap-1">
-                Trạng thái:
-                <span
-                  className={clsx(
-                    "text-[0.775rem] font-semibold",
-                    task.isPendingInteraction ? "text-red-800" : "text-green-800",
-                  )}
-                >
-                  {getStatusLabel()}
-                </span>
-              </label>
-            </div>
-            <div className="flex flex-col gap-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-[0.775rem] text-slate-500">Ngày tạo:</span>
-                <span className="text-[0.775rem] text-slate-600">
-                  {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="text-[0.775rem] text-slate-500">Cập nhật lần cuối:</span>
-                <span className="text-[0.775rem] text-slate-600">
-                  {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
-                </span>
-              </div>
-            </div>
+      {/* Ghi chú TN */}
+      <td className="px-2 py-2 border-b border-line align-top overflow-hidden">
+        <div className="w-full min-w-0">
+          <ColumnNotesContent
+            notes={task.notes}
+            onOpen={() => onOpenNotesModal?.(task.id)}
+            disabled={false}
+          />
+        </div>
+      </td>
+
+      {/* Kết quả TN */}
+      <td className="px-2 py-2 border-b border-line align-top overflow-hidden">
+        <div className="space-y-1 min-w-0">
+          <div className="text-[0.775rem] text-slate-900 font-semibold truncate">
+            {task.action?.label || "-"}
           </div>
         </div>
-      </div>
-    </div>
+      </td>
+    </tr>
   )
 }
