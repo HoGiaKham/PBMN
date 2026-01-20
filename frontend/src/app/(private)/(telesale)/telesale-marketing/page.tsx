@@ -105,13 +105,16 @@ function TelesaleMarketingPageContent() {
                   <col style={{ width: "150px" }} />
 
                   {/* Ghi chú TN */}
-                  <col style={{ width: "250px" }} />
+                  <col style={{ width: "150px" }} />
 
                   {/* kết quả TN */}
                   <col style={{ width: "120px" }} />
 
                   {/* đơn hàng */}
                   <col style={{ width: "120px" }} />
+
+                  {/* sản phẩm trong đơn */}
+                  <col style={{ width: "320px" }} />
                 </colgroup>
                 <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.8rem] font-semibold tracking-tight">
                   <tr>
@@ -137,6 +140,9 @@ function TelesaleMarketingPageContent() {
                     </th>
                     <th className="px-2 py-2.5 border-r border-b border-line text-center">
                       Đơn hàng
+                    </th>
+                    <th className="px-2 py-2.5 border-r border-b border-line text-center">
+                      Sản phẩm trong đơn
                     </th>
                   </tr>
                 </thead>

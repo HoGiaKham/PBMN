@@ -1,7 +1,8 @@
 "use client"
 
+import React from "react"
 import type { TelesalesTask } from "@/features/telesales/types"
-import { formatDate } from "@/lib/server"
+import { formatDate, formatViCurrency } from "@/lib/server"
 import { TelesalesTaskSourceType, TelesalesTaskSourceTypeLabels } from "@/lib/shared/enums"
 import { ORDER_STATUS_CONFIG } from "@/features/orders"
 import clsx from "clsx"
@@ -122,7 +123,7 @@ export default function TaskCard({ task, onOpenNotesModal, onOpenOrderModal }: T
       </td>
 
       {/* Ghi chú TN */}
-      <td className="px-2 py-2 border-b border-line align-top overflow-hidden">
+      <td className="px-2 py-2 border-b border-line align-top">
         <div className="w-full min-w-0">
           <ColumnNotesContent
             notes={task.notes}
@@ -194,6 +195,51 @@ export default function TaskCard({ task, onOpenNotesModal, onOpenOrderModal }: T
             }
           })()}
         </div>
+      </td>
+      {/* Sản phẩm trong đơn */}
+      <td className="px-2 py-2 border-b border-line align-top">
+        {task.order?.items && task.order.items.length > 0 ? (
+          <div className="max-h-[200px] overflow-y-auto custom-scrollbar">
+            <div className="grid grid-cols-[1fr_60px_130px] gap-0 text-[0.7rem] border border-slate-300 rounded">
+              {task.order.items.map((item, index) => {
+                const itemsLength = task.order?.items?.length || 0
+                const isLastRow = index === itemsLength - 1
+                return (
+                  <React.Fragment key={item.id || index}>
+                    <div
+                      className={clsx(
+                        "text-slate-800 truncate px-2 py-1.5 border-r border-b border-slate-300",
+                        isLastRow && "border-b-0",
+                      )}
+                      title={item.title}
+                    >
+                      {item.title} {item.subtitle ? `${item.subtitle}` : ""}{" "}
+                      {item.isGift ? "(Tặng)" : ""}
+                    </div>
+                    <div
+                      className={clsx(
+                        "text-slate-700 text-center px-1 py-1.5 border-r border-b border-slate-300",
+                        isLastRow && "border-b-0",
+                      )}
+                    >
+                      {item.quantity}
+                    </div>
+                    <div
+                      className={clsx(
+                        "text-slate-800 font-semibold text-right px-2 py-1.5 border-b border-slate-300",
+                        isLastRow && "border-b-0",
+                      )}
+                    >
+                      {formatViCurrency(item.total ?? 0)}
+                    </div>
+                  </React.Fragment>
+                )
+              })}
+            </div>
+          </div>
+        ) : (
+          <div className="text-xs text-slate-400 italic">Không có sản phẩm</div>
+        )}
       </td>
     </tr>
   )
