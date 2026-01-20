@@ -111,7 +111,6 @@ function ModalOrderMarketingContent({
           availableProducts={availableProductList}
           availableUsers={availableUsersList}
           readOnly={readOnly}
-          hideFooterButtons={readOnly}
           onCancel={onClose}
           onSuccess={(updatedOrder) => {
             // Update local state ngay lập tức, không reload để tránh lag
