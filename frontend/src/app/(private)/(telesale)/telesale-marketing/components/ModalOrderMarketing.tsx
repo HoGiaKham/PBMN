@@ -1,0 +1,148 @@
+"use client"
+
+import { showErrorToast } from "@/components/common/ToastMessage"
+import Modal from "@/components/common/modal/Modal"
+import { TelesaleOrderForm } from "@/components/common/order-telesale"
+import type { Order } from "@/features/orders"
+import { getOrderById } from "@/features/orders"
+import type { TelesalesTask } from "@/features/telesales/types"
+import { TelesalesTasksProvider } from "../../telesale/contexts/TelesalesTasksContext"
+import { memo, useCallback, useEffect, useMemo, useState } from "react"
+import { useTelesalesUserSettings } from "../../telesale/contexts/TelesalesUserSettingsContext"
+import { useTelesalesMarketingTasks } from "../contexts/TelesalesMarketingTasksContext"
+
+interface ModalOrderMarketingProps {
+  task: TelesalesTask | null
+  isOpen: boolean
+  onClose: () => void
+  readOnly?: boolean
+}
+
+// Wrapper component để bridge TelesalesMarketingTasksContext với TelesaleOrderForm
+function ModalOrderMarketingContent({
+  task,
+  isOpen,
+  onClose,
+  readOnly = false,
+}: ModalOrderMarketingProps) {
+  const [order, setOrder] = useState<Order | null>(null)
+  const { updateTask: updateTaskMarketing } = useTelesalesMarketingTasks()
+
+  // Function to load order data
+  const loadOrder = useCallback(async () => {
+    if (!task?.orderId) {
+      setOrder(null)
+      return
+    }
+
+    try {
+      const orderData = await getOrderById(task.orderId)
+      setOrder(orderData)
+    } catch (error: any) {
+      console.error("Failed to load order:", error)
+      showErrorToast({
+        title: "Không thể tải đơn hàng",
+        content: error?.message || "Vui lòng thử lại sau",
+      })
+    }
+  }, [task?.orderId])
+
+  // Load order when modal opens and task has orderId
+  // Reset order state when modal closes to ensure fresh data on next open
+  useEffect(() => {
+    if (isOpen) {
+      if (task?.orderId) {
+        loadOrder()
+      } else {
+        setOrder(null)
+      }
+    } else {
+      setOrder(null)
+    }
+  }, [isOpen, task?.orderId, loadOrder])
+
+  // Lấy products và users từ flow của task
+  const { getProductsByFlowId, getUsersByFlowId } = useTelesalesUserSettings()
+  const availableProductList = useMemo(() => {
+    if (!task?.flowId) return []
+    return getProductsByFlowId(task.flowId)
+  }, [getProductsByFlowId, task?.flowId])
+
+  const availableUsersList = useMemo(() => {
+    if (!task?.flowId) return []
+    // Nếu task có groupUserId, chỉ lấy users trong group đó
+    // Nếu không có groupUserId, lấy tất cả users trong flow
+    return getUsersByFlowId(task.flowId, task.groupUserId)
+  }, [getUsersByFlowId, task?.flowId, task?.groupUserId])
+
+  const orderNumber = task?.order?.orderNumber
+  const orderCode = orderNumber ? `#${orderNumber}` : undefined
+  const sourceCode = task?.flow?.sourceCode
+  const orderInternal =
+    sourceCode && orderCode ? `${sourceCode}${orderCode}` : orderCode || sourceCode || undefined
+
+  // Get trackingNumber from full order data (not from simplified task.order)
+  // Show trackingNumber variable like {shipment?.trackingNumber || "-"}
+  const shipment = order?.currentShipment || order?.lastShipment
+  const trackingNumber = shipment?.trackingNumber || "-"
+
+  const title = task
+    ? task.orderId
+      ? `Xem đơn hàng - ${task.customerName || task.phone || "Khách hàng"} - ${orderInternal} - ${trackingNumber}`
+      : `Tạo đơn hàng - ${task.customerName || task.phone || "Khách hàng"}`
+    : "Tạo đơn hàng"
+
+  if (!task) {
+    return (
+      <Modal title={title} isOpen={isOpen} onClose={onClose}>
+        <div className="p-6 text-center text-sm text-slate-500">
+          Không tìm thấy thông tin khách hàng. Vui lòng thử lại.
+        </div>
+      </Modal>
+    )
+  }
+
+  return (
+    <TelesalesTasksProvider>
+      <Modal title={title} isOpen={isOpen} onClose={onClose}>
+        <TelesaleOrderForm
+          task={task}
+          order={order || undefined}
+          availableProducts={availableProductList}
+          availableUsers={availableUsersList}
+          readOnly={readOnly}
+          hideFooterButtons={readOnly}
+          onCancel={onClose}
+          onSuccess={(updatedOrder) => {
+            // Update local state ngay lập tức, không reload để tránh lag
+            if (updatedOrder?.id) {
+              setOrder((prevOrder) => {
+                if (prevOrder?.id === updatedOrder.id) {
+                  return {
+                    ...prevOrder,
+                    ...updatedOrder,
+                    items: updatedOrder.items || prevOrder.items,
+                    currentShipment: updatedOrder.currentShipment || prevOrder.currentShipment,
+                    lastShipment: updatedOrder.lastShipment || prevOrder.lastShipment,
+                    orderStatus: updatedOrder.orderStatus,
+                  }
+                }
+                return updatedOrder
+              })
+            } else if (task?.orderId) {
+              loadOrder()
+            } else {
+              setOrder(updatedOrder || null)
+            }
+          }}
+        />
+      </Modal>
+    </TelesalesTasksProvider>
+  )
+}
+
+const ModalOrderMarketing = memo(ModalOrderMarketingContent)
+
+ModalOrderMarketing.displayName = "ModalOrderMarketing"
+
+export default ModalOrderMarketing

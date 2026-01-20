@@ -11,6 +11,7 @@ import {
 } from "../telesale/contexts/TelesalesModalsContext"
 import { TelesalesUserSettingsProvider } from "../telesale/contexts/TelesalesUserSettingsContext"
 import ModalNoteMarketing from "./components/ModalNoteMarketing"
+import ModalOrderMarketing from "./components/ModalOrderMarketing"
 import ModalTaskMarketing from "./components/ModalTaskMarketing"
 import TaskCard from "./components/TaskCard"
 import MarketingHeaderSearch from "./components/MarketingHeaderSearch"
@@ -38,6 +39,9 @@ function TelesaleMarketingPageContent() {
     openCreateTaskModal,
     closeCreateTaskModal,
     openNotesModal,
+    orderTask,
+    openOrderModal,
+    closeOrderModal,
   } = useTelesalesModals()
 
   const handleCreateTaskSuccess = useCallback(() => {
@@ -105,6 +109,9 @@ function TelesaleMarketingPageContent() {
 
                   {/* kết quả TN */}
                   <col style={{ width: "120px" }} />
+
+                  {/* đơn hàng */}
+                  <col style={{ width: "120px" }} />
                 </colgroup>
                 <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.8rem] font-semibold tracking-tight">
                   <tr>
@@ -128,7 +135,9 @@ function TelesaleMarketingPageContent() {
                     <th className="px-2 py-2.5 border-r border-b border-line text-left">
                       Kết quả TN
                     </th>
-                   
+                    <th className="px-2 py-2.5 border-r border-b border-line text-center">
+                      Đơn hàng
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -137,6 +146,7 @@ function TelesaleMarketingPageContent() {
                       key={task.id}
                       task={task}
                       onOpenNotesModal={openNotesModal}
+                      onOpenOrderModal={openOrderModal}
                     />
                   ))}
                 </tbody>
@@ -208,6 +218,9 @@ function TelesaleMarketingPageContent() {
 
       {/* Notes Modal */}
       <ModalNoteMarketing />
+
+      {/* Order Modal - Read Only */}
+      <ModalOrderMarketing task={orderTask} isOpen={!!orderTask} onClose={closeOrderModal} readOnly={true} />
     </div>
   )
 }
