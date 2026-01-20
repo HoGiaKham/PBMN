@@ -1,5 +1,6 @@
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
 import { formatDate } from "@/lib/server"
+import Link from "next/link"
 import React from "react"
 
 interface ColumnSourceAndCreatedAtProps {
@@ -7,6 +8,7 @@ interface ColumnSourceAndCreatedAtProps {
   providerName?: string | null
   flowName?: string | null
   createdAt: string
+  channelId?: string | null
 }
 
 function ColumnSourceAndCreatedAt({
@@ -14,7 +16,10 @@ function ColumnSourceAndCreatedAt({
   providerName,
   flowName,
   createdAt,
+  channelId,
 }: ColumnSourceAndCreatedAtProps) {
+  const chatLink = channelId ? `/chat/${channelId}` : null
+
   return (
     <td className="px-2 py-2 border-b border-line align-top">
       {sourceType ? (
@@ -22,12 +27,27 @@ function ColumnSourceAndCreatedAt({
           <div className="flex flex-col gap-1">
             {providerName && (
               <div className="flex items-center gap-2">
-                <span
-                  className="text-[0.75rem] tracking-tight font-semibold text-slate-800 line-clamp-1"
-                  title={providerName}
-                >
-                  {providerName}
-                </span>
+                {chatLink ? (
+                  <Link 
+                    href={chatLink as any} 
+                    target="_blank"
+                    className="hover:underline"
+                  >
+                    <span
+                      className="text-[0.75rem] tracking-tight font-semibold text-slate-800 line-clamp-1 hover:text-primary transition-colors cursor-pointer"
+                      title={providerName}
+                    >
+                      {providerName}
+                    </span>
+                  </Link>
+                ) : (
+                  <span
+                    className="text-[0.75rem] tracking-tight font-semibold text-slate-800 line-clamp-1"
+                    title={providerName}
+                  >
+                    {providerName}
+                  </span>
+                )}
               </div>
             )}
             {flowName && (
