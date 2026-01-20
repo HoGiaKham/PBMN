@@ -135,7 +135,7 @@ function TelesaleMarketingPageContent() {
                     <th className="px-2 py-2.5 border-r border-b border-line text-left">
                       Kết quả TN
                     </th>
-                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                    <th className="px-2 py-2.5 border-r border-b border-line text-center">
                       Đơn hàng
                     </th>
                   </tr>

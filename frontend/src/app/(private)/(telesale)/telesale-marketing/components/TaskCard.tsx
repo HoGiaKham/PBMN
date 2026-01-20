@@ -143,7 +143,7 @@ export default function TaskCard({ task, onOpenNotesModal, onOpenOrderModal }: T
 
       {/* Đơn hàng */}
       <td className="px-2 py-2 border-b border-line align-top overflow-hidden">
-        <div className="space-y-1 min-w-0">
+        <div className="space-y-1 min-w-0 text-center">
           {(() => {
             const hasOrder = !!task.orderId && !!task.order
             const orderNumber = task.order?.orderNumber
@@ -157,7 +157,7 @@ export default function TaskCard({ task, onOpenNotesModal, onOpenOrderModal }: T
             if (hasOrder && orderCode) {
               return (
                 <div
-                  className="flex flex-col gap-2 cursor-pointer hover:opacity-80 transition-opacity"
+                  className="flex flex-col gap-2 cursor-pointer hover:opacity-80 transition-opacity items-center"
                   onClick={() => onOpenOrderModal?.(task)}
                   title="Xem chi tiết đơn hàng"
                 >
@@ -190,7 +190,7 @@ export default function TaskCard({ task, onOpenNotesModal, onOpenOrderModal }: T
                 </div>
               )
             } else {
-              return <div className="text-[0.775rem] text-slate-400">Chưa có đơn hàng</div>
+              return <div className="text-[0.775rem] text-slate-400 text-right">Chưa có đơn hàng</div>
             }
           })()}
         </div>
