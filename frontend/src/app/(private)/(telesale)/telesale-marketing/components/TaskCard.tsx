@@ -16,12 +16,7 @@ interface TaskCardProps {
   onOpenOrderModal?: (task: TelesalesTask) => void
 }
 
-export default function TaskCard({ 
-  task, 
-  onOpenNotesModal, 
-  onEditAdsUser, 
-  onOpenOrderModal 
-}: TaskCardProps) {
+export default function TaskCard({task, onOpenNotesModal, onEditAdsUser, onOpenOrderModal}: TaskCardProps) {
 
   const getStatusLabel = (): string => {
     return task.status?.label || task.statusId || "Chưa có trạng thái"
