@@ -93,6 +93,7 @@ export async function updateTelesalesTask(
       | "flowId"
       | "customerName"
       | "phone"
+      | "adsUserId"
     >
   >,
 ): Promise<TelesalesTask> {

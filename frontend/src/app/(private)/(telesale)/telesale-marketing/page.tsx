@@ -1,7 +1,7 @@
 "use client"
 
 import type { TelesalesTask } from "@/features/telesales/types"
-import { useCallback, useMemo } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { LuLoader } from "react-icons/lu"
 import { MdAdd } from "react-icons/md"
 import RecentActivitiesButton from "../telesale/components/RecentActivitiesButton"
@@ -13,6 +13,7 @@ import { TelesalesUserSettingsProvider } from "../telesale/contexts/TelesalesUse
 import ModalNoteMarketing from "./components/ModalNoteMarketing"
 import ModalOrderMarketing from "./components/ModalOrderMarketing"
 import ModalTaskMarketing from "./components/ModalTaskMarketing"
+import ModalChangeAdsUser from "./components/ModalChangeAdsUser"
 import TaskCard from "./components/TaskCard"
 import MarketingHeaderSearch from "./components/MarketingHeaderSearch"
 import {
@@ -43,6 +44,8 @@ function TelesaleMarketingPageContent() {
     openOrderModal,
     closeOrderModal,
   } = useTelesalesModals()
+
+  const [taskToEditAds, setTaskToEditAds] = useState<TelesalesTask | null>(null)
 
   const handleCreateTaskSuccess = useCallback(() => {
     refresh()
@@ -91,6 +94,9 @@ function TelesaleMarketingPageContent() {
                 <colgroup>
                   {/* trạng thái TN */}
                   <col style={{ width: "6px" }} /> 
+
+                  {/* hành động */}
+                  <col style={{ width: "80px" }} />
                   
                   {/* loại TN */}
                   <col style={{ width: "200px" }} />
@@ -119,6 +125,9 @@ function TelesaleMarketingPageContent() {
                 <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.8rem] font-semibold tracking-tight">
                   <tr>
                     <th className="px-0 py-2.5 border-r border-b border-line text-center w-[6px]"></th>
+                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                      Hành động
+                    </th>
                     <th className="px-2 py-2.5 border-r border-b border-line text-left">
                       Loại TN
                     </th>
@@ -153,6 +162,7 @@ function TelesaleMarketingPageContent() {
                       task={task}
                       onOpenNotesModal={openNotesModal}
                       onOpenOrderModal={openOrderModal}
+                      onEditAdsUser={() => setTaskToEditAds(task)}
                     />
                   ))}
                 </tbody>
@@ -227,6 +237,15 @@ function TelesaleMarketingPageContent() {
 
       {/* Order Modal - Read Only */}
       <ModalOrderMarketing task={orderTask} isOpen={!!orderTask} onClose={closeOrderModal} readOnly={true} />
+
+           <ModalChangeAdsUser 
+        isOpen={!!taskToEditAds}
+        onClose={() => setTaskToEditAds(null)}
+        task={taskToEditAds}
+        onSuccess={() => {
+            refresh()
+        }}
+      />
     </div>
   )
 }
