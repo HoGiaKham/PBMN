@@ -5,13 +5,15 @@ import { formatDate } from "@/lib/server"
 import { TelesalesTaskSourceType, TelesalesTaskSourceTypeLabels } from "@/lib/shared/enums"
 import clsx from "clsx"
 import ColumnNotesContent from "../../telesale/components/task-table/columns/ColumnNotesContent"
+import { LuPencil } from "react-icons/lu"
 
 interface TaskCardProps {
   task: TelesalesTask
   onOpenNotesModal?: (taskId: string) => void
+  onEditAdsUser: () => void
 }
 
-export default function TaskCard({ task, onOpenNotesModal }: TaskCardProps) {
+export default function TaskCard({ task, onOpenNotesModal, onEditAdsUser }: TaskCardProps) {
   const getStatusLabel = (): string => {
     return task.status?.label || task.statusId || "Chưa có trạng thái"
   }
@@ -48,6 +50,20 @@ export default function TaskCard({ task, onOpenNotesModal }: TaskCardProps) {
         <td className="w-1.5 bg-green-700 p-0" />
       )}
 
+      {/* Hành động */}
+      <td className="px-2 py-2 align-top text-center">
+        <button
+          onClick={(e) => {
+            e.stopPropagation();
+            onEditAdsUser();
+          }}
+          className="p-1.5 bg-blue-50 text-blue-600 rounded-md hover:bg-blue-600 hover:text-white transition-all shadow-sm border border-blue-100"
+          title="Phân công nhân viên quảng cáo"
+        >
+          <LuPencil size={14} />
+        </button>
+      </td>
+
       {/* Loại TN */}
       <td className="px-2 py-2 align-top overflow-hidden">
         <div className="space-y-1 min-w-0">
@@ -62,7 +78,7 @@ export default function TaskCard({ task, onOpenNotesModal }: TaskCardProps) {
             </span>
           </div>
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-1.5 mt-1">
               <span className="text-[0.775rem] text-slate-500">Ngày tạo:</span>
               <span className="text-[0.775rem] text-slate-600">
                 {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
@@ -87,9 +103,22 @@ export default function TaskCard({ task, onOpenNotesModal }: TaskCardProps) {
           {providerName !== "-" && (
             <div className="text-[0.775rem] text-blue-800 font-semibold truncate">{providerName}</div>
           )}
-          <div className="text-[0.775rem] text-slate-600 font-semibold truncate">
-            Nhân viên quảng cáo:{" "}
-            <span className="text-red-800 font-semibold">{task.adsUser?.fullName || "-"}</span>
+          <div className="flex items-center gap-1.5">
+             <span className="text-[0.775rem] text-slate-600 font-semibold">Nhân viên quảng cáo:</span>
+             <span className={clsx("text-[0.775rem] font-semibold", task.adsUser ? "text-red-800" : "text-slate-400 italic")}>
+                {task.adsUser?.fullName || "Chưa gán"}
+             </span>
+             
+             <button
+               onClick={(e) => {
+                 e.stopPropagation();
+                 onEditAdsUser();
+               }}
+               className="opacity-0 group-hover:opacity-100 p-1 hover:bg-blue-100 text-blue-600 rounded-md transition-all cursor-pointer"
+               title="Đổi nhân viên quảng cáo"
+             >
+               <LuPencil size={12} />
+             </button>
           </div>
         </div>
       </td>

@@ -9,12 +9,14 @@ import { TelesalesActivityType } from "src/shared/enums/telesales.enums";
 import {
   TelesalesTaskLogRepositoryToken,
   TelesalesTaskRepositoryToken,
+  UserRepositoryToken,
 } from "src/shared/tokens/di.tokens";
 import { TelesalesTaskLogMessage } from "../shared/constants/telesales-task-log-messages.constants";
 import { TelesalesTaskEntity } from "../../domain/entities/telesales-task.entity";
 import { ITelesalesTaskLogRepository } from "../../domain/repositories/telesales-task-log.repository.interface";
 import { ITelesalesTaskRepository } from "../../domain/repositories/telesales-task.repository.interface";
 import { UpdateTelesalesTaskDto } from "../dto/update-telesales-task.dto";
+import { IUserRepository } from "src/domains/users/domain/repositories/user.repository.interface";
 
 @Injectable()
 export class UpdateTelesalesTaskUseCase {
@@ -23,6 +25,8 @@ export class UpdateTelesalesTaskUseCase {
     private readonly taskRepository: ITelesalesTaskRepository,
     @Inject(TelesalesTaskLogRepositoryToken)
     private readonly logRepository: ITelesalesTaskLogRepository,
+    @Inject(UserRepositoryToken)
+    private readonly userRepository: IUserRepository,
   ) {}
 
   /**
@@ -93,6 +97,25 @@ export class UpdateTelesalesTaskUseCase {
 
       if (dto.metadata !== undefined) {
         logDescriptions.push(TelesalesTaskLogMessage.METADATA_UPDATED);
+      }
+
+      if (
+        dto.adsUserId !== undefined &&
+        dto.adsUserId !== task.adsUserId
+      ) {
+        let adsLogMsg = "Cập nhật nhân viên quảng cáo";
+        
+        if (dto.adsUserId) {
+            const newAdsUser = await this.userRepository.findById(dto.adsUserId);
+            if (newAdsUser) {
+                const newName = newAdsUser.fullName || newAdsUser.username;
+                adsLogMsg += ` thành: ${newName}`;
+            }
+        } else {
+            adsLogMsg += " (Bỏ gán)";
+        }
+        
+        logDescriptions.push(adsLogMsg);
       }
 
       // Nếu không có thay đổi cụ thể nào, ghi log tổng quát
