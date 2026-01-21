@@ -68,6 +68,15 @@ export default function AdSpendData({}: AdSpendDataProps = {}) {
     }
   }, [fromDate, toDate])
 
+  const buildRequestBody = useCallback(
+    (payload: NonNullable<typeof reportPayload>): AdSpendReportRequest => ({
+      fromDate: payload.fromDate.toLocaleDateString("sv-SE"),
+      toDate: payload.toDate.toLocaleDateString("sv-SE"),
+      withDetail: payload.withDetail,
+    }),
+    [],
+  )
+
   // Tự quản lý query riêng
   const { data: userReportData, isLoading: isLoadingUserReport } =
     useQuery<AdSpendReportResponse | null>({
@@ -76,7 +85,8 @@ export default function AdSpendData({}: AdSpendDataProps = {}) {
       ...queryClientParams,
       queryFn: async () => {
         if (!reportPayload) return null
-        return getAdSpendReportByUser(reportPayload)
+        const body = buildRequestBody(reportPayload)
+        return getAdSpendReportByUser(body)
       },
     })
 
@@ -135,8 +145,9 @@ export default function AdSpendData({}: AdSpendDataProps = {}) {
         return []
       }
 
+      const body = buildRequestBody(reportPayload)
       const response = await getAdSpendReportByChannel({
-        ...reportPayload,
+        ...body,
         userIds: [userId],
       })
 
