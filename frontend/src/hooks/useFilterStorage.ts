@@ -58,7 +58,6 @@ export function useFilterStorage<T extends Record<string, any>>({
     setFiltersState((prev) => ({
       ...prev,
       ...partial,
-      ...(overrideFilters ?? {}),
     }))
   }, [])
 
