@@ -6,6 +6,7 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   UseGuards,
 } from "@nestjs/common";
 import { CurrentUserId } from "src/common/decorators/current-user-id.decorator";
@@ -23,6 +24,8 @@ import { GetChannelSettingsUseCase } from "../../application/use-cases/get-chann
 import { UpdateAccountChannelRolesUseCase } from "../../application/use-cases/update-account-channel-roles.usecase";
 import { ToggleBlockUserUseCase } from "../../application/use-cases/toggle-block-user.usecase";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
+import { GetChannelConnectedUsersUseCase } from "../../application/use-cases/get-channel-connected-users.usecase";
+import { TransferChannelOwnerUseCase } from "../../application/use-cases/transfer-channel-owner.usecase";
 
 @UseGuards(JwtAuthGuard)
 @Controller("channels")
@@ -34,6 +37,8 @@ export class ChannelsController {
     private readonly getChannelSettingsUseCase: GetChannelSettingsUseCase,
     private readonly updateAccountChannelRolesUseCase: UpdateAccountChannelRolesUseCase,
     private readonly toggleBlockUserUseCase: ToggleBlockUserUseCase,
+    private readonly getChannelConnectedUsersUseCase: GetChannelConnectedUsersUseCase,
+    private readonly transferChannelOwnerUseCase: TransferChannelOwnerUseCase,
   ) {}
 
   @Get()
@@ -44,6 +49,22 @@ export class ChannelsController {
   ): Promise<Channel[]> {
     const active = isActive !== undefined ? isActive === "true" : undefined;
     return await this.getAllChannelsUseCase.execute(userId, accountId, active);
+  }
+  
+  @Get(":channelId/connected-users")
+  async getChannelConnectedUsers(
+    @Req() req,
+    @Param("channelId") channelId: string) {
+    return this.getChannelConnectedUsersUseCase.execute(req.user.id,channelId);
+  }
+
+  @Post(":channelId/transfer-owner")
+  async transferChannelOwner(
+    @Param("channelId") channelId: string,
+    @Body() body: { newOwnerId: string },
+    @CurrentUserId() userId: string,
+  ) {
+    return this.transferChannelOwnerUseCase.execute(userId, channelId, body.newOwnerId);
   }
 
   @Get("/allowed")

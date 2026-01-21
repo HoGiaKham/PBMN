@@ -45,6 +45,8 @@ import { UpdateAccountChannelRolesUseCase } from "./application/use-cases/update
 import { ToggleBlockUserUseCase } from "./application/use-cases/toggle-block-user.usecase";
 import { HttpModule } from "@nestjs/axios";
 import { ConversationEntity } from "../conversation/domain/entities/conversation.entity";
+import { GetChannelConnectedUsersUseCase } from "./application/use-cases/get-channel-connected-users.usecase";
+import { TransferChannelOwnerUseCase } from "./application/use-cases/transfer-channel-owner.usecase";
 
 @Module({
   imports: [
@@ -91,6 +93,8 @@ import { ConversationEntity } from "../conversation/domain/entities/conversation
     GetChannelSettingsUseCase,
     UpdateAccountChannelRolesUseCase,
     ToggleBlockUserUseCase,
+    GetChannelConnectedUsersUseCase,
+    TransferChannelOwnerUseCase,
     {
       provide: ChannelSyncLogRepositoryToken,
       useClass: ChannelSyncLogRepository,
@@ -130,6 +134,8 @@ import { ConversationEntity } from "../conversation/domain/entities/conversation
     GetAccessTokenForUserChannelUseCase,
     GetChannelSettingsUseCase,
     UpdateAccountChannelRolesUseCase,
+    GetChannelConnectedUsersUseCase,
+    TransferChannelOwnerUseCase,
   ],
 })
 export class ChannelsModule {}

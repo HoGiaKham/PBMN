@@ -48,3 +48,6 @@ export {
   CUSTOMER_STATUS_CONFIG,
 } from "@/lib/shared/enums/customer.enums"
 export { formatCreateOrderDto, formatUpdateOrderDto } from "./utils/format-order-dto"
+
+// Export queries
+export * from "./queries"

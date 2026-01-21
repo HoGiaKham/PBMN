@@ -3,7 +3,7 @@
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import type { LightboxFile } from "@/components/common/modal/MediaLightbox"
 import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
-import { useChannelsQuery } from "@/hooks/queries/useChannelsQuery"
+import { useChannelsQuery } from "@/features/channel/queries"
 import { useUrlState } from "@/hooks/useUrlState"
 import FacebookImagesTab from "./FacebookImagesTab"
 import FacebookVideosTab from "./FacebookVideosTab"

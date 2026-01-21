@@ -1,7 +1,7 @@
 "use client"
 
-import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import type { Order } from "@/features/orders"
 import { ORDER_STATUS_CONFIG } from "@/features/orders"
@@ -16,9 +16,10 @@ import { OrderStatusActions } from "./OrderStatusActions"
 interface OrderStatusHeaderProps {
   order: Order | null | undefined
   onStatusUpdated?: (updatedOrder: Order) => void
-  updateField?: <K extends keyof OrderFormSchema>(field: K, value: OrderFormSchema[K]) => void
+  updateField: <K extends keyof OrderFormSchema>(field: K, value: OrderFormSchema[K]) => void
   disabled?: boolean
   users?: UserInGroup[]
+  assignedUserId?: string | null
 }
 
 export const OrderStatusHeader = memo(
@@ -28,8 +29,9 @@ export const OrderStatusHeader = memo(
     updateField,
     disabled = false,
     users = [],
+    assignedUserId: assignedUserIdProp,
   }: OrderStatusHeaderProps) => {
-    const { setValue, watch } = useFormContext<OrderFormSchema>()
+    const { watch } = useFormContext<OrderFormSchema>()
     const assignedUserId = watch("assignedUserId")
     const { currentUser } = useAuthStore()
 
@@ -73,7 +75,11 @@ export const OrderStatusHeader = memo(
       return SHIPMENT_STATUS_CONFIG[shipment.status as ShipmentStatus]
     }, [shipment])
 
-    // Return null nếu chưa có order
+    // useEffect(() => {
+    //   console.log(assignedUserIdProp)
+
+    //   updateField("assignedUserId", assignedUserIdProp)
+    // }, [order?.id, assignedUserIdProp])
 
     return (
       <div
@@ -94,11 +100,7 @@ export const OrderStatusHeader = memo(
               placeholder="Chọn nhân viên"
               onChange={(user) => {
                 const userId = user ? user.userId : null
-                if (updateField) {
-                  updateField("assignedUserId", userId)
-                } else {
-                  setValue("assignedUserId", userId)
-                }
+                updateField("assignedUserId", userId)
               }}
               buttonClassName="!py-1 !px-2 !text-xs !h-6"
               dropdownClassName="!min-w-[200px]"
@@ -111,11 +113,7 @@ export const OrderStatusHeader = memo(
             <DefaultCheckbox
               checked={watch("isUrgent") || false}
               onChange={(checked) => {
-                if (updateField) {
-                  updateField("isUrgent", checked)
-                } else {
-                  setValue("isUrgent", checked)
-                }
+                updateField("isUrgent", checked)
               }}
               disabled={disabled}
               title="Đánh dấu đơn hàng cần xử lý gấp"

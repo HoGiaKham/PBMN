@@ -2,7 +2,7 @@
 
 import SearchInput from "@/components/common/form/SearchInput"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import { useLadiPagesQuery } from "@/hooks/queries/useLadiPagesQuery"
+import { useLadiPagesQuery } from "@/features/ladi-page/queries"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { useMemo, useState } from "react"
 import LadiPageItem from "./LadiPageItem"

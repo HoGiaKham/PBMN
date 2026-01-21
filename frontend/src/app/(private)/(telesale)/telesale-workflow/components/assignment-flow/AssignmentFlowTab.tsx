@@ -2,7 +2,7 @@
 
 import StatusBadge from "@/components/common/StatusBadge"
 import type { TelesalesFlowAssignment } from "@/features/telesales/types"
-import { useTelesalesFlowAssignmentsQuery } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
+import { useTelesalesFlowAssignmentsQuery } from "@/features/telesales/queries"
 import { formatDate } from "@/lib/server"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import type { Route } from "next"

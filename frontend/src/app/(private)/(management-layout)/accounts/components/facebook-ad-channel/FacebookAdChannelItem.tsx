@@ -5,7 +5,7 @@ import type { FacebookAdAccountWithStatus } from "@/features/facebook/types"
 import {
   getFacebookPictureUrl,
   getFacebookPictureUrlWithToken,
-} from "@/lib/server/getFacebookPublic"
+} from "@/lib/constants"
 import { ChannelWebhookStatusEnum } from "@/lib/shared/enums"
 import { CHANNEL_WEBHOOK_STATUS_LABELS } from "@/lib/shared/options"
 import clsx from "clsx"

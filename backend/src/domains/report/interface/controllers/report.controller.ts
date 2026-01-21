@@ -23,11 +23,11 @@ import {
   UserChatStatisticRequestDto,
   UserChatStatisticResponseDto,
 } from "../../application/dto/user-chat-statistic.dto";
-import { GetAdSpendChannelsReportUseCase } from "../../application/use-cases/get-ad-spend-channels-report.usecase";
-import { GetAdSpendUsersReportUseCase } from "../../application/use-cases/get-ad-spend-users-report.usecase";
+import { GetAdSpendChannelsReportUseCase } from "../../application/use-cases/report-ad-spend/get-ad-spend-channels-report.usecase";
+import { GetAdSpendUsersReportUseCase } from "../../application/use-cases/report-ad-spend/get-ad-spend-users-report.usecase";
 import { GetChannelsUseCase } from "../../application/use-cases/get-channels.usecase";
-import { GetDailyRevenueReportUseCase } from "../../application/use-cases/get-daily-revenue-report.usecase";
-import { GetDashboardDataUseCase } from "../../application/use-cases/get-dashboard-data.usecase";
+import { GetDailyRevenueReportUseCase } from "../../application/use-cases/report-ad-spend/get-daily-revenue-report.usecase";
+import { GetDashboardDataUseCase } from "../../application/use-cases/report-ad-spend/get-dashboard-data.usecase";
 import { GetGroupsUseCase } from "../../application/use-cases/get-groups.usecase";
 import { GetStatisticUserChatUseCase } from "../../application/use-cases/get-statistic-user-chat.usecase";
 import { GetTaskMarketingPerformanceUseCase } from "../../application/use-cases/report-task-performance/get-task-marketing-performance.usecase";
@@ -85,6 +85,13 @@ export class ReportController {
     return this.getAdSpendUsersReportUseCase.execute(body);
   }
 
+  @Post("ad-spend/daily")
+  async getAdSpendByDaily(
+    @Body() body: AdSpendReportRequestDto,
+  ): Promise<AdSpendUsersReportResponseDto> {
+    return this.getAdSpendUsersReportUseCase.execute(body);
+  }
+
   @Post("ad-spend/channels")
   async getAdSpendByChannels(
     @Body() body: AdSpendReportRequestDto,
@@ -106,8 +113,9 @@ export class ReportController {
   @Post("ad-spend/daily-revenue")
   async getDailyRevenueReport(
     @Body() body: AdSpendReportRequestDto,
+    @Timezone() timezone: string,
   ): Promise<DailyRevenueResponseDto> {
-    return this.getDailyRevenueReportUseCase.execute(body);
+    return this.getDailyRevenueReportUseCase.execute(body, timezone);
   }
 
   /**

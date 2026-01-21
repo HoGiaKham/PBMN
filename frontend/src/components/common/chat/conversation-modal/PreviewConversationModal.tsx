@@ -12,7 +12,7 @@ import type { MessageAttachment } from "@/features/conversation-quick-reply-temp
 import type { FacebookMessage } from "@/features/conversation/dtos"
 import { getInboxPreview } from "@/features/conversation/services/conversation.service"
 import type { FacebookConversation } from "@/features/conversation/types"
-import { useMessagesInfiniteQuery } from "@/hooks/queries/useMessagesQuery"
+import { useMessagesInfiniteQuery } from "@/features/conversation/queries"
 import type { MessageWithStatus } from "@/hooks/useSendMessage"
 import { MessageType } from "@/lib/shared/enums/message.enum"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"

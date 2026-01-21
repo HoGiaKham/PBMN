@@ -6,6 +6,9 @@ import { TelesalesFlowAssignmentProductEntity } from "../entities/telesales-flow
 
 export interface ITelesalesFlowAssignmentRepository {
   findAll(): Promise<TelesalesFlowAssignmentEntity[]>;
+  
+  findAllSimple(): Promise<TelesalesFlowAssignmentEntity[]>;
+  
   findById(id: string): Promise<TelesalesFlowAssignmentEntity | null>;
 
   create(

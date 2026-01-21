@@ -1,6 +1,6 @@
 "use client"
 
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import {
   getChannels,
   getGroups,

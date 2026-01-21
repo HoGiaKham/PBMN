@@ -1,11 +1,13 @@
 "use client"
 
 import Button from "@/components/common/button/Button"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import TimeFilter from "@/components/common/TimeFilter"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import SearchInput from "@/components/common/form/SearchInput"
 import { showToast } from "@/components/common/ToastMessage"
 import {
   getAdSpendReportByChannel,
+  getAdSpendReportByUser,
   updateAdSpendReport,
 } from "@/features/report/services/report-service"
 import type {
@@ -13,15 +15,13 @@ import type {
   AdSpendReportResponse,
   AdSpendReportUser,
 } from "@/features/report/types/AdSpend.type"
-import { useCallback, useEffect, useMemo, useState } from "react"
-import TimeFilter from "./TimeFilter"
+import { queryClientParams } from "@/lib/server"
+import { useQuery } from "@tanstack/react-query"
+import { useCallback, useMemo, useState } from "react"
 import UserSpendTable from "./UserSpendTable"
+import { SparklineSpendChart } from "./SparklineSpendChart"
 
-type AdSpendDataProps = {
-  userReportData?: AdSpendReportResponse | null
-  isLoadingUserReport?: boolean
-  onReportParamsChange?: (payload: AdSpendReportRequest) => void
-}
+type AdSpendDataProps = {}
 
 function getDateKey(date: Date) {
   const year = date.getFullYear()
@@ -46,11 +46,7 @@ function getDefaultDateRange() {
   }
 }
 
-export default function AdSpendData({
-  userReportData,
-  isLoadingUserReport,
-  onReportParamsChange,
-}: AdSpendDataProps = {}) {
+export default function AdSpendData({}: AdSpendDataProps = {}) {
   const defaultRange = useMemo(() => getDefaultDateRange(), [])
 
   const [timePreset, setTimePreset] = useState<TimePreset>("month")
@@ -72,11 +68,17 @@ export default function AdSpendData({
     }
   }, [fromDate, toDate])
 
-  useEffect(() => {
-    if (reportPayload) {
-      onReportParamsChange?.(reportPayload)
-    }
-  }, [reportPayload, onReportParamsChange])
+  // Tự quản lý query riêng
+  const { data: userReportData, isLoading: isLoadingUserReport } =
+    useQuery<AdSpendReportResponse | null>({
+      queryKey: ["report", "ad-spend", "users", reportPayload?.fromDate, reportPayload?.toDate],
+      enabled: Boolean(reportPayload),
+      ...queryClientParams,
+      queryFn: async () => {
+        if (!reportPayload) return null
+        return getAdSpendReportByUser(reportPayload)
+      },
+    })
 
   const userSpendSummary = useMemo<AdSpendReportUser[]>(
     () => userReportData?.users ?? [],
@@ -114,6 +116,18 @@ export default function AdSpendData({
     const now = new Date()
     return getDateKey(now)
   }, [])
+
+  // Sparkline data từ userReportData
+  const sparklineTotals = useMemo(() => userReportData?.totals ?? [], [userReportData])
+  const sparklineLabels = useMemo(
+    () => sparklineTotals.map((item) => item.date),
+    [sparklineTotals],
+  )
+  const sparklineValues = useMemo(
+    () => sparklineTotals.map((item) => item.spend),
+    [sparklineTotals],
+  )
+  const hasSparklineData = sparklineValues.length > 0
 
   const fetchUserChannels = useCallback(
     async (userId: number) => {
@@ -172,7 +186,7 @@ export default function AdSpendData({
   }
 
   return (
-    <div className="mt-6 flex h-full min-w-0 flex-col p-4 bg-white border border-line rounded-md">
+    <div className="flex h-full min-w-0 flex-col p-3 bg-white border border-line rounded-df">
       <div className="mb-3 flex flex-col gap-3 md:flex-row items-end md:justify-between">
         <div className="flex-1 flex items-center gap-3">
           <SearchInput
@@ -202,9 +216,20 @@ export default function AdSpendData({
         </Button>
       </div>
 
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
+        {/* Sparkline Chart */}
+        <div className="rounded-df border border-dashed border-blue-200 bg-blue-50/60 p-4 h-[200px]">
+          {hasSparklineData ? (
+            <SparklineSpendChart labels={sparklineLabels} values={sparklineValues} />
+          ) : (
+            <div className="flex h-full items-center justify-center text-sm text-blue-700">
+              Không có dữ liệu xu hướng trong khoảng thời gian này
+            </div>
+          )}
+        </div>
+
         <div>
-          <div className="overflow-hidden rounded-lg border border-line">
+          <div className="overflow-hidden rounded-df border border-line">
             <UserSpendTable
               isLoading={Boolean(isLoadingUserReport)}
               users={filteredUsers}

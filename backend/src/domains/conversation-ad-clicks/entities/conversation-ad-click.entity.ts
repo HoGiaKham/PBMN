@@ -3,12 +3,8 @@ import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 
 @Entity("conversation_ad_click")
-@Index("IDX_conversation_ad_click_channel", ["channelId"])
-@Index("IDX_conversation_ad_click_psid", ["psid"])
-@Index("IDX_conversation_ad_click_adId", ["adId"])
-@Index("IDX_conversation_ad_click_timestamp", ["timestamp"])
-@Index("IDX_conversation_ad_click_channel_timestamp", [
-  "channelId",
+@Index("IDX_conversation_ad_click_psid_timestamp", [
+  "psid",
   "timestamp",
 ])
 export class ConversationAdClickEntity extends BaseSnowflakeEntity {

@@ -3,6 +3,7 @@ import type { Channel, GetChannelsParams } from "../types"
 import type { AllowedChannelDto } from "../dto/allowed-channel.dto"
 import type { ChannelSettingsDto } from "../types/channel-settings.type"
 import type { HttpResult } from "@/lib/shared/types"
+import type { ManagedChannelDto } from "@/features/telesales/types"
 
 /**
  * Lấy danh sách kênh theo tài khoản hiện tại
@@ -93,5 +94,22 @@ export async function toggleBlockUser(channelId: string, psid: string): Promise<
   return httpRequest(`/channels/${channelId}/toggle-block-user`, {
     method: "POST",
     body: { psid },
+  })
+}
+
+export async function getMyManagedChannels(): Promise<ManagedChannelDto[]> {
+  return httpRequest(`/telesales-flow-assignments/my-managed-channels`, { method: "GET" })
+}
+
+export async function getChannelConnectedUsers(channelId: string): Promise<any[]> {
+  return httpRequest(`/channels/${channelId}/connected-users`, {
+    method: "GET"
+  })
+}
+
+export async function transferChannelOwner(channelId: string, newOwnerId: string): Promise<any> {
+  return httpRequest(`/channels/${channelId}/transfer-owner`, {
+    method: "POST",
+    body: { newOwnerId }
   })
 }

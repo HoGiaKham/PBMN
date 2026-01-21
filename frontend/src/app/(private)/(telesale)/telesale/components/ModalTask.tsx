@@ -21,7 +21,7 @@ import type {
 import { useQuery } from "@tanstack/react-query"
 import { queryClientParams } from "@/lib/server"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
-import { getPhoneValidationError } from "@/lib/server/phone-validation"
+import { getPhoneValidationError } from "@/lib/server/phoneValidation"
 
 interface ModalTaskProps {
   isOpen: boolean

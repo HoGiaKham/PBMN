@@ -17,10 +17,16 @@ export class FindAllProductsUseCase {
 
   async execute(dto: GetProductDto): Promise<PaginatedResult<ProductEntity>> {
     const result = await this.productRepository.findAll({
-      categoryId: dto.categoryId,
-      search: dto.search,
       page: dto.page,
       limit: dto.limit,
+      search: dto.search,
+      categoryId: dto.categoryId,
+      taxName: dto.taxName,
+      unit: dto.unit,
+      isActive: dto.isActive,
+      outOfStock: dto.outOfStock,
+      fromDate: dto.fromDate,
+      toDate: dto.toDate,
     });
 
     return {

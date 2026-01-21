@@ -1,14 +1,7 @@
 "use client"
 
-import {
-  getAdSpendDashboard,
-  getAdSpendReportByUser,
-} from "@/features/report/services/report-service"
-import type {
-  AdSpendDashboardData,
-  AdSpendReportRequest,
-  AdSpendReportResponse,
-} from "@/features/report/types/AdSpend.type"
+import { getAdSpendDashboard } from "@/features/report/services/report-service"
+import type { AdSpendDashboardData } from "@/features/report/types/AdSpend.type"
 import { formatViCurrency, queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import {
@@ -21,12 +14,10 @@ import {
   Title,
   Tooltip,
 } from "chart.js"
-import { useState } from "react"
 import { FiTrendingDown, FiTrendingUp } from "react-icons/fi"
 import { LuDollarSign, LuTrendingUp } from "react-icons/lu"
 import AdSpendData from "./AdSpendData"
 import DailyRevenueTable from "./DailyRevenueTable"
-import { SparklineSpendChart } from "./SparklineSpendChart"
 import StatCard from "./StatCard"
 import StatCardSmall from "./StatCardSmall"
 
@@ -109,35 +100,11 @@ function calculateTrend(
 }
 
 export default function AdSpend() {
-  const [reportParams, setReportParams] = useState<AdSpendReportRequest | null>(null)
-
   const { data, isLoading, error } = useQuery<AdSpendDashboardData>({
     queryKey: ["report", "ad-spend", "dashboard"],
     queryFn: () => getAdSpendDashboard({ fromDate: new Date(), toDate: new Date() }),
     ...queryClientParams,
   })
-
-  const { data: adSpendReport, isLoading: isLoadingReport } =
-    useQuery<AdSpendReportResponse | null>({
-      queryKey: reportParams
-        ? [
-            "report",
-            "ad-spend",
-            "users",
-            reportParams.fromDate.toISOString(),
-            reportParams.toDate.toISOString(),
-            reportParams.userIds?.join("-") ?? "all-users",
-            reportParams.adChannelIds?.join("-") ?? "all-channels",
-            "summary",
-          ]
-        : ["report", "ad-spend", "users", "no-params"],
-      enabled: Boolean(reportParams),
-      ...queryClientParams,
-      queryFn: async () => {
-        if (!reportParams) return null
-        return getAdSpendReportByUser(reportParams)
-      },
-    })
 
   if (isLoading) {
     return <AdSpendPageSkeleton />
@@ -157,11 +124,6 @@ export default function AdSpend() {
     return null
   }
 
-  const sparklineTotals = adSpendReport?.totals ?? []
-  const sparklineLabels = sparklineTotals.map((item) => item.date)
-  const sparklineValues = sparklineTotals.map((item) => item.spend)
-  const hasSparklineData = sparklineValues.length > 0
-
   const dayTrend = calculateTrend(data.today, data.yesterday)
   const weekTrend = calculateTrend(data.thisWeek, data.previousWeek)
   const monthTrend = calculateTrend(data.thisMonth, data.previousMonth)
@@ -172,9 +134,6 @@ export default function AdSpend() {
   const formattedWeekPrevious = formatViCurrency(data.previousWeek)
   const formattedMonthCurrent = formatViCurrency(data.thisMonth)
   const formattedMonthPrevious = formatViCurrency(data.previousMonth)
-  const handleReportParamsChange = (payload: AdSpendReportRequest) => {
-    setReportParams(payload)
-  }
 
   return (
     <div className="w-full">
@@ -216,9 +175,8 @@ export default function AdSpend() {
               </span>
               {item.trend ? (
                 <span
-                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                    item.trend.isPositive ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
-                  }`}
+                  className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${item.trend.isPositive ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"
+                    }`}
                   title={`So với trước: ${item.previous}`}
                 >
                   {item.trend.isPositive ? (
@@ -236,8 +194,8 @@ export default function AdSpend() {
         ))}
       </div>
 
-      <div className="space-y-4 p-content bg-slate-50">
-        <div className="grid grid-cols-[400px_350px_1fr] gap-3 h-[252px]">
+      <div className="space-y-3 p-content bg-slate-50">
+        <div className="grid grid-cols-[400px_350px] gap-3 h-[252px]">
           <div className="flex-1">
             <StatCard
               className="h-full"
@@ -263,27 +221,15 @@ export default function AdSpend() {
               color="indigo"
             />
           </div>
-          <div className="flex flex-1 flex-col">
-            <div className="flex-1 rounded-lg border border-dashed border-blue-200 bg-blue-50/60 p-4">
-              {hasSparklineData ? (
-                <SparklineSpendChart labels={sparklineLabels} values={sparklineValues} />
-              ) : (
-                <div className="flex h-full items-center justify-center text-sm text-blue-700">
-                  Không có dữ liệu xu hướng trong khoảng thời gian này
-                </div>
-              )}
-            </div>
-          </div>
         </div>
 
-        <AdSpendData
-          userReportData={adSpendReport}
-          isLoadingUserReport={isLoadingReport}
-          onReportParamsChange={handleReportParamsChange}
-        />
 
-        {/* Daily Revenue Table */}
+        {/* Tổng chi phí tính theo ngày */}
         <DailyRevenueTable />
+
+        {/* Tổng chi phí tính theo nhân viên */}
+        <AdSpendData />
+
       </div>
     </div>
   )

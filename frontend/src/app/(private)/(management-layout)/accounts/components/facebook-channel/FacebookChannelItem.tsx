@@ -3,7 +3,7 @@
 import { ChannelSyncStatusEnum, ChannelWebhookStatusEnum } from "@/lib/shared/enums"
 import type { FacebookPageWithStatus } from "@/features/channel/types"
 import { formatDate } from "@/lib/server"
-import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
+import { getFacebookPictureUrl } from "@/lib/constants"
 import clsx from "clsx"
 import RoleCheckbox from "../RoleCheckbox"
 import {

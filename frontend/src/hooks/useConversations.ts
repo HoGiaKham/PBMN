@@ -1,6 +1,6 @@
 "use client"
 
-import { type TimePreset } from "@/components/common/chat/conversation-filter/types"
+import { type TimePreset } from "@/components/common/TimeFilter.types"
 import { showToast } from "@/components/common/ToastMessage"
 import { useChannelSettingsContext } from "@/context/ChannelSettingsContext"
 import { formatLocalDateTime } from "@/lib/server/formatDate"
@@ -23,7 +23,7 @@ import {
   syncMessages,
 } from "@/features/conversation/services"
 import { type FacebookConversation } from "@/features/conversation/types"
-import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
+import { useConversationInfiniteQuery } from "@/features/conversation/queries"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"

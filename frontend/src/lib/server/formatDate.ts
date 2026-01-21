@@ -45,7 +45,6 @@ export function formatMessageTime(sentAt: string | number | Date): string {
     return `${diffDays} ngày trước`
   }
 
-  // Nếu muốn hiển thị giờ và ngày cụ thể
   return date.toLocaleString(LOCALE, {
     hour: "2-digit",
     minute: "2-digit",
@@ -73,17 +72,52 @@ export function formatLocalDateTime(date: Date): string {
 }
 
 /**
- * Get start of day (00:00:00) for a given date
- * Backend range helper: from: start of day (00:00:00)
+ * Parse datetime string thành Date object với local time values
+ * Hỗ trợ cả local datetime format (YYYY-MM-DDTHH:mm:ss.SSS) và ISO format (có Z)
+ * Luôn trả về Date object với local time values chính xác (theo máy user)
  */
+export function parseLocalDateTime(dateString: string): Date {
+  const localMatch = dateString.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{3}))?(?:Z)?$/)
+
+  if (localMatch) {
+    const [, year, month, day, hours, minutes, seconds, milliseconds = "0"] = localMatch
+    return new Date(
+      parseInt(year, 10),
+      parseInt(month, 10) - 1, // month is 0-indexed
+      parseInt(day, 10),
+      parseInt(hours, 10),
+      parseInt(minutes, 10),
+      parseInt(seconds, 10),
+      parseInt(milliseconds, 10)
+    )
+  }
+
+  try {
+    const tempDate = new Date(dateString)
+    if (!isNaN(tempDate.getTime())) {
+      if (dateString.includes("Z") || /[+-]\d{2}:\d{2}$/.test(dateString)) {
+        return new Date(
+          tempDate.getUTCFullYear(),
+          tempDate.getUTCMonth(),
+          tempDate.getUTCDate(),
+          tempDate.getUTCHours(),
+          tempDate.getUTCMinutes(),
+          tempDate.getUTCSeconds(),
+          tempDate.getUTCMilliseconds()
+        )
+      }
+      return tempDate
+    }
+  } catch {
+  }
+
+  return new Date(dateString)
+}
+
 export function startOfDay(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 0, 0, 0)
 }
 
-/**
- * Get start of next day (00:00:00) for a given date
- * Backend range helper: to: start of next day (00:00:00) - exclusive
- */
 export function startOfNextDay(d: Date): Date {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0)
 }

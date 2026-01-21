@@ -1,26 +1,21 @@
 "use client"
 
 import {
-  ManagementLayoutProvider,
-  useManagementLayoutState,
+  useManagementLayoutState
 } from "@/context/ManagementLayoutContext"
-import { useTheme } from "@/context/ThemeContext"
-import clsx from "clsx"
 import { useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 import { LuDatabase } from "react-icons/lu"
 import TelesalesFlowDataTab from "./components/telesales-flow-data/TelesalesFlowDataTab"
-import LadiPageTab from "./components/ladi-page/LadiPageTab"
 import DataSourceSidebar from "./components/shared/DataSourceSidebar"
-
-type TabKey = "telesales-flow-data" | "ladi-page"
+import FacebookPageTab from "./components/facebook-pages/FacebookPageTab"
+type TabKey = "telesales-flow-data" | "ladi-page" | "facebook-page"
 
 export default function DataSourcePage() {
   return <Layout />
 }
 
 function Layout() {
-  const { sidebarCollapsed } = useTheme()
   const { setHeaderSectionPage } = useManagementLayoutState()
   const searchParams = useSearchParams()
   const tab = (searchParams.get("tab") as TabKey) || "telesales-flow-data"
@@ -45,7 +40,7 @@ function Layout() {
       {/* Scrollable Main Content */}
       <div className="h-screen-minus-header-section flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
         {tab === "telesales-flow-data" && <TelesalesFlowDataTab key="telesales-flow-data" />}
-        {tab === "ladi-page" && <LadiPageTab key="ladi-page" />}
+        {tab === "facebook-page" && <FacebookPageTab key="facebook-page"/>}
       </div>
     </div>
   )

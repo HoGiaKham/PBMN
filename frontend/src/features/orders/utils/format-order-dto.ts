@@ -24,10 +24,12 @@ interface FormData {
     width?: number
     height?: number
   }>
-  discount: number
-  shippingFee: number
-  paymentMethod: PaymentMethod
-  customerNote: string
+    discount: number
+    shippingFee: number
+    paymentMethod: PaymentMethod
+    codAmount?: number
+    paidAmount?: number
+    customerNote: string
   internalNotes?: Array<{
     content: string
     createdAt: string
@@ -142,6 +144,8 @@ export function formatCreateOrderDto({
     discount,
     shippingFee,
     paymentMethod,
+    codAmount,
+    paidAmount,
     customerNote,
     pickName,
     pickPhone,
@@ -186,6 +190,8 @@ export function formatCreateOrderDto({
     discount: Number(discount),
     shippingFee: Number(shippingFee),
     paymentMethod,
+    ...(codAmount !== undefined && codAmount !== null ? { codAmount: Number(codAmount) } : {}),
+    ...(paidAmount !== undefined && paidAmount !== null ? { paidAmount: Number(paidAmount) } : {}),
     shippingAddressLine: addressLine || undefined,
     shippingProvinceId: provinceId || undefined,
     shippingDistrictId: districtId || undefined,
@@ -249,6 +255,8 @@ export function formatUpdateOrderDto({
     discount,
     shippingFee,
     paymentMethod,
+    codAmount,
+    paidAmount,
     customerNote,
     pickName,
     pickPhone,
@@ -287,6 +295,8 @@ export function formatUpdateOrderDto({
     discount: Number(discount),
     shippingFee: Number(shippingFee),
     paymentMethod,
+    ...(codAmount !== undefined && codAmount !== null ? { codAmount: Number(codAmount) } : {}),
+    ...(paidAmount !== undefined && paidAmount !== null ? { paidAmount: Number(paidAmount) } : {}),
     shippingAddressLine: addressLine || undefined,
     shippingProvinceId: provinceId || undefined,
     shippingDistrictId: districtId || undefined,

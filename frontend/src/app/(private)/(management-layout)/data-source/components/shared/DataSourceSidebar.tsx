@@ -3,9 +3,9 @@
 import clsx from "clsx"
 import { useRouter, useSearchParams } from "next/navigation"
 import React from "react"
-import { LuLink, LuDatabase } from "react-icons/lu"
+import { LuLink, LuDatabase, LuFacebook } from "react-icons/lu"
 
-type TabKey = "telesales-flow-data" | "ladi-page"
+type TabKey = "telesales-flow-data" | "ladi-page" | "facebook-page"
 
 interface MenuItem {
   id: TabKey
@@ -32,10 +32,10 @@ export default function DataSourceSidebar({ activeTab, onTabChange }: Props) {
       icon: <LuDatabase className="w-4.5 h-4.5" />,
     },
     {
-      id: "ladi-page",
-      title: "Quản lý Ladi Page",
-      description: "Quản lý các trang Ladi Page",
-      icon: <LuLink className="w-4.5 h-4.5" />,
+      id: "facebook-page",
+      title: "Quản lý trang Facebook",
+      description: "Quản lý trang Facebook",
+      icon: <LuFacebook className="w-4.5 h-4.5" />,
     },
   ]
 

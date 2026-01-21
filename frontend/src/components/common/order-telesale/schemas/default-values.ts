@@ -46,6 +46,8 @@ function buildDefaultValuesFromOrder(order: Order): OrderFormSchema {
     discount: order.discount || 0,
     shippingFee: order.shippingFee || 0,
     paymentMethod: order.paymentMethod || PaymentMethod.COD,
+    codAmount: order.codAmount || 0,
+    paidAmount: order.paidAmount || 0,
     shippingProvider: (order.currentShipment?.shippingProvider ||
       order.lastShipment?.shippingProvider) as ShippingProvider | undefined,
     shippingConfigId:
@@ -111,6 +113,8 @@ function buildDefaultValuesFromTask(
     // Nếu có order thì lấy từ order, nếu không thì set mặc định
     shippingFee: task?.order ? Number(task?.order?.shippingFee) || 0 : 0,
     paymentMethod: task?.order?.paymentMethod || PaymentMethod.COD,
+    codAmount: task?.order?.codAmount || 0,
+    paidAmount: task?.order?.paidAmount || 0,
     shippingProvider: undefined as ShippingProvider | undefined,
     shippingConfigId: "",
     providerConfig: { shopId: "" },
@@ -159,6 +163,8 @@ function getEmptyDefaultValues(propCustomerId?: string | null): OrderFormSchema 
     discount: 0,
     shippingFee: 0,
     paymentMethod: PaymentMethod.COD,
+    codAmount: 0,
+    paidAmount: 0,
     shippingProvider: undefined as ShippingProvider | undefined,
     shippingConfigId: "",
     providerConfig: { shopId: "" },

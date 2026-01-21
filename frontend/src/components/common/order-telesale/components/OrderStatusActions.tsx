@@ -81,7 +81,7 @@ export const OrderStatusActions = memo(({ order, onStatusUpdated }: OrderStatusA
           disabled={isConfirming || isCanceling}
           className="px-3 py-1.5 rounded bg-primary text-white text-[0.775rem] font-semibold hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition whitespace-nowrap"
         >
-          {isConfirming ? "Đang xác nhận..." : "Xác nhận"}
+          {isConfirming ? "Đang chốt đơn..." : "Chốt đơn"}
         </button>
       )}
       {canCancelConfirm && (
@@ -91,7 +91,7 @@ export const OrderStatusActions = memo(({ order, onStatusUpdated }: OrderStatusA
           disabled={isConfirming || isCanceling}
           className="px-3 py-1.5 rounded bg-red-600 text-white text-[0.775rem] font-semibold hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition whitespace-nowrap"
         >
-          {isCanceling ? "Đang hủy..." : "Hủy xác nhận"}
+          {isCanceling ? "Đang hủy..." : "Hủy chốt đơn"}
         </button>
       )}
     </div>

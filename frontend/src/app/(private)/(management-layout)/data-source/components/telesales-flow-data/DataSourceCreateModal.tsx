@@ -1,18 +1,16 @@
 "use client"
 
+import { BaseTextInput } from "@/components/common/form"
+import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import Modal from "@/components/common/modal/Modal"
-import { BaseTextInput, BaseTextarea } from "@/components/common/form"
-import Checkbox from "@/components/common/form/Checkbox"
 import type {
   CreateTelesalesFlowDataDto,
   TelesalesFlowDataType,
 } from "@/features/telesales-flow-data"
 import { TelesalesFlowDataType as TypeEnum } from "@/features/telesales-flow-data"
-import { useState, useEffect } from "react"
-import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { useTelesalesFlowAssignmentsQuery } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
-import { useMemo } from "react"
-import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
+import { useTelesalesFlowAssignmentsQuery } from "@/features/telesales/queries"
+import { useEffect, useMemo, useState } from "react"
 
 interface DataSourceCreateModalProps {
   isOpen: boolean

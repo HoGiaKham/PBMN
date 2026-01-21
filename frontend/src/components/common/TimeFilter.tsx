@@ -1,14 +1,14 @@
 "use client"
 
-import { LuCalendar } from "react-icons/lu"
-import { useState, useRef, useEffect } from "react"
-import { DateRangePicker } from "react-date-range"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
+import { formatDate, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 import { viCustom } from "@/lib/server/formatLocale"
-import { startOfDay, startOfNextDay, formatDate } from "@/lib/server/formatDate"
+import clsx from "clsx"
+import { useEffect, useRef, useState } from "react"
+import { DateRangePicker } from "react-date-range"
 import "react-date-range/dist/styles.css"
 import "react-date-range/dist/theme/default.css"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
-import clsx from "clsx"
+import { LuCalendar } from "react-icons/lu"
 
 interface TimeFilterProps {
   selectedPreset: TimePreset
@@ -115,20 +115,20 @@ export default function TimeFilter({
   useEffect(() => {
     // Nếu đã init, skip
     if (initializedRef.current) return
-    
+
     // Nếu đã có props từ parent (từ localStorage), không cần init
     if (selectedPreset || selectedFromDate || selectedToDate) {
       initializedRef.current = true
       return
     }
-    
+
     // Chỉ init nếu thực sự không có props
     initializedRef.current = true
     const now = new Date()
     const displayFrom = startOfDay(now)
     const displayTo = startOfDay(now)
     const value = displayToBackend(displayFrom, displayTo)
-    
+
     setDisplayRange({ from: displayFrom, to: displayTo })
     setDateRange([
       {
@@ -137,7 +137,7 @@ export default function TimeFilter({
         key: "selection",
       },
     ])
-    
+
     // Chỉ gọi onTimeRangeChange khi thực sự cần init (không có props)
     // eslint-disable-next-line react-hooks/exhaustive-deps
     onTimeRangeChange("today", value.from, value.to)
@@ -164,19 +164,19 @@ export default function TimeFilter({
   // Khi component nhận props từ parent, convert value range → display range
   // CHỈ sync state nội bộ, KHÔNG trigger onTimeRangeChange (để tránh duplicate API calls)
   const syncedPropsRef = useRef<string>("")
-  
-  useEffect(() => {
+
+  useEffect(() => { 
     if (selectedFromDate && selectedToDate) {
       // Tạo key để check xem props đã thay đổi chưa
       const propsKey = `${selectedPreset}-${selectedFromDate.getTime()}-${selectedToDate.getTime()}`
-      
+
       // Nếu props không đổi, skip (tránh re-render không cần thiết)
       if (syncedPropsRef.current === propsKey) {
         return
       }
-      
+
       syncedPropsRef.current = propsKey
-      
+
       const display = backendToDisplay(selectedFromDate, selectedToDate)
       setDisplayRange(display)
 
@@ -300,7 +300,6 @@ export default function TimeFilter({
     onTimeRangeChange(preset, value.from, value.to)
   }
 
-
   const handleClearAll = () => {
     // Clear tất cả
     setDisplayRange({ from: null, to: null })
@@ -333,7 +332,6 @@ export default function TimeFilter({
       onTimeRangeChange("custom", value.from, value.to)
     }
   }
-
 
   const presetOptions: PresetOption[] = [
     { id: "today", label: "Hôm nay" },
@@ -396,7 +394,7 @@ export default function TimeFilter({
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="w-full text-left px-3 py-2.5 rounded text-[0.775rem] font-medium transition-colors border border-transparent text-slate-700 hover:bg-white hover:border hover:border-gray-200"
+                className="hidden w-full text-left px-3 py-2.5 rounded text-[0.775rem] font-medium transition-colors border border-transparent text-slate-700 hover:bg-white hover:border hover:border-gray-200"
               >
                 Bỏ chọn
               </button>

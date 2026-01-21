@@ -74,6 +74,7 @@ function TelesaleOrderFormContent({
         <div className="flex flex-col gap-0">
           <OrderStatusHeader
             order={order}
+            assignedUserId={task?.assignedUserId}
             onStatusUpdated={onSuccess}
             updateField={updateField}
             disabled={isFormDisabled}
@@ -135,19 +136,49 @@ function TelesaleOrderFormContent({
                   disabled={isFormDisabled}
                 />
 
-                <div className="shrink-0 px-3 py-2 space-y-2">
-                  <div className="flex items-center gap-2">
-                    <label className="text-xs font-semibold text-slate-600 min-w-[100px]">
-                      Giảm giá:
-                    </label>
-                    <CurrencyInput
-                      value={discount}
-                      onChange={(value) => updateField("discount", value)}
-                      placeholder="0"
-                      disabled={isFormDisabled}
-                    />
+                <div className="">
+                  <div className="grid grid-cols-3 gap-2 border-b border-line pb-2  px-3 py-2 ">
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-slate-600 min-w-[100px]">
+                        Giảm giá:
+                      </label>
+                      <div className="w-[200px]">
+                        <CurrencyInput
+                          value={discount}
+                          onChange={(value) => updateField("discount", value)}
+                          placeholder="0"
+                          disabled={isFormDisabled}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs font-semibold text-slate-600 min-w-[100px]">
+                        Số tiền COD:
+                      </label>
+                      <div className="w-[200px]">
+                        <CurrencyInput
+                          value={useWatch({ control: form.control, name: "codAmount", defaultValue: 0 })}
+                          onChange={(value) => updateField("codAmount", value)}
+                          placeholder="0"
+                          disabled={isFormDisabled}
+                        />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <label className="text-xs font-semibold text-slate-600 min-w-[100px]">
+                        Số tiền đã thanh toán:
+                      </label>
+                      <div className="w-[200px]">
+                        <CurrencyInput
+                          value={useWatch({ control: form.control, name: "paidAmount", defaultValue: 0 })}
+                          onChange={(value) => updateField("paidAmount", value)}
+                          placeholder="0"
+                          disabled={isFormDisabled}
+                        />
+                      </div>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between px-3 py-2">
                     <div className="flex items-center gap-2">
                       <span className="text-xs uppercase text-primary font-semibold">
                         Tổng cộng:

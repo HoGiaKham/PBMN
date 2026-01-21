@@ -18,7 +18,7 @@ import {
   type ColumnGroup,
 } from "@/features/table-config/types"
 import { COLUMN_FORMAT_LABELS } from "@/lib/shared/options"
-import { useColumnsQuery } from "@/hooks/queries/useColumnsQuery"
+import { useColumnsQuery } from "@/features/table-config/queries"
 import { formatDate } from "@/lib/server"
 import {
   LuCirclePlus as CirclePlus,

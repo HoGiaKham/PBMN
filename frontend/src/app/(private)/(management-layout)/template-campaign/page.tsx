@@ -6,7 +6,7 @@ import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { deleteTemplateCampaign } from "@/features/marketing/template-campaign/services/template-campaign.service"
 import type { TemplateCampaign } from "@/features/marketing/template-campaign/types"
-import { useTemplateCampaignsQuery } from "@/hooks/queries/useTemplateCampaignsQuery"
+import { useTemplateCampaignsQuery } from "@/features/marketing/template-campaign/queries"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
 import {

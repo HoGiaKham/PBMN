@@ -1,7 +1,7 @@
 "use client"
 
 import Modal from "@/components/common/modal/Modal"
-import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
+import { getFacebookPictureUrl } from "@/lib/constants"
 import Image from "next/image"
 import { useState } from "react"
 import clsx from "clsx"

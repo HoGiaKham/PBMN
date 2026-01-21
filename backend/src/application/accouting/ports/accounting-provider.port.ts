@@ -1,7 +1,9 @@
 import { AccountingProvider } from "src/shared/enums/integration.enums";
+import { GetReceiptPayload } from "./payloads/get-receipt.payload";
 import { GetTemplateConfigPayload } from "./payloads/get-template-config.payload";
 import { SendVatInvoicesPayload } from "./payloads/send-vat-invoices.payload";
 import { ValidatePayload } from "./payloads/validate.payload";
+import { GetReceiptResult } from "./results/get-receipt.result";
 import { GetTemplateConfigResult } from "./results/get-template-config.result";
 import { SendVatInvoicesResult } from "./results/send-vat-invoices.result";
 import { ValidateResult } from "./results/validate.result";
@@ -20,5 +22,5 @@ export interface AccountingProviderPort {
   getTemplateConfig?(payload: GetTemplateConfigPayload): Promise<GetTemplateConfigResult>;
 
   // lấy hóa đơn thuế giá trị gia tăng từ bên tích hợp
-  getReceipt?(payload: ValidatePayload): Promise<ValidateResult>;
+  getReceipt?(payload: GetReceiptPayload): Promise<GetReceiptResult>;
 }

@@ -170,6 +170,7 @@ export interface Order extends IdentifiableEntity, TimestampedEntity {
   paymentMethod?: PaymentMethod
   paidAmount?: number
   paidAt?: string
+  codAmount?: number // Số tiền COD (Collect On Delivery)
   shippingAddress?: ShippingAddress // legacy support; prefer structured fields below
   shippingAddressLine?: string
   shippingProvinceId?: string
@@ -282,6 +283,7 @@ export interface CreateOrderDto {
   tax?: number
   paymentStatus?: PaymentStatus
   paymentMethod?: PaymentMethod
+  codAmount?: number // Số tiền COD (Collect On Delivery)
   shippingAddress?: ShippingAddress // legacy support; prefer structured fields below
   shippingAddressLine?: string
   shippingProvinceId?: string

@@ -2,7 +2,7 @@
 
 import SearchInput from "@/components/common/form/SearchInput"
 import type { Channel } from "@/features/channel/types"
-import { getFacebookPictureUrl } from "@/lib/server/getFacebookPublic"
+import { getFacebookPictureUrl } from "@/lib/constants"
 import clsx from "clsx"
 import Image from "next/image"
 import { useEffect, useMemo, useRef, useState } from "react"

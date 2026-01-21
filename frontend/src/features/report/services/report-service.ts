@@ -1,4 +1,4 @@
-import { httpRequest } from "@/lib/server"
+import { formatLocalDateTime, httpRequest } from "@/lib/server"
 import type { HttpResult } from "@/lib/shared/types"
 import {
   type AdSpendChannelReportResponse,
@@ -88,6 +88,13 @@ export interface DailyRevenueData {
   messaging: number
   initiateCheckout: number
   purchase: number
+  newContactCount: number
+  oldContactCount: number
+  newOrderCount: number
+  oldOrderCount: number
+  newRevenue: number
+  oldRevenue: number
+  totalRevenue: number
 }
 
 export interface DailyRevenueResponse {
@@ -101,9 +108,10 @@ export interface DailyRevenueResponse {
 export async function getDailyRevenueReport(
   payload: AdSpendReportRequest,
 ): Promise<DailyRevenueResponse> {
+  // Payload đã được format sẵn (dates là string), chỉ cần truyền trực tiếp
   const body: Record<string, unknown> = {
-    fromDate: payload.fromDate.toLocaleDateString("sv-SE"),
-    toDate: payload.toDate.toLocaleDateString("sv-SE"),
+    fromDate: payload.fromDate,
+    toDate: payload.toDate,
   }
 
   if (payload.userIds && payload.userIds.length > 0) {
@@ -112,6 +120,10 @@ export async function getDailyRevenueReport(
 
   if (payload.adChannelIds && payload.adChannelIds.length > 0) {
     body.adChannelIds = payload.adChannelIds
+  }
+
+  if (payload.flowId) {
+    body.flowId = payload.flowId
   }
 
   return httpRequest("/report/ad-spend/daily-revenue", {
@@ -154,9 +166,8 @@ export async function getChannels(groupId?: string): Promise<GetChannelsResponse
     params.append("groupId", groupId)
   }
 
-  const url = `/report/user-chat-statistic/channels${
-    params.toString() ? `?${params.toString()}` : ""
-  }`
+  const url = `/report/user-chat-statistic/channels${params.toString() ? `?${params.toString()}` : ""
+    }`
 
   return httpRequest(url, {
     method: "GET",

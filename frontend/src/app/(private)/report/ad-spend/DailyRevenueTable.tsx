@@ -1,44 +1,48 @@
 "use client"
 
-import clsx from "clsx"
-import { LOCALE } from "@/lib/constants"
-import { formatViCurrency, queryClientParams } from "@/lib/server"
-import { useQuery } from "@tanstack/react-query"
-import { useMemo } from "react"
-import {
-  getDailyRevenueReport,
-  type DailyRevenueData as DailyRevenueDataApi,
-} from "@/features/report/services/report-service"
+import TimeFilter from "@/components/common/TimeFilter"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
+import SelectDropdown from "@/components/common/form/dropdown/SelectDropdown"
+import { getDailyRevenueReport } from "@/features/report/services/report-service"
 import type { AdSpendReportRequest } from "@/features/report/types/AdSpend.type"
+import { useAllTelesalesFlowAssignmentsQuery } from "@/features/telesales/queries/useTelesalesFlowAssignmentQuery"
+import { formatCurrency, formatLocalDateTime, formatNumberSimple, queryClientParams, startOfNextDay } from "@/lib/server"
+import { useQuery } from "@tanstack/react-query"
+import clsx from "clsx"
+import { useMemo, useState } from "react"
 
 export interface DailyRevenueData {
-  date: Date
+  date: Date | string // Date object hoặc string từ API
   spend: number // TỔNG CHI PHÍ
   messaging: number // SỐ MESS
   initiateCheckout?: number // CHECKOUT
   purchase?: number // PURCHASE
-  // Các field sau sẽ được thêm sau
-  lead?: number // SỐ LEAD
-  order?: number // SỐ ORDER
+  // Task performance metrics
+  newContactCount?: number // SỐ LEAD MỚI
+  oldContactCount?: number // SỐ LEAD CŨ
+  newOrderCount?: number // SỐ ORDER MỚI
+  oldOrderCount?: number // SỐ ORDER CŨ
   newRevenue?: number // MỚI (doanh thu mới)
   oldRevenue?: number // CŨ (doanh thu cũ)
+  totalRevenue?: number // TỔNG DOANH THU
 }
 
 interface DailyRevenueTableProps {
   data?: DailyRevenueData[]
   isLoading?: boolean
-  dateRange?: { fromDate: Date; toDate: Date }
 }
 
-const getDayOfWeek = (date: Date): string => {
+const getDayOfWeek = (date: Date | string): string => {
+  const dateObj = typeof date === "string" ? new Date(date) : date
   const days = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"]
-  return days[date.getDay()]
+  return days[dateObj.getDay()]
 }
 
-const formatDate = (date: Date): string => {
-  const day = String(date.getDate()).padStart(2, "0")
-  const month = String(date.getMonth() + 1).padStart(2, "0")
-  const year = date.getFullYear()
+const formatDate = (date: Date | string): string => {
+  const dateObj = typeof date === "string" ? new Date(date) : date
+  const day = String(dateObj.getDate()).padStart(2, "0")
+  const month = String(dateObj.getMonth() + 1).padStart(2, "0")
+  const year = dateObj.getFullYear()
   return `${day}-${month}-${year}`
 }
 
@@ -47,34 +51,37 @@ const formatPercentage = (value: number | null | undefined): string => {
   return `${value.toFixed(2)}%`
 }
 
-const formatCurrency = (value: number | null | undefined): string => {
-  if (value === null || value === undefined || isNaN(value)) return "--"
-  return formatViCurrency(value)
-}
-
-const formatNumber = (value: number | null | undefined): string => {
-  if (value === null || value === undefined || isNaN(value)) return "--"
-  return value.toLocaleString(LOCALE)
-}
-
 export default function DailyRevenueTable({
   data: propData,
   isLoading: propIsLoading,
-  dateRange,
 }: DailyRevenueTableProps) {
-  // Tính toán tháng này mặc định
-  const defaultDateRange = useMemo(() => {
+  // Tính toán tháng này mặc định - theo logic preset "month" từ TimeFilter
+  // Sử dụng formatLocalDateTime để lưu dưới dạng string (tránh timezone issues)
+  const getDefaultDateRange = useMemo(() => {
     const now = new Date()
-    const start = new Date(now.getFullYear(), now.getMonth(), 1)
-    start.setHours(0, 0, 0, 0)
-
-    const end = new Date(now.getFullYear(), now.getMonth() + 1, 0)
-    end.setHours(23, 59, 59, 999)
-
-    return { fromDate: start, toDate: end }
+    // Tháng này: từ ngày 1 đến ngày cuối cùng trong tháng
+    const from = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0, 0)
+    // Ngày cuối tháng: new Date(year, month + 1, 0) trả về ngày cuối của tháng hiện tại
+    const lastDayOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0)
+    const to = startOfNextDay(lastDayOfMonth) // Backend expects exclusive end date
+    return {
+      fromDate: formatLocalDateTime(from),
+      toDate: formatLocalDateTime(to),
+    }
   }, [])
 
-  const queryDateRange = dateRange || defaultDateRange
+  // Filter states - lưu dates dưới dạng string (như OrderFilter)
+  const [timePreset, setTimePreset] = useState<TimePreset>("month")
+  const [fromDate, setFromDate] = useState<string | null>(getDefaultDateRange.fromDate)
+  const [toDate, setToDate] = useState<string | null>(getDefaultDateRange.toDate)
+  const [flowId, setFlowId] = useState<string | null>(null)
+
+  // Fetch flows for dropdown
+  const { data: flows } = useAllTelesalesFlowAssignmentsQuery()
+
+  // Parse dates từ string để truyền vào TimeFilter (như OrderFilter)
+  const fromDateObj = fromDate ? new Date(fromDate) : null
+  const toDateObj = toDate ? new Date(toDate) : null
 
   // Call API để load dữ liệu
   const { data: apiData, isLoading: apiIsLoading } = useQuery({
@@ -82,49 +89,44 @@ export default function DailyRevenueTable({
       "report",
       "ad-spend",
       "daily-revenue",
-      queryDateRange.fromDate.toISOString(),
-      queryDateRange.toDate.toISOString(),
+      fromDate,
+      toDate,
+      flowId,
     ],
     queryFn: () => {
+      // Dates đã được format sẵn dưới dạng string
+      const effectiveFromDate = fromDate || getDefaultDateRange.fromDate
+      const effectiveToDate = toDate || getDefaultDateRange.toDate
+
       const payload: AdSpendReportRequest = {
-        fromDate: queryDateRange.fromDate,
-        toDate: queryDateRange.toDate,
+        fromDate: effectiveFromDate,
+        toDate: effectiveToDate,
+        flowId: flowId || undefined,
       }
+
       return getDailyRevenueReport(payload)
     },
+    enabled: Boolean(fromDate && toDate),
     ...queryClientParams,
   })
 
-  // Map dữ liệu từ API sang format component
-  const mappedData = useMemo(() => {
-    if (propData) return propData
-
-    if (!apiData?.data) return []
-
-    return apiData.data.map((item: DailyRevenueDataApi) => ({
-      date: new Date(item.date),
-      spend: item.spend,
-      messaging: item.messaging,
-      initiateCheckout: item.initiateCheckout,
-      purchase: item.purchase,
-      // Các field khác sẽ được thêm sau
-      lead: undefined,
-      order: undefined,
-      newRevenue: undefined,
-      oldRevenue: undefined,
-    }))
-  }, [propData, apiData])
+  const handleTimeRangeChange = (preset: TimePreset, from: Date | null, to: Date | null) => {
+    setTimePreset(preset)
+    // Format dates thành string để lưu vào state (như OrderFilter)
+    setFromDate(from ? formatLocalDateTime(from) : null)
+    setToDate(to ? formatLocalDateTime(to) : null)
+  }
 
   const isLoading = propIsLoading ?? apiIsLoading
 
-  const sortedData = useMemo(() => {
-    return [...mappedData].sort((a, b) => a.date.getTime() - b.date.getTime())
-  }, [mappedData])
+  // Sử dụng dữ liệu thuần từ API hoặc propData
+  const data = propData || apiData?.data || []
 
-  const getDateKey = (date: Date) => {
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, "0")
-    const day = String(date.getDate()).padStart(2, "0")
+  const getDateKey = (date: Date | string) => {
+    const dateObj = typeof date === "string" ? new Date(date) : date
+    const year = dateObj.getFullYear()
+    const month = String(dateObj.getMonth() + 1).padStart(2, "0")
+    const day = String(dateObj.getDate()).padStart(2, "0")
     return `${year}-${month}-${day}`
   }
 
@@ -135,7 +137,7 @@ export default function DailyRevenueTable({
 
   if (isLoading) {
     return (
-      <div className="rounded-lg border border-line bg-white p-5">
+      <div className="rounded-df border border-line bg-white p-3">
         <div className="mb-4 h-6 w-48 animate-pulse rounded bg-slate-200" />
         <div className="overflow-x-auto">
           <div className="min-w-full">
@@ -152,10 +154,37 @@ export default function DailyRevenueTable({
   }
 
   return (
-    <div className="rounded-lg border border-line bg-white p-5">
+    <div className="rounded-df border border-line bg-white p-3">
+      {/* Filter Section */}
+      <div className="mb-3 flex flex-col gap-3 md:flex-row items-end md:justify-between">
+        <div className="flex-1 flex items-center gap-3">
+          <TimeFilter
+            selectedPreset={timePreset}
+            selectedFromDate={fromDateObj}
+            selectedToDate={toDateObj}
+            onTimeRangeChange={handleTimeRangeChange}
+            containerClassName="!w-[200px]"
+            buttonClassName="!w-[200px]"
+          />
+          <SelectDropdown
+            options={
+              flows?.map((flow) => ({
+                value: flow.id,
+                label: flow.name,
+              })) || []
+            }
+            value={flowId}
+            onChange={(val) => setFlowId(val)}
+            placeholder="Chọn flow..."
+            className="w-[250px]"
+            buttonClassName="w-[250px]"
+          />
+        </div>
+      </div>
+
       <div className="flex flex-col h-full overflow-hidden">
         <div className="relative">
-          <div className="border border-line custom-scrollbar max-h-[700px] overflow-x-auto overflow-y-auto">
+          <div className="rounded-md border border-line custom-scrollbar max-h-[700px] overflow-x-auto overflow-y-auto">
             <table className="w-full min-w-max rounded-md border-separate border-spacing-0 text-sm leading-5">
               <thead
                 className="bg-gray-50 border-b border-line"
@@ -260,34 +289,40 @@ export default function DailyRevenueTable({
                 </tr>
               </thead>
               <tbody className="bg-white border-separate border-spacing-0">
-                {sortedData.length === 0 ? (
+                {data.length === 0 ? (
                   <tr>
                     <td colSpan={19} className="px-3 py-8 text-center text-gray-500">
                       Không có dữ liệu
                     </td>
                   </tr>
                 ) : (
-                  sortedData.map((row, index) => {
-                    const dateStr = getDateKey(row.date)
+                  data.map((row, index) => {
+                    // Convert date string to Date object nếu cần
+                    const rowDate = typeof row.date === "string" ? new Date(row.date) : row.date
+                    const dateStr = getDateKey(rowDate)
                     const isToday = dateStr === todayStr
 
-                    // Tính toán các giá trị
+                    // CPMess = TỔNG CHI PHÍ / SỐ MESS
                     const cpmess = row.messaging > 0 ? row.spend / row.messaging : null
-                    const requestRate =
-                      row.lead !== undefined && row.messaging > 0
-                        ? (row.lead / row.messaging) * 100
-                        : null
-                    const cpl = row.lead !== undefined && row.lead > 0 ? row.spend / row.lead : null
+                    // Số lead => Tác nghiệp mới
+                    const totalLead = (row.newContactCount ?? 0)
+                    // Số Order => Tác nghiệp chốt đơn
+                    const totalOrder = (row.newOrderCount ?? 0)
+                    // Tỉ lệ xin số = SỐ LEAD / SỐ MESS
+                    const requestRate = totalLead > 0 && row.messaging > 0 ? (totalLead / row.messaging) * 100 : null
+                    // CPL = TỔNG CHI PHÍ / SỐ LEAD
+                    const cpl = totalLead > 0 ? row.spend / totalLead : null
+                    // TỈ LỆ CHỐT = SỐ ORDER MỚI / SỐ LEAD MỚI
                     const closingRate =
-                      row.lead !== undefined && row.order !== undefined && row.lead > 0
-                        ? (row.order / row.lead) * 100
+                      totalLead > 0 && totalOrder > 0
+                        ? (totalOrder / totalLead) * 100
                         : null
                     const aov =
-                      row.order !== undefined && row.newRevenue !== undefined && row.order > 0
-                        ? row.newRevenue / row.order
+                      totalOrder > 0 && row.newRevenue !== undefined
+                        ? row.newRevenue / totalOrder
                         : null
                     const cpo =
-                      row.order !== undefined && row.order > 0 ? row.spend / row.order : null
+                      totalOrder > 0 ? row.spend / totalOrder : null
                     const totalRevenue =
                       row.newRevenue !== undefined && row.oldRevenue !== undefined
                         ? row.newRevenue + row.oldRevenue
@@ -311,90 +346,98 @@ export default function DailyRevenueTable({
                       >
                         <td
                           className={clsx(
-                            "px-3 py-4 border-r border-line min-w-[100px] font-medium text-gray-900 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]",
+                            "px-1.5 py-1.5 border-r border-line min-w-[100px] font-medium text-slate-700 text-[0.775rem]",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                           )}
                           style={{ position: "sticky", left: 0, zIndex: 2 }}
                         >
-                          {formatDate(row.date)}
+                          {formatDate(rowDate)}
                         </td>
                         <td
                           className={clsx(
-                            "px-3 py-4 border-r border-line min-w-[90px] font-medium text-gray-600 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]",
+                            "px-1.5 py-1.5 border-r border-line min-w-[90px] font-medium text-slate-700 text-slate-600 shadow-[2px_0_4px_-2px_rgba(0,0,0,0.1)]",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                           )}
                           style={{ position: "sticky", left: 100, zIndex: 2 }}
                         >
-                          {getDayOfWeek(row.date)}
+                          {getDayOfWeek(rowDate)}
                         </td>
 
-                        {/* SALE Section */}
+                        {/* Marketing Section */}
+                        {/* TỔNG CHI PHÍ */}
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l-0 border-line min-w-[120px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l-0 border-line min-w-[120px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
                         >
                           {formatCurrency(row.spend)}
                         </td>
+                        {/* SỐ MESS */}
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[100px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[100px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
                         >
-                          {formatNumber(row.messaging)}
+                          {formatNumberSimple(row.messaging)}
                         </td>
+                        {/* CPMess */}
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[100px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[100px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
                         >
                           {formatCurrency(cpmess)}
                         </td>
+                        {/* CHECKOUT */}
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[100px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[100px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
                         >
-                          {formatNumber(row.initiateCheckout)}
+                          {formatNumberSimple(row.initiateCheckout)}
                         </td>
+                        {/* PURCHASE */}
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[100px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[100px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
                         >
-                          {formatNumber(row.purchase)}
+                          {formatNumberSimple(row.purchase)}
                         </td>
+                        {/* TỈ LỆ XIN SỐ */}
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[110px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[110px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
                         >
                           {formatPercentage(requestRate)}
                         </td>
+                        {/* SALE Section */}
+                        {/* SỐ LEAD */}
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l-2 border-gray-300 min-w-[90px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l-2 border-gray-300 min-w-[90px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
                         >
-                          {formatNumber(row.lead)}
+                          {formatNumberSimple((row.newContactCount ?? 0))}
                         </td>
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[90px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[90px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
@@ -403,7 +446,7 @@ export default function DailyRevenueTable({
                         </td>
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[100px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[100px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
@@ -412,16 +455,16 @@ export default function DailyRevenueTable({
                         </td>
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[100px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[100px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
                         >
-                          {formatNumber(row.order)}
+                          {formatNumberSimple((row.newOrderCount ?? 0))}
                         </td>
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[120px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[120px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
@@ -432,7 +475,7 @@ export default function DailyRevenueTable({
                         {/* HIỆU QUẢ Section */}
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l-2 border-gray-300 min-w-[90px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l-2 border-gray-300 min-w-[90px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
@@ -441,7 +484,7 @@ export default function DailyRevenueTable({
                         </td>
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[120px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[120px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
@@ -450,7 +493,7 @@ export default function DailyRevenueTable({
                         </td>
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[120px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[120px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
@@ -459,7 +502,7 @@ export default function DailyRevenueTable({
                         </td>
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[130px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[130px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
@@ -468,7 +511,7 @@ export default function DailyRevenueTable({
                         </td>
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[100px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[100px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}
@@ -477,7 +520,7 @@ export default function DailyRevenueTable({
                         </td>
                         <td
                           className={clsx(
-                            "px-3 py-4 text-right border-l border-line min-w-[100px] font-medium text-slate-800 transition-colors",
+                            "px-1.5 py-1.5 text-right border-l border-line min-w-[100px] font-medium text-[0.775rem] transition-colors text-slate-600",
                             index % 2 === 0 ? "bg-white" : "bg-slate-50",
                             isToday && "bg-blue-50",
                           )}

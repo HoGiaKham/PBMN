@@ -18,14 +18,16 @@ import { GetTaskPerformanceUseCase } from "./application/use-cases/report-task-p
 import { GetTaskMarketingPerformanceUseCase } from "./application/use-cases/report-task-performance/get-task-marketing-performance.usecase";
 import { TelesalesTaskEntity } from "../telesales/domain/entities/telesales-task.entity";
 import { TelesalesFlowAssignmentEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment.entity";
+import { TelesalesFlowAssignmentUserEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentChannelEntity } from "../telesale-flow/domain/entities/telesales-flow-assignment-channel.entity";
 import { OrderEntity } from "../orders/domain/entities/order.entity";
 import { OrderItemEntity } from "../orders/domain/entities/order-item.entity";
-import { GetDashboardDataUseCase } from "./application/use-cases/get-dashboard-data.usecase";
-import { GetAdSpendUsersReportUseCase } from "./application/use-cases/get-ad-spend-users-report.usecase";
-import { GetAdSpendChannelsReportUseCase } from "./application/use-cases/get-ad-spend-channels-report.usecase";
-import { GetDailyRevenueReportUseCase } from "./application/use-cases/get-daily-revenue-report.usecase";
+import { GetDashboardDataUseCase } from "./application/use-cases/report-ad-spend/get-dashboard-data.usecase";
+import { GetAdSpendUsersReportUseCase } from "./application/use-cases/report-ad-spend/get-ad-spend-users-report.usecase";
+import { GetAdSpendChannelsReportUseCase } from "./application/use-cases/report-ad-spend/get-ad-spend-channels-report.usecase";
+import { GetDailyRevenueReportUseCase } from "./application/use-cases/report-ad-spend/get-daily-revenue-report.usecase";
 import { UpdateAdSpendReportUseCase } from "./application/use-cases/update-ad-spend-report.usecase";
-import { ReportHelperService } from "./application/services/report-helper.service";
+import { ReportHelperService } from "./application/use-cases/report-ad-spend/report-helper.service";
 import { UsersModule } from "../users/users.module";
 
 @Module({
@@ -41,6 +43,8 @@ import { UsersModule } from "../users/users.module";
       Channel,
       TelesalesTaskEntity,
       TelesalesFlowAssignmentEntity,
+      TelesalesFlowAssignmentUserEntity,
+      TelesalesFlowAssignmentChannelEntity,
       UserGroupEntity,
       OrderEntity,
       OrderItemEntity,

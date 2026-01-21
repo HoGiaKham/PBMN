@@ -1,8 +1,10 @@
 import { Module } from "@nestjs/common";
 import { AccountingVatInvoiceEntity } from "./domain/entities/accounting-vat-invoice.entity";
+import { AccountingVatInvoiceHistoryEntity } from "./domain/entities/accounting-vat-invoice-history.entity";
 import { TypeOrmModule } from "@nestjs/typeorm";
 import { AccountingController } from "./interface/controllers/accounting.controller";
 import { CreateManualVatInvoiceUseCase } from "./application/use-cases/vat-invoices/create-manual-vat-invoice.usecase";
+import { GetInvoiceHistoryByOrderIdUseCase } from "./application/use-cases/vat-invoices/get-invoice-history-by-order-id.usecase";
 import { CreateOrUpdateAccountingFlowUseCase } from "./application/use-cases/accounting-flow/create-or-update-accounting-flow.usecase";
 import { GetAccountingFlowBySourceConfigUseCase } from "./application/use-cases/accounting-flow/get-accounting-flow-by-source.usecase";
 import { DisableAccountingFlowUseCase } from "./application/use-cases/accounting-flow/disable-accounting-flow.usecase";
@@ -18,6 +20,7 @@ import { ProductAccessoryEntity } from "../products/domain/entities/product-acce
   imports: [
     TypeOrmModule.forFeature([
       AccountingVatInvoiceEntity,
+      AccountingVatInvoiceHistoryEntity,
       AccountingIntegrationFlowEntity,
       OrderEntity,
       ProductAccessoryEntity,
@@ -31,6 +34,7 @@ import { ProductAccessoryEntity } from "../products/domain/entities/product-acce
   ],
   providers: [
     CreateManualVatInvoiceUseCase,
+    GetInvoiceHistoryByOrderIdUseCase,
 
     CreateOrUpdateAccountingFlowUseCase,
     GetAccountingFlowBySourceConfigUseCase,

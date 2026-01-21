@@ -1,6 +1,6 @@
 "use client"
 
-import { useAdChannelsQuery } from "@/hooks/queries/useAdChannelsQuery"
+import { useAdChannelsQuery } from "@/features/channel/queries"
 import { useUrlState } from "@/hooks/useUrlState"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import type { LightboxFile } from "@/components/common/modal/MediaLightbox"

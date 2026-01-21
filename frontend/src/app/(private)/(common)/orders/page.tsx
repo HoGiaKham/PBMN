@@ -3,7 +3,7 @@
 
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
@@ -13,18 +13,17 @@ import { createManualVatInvoices } from "@/features/accounting"
 import { type IntegrationConfig } from "@/features/integration-config"
 import { getIntegrationConfigs } from "@/features/integration-config/services/integration-config.service"
 import {
-  getAllOrders,
   type GetAllOrdersParams,
-  getOrderStatistics,
   type GetOrderStatisticsParams,
   type Order,
   type PrintShipmentLabelDto,
+  useOrdersQuery,
+  useOrderStatisticsQuery,
 } from "@/features/orders"
 import { updateTelesalesTaskByOrder } from "@/features/telesales/services/telesales-task.service"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
-import { useTablePagination } from "@/hooks/useTablePagination"
-import { ORDERS_KEY, ORDERS_STATISTICS_KEY } from "@/lib/constants"
-import { formatDate, formatViCurrency, httpUploadRequest, queryClientParams } from "@/lib/server"
+import { useFilterStorage, FILTER_STORAGE_KEYS } from "@/hooks/useFilterStorage"
+import { formatDate, formatViCurrency, httpUploadRequest } from "@/lib/server"
 import { startOfDay, startOfNextDay, formatLocalDateTime } from "@/lib/server/formatDate"
 import {
   ORDER_STATUS_CONFIG,
@@ -36,7 +35,6 @@ import {
   ShippingProviderNameMap,
 } from "@/lib/shared/enums"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
-import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
 import React, { useCallback, useMemo, useState } from "react"
 import { LuLoader, LuPackage } from "react-icons/lu"
@@ -73,46 +71,77 @@ export default function OrdersPage() {
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false)
   const [historyOrderId, setHistoryOrderId] = useState<string | null>(null)
 
-  // Selected status tab
-  const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
-
-  // Shipment filter: "all" | "has_shipment" | "no_shipment"
-  const [shipmentFilter, setShipmentFilter] = useState<"all" | "has_shipment" | "no_shipment">(
-    "all",
-  )
-
-  // Provider filter
-  const [providerFilter, setProviderFilter] = useState<ShippingProvider | "all">("all")
-
-  // Printed filter: "all" | "printed" | "not_printed"
-  const [printedFilter, setPrintedFilter] = useState<"all" | "printed" | "not_printed">("all")
-
-  // Invoice filter: "all" | "has_invoice" | "no_invoice"
-  const [invoiceFilter, setInvoiceFilter] = useState<"all" | "has_invoice" | "no_invoice">("all")
-
   // Date filter - Mặc định chọn "Hôm nay"
   const getTodayDateRange = () => {
     const now = new Date()
     const from = startOfDay(now)
     const to = startOfNextDay(now)
-    return { 
-      from: formatLocalDateTime(from), 
-      to: formatLocalDateTime(to) 
+    return {
+      from: formatLocalDateTime(from),
+      to: formatLocalDateTime(to)
     }
   }
 
   const todayRange = getTodayDateRange()
-  const [timePreset, setTimePreset] = useState<TimePreset>("today")
-  const [fromDate, setFromDate] = useState<string | null>(todayRange.from)
-  const [toDate, setToDate] = useState<string | null>(todayRange.to)
 
-  // Search filters - tách riêng
-  const [customerSearch, setCustomerSearch] = useState<string>("")
-  const [orderSearch, setOrderSearch] = useState<string>("")
-  const [shipmentSearch, setShipmentSearch] = useState<string>("")
+  // Type for filters with UI-specific fields
+  type OrderFilters = GetAllOrdersParams & {
+    page: number
+    limit: number
+    timePreset?: TimePreset
+  }
 
-  // Pagination
-  const { page, limit, setPage, setLimit } = useTablePagination(1, 50)
+  // Default filters
+  const getDefaultFilters = (): OrderFilters => ({
+    page: 1,
+    limit: 50,
+    timePreset: "today",
+    fromDate: todayRange.from,
+    toDate: todayRange.to,
+    status: undefined,
+    customerSearch: "",
+    orderSearch: "",
+    shipmentSearch: "",
+    hasShipment: undefined,
+    shippingProvider: undefined,
+    isPrinted: undefined,
+    hasVatInvoice: undefined,
+  })
+
+  // Use filter storage hook
+  const {
+    filters,
+    updateFilters,
+  } = useFilterStorage<OrderFilters>({
+    storageKey: FILTER_STORAGE_KEYS.ORDER,
+    defaultFilters: getDefaultFilters(),
+    overrideFilters: {
+      page: 1,
+      limit: 50,
+    },
+  })
+
+  // Extract UI-specific values from filters (for backward compatibility with OrderFilter component)
+  const selectedStatus = filters.status ?? null
+  const timePreset = (filters.timePreset ?? "today") as TimePreset
+  const fromDate = filters.fromDate ?? null
+  const toDate = filters.toDate ?? null
+  const customerSearch = filters.customerSearch ?? ""
+  const orderSearch = filters.orderSearch ?? ""
+  const shipmentSearch = filters.shipmentSearch ?? ""
+
+  // Convert boolean filters to UI format ("all" | "has_..." | "no_...")
+  const shipmentFilter: "all" | "has_shipment" | "no_shipment" =
+    filters.hasShipment === undefined ? "all" : filters.hasShipment ? "has_shipment" : "no_shipment"
+
+  const providerFilter: ShippingProvider | "all" =
+    (filters.shippingProvider as ShippingProvider | undefined) ?? "all"
+
+  const printedFilter: "all" | "printed" | "not_printed" =
+    filters.isPrinted === undefined ? "all" : filters.isPrinted ? "printed" : "not_printed"
+
+  const invoiceFilter: "all" | "has_invoice" | "no_invoice" =
+    filters.hasVatInvoice === undefined ? "all" : filters.hasVatInvoice ? "has_invoice" : "no_invoice"
 
   // Selected orders for bulk print
   const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set())
@@ -123,34 +152,15 @@ export default function OrdersPage() {
     clearLabelLinks,
   } = usePrintShipmentLabel()
 
-  // Build query params for orders list
+  // Build query params for orders list - exclude timePreset (UI-only field)
   const queryParams: GetAllOrdersParams = useMemo(() => {
-    const params: GetAllOrdersParams = { page, limit }
-    if (selectedStatus) params.status = selectedStatus
-    if (customerSearch) params.customerSearch = customerSearch
-    if (orderSearch) params.orderSearch = orderSearch
-    if (shipmentSearch) params.shipmentSearch = shipmentSearch
-    if (shipmentFilter !== "all") params.hasShipment = shipmentFilter === "has_shipment"
-    if (providerFilter !== "all") params.shippingProvider = providerFilter
-    if (printedFilter !== "all") params.isPrinted = printedFilter === "printed"
-    if (invoiceFilter !== "all") params.hasVatInvoice = invoiceFilter === "has_invoice"
-    if (fromDate) params.fromDate = fromDate
-    if (toDate) params.toDate = toDate
-    return params
-  }, [
-    selectedStatus,
-    customerSearch,
-    orderSearch,
-    shipmentSearch,
-    shipmentFilter,
-    providerFilter,
-    printedFilter,
-    invoiceFilter,
-    fromDate,
-    toDate,
-    page,
-    limit,
-  ])
+    const { timePreset: _, page: __, limit: ___, ...params } = filters
+    return {
+      ...params,
+      page: filters.page ?? 1,
+      limit: filters.limit ?? 50,
+    }
+  }, [filters])
 
   // Build query params for statistics (same filters but no pagination/status)
   const statisticsParams: GetOrderStatisticsParams = useMemo(() => {
@@ -161,17 +171,10 @@ export default function OrdersPage() {
     return params
   }, [customerSearch, orderSearch, shipmentSearch])
 
-  const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: [ORDERS_KEY, queryParams],
-    queryFn: () => getAllOrders(queryParams),
-    ...queryClientParams,
-  })
+  const { data, isLoading, refetch, isRefetching } = useOrdersQuery(queryParams)
 
-  const { data: statisticsData, refetch: refetchStatistics } = useQuery({
-    queryKey: [ORDERS_STATISTICS_KEY, statisticsParams],
-    queryFn: () => getOrderStatistics(statisticsParams),
-    ...queryClientParams,
-  })
+  const { data: statisticsData, refetch: refetchStatistics } =
+    useOrderStatisticsQuery(statisticsParams)
 
   const handleDelete = useCallback(
     async (order: Order) => {
@@ -220,49 +223,59 @@ export default function OrdersPage() {
   )
 
   const handleChangePage = (newPage: number) => {
-    setPage(newPage)
+    updateFilters({ page: newPage })
   }
 
   const handleStatusChange = (status: string | null) => {
-    setSelectedStatus(status)
-    setPage(1) // Reset to first page when changing status
+    updateFilters({ status: status ?? undefined })
   }
 
   const handleShipmentFilterChange = (filter: "all" | "has_shipment" | "no_shipment") => {
-    setShipmentFilter(filter)
-    setPage(1) // Reset to first page when changing filter
+    const hasShipment = filter === "all" ? undefined : filter === "has_shipment"
+    updateFilters({ hasShipment })
   }
 
   const handleProviderFilterChange = (provider: ShippingProvider | "all") => {
-    setProviderFilter(provider)
-    setPage(1) // Reset to first page when changing filter
+    updateFilters({ shippingProvider: provider === "all" ? undefined : provider })
   }
 
   const handlePrintedFilterChange = (filter: "all" | "printed" | "not_printed") => {
-    setPrintedFilter(filter)
-    setPage(1) // Reset to first page when changing filter
+    const isPrinted = filter === "all" ? undefined : filter === "printed"
+    updateFilters({ isPrinted })
   }
 
   const handleInvoiceFilterChange = (filter: "all" | "has_invoice" | "no_invoice") => {
-    setInvoiceFilter(filter)
-    setPage(1) // Reset to first page when changing filter
+    const hasVatInvoice = filter === "all" ? undefined : filter === "has_invoice"
+    updateFilters({ hasVatInvoice })
   }
 
   const handleTimeRangeChange = useCallback(
     (preset: TimePreset, from: Date | null, to: Date | null) => {
-      setTimePreset(preset)
-      setFromDate(from ? formatLocalDateTime(from) : null)
-      setToDate(to ? formatLocalDateTime(to) : null)
-      setPage(1) // Reset to first page when changing date filter
+      updateFilters({
+        timePreset: preset,
+        fromDate: from ? formatLocalDateTime(from) : undefined,
+        toDate: to ? formatLocalDateTime(to) : undefined,
+      })
     },
-    [],
+    [updateFilters],
   )
 
   const handleSearchSubmit = useCallback(() => {
-    setPage(1)
     refetch()
     refetchStatistics()
   }, [refetch, refetchStatistics])
+
+  const handleCustomerSearchChange = useCallback((value: string) => {
+    updateFilters({ customerSearch: value || undefined })
+  }, [updateFilters])
+
+  const handleOrderSearchChange = useCallback((value: string) => {
+    updateFilters({ orderSearch: value || undefined })
+  }, [updateFilters])
+
+  const handleShipmentSearchChange = useCallback((value: string) => {
+    updateFilters({ shipmentSearch: value || undefined })
+  }, [updateFilters])
 
   const openShippingModal = useCallback(async (order: Order) => {
     setShippingOrderId(order.id)
@@ -531,9 +544,9 @@ export default function OrdersPage() {
             onInvoiceFilterChange={handleInvoiceFilterChange}
             providerFilter={providerFilter}
             onProviderFilterChange={handleProviderFilterChange}
-            onCustomerSearchChange={setCustomerSearch}
-            onOrderSearchChange={setOrderSearch}
-            onShipmentSearchChange={setShipmentSearch}
+            onCustomerSearchChange={handleCustomerSearchChange}
+            onOrderSearchChange={handleOrderSearchChange}
+            onShipmentSearchChange={handleShipmentSearchChange}
             onSearchSubmit={handleSearchSubmit}
           />
         </div>
@@ -547,7 +560,7 @@ export default function OrdersPage() {
           limit={data?.limit}
           loading={isLoading || isRefetching}
           onDelete={handleDelete}
-          setLimit={setLimit}
+          setLimit={(limit: number) => updateFilters({ limit })}
           onChangePage={handleChangePage}
           onShip={openShippingModal}
           onViewHistory={openHistoryModal}
@@ -787,14 +800,6 @@ const OrderTable = React.memo(function OrderTable({
               variant="primary"
               icon={<TbTruckDelivery size={16} />}
             />
-
-            {/* <SingleIconButton
-              tabIndex={-1}
-              onClick={() => onDelete(row)}
-              title="Xoá"
-              variant="danger"
-              icon={<Trash2 size={14} />}
-            /> */}
           </div>
         ),
       },

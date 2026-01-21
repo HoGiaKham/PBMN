@@ -23,6 +23,7 @@ export interface SendVatInvoice {
   customerName?: string; // Tên khách hàng
   customerPhone?: string; // Số điện thoại khách hàng
   paymentMethod: string; // Phương thức thanh toán
+  trackingNumber?: string; // Mã vận đơn
   items: {
     orderId: string, // Id đơn hàng
     id: string, // Id hàng hóa

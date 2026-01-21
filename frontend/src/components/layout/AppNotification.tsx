@@ -5,7 +5,7 @@ import { type GetNotificationsDto } from "@/features/notification/dto/get-notifi
 import { markNotificationRead } from "@/features/notification/services/notification-service"
 import type { NotificationStatus } from "@/features/notification/types"
 import type { Notification } from "@/features/notification/types/notification.type"
-import { useNotificationsQuery } from "@/hooks/queries/useNotificationsQuery"
+import { useNotificationsQuery } from "@/features/notification/queries"
 import { formatMessageTime } from "@/lib/server"
 import clsx from "clsx"
 import {

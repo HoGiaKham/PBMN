@@ -7,7 +7,7 @@ import "react-date-range/dist/styles.css"
 import "react-date-range/dist/theme/default.css"
 import { TbClock } from "react-icons/tb"
 import FilterButton from "./FilterButton"
-import type { TimePreset } from "./types"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import { startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 
 interface ConversationTimeFilterProps {

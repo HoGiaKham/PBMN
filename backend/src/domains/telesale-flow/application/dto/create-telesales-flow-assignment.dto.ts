@@ -1,3 +1,4 @@
+import { Type } from "class-transformer";
 import {
   ArrayMinSize,
   ArrayNotEmpty,
@@ -11,10 +12,10 @@ import {
   MaxLength,
   ValidateNested,
 } from "class-validator";
-import { Type } from "class-transformer";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { UserGroupType } from "src/shared/enums/user-group.enums";
 import { UserResponsibilityDto } from "./user-responsibility.dto";
+import { UserPermissionDto } from "./user-permission.dto";
 
 class FlowInitialStatusItemDto {
   @IsUUID7()
@@ -98,4 +99,16 @@ export class CreateTelesalesFlowAssignmentDto {
   @ValidateNested({ each: true })
   @Type(() => UserResponsibilityDto)
   userResponsibilities?: UserResponsibilityDto[];
+
+  /**
+   * Danh sách permissions của user trong flow
+   * Hỗ trợ các permission như canManageOrders và có thể mở rộng thêm
+   * Tách biệt hoàn toàn với userResponsibilities
+   */
+  @IsArray()
+  @IsOptional()
+  @ValidateNested({ each: true })
+  @Type(() => UserPermissionDto)
+  @ArrayUnique((o: UserPermissionDto) => o.userId)
+  userPermissions?: UserPermissionDto[];
 }
