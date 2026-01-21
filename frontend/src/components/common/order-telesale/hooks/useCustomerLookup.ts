@@ -71,12 +71,13 @@ export function useCustomerLookup({ task, order }: UseCustomerLookupOptions) {
 
         if (!isMounted) return
 
-        const customers: Array<{ id: string; name?: string; phones?: any[] }> =
-          customersResult.map((customer) => ({
+        const customers: Array<{ id: string; name?: string; phones?: any[] }> = customersResult.map(
+          (customer) => ({
             id: customer.id,
             name: customer.name,
             phones: customer.phones,
-          }))
+          }),
+        )
 
         setLookupCustomers(customers)
         setShowCustomerSelector(true)
@@ -231,4 +232,3 @@ export function useCustomerLookup({ task, order }: UseCustomerLookupOptions) {
     handleManualLookup,
   }
 }
-

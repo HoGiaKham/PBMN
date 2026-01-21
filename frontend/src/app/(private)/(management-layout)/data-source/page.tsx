@@ -15,9 +15,7 @@ import FacebookPageTab from "./components/facebook-pages/FacebookPageTab"
 type TabKey = "telesales-flow-data" | "ladi-page" | "facebook-page"
 
 export default function DataSourcePage() {
-  return (
-    <Layout />
-  )
+  return <Layout />
 }
 
 function Layout() {
@@ -51,4 +49,3 @@ function Layout() {
     </div>
   )
 }
-

@@ -38,7 +38,7 @@ export class UpdateTelesalesTaskByOrderUseCase {
     this.logger.log(`Processing update order task for orderId ${orderId}`);
 
     try {
-      return await this.dataSource.transaction(async (manager: EntityManager) => {
+      const result = await this.dataSource.transaction(async (manager: EntityManager) => {
         const orderRepo = manager.getRepository(OrderEntity);
         const shipmentRepo = manager.getRepository(OrderShipmentEntity);
         const taskRepo = manager.getRepository(TelesalesTaskEntity);
@@ -102,28 +102,42 @@ export class UpdateTelesalesTaskByOrderUseCase {
 
         // Update task
         await taskRepo.update(task.id, {
-          statusId: targetStatus.id,
           isEditable: false,
           updatedBy: userId,
+          isComplete: true,
+          isPendingInteraction: false,
           schedulerMetadata: [],
         });
 
-        // Create follow-up task (this will run outside transaction, but if it fails, transaction will rollback)
-        const newTask = await this.createFollowUpTaskUseCase.execute({
-          sourceTask: task,
-          targetStatusId: targetStatus.id,
-          initiatedBy: userId ?? undefined,
-        });
+        return { task, targetStatus };
+      });
 
+      if(!result.task || !result.targetStatus) {
         return {
-          success: true,
-          message: `Create follow up task for order ${orderId}`,
+          success: false,
+          message: `No task or target status found for order ${orderId}`,
           data: {
             orderId,
-            taskId: newTask.id,
           },
         };
+      }
+
+      // Create follow-up task (this will run outside transaction, but if it fails, transaction will rollback)
+      const newTask = await this.createFollowUpTaskUseCase.execute({
+        sourceTask: result.task,
+        targetStatusId: result.targetStatus.id,
+        initiatedBy: userId ?? undefined,
       });
+
+      return {
+        success: true,
+        message: `Create follow up task for order ${orderId}`,
+        data: {
+          orderId,
+          taskId: newTask.id,
+        },
+      };;
+
     } catch (error: any) {
       this.logger.error(
         `Failed to process telesale task update by order for orderId ${orderId}: ${error.message}`,

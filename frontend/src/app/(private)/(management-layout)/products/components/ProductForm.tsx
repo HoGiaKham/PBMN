@@ -17,16 +17,13 @@ interface ProductFormProps {
   onCancel: () => void
 }
 
-const ProductForm = memo(function ProductForm({
-  product,
-  categories,
-  onSubmit,
-}: ProductFormProps) {
-
+const ProductForm = memo(function ProductForm({ product, categories, onSubmit }: ProductFormProps) {
   const [name, setName] = useState("")
+  const [code, setCode] = useState("")
   const [quantity, setQuantity] = useState<number | null>(0)
   const [price, setPrice] = useState<number | null>(null)
   const [taxName, setTaxName] = useState("")
+  const [taxPercent, setTaxPercent] = useState<number | null>(null)
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const [isActive, setIsActive] = useState<boolean>(true)
   const [unit, setUnit] = useState("")
@@ -36,13 +33,14 @@ const ProductForm = memo(function ProductForm({
   const [height, setHeight] = useState<number | null>(null)
   const [loading, setLoading] = useState(false)
 
-
   useEffect(() => {
     if (product) {
       setName(product.name || "")
+      setCode(product.code || "")
       setQuantity(product.quantity ?? 0)
       setPrice(product.price ?? null)
       setTaxName(product.taxName || "")
+      setTaxPercent(product.taxPercent ?? 0)
       setCategoryId(product.categoryId || null)
       setIsActive(product.isActive ?? true)
       setUnit(product.unit || "")
@@ -53,13 +51,15 @@ const ProductForm = memo(function ProductForm({
     }
   }, [product])
 
-  const handleSubmit = useCallback((e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     onSubmit({
       name,
+      code: code,
       quantity: quantity ?? 0,
       price: price ?? 0,
       taxName: taxName || undefined,
+      taxPercent: taxPercent || undefined,
       categoryId: categoryId || undefined,
       isActive,
       unit: unit || undefined,
@@ -68,7 +68,7 @@ const ProductForm = memo(function ProductForm({
       width: width || undefined,
       height: height || undefined,
     } as unknown as Product)
-  }, [name, quantity, price, taxName, categoryId, isActive, unit, weight, length, width, height, onSubmit])
+  }
 
   return (
     <div className="bg-white rounded-df border border-line">
@@ -97,6 +97,15 @@ const ProductForm = memo(function ProductForm({
                     label="Tên sản phẩm"
                     value={name}
                     onChange={(value: string) => setName(value)}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <BaseTextInput
+                    label="Mã sản phẩm"
+                    value={code}
+                    onChange={(value: string) => setCode(value)}
                     required
                   />
                 </div>
@@ -134,6 +143,19 @@ const ProductForm = memo(function ProductForm({
                     placeholder="0"
                     required
                     right={<span className="text-slate-500">₫</span>}
+                  />
+                </div>
+
+                <div>
+                  <label className={BASE_LABEL_CLASS}>Thuế</label>
+                  <input
+                    type="number"
+                    value={taxPercent || 0}
+                    onChange={(e) => setTaxPercent(Number(e.target.value))}
+                    placeholder="0"
+                    className="w-full px-1.5 py-2 text-sm border border-line rounded outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                    min="0"
+                    step="0.01"
                   />
                 </div>
 
@@ -177,4 +199,3 @@ const ProductForm = memo(function ProductForm({
 })
 
 export default ProductForm
-

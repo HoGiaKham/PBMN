@@ -1,7 +1,7 @@
 "use client"
 
 import { memo, useMemo, useState, useCallback, useEffect } from "react"
-import { LuPlus as Plus, LuSearch as Search } from "react-icons/lu"
+import { LuSearch as Search } from "react-icons/lu"
 import clsx from "clsx"
 import { useWatch } from "react-hook-form"
 import PhoneInput from "@/components/common/form/PhoneInput"
@@ -73,18 +73,20 @@ export const CustomerInfoSection = memo(
     orderId,
     orderInternalNotes,
   }: CustomerInfoSectionProps) => {
-  const { currentUser } = useAuthStore()
-  // Chỉ dùng state này khi đã có orderId (để thêm note qua API)
-  const [newNoteContent, setNewNoteContent] = useState("")
-  const [isSubmittingNote, setIsSubmittingNote] = useState(false)
-  // State để quản lý danh sách notes (merge với orderInternalNotes từ prop)
-  const [localNotes, setLocalNotes] = useState<Array<{
-    content: string
-    createdAt: string
-    createdBy: string
-    fullName?: string
-    username?: string
-  }>>([])
+    const { currentUser } = useAuthStore()
+    // Chỉ dùng state này khi đã có orderId (để thêm note qua API)
+    const [newNoteContent, setNewNoteContent] = useState("")
+    const [isSubmittingNote, setIsSubmittingNote] = useState(false)
+    // State để quản lý danh sách notes (merge với orderInternalNotes từ prop)
+    const [localNotes, setLocalNotes] = useState<
+      Array<{
+        content: string
+        createdAt: string
+        createdBy: string
+        fullName?: string
+        username?: string
+      }>
+    >([])
 
     // Chỉ watch các field cần thiết cho component này - không watch toàn form
     const name = useWatch({ control, name: "name" })
@@ -110,7 +112,7 @@ export const CustomerInfoSection = memo(
       setIsSubmittingNote(true)
       try {
         await createInternalNote(orderId, newNoteContent.trim())
-        
+
         // Thêm note mới vào danh sách local ngay lập tức
         const newNote = {
           content: newNoteContent.trim(),
@@ -121,7 +123,7 @@ export const CustomerInfoSection = memo(
         }
         setLocalNotes((prev) => [...prev, newNote])
         setNewNoteContent("")
-        
+
         showToast({
           status: "success",
           title: "Thành công",
@@ -162,7 +164,7 @@ export const CustomerInfoSection = memo(
       if (opt.id === "__new__") {
         return "Tạo khách hàng mới"
       }
-      const customer = opt as typeof lookupCustomers[0]
+      const customer = opt as (typeof lookupCustomers)[0]
       const name = customer.name || "Không có tên"
       const phones =
         customer.phones && customer.phones.length > 0
@@ -307,10 +309,8 @@ export const CustomerInfoSection = memo(
 
             {/* Internal Notes */}
             <div className="space-y-2">
-              <label className="text-xs font-semibold text-slate-600">
-                Ghi chú nội bộ
-              </label>
-              
+              <label className="text-xs font-semibold text-slate-600">Ghi chú nội bộ</label>
+
               {/* Khi đã có orderId: hiển thị danh sách notes từ order */}
               {orderId && (
                 <>
@@ -323,13 +323,9 @@ export const CustomerInfoSection = memo(
                         >
                           <p className="text-slate-900 mb-1">{note.content}</p>
                           <div className="flex items-center gap-2 text-slate-500 text-[0.7rem]">
-                            <span>
-                              {note.fullName || note.username || "Người dùng"}
-                            </span>
+                            <span>{note.fullName || note.username || "Người dùng"}</span>
                             <span>•</span>
-                            <span>
-                              {format(new Date(note.createdAt), "dd/MM/yyyy HH:mm")}
-                            </span>
+                            <span>{format(new Date(note.createdAt), "dd/MM/yyyy HH:mm")}</span>
                           </div>
                         </div>
                       ))}
@@ -390,4 +386,3 @@ export const CustomerInfoSection = memo(
 )
 
 CustomerInfoSection.displayName = "CustomerInfoSection"
-

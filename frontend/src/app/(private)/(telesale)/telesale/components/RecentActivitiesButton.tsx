@@ -12,9 +12,7 @@ interface RecentActivitiesButtonProps {
   className?: string
 }
 
-export default function RecentActivitiesButton({
-  className,
-}: RecentActivitiesButtonProps) {
+export default function RecentActivitiesButton({ className }: RecentActivitiesButtonProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [logs, setLogs] = useState<TelesalesTaskLog[]>([])
   const [loading, setLoading] = useState(false)
@@ -93,7 +91,7 @@ export default function RecentActivitiesButton({
     }
     if (log.toStatus) return `Chuyển sang "${log.toStatus.label}"`
     if (log.fromStatus) return `Từ "${log.fromStatus.label}"`
-		if(log.activityType==="updated") return `Cập nhật tác nghiệp`
+    if (log.activityType === "updated") return `Cập nhật tác nghiệp`
     return log.activityType || "Thay đổi"
   }
 
@@ -127,9 +125,7 @@ export default function RecentActivitiesButton({
           >
             {/* Header */}
             <div className="px-4 py-2.5 border-b border-line bg-gradient-to-r from-blue-50 to-indigo-50">
-              <h3 className="text-xs font-semibold text-slate-700">
-                Hoạt động gần đây
-              </h3>
+              <h3 className="text-xs font-semibold text-slate-700">Hoạt động gần đây</h3>
             </div>
 
             {/* Content */}
@@ -156,19 +152,14 @@ export default function RecentActivitiesButton({
               ) : (
                 <div className="divide-y divide-line border-r border-line">
                   {logs.map((log) => (
-                    <div
-                      key={log.id}
-                      className="px-4 py-2.5 hover:bg-slate-50 transition-colors"
-                    >
+                    <div key={log.id} className="px-4 py-2.5 hover:bg-slate-50 transition-colors">
                       {/* Header: Customer info và thời gian */}
                       <div className="flex items-center justify-between gap-3 mb-1.5">
                         <div className="flex-1 min-w-0">
                           {log.task ? (
                             <div className="text-[0.75rem] font-semibold">
                               {log.task.customerName && (
-                                <span className="text-indigo-800">
-                                  {log.task.customerName}
-                                </span>
+                                <span className="text-indigo-800">{log.task.customerName}</span>
                               )}
                               {log.task.customerName && log.task.phone && (
                                 <span className="text-slate-400 mx-2">-</span>
@@ -211,9 +202,7 @@ export default function RecentActivitiesButton({
                           </p>
                         )}
                         {log.description && (
-                          <p className="text-[0.7rem] text-slate-700">
-                            {log.description}
-                          </p>
+                          <p className="text-[0.7rem] text-slate-700">{log.description}</p>
                         )}
                       </div>
                     </div>
@@ -227,4 +216,3 @@ export default function RecentActivitiesButton({
     </>
   )
 }
-

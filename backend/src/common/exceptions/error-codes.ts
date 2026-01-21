@@ -47,6 +47,9 @@ export const ErrorCodes = {
   RESOURCE_NOT_FOUND: "RESOURCE_NOT_FOUND",
   DUPLICATE_RESOURCE: "DUPLICATE_RESOURCE",
   OPERATION_FAILED: "OPERATION_FAILED",
+
+  // Accounting
+  ACCOUNTING_CONFIG_NOT_FOUND: "ACCOUNTING_CONFIG_NOT_FOUND",
 } as const;
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes];

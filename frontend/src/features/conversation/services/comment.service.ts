@@ -56,10 +56,7 @@ export async function hideComment(payload: HideCommentDto): Promise<HttpResult> 
   })
 }
 
-export async function deleteComment(
-  commentId: string,
-  channelId: string,
-): Promise<HttpResult> {
+export async function deleteComment(commentId: string, channelId: string): Promise<HttpResult> {
   return await httpRequest<{ success: boolean; message: string; data?: any }>(
     `/comments/${commentId}?channelId=${channelId}`,
     {
@@ -67,5 +64,3 @@ export async function deleteComment(
     },
   )
 }
-
-

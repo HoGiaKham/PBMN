@@ -55,6 +55,9 @@ import { OrderRepository } from "./domain/repositories/order.repository";
 import { OrderHistoryRepository } from "./domain/repositories/order-history.repository";
 import { OrderShipmentsController } from "./interface/controllers/order-shipments.controller";
 import { OrdersController } from "./interface/controllers/orders.controller";
+import { ExcelReportOrderUseCase } from "./application/use-cases/excel-report-order.usecase";
+import { AccountingModule } from "../accounting/accounting.module";
+import { UpdateOrderPaymentUseCase } from "./application/use-cases/update-order-payment.usecase";
 
 @Module({
   imports: [
@@ -74,6 +77,7 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     IntegrationConfigModule,
     AddressModule,
     ProducersModule,
+    AccountingModule,
   ],
   controllers: [OrdersController, OrderShipmentsController],
   providers: [
@@ -126,6 +130,8 @@ import { OrdersController } from "./interface/controllers/orders.controller";
     CreateOrderHistoryUseCase,
     CreateInternalNoteUseCase,
     UpdateOrderShippingUseCase,
+    ExcelReportOrderUseCase,
+    UpdateOrderPaymentUseCase,
   ],
   exports: [
     OrderRepositoryToken,

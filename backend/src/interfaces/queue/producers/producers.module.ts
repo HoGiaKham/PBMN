@@ -9,6 +9,7 @@ import { FacebookProducer } from "./facebook.producer";
 import { ReportProducer } from "./report.producer";
 import { TelesaleProducer } from "./telesale.producer";
 import { NotificationProducer } from "./notification.producer";
+import { AccountingProducer } from "./accounting.producer";
 
 @Module({
   imports: [BullModule.registerQueue(...QueueConfigs)],
@@ -30,6 +31,7 @@ import { NotificationProducer } from "./notification.producer";
     ReportProducer,
     TelesaleProducer,
     NotificationProducer,
+    AccountingProducer,
   ],
   exports: [
     FlowProducer,
@@ -39,6 +41,7 @@ import { NotificationProducer } from "./notification.producer";
     ReportProducer,
     TelesaleProducer,
     NotificationProducer,
+    AccountingProducer,
   ],
 })
 export class ProducersModule {}

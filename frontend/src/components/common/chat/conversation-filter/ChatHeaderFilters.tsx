@@ -19,7 +19,7 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
   // Context phải được truyền vào qua props vì component này render trong header
   // (nằm ngoài ConversationsProvider tree)
   // Gọi tất cả hooks trước (React hooks rules - hooks must be called unconditionally)
-  const { allTags = [], filters = {} as any, updateFilters = () => { } } = context || {}
+  const { allTags = [], filters = {} as any, updateFilters = () => {} } = context || {}
 
   // Lấy danh sách adIds hiện tại từ filters
   const currentAdIds = useMemo(() => (filters.adIds || []) as string[], [filters.adIds])
@@ -84,10 +84,7 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
   return (
     <div className="flex items-center gap-2 relative z-[999]">
       {/* Bộ lọc nhanh (gộp unread, readByMe, assignedToMe) */}
-      <ConversationQuickFilters
-        filters={filters}
-        onFilterChange={handleQuickFiltersChange}
-      />
+      <ConversationQuickFilters filters={filters} onFilterChange={handleQuickFiltersChange} />
 
       {/* Bộ lọc theo số điện thoại */}
       <ConversationPhoneFilter
@@ -96,10 +93,7 @@ function ChatHeaderFiltersContent({ context }: ChatHeaderFiltersProps) {
       />
 
       {/* Bộ lọc theo Ad ID */}
-      <ConversationAdIdFilter
-        selectedAdIds={currentAdIds}
-        onAdIdsChange={handleAdIdsChange}
-      />
+      <ConversationAdIdFilter selectedAdIds={currentAdIds} onAdIdsChange={handleAdIdsChange} />
 
       {/* Bộ lọc theo loại hội thoại */}
       <ConversationTypeFilter

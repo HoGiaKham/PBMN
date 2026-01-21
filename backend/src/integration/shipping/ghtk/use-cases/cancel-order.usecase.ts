@@ -15,7 +15,7 @@ export class CancelOrderUseCase {
     private client: GHTKClient,
     @Inject(IntegrationConfigRepositoryToken)
     private configRepository: IIntegrationConfigRepository,
-  ) {}
+  ) { }
 
   async execute(payload: CancelShipmentPayload): Promise<CancelResult> {
     // 1. Get config using configId
@@ -28,9 +28,11 @@ export class CancelOrderUseCase {
       );
     }
 
+    const config = integrationConfig.config as GHTKConfig;
+
     // 2. Extract token from config
-    const partnerCode = (integrationConfig.config as GHTKConfig).partnerCode;
-    const token = integrationConfig.config.token;
+    const partnerCode = config.partnerCode;
+    const token = config.token;
 
     if (!partnerCode || !token) {
       throw new Error("Partner code and token are required");

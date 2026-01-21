@@ -4,7 +4,11 @@ import type { AddressDistrict, AddressProvince, AddressWard } from "@/features/a
 import { getDistricts, getProvinces, getWards } from "@/features/address/services/address.service"
 import { queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
-import { ADDRESSES_PROVINCES_KEY, ADDRESSES_DISTRICTS_KEY, ADDRESSES_WARDS_KEY } from "@/lib/constants/query-key"
+import {
+  ADDRESSES_PROVINCES_KEY,
+  ADDRESSES_DISTRICTS_KEY,
+  ADDRESSES_WARDS_KEY,
+} from "@/lib/constants/query-key"
 import { useEffect } from "react"
 
 interface UseLocationDataOptions {
@@ -92,4 +96,3 @@ export function useLocationData({
     isWardsLoading,
   }
 }
-

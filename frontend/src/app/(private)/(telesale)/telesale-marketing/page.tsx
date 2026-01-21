@@ -5,7 +5,10 @@ import { useCallback, useMemo } from "react"
 import { LuLoader } from "react-icons/lu"
 import { MdAdd } from "react-icons/md"
 import RecentActivitiesButton from "../telesale/components/RecentActivitiesButton"
-import { TelesalesModalsProvider, useTelesalesModals } from "../telesale/contexts/TelesalesModalsContext"
+import {
+  TelesalesModalsProvider,
+  useTelesalesModals,
+} from "../telesale/contexts/TelesalesModalsContext"
 import { TelesalesUserSettingsProvider } from "../telesale/contexts/TelesalesUserSettingsContext"
 import ModalTaskMarketing from "./components/ModalTaskMarketing"
 import TaskCard from "./components/TaskCard"
@@ -29,11 +32,7 @@ function TelesaleMarketingPageContent() {
     isLoadingMore,
     loadMore,
   } = useTelesalesMarketingTasks()
-  const {
-    isCreateTaskModalOpen,
-    openCreateTaskModal,
-    closeCreateTaskModal,
-  } = useTelesalesModals()
+  const { isCreateTaskModalOpen, openCreateTaskModal, closeCreateTaskModal } = useTelesalesModals()
 
   const handleCreateTaskSuccess = useCallback(() => {
     refresh()
@@ -162,9 +161,7 @@ export default function TelesaleMarketingPage() {
 // Wrapper component để dùng TelesalesUserSettingsProvider với skipProducts = true
 function TelesalesUserSettingsProviderWrapper({ children }: { children: React.ReactNode }) {
   return (
-    <TelesalesUserSettingsProvider skipProducts={true}>
-      {children}
-    </TelesalesUserSettingsProvider>
+    <TelesalesUserSettingsProvider skipProducts={true}>{children}</TelesalesUserSettingsProvider>
   )
 }
 
@@ -173,4 +170,3 @@ function TelesalesModalsProviderWrapper({ children }: { children: React.ReactNod
   const { tasks } = useTelesalesMarketingTasks()
   return <TelesalesModalsProvider tasks={tasks}>{children}</TelesalesModalsProvider>
 }
-

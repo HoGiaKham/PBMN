@@ -42,14 +42,10 @@ export default function TaskCard({ task }: TaskCardProps) {
       )}
 
       <div className="grid grid-cols-[1fr_1fr_2fr_1fr_1fr_1fr] pl-2">
-
-
         {/* Customer Info */}
         <div className="flex-1 min-w-0">
           <div className="space-y-1">
-            <label className="text-[0.775rem] font-medium text-slate-500 block">
-              Khách hàng
-            </label>
+            <label className="text-[0.775rem] font-medium text-slate-500 block">Khách hàng</label>
             <div className="text-[0.775rem] font-semibold text-slate-900 truncate">
               {task.customerName || "-"}
             </div>
@@ -64,9 +60,7 @@ export default function TaskCard({ task }: TaskCardProps) {
             <label className="text-[0.775rem] font-medium text-slate-500 block">
               Số điện thoại
             </label>
-            <div className="text-[0.775rem] text-blue-800 font-semibold">
-              {task.phone || "-"}
-            </div>
+            <div className="text-[0.775rem] text-blue-800 font-semibold">{task.phone || "-"}</div>
           </div>
         </div>
 
@@ -80,7 +74,8 @@ export default function TaskCard({ task }: TaskCardProps) {
               <div className="text-[0.775rem] text-blue-800 font-semibold">{providerName}</div>
             )}
             <div className="text-[0.775rem] text-slate-600 font-semibold truncate">
-              Nhân viên quảng cáo: <span className="text-red-800 font-semibold">{task.adsUser?.fullName || "-"}</span>
+              Nhân viên quảng cáo:{" "}
+              <span className="text-red-800 font-semibold">{task.adsUser?.fullName || "-"}</span>
             </div>
           </div>
         </div>
@@ -97,10 +92,10 @@ export default function TaskCard({ task }: TaskCardProps) {
               </div>
             </div>
             <div className="space-y-1">
-              <label className="text-[0.775rem] font-medium text-slate-500 block">
-                Nhóm
-              </label>
-              <div className="text-[0.775rem] text-slate-690000 font-semibold truncate">{getGroupName()}</div>
+              <label className="text-[0.775rem] font-medium text-slate-500 block">Nhóm</label>
+              <div className="text-[0.775rem] text-slate-690000 font-semibold truncate">
+                {getGroupName()}
+              </div>
             </div>
           </div>
         </div>
@@ -111,10 +106,12 @@ export default function TaskCard({ task }: TaskCardProps) {
             <div>
               <label className="text-[0.775rem] font-medium text-slate-500 flex items-center gap-1">
                 Trạng thái:
-                <span className={clsx(
-                  "text-[0.775rem] font-semibold",
-                  task.isPendingInteraction ? "text-red-800" : "text-green-800"
-                )}>
+                <span
+                  className={clsx(
+                    "text-[0.775rem] font-semibold",
+                    task.isPendingInteraction ? "text-red-800" : "text-green-800",
+                  )}
+                >
                   {getStatusLabel()}
                 </span>
               </label>
@@ -139,4 +136,3 @@ export default function TaskCard({ task }: TaskCardProps) {
     </div>
   )
 }
-

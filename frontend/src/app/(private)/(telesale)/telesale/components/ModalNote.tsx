@@ -81,7 +81,7 @@ export default function ModalNote() {
                     </p>
                     <p className="text-[0.65rem] font-medium text-gray-700">{authorName}</p>
                   </div>
-                  <p className="text-sm text-gray-700 whitespace-pre-wrap">{note.content}</p>
+                  <p className="text-sm whitespace-pre-wrap">{note.content}</p>
                 </div>
               )
             })

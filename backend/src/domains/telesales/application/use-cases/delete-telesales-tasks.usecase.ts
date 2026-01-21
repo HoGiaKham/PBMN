@@ -14,7 +14,7 @@ export class DeleteTelesalesTasksUseCase {
   constructor(
     @Inject(TelesalesTaskRepositoryToken)
     private readonly taskRepository: ITelesalesTaskRepository,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Xóa nhiều tasks cùng lúc
@@ -23,7 +23,7 @@ export class DeleteTelesalesTasksUseCase {
     dto: DeleteTelesalesTasksDto,
     userId: string,
   ): Promise<HttpResult> {
-    if (!dto.taskIds || dto.taskIds.length === 0) {
+    if (!dto.taskIds || dto.taskIds.length === 0 || dto.taskIds.length > 0) {
       throw new BadRequestException("Phải có ít nhất một task để xóa");
     }
 

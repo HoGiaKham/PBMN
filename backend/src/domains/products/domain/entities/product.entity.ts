@@ -1,6 +1,7 @@
-import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+import { Column, Entity, Index, JoinColumn, ManyToOne, OneToMany } from "typeorm";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { ProductCategoryEntity } from "./product-category.entity";
+import { ProductAccessoryEntity } from "./product-accessory.entity";
 
 /**
  * Entity cho Product (Sản phẩm)
@@ -15,7 +16,11 @@ import { ProductCategoryEntity } from "./product-category.entity";
 // Lưu ý: Index partial với WHERE clause sẽ được tạo trong migration
 // CREATE INDEX idx_product_active_not_archived ON product (is_active) WHERE is_active = true AND is_archived = false;
 @Index("idx_product_active", ["isActive"])
+// @Index("idx_product_code_unique", ["code"], { unique: true })
 export class ProductEntity extends BaseSnowflakeEntity {
+  @Column({ name: "code", nullable: true })
+  code: string;
+
   @Column({ name: "name" })
   name: string;
 
@@ -118,4 +123,22 @@ export class ProductEntity extends BaseSnowflakeEntity {
   })
   @JoinColumn({ name: "category_id" })
   category?: ProductCategoryEntity | null;
+
+  @Column({
+    type: "decimal",
+    precision: 5,
+    scale: 2,
+    name: "tax_percent",
+    default: 0,
+  })
+  taxPercent: number;
+
+  /**
+   * Danh sách sản phẩm đi kèm (khi product này là sản phẩm chính)
+   */
+  @OneToMany(
+    () => ProductAccessoryEntity,
+    (accessory) => accessory.mainProduct,
+  )
+  accessories?: ProductAccessoryEntity[];
 }

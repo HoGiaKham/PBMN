@@ -99,23 +99,20 @@ function ColumnScheduler({
                   )}
                 >
                   {info.time && (
-                    <div className={clsx(
-                      "font-semibold whitespace-nowrap",
-                      isTimeAction && "text-slate-600",
-                      isOrderStatusAction && "text-slate-600",
-                    )}>
+                    <div
+                      className={clsx(
+                        "font-semibold whitespace-nowrap",
+                        isTimeAction && "text-slate-600",
+                        isOrderStatusAction && "text-slate-600",
+                      )}
+                    >
                       {formatDate(info.time, "HH:mm dd/MM")}
                     </div>
                   )}
                   {isOrderStatusAction && (
-                    <div className="font-semibold text-slate-600 whitespace-nowrap">
-                      Đơn hàng
-                    </div>
+                    <div className="font-semibold text-slate-600 whitespace-nowrap">Đơn hàng</div>
                   )}
-                  <MdChevronRight 
-                    size={16} 
-                    className="inline-flex text-slate-500"
-                  />
+                  <MdChevronRight size={16} className="inline-flex text-slate-500" />
                   <div className="truncate font-semibold text-slate-600">
                     {info.targetStatusLabel}
                   </div>
@@ -129,13 +126,9 @@ function ColumnScheduler({
                 className={clsx(
                   "flex items-center gap-1 text-[0.715rem] rounded px-2 py-1",
                   // Time action - màu vàng
-                  isTimeAction && [
-                    "text-slate-700 bg-yellow-50 border border-yellow-200",
-                  ],
+                  isTimeAction && ["text-slate-700 bg-yellow-50 border border-yellow-200"],
                   // Order status action - màu xanh
-                  isOrderStatusAction && [
-                    "text-slate-700 bg-blue-50 border border-blue-200",
-                  ],
+                  isOrderStatusAction && ["text-slate-700 bg-blue-50 border border-blue-200"],
                 )}
               >
                 <div className="flex-1 flex items-center gap-1 min-w-0">
@@ -151,9 +144,7 @@ function ColumnScheduler({
                     </div>
                   )}
                   {isOrderStatusAction && (
-                    <div className="font-semibold text-blue-900 whitespace-nowrap">
-                      Đơn hàng
-                    </div>
+                    <div className="font-semibold text-blue-900 whitespace-nowrap">Đơn hàng</div>
                   )}
                   <MdChevronRight
                     size={16}
@@ -226,11 +217,7 @@ function ColumnScheduler({
                             e.stopPropagation()
                             const minutes = parseInt(rescheduleDelay)
                             if (minutes && minutes > 0) {
-                              handleRescheduleScheduledAction(
-                                info.jobId,
-                                minutes * 60 * 1000,
-                                e,
-                              )
+                              handleRescheduleScheduledAction(info.jobId, minutes * 60 * 1000, e)
                             }
                           }}
                           disabled={!rescheduleDelay || isRescheduling}
@@ -291,4 +278,3 @@ function ColumnScheduler({
 }
 
 export default React.memo(ColumnScheduler)
-

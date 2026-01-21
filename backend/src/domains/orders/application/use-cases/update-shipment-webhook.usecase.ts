@@ -1,18 +1,19 @@
-import { Injectable, Inject, Logger } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource, EntityManager } from "typeorm";
+import { CreateManualVatInvoiceUseCase } from 'src/domains/accounting/application/use-cases/vat-invoices/create-manual-vat-invoice.usecase';
+import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
+import { OrderStatus, ShipmentStatus } from "src/shared/enums/order.enums";
 import { OrderShipmentRepositoryToken } from "src/shared/tokens/di.tokens";
-import { IOrderShipmentRepository } from "../../domain/repositories/order-shipment.repository.interface";
-import { CreateOrderHistoryUseCase } from "./create-order-history.usecase";
+import { DataSource, EntityManager } from "typeorm";
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
+import { IOrderShipmentRepository } from "../../domain/repositories/order-shipment.repository.interface";
 import {
 	UpdateShipmentStatusByWebhookDto,
 	UpdateShipmentStatusByWebhookResult,
 } from "../dto/update-shipment-status-by-webhook.dto";
-import { OrderStatus, ShipmentStatus } from "src/shared/enums/order.enums";
-import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
 import { mapShipmentStatusToOrderStatus } from "../utils/shipment-to-order-status-mapper.utils";
+import { CreateOrderHistoryUseCase } from "./create-order-history.usecase";
 
 @Injectable()
 export class UpdateShipmentWebhookUseCase {
@@ -25,6 +26,7 @@ export class UpdateShipmentWebhookUseCase {
 		private readonly shipmentRepo: IOrderShipmentRepository,
 		private readonly createOrderHistory: CreateOrderHistoryUseCase,
 		private readonly telesaleProducer: TelesaleProducer,
+		private readonly createManualVatInvoices: CreateManualVatInvoiceUseCase,
 	) { }
 
 	async execute(
@@ -228,6 +230,7 @@ export class UpdateShipmentWebhookUseCase {
 		) {
 			try {
 				await this.telesaleProducer.enqueueUpdateTaskByOrder({ orderId: result.orderId });
+				await this.createManualVatInvoices.execute({ orderIds: [result.orderId] }, null);
 			} catch (err: any) {
 				this.logger.warn(
 					`Failed to enqueue telesale update by order for ${result.orderId}: ${err.message}`,

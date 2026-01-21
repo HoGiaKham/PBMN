@@ -95,6 +95,7 @@ export class DetermineCustomerUseCase {
         queryBuilder.limit(1);
 
         const order = await queryBuilder.getOne();
+
         if (order?.customer) {
           customer = order.customer;
           hasDeliveredOrder = true;

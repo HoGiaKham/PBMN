@@ -17,4 +17,3 @@ export {
   approveLadiPage,
   requestApprovalLadiPage,
 } from "./services/ladi-page.service"
-

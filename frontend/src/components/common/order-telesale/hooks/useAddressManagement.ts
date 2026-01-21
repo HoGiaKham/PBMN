@@ -17,18 +17,12 @@ export function useAddressManagement({ enabled = true }: UseAddressManagementOpt
   const districtId = useWatch({ control, name: "districtId" })
 
   // Fetch data – purely data concern
-  const {
-    provinces,
-    districts,
-    wards,
-    isProvincesLoading,
-    isDistrictsLoading,
-    isWardsLoading,
-  } = useLocationData({
-    enabled,
-    provinceId,
-    districtId,
-  })
+  const { provinces, districts, wards, isProvincesLoading, isDistrictsLoading, isWardsLoading } =
+    useLocationData({
+      enabled,
+      provinceId,
+      districtId,
+    })
 
   // ✅ Cascade logic tập trung 1 nơi
   const handleProvinceChange = useCallback(

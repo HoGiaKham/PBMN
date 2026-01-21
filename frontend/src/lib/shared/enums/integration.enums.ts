@@ -69,12 +69,19 @@ export function getProviderName(provider: IntegrationProvider): string {
 /**
  * Helper để lấy ShippingProvider từ IntegrationProvider
  */
-export function getShippingProvider(integrationProvider: IntegrationProvider | null): ShippingProvider {
+export function getShippingProvider(
+  integrationProvider: IntegrationProvider | null,
+): ShippingProvider {
   switch (integrationProvider) {
-    case IntegrationProvider.GHN: return ShippingProvider.GHN
-    case IntegrationProvider.GHTK: return ShippingProvider.GHTK
-    case IntegrationProvider.VIETTEL_POST: return ShippingProvider.VIETTEL_POST
-    case IntegrationProvider.SPX: return ShippingProvider.SPX
-    default: return ShippingProvider.INTERNAL
+    case IntegrationProvider.GHN:
+      return ShippingProvider.GHN
+    case IntegrationProvider.GHTK:
+      return ShippingProvider.GHTK
+    case IntegrationProvider.VIETTEL_POST:
+      return ShippingProvider.VIETTEL_POST
+    case IntegrationProvider.SPX:
+      return ShippingProvider.SPX
+    default:
+      return ShippingProvider.INTERNAL
   }
 }

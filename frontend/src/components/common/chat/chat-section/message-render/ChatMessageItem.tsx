@@ -119,18 +119,17 @@ const ChatMessageItem = memo(
         >
           {/* Inbound: Header với avatar, tên và time */}
           {message.direction === "inbound" && isFirstInGroup && (
-            <div className={clsx(
-              "flex items-center gap-2 mb-1",
-              variant === "modal" ? "mt-2" : "mt-4"
-            )}>
+            <div
+              className={clsx(
+                "flex items-center gap-2 mb-1",
+                variant === "modal" ? "mt-2" : "mt-4",
+              )}
+            >
               <ChatFacebookProfilePicture
                 src={profilePictureUrl}
                 alt={message.senderName || "User"}
                 size={variant === "modal" ? 20 : 24}
-                className={clsx(
-                  "shrink-0",
-                  variant === "modal" ? "w-5 h-5" : "w-6 h-6"
-                )}
+                className={clsx("shrink-0", variant === "modal" ? "w-5 h-5" : "w-6 h-6")}
                 fallbackText={message.senderName}
               />
               <div className="text-[0.725rem] text-slate-700 font-semibold leading-none">
@@ -229,7 +228,7 @@ const ChatMessageItem = memo(
                         className="p-1 hover:text-blue-600 text-slate-500 transition-all"
                         title="Trả lời tin nhắn"
                       >
-                        <FaReply  className="w-3.5 h-3.5" />
+                        <FaReply className="w-3.5 h-3.5" />
                       </button>
                     )}
                     <div className="text-[0.7rem] font-semibold text-slate-500 whitespace-nowrap">

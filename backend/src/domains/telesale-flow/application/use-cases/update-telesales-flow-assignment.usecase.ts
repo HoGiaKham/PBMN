@@ -34,15 +34,9 @@ export class UpdateTelesalesFlowAssignmentUseCase {
   ): Promise<TelesalesFlowAssignmentDetailDto> {
     return this.dataSource.transaction(async (manager) => {
       const flowRepo = manager.getRepository(TelesalesFlowAssignmentEntity);
-      const flowChannelRepo = manager.getRepository(
-        TelesalesFlowAssignmentChannelEntity,
-      );
-      const flowGroupRepo = manager.getRepository(
-        TelesalesFlowAssignmentGroupEntity,
-      );
-      const flowProductRepo = manager.getRepository(
-        TelesalesFlowAssignmentProductEntity,
-      );
+      const flowChannelRepo = manager.getRepository(TelesalesFlowAssignmentChannelEntity);
+      const flowGroupRepo = manager.getRepository(TelesalesFlowAssignmentGroupEntity);
+      const flowProductRepo = manager.getRepository(TelesalesFlowAssignmentProductEntity);
       const productRepo = manager.getRepository(ProductEntity);
       const groupMemberRepo = manager.getRepository(UserGroupMemberEntity);
       const groupRepo = manager.getRepository(UserGroupEntity);
@@ -230,7 +224,7 @@ export class UpdateTelesalesFlowAssignmentUseCase {
 
         if (existingRecord) {
           // Cập nhật record hiện có
-          existingRecord.isEnabled = true;
+          // existingRecord.isEnabled = true; nếu update enable lại thành true thì sẽ gây conflict với các user đã bị lead group matrix tắt
           if (resp !== undefined) {
             existingRecord.canReceiveTasks =
               resp.canReceiveTasks ?? existingRecord.canReceiveTasks;

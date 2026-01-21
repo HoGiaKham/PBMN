@@ -138,6 +138,7 @@ export interface ChannelLookupResponse {
   ownerUsername?: string
   isAvailable: boolean
 }
+<<<<<<< HEAD
 
 export interface ManagedChannelDto {
   id: string;
@@ -157,3 +158,5 @@ export interface ChannelConnectedUser {
   roles: string[]
   isOwner: boolean
 }
+=======
+>>>>>>> origin/dev

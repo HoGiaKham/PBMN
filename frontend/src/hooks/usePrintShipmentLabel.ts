@@ -6,10 +6,7 @@ import {
   type PrintLabelResult,
   type PrintShipmentLabelDto,
 } from "@/features/orders"
-import {
-  ShippingProvider,
-  ShippingProviderNameMap,
-} from "@/lib/shared/enums/order.enums"
+import { ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums/order.enums"
 import { showToast } from "@/components/common/ToastMessage"
 
 /**
@@ -280,7 +277,7 @@ export function usePrintShipmentLabel() {
           // Tạo link thông thường (GHTK đã được merge tại backend nếu có nhiều orders)
           let trackingCode: string | undefined
           let orderCodes: string[] = []
-          
+
           if (result.raw?.orderCode) {
             trackingCode = result.raw.orderCode
             orderCodes = [result.raw.orderCode]
@@ -301,13 +298,14 @@ export function usePrintShipmentLabel() {
           // Format title: "Provider - số lượng code - hh:mm:ss" (viết tắt provider)
           const codeCount = orderCodes.length
           // Viết tắt provider: GHTK, GHN, ViettelPost
-          const providerShort = provider === ShippingProvider.GHTK 
-            ? "GHTK" 
-            : provider === ShippingProvider.GHN 
-            ? "GHN" 
-            : provider === ShippingProvider.VIETTEL_POST
-            ? "ViettelPost"
-            : provider
+          const providerShort =
+            provider === ShippingProvider.GHTK
+              ? "GHTK"
+              : provider === ShippingProvider.GHN
+                ? "GHN"
+                : provider === ShippingProvider.VIETTEL_POST
+                  ? "ViettelPost"
+                  : provider
           const title = `${providerShort} - ${codeCount} - ${timeStr}`
 
           const linkInfo: LabelLinkInfo = {

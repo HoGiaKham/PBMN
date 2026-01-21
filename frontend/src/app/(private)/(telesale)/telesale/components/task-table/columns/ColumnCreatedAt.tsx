@@ -16,4 +16,3 @@ function ColumnCreatedAt({ createdAt }: ColumnCreatedAtProps) {
 }
 
 export default React.memo(ColumnCreatedAt)
-

@@ -13,6 +13,7 @@ export const QUEUES = {
   WORKFLOW: "workflow",
   TELESALE: "telesale",
   NOTIFICATION: "notification",
+  ACCOUNTING: "accounting",
 } as const;
 
 // Jobs trong queue
@@ -42,6 +43,8 @@ export const JOBS = {
   TELESALE_TASK_UPDATE_BY_ORDER: "telesale_task_update_by_order", // Job update task telesale khi có order được tạo/cập nhật
   TELESALE_TASK_CONVERSION_ORDER: "telesale_task_conversion_order", // Job xử lý conversion order khi order được confirm
   NOTIFICATION_BY_PERMISSION: "notification_by_permission", // Job gửi thông báo đến users có permission cụ thể
+  // Accounting jobs
+  ACCOUNTING_VAT_INVOICE_LOG: "accounting_vat_invoice_log", // Job ghi log hóa đơn VAT
 } as const;
 // Jobs trong queue
 

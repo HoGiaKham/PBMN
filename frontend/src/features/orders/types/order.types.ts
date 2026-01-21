@@ -203,6 +203,7 @@ export interface Order extends IdentifiableEntity, TimestampedEntity {
   deliveredAt?: string
   cancelledAt?: string
   statusUpdatedAt?: string
+  vatInvoicedAt?: Date | null
   isEditable?: boolean // Có thể chỉnh sửa đơn hàng tiếp không
   createdBy?: string | null
   creator?: {

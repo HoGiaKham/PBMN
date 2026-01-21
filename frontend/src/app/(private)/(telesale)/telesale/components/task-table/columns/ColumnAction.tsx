@@ -24,9 +24,7 @@ function ColumnAction({
   if (disabled) {
     return (
       <td className="px-2 py-2 border-b border-line align-top">
-        <div className="text-[0.775rem] text-slate-600 px-2 py-1">
-          {actionPlaceholder}
-        </div>
+        <div className="text-[0.775rem] text-slate-600 px-2 py-1">{actionPlaceholder}</div>
       </td>
     )
   }
@@ -54,4 +52,3 @@ function ColumnAction({
 }
 
 export default React.memo(ColumnAction)
-

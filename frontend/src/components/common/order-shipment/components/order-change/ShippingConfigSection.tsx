@@ -1,7 +1,11 @@
 "use client"
 
 import { formatCurrency } from "@/lib/server"
-import { IntegrationProvider, getProviderName, getShippingProvider } from "@/lib/shared/enums/integration.enums"
+import {
+  IntegrationProvider,
+  getProviderName,
+  getShippingProvider,
+} from "@/lib/shared/enums/integration.enums"
 import { ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums/order.enums"
 import clsx from "clsx"
 import { memo, useEffect, useMemo, useRef } from "react"
@@ -79,9 +83,7 @@ const ShippingConfigSection = memo(() => {
         <div>
           {showSelectedConfig && (isInternalSelected || selectedConfig) ? (
             <SelectedShippingProviderDisplay
-              shippingProvider={
-                shippingProviderFormValue || shippingProviderFromOrder || undefined
-              }
+              shippingProvider={shippingProviderFormValue || shippingProviderFromOrder || undefined}
               selectedConfig={selectedConfig}
             />
           ) : loadingConfigs ? (
@@ -153,7 +155,9 @@ const ShippingConfigSection = memo(() => {
                     <span
                       className={clsx(
                         "text-[0.8rem] font-semibold leading-tight",
-                        configId === config.id && !isInternalSelected ? "text-primary" : "text-slate-700",
+                        configId === config.id && !isInternalSelected
+                          ? "text-primary"
+                          : "text-slate-700",
                       )}
                     >
                       {config.name || `Config ${config.id.slice(0, 8)}`}
@@ -166,7 +170,9 @@ const ShippingConfigSection = memo(() => {
               ))}
             </div>
           )}
-          {errors.configId && <p className="mt-2 text-xs text-red-600">{errors.configId.message}</p>}
+          {errors.configId && (
+            <p className="mt-2 text-xs text-red-600">{errors.configId.message}</p>
+          )}
         </div>
 
         {/* COD Amount Fields - Chung cho tất cả providers */}
@@ -182,9 +188,7 @@ const ShippingConfigSection = memo(() => {
               className="input-normal"
               min="0"
             />
-            {errors.codAmount && (
-              <p className="text-xs text-red-600">{errors.codAmount.message}</p>
-            )}
+            {errors.codAmount && <p className="text-xs text-red-600">{errors.codAmount.message}</p>}
           </div>
 
           {/* COD Failed Amount */}
@@ -205,9 +209,15 @@ const ShippingConfigSection = memo(() => {
         </div>
 
         {/* Provider-specific Configuration - chỉ hiển thị khi không phải INTERNAL */}
-        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHN && <GHNConfigSection />}
-        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHTK && <GHTKConfigSection />}
-        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.VIETTEL_POST && <VTPConfigSection />}
+        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHN && (
+          <GHNConfigSection />
+        )}
+        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.GHTK && (
+          <GHTKConfigSection />
+        )}
+        {!isInternalSelected && selectedConfig?.provider === IntegrationProvider.VIETTEL_POST && (
+          <VTPConfigSection />
+        )}
 
         {/* Fee Result */}
         {feeResult && (

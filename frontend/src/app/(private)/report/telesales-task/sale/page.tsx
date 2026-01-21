@@ -144,7 +144,10 @@ export default function TelesalesTaskSalePage() {
                 {group.flows && group.flows.length > 0 ? (
                   <div className="space-y-4">
                     {group.flows.map((flow) => (
-                      <div key={flow.flowId || "no-flow"} className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+                      <div
+                        key={flow.flowId || "no-flow"}
+                        className="rounded-lg border border-gray-200 bg-gray-50 p-4"
+                      >
                         <div className="mb-3 flex items-center justify-between">
                           <h3 className="font-medium text-gray-800">{flow.flowName}</h3>
                           <span className="text-sm text-gray-600">

@@ -6,7 +6,7 @@ import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-vari
 import clsx from "clsx"
 import { FaSquarePhone } from "react-icons/fa6"
 import { IoMdMail } from "react-icons/io"
-import { LuMessageCircle as MessageCircle } from "react-icons/lu" 
+import { LuMessageCircle as MessageCircle } from "react-icons/lu"
 import { RiExpandLeftLine } from "react-icons/ri"
 import { MarkConversationAsUnreadButton } from "../conversation-actions/MarkConversationAsUnreadButton"
 import { ToggleBlockUserButton } from "../conversation-actions/ToggleBlockUserButton"
@@ -51,11 +51,8 @@ function SeenByTooltipComponent({
       onMouseLeave={() => setIsOpen(false)}
     >
       <div className="text-[0.75rem] font-medium text-slate-500 leading-none cursor-help hover:text-slate-700 transition-colors">
-        {seenBy[seenBy.length - 1].fullName} xem lúc{" "}
-        {formatDate(seenBy[seenBy.length - 1].seenAt)}
-        {seenBy.length > 1 && (
-          <span className="ml-1 text-slate-400">(+{seenBy.length - 1})</span>
-        )}
+        {seenBy[seenBy.length - 1].fullName} xem lúc {formatDate(seenBy[seenBy.length - 1].seenAt)}
+        {seenBy.length > 1 && <span className="ml-1 text-slate-400">(+{seenBy.length - 1})</span>}
       </div>
 
       {/* Tooltip hiển thị danh sách người xem */}
@@ -63,7 +60,7 @@ function SeenByTooltipComponent({
         <div className="absolute top-full left-0 mt-1 z-50 pointer-events-auto">
           {/* Bridge element để dễ hover vào tooltip */}
           <div className="h-2 w-full absolute -top-2 left-0" />
-          
+
           <div className="bg-slate-800 text-white text-xs rounded-lg shadow-lg py-2 px-3 pr-0 min-w-[220px] max-w-[300px]">
             <div className="font-semibold mb-2 pb-1 border-b border-slate-600">
               Người đã xem ({seenBy.length})
@@ -73,14 +70,9 @@ function SeenByTooltipComponent({
                 .slice()
                 .reverse()
                 .map((user, index) => (
-                  <div
-                    key={`${user.userId}-${index}`}
-                    className="flex flex-col gap-0.5 py-1"
-                  >
+                  <div key={`${user.userId}-${index}`} className="flex flex-col gap-0.5 py-1">
                     <div className="font-medium">{user.fullName}</div>
-                    <div className="text-slate-300 text-[0.7rem]">
-                      {formatDate(user.seenAt)}
-                    </div>
+                    <div className="text-slate-300 text-[0.7rem]">{formatDate(user.seenAt)}</div>
                   </div>
                 ))}
             </div>
@@ -155,10 +147,7 @@ export default function ChatMessageHeader({
               </div>
             )}
             {conversation?.seenBy && conversation.seenBy.length > 0 && (
-              <SeenByTooltipComponent
-                seenBy={conversation.seenBy}
-                formatDate={formatDate}
-              />
+              <SeenByTooltipComponent seenBy={conversation.seenBy} formatDate={formatDate} />
             )}
           </div>
         </div>

@@ -17,7 +17,7 @@ export function normalizeVietnameseText(text: string): string {
  */
 export function slugify(text: string): string {
   if (!text) return ""
-  
+
   return normalizeVietnameseText(text)
     .replace(/[^a-z0-9\s-]/g, "") // Remove special chars
     .trim()
@@ -25,4 +25,3 @@ export function slugify(text: string): string {
     .replace(/-+/g, "-") // Remove duplicate -
     .replace(/^-+|-+$/g, "") // Remove leading/trailing dashes
 }
-

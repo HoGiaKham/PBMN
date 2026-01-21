@@ -12,7 +12,7 @@ import {
   OrderStatus,
   OrderType,
   ShippingMethod,
-  ShippingProvider
+  ShippingProvider,
 } from "@/lib/shared/enums/order.enums"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -47,9 +47,13 @@ export function useTelesaleOrderForm({
 }: UseTelesaleOrderFormOptions) {
   const { updateTask, integrationConfigs, isLoadingIntegrationConfigs } = useTelesalesTasks()
   const { currentUser } = useAuthStore()
-  const [providerMappings, setProviderMappings] = useState<Record<string, ProviderMappingResult>>({})
+  const [providerMappings, setProviderMappings] = useState<Record<string, ProviderMappingResult>>(
+    {},
+  )
   const [isCheckingMappings, setIsCheckingMappings] = useState(false)
   const [isOrderConfirmed, setIsOrderConfirmed] = useState(false)
+  const submittingRef = useRef(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const isEditable = readOnly ? false : canEditOrder(order)
   const isEditMode = !!order
@@ -90,8 +94,7 @@ export function useTelesaleOrderForm({
     onError: () => { },
   })
 
-  const { form, setValue, } = orderForm
-  const { getValues } = form
+  const { form, setValue, getValues, errors } = orderForm
 
   // Chỉ watch các field cần cho logic (address mapping, submit) - không watch toàn form
   const provinceId = useWatch({ control: form.control, name: "provinceId" })
@@ -279,14 +282,19 @@ export function useTelesaleOrderForm({
       return
     }
 
+    if (submittingRef.current) return
+    submittingRef.current = true
+    setIsSubmitting(true)
+
     try {
       // Đọc toàn bộ form values bằng getValues - chỉ chạy khi submit, không trigger re-render
       const formValues = getValues()
       const shipmentPick = order?.currentShipment?.pick
 
       // Convert internalNotesText thành internalNotes array khi create (chỉ khi chưa có order)
-      const internalNotes = !isEditMode && formValues.internalNotesText?.trim()
-        ? [
+      const internalNotes =
+        !isEditMode && formValues.internalNotesText?.trim()
+          ? [
             {
               content: formValues.internalNotesText.trim(),
               createdAt: new Date().toISOString(),
@@ -295,7 +303,7 @@ export function useTelesaleOrderForm({
               username: currentUser?.username || undefined,
             },
           ]
-        : undefined
+          : undefined
 
       const formData = {
         name: formValues.name.trim(),
@@ -489,6 +497,9 @@ export function useTelesaleOrderForm({
         title: "Không thể lưu đơn hàng",
         content: error.message || "Vui lòng thử lại sau",
       })
+    } finally {
+      submittingRef.current = false
+      setIsSubmitting(false)
     }
   }, [
     getValues,
@@ -517,12 +528,7 @@ export function useTelesaleOrderForm({
   )
 
   // Sử dụng các field đã watch để check address - chỉ re-render khi address thay đổi
-  const hasAddressSelected = !!(
-    provinceId &&
-    districtId &&
-    wardId &&
-    addressLine?.trim()
-  )
+  const hasAddressSelected = !!(provinceId && districtId && wardId && addressLine?.trim())
   const isFormDisabled = isOrderConfirmed || !isEditable
   const isShippingConfigDisabled = isFormDisabled || !hasAddressSelected
 
@@ -534,9 +540,9 @@ export function useTelesaleOrderForm({
   return {
     // Form
     form: orderForm.form,
-    errors: orderForm.errors,
-    isSubmitting: orderForm.isSubmitting,
-    isEditMode: orderForm.isEditMode,
+    errors,
+    isSubmitting: isSubmitting,
+    isEditMode: isEditMode,
 
     // Calculations
     totalAmount,
@@ -566,4 +572,3 @@ export function useTelesaleOrderForm({
     onCancel,
   }
 }
-

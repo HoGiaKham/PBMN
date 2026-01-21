@@ -172,7 +172,9 @@ export function useConversations({
   }))
   const [selectedId, setSelectedIdState] = useState<string | undefined>(undefined)
   // Lưu selectedConversation riêng để không bị clear khi search/filter
-  const [selectedConversationState, setSelectedConversationState] = useState<FacebookConversation | undefined>(undefined)
+  const [selectedConversationState, setSelectedConversationState] = useState<
+    FacebookConversation | undefined
+  >(undefined)
   const [isLoading, setIsLoading] = useState(false)
   const prevSelectedIdRef = useRef<string | undefined>(undefined)
 
@@ -306,10 +308,10 @@ export function useConversations({
             unreadCount: 0,
             ...(metadata || {}),
           }
-          
+
           // Lưu conversation vào selectedConversationState để không bị mất khi search/filter
           setSelectedConversationState(updatedConversation)
-          
+
           setConversationsState((prev) =>
             prev.map((c) => {
               if (c.id === id) {
@@ -334,9 +336,7 @@ export function useConversations({
           // Nhưng vẫn có selectedId → giữ nguyên selectedConversationState hiện tại
           // Hoặc nếu có metadata thì update selectedConversationState
           if (metadata) {
-            setSelectedConversationState((prev) => 
-              prev ? { ...prev, ...metadata } : undefined
-            )
+            setSelectedConversationState((prev) => (prev ? { ...prev, ...metadata } : undefined))
           }
         }
       } else {
@@ -377,13 +377,10 @@ export function useConversations({
     [conversationsState],
   )
 
-  const updateFilters = useCallback(
-    (newFilters: Partial<ConversationFilters>) => {
-      setFilters((prev) => ({ ...prev, ...newFilters }))
-      // Giữ nguyên selectedId khi filter/search - không clear
-    },
-    [],
-  )
+  const updateFilters = useCallback((newFilters: Partial<ConversationFilters>) => {
+    setFilters((prev) => ({ ...prev, ...newFilters }))
+    // Giữ nguyên selectedId khi filter/search - không clear
+  }, [])
 
   const clearFilters = useCallback(() => {
     setFilters({ tagIds: [], search: "" })
@@ -447,10 +444,14 @@ export function useConversations({
             // Conversation đã tồn tại
             // Nếu là conversation đang select → chỉ update field, KHÔNG sort, KHÔNG move
             if (isSelected) {
-              const updatedConv = { ...prev.find((c) => c.id === updated.id)!, ...updated, tags: updated.tags || prev.find((c) => c.id === updated.id)?.tags }
+              const updatedConv = {
+                ...prev.find((c) => c.id === updated.id)!,
+                ...updated,
+                tags: updated.tags || prev.find((c) => c.id === updated.id)?.tags,
+              }
               // Update selectedConversationState để giữ nguyên khi search/filter
               setSelectedConversationState(updatedConv)
-              
+
               return prev.map((c) => {
                 if (c.id === updated.id) {
                   return updatedConv
@@ -671,7 +672,7 @@ export function useConversations({
   // Sync selectedConversationState với conversations khi conversation được update
   useEffect(() => {
     if (!selectedId) return
-    
+
     // Nếu selectedConversationState không khớp với selectedId, tìm trong conversations
     if (!selectedConversationState || selectedConversationState.id !== selectedId) {
       const found = conversations.find((c) => c.id === selectedId)
@@ -691,12 +692,12 @@ export function useConversations({
   // Nếu không có thì tìm trong conversations
   const selectedConversation = useMemo(() => {
     if (!selectedId) return undefined
-    
+
     // Ưu tiên selectedConversationState trước (giữ nguyên khi search/filter)
     if (selectedConversationState && selectedConversationState.id === selectedId) {
       return selectedConversationState
     }
-    
+
     // Nếu không có trong state, tìm trong conversations
     return conversations.find((c) => c.id === selectedId) || selectedConversationState
   }, [selectedId, selectedConversationState, conversations])
@@ -849,16 +850,32 @@ function doesConversationMatchFilters(
   if (filters.fromDate) {
     const lastMsgDate = new Date(conv.lastMessageAt || conv.createdAt || 0)
     // Normalize về start of day (00:00:00) để chỉ so sánh ngày tháng năm
-    const lastMsgDateOnly = new Date(lastMsgDate.getFullYear(), lastMsgDate.getMonth(), lastMsgDate.getDate())
-    const fromDateOnly = new Date(filters.fromDate.getFullYear(), filters.fromDate.getMonth(), filters.fromDate.getDate())
+    const lastMsgDateOnly = new Date(
+      lastMsgDate.getFullYear(),
+      lastMsgDate.getMonth(),
+      lastMsgDate.getDate(),
+    )
+    const fromDateOnly = new Date(
+      filters.fromDate.getFullYear(),
+      filters.fromDate.getMonth(),
+      filters.fromDate.getDate(),
+    )
     if (lastMsgDateOnly.getTime() < fromDateOnly.getTime()) return false
   }
 
   if (filters.toDate) {
     const lastMsgDate = new Date(conv.lastMessageAt || conv.createdAt || 0)
     // Normalize về start of day (00:00:00) để chỉ so sánh ngày tháng năm
-    const lastMsgDateOnly = new Date(lastMsgDate.getFullYear(), lastMsgDate.getMonth(), lastMsgDate.getDate())
-    const toDateOnly = new Date(filters.toDate.getFullYear(), filters.toDate.getMonth(), filters.toDate.getDate())
+    const lastMsgDateOnly = new Date(
+      lastMsgDate.getFullYear(),
+      lastMsgDate.getMonth(),
+      lastMsgDate.getDate(),
+    )
+    const toDateOnly = new Date(
+      filters.toDate.getFullYear(),
+      filters.toDate.getMonth(),
+      filters.toDate.getDate(),
+    )
     if (lastMsgDateOnly.getTime() > toDateOnly.getTime()) return false
   }
 

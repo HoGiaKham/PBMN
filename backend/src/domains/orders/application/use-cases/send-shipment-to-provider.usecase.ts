@@ -1,19 +1,20 @@
-import { Injectable, Inject } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource } from "typeorm";
 import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
+import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
+import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
+import { ShippingConfigData } from "src/domains/integration-config/domain/types/integration-config.types";
+import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import {
   OrderStatus,
+  ShipmentHistorySource,
   ShipmentStatus,
   ShippingProvider,
-  ShipmentHistorySource,
 } from "src/shared/enums/order.enums";
-import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
+import { DataSource } from "typeorm";
 import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment-history.entity";
+import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
-import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
-import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
-import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
 import {
   ShipmentHistoryAction,
   ShipmentHistoryLogMessage,
@@ -39,8 +40,10 @@ export class SendShipmentToProviderUseCase {
   private mapShipmentToPayload(
     shipment: OrderShipmentEntity,
     order: OrderEntity,
-    config: IntegrationConfigEntity | null,
+    integration: IntegrationConfigEntity,
   ): CreateShipmentPayload {
+    const config = integration?.config as ShippingConfigData;
+
     return {
       orderId: order.id,
       orderNumber: String(order.orderNumber || order.id),
@@ -87,9 +90,9 @@ export class SendShipmentToProviderUseCase {
       note: shipment.notes || "",
       providerMetadata: {
         shopId: shipment.metadata?.shopId,
-        token: config?.config?.token,
+        token: config?.token,
       },
-      configId: shipment.metadata?.configId || config?.id || "",
+      configId: integration.id,
     };
   }
 
@@ -133,9 +136,10 @@ export class SendShipmentToProviderUseCase {
           );
         }
         config = await configRepo.findOne({ where: { id: configId } });
-        if (!config) {
-          throw new Error(`Integration config with id ${configId} not found`);
-        }
+      }
+
+      if (!config) {
+        throw new Error(`Integration config with id ${shipment.metadata?.configId} not found`);
       }
 
       // 5. Send to provider (skip cho INTERNAL)

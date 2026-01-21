@@ -140,34 +140,30 @@ function HeaderSearchContent({
     })
   }, [filters, getTodayRange])
 
-  const handleLocalFilterChange = useCallback(
-    (key: keyof AdvancedSearchFilters, value: any) => {
-      setLocalFilters((prev) => {
-        const newFilters = { ...prev, [key]: value || undefined }
+  const handleLocalFilterChange = useCallback((key: keyof AdvancedSearchFilters, value: any) => {
+    setLocalFilters((prev) => {
+      const newFilters = { ...prev, [key]: value || undefined }
 
-        // Clear groupId khi flowId thay đổi
-        if (key === "flowId" && value !== prev.flowId) {
-          newFilters.groupId = undefined
-        }
+      // Clear groupId khi flowId thay đổi
+      if (key === "flowId" && value !== prev.flowId) {
+        newFilters.groupId = undefined
+      }
 
-        // Clear assignedUserId khi groupId thay đổi
-        if (key === "groupId" && value && prev.assignedUserId) {
-          newFilters.assignedUserId = undefined
-        }
+      // Clear assignedUserId khi groupId thay đổi
+      if (key === "groupId" && value && prev.assignedUserId) {
+        newFilters.assignedUserId = undefined
+      }
 
-        return newFilters
-      })
-    },
-    [],
-  )
+      return newFilters
+    })
+  }, [])
 
   // Sync localFilters changes to parent filters using useEffect to avoid setState during render
   useEffect(() => {
     // Convert dropdown values to boolean before syncing
     const filtersToSync: AdvancedSearchFilters = {
       ...localFilters,
-      hasOrder:
-        hasOrderValue === 1 ? true : hasOrderValue === 2 ? false : undefined,
+      hasOrder: hasOrderValue === 1 ? true : hasOrderValue === 2 ? false : undefined,
       isPendingInteraction:
         isPendingInteractionValue === 1
           ? true
@@ -206,19 +202,19 @@ function HeaderSearchContent({
 
   const hasActiveFilters = Boolean(
     localFilters.phone ||
-    localFilters.customerName ||
-    (localFilters.statusIds && localFilters.statusIds.length > 0) ||
-    localFilters.assignedUserId ||
-    localFilters.adsUserId ||
-    localFilters.sourceType ||
-    localFilters.flowId ||
-    localFilters.groupId ||
-    localFilters.hasOrder !== undefined ||
-    localFilters.isPendingInteraction !== undefined ||
-    localFilters.isUnassigned ||
-    localFilters.isUnassignedAdsUser ||
-    localSearchText ||
-    (localFilters.timePreset && localFilters.timePreset !== "today"),
+      localFilters.customerName ||
+      (localFilters.statusIds && localFilters.statusIds.length > 0) ||
+      localFilters.assignedUserId ||
+      localFilters.adsUserId ||
+      localFilters.sourceType ||
+      localFilters.flowId ||
+      localFilters.groupId ||
+      localFilters.hasOrder !== undefined ||
+      localFilters.isPendingInteraction !== undefined ||
+      localFilters.isUnassigned ||
+      localFilters.isUnassignedAdsUser ||
+      localSearchText ||
+      (localFilters.timePreset && localFilters.timePreset !== "today"),
   )
 
   // Lấy tất cả users từ tất cả flows trong userSettings
@@ -335,7 +331,6 @@ function HeaderSearchContent({
     if (!localFilters.assignedUserId) return null
     return filteredUserOptions.find((u) => u.userId === localFilters.assignedUserId) || null
   }, [filteredUserOptions, localFilters.assignedUserId])
- 
 
   // Handle click outside to close dropdown
   useEffect(() => {
@@ -547,7 +542,7 @@ function HeaderSearchContent({
                           }
                           getLabel={getFlowLabel}
                           getValue={getFlowValue}
-                          placeholder="Chọn flow"
+                          placeholder="Chọn nguồn"
                           allowClear
                           buttonClassName="h-9 !py-0 !text-sm"
                         />
@@ -628,7 +623,9 @@ function HeaderSearchContent({
                           { label: "Không có đơn hàng", value: 2 },
                         ]}
                         value={hasOrderValue}
-                        onChange={(option) => setHasOrderValue(option ? (option.value as 1 | 2) : null)}
+                        onChange={(option) =>
+                          setHasOrderValue(option ? (option.value as 1 | 2) : null)
+                        }
                         getLabel={(opt) => opt.label}
                         getValue={(opt) => opt.value}
                         placeholder="Chọn trạng thái đơn hàng"
@@ -686,7 +683,10 @@ function HeaderSearchContent({
                         <DefaultCheckbox
                           checked={localFilters.isUnassignedAdsUser || false}
                           onChange={(checked) => {
-                            handleLocalFilterChange("isUnassignedAdsUser", checked ? true : undefined)
+                            handleLocalFilterChange(
+                              "isUnassignedAdsUser",
+                              checked ? true : undefined,
+                            )
                           }}
                         />
                         <span className="ml-2 text-xs text-gray-700">
@@ -694,7 +694,6 @@ function HeaderSearchContent({
                         </span>
                       </div>
                     </div>
-
                   </div>
                 </div>
 

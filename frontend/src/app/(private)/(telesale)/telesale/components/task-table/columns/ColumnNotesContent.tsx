@@ -25,26 +25,22 @@ function ColumnNotesContent({ notes, onOpen, disabled = false }: ColumnNotesCont
     <div className="p-0 h-full">
       <div
         role="button"
-        tabIndex={disabled ? -1 : 0}
-        onClick={() => !disabled && onOpen()}
+        tabIndex={0}
+        onClick={() => onOpen()}
         onKeyDown={(e) => {
-          if (!disabled && (e.key === "Enter" || e.key === " ")) {
+          if (e.key === "Enter" || e.key === " ") {
             e.preventDefault()
             onOpen()
           }
         }}
-        className={disabled ? "cursor-not-allowed" : "cursor-pointer"}
+        className="cursor-pointer mof-container"
       >
         <textarea
           readOnly
           value={latestNote}
           rows={2}
           placeholder="Chưa có ghi chú"
-          disabled={disabled}
-          className={disabled
-            ? "w-full bg-gray-100 border border-gray-200 rounded text-xs text-gray-500 px-2 py-1.5 resize-none focus:outline-none cursor-not-allowed custom-scrollbar"
-            : "w-full bg-gray-50 border border-gray-200 rounded text-xs text-gray-700 px-2 py-1.5 resize-none focus:outline-none cursor-pointer custom-scrollbar"
-          }
+          className="txt-mof xt-mof-note w-full bg-gray-50 border border-gray-200 rounded text-xs px-2 py-1.5 resize-none focus:outline-none cursor-pointer custom-scrollbar"
         />
       </div>
     </div>
@@ -52,4 +48,3 @@ function ColumnNotesContent({ notes, onOpen, disabled = false }: ColumnNotesCont
 }
 
 export default React.memo(ColumnNotesContent)
-

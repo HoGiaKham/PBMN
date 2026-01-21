@@ -79,7 +79,9 @@ export default function GroupChannelChatDropdown({
 
           <div className="overflow-y-auto custom-scrollbar max-h-[50vh] sm:max-h-[400px] p-1">
             {filtered.length === 0 ? (
-              <p className="px-3 py-6 text-center text-xs sm:text-sm text-slate-500">Không có kết quả</p>
+              <p className="px-3 py-6 text-center text-xs sm:text-sm text-slate-500">
+                Không có kết quả
+              </p>
             ) : (
               filtered.map((ch) => (
                 <div

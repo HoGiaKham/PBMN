@@ -56,7 +56,7 @@ function TelesaleOrderFormContent({
     isCheckingMappings,
     hasAddressSelected,
     isShippingConfigDisabled,
-    handleSubmit
+    handleSubmit,
   } = orderFormData
 
   // Item management - truyền control trực tiếp từ form instance
@@ -72,8 +72,8 @@ function TelesaleOrderFormContent({
     <div className="overflow-hidden">
       <div className="w-[90vw] overflow-y-hidden">
         <div className="flex flex-col gap-0">
-          <OrderStatusHeader 
-            order={order} 
+          <OrderStatusHeader
+            order={order}
             onStatusUpdated={onSuccess}
             updateField={updateField}
             disabled={isFormDisabled}
@@ -149,9 +149,13 @@ function TelesaleOrderFormContent({
                   </div>
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs uppercase text-primary font-semibold">Tổng cộng:</span>
+                      <span className="text-xs uppercase text-primary font-semibold">
+                        Tổng cộng:
+                      </span>
                     </div>
-                    <span className="text-lg font-bold text-primary">{formatCurrency(totalAmount)}</span>
+                    <span className="text-lg font-bold text-primary">
+                      {formatCurrency(totalAmount)}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -164,7 +168,10 @@ function TelesaleOrderFormContent({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={onCancel}
+              onClick={() => {
+                if (isSubmitting) return;
+                onCancel?.()
+              }}
               className="px-3 py-1.5 rounded border border-line text-[0.775rem] font-medium text-slate-600 hover:bg-slate-50 transition"
               disabled={isSubmitting}
             >
@@ -172,11 +179,18 @@ function TelesaleOrderFormContent({
             </button>
             <button
               type="button"
-              onClick={handleSubmit}
+              onClick={() => {
+                if (isSubmitting || isFormDisabled) return;
+                handleSubmit()
+              }}
               disabled={isSubmitting || isFormDisabled}
               className="px-3 py-1.5 rounded bg-primary text-white text-[0.775rem] font-semibold hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed transition"
             >
-              {isSubmitting ? "Đang lưu..." : orderFormData.isEditMode ? "Cập nhật đơn" : "Tạo đơn hàng"}
+              {isSubmitting
+                ? "Đang lưu..."
+                : orderFormData.isEditMode
+                  ? "Cập nhật đơn"
+                  : "Tạo đơn hàng"}
             </button>
           </div>
         </div>
@@ -189,7 +203,15 @@ function TelesaleOrderFormContent({
  * Order form cho telesales
  */
 const TelesaleOrderForm = memo(
-  ({ task, order, onSuccess, onCancel, availableProducts, readOnly = false, availableUsers }: TelesaleOrderFormProps) => {
+  ({
+    task,
+    order,
+    onSuccess,
+    onCancel,
+    availableProducts,
+    readOnly = false,
+    availableUsers,
+  }: TelesaleOrderFormProps) => {
     // Chỉ gọi hook 1 lần ở đây để đảm bảo 1 form instance duy nhất
     const orderFormData = useTelesaleOrderForm({
       task,

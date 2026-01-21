@@ -7,6 +7,7 @@ import {
 import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 import { VIETTEL_POST_API_ENDPOINTS } from "../constants/viettel-post-api.constants";
+import { ViettelPostConfig } from "src/domains/integration-config/domain/types/integration-config.types";
 
 @Injectable()
 export class CancelOrderUseCase {
@@ -14,7 +15,7 @@ export class CancelOrderUseCase {
     private client: ViettelPostClient,
     @Inject(IntegrationConfigRepositoryToken)
     private configRepository: IIntegrationConfigRepository,
-  ) {}
+  ) { }
 
   // 1. Confirm order
   // 2. Confirm return shipping
@@ -29,13 +30,15 @@ export class CancelOrderUseCase {
     }
 
     // 1. Get config using configId
-    const config = await this.configRepository.findById(input.configId);
-    if (!config) {
+    const integration = await this.configRepository.findById(input.configId);
+    if (!integration) {
       throw new Error(`Integration config with id ${input.configId} not found`);
     }
 
+    const config = integration.config as ViettelPostConfig;
+
     // 2. Extract token from config
-    const token = config.config?.token;
+    const token = config?.token;
     if (!token) {
       throw new Error("ViettelPost token is required in config");
     }

@@ -1,5 +1,9 @@
 import Checkbox from "@/components/common/form/Checkbox"
-import type { OrderStatusBasedScheduledAction, ScheduledAction, TimeBasedScheduledAction } from "@/features/telesales/types"
+import type {
+  OrderStatusBasedScheduledAction,
+  ScheduledAction,
+  TimeBasedScheduledAction,
+} from "@/features/telesales/types"
 import { LuX as X } from "react-icons/lu"
 import OrderStatusScheduledActionCard from "./OrderStatusScheduledActionCard"
 import TimeScheduledActionCard from "./TimeScheduledActionCard"
@@ -58,7 +62,10 @@ export default function ScheduledActionsSection({
       ) : (
         <div className="space-y-3">
           {scheduledActions.map((action) => (
-            <div key={action.id} className="p-3 border border-gray-200 rounded bg-gray-50 space-y-2.5">
+            <div
+              key={action.id}
+              className="p-3 border border-gray-200 rounded bg-gray-50 space-y-2.5"
+            >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4">
                   <label className="flex items-center gap-1.5 text-xs text-slate-600">
@@ -105,4 +112,3 @@ export default function ScheduledActionsSection({
     </div>
   )
 }
-

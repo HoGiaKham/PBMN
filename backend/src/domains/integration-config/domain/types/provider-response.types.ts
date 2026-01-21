@@ -69,10 +69,20 @@ export interface ServiceType {
 }
 
 /**
+ * Template structure for accounting providers (e.g., MISA invoice templates)
+ */
+export interface AccountingTemplate {
+  id: string;
+  name: string;
+  metadata: Record<string, any>;
+}
+
+/**
  * Provider config gateway response
  */
 export interface ProviderConfigGateway {
   shops?: ProviderShop[];
   serviceTypes?: ServiceType[];
+  templates?: AccountingTemplate[]; // For accounting providers (MISA, etc.)
   message?: string;
 }

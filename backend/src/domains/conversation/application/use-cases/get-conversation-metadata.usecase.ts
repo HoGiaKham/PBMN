@@ -19,7 +19,7 @@ export class GetConversationMetadataUseCase {
     private readonly telesalesTaskRepo: Repository<TelesalesTaskEntity>,
     @InjectRepository(OrderEntity)
     private readonly orderRepo: Repository<OrderEntity>,
-  ) {}
+  ) { }
 
   /**
    * Execute use case: Lấy metadata của conversation (ads và tasks)
@@ -44,20 +44,32 @@ export class GetConversationMetadataUseCase {
     const targetPsid = psid || conversation.psid;
 
     // 2. Lấy conversation ad clicks theo psid và channelId
-    const adClicks = await this.adClickRepo.find({
-      where: {
-        psid: targetPsid,
-        channelId: conversation.channelId,
-      },
-      order: { timestamp: "DESC" },
-    });
-
     // 3. Lấy telesales tasks theo conversationId (từ query param) hoặc psid từ metadata
     // conversationId ở đây là conversationId từ query param, không phải id của conversation entity
-    const tasks = await this.findTasksByConversationIdOrPsid(
-      conversationId,
-      targetPsid,
-    );
+    const [adClicks, tasks] = await Promise.all([
+      this.adClickRepo.find({
+        where: {
+          psid: targetPsid,
+          channelId: conversation.channelId,
+        },
+        order: { timestamp: "DESC" },
+      }),
+      this.findTasksByConversationIdOrPsid(conversationId, targetPsid),
+    ]);
+    // const adClicks = await this.adClickRepo.find({
+    //   where: {
+    //     psid: targetPsid,
+    //     channelId: conversation.channelId,
+    //   },
+    //   order: { timestamp: "DESC" },
+    // });
+
+
+
+    // const tasks = await this.findTasksByConversationIdOrPsid(
+    //   conversationId,
+    //   targetPsid,
+    // );
 
     // 4. Lấy orders dựa trên orderId từ tasks
     const orders = await this.findOrdersByTaskOrderIds(tasks);

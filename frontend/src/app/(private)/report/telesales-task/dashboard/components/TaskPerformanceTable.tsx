@@ -11,10 +11,7 @@ interface TaskPerformanceTableProps {
 /**
  * Component hiển thị bảng báo cáo hiệu suất task
  */
-export function TaskPerformanceTable({
-  users,
-  isLoading = false,
-}: TaskPerformanceTableProps) {
+export function TaskPerformanceTable({ users, isLoading = false }: TaskPerformanceTableProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -98,87 +95,42 @@ export function TaskPerformanceTable({
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="bg-blue-600 text-white">
-            <th className="border border-gray-300 px-3 py-2 text-left font-semibold">
-              STT
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-left font-semibold">
-              Nhân viên
-            </th>
-            <th
-              colSpan={6}
-              className="border border-gray-300 px-3 py-2 text-center font-semibold"
-            >
+            <th className="border border-gray-300 px-3 py-2 text-left font-semibold">STT</th>
+            <th className="border border-gray-300 px-3 py-2 text-left font-semibold">Nhân viên</th>
+            <th colSpan={6} className="border border-gray-300 px-3 py-2 text-center font-semibold">
               Khách hàng mới
             </th>
-            <th
-              colSpan={5}
-              className="border border-gray-300 px-3 py-2 text-center font-semibold"
-            >
+            <th colSpan={5} className="border border-gray-300 px-3 py-2 text-center font-semibold">
               Khách hàng cũ
             </th>
-            <th
-              colSpan={3}
-              className="border border-gray-300 px-3 py-2 text-center font-semibold"
-            >
+            <th colSpan={3} className="border border-gray-300 px-3 py-2 text-center font-semibold">
               Doanh số tổng
             </th>
           </tr>
           <tr className="bg-blue-500 text-white">
             <th className="border border-gray-300 px-3 py-2"></th>
             <th className="border border-gray-300 px-3 py-2"></th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Contact
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Đơn chốt
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Tỉ lệ chốt đơn (%)
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Số sản phẩm
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Doanh số
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Giá trị đơn
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Contact
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Đơn chốt
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Doanh số
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Giá trị đơn
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Tỉ lệ chốt đơn
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Tỉ lệ chốt đơn
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Doanh số
-            </th>
-            <th className="border border-gray-300 px-3 py-2 text-center">
-              Giá trị đơn
-            </th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Contact</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Đơn chốt</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Tỉ lệ chốt đơn (%)</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Số sản phẩm</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Doanh số</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Giá trị đơn</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Contact</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Đơn chốt</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Doanh số</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Giá trị đơn</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Tỉ lệ chốt đơn</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Tỉ lệ chốt đơn</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Doanh số</th>
+            <th className="border border-gray-300 px-3 py-2 text-center">Giá trị đơn</th>
           </tr>
         </thead>
         <tbody>
           {/* Row tổng */}
           <tr className="bg-gray-100 font-semibold">
-            <td className="border border-gray-300 px-3 py-2 text-center">
-              Tổng
-            </td>
-            <td className="border border-gray-300 px-3 py-2 font-semibold">
-              Tổng
-            </td>
+            <td className="border border-gray-300 px-3 py-2 text-center">Tổng</td>
+            <td className="border border-gray-300 px-3 py-2 font-semibold">Tổng</td>
             {/* Khách hàng mới */}
             <td className="border border-gray-300 px-3 py-2 text-center">
               {total.newCustomer.contact}
@@ -229,12 +181,8 @@ export function TaskPerformanceTable({
           {/* Rows từng user */}
           {users.map((user, index) => (
             <tr key={user.userId} className="hover:bg-gray-50">
-              <td className="border border-gray-300 px-3 py-2 text-center">
-                {index + 1}
-              </td>
-              <td className="border border-gray-300 px-3 py-2">
-                {user.fullName}
-              </td>
+              <td className="border border-gray-300 px-3 py-2 text-center">{index + 1}</td>
+              <td className="border border-gray-300 px-3 py-2">{user.fullName}</td>
               {/* Khách hàng mới */}
               <td className="border border-gray-300 px-3 py-2 text-center">
                 {user.newCustomer.contact}
@@ -287,4 +235,3 @@ export function TaskPerformanceTable({
     </div>
   )
 }
-

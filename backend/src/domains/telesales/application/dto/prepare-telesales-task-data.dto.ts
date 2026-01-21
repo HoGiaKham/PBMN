@@ -5,6 +5,7 @@ import { TelesalesTaskMetadata } from "../../domain/entities/telesales-task.enti
 export class PrepareTelesalesTaskDataDto {
   allPhoneNumbers: PhoneNumberVariants;
   newPhoneNumbers: PhoneNumberVariants;
+  flowId?: string;
   sourceType: TelesalesTaskSourceType;
   metadata: TelesalesTaskMetadata;
 }

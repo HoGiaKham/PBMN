@@ -10,7 +10,7 @@ interface ColumnSourceProps {
 function ColumnSource({ sourceType, providerName, flowName }: ColumnSourceProps) {
   return (
     <td className="px-2 py-2 border-b border-line align-top">
-      {sourceType ?
+      {sourceType ? (
         <div>
           <div className="flex flex-col gap-1">
             {providerName && (
@@ -28,13 +28,11 @@ function ColumnSource({ sourceType, providerName, flowName }: ColumnSourceProps)
             )}
           </div>
         </div>
-        : (
-          <span className="text-xs text-gray-400">-</span>
-        )
-      }
+      ) : (
+        <span className="text-xs text-gray-400">-</span>
+      )}
     </td>
   )
 }
 
 export default React.memo(ColumnSource)
-

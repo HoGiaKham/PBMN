@@ -219,8 +219,8 @@ export default function MetadataConfigModal({
                   Hoàn tất task sau khi chuyển trạng thái
                 </p>
                 <p className="text-xs text-gray-500 mt-1">
-                  Khi bật, task sẽ được đánh dấu hoàn tất. Scheduler vẫn có thể tạo task mới dựa trên
-                  cấu hình bên dưới.
+                  Khi bật, task sẽ được đánh dấu hoàn tất. Scheduler vẫn có thể tạo task mới dựa
+                  trên cấu hình bên dưới.
                 </p>
               </div>
               <Checkbox

@@ -1,7 +1,7 @@
 "use client"
 
 import PageLoadingOverlay from "@/components/common/overlay/PageLoadingOverlay"
-import RouteLoading from "@/components/common/overlay/RouteLoading"
+// import RouteLoading from "@/components/common/overlay/RouteLoading"
 import { SocketProvider } from "@/context/SocketContext"
 import { ThemeProvider } from "@/context/ThemeContext"
 import { HeaderProvider } from "@/context/HeaderContext"
@@ -18,7 +18,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     <ThemeProvider>
       <SocketProvider user={currentUser || null}>
         <HeaderProvider>
-          <RouteLoading />
+          {/* <RouteLoading /> */}
           <PageLoadingOverlay show={showLoading} />
           {children}
         </HeaderProvider>

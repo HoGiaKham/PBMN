@@ -84,7 +84,7 @@ export const PERMISSIONS = {
 
   // Telesale permissions
   MAIN_TELESALE: "main.telesale",
-  MAIN_TELESALE_TASK: "main.telesale.task", // Tác nghiệp Telesale  
+  MAIN_TELESALE_TASK: "main.telesale.task", // Tác nghiệp Telesale
   MAIN_TELESALE_TASK_UPDATE: "main.telesale.task.update", // Cập nhật tác nghiệp Telesale
   MAIN_TELESALE_TASK_UPDATE_FLOW: "main.telesale.task.update-flow", // Cập nhật flow tác nghiệp Telesale
   MAIN_TELESALE_TASK_MARKETING: "main.telesale.task-marketing", // Tác nghiệp Marketing
@@ -124,4 +124,7 @@ export const PERMISSIONS = {
   ADMIN_LOG_ADS_CREATOR_BATCH_READ: "admin.log.ads-creator-batch.read",
   ADMIN_LOG_WORKFLOW: "admin.log.workflow",
   ADMIN_LOG_WORKFLOW_READ: "admin.log.workflow.read",
+
+  // Quyền phần mềm kế toán
+  MAIN_ACCOUNTING: "main.accounting",
 } as const

@@ -56,12 +56,7 @@ function PrivateLayoutInner({ children }: { children: React.ReactNode }) {
       >
         {children}
       </main>
-      <Toaster
-        position="top-right"
-        visibleToasts={4}
-        duration={10000}
-        className="my-toaster"
-      />
+      <Toaster position="top-right" visibleToasts={4} duration={10000} className="my-toaster" />
     </div>
   )
 }

@@ -15,4 +15,3 @@ function ColumnIndex({ index }: ColumnIndexProps) {
 }
 
 export default React.memo(ColumnIndex)
-

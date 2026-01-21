@@ -133,7 +133,9 @@ export default function AdAccountDropdown({
                       onClick={() => setActiveAccoutId(account.id)}
                       className={clsx(
                         "p-2 py-2 w-full flex items-center justify-between rounded-md transition-all duration-100 mb-1",
-                        account.id === activeAccountId ? "bg-[#283943] text-white" : "text-gray-700",
+                        account.id === activeAccountId
+                          ? "bg-[#283943] text-white"
+                          : "text-gray-700",
                       )}
                     >
                       <div className="flex gap-2">
@@ -145,11 +147,15 @@ export default function AdAccountDropdown({
                           className="rounded w-[40px] h-[40px] shrink-0"
                         />
                         <div className="flex-1 text-left min-w-0">
-                          <p className="font-semibold text-[0.8rem] truncate">{account.providerAccountName}</p>
-                          <span className={clsx(
-                            "text-[0.75rem] font-medium leading-tight",
-                            account.id === activeAccountId ? "text-white" : "text-slate-500",
-                          )}>
+                          <p className="font-semibold text-[0.8rem] truncate">
+                            {account.providerAccountName}
+                          </p>
+                          <span
+                            className={clsx(
+                              "text-[0.75rem] font-medium leading-tight",
+                              account.id === activeAccountId ? "text-white" : "text-slate-500",
+                            )}
+                          >
                             {account.accountAdChannels.length} tài khoản quảng cáo
                           </span>
                         </div>
@@ -193,7 +199,9 @@ export default function AdAccountDropdown({
                           <FolderKanban size={14} />
                         </p>
                         <div className="font-medium min-w-0 flex-1">
-                          <p className="text-xs font-semibold truncate">{ac.adChannel.adProviderName}</p>
+                          <p className="text-xs font-semibold truncate">
+                            {ac.adChannel.adProviderName}
+                          </p>
                           <p className="text-[11px] text-gray-600 leading-tight">
                             {ac.adChannel.adProviderId.replace("act_", "")}
                           </p>

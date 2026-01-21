@@ -7,6 +7,7 @@ import {
 import { IIntegrationConfigRepository } from "src/domains/integration-config/domain/repositories/integration-config.repository.interface";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 import { GHN_API_ENDPOINTS } from "../constants/ghn-api.constants";
+import { ShippingConfigData } from "src/domains/integration-config/domain/types/integration-config.types";
 
 @Injectable()
 export class CancelOrderUseCase {
@@ -14,19 +15,21 @@ export class CancelOrderUseCase {
     private client: GHNClient,
     @Inject(IntegrationConfigRepositoryToken)
     private configRepository: IIntegrationConfigRepository,
-  ) {}
+  ) { }
 
   async execute(payload: CancelShipmentPayload): Promise<CancelResult> {
     // 1. Get config using configId
-    const config = await this.configRepository.findById(payload.configId);
-    if (!config) {
+    const integration = await this.configRepository.findById(payload.configId);
+    if (!integration) {
       throw new Error(
         `Integration config with id ${payload.configId} not found`,
       );
     }
 
+    const config = integration.config as ShippingConfigData;
+
     // 2. Extract token from config
-    const token = config.config?.token;
+    const token = config?.token;
     if (!token) {
       throw new Error("GHN token is required in config");
     }

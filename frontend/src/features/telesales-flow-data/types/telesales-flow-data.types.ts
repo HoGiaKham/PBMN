@@ -48,5 +48,3 @@ export interface GetTelesalesFlowDataParams {
   page?: number
   limit?: number
 }
-
-

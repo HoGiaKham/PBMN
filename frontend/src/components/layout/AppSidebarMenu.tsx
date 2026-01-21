@@ -35,9 +35,11 @@ import {
   LuUsers as Users,
   LuWorkflow as Workflow,
   LuDatabase as Database,
+  LuClipboardList,
+  LuWorkflow,
 } from "react-icons/lu"
 
-const sizeIcon = 15
+const sizeIcon = 16
 
 export type MenuItem = {
   label: string
@@ -77,7 +79,7 @@ export const menuItems: MenuItem[] = [
         permission: PERMISSIONS.MAIN_REPORT_ORDER,
       },
       {
-        label: "Báo cáo hiệu suất tác nghiệp",
+        label: "Báo cáo doanh số Sale",
         href: "/report/telesales-task/dashboard",
         icon: <GrLineChart size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_REPORT_TELESALES_TASK,
@@ -89,7 +91,7 @@ export const menuItems: MenuItem[] = [
         permission: PERMISSIONS.MAIN_REPORT_TELESALES_TASK_SALE,
       },
       {
-        label: "Báo cáo tác nghiệp Marketing",
+        label: "Báo cáo doanh số Digital",
         href: "/report/telesales-task/marketing",
         icon: <GrLineChart size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_REPORT_TELESALES_TASK_MARKETING,
@@ -129,6 +131,18 @@ export const menuItems: MenuItem[] = [
         href: "/user-groups",
         icon: <Users size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_SYSTEM_USER_GROUP,
+      },
+    ],
+  },
+  {
+    label: "Kế toán",
+    icon: <LuClipboardList size={sizeIcon} />,
+    children: [
+      {
+        label: "Cài đặt tài khoản",
+        href: "/accounting-flow" as Route,
+        icon: <LuWorkflow size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_ACCOUNTING,
       },
     ],
   },
@@ -174,7 +188,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         label: "Quản lý blacklist",
-        href: "/blacklist" as Route,
+        href: "/blacklist",
         icon: <FolderCog size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_BLACKLIST,
       },
@@ -222,7 +236,7 @@ export const menuItems: MenuItem[] = [
       },
       {
         label: "Tác nghiệp Marketing",
-        href: "/telesale-marketing" as Route,
+        href: "/telesale-marketing",
         icon: <LuHeadphones size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_TELESALE_TASK_MARKETING,
       },
@@ -241,9 +255,15 @@ export const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "Quản lý sản phẩm",
+    label: "Quản lý kho",
     icon: <LuWarehouse size={sizeIcon} />,
     children: [
+      {
+        label: "Quản lý đơn hàng",
+        href: "/orders",
+        icon: <History size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_ORDER_LIST,
+      },
       {
         label: "Danh mục loại sản phẩm",
         href: "/product-categories",
@@ -255,18 +275,6 @@ export const menuItems: MenuItem[] = [
         href: "/products",
         icon: <LuWarehouse size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_PRODUCT_LIST,
-      },
-    ],
-  },
-  {
-    label: "Quản lý đơn hàng",
-    icon: <FolderCog size={sizeIcon} />,
-    children: [
-      {
-        label: "Quản lý đơn hàng",
-        href: "/orders",
-        icon: <History size={sizeIcon} />,
-        permission: PERMISSIONS.MAIN_ORDER_LIST,
       },
       {
         label: "Quản lý khách hàng",

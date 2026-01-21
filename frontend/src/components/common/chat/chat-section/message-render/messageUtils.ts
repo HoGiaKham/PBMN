@@ -234,10 +234,7 @@ function isFirstMessageInGroup(
  * 2. Real messages: use ID
  * 3. Fallback: use index (should not happen)
  */
-export function getMessageUniqueKey(
-  msg: MessageWithTempId,
-  index: number,
-): string {
+export function getMessageUniqueKey(msg: MessageWithTempId, index: number): string {
   if (msg.tempId) {
     return `temp-${msg.tempId}`
   }

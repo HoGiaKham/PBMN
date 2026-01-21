@@ -14,11 +14,9 @@ function ColumnNotes({ task, onOpenNotesModal, disabled = false }: ColumnNotesPr
       <ColumnNotesContent
         notes={task.notes}
         onOpen={() => onOpenNotesModal(task.id)}
-        disabled={disabled}
       />
     </td>
   )
 }
 
 export default React.memo(ColumnNotes)
-

@@ -1,20 +1,19 @@
-
 export interface UpsertProductAttributeDto {
-	productId: string;
+  productId: string
 
-	attributes: ProductAttributeDto[];
+  attributes: ProductAttributeDto[]
 }
 
 export interface ProductAttributeDto {
-	id?: string;
-	code: string;
-	name: string;
-	sortOrder?: number;
-	values: ProductAttributeValueDto[];
+  id?: string
+  code: string
+  name: string
+  sortOrder?: number
+  values: ProductAttributeValueDto[]
 }
 
 export interface ProductAttributeValueDto {
-	id?: string;
-	value: string;
-	sortOrder?: number;
+  id?: string
+  value: string
+  sortOrder?: number
 }

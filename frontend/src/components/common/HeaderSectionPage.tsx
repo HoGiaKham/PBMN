@@ -142,7 +142,7 @@ function HeaderSectionPageInner({
   actions,
 }: HeaderSectionPageProps): JSX.Element {
   return (
-    <div className="h-[70px] bg-slate-50 px-content py-2 flex flex-wrap gap-4 max-w-full justify-between items-center">
+    <div className="h-[var(--header-section-height)] bg-slate-50 px-content py-2 flex flex-wrap gap-4 max-w-full justify-between items-center">
       <div className="flex-1 min-w-max flex items-center space-x-3">
         <HeaderIcon icon={icon} />
         <div>

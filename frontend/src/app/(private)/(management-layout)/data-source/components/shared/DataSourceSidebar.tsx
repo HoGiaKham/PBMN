@@ -96,5 +96,3 @@ export default function DataSourceSidebar({ activeTab, onTabChange }: Props) {
     </div>
   )
 }
-
-

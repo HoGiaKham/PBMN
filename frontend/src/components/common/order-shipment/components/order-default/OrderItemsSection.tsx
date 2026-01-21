@@ -42,7 +42,8 @@ const OrderItemsSection = memo(() => {
               <tr key={item.id} className="border-b border-line hover:bg-slate-50">
                 <td className="py-2 px-3">
                   <div className="text-xs font-medium text-slate-900">
-                    {item.subtitle ? `${item.title} - ${item.subtitle}` : item.title}
+                    {item.subtitle ? `${item.title} - ${item.subtitle}` : item.title}{" "}
+                    {item.isGift ? "(Hàng tặng)" : ""}
                   </div>
                 </td>
                 <td className="py-2 px-3 text-right text-xs text-slate-700">{item.quantity}</td>

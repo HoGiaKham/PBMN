@@ -78,7 +78,10 @@ export default function BlacklistPage() {
     }),
     [page, limit, search],
   )
-  const { data, isLoading, refetch, isRefetching } = useQuery<PaginatedResult<BlacklistPhone>, Error>({
+  const { data, isLoading, refetch, isRefetching } = useQuery<
+    PaginatedResult<BlacklistPhone>,
+    Error
+  >({
     queryKey: ["blacklist-phones", filter],
     queryFn: () => getAllBlacklistPhones(filter),
     ...queryClientParams,
@@ -285,4 +288,3 @@ const BlacklistPhoneTable = React.memo(function BlacklistPhoneTable({
     />
   )
 })
-

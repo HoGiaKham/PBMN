@@ -11,26 +11,24 @@ import type {
   ChannelLookupResponse,
 } from "../types"
 
-const BASE_URL = "/telesales-flow-assignments"
-
 export async function getTelesalesFlowAssignments(): Promise<TelesalesFlowAssignment[]> {
-  return httpRequest(BASE_URL, { method: "GET" })
+  return httpRequest("/telesales-flow-assignments", { method: "GET" })
 }
 
 export async function getTelesalesFlowAssignmentById(
   id: string,
 ): Promise<TelesalesFlowAssignmentDetail> {
-  return httpRequest(`${BASE_URL}/${id}`, { method: "GET" })
+  return httpRequest(`/telesales-flow-assignments/${id}`, { method: "GET" })
 }
 
 export async function getAssignableChannels(): Promise<AssignmentFlowChannelOption[]> {
-  return httpRequest(`${BASE_URL}/available-channels`, { method: "GET" })
+  return httpRequest(`/telesales-flow-assignments/available-channels`, { method: "GET" })
 }
 
 export async function resolveTelesalesFlowUsers(
   body: ResolveTelesalesFlowUsersPayload,
 ): Promise<AssignmentFlowUserDto[]> {
-  return httpRequest(`${BASE_URL}/resolve-users`, {
+  return httpRequest(`/telesales-flow-assignments/resolve-users`, {
     method: "POST",
     body,
   })
@@ -39,7 +37,7 @@ export async function resolveTelesalesFlowUsers(
 export async function createTelesalesFlowAssignment(
   payload: CreateTelesalesFlowAssignmentPayload,
 ): Promise<TelesalesFlowAssignmentDetail> {
-  return httpRequest(BASE_URL, {
+  return httpRequest("/telesales-flow-assignments", {
     method: "POST",
     body: payload,
   })
@@ -49,18 +47,18 @@ export async function updateTelesalesFlowAssignment(
   id: string,
   payload: UpdateTelesalesFlowAssignmentPayload,
 ): Promise<TelesalesFlowAssignmentDetail> {
-  return httpRequest(`${BASE_URL}/${id}`, {
+  return httpRequest(`/telesales-flow-assignments/${id}`, {
     method: "PATCH",
     body: payload,
   })
 }
 
 export async function deleteTelesalesFlowAssignment(id: string) {
-  return httpRequest(`${BASE_URL}/${id}`, { method: "DELETE" })
+  return httpRequest(`/telesales-flow-assignments/${id}`, { method: "DELETE" })
 }
 
 export async function getLeadFlowUserMatrix(): Promise<FlowUserMatrixGroup[]> {
-  return httpRequest(`${BASE_URL}/lead/matrix`, { method: "GET" })
+  return httpRequest(`/telesales-flow-assignments/lead/matrix`, { method: "GET" })
 }
 
 export async function updateFlowUserAssignment(
@@ -69,14 +67,14 @@ export async function updateFlowUserAssignment(
   enabled: boolean,
   canReceiveTasks?: boolean,
 ) {
-  return httpRequest(`${BASE_URL}/${flowId}/users/${userId}`, {
+  return httpRequest(`/telesales-flow-assignments/${flowId}/users/${userId}`, {
     method: "PATCH",
     body: { enabled, ...(canReceiveTasks !== undefined && { canReceiveTasks }) },
   })
 }
 
 export async function getChannelsLookup(): Promise<ChannelLookupResponse[]> {
-  return httpRequest(`${BASE_URL}/channels-lookup`, { method: "GET" })
+  return httpRequest(`/telesales-flow-assignments/channels-lookup`, { method: "GET" })
 }
 
 export async function transferFlowOwner(flowId: string, newOwnerId: string): Promise<any> {

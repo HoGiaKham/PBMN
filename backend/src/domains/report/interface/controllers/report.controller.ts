@@ -23,6 +23,7 @@ import {
   TelesalesTaskStatisticResponseDto,
 } from "../../application/dto/telesales-task-statistic.dto";
 import { GetTaskPerformanceUseCase } from "../../application/use-cases/get-task-performance.usecase";
+import { GetReportMarketingPerformanceUseCase } from "../../application/use-cases/get-report-marketing-performance.usecase";
 import {
   TaskPerformanceRequestDto,
   TaskPerformanceResponseDto,
@@ -47,6 +48,7 @@ export class ReportController {
     private readonly getChannelsUseCase: GetChannelsUseCase,
     private readonly getTelesalesTaskStatisticUseCase: GetTelesalesTaskStatisticUseCase,
     private readonly getTaskPerformanceUseCase: GetTaskPerformanceUseCase,
+    private readonly getReportMarketingPerformanceUseCase: GetReportMarketingPerformanceUseCase,
   ) {}
 
   /**
@@ -159,8 +161,21 @@ export class ReportController {
    */
   @Post("task-performance")
   async getTaskPerformance(
+    @CurrentUserId() currentUserId: string,
     @Body() body: TaskPerformanceRequestDto,
   ): Promise<TaskPerformanceResponseDto> {
-    return this.getTaskPerformanceUseCase.execute(body);
+    return this.getTaskPerformanceUseCase.execute(currentUserId, body);
+  }
+
+  /**
+   * Lấy báo cáo dthu marketing theo user
+   * POST /report/task-marketing
+   */
+  @Post("task-marketing")
+  async getTaskMarketing(
+    @CurrentUserId() currentUserId: string,
+    @Body() body: TaskPerformanceRequestDto,
+  ): Promise<TaskPerformanceResponseDto> {
+    return this.getReportMarketingPerformanceUseCase.execute(currentUserId, body);
   }
 }

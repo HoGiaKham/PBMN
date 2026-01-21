@@ -5,7 +5,15 @@ import { TableConfigSourceEnum } from "@/features/table-config/types"
 import { useAccountsWithAdChannelsQuery } from "@/hooks/queries/useAccountsAdChannelsQuery"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import type { Route } from "next"
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react"
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 
 type Ctx = {
   // data
@@ -66,7 +74,9 @@ export function AdChannelsProvider({ children }: { children: React.ReactNode }) 
   const [selectedProviderChannelId, setSelectedProviderChannelId] = useState<string | null>(null)
   const [selectedCampaignId, setSelectedCampaignId] = useState<string | null>(null)
   const [selectedAdsetId, setSelectedAdsetId] = useState<string | null>(null)
-  const [selectedTab, setSelectedTab] = useState<TableConfigSourceEnum>(TableConfigSourceEnum.CAMPAIGNS)
+  const [selectedTab, setSelectedTab] = useState<TableConfigSourceEnum>(
+    TableConfigSourceEnum.CAMPAIGNS,
+  )
   const [refreshTick, setRefreshTick] = useState<number>(0)
   const triggerRefresh = useCallback(() => setRefreshTick((t) => t + 1), [])
 

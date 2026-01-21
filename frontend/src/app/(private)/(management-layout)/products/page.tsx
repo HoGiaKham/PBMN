@@ -23,7 +23,7 @@ import {
   LuEye,
   LuTrash2,
   LuPackage as Package,
-  LuRotateCcw as RotateCcw
+  LuRotateCcw as RotateCcw,
 } from "react-icons/lu"
 
 export default function ProductsPage() {
@@ -31,7 +31,7 @@ export default function ProductsPage() {
   const { setHeaderSectionPage } = useManagementLayoutState()
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState<string>("")
-  const { page, setPage, limit } = useTablePagination(1, 20)
+  const { page, setPage, limit, setLimit } = useTablePagination(1, 20)
 
   // Fetch categories for filter
   const { data: categoriesData } = useQuery({
@@ -127,7 +127,6 @@ export default function ProductsPage() {
         categories={categories}
       /> */}
 
-
       <div className="p-content">
         {/* Bộ lọc nhanh */}
         <div className="mb-3 flex gap-3 items-center flex-wrap">
@@ -164,6 +163,7 @@ export default function ProductsPage() {
           onChangePage={setPage}
           onDelete={handleDelete}
           onView={handleViewProduct}
+          onChangeLimit={setLimit}
         />
       </div>
     </section>
@@ -178,6 +178,7 @@ interface ProductTableProps {
   limit?: number
   onDelete: (product: Product) => void
   onChangePage: (page: number) => void
+  onChangeLimit: (limit: number) => void
   onView: (product: Product) => void
 }
 
@@ -189,6 +190,7 @@ const ProductTable = React.memo(function ProductTable({
   loading,
   onDelete,
   onChangePage,
+  onChangeLimit,
   onView,
 }: ProductTableProps) {
   const columns: DataColumn<Product>[] = useMemo(
@@ -220,16 +222,16 @@ const ProductTable = React.memo(function ProductTable({
         key: "name",
         field: "name",
         label: "Tên sản phẩm",
-        className: "w-[250px] min-w-[250px] max-w-[250px]",
+        className: "w-[400px] min-w-[400px] max-w-[400px]",
         render: (_: any, row: Product) => (
-          <div className="max-w-[220px]">
+          <div className="max-w-full">
             <button
               onClick={() => onView(row)}
-              className="text-left text-blue-800 hover:text-blue-900 hover:underline truncate max-w-[220px]"
+              className="text-left text-blue-800 hover:text-blue-900 hover:underline truncate max-w-full"
             >
+              <span className="italic font-semibold text-red-800">{row.code || "N/A"}</span> -{" "}
               {row.name}
             </button>
-
           </div>
         ),
       },
@@ -250,9 +252,7 @@ const ProductTable = React.memo(function ProductTable({
         label: "Giá",
         className: "w-[150px] min-w-[150px] max-w-[150px] text-right",
         render: (_: any, row: Product) => (
-          <div className="font-medium text-right">
-            {formatViCurrency(row.price)}
-          </div>
+          <div className="font-medium text-right">{formatViCurrency(row.price)}</div>
         ),
       },
       {
@@ -307,6 +307,7 @@ const ProductTable = React.memo(function ProductTable({
       limit={limit}
       totalItems={total}
       onPageChange={onChangePage}
+      setLimit={onChangeLimit}
     />
   )
 })

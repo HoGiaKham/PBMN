@@ -117,7 +117,9 @@ export const ChatInputSection = memo(function ChatInputSection({
       <ConversationTagsSelector />
 
       {/* Textarea và File Preview */}
-      <div className={`relative border border-b-0 border-line bg-white rounded-tl-lg ${isBlocked ? "opacity-60" : ""}`}>
+      <div
+        className={`relative border border-b-0 border-line bg-white rounded-tl-lg ${isBlocked ? "opacity-60" : ""}`}
+      >
         {/* Template Messages Navigation - Absolute positioned */}
         {templateMessages.length > 0 && (
           <div className="absolute -top-10 left-0 flex items-center gap-2 z-10">
@@ -161,12 +163,10 @@ export const ChatInputSection = memo(function ChatInputSection({
           {/* Reply Message Preview - Compact inline */}
           {replyMessage && (
             <div className="mx-3 mt-2 px-2.5 py-2 bg-blue-50 border-l-2 border-blue-400 rounded flex items-center gap-2 text-xs">
-
               <span className="text-slate-700 truncate">
                 <span className="font-semibold text-blue-700">
                   Đang trả lời {replyMessage.senderName || "Người dùng"}:
-                </span>
-                {" "}
+                </span>{" "}
                 {replyMessage.message || "Tin nhắn có file đính kèm"}
               </span>
               {onReplyCancel && (

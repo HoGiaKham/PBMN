@@ -148,9 +148,7 @@ export async function getGroups(): Promise<GetGroupsResponse> {
   })
 }
 
-export async function getChannels(
-  groupId?: string,
-): Promise<GetChannelsResponse> {
+export async function getChannels(groupId?: string): Promise<GetChannelsResponse> {
   const params = new URLSearchParams()
   if (groupId) {
     params.append("groupId", groupId)
@@ -196,6 +194,20 @@ export async function getTaskPerformance(
   }
 
   return httpRequest("/report/task-performance", {
+    method: "POST",
+    body,
+  })
+}
+
+export async function getReportMarketing(
+  payload: TaskPerformanceRequest,
+): Promise<TaskPerformanceResponse> {
+  const body: Record<string, unknown> = {
+    fromDate: payload.fromDate,
+    toDate: payload.toDate,
+  }
+
+  return httpRequest("/report/task-marketing", {
     method: "POST",
     body,
   })

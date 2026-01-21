@@ -33,6 +33,12 @@ export interface GetIntegrationConfigsParams {
   type?: IntegrationType
 }
 
+export interface AccountingTemplate {
+  id: string
+  name: string
+  metadata: Record<string, any>
+}
+
 export interface ProviderConfigGateway {
   shops?: Array<{
     id: string
@@ -49,6 +55,7 @@ export interface ProviderConfigGateway {
     name: string
     description?: string
   }>
+  templates?: AccountingTemplate[] // For accounting providers (MISA, etc.)
   message?: string
 }
 

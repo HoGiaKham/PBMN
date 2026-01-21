@@ -54,7 +54,7 @@ export class CreateProductVariantsUseCase {
 
       // Validate attributes exist in DB (không tạo/sửa attributes)
       const existingAttributes = await this.productAttributeRepository.findByProductId(product.id);
-      
+
       // Validate attribute codes and values exist
       const attributeMap = new Map<string, { attribute: any; values: Map<string, any> }>();
       existingAttributes.forEach((attr) => {
@@ -238,7 +238,7 @@ export class CreateProductVariantsUseCase {
     product: ProductEntity,
   ): ProductVariantEntity {
     // Build variant name from attribute values
-    const variantName = this.buildVariantName(valueIds, attributeTree);
+    const variantName = dto.name || this.buildVariantName(valueIds, attributeTree);
 
     return manager.getRepository(ProductVariantEntity).create({
       productId,

@@ -56,7 +56,7 @@ export enum OrderHistoryLogMessage {
   ADDRESS_UPDATED = "Địa chỉ giao hàng được cập nhật",
 
   /** Thông tin thanh toán được cập nhật */
-  PAYMENT_UPDATED = "Thông tin thanh toán được cập nhật từ {oldPaymentStatus} sang {newPaymentStatus}",
+  PAYMENT_UPDATED = "Thông tin thanh toán được cập nhật từ {oldTotalAmount} sang {newTotalAmount}",
 
   // ============================================
   // HỦY VÀ XÓA

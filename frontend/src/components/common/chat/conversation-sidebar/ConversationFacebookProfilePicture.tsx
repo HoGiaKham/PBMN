@@ -152,8 +152,7 @@ function ConversationFacebookProfilePictureComponent({
   }
 
   // Chỉ render Image khi ảnh đã được preload xong và URL khớp (không có nhấp nháy)
-  const isReadyToRender =
-    imageLoadState.isPreloaded && imageLoadState.url === currentUrl
+  const isReadyToRender = imageLoadState.isPreloaded && imageLoadState.url === currentUrl
 
   if (!isReadyToRender) {
     // Hiển thị skeleton pulse trong lúc preload

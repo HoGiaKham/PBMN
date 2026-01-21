@@ -18,6 +18,8 @@ import { MonitoringModule } from "./interfaces/monitoring/monitoring.module";
 import { WebhookQueueModule } from "./interfaces/queue-webhook/webhook-queue.module";
 import { QueueModule } from "./interfaces/queue/queue.module";
 import { WebsocketModule } from "./interfaces/websocket/websocket.module";
+import { AccountingModule } from "./application/accouting/ports/accounting.module";
+import { MisaAccountingModule } from "./integration/misa";
 
 @Module({
   imports: [
@@ -45,9 +47,11 @@ import { WebsocketModule } from "./interfaces/websocket/websocket.module";
     GHNModule, // Shipping provider module - sẽ tự đăng ký vào factory
     SPXModule, // Shipping provider module - sẽ tự đăng ký vào factory
     ViettelPostModule, // Shipping provider module - sẽ tự đăng ký vào factory
+    AccountingModule, //
+    MisaAccountingModule,
     CommonModule,
     DomainsModule,
     WebsocketModule,
   ],
 })
-export class AppModule {}
+export class AppModule { }

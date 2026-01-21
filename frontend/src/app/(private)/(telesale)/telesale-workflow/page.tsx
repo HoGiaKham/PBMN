@@ -18,7 +18,13 @@ import ChannelManagementTab from "./components/channel-management/ChannelManagem
 import TaskStatusTab from "./components/task-status/TaskStatusTab"
 import FlowDataManagementTab from "./components/flow-data-management/FlowDataManagementTab"
 
-type TabKey = "task-activity" | "task-status" | "task-action" | "task-flow" | "channel-management" | "flow-data-management"
+type TabKey =
+  | "task-activity"
+  | "task-status"
+  | "task-action"
+  | "task-flow"
+  | "channel-management"
+  | "flow-data-management"
 
 export default function TelesaleWorkflowPage() {
   return (
@@ -46,8 +52,10 @@ function Layout() {
     <>
       <div
         className={clsx(
-          "border-b border-b-line fixed z-[50] left-[var(--sidebar-width)] right-0",
-          sidebarCollapsed && "left-[var(--sidebar-width-collapsed)]",
+          "border-b border-b-line fixed z-[50] left-0 right-0 transition-all duration-300 ease-in-out",
+          sidebarCollapsed
+            ? "lg:left-[var(--sidebar-width-collapsed)]"
+            : "lg:left-[var(--sidebar-width)]",
         )}
       >
         <HeaderSectionPage {...headerSectionPage} />
