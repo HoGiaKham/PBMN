@@ -7,13 +7,12 @@ import SearchInput from "@/components/common/form/SearchInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import { useTaskStatisticsQuery } from "@/features/telesales/queries"
 import type { SearchTelesalesTaskDto, UserInGroup } from "@/features/telesales/types"
-import { useAllUsersQuery } from "@/features/user"
 import clsx from "clsx"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { LuFilter, LuSearch } from "react-icons/lu"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 import type { TimePreset } from "@/components/common/TimeFilter.types"
-import { formatLocalDateTime } from "@/lib/server/formatDate"
+import { formatLocalDateTime, parseLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 
 interface TelesaleHeaderSearchProps {
   filters: SearchTelesalesTaskDto
@@ -29,7 +28,6 @@ function HeaderSearchContent({
 }: TelesaleHeaderSearchProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const { data: statistics } = useTaskStatisticsQuery()
-  const { data: users } = useAllUsersQuery({ isActive: true })
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
@@ -55,7 +53,10 @@ function HeaderSearchContent({
     setLocalSearchText("")
     onFiltersChange({
       page: 1,
-      limit: 30,
+      limit: 30, 
+      timePreset: "today",
+      fromDate: formatLocalDateTime(startOfDay(new Date())),
+      toDate: formatLocalDateTime(startOfNextDay(new Date())),
     })
   }, [onFiltersChange])
 
@@ -283,8 +284,8 @@ function HeaderSearchContent({
           <div className="[&>div>button]:!h-[32px] [&>div>button]:!px-2.5 [&>div>button]:!py-1.5 [&>div>button]:!text-[0.775rem] [&>div>button]:!gap-1.5 [&>div>button_.w-4]:!w-3.5 [&>div>button_.h-4]:!h-3.5 [&>div>button]:!bg-white [&>div>button]:!text-gray-700 [&>div>button]:!border-gray-300 [&>div>button]:hover:!bg-gray-50 [&>div>button.bg-blue-50]:!bg-gray-900 [&>div>button.bg-blue-50]:!text-white [&>div>button.bg-blue-50]:!border-gray-900 [&>div>button.bg-blue-50]:hover:!bg-gray-800">
             <TimeFilter
               selectedPreset={filters.timePreset || "today"}
-              selectedFromDate={filters.fromDate ? new Date(filters.fromDate) : null}
-              selectedToDate={filters.toDate ? new Date(filters.toDate) : null}
+              selectedFromDate={filters.fromDate ? parseLocalDateTime(filters.fromDate) : null}
+              selectedToDate={filters.toDate ? parseLocalDateTime(filters.toDate) : null}
               onTimeRangeChange={(preset: TimePreset, from: Date | null, to: Date | null) => {
                 onFiltersChange({
                   ...filters,
@@ -417,25 +418,6 @@ function HeaderSearchContent({
                         />
                       </div>
                     )}
-
-                    {/* Nhân viên marketing */}
-                    <div>
-                      <label className="block text-xs font-medium text-gray-700 mb-1">
-                        Nhân viên marketing
-                      </label>
-                      <DefaultSelectDropdown
-                        options={users || []}
-                        value={filters.adsUserId}
-                        onChange={(user) =>
-                          handleFilterChange("adsUserId", user ? user.id : null)
-                        }
-                        getLabel={(user) => user.fullName || "Không có tên"}
-                        getValue={(user) => user.id}
-                        placeholder="Chọn nhân viên marketing"
-                        allowClear
-                        buttonClassName="h-9 !py-0 !text-sm"
-                      />
-                    </div>
 
                     {/* Có đơn hàng / Không có đơn hàng */}
                     <div>

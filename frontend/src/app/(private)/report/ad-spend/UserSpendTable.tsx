@@ -188,7 +188,7 @@ function UserSpendTable({
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div className="relative">
-        <div className="custom-scrollbar max-h-[700px] overflow-x-auto overflow-y-auto">
+        <div className="custom-scrollbar max-h-[500px] overflow-x-auto overflow-y-auto">
           <table className="w-full min-w-max border-separate border-spacing-0 text-sm leading-5">
             <thead
               className="bg-gray-50 border-b border-line"

@@ -1,14 +1,14 @@
 "use client"
 
-import { LuCalendar } from "react-icons/lu"
-import { useState, useRef, useEffect } from "react"
-import { DateRangePicker } from "react-date-range"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
+import { formatDate, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 import { viCustom } from "@/lib/server/formatLocale"
-import { startOfDay, startOfNextDay, formatDate } from "@/lib/server/formatDate"
+import clsx from "clsx"
+import { useEffect, useRef, useState } from "react"
+import { DateRangePicker } from "react-date-range"
 import "react-date-range/dist/styles.css"
 import "react-date-range/dist/theme/default.css"
-import type { TimePreset } from "@/components/common/TimeFilter.types"
-import clsx from "clsx"
+import { LuCalendar } from "react-icons/lu"
 
 interface TimeFilterProps {
   selectedPreset: TimePreset
@@ -394,7 +394,7 @@ export default function TimeFilter({
               <button
                 type="button"
                 onClick={handleClearAll}
-                className="w-full text-left px-3 py-2.5 rounded text-[0.775rem] font-medium transition-colors border border-transparent text-slate-700 hover:bg-white hover:border hover:border-gray-200"
+                className="hidden w-full text-left px-3 py-2.5 rounded text-[0.775rem] font-medium transition-colors border border-transparent text-slate-700 hover:bg-white hover:border hover:border-gray-200"
               >
                 Bỏ chọn
               </button>

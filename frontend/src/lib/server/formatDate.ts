@@ -78,7 +78,7 @@ export function formatLocalDateTime(date: Date): string {
  */
 export function parseLocalDateTime(dateString: string): Date {
   const localMatch = dateString.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.(\d{3}))?(?:Z)?$/)
-  
+
   if (localMatch) {
     const [, year, month, day, hours, minutes, seconds, milliseconds = "0"] = localMatch
     return new Date(
@@ -91,7 +91,7 @@ export function parseLocalDateTime(dateString: string): Date {
       parseInt(milliseconds, 10)
     )
   }
-  
+
   try {
     const tempDate = new Date(dateString)
     if (!isNaN(tempDate.getTime())) {
@@ -110,7 +110,7 @@ export function parseLocalDateTime(dateString: string): Date {
     }
   } catch {
   }
-  
+
   return new Date(dateString)
 }
 

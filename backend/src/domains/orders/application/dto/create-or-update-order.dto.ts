@@ -154,6 +154,18 @@ export class CreateOrUpdateOrderDto {
   @IsOptional()
   paymentMethod?: PaymentMethod;
 
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Transform(({ value }) => {
+    if (typeof value === "string") {
+      return parseFloat(value);
+    }
+    return value;
+  })
+  @Type(() => Number)
+  @IsOptional()
+  paidAmount?: number; // Số tiền đã thanh toán
+
   // Shipping
   @IsObject()
   @ValidateNested()

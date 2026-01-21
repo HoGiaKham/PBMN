@@ -15,6 +15,7 @@ import { ProductEntity } from "../products/domain/entities/product.entity";
 import { TelesalesFlowAssignmentRepository } from "./domain/repositories/telesales-flow-assignment.repository";
 import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tokens";
 import { FindAllTelesalesFlowAssignmentsUseCase } from "./application/use-cases/find-all-telesales-flow-assignments.usecase";
+import { FindAllSimpleTelesalesFlowAssignmentsUseCase } from "./application/use-cases/find-all-simple-telesales-flow-assignments.usecase";
 import { FindTelesalesFlowAssignmentUseCase } from "./application/use-cases/find-telesales-flow-assignment.usecase";
 import { CreateTelesalesFlowAssignmentUseCase } from "./application/use-cases/create-telesales-flow-assignment.usecase";
 import { UpdateTelesalesFlowAssignmentUseCase } from "./application/use-cases/update-telesales-flow-assignment.usecase";
@@ -58,6 +59,7 @@ import { UpdateChannelFlowAssignmentUseCase } from "./application/use-cases/upda
       useClass: TelesalesFlowAssignmentRepository,
     },
     FindAllTelesalesFlowAssignmentsUseCase,
+    FindAllSimpleTelesalesFlowAssignmentsUseCase,
     FindTelesalesFlowAssignmentUseCase,
     CreateTelesalesFlowAssignmentUseCase,
     UpdateTelesalesFlowAssignmentUseCase,

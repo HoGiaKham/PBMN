@@ -269,6 +269,35 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
 
     // Apply joins and selects
     dataQueryBuilder
+      .select([
+        "task.id",
+        "task.phone",
+        "task.phones",
+        "task.customerName",
+        "task.customerId",
+        "task.orderId",
+        "task.orderCreatedAt",
+        "task.assignedUserId",
+        "task.assignedByUserId",
+        "task.groupUserId",
+        "task.flowId",
+        "task.adsUserId",
+        "task.updatedBy",
+        "task.statusId",
+        "task.previousStatusId",
+        "task.actionId",
+        "task.isPendingInteraction",
+        "task.isComplete",
+        "task.isEditable",
+        "task.isOldCustomer",
+        "task.sourceType",
+        "task.metadata",
+        "task.notes",
+        "task.importMetadata",
+        "task.schedulerMetadata",
+        "task.createdAt",
+        "task.updatedAt",
+      ])
       .leftJoin("task.assignedUser", "assignedUser")
       .addSelect([
         "assignedUser.id",
@@ -288,9 +317,56 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .addSelect(["status.id", "status.code", "status.label"])
       .leftJoin("task.previousStatus", "previousStatus")
       .addSelect(["previousStatus.id", "previousStatus.code", "previousStatus.label"])
-      .leftJoinAndSelect("task.action", "action")
-      .leftJoinAndSelect("task.order", "order")
-      .leftJoinAndSelect("order.items", "orderItems")
+      .leftJoin("task.action", "action")
+      .addSelect([
+        "action.id",
+        "action.code",
+        "action.label",
+        "action.description",
+        "action.isActive",
+        "action.metadata",
+        "action.createdAt",
+        "action.updatedAt",
+      ])
+      .leftJoin("task.order", "order")
+      .addSelect([
+        "order.id",
+        "order.orderNumber",
+        "order.orderStatus",
+        "order.customerId",
+        "order.customerPhone",
+        "order.discount",
+        "order.shippingFee",
+        "order.paymentMethod",
+        "order.notes",
+        "order.customerNote",
+        "order.internalNotes",
+        "order.assignedUserId",
+        "order.isUrgent",
+        "order.shippingAddressLine",
+        "order.shippingProvinceId",
+        "order.shippingDistrictId",
+        "order.shippingWardId",
+        "order.shippingCountry",
+      ])
+      .leftJoin("order.customer", "orderCustomer")
+      .addSelect([
+        "orderCustomer.id",
+        "orderCustomer.name",
+        "orderCustomer.email",
+        "orderCustomer.phones",
+      ])
+      .leftJoin("order.items", "orderItems")
+      .addSelect([
+        "orderItems.id",
+        "orderItems.productId",
+        "orderItems.title",
+        "orderItems.subtitle",
+        "orderItems.quantity",
+        "orderItems.price",
+        "orderItems.total",
+        "orderItems.isGift",
+      ])
       .leftJoin("orderItems.variant", "variant")
       .addSelect(["variant.name"])
       .leftJoin("task.flow", "flow")

@@ -21,6 +21,7 @@ import {
   type ReactNode,
 } from "react"
 import { FILTER_STORAGE_KEYS, useFilterStorage } from "../../../../../hooks/useFilterStorage"
+import { formatLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server"
 
 interface TelesalesTasksContextValue {
   // Data
@@ -55,6 +56,8 @@ const getDefaultFilters = (): SearchTelesalesTaskDto => {
     page: 1,
     limit: 30,
     timePreset: "today",
+    fromDate: formatLocalDateTime(startOfDay(new Date())),
+    toDate: formatLocalDateTime(startOfNextDay(new Date())),
   }
 }
 

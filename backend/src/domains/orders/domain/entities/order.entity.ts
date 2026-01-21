@@ -260,6 +260,19 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @Column({ type: "timestamptz", nullable: true, name: "paid_at" })
   paidAt?: Date;
 
+  /**
+   * Số tiền COD (Collect On Delivery)
+   */
+  @Column({
+    type: "decimal",
+    precision: 15,
+    scale: 2,
+    default: 0,
+    name: "cod_amount",
+    nullable: true,
+  })
+  codAmount?: number;
+
   // ============ SHIPPING INFORMATION ============
   @Column({
     type: "varchar",

@@ -17,6 +17,7 @@ import { UpdateTelesalesFlowAssignmentDto } from "../../application/dto/update-t
 import { CreateTelesalesFlowAssignmentUseCase } from "../../application/use-cases/create-telesales-flow-assignment.usecase";
 import { DeleteTelesalesFlowAssignmentUseCase } from "../../application/use-cases/delete-telesales-flow-assignment.usecase";
 import { FindAllTelesalesFlowAssignmentsUseCase } from "../../application/use-cases/find-all-telesales-flow-assignments.usecase";
+import { FindAllSimpleTelesalesFlowAssignmentsUseCase } from "../../application/use-cases/find-all-simple-telesales-flow-assignments.usecase";
 import { FindTelesalesFlowAssignmentUseCase } from "../../application/use-cases/find-telesales-flow-assignment.usecase";
 import { GetAssignableChannelsUseCase } from "../../application/use-cases/get-assignable-channels.usecase";
 import { GetFlowDataSourceUseCase } from "../../application/use-cases/get-flow-data-source.usecase";
@@ -34,6 +35,7 @@ import { UpdateChannelFlowAssignmentUseCase } from "../../application/use-cases/
 export class TelesalesFlowAssignmentController {
   constructor(
     private readonly findAllUseCase: FindAllTelesalesFlowAssignmentsUseCase,
+    private readonly findAllSimpleUseCase: FindAllSimpleTelesalesFlowAssignmentsUseCase,
     private readonly findOneUseCase: FindTelesalesFlowAssignmentUseCase,
     private readonly createUseCase: CreateTelesalesFlowAssignmentUseCase,
     private readonly updateUseCase: UpdateTelesalesFlowAssignmentUseCase,
@@ -51,6 +53,11 @@ export class TelesalesFlowAssignmentController {
   @Get()
   findAll() {
     return this.findAllUseCase.execute();
+  }
+
+  @Get("all")
+  findAllSimple() {
+    return this.findAllSimpleUseCase.execute();
   }
 
   @Get("available-channels")

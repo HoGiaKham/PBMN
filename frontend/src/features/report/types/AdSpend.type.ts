@@ -66,11 +66,12 @@ export interface AdSpendReportResponse {
 }
 
 export interface AdSpendReportRequest {
-  fromDate: Date
-  toDate: Date
+  fromDate: string
+  toDate: string
   userIds?: number[]
   adChannelIds?: number[]
   withDetail?: boolean
+  flowId?: string
 }
 
 export interface AdSpendChannelSummary {

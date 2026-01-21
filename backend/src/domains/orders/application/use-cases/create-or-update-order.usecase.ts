@@ -187,6 +187,8 @@ export class CreateOrUpdateOrderUseCase {
           totalAmount: totals.totalAmount,
           paymentStatus: dto.paymentStatus,
           paymentMethod: dto.paymentMethod,
+          codAmount: dto.codAmount,
+          paidAmount: dto.paidAmount,
           shippingAddressLine: shippingDestination?.addressLine,
           shippingProvinceId: shippingDestination?.provinceId,
           shippingDistrictId: shippingDestination?.districtId,
@@ -421,6 +423,8 @@ export class CreateOrUpdateOrderUseCase {
         orderUpdates.paymentStatus = dto.paymentStatus;
       if (dto.paymentMethod !== undefined)
         orderUpdates.paymentMethod = dto.paymentMethod;
+      if (dto.paidAmount !== undefined)
+        orderUpdates.paidAmount = dto.paidAmount;
       if (shippingDestination?.addressLine !== undefined)
         orderUpdates.shippingAddressLine = shippingDestination?.addressLine;
       if (shippingDestination?.provinceId !== undefined)
@@ -437,6 +441,8 @@ export class CreateOrUpdateOrderUseCase {
         orderUpdates.assignedUserId = dto.assignedUserId || null;
       if (dto.isUrgent !== undefined)
         orderUpdates.isUrgent = dto.isUrgent;
+      if (dto.codAmount !== undefined)
+        orderUpdates.codAmount = dto.codAmount;
 
       const totalWeight = calculateTotalWeight(dto.items) || 0;
       if (totalWeight !== undefined) {

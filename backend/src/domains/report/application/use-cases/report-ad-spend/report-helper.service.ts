@@ -2,10 +2,10 @@ import { Injectable, BadRequestException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
 import { AccountAdChannel } from "src/domains/channels/domain/entities/account-ad-channel.entity";
-import { ReportAdSpend } from "../../domain/entities/report-ad-spend.entity";
+import { ReportAdSpend } from "../../../domain/entities/report-ad-spend.entity";
 import { AccountAdChannelRole } from "src/domains/channels/application/shared/types/enums/account-ad-channel-role.enum";
 import { formatDateToYMD } from "src/common/helper/date-time.helper";
-import { AdSpendReportRangeDto } from "../dto/ad-spend-report.dto";
+import { AdSpendReportRangeDto } from "../../dto/ad-spend-report.dto";
 
 @Injectable()
 export class ReportHelperService {

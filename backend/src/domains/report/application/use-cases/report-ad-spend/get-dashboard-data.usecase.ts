@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { ReportAdSpend } from "../../domain/entities/report-ad-spend.entity";
+import { ReportAdSpend } from "../../../domain/entities/report-ad-spend.entity";
 import { formatDateToYMD } from "src/common/helper/date-time.helper";
-import { ReportHelperService } from "../services/report-helper.service";
+import { ReportHelperService } from "./report-helper.service";
 
 @Injectable()
 export class GetDashboardDataUseCase {

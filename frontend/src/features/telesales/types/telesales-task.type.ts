@@ -7,6 +7,7 @@ import type { PhoneNumberVariants } from "@/lib/shared/types/phone-number-varian
 import type { TelesalesTaskAction } from "./telesales-task-action.type"
 import type { TelesalesTaskStatus } from "./telesales-task-status.type"
 import type { TimePreset } from "@/components/common/TimeFilter.types"
+import type { Order } from "@/features/orders"
 
 /**
  * Metadata interface giống với backend TelesalesTaskMessageMetadata
@@ -126,6 +127,8 @@ export interface TelesalesTaskOrder {
   discount?: number
   shippingFee?: number
   paymentMethod?: PaymentMethod
+  codAmount?: number
+  paidAmount?: number
   notes?: string
   customerNote?: string
   internalNotes?: Array<{

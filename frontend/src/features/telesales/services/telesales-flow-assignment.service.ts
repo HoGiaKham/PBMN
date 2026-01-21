@@ -15,6 +15,10 @@ export async function getTelesalesFlowAssignments(): Promise<TelesalesFlowAssign
   return httpRequest("/telesales-flow-assignments", { method: "GET" })
 }
 
+export async function getAllTelesalesFlowAssignments(): Promise<TelesalesFlowAssignment[]> {
+  return httpRequest("/telesales-flow-assignments/all", { method: "GET" })
+}
+
 export async function getTelesalesFlowAssignmentById(
   id: string,
 ): Promise<TelesalesFlowAssignmentDetail> {

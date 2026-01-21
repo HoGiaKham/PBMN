@@ -3,8 +3,8 @@ import {
   AdSpendReportRequestDto,
   AdSpendUsersReportResponseDto,
   AdSpendUserSummaryDto,
-} from "../dto/ad-spend-report.dto";
-import { ReportHelperService } from "../services/report-helper.service";
+} from "../../dto/ad-spend-report.dto";
+import { ReportHelperService } from "./report-helper.service";
 
 @Injectable()
 export class GetAdSpendUsersReportUseCase {

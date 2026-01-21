@@ -20,9 +20,9 @@ function PercentDisplay({ value, decimals = 2 }: PercentDisplayProps) {
   const getProgressColor = (percent: number) => {
     if (percent >= 70) {
       return "bg-green-700"
-    } else if (percent >= 40) {
+    } else if (percent >= 50) {
       return "bg-blue-700"
-    } else if (percent >= 20) {
+    } else if (percent >= 30) {
       return "bg-yellow-500"
     } else {
       return "bg-red-700"
