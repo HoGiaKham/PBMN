@@ -1,0 +1,182 @@
+import { IsDateString, IsEnum, IsOptional, IsString, IsInt, Min } from "class-validator";
+
+/**
+ * Enum cho kiểu lọc thời gian
+ */
+export enum TaskPerformanceDateFilterType {
+  STANDARD = 1, // Chuẩn chung
+  DATA_SYSTEM_DATE = 2, // Ngày data về hệ thống
+  SALE_CLOSE_DATE = 3, // Ngày sale chốt đơn
+  SALE_RECEIVE_DATE = 4, // Ngày sale nhận data
+  HH_ARGIZEN = 5, // Tính HH Argizen
+}
+
+/**
+ * Enum cho kiểu doanh thu
+ */
+export enum TaskPerformanceRevenueType {
+  TOTAL = 1, // Doanh thu tổng
+  CANCELLED = 2, // Doanh thu hủy
+  ACTUAL = 3, // Doanh thu thực
+  PENDING_RECONCILIATION = 4, // Doanh thu chờ đối soát
+  RETURNED = 5, // Doanh thu hoàn
+}
+
+/**
+ * Request DTO cho báo cáo hiệu suất task
+ */
+export class TaskPerformanceSimpleRequestDto {
+  /**
+   * Ngày bắt đầu (ISO string)
+   */
+  @IsDateString()
+  fromDate: string;
+
+  /**
+   * Ngày kết thúc (ISO string)
+   */
+  @IsDateString()
+  toDate: string;
+
+  /**
+   * Kiểu lọc thời gian (1-5)
+   * 1: Chuẩn chung
+   * 2: Ngày data về hệ thống
+   * 3: Ngày sale chốt đơn
+   * 4: Ngày sale nhận data
+   * 5: Tính HH Argizen
+   */
+  @IsOptional()
+  @IsEnum(TaskPerformanceDateFilterType)
+  dateFilterType?: TaskPerformanceDateFilterType;
+
+  /**
+   * Trạng thái đơn hàng
+   * null/undefined: Tất cả
+   * "all_no_cancelled": Tất cả (Không hủy)
+   * Các giá trị khác: OrderStatus enum
+   */
+  @IsOptional()
+  @IsString()
+  orderStatus?: string | null;
+
+  /**
+   * Kiểu doanh thu (1-5)
+   * 1: Doanh thu tổng
+   * 2: Doanh thu hủy
+   * 3: Doanh thu thực
+   * 4: Doanh thu chờ đối soát
+   * 5: Doanh thu hoàn
+   */
+  @IsOptional()
+  @IsEnum(TaskPerformanceRevenueType)
+  revenueType?: TaskPerformanceRevenueType;
+
+  /**
+   * ID của flow (sản phẩm)
+   */
+  @IsOptional()
+  @IsString()
+  flowId?: string | null;
+
+  /**
+   * Giới hạn số dòng
+   */
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  limit?: number;
+}
+
+/**
+ * DTO cho thống kê của một user - các field trực tiếp từ raw query
+ */
+export class TaskPerformanceSimpleUserDto {
+  /**
+   * ID của user (assignedUserId)
+   */
+  assignedUserId: string;
+
+  /**
+   * Tên đầy đủ của user
+   */
+  fullName: string;
+
+  /**
+   * Số contact khách hàng mới
+   */
+  newContact: number;
+
+  /**
+   * Số đơn chốt khách hàng mới
+   */
+  newOrder: number;
+
+  /**
+   * Tỉ lệ chốt đơn khách hàng mới (%)
+   */
+  newClosingRate: number;
+
+  /**
+   * Số contact khách hàng cũ (đã trừ followup)
+   */
+  oldContact: number;
+
+  /**
+   * Số đơn chốt khách hàng cũ
+   */
+  oldOrder: number;
+
+  /**
+   * Tỉ lệ chốt đơn khách hàng cũ (%)
+   */
+  oldClosingRate: number;
+
+  /**
+   * Tổng doanh thu
+   */
+  totalRevenue: number;
+
+  /**
+   * Doanh thu khách hàng mới
+   */
+  newRevenue: number;
+
+  /**
+   * Doanh thu khách hàng cũ
+   */
+  oldRevenue: number;
+
+  /**
+   * Tổng số sản phẩm
+   */
+  totalProductQuantity: number;
+
+  /**
+   * Số sản phẩm khách hàng mới
+   */
+  newProductQuantity: number;
+
+  /**
+   * Số sản phẩm khách hàng cũ
+   */
+  oldProductQuantity: number;
+}
+
+/**
+ * Response DTO cho báo cáo hiệu suất task
+ */
+export class TaskPerformanceSimpleResponseDto {
+  /**
+   * Khoảng thời gian báo cáo
+   */
+  range: {
+    fromDate: string;
+    toDate: string;
+  };
+
+  /**
+   * Danh sách thống kê theo từng user
+   */
+  users: TaskPerformanceSimpleUserDto[];
+}

@@ -25,6 +25,7 @@ export interface IConversationRepository
   search(
     userId: string,
     query: GetConversationsSearchDto,
+    timezone: string,
   ): Promise<PaginatedResult<ConversationEntity>>;
 }
 

@@ -14,8 +14,10 @@ type ProductListProps = {
   loading?: boolean
 }
 
+import { LOCALE } from "@/lib/constants"
+
 const formatPrice = (price: number) => {
-  return new Intl.NumberFormat("vi-VN", {
+  return new Intl.NumberFormat(LOCALE, {
     style: "currency",
     currency: "VND",
   }).format(price)
@@ -98,7 +100,7 @@ export default function ProductList({
                 >
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium text-slate-900 truncate">{product.name}</p>
-                    <div className="flex items-center gap-2 mt-1">
+                    <div className="hidden items-center gap-2 mt-1">
                       {product.price !== undefined && (
                         <p className="text-xs text-slate-600 font-medium">
                           {formatPrice(product.price)}

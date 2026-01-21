@@ -9,6 +9,43 @@ interface TaskPerformanceTableProps {
 }
 
 /**
+ * Component hiển thị phần trăm với màu sắc dựa trên giá trị (progress bar style)
+ */
+interface PercentDisplayProps {
+  value: number
+  decimals?: number
+}
+
+function PercentDisplay({ value, decimals = 2 }: PercentDisplayProps) {
+  const getProgressColor = (percent: number) => {
+    if (percent >= 70) {
+      return "bg-green-700"
+    } else if (percent >= 50) {
+      return "bg-blue-700"
+    } else if (percent >= 30) {
+      return "bg-yellow-500"
+    } else {
+      return "bg-red-700"
+    }
+  }
+
+  const displayValue = value.toFixed(decimals)
+  const percentValue = Math.min(Math.max(value, 0), 100) // Clamp between 0 and 100
+
+  return (
+    <div className="relative w-full h-6 bg-gray-200 rounded overflow-hidden">
+      <div
+        className={`absolute top-0 left-0 h-full ${getProgressColor(value)} transition-all duration-300`}
+        style={{ width: `${percentValue}%` }}
+      />
+      <div className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] z-[2]">
+        {displayValue}%
+      </div>
+    </div>
+  )
+}
+
+/**
  * Component hiển thị bảng báo cáo hiệu suất task
  */
 export function TaskPerformanceTable({ users, isLoading = false }: TaskPerformanceTableProps) {
@@ -28,205 +65,176 @@ export function TaskPerformanceTable({ users, isLoading = false }: TaskPerforman
     )
   }
 
-  // Tính tổng
-  const total = users.reduce(
-    (acc, user) => {
-      acc.newCustomer.contact += user.newCustomer.contact
-      acc.newCustomer.closedOrders += user.newCustomer.closedOrders
-      acc.newCustomer.productCount += user.newCustomer.productCount
-      acc.newCustomer.revenue += user.newCustomer.revenue
-      acc.oldCustomer.contact += user.oldCustomer.contact
-      acc.oldCustomer.closedOrders += user.oldCustomer.closedOrders
-      acc.oldCustomer.revenue += user.oldCustomer.revenue
-      acc.totalRevenue.revenue += user.totalRevenue.revenue
-      return acc
-    },
-    {
-      newCustomer: {
-        contact: 0,
-        closedOrders: 0,
-        productCount: 0,
-        revenue: 0,
-      },
-      oldCustomer: {
-        contact: 0,
-        closedOrders: 0,
-        revenue: 0,
-      },
-      totalRevenue: {
-        revenue: 0,
-      },
-    },
-  )
-
-  // Tính tỉ lệ và giá trị đơn cho tổng
-  const totalNewCustomerClosingRate =
-    total.newCustomer.contact > 0
-      ? (total.newCustomer.closedOrders / total.newCustomer.contact) * 100
-      : 0
-  const totalNewCustomerAverageOrderValue =
-    total.newCustomer.closedOrders > 0
-      ? total.newCustomer.revenue / total.newCustomer.closedOrders
-      : 0
-
-  const totalOldCustomerClosingRate =
-    total.oldCustomer.contact > 0
-      ? (total.oldCustomer.closedOrders / total.oldCustomer.contact) * 100
-      : 0
-  const totalOldCustomerAverageOrderValue =
-    total.oldCustomer.closedOrders > 0
-      ? total.oldCustomer.revenue / total.oldCustomer.closedOrders
-      : 0
-
-  const totalRevenueClosingRate =
-    total.newCustomer.contact + total.oldCustomer.contact > 0
-      ? ((total.newCustomer.closedOrders + total.oldCustomer.closedOrders) /
-          (total.newCustomer.contact + total.oldCustomer.contact)) *
-        100
-      : 0
-  const totalRevenueAverageOrderValue =
-    total.newCustomer.closedOrders + total.oldCustomer.closedOrders > 0
-      ? total.totalRevenue.revenue /
-        (total.newCustomer.closedOrders + total.oldCustomer.closedOrders)
-      : 0
+  // Row tổng từ backend là phần tử đầu tiên (sort_key = 0, ORDER BY sort_key ASC)
+  const total = users[0]
+  // Danh sách users thực tế (bỏ qua row tổng)
+  const userList = users.slice(1)
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full border-collapse text-sm">
-        <thead>
-          <tr className="bg-blue-600 text-white">
-            <th className="border border-gray-300 px-3 py-2 text-left font-semibold">STT</th>
-            <th className="border border-gray-300 px-3 py-2 text-left font-semibold">Nhân viên</th>
-            <th colSpan={6} className="border border-gray-300 px-3 py-2 text-center font-semibold">
+    <div className="overflow-x-auto max-h-[600px] overflow-y-auto custom-scrollbar border border-line rounded-df">
+      <table className="w-full border-separate border-spacing-0 text-[0.75rem]">
+        <thead className="sticky top-0 z-10 !font-medium">
+          <tr className="bg-blue-700 text-white">
+            <th rowSpan={2} className="border-r border-b border-line px-1.5 py-1 !font-medium text-left">STT</th>
+            <th rowSpan={2} className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-left w-[100px] max-w-[100px]">Nhân viên</th>
+            <th colSpan={6} className="bg-green-700 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">
               Khách hàng mới
             </th>
-            <th colSpan={5} className="border border-gray-300 px-3 py-2 text-center font-semibold">
+            <th colSpan={6} className="bg-red-700 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">
               Khách hàng cũ
             </th>
-            <th colSpan={3} className="border border-gray-300 px-3 py-2 text-center font-semibold">
-              Doanh số tổng
+            <th colSpan={2} className="bg-blue-800 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">
+              Doanh số
+            </th>
+            <th colSpan={3} className="bg-purple-700 border-r border-b border-line px-1.5 py-1 !font-medium text-center">
+              Giao hàng
             </th>
           </tr>
-          <tr className="bg-blue-500 text-white">
-            <th className="border border-gray-300 px-3 py-2"></th>
-            <th className="border border-gray-300 px-3 py-2"></th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Contact</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Đơn chốt</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Tỉ lệ chốt đơn (%)</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Số sản phẩm</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Doanh số</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Giá trị đơn</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Contact</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Đơn chốt</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Doanh số</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Giá trị đơn</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Tỉ lệ chốt đơn</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Tỉ lệ chốt đơn</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Doanh số</th>
-            <th className="border border-gray-300 px-3 py-2 text-center">Giá trị đơn</th>
+          <tr className="bg-blue-700 text-white">
+            {/* <th className="border-r border-b border-line px-1.5 py-1 !font-medium"></th>
+            <th className="border-r border-b border-line px-1.5 py-1 !font-medium"></th> */}
+            {/* Khách hàng mới - 6 cột */}
+            <th className="bg-green-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Contact</th>
+            <th className="bg-green-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Đơn chốt</th>
+            <th className="bg-green-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center w-[70px]">Tỉ lệ chốt đơn (%)</th>
+            <th className="bg-green-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Số sản phẩm</th>
+            <th className="bg-green-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Doanh thu</th>
+            <th className="bg-green-600 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">Trung bình đơn</th>
+            {/* Khách hàng cũ - 6 cột */}
+            <th className="bg-red-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Contact</th>
+            <th className="bg-red-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Đơn chốt</th>
+            <th className="bg-red-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center w-[70px]">Tỉ lệ chốt đơn (%)</th>
+            <th className="bg-red-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Số sản phẩm</th>
+            <th className="bg-red-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Doanh thu</th>
+            <th className="bg-red-600 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">Trung bình đơn</th>
+            {/* Doanh số - 2 cột */}
+            <th className="bg-blue-700 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Doanh thu</th>
+            <th className="bg-blue-700 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">Trung bình đơn</th>
+            {/* Giao hàng - 3 cột */}
+            <th className="bg-purple-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center w-[70px]">Tỉ lệ hoàn (%)</th>
+            <th className="bg-purple-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Phí COD</th>
+            <th className="bg-purple-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Đã cọc</th>
           </tr>
         </thead>
         <tbody>
           {/* Row tổng */}
           <tr className="bg-gray-100 font-semibold">
-            <td className="border border-gray-300 px-3 py-2 text-center">Tổng</td>
-            <td className="border border-gray-300 px-3 py-2 font-semibold">Tổng</td>
+            <td className="border-r border-b border-line px-1.5 py-1 text-center">#</td>
+            <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 font-semibold">Tổng</td>
             {/* Khách hàng mới */}
-            <td className="border border-gray-300 px-3 py-2 text-center">
-              {total.newCustomer.contact}
+            <td className="border-r border-b border-line px-1.5 py-1 text-center">
+              {total.newContact}
             </td>
-            <td className="border border-gray-300 px-3 py-2 text-center">
-              {total.newCustomer.closedOrders}
+            <td className="border-r border-b border-line px-1.5 py-1 text-center">
+              {total.newOrder}
             </td>
-            <td className="border border-gray-300 px-3 py-2 text-center">
-              {totalNewCustomerClosingRate.toFixed(2)}%
+            <td className="border-r border-b border-line px-1.5 py-1 text-center">
+              <PercentDisplay value={total.newClosingRate} />
             </td>
-            <td className="border border-gray-300 px-3 py-2 text-center">
-              {total.newCustomer.productCount}
+            <td className="border-r border-b border-line px-1.5 py-1 text-center">
+              {total.newProductQuantity}
             </td>
-            <td className="border border-gray-300 px-3 py-2 text-right">
-              {formatViCurrency(total.newCustomer.revenue)}
+            <td className="border-r border-b border-line px-1.5 py-1 text-right">
+              {formatViCurrency(total.newRevenue)}
             </td>
-            <td className="border border-gray-300 px-3 py-2 text-right">
-              {formatViCurrency(totalNewCustomerAverageOrderValue)}
+            <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
+              {total.newOrder > 0 ? formatViCurrency(total.newRevenue / total.newOrder) : "-"}
             </td>
             {/* Khách hàng cũ */}
-            <td className="border border-gray-300 px-3 py-2 text-center">
-              {total.oldCustomer.contact}
+            <td className="border-r border-b border-line px-1.5 py-1 text-center">
+              {total.oldContact}
             </td>
-            <td className="border border-gray-300 px-3 py-2 text-center">
-              {total.oldCustomer.closedOrders}
+            <td className="border-r border-b border-line px-1.5 py-1 text-center">
+              {total.oldOrder}
             </td>
-            <td className="border border-gray-300 px-3 py-2 text-right">
-              {formatViCurrency(total.oldCustomer.revenue)}
+            <td className="border-r border-b border-line px-1.5 py-1 text-center">
+              <PercentDisplay value={total.oldClosingRate} />
             </td>
-            <td className="border border-gray-300 px-3 py-2 text-right">
-              {formatViCurrency(totalOldCustomerAverageOrderValue)}
+            <td className="border-r border-b border-line px-1.5 py-1 text-center">
+              {total.oldProductQuantity}
             </td>
-            <td className="border border-gray-300 px-3 py-2 text-center">
-              {totalOldCustomerClosingRate.toFixed(2)}%
+            <td className="border-r border-b border-line px-1.5 py-1 text-right">
+              {formatViCurrency(total.oldRevenue)}
+            </td>
+            <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
+              {total.oldOrder > 0 ? formatViCurrency(total.oldRevenue / total.oldOrder) : "-"}
             </td>
             {/* Doanh số tổng */}
-            <td className="border border-gray-300 px-3 py-2 text-center">
-              {totalRevenueClosingRate.toFixed(2)}%
+            <td className="border-r border-b border-line px-1.5 py-1 text-right">
+              {formatViCurrency(total.totalRevenue)}
             </td>
-            <td className="border border-gray-300 px-3 py-2 text-right">
-              {formatViCurrency(total.totalRevenue.revenue)}
+            <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
+              {(total.newOrder + total.oldOrder) > 0 ? formatViCurrency(total.totalRevenue / (total.newOrder + total.oldOrder)) : formatViCurrency(0)}
             </td>
-            <td className="border border-gray-300 px-3 py-2 text-right">
-              {formatViCurrency(totalRevenueAverageOrderValue)}
+            <td className="border-r border-b border-line px-1.5 py-1 text-center">
+              <PercentDisplay value={0} />
+            </td>
+            <td className="border-r border-b border-line px-1.5 py-1 text-right">
+              {formatViCurrency(0)}
+            </td>
+            <td className="border-r border-b border-line px-1.5 py-1 text-right">
+              {formatViCurrency(0)}
             </td>
           </tr>
 
           {/* Rows từng user */}
-          {users.map((user, index) => (
-            <tr key={user.userId} className="hover:bg-gray-50">
-              <td className="border border-gray-300 px-3 py-2 text-center">{index + 1}</td>
-              <td className="border border-gray-300 px-3 py-2">{user.fullName}</td>
+          {userList.map((user, index) => (
+            <tr key={user.assignedUserId} className="hover:bg-gray-50">
+              <td className="border-r border-b border-line px-1.5 py-1 text-center">{index + 1}</td>
+              <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1">{user.fullName}</td>
               {/* Khách hàng mới */}
-              <td className="border border-gray-300 px-3 py-2 text-center">
-                {user.newCustomer.contact}
+              <td className="border-r border-b border-line px-1.5 py-1 text-center">
+                {user.newContact}
               </td>
-              <td className="border border-gray-300 px-3 py-2 text-center">
-                {user.newCustomer.closedOrders}
+              <td className="border-r border-b border-line px-1.5 py-1 text-center">
+                {user.newOrder}
               </td>
-              <td className="border border-gray-300 px-3 py-2 text-center">
-                {user.newCustomer.closingRate.toFixed(2)}%
+              <td className="border-r border-b border-line px-1.5 py-1 text-center">
+                <PercentDisplay value={user.newClosingRate} />
               </td>
-              <td className="border border-gray-300 px-3 py-2 text-center">
-                {user.newCustomer.productCount}
+              <td className="border-r border-b border-line px-1.5 py-1 text-center">
+                {user.newProductQuantity}
               </td>
-              <td className="border border-gray-300 px-3 py-2 text-right">
-                {formatViCurrency(user.newCustomer.revenue)}
+              <td className="border-r border-b border-line px-1.5 py-1 text-right">
+                {formatViCurrency(user.newRevenue)}
               </td>
-              <td className="border border-gray-300 px-3 py-2 text-right">
-                {formatViCurrency(user.newCustomer.averageOrderValue)}
+              <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
+                {user.newOrder > 0 ? formatViCurrency(user.newRevenue / user.newOrder) : formatViCurrency(0)}
               </td>
               {/* Khách hàng cũ */}
-              <td className="border border-gray-300 px-3 py-2 text-center">
-                {user.oldCustomer.contact}
+              <td className="border-r border-b border-line px-1.5 py-1 text-center">
+                {user.oldContact}
               </td>
-              <td className="border border-gray-300 px-3 py-2 text-center">
-                {user.oldCustomer.closedOrders}
+              <td className="border-r border-b border-line px-1.5 py-1 text-center">
+                {user.oldOrder}
               </td>
-              <td className="border border-gray-300 px-3 py-2 text-right">
-                {formatViCurrency(user.oldCustomer.revenue)}
+              <td className="border-r border-b border-line px-1.5 py-1 text-center">
+                <PercentDisplay value={user.oldClosingRate} />
               </td>
-              <td className="border border-gray-300 px-3 py-2 text-right">
-                {formatViCurrency(user.oldCustomer.averageOrderValue)}
+              <td className="border-r border-b border-line px-1.5 py-1 text-center">
+                {user.oldProductQuantity}
               </td>
-              <td className="border border-gray-300 px-3 py-2 text-center">
-                {user.oldCustomer.closingRate.toFixed(2)}%
+              <td className="border-r border-b border-line px-1.5 py-1 text-right">
+                {formatViCurrency(user.oldRevenue)}
+              </td>
+              <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
+                {user.oldOrder > 0 ? formatViCurrency(user.oldRevenue / user.oldOrder) : formatViCurrency(0)}
               </td>
               {/* Doanh số tổng */}
-              <td className="border border-gray-300 px-3 py-2 text-center">
-                {user.totalRevenue.closingRate.toFixed(2)}%
+              <td className="border-r border-b border-line px-1.5 py-1 text-right">
+                {formatViCurrency(user.totalRevenue)}
               </td>
-              <td className="border border-gray-300 px-3 py-2 text-right">
-                {formatViCurrency(user.totalRevenue.revenue)}
+              <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
+                {(user.newOrder + user.oldOrder) > 0 ? formatViCurrency(user.totalRevenue / (user.newOrder + user.oldOrder)) : formatViCurrency(0)}
               </td>
-              <td className="border border-gray-300 px-3 py-2 text-right">
-                {formatViCurrency(user.totalRevenue.averageOrderValue)}
+              <td className="border-r border-b border-line px-1.5 py-1 text-center">
+                <PercentDisplay value={0} />
+              </td>
+              <td className="border-r border-b border-line px-1.5 py-1 text-right">
+                {formatViCurrency(0)}
+              </td>
+              <td className="border-r border-b border-line px-1.5 py-1 text-right">
+                {formatViCurrency(0)}
               </td>
             </tr>
           ))}

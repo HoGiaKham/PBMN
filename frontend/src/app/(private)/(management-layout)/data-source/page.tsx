@@ -1,11 +1,8 @@
 "use client"
 
 import {
-  ManagementLayoutProvider,
-  useManagementLayoutState,
+  useManagementLayoutState
 } from "@/context/ManagementLayoutContext"
-import { useTheme } from "@/context/ThemeContext"
-import clsx from "clsx"
 import { useSearchParams } from "next/navigation"
 import { useEffect } from "react"
 import { LuDatabase } from "react-icons/lu"
@@ -19,7 +16,6 @@ export default function DataSourcePage() {
 }
 
 function Layout() {
-  const { sidebarCollapsed } = useTheme()
   const { setHeaderSectionPage } = useManagementLayoutState()
   const searchParams = useSearchParams()
   const tab = (searchParams.get("tab") as TabKey) || "telesales-flow-data"

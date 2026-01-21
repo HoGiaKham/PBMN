@@ -3,13 +3,13 @@
 import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 import {
   useLeadFlowAssignmentMatrixQuery,
-  ASSIGNMENT_FLOW_KEY,
-} from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
+} from "@/features/telesales/queries"
 import type { FlowUserMatrixGroup } from "@/features/telesales/types"
 import { updateFlowUserAssignment } from "@/features/telesales/services/telesales-flow-assignment.service"
 import { LuLoader } from "react-icons/lu"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { showToast } from "@/components/common/ToastMessage"
+import { TELESALES_FLOW_ASSIGNMENTS_KEY } from "@/lib/constants"
 
 type TogglePayload = {
   flowId: string
@@ -27,14 +27,14 @@ export default function LeadFlowUsersPage() {
     mutationFn: ({ flowId, userId, enabled }: TogglePayload) =>
       updateFlowUserAssignment(flowId, userId, enabled),
     onMutate: async (variables) => {
-      await queryClient.cancelQueries({ queryKey: [ASSIGNMENT_FLOW_KEY, "lead-matrix"] })
+      await queryClient.cancelQueries({ queryKey: [TELESALES_FLOW_ASSIGNMENTS_KEY, "lead-matrix"] })
       const previousData = queryClient.getQueryData<FlowUserMatrixGroup[]>([
-        ASSIGNMENT_FLOW_KEY,
+        TELESALES_FLOW_ASSIGNMENTS_KEY,
         "lead-matrix",
       ])
 
       queryClient.setQueryData<FlowUserMatrixGroup[] | undefined>(
-        [ASSIGNMENT_FLOW_KEY, "lead-matrix"],
+        [TELESALES_FLOW_ASSIGNMENTS_KEY, "lead-matrix"],
         (old) => {
           if (!old) return old
           return old.map((group) => {
@@ -86,7 +86,7 @@ export default function LeadFlowUsersPage() {
     },
     onError: (error, _variables, context) => {
       if (context?.previousData) {
-        queryClient.setQueryData([ASSIGNMENT_FLOW_KEY, "lead-matrix"], context.previousData)
+        queryClient.setQueryData([TELESALES_FLOW_ASSIGNMENTS_KEY, "lead-matrix"], context.previousData)
       }
       showToast({
         status: "failed",

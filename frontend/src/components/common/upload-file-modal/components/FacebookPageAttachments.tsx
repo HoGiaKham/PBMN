@@ -5,7 +5,7 @@ import {
   uploadFacebookMessageAttachments,
 } from "@/features/facebook/services/facebook-attachments.service"
 import type { UploadFileMetadata } from "@/features/facebook/services/facebook-attachments.service"
-import { PAGE_ATTACHMENTS_KEY } from "@/lib/constants"
+import { LOCALE, PAGE_ATTACHMENTS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
 import { getPublicUrl, getRelativePath } from "@/lib/server/getPublicUrl"
 import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
@@ -204,7 +204,7 @@ export default function FacebookPageAttachments({
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString)
-    return date.toLocaleDateString("vi-VN", {
+    return date.toLocaleDateString(LOCALE, {
       year: "numeric",
       month: "2-digit",
       day: "2-digit",

@@ -2,7 +2,7 @@
 
 import SearchInput from "@/components/common/form/SearchInput"
 import TableLoadingOverlay from "@/components/common/overlay/TableLoadingOverlay"
-import { useTelesalesFlowDataQuery } from "@/hooks/queries/useTelesalesFlowDataQuery"
+import { useTelesalesFlowDataQuery } from "@/features/telesales/queries"
 import { useDelayedLoading } from "@/hooks/useDelayedLoading"
 import { useMemo, useState } from "react"
 import DataSourceItem from "./DataSourceItem"
@@ -25,7 +25,7 @@ import type {
 import { TelesalesFlowDataType } from "@/features/telesales-flow-data"
 import type { PaginatedResult } from "@/lib/shared/types"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
-import { useTelesalesFlowAssignmentsQuery } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
+import { useTelesalesFlowAssignmentsQuery } from "@/features/telesales/queries"
 
 export default function TelesalesFlowDataTab() {
   const [searchQuery, setSearchQuery] = useState("")

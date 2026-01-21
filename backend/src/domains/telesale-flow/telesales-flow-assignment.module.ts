@@ -5,6 +5,7 @@ import { TelesalesFlowAssignmentEntity } from "./domain/entities/telesales-flow-
 import { TelesalesFlowAssignmentChannelEntity } from "./domain/entities/telesales-flow-assignment-channel.entity";
 import { TelesalesFlowAssignmentGroupEntity } from "./domain/entities/telesales-flow-assignment-group.entity";
 import { TelesalesFlowAssignmentUserEntity } from "./domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentUserPermissionEntity } from "./domain/entities/telesales-flow-assignment-user-permission.entity";
 import { TelesalesFlowAssignmentProductEntity } from "./domain/entities/telesales-flow-assignment-product.entity";
 import { Channel } from "../channels/domain/entities/channel.entity";
 import { UserGroupEntity } from "../user-groups/domain/entities/user-group.entity";
@@ -14,6 +15,7 @@ import { ProductEntity } from "../products/domain/entities/product.entity";
 import { TelesalesFlowAssignmentRepository } from "./domain/repositories/telesales-flow-assignment.repository";
 import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tokens";
 import { FindAllTelesalesFlowAssignmentsUseCase } from "./application/use-cases/find-all-telesales-flow-assignments.usecase";
+import { FindAllSimpleTelesalesFlowAssignmentsUseCase } from "./application/use-cases/find-all-simple-telesales-flow-assignments.usecase";
 import { FindTelesalesFlowAssignmentUseCase } from "./application/use-cases/find-telesales-flow-assignment.usecase";
 import { CreateTelesalesFlowAssignmentUseCase } from "./application/use-cases/create-telesales-flow-assignment.usecase";
 import { UpdateTelesalesFlowAssignmentUseCase } from "./application/use-cases/update-telesales-flow-assignment.usecase";
@@ -38,6 +40,7 @@ import { UpdateChannelFlowAssignmentUseCase } from "./application/use-cases/upda
       TelesalesFlowAssignmentChannelEntity,
       TelesalesFlowAssignmentGroupEntity,
       TelesalesFlowAssignmentUserEntity,
+      TelesalesFlowAssignmentUserPermissionEntity,
       TelesalesFlowAssignmentProductEntity,
       Channel,
       UserGroupEntity,
@@ -56,6 +59,7 @@ import { UpdateChannelFlowAssignmentUseCase } from "./application/use-cases/upda
       useClass: TelesalesFlowAssignmentRepository,
     },
     FindAllTelesalesFlowAssignmentsUseCase,
+    FindAllSimpleTelesalesFlowAssignmentsUseCase,
     FindTelesalesFlowAssignmentUseCase,
     CreateTelesalesFlowAssignmentUseCase,
     UpdateTelesalesFlowAssignmentUseCase,

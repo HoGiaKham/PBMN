@@ -1,7 +1,7 @@
 "use client"
 
 import React, { createContext, useContext, useMemo, type ReactNode } from "react"
-import { useTelesalesUserSettingsQuery } from "@/hooks/queries/useTelesalesDataQuery"
+import { useTelesalesUserSettingsQuery } from "@/features/telesales/queries"
 import type {
   TelesalesUserSettings,
   ProductInFlow,

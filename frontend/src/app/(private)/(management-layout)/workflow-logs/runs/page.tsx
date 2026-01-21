@@ -5,7 +5,7 @@ import DataTable, { type DataColumn } from "@/components/common/data-table/DataT
 import SearchInput from "@/components/common/form/SearchInput"
 import StatusBadge from "@/components/common/StatusBadge"
 import type { WorkflowRun } from "@/features/workflow-logs/types"
-import { useWorkflowRunsQuery } from "@/hooks/queries/useWorkflowLogsQuery"
+import { useWorkflowRunsQuery } from "@/features/workflow-logs/queries"
 import { formatDate } from "@/lib/server"
 import { useSearchParams } from "next/navigation"
 import { useEffect, useMemo, useState } from "react"

@@ -1,7 +1,7 @@
 "use client"
 
 import { getPaymentMethodLabel, getPaymentStatusLabel } from "@/lib/shared/enums/order.enums"
-import { formatCurrency } from "@/lib/shared/utils/format"
+import { formatCurrency } from "@/lib/server/formatCurrency"
 import { memo, useState, useCallback } from "react"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import { createInternalNote } from "@/features/orders/services/order.service"
@@ -55,30 +55,24 @@ const OrderSummarySection = memo(() => {
         {/* Financial Info */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-600">Tạm tính:</span>
+            <span className="text-[0.775rem] text-slate-600">Tạm tính:</span>
             <span className="text-slate-900">{formatCurrency(order.subtotal)}</span>
           </div>
 
-          {order.discount > 0 && (
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600">Giảm giá:</span>
-              <span className="text-red-600">-{formatCurrency(order.discount)}</span>
-            </div>
-          )}
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-[0.775rem] text-slate-600">Giảm giá:</span>
+            <span className="text-red-600">-{formatCurrency(order.discount)}</span>
+          </div>
 
-          {order.shippingFee > 0 && (
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600">Phí vận chuyển:</span>
-              <span className="text-slate-900">{formatCurrency(order.shippingFee)}</span>
-            </div>
-          )}
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-[0.775rem] text-slate-600">Phí vận chuyển:</span>
+            <span className="text-slate-900">{formatCurrency(order.shippingFee)}</span>
+          </div>
 
-          {order.tax > 0 && (
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-slate-600">Thuế:</span>
-              <span className="text-slate-900">{formatCurrency(order.tax)}</span>
-            </div>
-          )}
+          <div className="flex items-center justify-between text-sm">
+            <span className="text-[0.775rem] text-slate-600">Thuế:</span>
+            <span className="text-slate-900">{formatCurrency(order.tax)}</span>
+          </div>
 
           <div className="flex items-center justify-between text-sm font-semibold pt-2 border-t border-slate-200">
             <span className="text-slate-900 min-w-max">Tổng cộng:</span>
@@ -97,42 +91,46 @@ const OrderSummarySection = memo(() => {
           </div>
         </div>
 
-        {/* Payment Info */}
-        {order.paymentStatus && (
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-600">Thanh toán:</span>
-            <span className="text-slate-900">{getPaymentStatusLabel(order.paymentStatus)}</span>
-          </div>
-        )}
+        {/* Thông tin thanh toán */}
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-[0.775rem] text-slate-600">Thanh toán:</span>
+          <span className="text-slate-900">{order.paymentStatus ? getPaymentStatusLabel(order.paymentStatus) : "-"}</span>
+        </div>
 
-        {order.paymentMethod && (
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-600">Phương thức:</span>
-            <span className="text-slate-900">{getPaymentMethodLabel(order.paymentMethod)}</span>
-          </div>
-        )}
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-[0.775rem] text-slate-600">Phương thức:</span>
+          <span className="text-slate-900">{order.paymentMethod ? getPaymentMethodLabel(order.paymentMethod) : "-"}</span>
+        </div>
 
-        {order.paidAmount && order.paidAmount > 0 && (
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-slate-600">Đã thanh toán:</span>
-            <span className="text-green-600 font-semibold">{formatCurrency(order.paidAmount)}</span>
-          </div>
-        )}
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-[0.775rem] text-slate-600">Đã thanh toán:</span>
+          <span className="text-green-600 font-semibold">{formatCurrency(order.paidAmount)}</span>
+        </div>
+
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-[0.775rem] text-slate-600">Đã thanh toán:</span>
+          <span className="text-green-600 font-semibold">{formatCurrency(order.paidAmount)}</span>
+        </div>
+
+        <div className="flex items-center justify-between text-sm">
+          <span className="text-[0.775rem] text-slate-600">Đã thanh toán:</span>
+          <span className="text-green-600 font-semibold">{formatCurrency(order.paidAmount)}</span>
+        </div>
 
         {/* Notes */}
         {order.customerNote && (
           <div className="flex items-start gap-2">
-            <span className="text-[0.75rem] font-semibold text-slate-600 shrink-0 min-w-[140px]">
+            <span className="text-[0.775rem] font-semibold text-slate-600 shrink-0 min-w-[140px]">
               Ghi chú khách hàng:
             </span>
-            <p className="text-[0.75rem] text-slate-900">{order.customerNote}</p>
+            <p className="text-[0.775rem] text-slate-900">{order.customerNote}</p>
           </div>
         )}
 
         {/* Internal Notes */}
         <div className="border-t border-slate-200 my-2" />
         <div className="space-y-2">
-          <h6 className="text-[0.75rem] font-semibold text-slate-900">Ghi chú nội bộ</h6>
+          <h6 className="text-[0.775rem] font-semibold text-slate-900">Ghi chú nội bộ</h6>
 
           {/* List of internal notes */}
           {order.internalNotes && order.internalNotes.length > 0 ? (

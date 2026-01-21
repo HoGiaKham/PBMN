@@ -1,6 +1,8 @@
 import {
   Body,
   Controller,
+  Get,
+  Param,
   Post,
   UseGuards
 } from "@nestjs/common";
@@ -8,6 +10,7 @@ import { CurrentUserInfo } from "src/common/decorators";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
 import { CreateManualVatInvoiceDto } from "../../application/dto/create-manual-vat-invoice.dto";
 import { CreateManualVatInvoiceUseCase } from "../../application/use-cases/vat-invoices/create-manual-vat-invoice.usecase";
+import { GetInvoiceHistoryByOrderIdUseCase } from "../../application/use-cases/vat-invoices/get-invoice-history-by-order-id.usecase";
 import { User } from "src/domains/users/domain/entities/user.entity";
 
 /**
@@ -18,7 +21,8 @@ import { User } from "src/domains/users/domain/entities/user.entity";
 @UseGuards(JwtAuthGuard)
 export class AccountingController {
   constructor(
-    private readonly createManualVatInvoiceUseCase: CreateManualVatInvoiceUseCase
+    private readonly createManualVatInvoiceUseCase: CreateManualVatInvoiceUseCase,
+    private readonly getInvoiceHistoryByOrderIdUseCase: GetInvoiceHistoryByOrderIdUseCase,
   ) { }
 
   /**
@@ -40,5 +44,16 @@ export class AccountingController {
     @CurrentUserInfo() user: User,
   ) {
     return this.createManualVatInvoiceUseCase.execute(dto, user);
+  }
+
+  /**
+   * Lấy lịch sử xuất hóa đơn VAT theo order ID
+   * GET /accounting/orders/:orderId/invoice-history
+   * @param orderId - ID của đơn hàng
+   * @returns Lịch sử xuất hóa đơn VAT
+   */
+  @Get('/orders/:orderId/invoice-history')
+  async getInvoiceHistory(@Param('orderId') orderId: string) {
+    return this.getInvoiceHistoryByOrderIdUseCase.execute(orderId);
   }
 }

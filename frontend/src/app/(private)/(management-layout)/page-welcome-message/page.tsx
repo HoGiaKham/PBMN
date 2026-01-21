@@ -8,7 +8,7 @@ import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { deletePageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
 import type { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
-import { usePageWelcomeMessagesQuery } from "@/hooks/queries/usePageWelcomeMessageQuery"
+import { usePageWelcomeMessagesQuery } from "@/features/marketing/facebook-page-welcome-message/queries"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
 import {

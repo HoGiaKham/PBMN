@@ -27,6 +27,8 @@ export const TELESALES_TASKS_KEY = "telesales-tasks"
 export const TELESALES_TASK_STATUS_KEY = "telesales-task-status"
 export const TELESALES_TASK_ACTIVITY_KEY = "telesales-task-activity"
 export const TELESALES_TASK_ACTION_KEY = "telesales-task-action"
+export const TELESALES_FLOW_ASSIGNMENTS_KEY = "telesales-flow-assignments"
+
 export const PRODUCTS_KEY = "products"
 export const PRODUCT_CATEGORIES_KEY = "product-categories"
 export const PRODUCT_ATTRIBUTES_KEY = "product-attributes"

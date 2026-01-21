@@ -36,6 +36,10 @@ export class AdSpendReportRequestDto {
   @IsOptional()
   @IsBoolean()
   withDetail?: boolean;
+
+  @IsOptional()
+  @IsString()
+  flowId?: string;
 }
 
 export class AdSpendReportRangeDto {

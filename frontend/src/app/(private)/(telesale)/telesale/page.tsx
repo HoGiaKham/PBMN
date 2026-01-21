@@ -4,14 +4,9 @@ import { EmptyState } from "@/components/common/CommonStates"
 import type { TelesalesTask } from "@/features/telesales/types"
 import { useCallback, useMemo, useState } from "react"
 import { LuLoader } from "react-icons/lu"
-import { MdAdd, MdDelete } from "react-icons/md"
-import { deleteTelesalesTasks } from "@/features/telesales/services/telesales-task.service"
-import { showToast } from "@/components/common/ToastMessage"
-import { useQueryClient } from "@tanstack/react-query"
 import ModalCustomer from "./components/ModalCustomer"
 import ModalNote from "./components/ModalNote"
 import ModalOrder from "./components/ModalOrder"
-import ModalTask from "./components/ModalTask"
 import ModalTaskLog from "./components/ModalTaskLog"
 import RecentActivitiesButton from "./components/RecentActivitiesButton"
 import TelesaleHeaderSearch from "./components/TelesaleHeaderSearch"
@@ -43,55 +38,11 @@ function TelesalePageContent() {
     closeOrderModal,
     customerLookupTask,
     closeCustomerLookup,
-    isCreateTaskModalOpen,
-    openCreateTaskModal,
-    closeCreateTaskModal,
   } = useTelesalesModals()
-
-  const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([])
-  const [isDeleting, setIsDeleting] = useState(false)
-  const queryClient = useQueryClient()
 
   const disabled = useMemo(() => {
     return !hasMore || isLoadingMore || isLoading
   }, [hasMore, isLoading, isLoadingMore])
-
-  const handleCreateTaskSuccess = useCallback(() => {
-    // Refresh data sau khi tạo task thành công
-    refresh()
-  }, [refresh])
-
-  const handleDeleteTasks = useCallback(async () => {
-    if (selectedTaskIds.length === 0) return
-
-    const confirmed = window.confirm(
-      `Bạn có chắc chắn muốn xóa ${selectedTaskIds.length} task${selectedTaskIds.length > 1 ? "s" : ""} đã chọn?`,
-    )
-    if (!confirmed) return
-
-    setIsDeleting(true)
-    try {
-      const result = await deleteTelesalesTasks(selectedTaskIds)
-      showToast({
-        type: "SUCCESS",
-        status: "success",
-        title: result.message || "Xóa thành công",
-      })
-      setSelectedTaskIds([])
-      refresh()
-      queryClient.invalidateQueries({ queryKey: ["telesales-tasks"] })
-      queryClient.invalidateQueries({ queryKey: ["telesales-task-statistics"] })
-    } catch (error: any) {
-      showToast({
-        type: "ERROR",
-        status: "failed",
-        title: "Xóa thất bại",
-        content: error?.message || "Vui lòng thử lại sau",
-      })
-    } finally {
-      setIsDeleting(false)
-    }
-  }, [selectedTaskIds, refresh, queryClient])
 
   const handleTaskUpdated = useCallback(
     (updatedTask: TelesalesTask) => {
@@ -127,7 +78,6 @@ function TelesalePageContent() {
       <div className="flex-1 h-[calc(100%-57px-60px)]">
         {/* Table */}
         <TelesalesTaskTable
-          onSelectedTasksChange={setSelectedTaskIds}
           onTaskUpdated={handleTaskUpdated}
         />
       </div>
@@ -170,48 +120,11 @@ function TelesalePageContent() {
 
           {/* Right side: Actions */}
           <div className="flex items-center gap-3">
-            {/* Delete Button - chỉ hiện khi có task được chọn */}
-            {/* {selectedTaskIds.length > 0 && (
-              <button
-                onClick={handleDeleteTasks}
-                disabled={isDeleting || isLoading}
-                className="outline-none flex items-center gap-1.5 px-3 py-2 border border-red-300 bg-red-50 text-red-700 rounded-df transition-colors font-semibold shadow-sm text-[0.8rem] hover:bg-red-100 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isDeleting ? (
-                  <>
-                    <span className="w-3 h-3 border-2 border-red-400 border-t-transparent rounded-full animate-spin" />
-                    <span>Đang xóa...</span>
-                  </>
-                ) : (
-                  <>
-                    <MdDelete size={18} />
-                    <span>Xóa ({selectedTaskIds.length})</span>
-                  </>
-                )}
-              </button>
-            )} */}
             {/* Recent Activities Button */}
             <RecentActivitiesButton />
-            {/* <button
-              type="button"
-              tabIndex={-1}
-              onClick={openCreateTaskModal}
-              className="outline-none flex items-center gap-1.5 px-3 py-2 bg-primary text-white rounded-df hover:bg-primary-hover transition-colors font-semibold shadow-sm text-[0.8rem]"
-              title="Tạo tác nghiệp mới"
-            >
-              <MdAdd size={18} />
-              <span>Tạo tác nghiệp</span>
-            </button> */}
           </div>
         </div>
       </div>
-
-      {/* Create Task Modal */}
-      <ModalTask
-        isOpen={isCreateTaskModalOpen}
-        onClose={closeCreateTaskModal}
-        onSuccess={handleCreateTaskSuccess}
-      />
 
       {/* Order Modal */}
       <ModalOrder task={orderTask} isOpen={!!orderTask} onClose={closeOrderModal} />

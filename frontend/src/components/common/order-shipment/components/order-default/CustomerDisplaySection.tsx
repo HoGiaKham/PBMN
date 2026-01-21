@@ -33,8 +33,7 @@ const CustomerDisplaySection = memo(() => {
   return (
     <section className="p-4 border-b border-line">
       <h6 className="mb-3 text-sm font-semibold text-slate-900">
-        Thông tin khách hàng & Địa chỉ{" "}
-        <span className="text-xs font-normal text-slate-500">(Đơn hàng)</span>
+        Thông tin khách hàng
       </h6>
       <div className="space-y-3">
         {/* Customer Info */}
@@ -80,7 +79,7 @@ const CustomerDisplaySection = memo(() => {
             <DefaultSelectDropdown
               options={provinces}
               value={provinceId || null}
-              onChange={() => {}}
+              onChange={() => { }}
               getLabel={(opt) => opt.name}
               getValue={(opt) => opt.id}
               placeholder="Chưa có"
@@ -93,7 +92,7 @@ const CustomerDisplaySection = memo(() => {
             <DefaultSelectDropdown
               options={districts}
               value={districtId || null}
-              onChange={() => {}}
+              onChange={() => { }}
               getLabel={(opt) => opt.name}
               getValue={(opt) => opt.id}
               placeholder="Chưa có"
@@ -106,7 +105,7 @@ const CustomerDisplaySection = memo(() => {
             <DefaultSelectDropdown
               options={wards}
               value={wardId || null}
-              onChange={() => {}}
+              onChange={() => { }}
               getLabel={(opt) => opt.name}
               getValue={(opt) => opt.id}
               placeholder="Chưa có"

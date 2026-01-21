@@ -36,10 +36,21 @@ export interface UserResponsibilityDto {
   isEnabled?: boolean;
 }
 
+/**
+ * Danh sách user có quyền quản lý đơn hàng
+ * Tách biệt hoàn toàn với userResponsibilities
+ */
+export interface ManageOrdersUserDto {
+  userId: string;
+  fullName?: string | null;
+  username?: string | null;
+}
+
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface TelesalesFlowAssignmentDetailDto
   extends TelesalesFlowAssignmentSummaryDto {
   userResponsibilities?: UserResponsibilityDto[];
+  manageOrdersUsers?: ManageOrdersUserDto[];
 }
 
 export interface AssignmentFlowChannelOption {

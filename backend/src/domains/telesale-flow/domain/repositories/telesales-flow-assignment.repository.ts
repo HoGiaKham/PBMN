@@ -59,6 +59,12 @@ export class TelesalesFlowAssignmentRepository
     });
   }
 
+  async findAllSimple(): Promise<TelesalesFlowAssignmentEntity[]> {
+    return this.repository.find({
+      order: { updatedAt: "DESC" },
+    });
+  }
+
   async findById(id: string): Promise<TelesalesFlowAssignmentEntity | null> {
     return this.repository.findOne({
       where: { id },

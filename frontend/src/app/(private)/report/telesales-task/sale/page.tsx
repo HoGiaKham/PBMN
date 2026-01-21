@@ -6,9 +6,10 @@ import type {
   TelesalesTaskStatisticResponse,
 } from "@/features/report/types/TelesalesTaskStatistic.type"
 import { queryClientParams } from "@/lib/server"
+import { LOCALE } from "@/lib/constants"
 import { useQuery } from "@tanstack/react-query"
 import { useState, useMemo } from "react"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import TimeFilter from "../../user-chat-statistic/TimeFilter"
 import { GrLineChart } from "react-icons/gr"
 import clsx from "clsx"
@@ -114,7 +115,7 @@ export default function TelesalesTaskSalePage() {
             <div className="flex items-center gap-6 text-sm text-gray-600">
               <span>
                 <span className="font-semibold text-gray-700">Tổng số tác nghiệp:</span>{" "}
-                {data.groups.reduce((sum, g) => sum + g.totalTasks, 0).toLocaleString("vi-VN")}
+                {data.groups.reduce((sum, g) => sum + g.totalTasks, 0).toLocaleString(LOCALE)}
               </span>
               <span>
                 <span className="font-semibold text-gray-700">Số nhóm:</span> {data.groups.length}
@@ -122,8 +123,8 @@ export default function TelesalesTaskSalePage() {
               {data && (
                 <span>
                   <span className="font-semibold text-gray-700">Khoảng thời gian:</span>{" "}
-                  {new Date(data.range.fromDate).toLocaleDateString("vi-VN")} -{" "}
-                  {new Date(data.range.toDate).toLocaleDateString("vi-VN")}
+                  {new Date(data.range.fromDate).toLocaleDateString(LOCALE)} -{" "}
+                  {new Date(data.range.toDate).toLocaleDateString(LOCALE)}
                 </span>
               )}
             </div>
@@ -135,7 +136,7 @@ export default function TelesalesTaskSalePage() {
                   <div>
                     <h2 className="text-lg font-semibold text-gray-900">{group.groupName}</h2>
                     <p className="text-sm text-gray-500">
-                      Tổng: {group.totalTasks.toLocaleString("vi-VN")} tác nghiệp
+                      Tổng: {group.totalTasks.toLocaleString(LOCALE)} tác nghiệp
                     </p>
                   </div>
                 </div>
@@ -151,7 +152,7 @@ export default function TelesalesTaskSalePage() {
                         <div className="mb-3 flex items-center justify-between">
                           <h3 className="font-medium text-gray-800">{flow.flowName}</h3>
                           <span className="text-sm text-gray-600">
-                            {flow.totalTasks.toLocaleString("vi-VN")} tác nghiệp
+                            {flow.totalTasks.toLocaleString(LOCALE)} tác nghiệp
                           </span>
                         </div>
 
@@ -179,7 +180,7 @@ export default function TelesalesTaskSalePage() {
                                       {user.fullName}
                                     </td>
                                     <td className="px-4 py-2 text-right text-sm text-gray-700">
-                                      {user.taskCount.toLocaleString("vi-VN")}
+                                      {user.taskCount.toLocaleString(LOCALE)}
                                     </td>
                                     <td className="px-4 py-2 text-right text-sm text-gray-600">
                                       {user.percentage.toFixed(2)}%

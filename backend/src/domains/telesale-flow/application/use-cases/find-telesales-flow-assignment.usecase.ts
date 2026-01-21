@@ -5,6 +5,7 @@ import { Repository } from "typeorm";
 import { ITelesalesFlowAssignmentRepository } from "../../domain/repositories/telesales-flow-assignment.repository.interface";
 import { TelesalesFlowAssignmentProductEntity } from "../../domain/entities/telesales-flow-assignment-product.entity";
 import { TelesalesFlowAssignmentUserEntity } from "../../domain/entities/telesales-flow-assignment-user.entity";
+import { TelesalesFlowAssignmentUserPermissionEntity } from "../../domain/entities/telesales-flow-assignment-user-permission.entity";
 import { TelesalesFlowAssignmentDetailDto } from "../dto/telesales-flow-assignment-response.dto";
 import { TelesalesFlowAssignmentHelper } from "../helpers/telesales-flow-assignment.helper";
 
@@ -15,6 +16,8 @@ export class FindTelesalesFlowAssignmentUseCase {
     private readonly flowRepository: ITelesalesFlowAssignmentRepository,
     @InjectRepository(TelesalesFlowAssignmentUserEntity)
     private readonly flowUserRepository: Repository<TelesalesFlowAssignmentUserEntity>,
+    @InjectRepository(TelesalesFlowAssignmentUserPermissionEntity)
+    private readonly userPermissionRepository: Repository<TelesalesFlowAssignmentUserPermissionEntity>,
     @InjectRepository(TelesalesFlowAssignmentProductEntity)
     private readonly flowProductRepository: Repository<TelesalesFlowAssignmentProductEntity>,
   ) {}
@@ -58,10 +61,11 @@ export class FindTelesalesFlowAssignmentUseCase {
       })),
     });
 
-    // Load user responsibilities
+    // Load user responsibilities với thông tin user
     const flowUsers = await this.flowUserRepository.find({
       where: { flowId: id },
       select: ["userId", "isEnabled", "canReceiveTasks", "canManageTasks"],
+      relations: ["user"],
     });
 
     // assignedUserIds chỉ chứa users có isEnabled = true VÀ canReceiveTasks = true
@@ -80,9 +84,22 @@ export class FindTelesalesFlowAssignmentUseCase {
       isEnabled: u.isEnabled,
     }));
 
+    // Load manageOrdersUsers từ userPermissions table (filter canManageOrders = true)
+    const userPermissionsData = await this.userPermissionRepository.find({
+      where: { flowId: id, canManageOrders: true },
+      select: ["userId"],
+      relations: ["user"],
+    });
+    const manageOrdersUsers = userPermissionsData.map((u) => ({
+      userId: u.userId,
+      fullName: (u.user as any)?.fullName ?? null,
+      username: (u.user as any)?.username ?? null,
+    }));
+
     return {
       ...summary,
       userResponsibilities,
+      manageOrdersUsers,
     };
   }
 }

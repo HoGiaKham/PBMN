@@ -91,6 +91,7 @@ export const PERMISSIONS = {
   MAIN_TELESALE_TASK_MARKETING_UPDATE: "main.telesale.task-marketing.update", // Cập nhật tác nghiệp Marketing
   MAIN_TELESALE_TASK_MARKETING_UPDATE_FLOW: "main.telesale.task-marketing.update-flow", // Cập nhật flow tác nghiệp Marketing
   MAIN_TELESALE_WORKFLOW: "main.telesale.workflow", // Quy trình tác nghiệp
+  MAIN_TELESALE_FLOW_DATA: "main.telesale.flow-data", // Quản lý nguồn dữ liệu
   MAIN_TELESALE_USER: "main.telesale.user", // Nhân viên Telesale
 
   // Product permissions
@@ -127,4 +128,6 @@ export const PERMISSIONS = {
 
   // Quyền phần mềm kế toán
   MAIN_ACCOUNTING: "main.accounting",
+  MAIN_ACCOUNTING_REPORT: "main.accounting.report",
+  MAIN_ACCOUNTING_ORDERS: "main.accounting.orders",
 } as const

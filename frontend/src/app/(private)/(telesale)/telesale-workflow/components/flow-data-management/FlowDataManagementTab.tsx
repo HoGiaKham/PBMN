@@ -8,7 +8,7 @@ import {
   ApproveStatus,
   TelesalesFlowDataType,
 } from "@/features/telesales-flow-data"
-import { useTelesalesFlowAssignmentsQuery } from "@/hooks/queries/useTelesalesFlowAssignmentQuery"
+import { useTelesalesFlowAssignmentsQuery } from "@/features/telesales/queries"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import clsx from "clsx"
 import { useEffect, useMemo, useState } from "react"

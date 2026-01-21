@@ -3,28 +3,27 @@
 
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
-import { showErrorToast, showSuccessToast, showToast } from "@/components/common/ToastMessage"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
+import { showToast } from "@/components/common/ToastMessage"
 import { useTheme } from "@/context/ThemeContext"
-import { createManualVatInvoices } from "@/features/accounting"
 import { type IntegrationConfig } from "@/features/integration-config"
 import { getIntegrationConfigs } from "@/features/integration-config/services/integration-config.service"
 import {
-  getAllOrders,
   type GetAllOrdersParams,
-  getOrderStatistics,
   type GetOrderStatisticsParams,
   type Order,
   type PrintShipmentLabelDto,
+  useOrdersQuery,
+  useOrderStatisticsQuery,
 } from "@/features/orders"
 import { updateTelesalesTaskByOrder } from "@/features/telesales/services/telesales-task.service"
+import { FILTER_STORAGE_KEYS, useFilterStorage } from "@/hooks/useFilterStorage"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
-import { useTablePagination } from "@/hooks/useTablePagination"
-import { ORDERS_KEY, ORDERS_STATISTICS_KEY } from "@/lib/constants"
-import { formatDate, formatViCurrency, httpUploadRequest, queryClientParams } from "@/lib/server"
+import { formatDate, formatViCurrency, httpUploadRequest } from "@/lib/server"
+import { formatLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 import {
   ORDER_STATUS_CONFIG,
   OrderStatus,
@@ -35,16 +34,14 @@ import {
   ShippingProviderNameMap,
 } from "@/lib/shared/enums"
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
-import { useQuery } from "@tanstack/react-query"
 import clsx from "clsx"
 import React, { useCallback, useMemo, useState } from "react"
 import { LuLoader, LuPackage } from "react-icons/lu"
 import {
   TbClipboardCheck,
-  TbFileInvoice,
   TbHistory,
   TbPrinter,
-  TbTruckDelivery,
+  TbTruckDelivery
 } from "react-icons/tb"
 import { LabelLinksPanel } from "./components/LabelLinksPanel"
 import OrderFilter from "./components/OrderFilter"
@@ -72,43 +69,77 @@ export default function OrdersPage() {
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false)
   const [historyOrderId, setHistoryOrderId] = useState<string | null>(null)
 
-  // Selected status tab
-  const [selectedStatus, setSelectedStatus] = useState<string | null>(null)
-
-  // Shipment filter: "all" | "has_shipment" | "no_shipment"
-  const [shipmentFilter, setShipmentFilter] = useState<"all" | "has_shipment" | "no_shipment">(
-    "all",
-  )
-
-  // Provider filter
-  const [providerFilter, setProviderFilter] = useState<ShippingProvider | "all">("all")
-
-  // Printed filter: "all" | "printed" | "not_printed"
-  const [printedFilter, setPrintedFilter] = useState<"all" | "printed" | "not_printed">("all")
-
-  // Invoice filter: "all" | "has_invoice" | "no_invoice"
-  const [invoiceFilter, setInvoiceFilter] = useState<"all" | "has_invoice" | "no_invoice">("all")
-
   // Date filter - Mặc định chọn "Hôm nay"
   const getTodayDateRange = () => {
     const now = new Date()
-    const from = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0)
-    const to = new Date()
-    return { from, to }
+    const from = startOfDay(now)
+    const to = startOfNextDay(now)
+    return {
+      from: formatLocalDateTime(from),
+      to: formatLocalDateTime(to)
+    }
   }
 
   const todayRange = getTodayDateRange()
-  const [timePreset, setTimePreset] = useState<TimePreset>("today")
-  const [fromDate, setFromDate] = useState<Date | null>(todayRange.from)
-  const [toDate, setToDate] = useState<Date | null>(todayRange.to)
 
-  // Search filters - tách riêng
-  const [customerSearch, setCustomerSearch] = useState<string>("")
-  const [orderSearch, setOrderSearch] = useState<string>("")
-  const [shipmentSearch, setShipmentSearch] = useState<string>("")
+  // Type for filters with UI-specific fields
+  type OrderFilters = GetAllOrdersParams & {
+    page: number
+    limit: number
+    timePreset?: TimePreset
+  }
 
-  // Pagination
-  const { page, limit, setPage, setLimit } = useTablePagination(1, 50)
+  // Default filters
+  const getDefaultFilters = (): OrderFilters => ({
+    page: 1,
+    limit: 50,
+    timePreset: "today",
+    fromDate: todayRange.from,
+    toDate: todayRange.to,
+    status: undefined,
+    customerSearch: "",
+    orderSearch: "",
+    shipmentSearch: "",
+    hasShipment: undefined,
+    shippingProvider: undefined,
+    isPrinted: undefined,
+    hasVatInvoice: undefined,
+  })
+
+  // Use filter storage hook
+  const {
+    filters,
+    updateFilters,
+  } = useFilterStorage<OrderFilters>({
+    storageKey: FILTER_STORAGE_KEYS.ORDER,
+    defaultFilters: getDefaultFilters(),
+    overrideFilters: {
+      page: 1,
+      limit: 50,
+    },
+  })
+
+  // Extract UI-specific values from filters (for backward compatibility with OrderFilter component)
+  const selectedStatus = filters.status ?? null
+  const timePreset = (filters.timePreset ?? "today") as TimePreset
+  const fromDate = filters.fromDate ?? null
+  const toDate = filters.toDate ?? null
+  const customerSearch = filters.customerSearch ?? ""
+  const orderSearch = filters.orderSearch ?? ""
+  const shipmentSearch = filters.shipmentSearch ?? ""
+
+  // Convert boolean filters to UI format ("all" | "has_..." | "no_...")
+  const shipmentFilter: "all" | "has_shipment" | "no_shipment" =
+    filters.hasShipment === undefined ? "all" : filters.hasShipment ? "has_shipment" : "no_shipment"
+
+  const providerFilter: ShippingProvider | "all" =
+    (filters.shippingProvider as ShippingProvider | undefined) ?? "all"
+
+  const printedFilter: "all" | "printed" | "not_printed" =
+    filters.isPrinted === undefined ? "all" : filters.isPrinted ? "printed" : "not_printed"
+
+  const invoiceFilter: "all" | "has_invoice" | "no_invoice" =
+    filters.hasVatInvoice === undefined ? "all" : filters.hasVatInvoice ? "has_invoice" : "no_invoice"
 
   // Selected orders for bulk print
   const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set())
@@ -119,43 +150,15 @@ export default function OrdersPage() {
     clearLabelLinks,
   } = usePrintShipmentLabel()
 
-  // Helper function to format date to YYYY-MM-DD (chỉ ngày, bỏ giờ)
-  const formatDateForAPI = (date: Date | null): string | undefined => {
-    if (!date) return undefined
-    const year = date.getFullYear()
-    const month = String(date.getMonth() + 1).padStart(2, "0")
-    const day = String(date.getDate()).padStart(2, "0")
-    return `${year}-${month}-${day}`
-  }
-
-  // Build query params for orders list
+  // Build query params for orders list - exclude timePreset (UI-only field)
   const queryParams: GetAllOrdersParams = useMemo(() => {
-    const params: GetAllOrdersParams = { page, limit }
-    if (selectedStatus) params.status = selectedStatus
-    if (customerSearch) params.customerSearch = customerSearch
-    if (orderSearch) params.orderSearch = orderSearch
-    if (shipmentSearch) params.shipmentSearch = shipmentSearch
-    if (shipmentFilter !== "all") params.hasShipment = shipmentFilter === "has_shipment"
-    if (providerFilter !== "all") params.shippingProvider = providerFilter
-    if (printedFilter !== "all") params.isPrinted = printedFilter === "printed"
-    if (invoiceFilter !== "all") params.hasVatInvoice = invoiceFilter === "has_invoice"
-    if (fromDate) params.fromDate = formatDateForAPI(fromDate)
-    if (toDate) params.toDate = formatDateForAPI(toDate)
-    return params
-  }, [
-    selectedStatus,
-    customerSearch,
-    orderSearch,
-    shipmentSearch,
-    shipmentFilter,
-    providerFilter,
-    printedFilter,
-    invoiceFilter,
-    fromDate,
-    toDate,
-    page,
-    limit,
-  ])
+    const { timePreset: _, page: __, limit: ___, ...params } = filters
+    return {
+      ...params,
+      page: filters.page ?? 1,
+      limit: filters.limit ?? 50,
+    }
+  }, [filters])
 
   // Build query params for statistics (same filters but no pagination/status)
   const statisticsParams: GetOrderStatisticsParams = useMemo(() => {
@@ -166,17 +169,10 @@ export default function OrdersPage() {
     return params
   }, [customerSearch, orderSearch, shipmentSearch])
 
-  const { data, isLoading, refetch, isRefetching } = useQuery({
-    queryKey: [ORDERS_KEY, queryParams],
-    queryFn: () => getAllOrders(queryParams),
-    ...queryClientParams,
-  })
+  const { data, isLoading, refetch, isRefetching } = useOrdersQuery(queryParams)
 
-  const { data: statisticsData, refetch: refetchStatistics } = useQuery({
-    queryKey: [ORDERS_STATISTICS_KEY, statisticsParams],
-    queryFn: () => getOrderStatistics(statisticsParams),
-    ...queryClientParams,
-  })
+  const { data: statisticsData, refetch: refetchStatistics } =
+    useOrderStatisticsQuery(statisticsParams)
 
   const handleDelete = useCallback(
     async (order: Order) => {
@@ -225,49 +221,59 @@ export default function OrdersPage() {
   )
 
   const handleChangePage = (newPage: number) => {
-    setPage(newPage)
+    updateFilters({ page: newPage })
   }
 
   const handleStatusChange = (status: string | null) => {
-    setSelectedStatus(status)
-    setPage(1) // Reset to first page when changing status
+    updateFilters({ status: status ?? undefined })
   }
 
   const handleShipmentFilterChange = (filter: "all" | "has_shipment" | "no_shipment") => {
-    setShipmentFilter(filter)
-    setPage(1) // Reset to first page when changing filter
+    const hasShipment = filter === "all" ? undefined : filter === "has_shipment"
+    updateFilters({ hasShipment })
   }
 
   const handleProviderFilterChange = (provider: ShippingProvider | "all") => {
-    setProviderFilter(provider)
-    setPage(1) // Reset to first page when changing filter
+    updateFilters({ shippingProvider: provider === "all" ? undefined : provider })
   }
 
   const handlePrintedFilterChange = (filter: "all" | "printed" | "not_printed") => {
-    setPrintedFilter(filter)
-    setPage(1) // Reset to first page when changing filter
+    const isPrinted = filter === "all" ? undefined : filter === "printed"
+    updateFilters({ isPrinted })
   }
 
   const handleInvoiceFilterChange = (filter: "all" | "has_invoice" | "no_invoice") => {
-    setInvoiceFilter(filter)
-    setPage(1) // Reset to first page when changing filter
+    const hasVatInvoice = filter === "all" ? undefined : filter === "has_invoice"
+    updateFilters({ hasVatInvoice })
   }
 
   const handleTimeRangeChange = useCallback(
     (preset: TimePreset, from: Date | null, to: Date | null) => {
-      setTimePreset(preset)
-      setFromDate(from)
-      setToDate(to)
-      setPage(1) // Reset to first page when changing date filter
+      updateFilters({
+        timePreset: preset,
+        fromDate: from ? formatLocalDateTime(from) : undefined,
+        toDate: to ? formatLocalDateTime(to) : undefined,
+      })
     },
-    [],
+    [updateFilters],
   )
 
   const handleSearchSubmit = useCallback(() => {
-    setPage(1)
     refetch()
     refetchStatistics()
   }, [refetch, refetchStatistics])
+
+  const handleCustomerSearchChange = useCallback((value: string) => {
+    updateFilters({ customerSearch: value || undefined })
+  }, [updateFilters])
+
+  const handleOrderSearchChange = useCallback((value: string) => {
+    updateFilters({ orderSearch: value || undefined })
+  }, [updateFilters])
+
+  const handleShipmentSearchChange = useCallback((value: string) => {
+    updateFilters({ shipmentSearch: value || undefined })
+  }, [updateFilters])
 
   const openShippingModal = useCallback(async (order: Order) => {
     setShippingOrderId(order.id)
@@ -388,82 +394,6 @@ export default function OrdersPage() {
     }
   }, [selectedOrders, data?.data, printLabels])
 
-  // Handle print labels for selected orders
-  const handleCreateManualVatInvoices = useCallback(async () => {
-    if (selectedOrders.size === 0) {
-      showToast({
-        status: "failed",
-        title: "Chưa chọn đơn hàng",
-        content: "Vui lòng chọn ít nhất một đơn hàng để xuất hóa đơn",
-      })
-      return
-    }
-
-    try {
-      // Lấy orders từ data hiện tại
-      const ordersToPrint = (data?.data || []).filter((order) => selectedOrders.has(order.id))
-
-      // Lọc các orders có shipment với đầy đủ thông tin
-      const validOrders: string[] = []
-
-      for (const order of ordersToPrint) {
-        const shipment = order.currentShipment || order.lastShipment
-        if (
-          shipment?.id &&
-          shipment.trackingNumber &&
-          shipment.shippingProvider &&
-          shipment.metadata?.configId
-        ) {
-          validOrders.push(order.id)
-        }
-      }
-
-      if (validOrders.length === 0) {
-        showToast({
-          status: "failed",
-          title: "Không có đơn hàng hợp lệ",
-          content: "Các đơn hàng đã chọn không có đầy đủ thông tin vận đơn để xuất hóa đơn",
-        })
-        return
-      }
-
-      // Sử dụng hook để xử lý in đơn - không autoOpen để hiển thị list
-      const result = await createManualVatInvoices({ orderIds: validOrders })
-
-      const { successOrders, failedOrders } = result.data ?? {}
-
-      if (successOrders && successOrders.length > 0) {
-        setSelectedOrders((prev) => {
-          const next = new Set(prev)
-
-          successOrders.forEach((o) => {
-            next.delete(o.id)
-          })
-
-          return next
-        })
-
-        showSuccessToast({
-          title: `${successOrders.length} đơn hàng xuất hóa đơn thành công`,
-          content: `Đã xuất hóa đơn cho ${successOrders.length} đơn hàng`,
-        })
-      }
-
-      if (failedOrders && failedOrders.length > 0) {
-        showToast({
-          status: "failed",
-          title: `${failedOrders.length} đơn hàng xuất hóa đơn thất bại`,
-          content: failedOrders.map((o) => `• ${o.id}: ${o.message}`).join("\n"),
-        })
-      }
-    } catch (error: any) {
-      showErrorToast({
-        title: "Xuất hóa đơn thất bại",
-        content: error?.message || "Đã có lỗi xảy ra",
-      })
-    }
-  }, [selectedOrders, data?.data, printLabels])
-
   // Toggle select order
   const toggleSelectOrder = useCallback((orderId: string) => {
     setSelectedOrders((prev) => {
@@ -525,8 +455,8 @@ export default function OrdersPage() {
             statistics={statisticsData?.statistics}
             total={statisticsData?.total}
             timePreset={timePreset}
-            fromDate={fromDate}
-            toDate={toDate}
+            fromDate={fromDate ? new Date(fromDate) : null}
+            toDate={toDate ? new Date(toDate) : null}
             onTimeRangeChange={handleTimeRangeChange}
             shipmentFilter={shipmentFilter}
             onShipmentFilterChange={handleShipmentFilterChange}
@@ -536,9 +466,9 @@ export default function OrdersPage() {
             onInvoiceFilterChange={handleInvoiceFilterChange}
             providerFilter={providerFilter}
             onProviderFilterChange={handleProviderFilterChange}
-            onCustomerSearchChange={setCustomerSearch}
-            onOrderSearchChange={setOrderSearch}
-            onShipmentSearchChange={setShipmentSearch}
+            onCustomerSearchChange={handleCustomerSearchChange}
+            onOrderSearchChange={handleOrderSearchChange}
+            onShipmentSearchChange={handleShipmentSearchChange}
             onSearchSubmit={handleSearchSubmit}
           />
         </div>
@@ -552,7 +482,7 @@ export default function OrdersPage() {
           limit={data?.limit}
           loading={isLoading || isRefetching}
           onDelete={handleDelete}
-          setLimit={setLimit}
+          setLimit={(limit: number) => updateFilters({ limit })}
           onChangePage={handleChangePage}
           onShip={openShippingModal}
           onViewHistory={openHistoryModal}
@@ -662,34 +592,6 @@ export default function OrdersPage() {
             </div>
           )}
         </div>
-        {/* Fixed Print Label Button - Icon Circle with Tooltip */}
-        <div className="relative group">
-          <button
-            type="button"
-            onClick={handleCreateManualVatInvoices}
-            disabled={selectedOrders.size === 0}
-            className={clsx(
-              "w-12 h-12 rounded-full bg-primary text-white hover:bg-primary-dark disabled:opacity-100 disabled:cursor-not-allowed transition-all flex items-center justify-center shadow-lg",
-              "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
-            )}
-          >
-            {printingLabels ? (
-              <LuLoader size={20} className="animate-spin" />
-            ) : (
-              <TbFileInvoice size={20} />
-            )}
-          </button>
-
-          {/* Tooltip on hover */}
-          {!printingLabels && (
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-              <div className="bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded whitespace-nowrap shadow-lg">
-                Xuất hóa đơn VAT {selectedOrders.size > 0 && `(${selectedOrders.size})`}
-                <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-slate-900"></div>
-              </div>
-            </div>
-          )}
-        </div>
       </div>
     </section>
   )
@@ -792,14 +694,6 @@ const OrderTable = React.memo(function OrderTable({
               variant="primary"
               icon={<TbTruckDelivery size={16} />}
             />
-
-            {/* <SingleIconButton
-              tabIndex={-1}
-              onClick={() => onDelete(row)}
-              title="Xoá"
-              variant="danger"
-              icon={<Trash2 size={14} />}
-            /> */}
           </div>
         ),
       },

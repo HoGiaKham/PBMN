@@ -4,6 +4,14 @@ export class DailyRevenueDto {
   messaging: number;
   initiateCheckout: number;
   purchase: number;
+  // Task performance metrics
+  newContactCount: number;
+  oldContactCount: number;
+  newOrderCount: number;
+  oldOrderCount: number;
+  newRevenue: number;
+  oldRevenue: number;
+  totalRevenue: number;
 }
 
 export class DailyRevenueResponseDto {

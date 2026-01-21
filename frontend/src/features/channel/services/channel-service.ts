@@ -102,8 +102,8 @@ export async function getMyManagedChannels(): Promise<ManagedChannelDto[]> {
 }
 
 export async function getChannelConnectedUsers(channelId: string): Promise<any[]> {
-  return httpRequest(`/channels/${channelId}/connected-users`, { 
-    method: "GET" 
+  return httpRequest(`/channels/${channelId}/connected-users`, {
+    method: "GET"
   })
 }
 

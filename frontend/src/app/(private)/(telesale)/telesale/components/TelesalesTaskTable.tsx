@@ -16,7 +16,7 @@ import { useTelesalesModals } from "../contexts/TelesalesModalsContext"
 import { useTelesalesTasks } from "../contexts/TelesalesTasksContext"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 import TaskTableRow from "./task-table/TaskTableRow"
-import { useUserGroupsQuery } from "@/hooks/queries/useUserGroupsQuery"
+import { useUserGroupsQuery } from "@/features/user-group/queries"
 import { UserGroupRole } from "@/features/user-group/types"
 
 function TaskTableSkeletonRow({ index = 0 }: { index?: number }) {

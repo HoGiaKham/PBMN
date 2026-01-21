@@ -10,7 +10,7 @@ import FacebookAdChannelWebhookTab from "./FacebookAdChannelWebhookTab"
 import {
   getFacebookPictureUrl,
   getFacebookPictureUrlWithToken,
-} from "@/lib/server/getFacebookPublic"
+} from "@/lib/constants"
 import Image from "next/image"
 
 type TabType = "workflows" | "webhook"

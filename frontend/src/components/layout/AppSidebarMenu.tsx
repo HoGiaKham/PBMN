@@ -4,24 +4,27 @@ import { useTheme } from "@/context/ThemeContext"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { PERMISSIONS } from "@/lib/shared/permission.constants"
 import clsx from "clsx"
-import Link from "next/link"
 import type { Route } from "next"
+import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useEffect, useMemo, useRef, useState } from "react"
 import type { ReactNode } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { GrLineChart } from "react-icons/gr"
 import {
   LuBell as Bell,
   LuBot as Bot,
   LuBriefcaseBusiness as BriefcaseBusiness,
   LuChevronDown as ChevronDown,
+  LuDatabase as Database,
   LuFileStack as FileStack,
   LuFolderCog as FolderCog,
   LuHistory as History,
   LuHouse as House,
   LuListChecks as ListChecks,
+  LuClipboardList,
   LuHeadphones,
   LuWarehouse,
+  LuWorkflow,
   LuMail as Mail,
   LuMegaphone as Megaphone,
   LuMessageCircle as MessageCircle,
@@ -34,9 +37,6 @@ import {
   LuUserCog as UserCog,
   LuUsers as Users,
   LuWorkflow as Workflow,
-  LuDatabase as Database,
-  LuClipboardList,
-  LuWorkflow,
 } from "react-icons/lu"
 
 const sizeIcon = 16
@@ -135,18 +135,6 @@ export const menuItems: MenuItem[] = [
     ],
   },
   {
-    label: "Kế toán",
-    icon: <LuClipboardList size={sizeIcon} />,
-    children: [
-      {
-        label: "Cài đặt tài khoản",
-        href: "/accounting-flow" as Route,
-        icon: <LuWorkflow size={sizeIcon} />,
-        permission: PERMISSIONS.MAIN_ACCOUNTING,
-      },
-    ],
-  },
-  {
     label: "Thiết lập danh mục",
     icon: <FolderCog size={sizeIcon} />,
     children: [
@@ -208,7 +196,7 @@ export const menuItems: MenuItem[] = [
         label: "Quản lý nguồn dữ liệu",
         href: "/data-source",
         icon: <Database size={sizeIcon} />,
-        permission: PERMISSIONS.MAIN_ACCOUNT,
+        permission: PERMISSIONS.MAIN_TELESALE_FLOW_DATA,
       },
       {
         label: "Quản lý chiến dịch",
@@ -251,6 +239,30 @@ export const menuItems: MenuItem[] = [
         href: "/lead-flow-users",
         icon: <LuHeadphones size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_TELESALE_USER,
+      },
+    ],
+  },
+  {
+    label: "Kế toán",
+    icon: <LuClipboardList size={sizeIcon} />,
+    children: [
+      {
+        label: "Cài đặt tài khoản",
+        href: "/accounting-flow",
+        icon: <LuWorkflow size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_ACCOUNTING,
+      },
+      {
+        label: "Xuất hóa đơn VAT",
+        href: "/accounting-orders",
+        icon: <LuWorkflow size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_ACCOUNTING_ORDERS,
+      },
+      {
+        label: "Báo cáo kế toán",
+        href: "/accounting-report",
+        icon: <LuWorkflow size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_ACCOUNTING_REPORT,
       },
     ],
   },

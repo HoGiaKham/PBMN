@@ -1,5 +1,6 @@
 import clsx from "clsx"
 import { Fragment, memo, useCallback, useEffect, useState } from "react"
+import { LOCALE } from "@/lib/constants"
 import { formatViCurrency } from "@/lib/server"
 import { HiMinusSm, HiPlusSm } from "react-icons/hi"
 import type { AdSpendChannelSummary, AdSpendReportUser } from "@/features/report/types/AdSpend.type"
@@ -187,7 +188,7 @@ function UserSpendTable({
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <div className="relative">
-        <div className="custom-scrollbar max-h-[700px] overflow-x-auto overflow-y-auto">
+        <div className="custom-scrollbar max-h-[500px] overflow-x-auto overflow-y-auto">
           <table className="w-full min-w-max border-separate border-spacing-0 text-sm leading-5">
             <thead
               className="bg-gray-50 border-b border-line"
@@ -214,10 +215,10 @@ function UserSpendTable({
                     >
                       <div className="flex flex-col">
                         <span className="inline-block mb-1">
-                          {date.toLocaleDateString("vi-VN", { weekday: "short" })}
+                          {date.toLocaleDateString(LOCALE, { weekday: "short" })}
                         </span>
                         <span className="text-[0.75rem] font-semibold">
-                          {date.toLocaleDateString("vi-VN", {
+                          {date.toLocaleDateString(LOCALE, {
                             day: "2-digit",
                             month: "2-digit",
                           })}

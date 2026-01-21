@@ -1,8 +1,9 @@
 "use client"
 
-import { type TimePreset } from "@/components/common/chat/conversation-filter/types"
+import { type TimePreset } from "@/components/common/TimeFilter.types"
 import { showToast } from "@/components/common/ToastMessage"
 import { useChannelSettingsContext } from "@/context/ChannelSettingsContext"
+import { formatLocalDateTime } from "@/lib/server/formatDate"
 import {
   type ChangeItem,
   useChanges,
@@ -22,7 +23,7 @@ import {
   syncMessages,
 } from "@/features/conversation/services"
 import { type FacebookConversation } from "@/features/conversation/types"
-import { useConversationInfiniteQuery } from "@/hooks/queries/useConversationQuery"
+import { useConversationInfiniteQuery } from "@/features/conversation/queries"
 import { flattenPhoneNumberVariants } from "@/lib/shared/types/phone-number-variants.type"
 import { useQueryClient } from "@tanstack/react-query"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -185,8 +186,8 @@ export function useConversations({
       unread: filters.unread,
       hasPhone: filters.hasPhone,
       readByMe: filters.readByMe,
-      fromDate: filters.fromDate || undefined, // Convert null to undefined
-      toDate: filters.toDate || undefined, // Convert null to undefined
+      fromDate: filters.fromDate ? formatLocalDateTime(filters.fromDate) : undefined, // Format local date (no Z)
+      toDate: filters.toDate ? formatLocalDateTime(filters.toDate) : undefined, // Format local date (no Z)
       adIds: filters.adIds && filters.adIds.length > 0 ? filters.adIds : undefined,
       conversationType: filters.conversationType,
       assignedToMe: filters.assignedToMe,

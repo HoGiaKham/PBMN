@@ -1,7 +1,7 @@
 "use client"
 
 import type { UploadFile } from "@/features/file-upload/types/upload-file"
-import { useFilesQuery } from "@/hooks/queries/useFilesQuery"
+import { useFilesQuery } from "@/features/file-upload/queries"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { getRuntimeConfig } from "@/lib/server"
 import { LuPlay as Play } from "react-icons/lu"

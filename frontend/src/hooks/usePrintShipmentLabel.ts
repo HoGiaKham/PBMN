@@ -7,6 +7,7 @@ import {
   type PrintShipmentLabelDto,
 } from "@/features/orders"
 import { ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums/order.enums"
+import { LOCALE } from "@/lib/constants"
 import { showToast } from "@/components/common/ToastMessage"
 
 /**
@@ -259,7 +260,7 @@ export function usePrintShipmentLabel() {
 
         // Tạo timestamp chung cho tất cả links trong cùng 1 request (format hh:mm:ss)
         const now = new Date()
-        const timeStr = now.toLocaleTimeString("vi-VN", {
+        const timeStr = now.toLocaleTimeString(LOCALE, {
           hour: "2-digit",
           minute: "2-digit",
           second: "2-digit",

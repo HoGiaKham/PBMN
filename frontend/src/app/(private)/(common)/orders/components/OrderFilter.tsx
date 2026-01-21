@@ -1,24 +1,22 @@
 "use client"
 
-import SearchInput from "@/components/common/form/SearchInput"
+import ConversationOrdersList from "@/components/common/chat/conversation-sidebar-info/ConversationOrdersList"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import SearchInput from "@/components/common/form/SearchInput"
 import TimeFilter from "@/components/common/TimeFilter"
-import { useCallback, useMemo } from "react"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
+import type { OrderStatisticsItem } from "@/features/orders"
+import { getTelesalesFlowAssignments } from "@/features/telesales/services"
+import { TELESALES_FLOW_ASSIGNMENT_KEY } from "@/lib/constants"
+import { queryClientParams } from "@/lib/server"
 import {
   ORDER_STATUS_CONFIG,
   OrderStatus,
-  SHIPPING_PROVIDER_COLORS,
   ShippingProvider,
-  ShippingProviderNameMap,
+  ShippingProviderNameMap
 } from "@/lib/shared/enums"
-import type { TimePreset } from "@/components/common/chat/conversation-filter/types"
-import type { OrderStatisticsItem } from "@/features/orders"
 import { useQuery } from "@tanstack/react-query"
-import { TELESALES_FLOW_ASSIGNMENT_KEY } from "@/lib/constants"
-import { getTelesalesFlowAssignments } from "@/features/telesales/services"
-import { queryClientParams } from "@/lib/server"
-import type { TelesalesFlowAssignment } from "@/features/telesales/types"
-import type { Product } from "@/features/products"
+import { useCallback, useMemo } from "react"
 
 interface OrderFilterProps {
   // Status filter
@@ -105,6 +103,8 @@ export default function OrderFilter({
     ...queryClientParams,
     staleTime: 5000,
   })
+
+  console.log(flowData)
 
   const handleCustomerSearchSubmit = useCallback(() => {
     onSearchSubmit()

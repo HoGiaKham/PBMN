@@ -318,21 +318,21 @@ export function useTelesaleOrderForm({
         discount: formValues.discount,
         shippingFee: formValues.shippingFee,
         paymentMethod: formValues.paymentMethod,
-        customerNote: formValues.customerNote?.trim() || "",
+        codAmount: formValues.codAmount,
+        paidAmount: formValues.paidAmount,
+        customerNote: formValues.customerNote?.trim(),
         internalNotes,
         assignedUserId: formValues.assignedUserId || null,
         isUrgent: formValues.isUrgent || false,
-        pickName: formValues.pickName || shipmentPick?.name || "",
-        pickPhone: formValues.pickPhone || shipmentPick?.phone || "",
-        pickAddress: formValues.pickAddress || shipmentPick?.address || "",
-        pickProvinceId: formValues.pickProvinceId || shipmentPick?.provinceId || "",
-        pickDistrictId: formValues.pickDistrictId || shipmentPick?.districtId || "",
-        pickWardId: formValues.pickWardId || shipmentPick?.wardId || "",
-        pickProviderProvinceId:
-          formValues.pickProviderProvinceId || shipmentPick?.providerProvinceId || "",
-        pickProviderDistrictId:
-          formValues.pickProviderDistrictId || shipmentPick?.providerDistrictId || "",
-        pickProviderWardId: formValues.pickProviderWardId || shipmentPick?.providerWardId || "",
+        pickName: formValues.pickName || shipmentPick?.name,
+        pickPhone: formValues.pickPhone || shipmentPick?.phone,
+        pickAddress: formValues.pickAddress || shipmentPick?.address,
+        pickProvinceId: formValues.pickProvinceId || shipmentPick?.provinceId,
+        pickDistrictId: formValues.pickDistrictId || shipmentPick?.districtId,
+        pickWardId: formValues.pickWardId || shipmentPick?.wardId,
+        pickProviderProvinceId: formValues.pickProviderProvinceId || shipmentPick?.providerProvinceId,
+        pickProviderDistrictId: formValues.pickProviderDistrictId || shipmentPick?.providerDistrictId,
+        pickProviderWardId: formValues.pickProviderWardId || shipmentPick?.providerWardId,
       }
 
       let shipmentData:

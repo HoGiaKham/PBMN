@@ -1,5 +1,5 @@
 import { useFacebookInsightsQuery } from "@/hooks/queries/useInsightsQuery"
-import { formatMoney, formatNumber, formatPercent } from "@/lib/server"
+import { formatCurrency, formatNumber, formatPercent } from "@/lib/server"
 import { useMemo } from "react"
 import FacebookInsightSidebar from "./FacebookInsightSidebar"
 type Props = {
@@ -190,18 +190,18 @@ function FacebookInsightPanel({
       {!isLoading && !isError && (
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           <MetricCard label="Lượt mua" value={formatNumber(purchases)} />
-          <MetricCard label="Số tiền đã chi tiêu" value={formatMoney(row?.spend)} />
-          <MetricCard label="Giá 1 lượt mua" value={formatMoney(cpaPurchase)} />
+          <MetricCard label="Số tiền đã chi tiêu" value={formatCurrency(row?.spend)} />
+          <MetricCard label="Giá 1 lượt mua" value={formatCurrency(cpaPurchase)} />
           <MetricCard label="Lượt bắt đầu thanh toán" value={formatNumber(initiates)} />
-          <MetricCard label="Giá 1 lượt bắt đầu thanh toán" value={formatMoney(cpaInitiate)} />
+          <MetricCard label="Giá 1 lượt bắt đầu thanh toán" value={formatCurrency(cpaInitiate)} />
           <MetricCard
             label="Lượt bắt đầu trò chuyện qua tin nhắn"
             value={formatNumber(msgStarts)}
           />
-          <MetricCard label="Giá 1 lượt bắt đầu trò chuyện" value={formatMoney(cpaMsgStart)} />
+          <MetricCard label="Giá 1 lượt bắt đầu trò chuyện" value={formatCurrency(cpaMsgStart)} />
           <MetricCard label="Thời gian xem trung bình" value={formatNumber(avgWatchSec)} />
           <MetricCard label="CTR (nhấp vào liên kết)" value={formatPercent(linkCtr)} />
-          <MetricCard label="CPC (nhấp vào liên kết)" value={formatMoney(linkCpc)} />
+          <MetricCard label="CPC (nhấp vào liên kết)" value={formatCurrency(linkCpc)} />
         </div>
       )}
     </div>

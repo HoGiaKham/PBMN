@@ -8,6 +8,7 @@ import {
   Filler,
 } from "chart.js"
 import type { TooltipItem } from "chart.js"
+import { LOCALE } from "@/lib/constants"
 import { useMemo } from "react"
 import { formatViCurrency } from "@/lib/server"
 
@@ -103,11 +104,11 @@ export function SparklineOrderChart({
               const value = tooltipItem.parsed.y ?? 0
 
               if (datasetLabel === "Số đơn hàng") {
-                return `${datasetLabel}: ${value.toLocaleString("vi-VN")} đơn`
+                return `${datasetLabel}: ${value.toLocaleString(LOCALE)} đơn`
               } else if (datasetLabel === "Tổng giá trị") {
                 return `${datasetLabel}: ${formatViCurrency(value)}`
               }
-              return `${datasetLabel}: ${value.toLocaleString("vi-VN")}`
+              return `${datasetLabel}: ${value.toLocaleString(LOCALE)}`
             },
           },
         },

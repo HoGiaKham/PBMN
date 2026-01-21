@@ -16,7 +16,7 @@ import type {
   TelesalesTaskStatus,
   UpdateTelesalesTaskStatusDto,
 } from "@/features/telesales/types"
-import { useTelesalesTaskStatusesQuery } from "@/hooks/queries/useTelesalesTaskStatusQuery"
+import { useTelesalesTaskStatusesQuery } from "@/features/telesales/queries"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { TELESALES_TASK_STATUS_KEY } from "@/lib/constants/query-key"
 import { formatDate } from "@/lib/server"

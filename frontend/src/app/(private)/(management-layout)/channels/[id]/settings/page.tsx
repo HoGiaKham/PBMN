@@ -3,7 +3,7 @@
 import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
 import { getChannelById } from "@/features/channel/services/channel-service"
 import type { Channel } from "@/features/channel/types"
-import { useChannelsQuery } from "@/hooks/queries/useChannelsQuery"
+import { useChannelsQuery } from "@/features/channel/queries"
 import { useRouter, useSearchParams } from "next/navigation"
 import { use, useEffect, useState } from "react"
 import { LuFolder } from "react-icons/lu"

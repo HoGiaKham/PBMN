@@ -18,7 +18,7 @@ import type {
   TemplateMessage,
 } from "@/features/conversation-quick-reply-template/types/quick-reply-template.type"
 import type { FacebookMessage } from "@/features/conversation/dtos"
-import { useMessagesInfiniteQuery } from "@/hooks/queries/useMessagesQuery"
+import { useMessagesInfiniteQuery } from "@/features/conversation/queries"
 import { useChatScroll } from "@/hooks/useChatScroll"
 import { type MessageWithStatus, useSendMessage } from "@/hooks/useSendMessage"
 import { useFacebookPostForComment } from "@/hooks/useFacebookPostForComment"

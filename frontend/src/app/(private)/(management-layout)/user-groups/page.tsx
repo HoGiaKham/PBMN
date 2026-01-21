@@ -13,7 +13,7 @@ import {
   getGroupTypeLabel,
   getGroupTypeStyle,
 } from "@/features/user-group/utils/user-group-type.utils"
-import { useUserGroupsQuery } from "@/hooks/queries/useUserGroupsQuery"
+import { useUserGroupsQuery } from "@/features/user-group/queries"
 import { useTablePagination } from "@/hooks/useTablePagination"
 import { formatDate } from "@/lib/server"
 import { useQueryClient } from "@tanstack/react-query"

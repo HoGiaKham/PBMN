@@ -1,7 +1,7 @@
 "use client"
 
 import type { TelesalesTask } from "@/features/telesales/types"
-import { useCallback, useMemo } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { LuLoader } from "react-icons/lu"
 import { MdAdd } from "react-icons/md"
 import RecentActivitiesButton from "../telesale/components/RecentActivitiesButton"
@@ -10,7 +10,10 @@ import {
   useTelesalesModals,
 } from "../telesale/contexts/TelesalesModalsContext"
 import { TelesalesUserSettingsProvider } from "../telesale/contexts/TelesalesUserSettingsContext"
+import ModalNoteMarketing from "./components/ModalNoteMarketing"
+import ModalOrderMarketing from "./components/ModalOrderMarketing"
 import ModalTaskMarketing from "./components/ModalTaskMarketing"
+import ModalChangeAdsUser from "./components/ModalChangeAdsUser"
 import TaskCard from "./components/TaskCard"
 import MarketingHeaderSearch from "./components/MarketingHeaderSearch"
 import {
@@ -32,7 +35,17 @@ function TelesaleMarketingPageContent() {
     isLoadingMore,
     loadMore,
   } = useTelesalesMarketingTasks()
-  const { isCreateTaskModalOpen, openCreateTaskModal, closeCreateTaskModal } = useTelesalesModals()
+  const {
+    isCreateTaskModalOpen,
+    openCreateTaskModal,
+    closeCreateTaskModal,
+    openNotesModal,
+    orderTask,
+    openOrderModal,
+    closeOrderModal,
+  } = useTelesalesModals()
+
+  const [taskToEditAds, setTaskToEditAds] = useState<TelesalesTask | null>(null)
 
   const handleCreateTaskSuccess = useCallback(() => {
     refresh()
@@ -60,8 +73,8 @@ function TelesaleMarketingPageContent() {
         />
       </div>
 
-      {/* Content - Card Layout */}
-      <div className="flex-1 overflow-y-auto custom-scrollbar p-content">
+      {/* Content - Table Layout */}
+      <div className="flex-1 overflow-hidden flex flex-col p-content">
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
             <LuLoader size={24} className="animate-spin text-primary" />
@@ -75,10 +88,86 @@ function TelesaleMarketingPageContent() {
             </div>
           </div>
         ) : (
-          <div className="space-y-2">
-            {tasks.map((task) => (
-              <TaskCard key={task.id} task={task} />
-            ))}
+          <div className="border border-line rounded-df overflow-hidden bg-white h-full flex flex-col">
+            <div className="flex-1 overflow-x-auto overflow-y-auto custom-scrollbar">
+              <table className="w-full border-separate border-spacing-0 table-fixed">
+                <colgroup>
+                  {/* trạng thái TN */}
+                  <col style={{ width: "6px" }} /> 
+
+                  {/* hành động */}
+                  <col style={{ width: "80px" }} />
+                  
+                  {/* loại TN */}
+                  <col style={{ width: "200px" }} />
+
+                  {/* nguồn dữ liệu */}
+                  <col style={{ width: "250px" }} />
+
+                  {/* khách hàng */}
+                  <col style={{ width: "180px" }} />
+
+                  {/* nhân viên xử lý */}
+                  <col style={{ width: "150px" }} />
+
+                  {/* Ghi chú TN */}
+                  <col style={{ width: "150px" }} />
+
+                  {/* kết quả TN */}
+                  <col style={{ width: "120px" }} />
+
+                  {/* đơn hàng */}
+                  <col style={{ width: "120px" }} />
+
+                  {/* sản phẩm trong đơn */}
+                  <col style={{ width: "320px" }} />
+                </colgroup>
+                <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.8rem] font-semibold tracking-tight">
+                  <tr>
+                    <th className="px-0 py-2.5 border-r border-b border-line text-center w-[6px]"></th>
+                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                      Hành động
+                    </th>
+                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                      Loại TN
+                    </th>
+                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                      Nguồn dữ liệu
+                    </th>
+                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                      Khách hàng
+                    </th>
+                    
+                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                      Nhân viên xử lý
+                    </th>
+                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                      Ghi chú TN
+                    </th>
+                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                      Kết quả TN
+                    </th>
+                    <th className="px-2 py-2.5 border-r border-b border-line text-center">
+                      Đơn hàng
+                    </th>
+                    <th className="px-2 py-2.5 border-r border-b border-line text-center">
+                      Sản phẩm trong đơn
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {tasks.map((task) => (
+                    <TaskCard
+                      key={task.id}
+                      task={task}
+                      onOpenNotesModal={openNotesModal}
+                      onOpenOrderModal={openOrderModal}
+                      onEditAdsUser={() => setTaskToEditAds(task)}
+                    />
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         )}
       </div>
@@ -141,6 +230,21 @@ function TelesaleMarketingPageContent() {
         isOpen={isCreateTaskModalOpen}
         onClose={closeCreateTaskModal}
         onSuccess={handleCreateTaskSuccess}
+      />
+
+      {/* Notes Modal */}
+      <ModalNoteMarketing />
+
+      {/* Order Modal - Read Only */}
+      <ModalOrderMarketing task={orderTask} isOpen={!!orderTask} onClose={closeOrderModal} readOnly={true} />
+
+           <ModalChangeAdsUser 
+        isOpen={!!taskToEditAds}
+        onClose={() => setTaskToEditAds(null)}
+        task={taskToEditAds}
+        onSuccess={() => {
+            refresh()
+        }}
       />
     </div>
   )

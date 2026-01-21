@@ -66,9 +66,20 @@ const ModalOrder = memo(({ task, isOpen, onClose, readOnly = false }: ModalOrder
     return getUsersByFlowId(task.flowId, task.groupUserId)
   }, [getUsersByFlowId, task?.flowId, task?.groupUserId])
 
+  const orderNumber = task?.order?.orderNumber
+  const orderCode = orderNumber ? `#${orderNumber}` : undefined
+  const sourceCode = task?.flow?.sourceCode
+  const orderInternal = sourceCode && orderCode ? `${sourceCode}${orderCode}` 
+    : orderCode || sourceCode || undefined
+  
+  // Get trackingNumber from full order data (not from simplified task.order)
+  // Show trackingNumber variable like {shipment?.trackingNumber || "-"}
+  const shipment = order?.currentShipment || order?.lastShipment
+  const trackingNumber = shipment?.trackingNumber || "-"
+  
   const title = task
     ? task.orderId
-      ? `Chỉnh sửa đơn hàng - ${task.customerName || task.phone || "Khách hàng"}`
+      ? `Chỉnh sửa đơn hàng - ${task.customerName || task.phone || "Khách hàng"} - ${orderInternal} - ${trackingNumber}`
       : `Tạo đơn hàng - ${task.customerName || task.phone || "Khách hàng"}`
     : "Tạo đơn hàng"
 

@@ -1,4 +1,4 @@
-import { httpRequest } from "@/lib/server"
+import { formatLocalDateTime, httpRequest } from "@/lib/server"
 import type { HttpResult } from "@/lib/shared/types"
 import {
   type AdSpendChannelReportResponse,
@@ -37,9 +37,10 @@ export async function updateAdSpendReport(): Promise<HttpResult> {
 export async function getAdSpendReportByUser(
   payload: AdSpendReportRequest,
 ): Promise<AdSpendReportResponse> {
+  // Dates are already formatted strings; pass through directly
   const body: Record<string, unknown> = {
-    fromDate: payload.fromDate.toLocaleDateString("sv-SE"),
-    toDate: payload.toDate.toLocaleDateString("sv-SE"),
+    fromDate: payload.fromDate,
+    toDate: payload.toDate,
   }
 
   if (payload.userIds && payload.userIds.length > 0) {
@@ -63,9 +64,10 @@ export async function getAdSpendReportByUser(
 export async function getAdSpendReportByChannel(
   payload: AdSpendReportRequest,
 ): Promise<AdSpendChannelReportResponse> {
+  // Dates are already formatted strings; pass through directly
   const body: Record<string, unknown> = {
-    fromDate: payload.fromDate.toLocaleDateString("sv-SE"),
-    toDate: payload.toDate.toLocaleDateString("sv-SE"),
+    fromDate: payload.fromDate,
+    toDate: payload.toDate,
   }
 
   if (payload.userIds && payload.userIds.length > 0) {
@@ -74,6 +76,10 @@ export async function getAdSpendReportByChannel(
 
   if (payload.adChannelIds && payload.adChannelIds.length > 0) {
     body.adChannelIds = payload.adChannelIds
+  }
+
+  if (payload.withDetail !== undefined) {
+    body.withDetail = payload.withDetail
   }
 
   return httpRequest("/report/ad-spend/channels", {
@@ -88,6 +94,13 @@ export interface DailyRevenueData {
   messaging: number
   initiateCheckout: number
   purchase: number
+  newContactCount: number
+  oldContactCount: number
+  newOrderCount: number
+  oldOrderCount: number
+  newRevenue: number
+  oldRevenue: number
+  totalRevenue: number
 }
 
 export interface DailyRevenueResponse {
@@ -101,9 +114,10 @@ export interface DailyRevenueResponse {
 export async function getDailyRevenueReport(
   payload: AdSpendReportRequest,
 ): Promise<DailyRevenueResponse> {
+  // Payload đã được format sẵn (dates là string), chỉ cần truyền trực tiếp
   const body: Record<string, unknown> = {
-    fromDate: payload.fromDate.toLocaleDateString("sv-SE"),
-    toDate: payload.toDate.toLocaleDateString("sv-SE"),
+    fromDate: payload.fromDate,
+    toDate: payload.toDate,
   }
 
   if (payload.userIds && payload.userIds.length > 0) {
@@ -112,6 +126,10 @@ export async function getDailyRevenueReport(
 
   if (payload.adChannelIds && payload.adChannelIds.length > 0) {
     body.adChannelIds = payload.adChannelIds
+  }
+
+  if (payload.flowId) {
+    body.flowId = payload.flowId
   }
 
   return httpRequest("/report/ad-spend/daily-revenue", {
@@ -154,9 +172,8 @@ export async function getChannels(groupId?: string): Promise<GetChannelsResponse
     params.append("groupId", groupId)
   }
 
-  const url = `/report/user-chat-statistic/channels${
-    params.toString() ? `?${params.toString()}` : ""
-  }`
+  const url = `/report/user-chat-statistic/channels${params.toString() ? `?${params.toString()}` : ""
+    }`
 
   return httpRequest(url, {
     method: "GET",
@@ -193,6 +210,26 @@ export async function getTaskPerformance(
     toDate: payload.toDate,
   }
 
+  if (payload.dateFilterType !== undefined) {
+    body.dateFilterType = payload.dateFilterType
+  }
+
+  if (payload.orderStatus !== undefined) {
+    body.orderStatus = payload.orderStatus
+  }
+
+  if (payload.revenueType !== undefined) {
+    body.revenueType = payload.revenueType
+  }
+
+  if (payload.flowId !== undefined) {
+    body.flowId = payload.flowId
+  }
+
+  if (payload.limit !== undefined) {
+    body.limit = payload.limit
+  }
+
   return httpRequest("/report/task-performance", {
     method: "POST",
     body,
@@ -205,6 +242,26 @@ export async function getReportMarketing(
   const body: Record<string, unknown> = {
     fromDate: payload.fromDate,
     toDate: payload.toDate,
+  }
+
+  if (payload.dateFilterType !== undefined) {
+    body.dateFilterType = payload.dateFilterType
+  }
+
+  if (payload.orderStatus !== undefined) {
+    body.orderStatus = payload.orderStatus
+  }
+
+  if (payload.revenueType !== undefined) {
+    body.revenueType = payload.revenueType
+  }
+
+  if (payload.flowId !== undefined) {
+    body.flowId = payload.flowId
+  }
+
+  if (payload.limit !== undefined) {
+    body.limit = payload.limit
   }
 
   return httpRequest("/report/task-marketing", {
