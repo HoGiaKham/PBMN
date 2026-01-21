@@ -82,7 +82,7 @@ export default function TaskCard({task, onOpenNotesModal, onEditAdsUser, onOpenO
             </span>
           </div>
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5 mt-1">
+            <div className="flex items-center gap-1.5">
               <span className="text-[0.775rem] text-slate-500">Ngày tạo:</span>
               <span className="text-[0.775rem] text-slate-600">
                 {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
@@ -108,7 +108,10 @@ export default function TaskCard({task, onOpenNotesModal, onEditAdsUser, onOpenO
             <div className="text-[0.775rem] text-blue-800 font-semibold truncate">{providerName}</div>
           )}
           <div className="flex items-center gap-1.5">
-             <span className="text-[0.775rem] text-slate-600 font-semibold">Nhân viên quảng cáo:</span>
+             <div className="text-[0.775rem] text-slate-600 font-semibold">
+              Nhân viên quảng cáo:{" "}
+              <span className="text-red-800 font-semibold">{task.adsUser?.fullName || "-"}</span>
+              </div>
              <span className={clsx("text-[0.775rem] font-semibold", task.adsUser ? "text-red-800" : "text-slate-400 italic")}>
                {task.adsUser?.fullName || "Chưa gán"}
              </span>
