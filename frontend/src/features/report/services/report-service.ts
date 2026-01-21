@@ -109,33 +109,13 @@ export interface DailyRevenueResponse {
     toDate: string
   }
   data: DailyRevenueData[]
+  totalData: DailyRevenueData & { date: null } | null
 }
 
 export async function getDailyRevenueReport(
-  payload: AdSpendReportRequest,
+  body: AdSpendReportRequest,
 ): Promise<DailyRevenueResponse> {
-  // Payload đã được format sẵn (dates là string), chỉ cần truyền trực tiếp
-  const body: Record<string, unknown> = {
-    fromDate: payload.fromDate,
-    toDate: payload.toDate,
-  }
-
-  if (payload.userIds && payload.userIds.length > 0) {
-    body.userIds = payload.userIds
-  }
-
-  if (payload.adChannelIds && payload.adChannelIds.length > 0) {
-    body.adChannelIds = payload.adChannelIds
-  }
-
-  if (payload.flowId) {
-    body.flowId = payload.flowId
-  }
-
-  return httpRequest("/report/ad-spend/daily-revenue", {
-    method: "POST",
-    body,
-  })
+  return httpRequest("/report/ad-spend/daily-revenue", { method: "POST", body })
 }
 
 export async function getUserChatStatistic(
@@ -203,69 +183,13 @@ export async function getTelesalesTaskStatistic(
 }
 
 export async function getTaskPerformance(
-  payload: TaskPerformanceRequest,
+  body: TaskPerformanceRequest,
 ): Promise<TaskPerformanceResponse> {
-  const body: Record<string, unknown> = {
-    fromDate: payload.fromDate,
-    toDate: payload.toDate,
-  }
-
-  if (payload.dateFilterType !== undefined) {
-    body.dateFilterType = payload.dateFilterType
-  }
-
-  if (payload.orderStatus !== undefined) {
-    body.orderStatus = payload.orderStatus
-  }
-
-  if (payload.revenueType !== undefined) {
-    body.revenueType = payload.revenueType
-  }
-
-  if (payload.flowId !== undefined) {
-    body.flowId = payload.flowId
-  }
-
-  if (payload.limit !== undefined) {
-    body.limit = payload.limit
-  }
-
-  return httpRequest("/report/task-performance", {
-    method: "POST",
-    body,
-  })
+  return httpRequest("/report/task-performance", { method: "POST", body })
 }
 
 export async function getReportMarketing(
-  payload: TaskPerformanceRequest,
+  body: TaskPerformanceRequest,
 ): Promise<TaskPerformanceResponse> {
-  const body: Record<string, unknown> = {
-    fromDate: payload.fromDate,
-    toDate: payload.toDate,
-  }
-
-  if (payload.dateFilterType !== undefined) {
-    body.dateFilterType = payload.dateFilterType
-  }
-
-  if (payload.orderStatus !== undefined) {
-    body.orderStatus = payload.orderStatus
-  }
-
-  if (payload.revenueType !== undefined) {
-    body.revenueType = payload.revenueType
-  }
-
-  if (payload.flowId !== undefined) {
-    body.flowId = payload.flowId
-  }
-
-  if (payload.limit !== undefined) {
-    body.limit = payload.limit
-  }
-
-  return httpRequest("/report/task-marketing", {
-    method: "POST",
-    body,
-  })
+  return httpRequest("/report/task-marketing", { method: "POST", body })
 }

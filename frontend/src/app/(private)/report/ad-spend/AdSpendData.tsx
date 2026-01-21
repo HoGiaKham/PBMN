@@ -20,6 +20,8 @@ import { useQuery } from "@tanstack/react-query"
 import { useCallback, useMemo, useState } from "react"
 import UserSpendTable from "./UserSpendTable"
 import { SparklineSpendChart } from "./SparklineSpendChart"
+import { hasPermission } from "@/lib/shared/permissions-storage"
+import { PERMISSIONS } from "@/lib/shared/permission.constants"
 
 type AdSpendDataProps = {}
 
@@ -46,7 +48,7 @@ function getDefaultDateRange() {
   }
 }
 
-export default function AdSpendData({}: AdSpendDataProps = {}) {
+export default function AdSpendData({ }: AdSpendDataProps = {}) {
   const defaultRange = useMemo(() => getDefaultDateRange(), [])
 
   const [timePreset, setTimePreset] = useState<TimePreset>("month")
@@ -199,32 +201,32 @@ export default function AdSpendData({}: AdSpendDataProps = {}) {
   return (
     <div className="flex h-full min-w-0 flex-col p-3 bg-white border border-line rounded-df">
       <div className="mb-3 flex flex-col gap-3 md:flex-row items-end md:justify-between">
-        <div className="flex-1 flex items-center gap-3">
-          <SearchInput
-            onChange={(value) => setSearchTerm(value)}
-            placeholder="Nhập tên nhân viên..."
-            className="w-[400px]"
-          />
-          <SearchInput
-            onChange={(value) => setSearchAccountTerm(value)}
-            placeholder="Nhập tên hoặc id tài khoản..."
-            className="w-[400px]"
-          />
+        <div className="flex-1 grid grid-cols-5 gap-3">
           <TimeFilter
             selectedPreset={timePreset}
             selectedFromDate={fromDate}
             selectedToDate={toDate}
             onTimeRangeChange={handleTimeRangeChange}
           />
+          <SearchInput
+            onChange={(value) => setSearchTerm(value)}
+            placeholder="Nhập tên nhân viên..." 
+          />
+          <SearchInput
+            onChange={(value) => setSearchAccountTerm(value)}
+            placeholder="Nhập tên hoặc id tài khoản..." 
+          />
         </div>
-        <Button
-          type="button"
-          className="w-full md:w-auto"
-          onClick={handleUpdateReport}
-          disabled={isUpdatingReport}
-        >
-          {isUpdatingReport ? "Đang cập nhật..." : "Cập nhật dữ liệu"}
-        </Button>
+        {hasPermission(PERMISSIONS.ADMIN_SYSTEM) && (
+          <Button
+            type="button"
+            className="w-full md:w-auto"
+            onClick={handleUpdateReport}
+            disabled={isUpdatingReport}
+          >
+            {isUpdatingReport ? "Đang cập nhật..." : "Cập nhật dữ liệu"}
+          </Button>
+        )}
       </div>
 
       <div className="flex flex-col gap-3">

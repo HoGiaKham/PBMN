@@ -85,12 +85,6 @@ export const menuItems: MenuItem[] = [
         permission: PERMISSIONS.MAIN_REPORT_TELESALES_TASK,
       },
       {
-        label: "Báo cáo tác nghiệp Sale",
-        href: "/report/telesales-task/sale",
-        icon: <GrLineChart size={sizeIcon} />,
-        permission: PERMISSIONS.MAIN_REPORT_TELESALES_TASK_SALE,
-      },
-      {
         label: "Báo cáo doanh số Digital",
         href: "/report/telesales-task/marketing",
         icon: <GrLineChart size={sizeIcon} />,
@@ -101,6 +95,12 @@ export const menuItems: MenuItem[] = [
         href: "/report/user-chat-statistic",
         icon: <GrLineChart size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_REPORT_USER_CHAT_STATISTIC,
+      },
+      {
+        label: "Báo cáo tác nghiệp Sale",
+        href: "/report/telesales-task/assignment",
+        icon: <GrLineChart size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_REPORT_TELESALES_TASK_SALE,
       },
     ],
   },

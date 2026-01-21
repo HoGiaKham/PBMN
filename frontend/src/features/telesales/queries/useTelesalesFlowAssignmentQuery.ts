@@ -1,22 +1,23 @@
-import { useQuery, type UseQueryResult } from "@tanstack/react-query"
+import {
+  getAllTelesalesFlowAssignments,
+  getAssignableChannels,
+  getLeadFlowUserMatrix,
+  getTelesalesFlowAssignmentById,
+  getTelesalesFlowAssignments,
+  resolveTelesalesFlowUsers,
+  type GetAllTelesalesFlowAssignmentsParams,
+} from "@/features/telesales/services/telesales-flow-assignment.service"
 import type {
-  TelesalesFlowAssignment,
-  TelesalesFlowAssignmentDetail,
   AssignmentFlowChannelOption,
   AssignmentFlowUserDto,
   FlowUserMatrixGroup,
   ResolveTelesalesFlowUsersPayload,
+  TelesalesFlowAssignment,
+  TelesalesFlowAssignmentDetail,
 } from "@/features/telesales/types"
-import {
-  getTelesalesFlowAssignments,
-  getAllTelesalesFlowAssignments,
-  getTelesalesFlowAssignmentById,
-  getAssignableChannels,
-  resolveTelesalesFlowUsers,
-  getLeadFlowUserMatrix,
-} from "@/features/telesales/services/telesales-flow-assignment.service"
+import { ALL_TELESALES_FLOW_ASSIGNMENTS_KEY, TELESALES_FLOW_ASSIGNMENTS_KEY } from "@/lib/constants"
 import { queryClientParams } from "@/lib/server"
-import { TELESALES_FLOW_ASSIGNMENTS_KEY } from "@/lib/constants"
+import { useQuery, type UseQueryResult } from "@tanstack/react-query"
 
 export function useTelesalesFlowAssignmentsQuery(): UseQueryResult<
   TelesalesFlowAssignment[],
@@ -29,14 +30,14 @@ export function useTelesalesFlowAssignmentsQuery(): UseQueryResult<
   })
 }
 
-export function useAllTelesalesFlowAssignmentsQuery(): UseQueryResult<
-  TelesalesFlowAssignment[],
-  Error
-> {
+export function useAllTelesalesFlowAssignmentsQuery(
+  params?: GetAllTelesalesFlowAssignmentsParams,
+): UseQueryResult<TelesalesFlowAssignment[], Error> {
   return useQuery<TelesalesFlowAssignment[], Error>({
-    queryKey: [TELESALES_FLOW_ASSIGNMENTS_KEY, "all"],
-    queryFn: () => getAllTelesalesFlowAssignments(),
+    queryKey: [ALL_TELESALES_FLOW_ASSIGNMENTS_KEY],
+    queryFn: () => getAllTelesalesFlowAssignments(params),
     ...queryClientParams,
+    staleTime: 1000 * 60 * 60 * 24,
   })
 }
 

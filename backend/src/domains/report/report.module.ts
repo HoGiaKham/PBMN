@@ -29,6 +29,7 @@ import { GetDailyRevenueReportUseCase } from "./application/use-cases/report-ad-
 import { UpdateAdSpendReportUseCase } from "./application/use-cases/update-ad-spend-report.usecase";
 import { ReportHelperService } from "./application/use-cases/report-ad-spend/report-helper.service";
 import { UsersModule } from "../users/users.module";
+import { UserGroupsModule } from "../user-groups/user-groups.module";
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { UsersModule } from "../users/users.module";
     ]),
     ProducersModule,
     UsersModule,
+    UserGroupsModule,
   ],
   controllers: [ReportController],
   providers: [

@@ -40,6 +40,14 @@ export class AdSpendReportRequestDto {
   @IsOptional()
   @IsString()
   flowId?: string;
+
+  @IsOptional()
+  @IsString()
+  groupId?: string;
+
+  @IsOptional()
+  @IsString()
+  userId?: string;
 }
 
 export class AdSpendReportRangeDto {

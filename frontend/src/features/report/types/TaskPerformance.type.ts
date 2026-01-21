@@ -3,9 +3,11 @@
  */
 export interface TaskPerformanceUser {
   /** ID của user (assignedUserId) */
-  assignedUserId: string
+  assignedUserId: string | null
   /** Tên đầy đủ của user */
-  fullName: string
+  fullName: string | null
+  /** Loại group mà user tham gia (join bởi dấu phẩy, ví dụ: "digital_marketing,sale") */
+  groupType: string | null
   /** Số contact khách hàng mới */
   newContact: number
   /** Số đơn chốt khách hàng mới */
@@ -53,6 +55,10 @@ export interface TaskPerformanceRequest {
   revenueType?: TaskPerformanceRevenueType
   /** ID của flow (sản phẩm) */
   flowId?: string | null
+  /** ID của group */
+  groupId?: string | null
+  /** ID của user */
+  userId?: string | null
   /** Giới hạn số dòng */
   limit?: number
 }
@@ -67,30 +73,8 @@ export interface TaskPerformanceResponse {
     toDate: string
   }
   /** Danh sách thống kê theo từng user */
-  users: TaskPerformanceUser[]
+  data: TaskPerformanceUser[]
+  /** Dữ liệu tổng hợp (luôn là dòng đầu tiên trong query result với sort_key = 0) */
+  totalData: TaskPerformanceUser | null
 }
 
-/**
- * DTO cho thống kê của một group
- */
-export interface TaskPerformanceGroup {
-  /** ID của group */
-  groupId: string
-  /** Tên của group */
-  groupName: string
-  /** Danh sách thống kê theo từng user trong group */
-  users: TaskPerformanceUser[]
-}
-
-/**
- * Response cho báo cáo hiệu suất task marketing (theo group)
- */
-export interface TaskMarketingPerformanceResponse {
-  /** Khoảng thời gian báo cáo */
-  range: {
-    fromDate: string
-    toDate: string
-  }
-  /** Danh sách thống kê theo từng group */
-  groups: TaskPerformanceGroup[]
-}

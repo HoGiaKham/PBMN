@@ -3,13 +3,12 @@
 
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import type { TimePreset } from "@/components/common/TimeFilter.types"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
-import { showErrorToast, showSuccessToast, showToast } from "@/components/common/ToastMessage"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
+import { showToast } from "@/components/common/ToastMessage"
 import { useTheme } from "@/context/ThemeContext"
-import { createManualVatInvoices } from "@/features/accounting"
 import { type IntegrationConfig } from "@/features/integration-config"
 import { getIntegrationConfigs } from "@/features/integration-config/services/integration-config.service"
 import {
@@ -21,10 +20,10 @@ import {
   useOrderStatisticsQuery,
 } from "@/features/orders"
 import { updateTelesalesTaskByOrder } from "@/features/telesales/services/telesales-task.service"
+import { FILTER_STORAGE_KEYS, useFilterStorage } from "@/hooks/useFilterStorage"
 import { usePrintShipmentLabel } from "@/hooks/usePrintShipmentLabel"
-import { useFilterStorage, FILTER_STORAGE_KEYS } from "@/hooks/useFilterStorage"
 import { formatDate, formatViCurrency, httpUploadRequest } from "@/lib/server"
-import { startOfDay, startOfNextDay, formatLocalDateTime } from "@/lib/server/formatDate"
+import { formatLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 import {
   ORDER_STATUS_CONFIG,
   OrderStatus,
@@ -40,10 +39,9 @@ import React, { useCallback, useMemo, useState } from "react"
 import { LuLoader, LuPackage } from "react-icons/lu"
 import {
   TbClipboardCheck,
-  TbFileInvoice,
   TbHistory,
   TbPrinter,
-  TbTruckDelivery,
+  TbTruckDelivery
 } from "react-icons/tb"
 import { LabelLinksPanel } from "./components/LabelLinksPanel"
 import OrderFilter from "./components/OrderFilter"
@@ -396,82 +394,6 @@ export default function OrdersPage() {
     }
   }, [selectedOrders, data?.data, printLabels])
 
-  // Handle print labels for selected orders
-  const handleCreateManualVatInvoices = useCallback(async () => {
-    if (selectedOrders.size === 0) {
-      showToast({
-        status: "failed",
-        title: "Chưa chọn đơn hàng",
-        content: "Vui lòng chọn ít nhất một đơn hàng để xuất hóa đơn",
-      })
-      return
-    }
-
-    try {
-      // Lấy orders từ data hiện tại
-      const ordersToPrint = (data?.data || []).filter((order) => selectedOrders.has(order.id))
-
-      // Lọc các orders có shipment với đầy đủ thông tin
-      const validOrders: string[] = []
-
-      for (const order of ordersToPrint) {
-        const shipment = order.currentShipment || order.lastShipment
-        if (
-          shipment?.id &&
-          shipment.trackingNumber &&
-          shipment.shippingProvider &&
-          shipment.metadata?.configId
-        ) {
-          validOrders.push(order.id)
-        }
-      }
-
-      if (validOrders.length === 0) {
-        showToast({
-          status: "failed",
-          title: "Không có đơn hàng hợp lệ",
-          content: "Các đơn hàng đã chọn không có đầy đủ thông tin vận đơn để xuất hóa đơn",
-        })
-        return
-      }
-
-      // Sử dụng hook để xử lý in đơn - không autoOpen để hiển thị list
-      const result = await createManualVatInvoices({ orderIds: validOrders })
-
-      const { successOrders, failedOrders } = result.data ?? {}
-
-      if (successOrders && successOrders.length > 0) {
-        setSelectedOrders((prev) => {
-          const next = new Set(prev)
-
-          successOrders.forEach((o) => {
-            next.delete(o.id)
-          })
-
-          return next
-        })
-
-        showSuccessToast({
-          title: `${successOrders.length} đơn hàng xuất hóa đơn thành công`,
-          content: `Đã xuất hóa đơn cho ${successOrders.length} đơn hàng`,
-        })
-      }
-
-      if (failedOrders && failedOrders.length > 0) {
-        showToast({
-          status: "failed",
-          title: `${failedOrders.length} đơn hàng xuất hóa đơn thất bại`,
-          content: failedOrders.map((o) => `• ${o.id}: ${o.message}`).join("\n"),
-        })
-      }
-    } catch (error: any) {
-      showErrorToast({
-        title: "Xuất hóa đơn thất bại",
-        content: error?.message || "Đã có lỗi xảy ra",
-      })
-    }
-  }, [selectedOrders, data?.data, printLabels])
-
   // Toggle select order
   const toggleSelectOrder = useCallback((orderId: string) => {
     setSelectedOrders((prev) => {
@@ -665,34 +587,6 @@ export default function OrdersPage() {
             <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
               <div className="bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded whitespace-nowrap shadow-lg">
                 In vận đơn {selectedOrders.size > 0 && `(${selectedOrders.size})`}
-                <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-slate-900"></div>
-              </div>
-            </div>
-          )}
-        </div>
-        {/* Fixed Print Label Button - Icon Circle with Tooltip */}
-        <div className="relative group">
-          <button
-            type="button"
-            onClick={handleCreateManualVatInvoices}
-            disabled={selectedOrders.size === 0}
-            className={clsx(
-              "w-12 h-12 rounded-full bg-primary text-white hover:bg-primary-dark disabled:opacity-100 disabled:cursor-not-allowed transition-all flex items-center justify-center shadow-lg",
-              "focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2",
-            )}
-          >
-            {printingLabels ? (
-              <LuLoader size={20} className="animate-spin" />
-            ) : (
-              <TbFileInvoice size={20} />
-            )}
-          </button>
-
-          {/* Tooltip on hover */}
-          {!printingLabels && (
-            <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
-              <div className="bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded whitespace-nowrap shadow-lg">
-                Xuất hóa đơn VAT {selectedOrders.size > 0 && `(${selectedOrders.size})`}
                 <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-slate-900"></div>
               </div>
             </div>

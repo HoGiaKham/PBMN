@@ -20,7 +20,7 @@ export const ROUTE_PERMISSION_MAP: Record<string, string> = {
   "/report/order": PERMISSIONS.MAIN_REPORT_ORDER,
   "/report/orders": PERMISSIONS.MAIN_ORDER_REPORT,
   "/report/telesales-task/dashboard": PERMISSIONS.MAIN_REPORT_TELESALES_TASK,
-  "/report/telesales-task/sale": PERMISSIONS.MAIN_REPORT_TELESALES_TASK_SALE,
+  "/report/telesales-task/assignment": PERMISSIONS.MAIN_REPORT_TELESALES_TASK,
   "/report/telesales-task/marketing": PERMISSIONS.MAIN_REPORT_TELESALES_TASK_MARKETING,
   "/report/user-chat-statistic": PERMISSIONS.MAIN_REPORT_USER_CHAT_STATISTIC,
 

@@ -10,8 +10,7 @@ import { ITelesalesFlowAssignmentRepository } from "./telesales-flow-assignment.
 
 @Injectable()
 export class TelesalesFlowAssignmentRepository
-  implements ITelesalesFlowAssignmentRepository
-{
+  implements ITelesalesFlowAssignmentRepository {
   constructor(
     @InjectRepository(TelesalesFlowAssignmentEntity)
     private readonly repository: Repository<TelesalesFlowAssignmentEntity>,
@@ -21,7 +20,7 @@ export class TelesalesFlowAssignmentRepository
     private readonly flowAssignmentUserRepository: Repository<TelesalesFlowAssignmentUserEntity>,
     @InjectRepository(TelesalesFlowAssignmentGroupEntity)
     private readonly flowAssignmentGroupRepository: Repository<TelesalesFlowAssignmentGroupEntity>,
-  ) {}
+  ) { }
 
   async findAll(): Promise<TelesalesFlowAssignmentEntity[]> {
     return this.repository.find({
@@ -59,10 +58,75 @@ export class TelesalesFlowAssignmentRepository
     });
   }
 
-  async findAllSimple(): Promise<TelesalesFlowAssignmentEntity[]> {
-    return this.repository.find({
-      order: { updatedAt: "DESC" },
-    });
+  async findAllWithGroupsAndMembers(userId?: string): Promise<TelesalesFlowAssignmentEntity[]> {
+    const queryBuilder = this.repository
+      .createQueryBuilder("flow")
+      .select(["flow.id", "flow.name"])
+      .orderBy("flow.updatedAt", "DESC");
+
+    if (userId) {
+      // Non-admin: chỉ lấy flows mà user tham gia thông qua groups
+      queryBuilder
+        .innerJoin("flow.groups", "flowGroups")
+        .innerJoin("flowGroups.group", "group")
+        .innerJoin("group.members", "userGroupMember", "userGroupMember.userId = :userId", { userId });
+    }
+
+    // Luôn load groups và group info
+    if (userId) {
+      queryBuilder.addSelect(["flowGroups.id", "flowGroups.flowId", "flowGroups.groupId"]);
+    } else {
+      queryBuilder.leftJoin("flow.groups", "flowGroups");
+      queryBuilder.addSelect(["flowGroups.id", "flowGroups.flowId", "flowGroups.groupId"]);
+    }
+
+    // Join với group
+    if (!userId) {
+      queryBuilder.leftJoin("flowGroups.group", "group");
+    }
+
+    queryBuilder.addSelect([
+      "group.id",
+      "group.name",
+      "group.type",
+    ]);
+
+    // Load members với logic LEAD vs MEMBER
+    if (userId) {
+      // Nếu có userId, filter members dựa trên role:
+      // - LEAD/MANAGER: lấy tất cả members trong group
+      // - MEMBER: chỉ lấy chính user đó
+      queryBuilder
+        .leftJoin("group.members", "groupMembers")
+        .andWhere(
+          `(
+            -- User là LEAD/MANAGER trong group này: lấy tất cả members
+            (userGroupMember.role IN ('lead', 'manager') AND groupMembers.groupId = group.id)
+            OR
+            -- User là MEMBER trong group này: chỉ lấy chính user đó
+            (userGroupMember.role = 'member' AND groupMembers.userId = :userId)
+          )`,
+          { userId }
+        );
+    } else {
+      // Admin: lấy tất cả members
+      queryBuilder.leftJoin("group.members", "groupMembers");
+    }
+
+    queryBuilder.addSelect([
+      "groupMembers.id",
+      "groupMembers.groupId",
+      "groupMembers.userId",
+    ]);
+
+    // Load user info cho members
+    queryBuilder.leftJoin("groupMembers.user", "groupMemberUser");
+    queryBuilder.addSelect([
+      "groupMemberUser.id",
+      "groupMemberUser.fullName",
+    ]);
+
+    return queryBuilder.getMany();
   }
 
   async findById(id: string): Promise<TelesalesFlowAssignmentEntity | null> {

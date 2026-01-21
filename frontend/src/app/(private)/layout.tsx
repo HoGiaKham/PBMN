@@ -4,7 +4,9 @@ import AppHeader from "@/components/layout/AppHeader"
 import AppSidebar from "@/components/layout/AppSidebar"
 import { useTheme } from "@/context/ThemeContext"
 import { loadRuntimeConfig } from "@/lib/shared/loadRuntimeConfig"
+import { getRouteTitle } from "@/lib/shared/route-title.config"
 import clsx from "clsx"
+import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Toaster } from "sonner"
 import Providers from "./providers"
@@ -37,6 +39,15 @@ export default function PrivateLayout({ children }: { children: React.ReactNode 
 
 function PrivateLayoutInner({ children }: { children: React.ReactNode }) {
   const { sidebarCollapsed } = useTheme()
+  const pathname = usePathname()
+
+  // Update document title based on current route
+  useEffect(() => {
+    const baseTitle = "SocialFlow - Phân Bón Miền Nam"
+    const pageTitle = getRouteTitle(pathname)
+    
+    document.title = pageTitle ? `${pageTitle} - ${baseTitle}` : baseTitle
+  }, [pathname])
 
   return (
     <div className="flex min-h-screen w-full max-w-full">

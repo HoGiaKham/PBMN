@@ -1,5 +1,5 @@
 export class DailyRevenueDto {
-  date: string;
+  date: string | null;
   spend: number;
   messaging: number;
   initiateCheckout: number;
@@ -20,4 +20,5 @@ export class DailyRevenueResponseDto {
     toDate: string;
   };
   data: DailyRevenueDto[];
+  totalData: DailyRevenueDto | null;
 }

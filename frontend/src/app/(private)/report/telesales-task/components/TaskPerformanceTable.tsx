@@ -2,53 +2,18 @@
 
 import { formatViCurrency } from "@/lib/server"
 import type { TaskPerformanceUser } from "@/features/report/types/TaskPerformance.type"
+import { PercentDisplay, TaskPerformanceTableRow } from "./TaskPerformanceTableRow"
 
 interface TaskPerformanceTableProps {
-  users: TaskPerformanceUser[]
+  data: TaskPerformanceUser[]
+  totalData: TaskPerformanceUser | null
   isLoading?: boolean
-}
-
-/**
- * Component hiển thị phần trăm với màu sắc dựa trên giá trị (progress bar style)
- */
-interface PercentDisplayProps {
-  value: number
-  decimals?: number
-}
-
-function PercentDisplay({ value, decimals = 2 }: PercentDisplayProps) {
-  const getProgressColor = (percent: number) => {
-    if (percent >= 70) {
-      return "bg-green-700"
-    } else if (percent >= 50) {
-      return "bg-blue-700"
-    } else if (percent >= 30) {
-      return "bg-yellow-500"
-    } else {
-      return "bg-red-700"
-    }
-  }
-
-  const displayValue = value.toFixed(decimals)
-  const percentValue = Math.min(Math.max(value, 0), 100) // Clamp between 0 and 100
-
-  return (
-    <div className="relative w-full h-6 bg-gray-200 rounded overflow-hidden">
-      <div
-        className={`absolute top-0 left-0 h-full ${getProgressColor(value)} transition-all duration-300`}
-        style={{ width: `${percentValue}%` }}
-      />
-      <div className="absolute inset-0 flex items-center justify-center text-xs font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)] z-[2]">
-        {displayValue}%
-      </div>
-    </div>
-  )
 }
 
 /**
  * Component hiển thị bảng báo cáo hiệu suất task
  */
-export function TaskPerformanceTable({ users, isLoading = false }: TaskPerformanceTableProps) {
+export function TaskPerformanceTable({ data, totalData, isLoading = false }: TaskPerformanceTableProps) {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -57,7 +22,7 @@ export function TaskPerformanceTable({ users, isLoading = false }: TaskPerforman
     )
   }
 
-  if (users.length === 0) {
+  if (!totalData && data.length === 0) {
     return (
       <div className="flex items-center justify-center py-12">
         <p className="text-sm text-gray-500">Không có dữ liệu</p>
@@ -65,10 +30,25 @@ export function TaskPerformanceTable({ users, isLoading = false }: TaskPerforman
     )
   }
 
-  // Row tổng từ backend là phần tử đầu tiên (sort_key = 0, ORDER BY sort_key ASC)
-  const total = users[0]
-  // Danh sách users thực tế (bỏ qua row tổng)
-  const userList = users.slice(1)
+  // Sử dụng totalData từ props, fallback về giá trị mặc định nếu null
+  const total = totalData || {
+    assignedUserId: "TOTAL",
+    fullName: "TỔNG",
+    newContact: 0,
+    newOrder: 0,
+    newClosingRate: 0,
+    oldContact: 0,
+    oldOrder: 0,
+    oldClosingRate: 0,
+    totalRevenue: 0,
+    newRevenue: 0,
+    oldRevenue: 0,
+    totalProductQuantity: 0,
+    newProductQuantity: 0,
+    oldProductQuantity: 0,
+  }
+  // Danh sách users thực tế
+  const userList = data
 
   return (
     <div className="overflow-x-auto max-h-[600px] overflow-y-auto custom-scrollbar border border-line rounded-df">
@@ -83,7 +63,7 @@ export function TaskPerformanceTable({ users, isLoading = false }: TaskPerforman
             <th colSpan={6} className="bg-red-700 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">
               Khách hàng cũ
             </th>
-            <th colSpan={2} className="bg-blue-800 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">
+            <th colSpan={3} className="bg-blue-800 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">
               Doanh số
             </th>
             <th colSpan={3} className="bg-purple-700 border-r border-b border-line px-1.5 py-1 !font-medium text-center">
@@ -109,6 +89,7 @@ export function TaskPerformanceTable({ users, isLoading = false }: TaskPerforman
             <th className="bg-red-600 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">Trung bình đơn</th>
             {/* Doanh số - 2 cột */}
             <th className="bg-blue-700 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Doanh thu</th>
+            <th className="bg-blue-700 border-r border-b border-line px-1.5 py-1 !font-medium text-center">Tỉ lệ chốt</th>
             <th className="bg-blue-700 border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 !font-medium text-center">Trung bình đơn</th>
             {/* Giao hàng - 3 cột */}
             <th className="bg-purple-600 border-r border-b border-line px-1.5 py-1 !font-medium text-center w-[70px]">Tỉ lệ hoàn (%)</th>
@@ -163,6 +144,7 @@ export function TaskPerformanceTable({ users, isLoading = false }: TaskPerforman
             <td className="border-r border-b border-line px-1.5 py-1 text-right">
               {formatViCurrency(total.totalRevenue)}
             </td>
+            <td className="border-r border-b border-line px-1.5 py-1 text-right"></td>
             <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
               {(total.newOrder + total.oldOrder) > 0 ? formatViCurrency(total.totalRevenue / (total.newOrder + total.oldOrder)) : formatViCurrency(0)}
             </td>
@@ -179,64 +161,7 @@ export function TaskPerformanceTable({ users, isLoading = false }: TaskPerforman
 
           {/* Rows từng user */}
           {userList.map((user, index) => (
-            <tr key={user.assignedUserId} className="hover:bg-gray-50">
-              <td className="border-r border-b border-line px-1.5 py-1 text-center">{index + 1}</td>
-              <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1">{user.fullName}</td>
-              {/* Khách hàng mới */}
-              <td className="border-r border-b border-line px-1.5 py-1 text-center">
-                {user.newContact}
-              </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-center">
-                {user.newOrder}
-              </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-center">
-                <PercentDisplay value={user.newClosingRate} />
-              </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-center">
-                {user.newProductQuantity}
-              </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-right">
-                {formatViCurrency(user.newRevenue)}
-              </td>
-              <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
-                {user.newOrder > 0 ? formatViCurrency(user.newRevenue / user.newOrder) : formatViCurrency(0)}
-              </td>
-              {/* Khách hàng cũ */}
-              <td className="border-r border-b border-line px-1.5 py-1 text-center">
-                {user.oldContact}
-              </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-center">
-                {user.oldOrder}
-              </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-center">
-                <PercentDisplay value={user.oldClosingRate} />
-              </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-center">
-                {user.oldProductQuantity}
-              </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-right">
-                {formatViCurrency(user.oldRevenue)}
-              </td>
-              <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
-                {user.oldOrder > 0 ? formatViCurrency(user.oldRevenue / user.oldOrder) : formatViCurrency(0)}
-              </td>
-              {/* Doanh số tổng */}
-              <td className="border-r border-b border-line px-1.5 py-1 text-right">
-                {formatViCurrency(user.totalRevenue)}
-              </td>
-              <td className="border-r-2 border-b border-b-line border-r-gray-200 px-1.5 py-1 text-right">
-                {(user.newOrder + user.oldOrder) > 0 ? formatViCurrency(user.totalRevenue / (user.newOrder + user.oldOrder)) : formatViCurrency(0)}
-              </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-center">
-                <PercentDisplay value={0} />
-              </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-right">
-                {formatViCurrency(0)}
-              </td>
-              <td className="border-r border-b border-line px-1.5 py-1 text-right">
-                {formatViCurrency(0)}
-              </td>
-            </tr>
+            <TaskPerformanceTableRow key={user.assignedUserId} user={user} index={index} />
           ))}
         </tbody>
       </table>
