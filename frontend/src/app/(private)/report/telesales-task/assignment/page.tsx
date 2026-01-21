@@ -1,18 +1,17 @@
 "use client"
 
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import { getTelesalesTaskStatistic } from "@/features/report/services/report-service"
 import type {
   TelesalesTaskStatisticRequest,
   TelesalesTaskStatisticResponse,
 } from "@/features/report/types/TelesalesTaskStatistic.type"
-import { queryClientParams } from "@/lib/server"
 import { LOCALE } from "@/lib/constants"
+import { queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
-import { useState, useMemo } from "react"
-import type { TimePreset } from "@/components/common/TimeFilter.types"
-import TimeFilter from "../../user-chat-statistic/TimeFilter"
+import { useMemo, useState } from "react"
 import { GrLineChart } from "react-icons/gr"
-import clsx from "clsx"
+import TimeFilter from "../../user-chat-statistic/TimeFilter"
 
 function TelesalesTaskSalePageSkeleton() {
   return (
@@ -49,14 +48,7 @@ export default function TelesalesTaskSalePage() {
   }, [selectedFromDate, selectedToDate])
 
   const { data, isLoading, error } = useQuery<TelesalesTaskStatisticResponse | null>({
-    queryKey: reportParams
-      ? [
-          "report",
-          "telesales-task-statistic",
-          reportParams.fromDate.toISOString(),
-          reportParams.toDate.toISOString(),
-        ]
-      : ["report", "telesales-task-statistic", "no-params"],
+    queryKey: ["report", "telesales-task-statistic", "no-params"],
     enabled: Boolean(reportParams),
     ...queryClientParams,
     queryFn: async () => {

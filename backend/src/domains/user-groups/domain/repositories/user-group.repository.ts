@@ -1,7 +1,10 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
+import { UserGroupRole } from "src/shared/enums/user-group.enums";
+import { UserGroupMemberRepositoryToken } from "src/shared/tokens/di.tokens";
 import { Repository } from "typeorm";
 import { UserGroupEntity } from "../entities/user-group.entity";
+import { IUserGroupMemberRepository } from "./user-group-member.repository.interface";
 import { IUserGroupRepository } from "./user-group.repository.interface";
 
 @Injectable()
@@ -9,6 +12,8 @@ export class UserGroupRepository implements IUserGroupRepository {
   constructor(
     @InjectRepository(UserGroupEntity)
     private readonly repository: Repository<UserGroupEntity>,
+    @Inject(UserGroupMemberRepositoryToken)
+    private readonly memberRepository: IUserGroupMemberRepository,
   ) {}
 
   async findAll(params: {
@@ -120,5 +125,31 @@ export class UserGroupRepository implements IUserGroupRepository {
 
   async delete(id: string): Promise<void> {
     await this.repository.delete(id);
+  }
+
+  async getMemberUserIdsForUser(userId: string): Promise<string[]> {
+    // Tìm tất cả memberships của user
+    const userMemberships = await this.memberRepository.findByUserId(userId);
+
+    // Lọc các group mà user là leader (LEAD hoặc MANAGER)
+    const leaderMemberships = userMemberships.filter(
+      (m) => m.role === UserGroupRole.LEAD || m.role === UserGroupRole.MANAGER,
+    );
+
+    if (leaderMemberships.length > 0) {
+      // Nếu user là leader của ít nhất 1 group, lấy tất cả userIds từ các group đó
+      const groupIds = leaderMemberships.map((m) => m.groupId);
+      const allMembers = await this.memberRepository.findByGroupIds(groupIds);
+      // Trả về unique userIds
+      return Array.from(new Set(allMembers.map((m) => m.userId)));
+    }
+
+    // Nếu user chỉ là member, chỉ trả về userId của chính user đó
+    return [userId];
+  }
+
+  async getMemberUserIdsByGroupId(groupId: string): Promise<string[]> {
+    const members = await this.memberRepository.findByGroupId(groupId);
+    return members.map((m) => m.userId);
   }
 }

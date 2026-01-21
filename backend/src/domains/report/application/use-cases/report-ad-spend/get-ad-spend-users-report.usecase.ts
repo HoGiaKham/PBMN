@@ -1,4 +1,7 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
+import { IUserRepository } from "src/domains/users/domain/repositories/user.repository.interface";
+import { UserRepositoryToken } from "src/shared/tokens/di.tokens";
+import { PERMISSIONS } from "src/shared/value-objects/permission.contants";
 import {
   AdSpendReportRequestDto,
   AdSpendUsersReportResponseDto,
@@ -8,13 +11,19 @@ import { ReportHelperService } from "./report-helper.service";
 
 @Injectable()
 export class GetAdSpendUsersReportUseCase {
-  constructor(private readonly reportHelperService: ReportHelperService) {}
+  constructor(
+    private readonly reportHelperService: ReportHelperService,
+    @Inject(UserRepositoryToken)
+    private readonly userRepository: IUserRepository,
+  ) { }
 
   async execute(
     payload: AdSpendReportRequestDto,
+    userId: string,
   ): Promise<AdSpendUsersReportResponseDto> {
-    const { range, dateList } =
-      this.reportHelperService.buildDateRange(payload);
+    const hasPermission = await this.userRepository.hasPermission(userId, PERMISSIONS.ADMIN_SYSTEM);
+
+    const { range, dateList } = this.reportHelperService.buildDateRange(payload);
 
     if (dateList.length === 0) {
       return {
@@ -24,9 +33,13 @@ export class GetAdSpendUsersReportUseCase {
       };
     }
 
+    // Nếu không có permission, chỉ lấy dữ liệu của user đang login
+    // Nếu có permission, lấy theo payload.userIds (có thể là tất cả hoặc filter)
+    const userIdsToFetch = hasPermission ? payload.userIds : [userId];
+
     const { userMap, channelMap } =
       await this.reportHelperService.fetchActiveUserChannels(
-        payload.userIds,
+        userIdsToFetch,
         payload.adChannelIds,
       );
 

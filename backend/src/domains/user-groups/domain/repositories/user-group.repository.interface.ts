@@ -21,4 +21,20 @@ export interface IUserGroupRepository {
   update(id: string, data: Partial<UserGroupEntity>): Promise<UserGroupEntity>;
 
   delete(id: string): Promise<void>;
+
+  /**
+   * Lấy danh sách userIds dựa trên role của user trong groups
+   * - Nếu user là leader (LEAD hoặc MANAGER) của ít nhất 1 group → trả về tất cả userIds từ các group đó
+   * - Nếu user chỉ là member → chỉ trả về userId của chính user đó
+   * @param userId - ID của user cần kiểm tra
+   * @returns Danh sách userIds (unique)
+   */
+  getMemberUserIdsForUser(userId: string): Promise<string[]>;
+
+  /**
+   * Lấy danh sách userIds của tất cả members trong một group
+   * @param groupId - ID của group
+   * @returns Danh sách userIds của tất cả members trong group
+   */
+  getMemberUserIdsByGroupId(groupId: string): Promise<string[]>;
 }

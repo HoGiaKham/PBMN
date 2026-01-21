@@ -72,6 +72,8 @@ export interface AdSpendReportRequest {
   adChannelIds?: number[]
   withDetail?: boolean
   flowId?: string
+  groupId?: string
+  userId?: string
 }
 
 export interface AdSpendChannelSummary {

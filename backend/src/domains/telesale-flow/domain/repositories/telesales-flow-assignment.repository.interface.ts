@@ -6,9 +6,9 @@ import { TelesalesFlowAssignmentProductEntity } from "../entities/telesales-flow
 
 export interface ITelesalesFlowAssignmentRepository {
   findAll(): Promise<TelesalesFlowAssignmentEntity[]>;
-  
-  findAllSimple(): Promise<TelesalesFlowAssignmentEntity[]>;
-  
+
+  findAllWithGroupsAndMembers(userId?: string): Promise<TelesalesFlowAssignmentEntity[]>;
+
   findById(id: string): Promise<TelesalesFlowAssignmentEntity | null>;
 
   create(
@@ -25,7 +25,7 @@ export interface ITelesalesFlowAssignmentRepository {
   findByChannelId(channelId: string): Promise<TelesalesFlowAssignmentEntity | null>;
 
   findByProviderId(providerId: string): Promise<TelesalesFlowAssignmentEntity | null>;
-  
+
   /**
    * Lấy danh sách groupIds và adsUserIds cho marketing mode
    * Dựa trên role của user trong DIGITAL_MARKETING groups
@@ -37,6 +37,7 @@ export interface ITelesalesFlowAssignmentRepository {
     memberGroupIds: string[];
     adsUserIds: string[];
   }>;
+
   /**
    * Lấy danh sách groupIds cho telesales mode
    * Dựa trên flow assignments và canManageTasks/canReceiveTasks
@@ -86,6 +87,10 @@ export interface ITelesalesFlowAssignmentUserRepository {
   findByFlowIds(
     flowIds: string[],
   ): Promise<TelesalesFlowAssignmentUserEntity[]>;
+  /**
+   * Lấy danh sách userIds theo flowId (chỉ lấy các user có is_enabled = true)
+   */
+  getUserIdsByFlowId(flowId: string): Promise<string[]>;
   findOne(
     flowId: string,
     userId: string,

@@ -1,4 +1,4 @@
-import { httpRequest } from "@/lib/server"
+import { httpRequest, buildQueryParams } from "@/lib/server"
 import type {
   AssignmentFlowChannelOption,
   TelesalesFlowAssignment,
@@ -11,12 +11,20 @@ import type {
   ChannelLookupResponse,
 } from "../types"
 
+export interface GetAllTelesalesFlowAssignmentsParams {
+  fields?: string[]
+  groupType?: string
+}
+
 export async function getTelesalesFlowAssignments(): Promise<TelesalesFlowAssignment[]> {
   return httpRequest("/telesales-flow-assignments", { method: "GET" })
 }
 
-export async function getAllTelesalesFlowAssignments(): Promise<TelesalesFlowAssignment[]> {
-  return httpRequest("/telesales-flow-assignments/all", { method: "GET" })
+export async function getAllTelesalesFlowAssignments(
+  params?: GetAllTelesalesFlowAssignmentsParams,
+): Promise<TelesalesFlowAssignment[]> {
+  const query = params && Object.keys(params).length > 0 ? buildQueryParams(params) : undefined;
+  return httpRequest("/telesales-flow-assignments/all", { method: "GET", query })
 }
 
 export async function getTelesalesFlowAssignmentById(

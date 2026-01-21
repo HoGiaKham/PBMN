@@ -75,6 +75,7 @@ import { UserGroupsController } from "./interface/controllers/user-groups.contro
     GetGroupLogsUseCase,
   ],
   exports: [
+    UserGroupRepositoryToken,
     FindUserGroupsUseCase,
     FindUserGroupByIdUseCase,
     CreateUserGroupUseCase,

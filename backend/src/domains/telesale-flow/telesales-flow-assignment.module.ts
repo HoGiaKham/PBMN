@@ -15,7 +15,7 @@ import { ProductEntity } from "../products/domain/entities/product.entity";
 import { TelesalesFlowAssignmentRepository } from "./domain/repositories/telesales-flow-assignment.repository";
 import { TelesalesFlowAssignmentRepositoryToken } from "src/shared/tokens/di.tokens";
 import { FindAllTelesalesFlowAssignmentsUseCase } from "./application/use-cases/find-all-telesales-flow-assignments.usecase";
-import { FindAllSimpleTelesalesFlowAssignmentsUseCase } from "./application/use-cases/find-all-simple-telesales-flow-assignments.usecase";
+import { FindAllFlowAssignmentsWithGroupsUseCase } from "./application/use-cases/find-all-simple-telesales-flow-assignments.usecase";
 import { FindTelesalesFlowAssignmentUseCase } from "./application/use-cases/find-telesales-flow-assignment.usecase";
 import { CreateTelesalesFlowAssignmentUseCase } from "./application/use-cases/create-telesales-flow-assignment.usecase";
 import { UpdateTelesalesFlowAssignmentUseCase } from "./application/use-cases/update-telesales-flow-assignment.usecase";
@@ -32,6 +32,7 @@ import { AccountChannel } from "../channels/domain/entities/account-channel.enti
 import { Account } from "../accounts/domain/entities/account.entity";
 import { FindManagedChannelsUseCase } from "./application/use-cases/find-managed-channels.usecase";
 import { UpdateChannelFlowAssignmentUseCase } from "./application/use-cases/update-channel-flow-assignment.usecase";
+import { UsersModule } from "../users/users.module";
 
 @Module({
   imports: [
@@ -51,6 +52,7 @@ import { UpdateChannelFlowAssignmentUseCase } from "./application/use-cases/upda
       Account,
     ]),
     TelesalesFlowDataModule,
+    UsersModule,
   ],
   controllers: [TelesalesFlowAssignmentController],
   providers: [
@@ -59,7 +61,7 @@ import { UpdateChannelFlowAssignmentUseCase } from "./application/use-cases/upda
       useClass: TelesalesFlowAssignmentRepository,
     },
     FindAllTelesalesFlowAssignmentsUseCase,
-    FindAllSimpleTelesalesFlowAssignmentsUseCase,
+    FindAllFlowAssignmentsWithGroupsUseCase,
     FindTelesalesFlowAssignmentUseCase,
     CreateTelesalesFlowAssignmentUseCase,
     UpdateTelesalesFlowAssignmentUseCase,

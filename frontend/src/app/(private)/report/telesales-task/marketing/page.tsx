@@ -1,13 +1,12 @@
 "use client"
 
-import { useEffect, useState, useCallback } from "react"
-import { getReportMarketing } from "@/features/report/services/report-service"
-import type { TaskPerformanceResponse } from "@/features/report/types/TaskPerformance.type"
-import { TaskPerformanceTable } from "../dashboard/components/TaskPerformanceTable"
+import { useState, useMemo } from "react"
+import { TaskPerformanceTable } from "../components/TaskPerformanceTable"
 import type { TimePreset } from "@/components/common/TimeFilter.types"
 import { LuRefreshCw } from "react-icons/lu"
 import TimeFilter from "@/components/common/TimeFilter"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import FlowGroupUserFilters from "@/components/common/report/FlowGroupUserFilters"
 import { formatLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 import {
   TaskPerformanceDateFilterType,
@@ -16,9 +15,9 @@ import {
   REVENUE_TYPE_OPTIONS,
   LIMIT_OPTIONS,
 } from "@/features/report/enums/task-performance-filter.enum"
-import { useTelesalesFlowsQuery } from "@/features/report/queries/task-performance.query"
 import { OrderStatus } from "@/lib/shared/enums/order.enums"
 import { ORDER_STATUS_CONFIG } from "@/lib/shared/enums/order-status-config"
+import { useTaskMarketingPerformanceQuery } from "@/features/report/queries/task-performance.query"
 
 // Default filter values
 const DEFAULT_FILTERS = {
@@ -30,10 +29,6 @@ const DEFAULT_FILTERS = {
 }
 
 export default function TelesalesTaskMarketingPage() {
-  const [data, setData] = useState<TaskPerformanceResponse | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-
   // Filter states
   const [dateFilterType, setDateFilterType] = useState<TaskPerformanceDateFilterType>(
     DEFAULT_FILTERS.dateFilterType,
@@ -43,6 +38,8 @@ export default function TelesalesTaskMarketingPage() {
     DEFAULT_FILTERS.revenueType,
   )
   const [flowId, setFlowId] = useState<string | null>(DEFAULT_FILTERS.flowId)
+  const [groupId, setGroupId] = useState<string | null>(null)
+  const [userId, setUserId] = useState<string | null>(null)
   const [limit, setLimit] = useState<number>(DEFAULT_FILTERS.limit)
 
   // Mặc định là hôm nay - giống logic TimeFilter khi preset là "today"
@@ -62,9 +59,6 @@ export default function TelesalesTaskMarketingPage() {
     return getTodayDates().toDate
   })
 
-  // Query flows
-  const { data: flowsData } = useTelesalesFlowsQuery()
-
   // Prepare order status options
   const orderStatusOptions = [
     { value: null, label: "Tất cả" },
@@ -76,47 +70,26 @@ export default function TelesalesTaskMarketingPage() {
       })),
   ]
 
-  // Prepare flow options
-  type FlowOption = { value: string | null; label: string; id: string | null }
-  const flowOptions: FlowOption[] = [
-    { value: null, label: "Tất cả", id: null },
-    ...(flowsData?.map((flow) => ({
-      value: flow.id,
-      label: flow.name,
-      id: flow.id,
-    })) || []),
-  ]
-
-  const fetchData = useCallback(
-    async (fromDate: Date, toDate: Date) => {
-      try {
-        setIsLoading(true)
-        setError(null)
-
-        const result = await getReportMarketing({
-          fromDate: formatLocalDateTime(fromDate),
-          toDate: formatLocalDateTime(toDate),
-          dateFilterType,
-          orderStatus,
-          revenueType,
-          flowId,
-          limit,
-        })
-        setData(result)
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Có lỗi xảy ra")
-      } finally {
-        setIsLoading(false)
-      }
-    },
-    [dateFilterType, orderStatus, revenueType, flowId, limit],
-  )
-
-  useEffect(() => {
-    if (selectedFromDate && selectedToDate) {
-      fetchData(selectedFromDate, selectedToDate)
+  // Prepare query params
+  const queryParams = useMemo(() => {
+    if (!selectedFromDate || !selectedToDate) {
+      return null
     }
-  }, [selectedFromDate, selectedToDate, fetchData])
+    return {
+      fromDate: formatLocalDateTime(selectedFromDate),
+      toDate: formatLocalDateTime(selectedToDate),
+      dateFilterType,
+      orderStatus,
+      revenueType,
+      flowId,
+      groupId,
+      userId,
+      limit,
+    }
+  }, [selectedFromDate, selectedToDate, dateFilterType, orderStatus, revenueType, flowId, groupId, userId, limit])
+
+  // Use React Query hook
+  const { data, isLoading, error, refetch } = useTaskMarketingPerformanceQuery(queryParams)
 
   const handleTimeRangeChange = (preset: TimePreset, from: Date | null, to: Date | null) => {
     setSelectedPreset(preset)
@@ -125,16 +98,14 @@ export default function TelesalesTaskMarketingPage() {
   }
 
   const handleReload = () => {
-    if (selectedFromDate && selectedToDate) {
-      fetchData(selectedFromDate, selectedToDate)
-    }
+    refetch()
   }
 
   return (
     <div className="w-full">
       <div className="bg-slate-50 p-content">
         <div className="mb-3">
-          <div className="mb-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2">
+          <div className="mb-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-7 gap-2">
             {/* Filter 1: Kiểu lọc */}
             <DefaultSelectDropdown
               label='Kiểu lọc'
@@ -172,20 +143,18 @@ export default function TelesalesTaskMarketingPage() {
               className="w-full"
             />
 
-            {/* Filter 5: Sản phẩm */}
-            <DefaultSelectDropdown<FlowOption>
-              label='Sản phẩm'
-              options={flowOptions}
-              value={flowId}
-              onChange={(opt) => opt && setFlowId(opt.value)}
-              getLabel={(opt) => opt.label}
-              getValue={(opt) => opt.value}
-              placeholder="Sản phẩm"
-              className="w-full"
+            {/* Filter 5-7: Flow, Group, User */}
+            <FlowGroupUserFilters
+              flowId={flowId}
+              groupId={groupId}
+              userId={userId}
+              onFlowChange={(flow) => setFlowId(flow?.id || null)}
+              onGroupChange={(group) => setGroupId(group?.id || null)}
+              onUserChange={(user) => setUserId(user?.id || null)}
             />
 
             {/* Filter 6: Giới hạn dòng */}
-            <DefaultSelectDropdown<{ value: number; label: string }>
+            <DefaultSelectDropdown
               options={LIMIT_OPTIONS}
               label='Giới hạn dòng'
               value={limit}
@@ -196,35 +165,39 @@ export default function TelesalesTaskMarketingPage() {
               className="w-full"
             />
 
-            {/* Filter 2: Thời gian */}
-            <div className="w-full [&>div>button]:!h-[32px] [&>div>button]:!px-2.5 [&>div>button]:!py-1.5 [&>div>button]:!text-[0.775rem] [&>div>button]:!gap-1.5 [&>div>button_.w-4]:!w-3.5 [&>div>button_.h-4]:!h-3.5 [&>div>button]:!bg-white [&>div>button]:!text-gray-700 [&>div>button]:!border-gray-300 [&>div>button]:hover:!bg-gray-50 [&>div>button.bg-blue-50]:!bg-gray-900 [&>div>button.bg-blue-50]:!text-white [&>div>button.bg-blue-50]:!border-gray-900 [&>div>button.bg-blue-50]:hover:!bg-gray-800">
-              <TimeFilter
-                selectedPreset={selectedPreset}
-                selectedFromDate={selectedFromDate}
-                selectedToDate={selectedToDate}
-                onTimeRangeChange={handleTimeRangeChange}
-                containerClassName="w-full"
-                position="right"
-              />
+            <div className="">
+              {/* Filter 2: Thời gian */}
+              <div className="w-full [&>div>button]:!h-[32px] [&>div>button]:!px-2.5 [&>div>button]:!py-1.5 [&>div>button]:!text-[0.775rem] [&>div>button]:!gap-1.5 [&>div>button_.w-4]:!w-3.5 [&>div>button_.h-4]:!h-3.5 [&>div>button]:!bg-white [&>div>button]:!text-gray-700 [&>div>button]:!border-gray-300 [&>div>button]:hover:!bg-gray-50 [&>div>button.bg-blue-50]:!bg-gray-900 [&>div>button.bg-blue-50]:!text-white [&>div>button.bg-blue-50]:!border-gray-900 [&>div>button.bg-blue-50]:hover:!bg-gray-800">
+                <TimeFilter
+                  selectedPreset={selectedPreset}
+                  selectedFromDate={selectedFromDate}
+                  selectedToDate={selectedToDate}
+                  onTimeRangeChange={handleTimeRangeChange}
+                  containerClassName="w-full"
+                  position="left"
+                />
+              </div>
+            </div>
+            <div className="col-span-6">
+              {/* Reload button */}
+              <button
+                type="button"
+                onClick={handleReload}
+                disabled={isLoading}
+                className="ml-auto mr-0 outline-none flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-gray-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                title="Làm mới dữ liệu"
+              >
+                <LuRefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
+                <span>Làm mới</span>
+              </button>
             </div>
           </div>
-          {/* Reload button */}
-          <button
-            type="button"
-            onClick={handleReload}
-            disabled={isLoading}
-            className="ml-auto mr-0 outline-none flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-gray-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
-            title="Làm mới dữ liệu"
-          >
-            <LuRefreshCw size={14} className={isLoading ? "animate-spin" : ""} />
-            <span>Làm mới</span>
-          </button>
 
         </div>
         {error ? (
           <div className="rounded-df border border-line bg-white p-8">
             <div className="text-center text-red-500">
-              <p className="text-sm">{error}</p>
+              <p className="text-sm">{error instanceof Error ? error.message : "Có lỗi xảy ra"}</p>
             </div>
           </div>
         ) : isLoading ? (
@@ -235,9 +208,9 @@ export default function TelesalesTaskMarketingPage() {
           </div>
         ) : (
           <div className="space-y-6">
-            {data?.users && data.users.length > 0 ? (
+            {data && (data.data.length > 0 || data.totalData) ? (
               <div className="rounded-df border border-line bg-white p-3">
-                <TaskPerformanceTable users={data.users} isLoading={false} />
+                <TaskPerformanceTable data={data.data} totalData={data.totalData} isLoading={false} />
               </div>
             ) : (
               <div className="rounded-df border border-line bg-white p-8">

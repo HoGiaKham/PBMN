@@ -17,7 +17,7 @@ import { UpdateTelesalesFlowAssignmentDto } from "../../application/dto/update-t
 import { CreateTelesalesFlowAssignmentUseCase } from "../../application/use-cases/create-telesales-flow-assignment.usecase";
 import { DeleteTelesalesFlowAssignmentUseCase } from "../../application/use-cases/delete-telesales-flow-assignment.usecase";
 import { FindAllTelesalesFlowAssignmentsUseCase } from "../../application/use-cases/find-all-telesales-flow-assignments.usecase";
-import { FindAllSimpleTelesalesFlowAssignmentsUseCase } from "../../application/use-cases/find-all-simple-telesales-flow-assignments.usecase";
+import { FindAllFlowAssignmentsWithGroupsUseCase } from "../../application/use-cases/find-all-simple-telesales-flow-assignments.usecase";
 import { FindTelesalesFlowAssignmentUseCase } from "../../application/use-cases/find-telesales-flow-assignment.usecase";
 import { GetAssignableChannelsUseCase } from "../../application/use-cases/get-assignable-channels.usecase";
 import { GetFlowDataSourceUseCase } from "../../application/use-cases/get-flow-data-source.usecase";
@@ -29,13 +29,15 @@ import { GetChannelsLookupUseCase } from "../../application/use-cases/get-channe
 import { FindManagedChannelsUseCase } from "../../application/use-cases/find-managed-channels.usecase";
 import { UpdateChannelFlowAssignmentDto } from "../../application/dto/update-channel-flow-assignment.dto";
 import { UpdateChannelFlowAssignmentUseCase } from "../../application/use-cases/update-channel-flow-assignment.usecase";
+import { FindAllFlowAssignmentsDto } from "../../application/dto/find-all-simple-flow-assignments.dto";
+import { Query } from "@nestjs/common";
 
 @UseGuards(JwtAuthGuard)
 @Controller("telesales-flow-assignments")
 export class TelesalesFlowAssignmentController {
   constructor(
     private readonly findAllUseCase: FindAllTelesalesFlowAssignmentsUseCase,
-    private readonly findAllSimpleUseCase: FindAllSimpleTelesalesFlowAssignmentsUseCase,
+    private readonly findAllWithGroupsUseCase: FindAllFlowAssignmentsWithGroupsUseCase,
     private readonly findOneUseCase: FindTelesalesFlowAssignmentUseCase,
     private readonly createUseCase: CreateTelesalesFlowAssignmentUseCase,
     private readonly updateUseCase: UpdateTelesalesFlowAssignmentUseCase,
@@ -48,7 +50,7 @@ export class TelesalesFlowAssignmentController {
     private readonly getChannelsLookupUseCase: GetChannelsLookupUseCase,
     private readonly findManagedChannelsUseCase: FindManagedChannelsUseCase,
     private readonly updateChannelFlowAssignmentUseCase: UpdateChannelFlowAssignmentUseCase,
-  ) {}
+  ) { }
 
   @Get()
   findAll() {
@@ -56,8 +58,11 @@ export class TelesalesFlowAssignmentController {
   }
 
   @Get("all")
-  findAllSimple() {
-    return this.findAllSimpleUseCase.execute();
+  findAllWithGroups(
+    @Query() dto: FindAllFlowAssignmentsDto,
+    @CurrentUserId() userId: string
+  ) {
+    return this.findAllWithGroupsUseCase.execute(dto, userId);
   }
 
   @Get("available-channels")
@@ -134,9 +139,10 @@ export class TelesalesFlowAssignmentController {
 
   @Patch("channels/:channelId/flow")
   async updateChannelFlow(
-      @Param("channelId") channelId: string,
-      @Body() dto: UpdateChannelFlowAssignmentDto,
-      @CurrentUserId() userId: string,
-    ) {
-    return this.updateChannelFlowAssignmentUseCase.execute(userId, channelId, dto.flowId ?? null);  }
+    @Param("channelId") channelId: string,
+    @Body() dto: UpdateChannelFlowAssignmentDto,
+    @CurrentUserId() userId: string,
+  ) {
+    return this.updateChannelFlowAssignmentUseCase.execute(userId, channelId, dto.flowId ?? null);
+  }
 }

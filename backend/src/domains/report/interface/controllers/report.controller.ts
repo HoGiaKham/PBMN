@@ -74,22 +74,25 @@ export class ReportController {
   @Post("ad-spend")
   async getAdSpendReport(
     @Body() body: AdSpendReportRequestDto,
+    @CurrentUserId() userId: string,
   ): Promise<AdSpendUsersReportResponseDto> {
-    return this.getAdSpendUsersReportUseCase.execute(body);
+    return this.getAdSpendUsersReportUseCase.execute(body, userId);
   }
 
   @Post("ad-spend/users")
   async getAdSpendByUsers(
     @Body() body: AdSpendReportRequestDto,
+    @CurrentUserId() userId: string,
   ): Promise<AdSpendUsersReportResponseDto> {
-    return this.getAdSpendUsersReportUseCase.execute(body);
+    return this.getAdSpendUsersReportUseCase.execute(body, userId);
   }
 
   @Post("ad-spend/daily")
   async getAdSpendByDaily(
     @Body() body: AdSpendReportRequestDto,
+    @CurrentUserId() userId: string,
   ): Promise<AdSpendUsersReportResponseDto> {
-    return this.getAdSpendUsersReportUseCase.execute(body);
+    return this.getAdSpendUsersReportUseCase.execute(body, userId);
   }
 
   @Post("ad-spend/channels")
@@ -113,9 +116,10 @@ export class ReportController {
   @Post("ad-spend/daily-revenue")
   async getDailyRevenueReport(
     @Body() body: AdSpendReportRequestDto,
+    @CurrentUserId() userId: string,
     @Timezone() timezone: string,
   ): Promise<DailyRevenueResponseDto> {
-    return this.getDailyRevenueReportUseCase.execute(body, timezone);
+    return this.getDailyRevenueReportUseCase.execute(body, userId, timezone);
   }
 
   /**

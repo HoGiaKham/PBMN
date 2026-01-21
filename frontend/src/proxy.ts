@@ -46,27 +46,27 @@ export async function proxy(request: NextRequest) {
   try {
     await jwtVerify(token, secret)
 
-    const requiredPerm = getRequiredPermission(pathname)
-    if (requiredPerm) {
-      let userPermissions = getPermissionsFromToken(token)
+    // const requiredPerm = getRequiredPermission(pathname)
+    // if (requiredPerm) {
+    //   let userPermissions = getPermissionsFromToken(token)
 
-      if (userPermissions.length === 0) {
-        const url = new URL("/api/auth/permissions", request.url)
-        const resp = await fetch(url, {
-          headers: { Cookie: request.headers.get("cookie") ?? "" },
-          cache: "no-store",
-        })
-        if (resp.ok) {
-          const data = await resp.json()
-          userPermissions = Array.isArray(data.permissions) ? data.permissions : []
-        }
-      }
+    //   if (userPermissions.length === 0) {
+    //     const url = new URL("/api/auth/permissions", request.url)
+    //     const resp = await fetch(url, {
+    //       headers: { Cookie: request.headers.get("cookie") ?? "" },
+    //       cache: "no-store",
+    //     })
+    //     if (resp.ok) {
+    //       const data = await resp.json()
+    //       userPermissions = Array.isArray(data.permissions) ? data.permissions : []
+    //     }
+    //   }
 
-      if (!userPermissions.includes(requiredPerm)) {
-        console.warn(`Permission denied: ${requiredPerm}`)
-        return NextResponse.redirect(new URL("/home", request.url))
-      }
-    }
+    //   if (!userPermissions.includes(requiredPerm)) {
+    //     console.warn(`Permission denied: ${requiredPerm}`)
+    //     return NextResponse.redirect(new URL("/home", request.url))
+    //   }
+    // }
 
     return NextResponse.next()
   } catch (err) {

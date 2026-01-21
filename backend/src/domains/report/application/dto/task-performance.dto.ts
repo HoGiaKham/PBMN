@@ -80,6 +80,14 @@ export class TaskPerformanceRequestDto {
   @IsString()
   flowId?: string | null;
 
+  @IsOptional()
+  @IsString()
+  groupId?: string;
+
+  @IsOptional()
+  @IsString()
+  userId?: string;
+
   /**
    * Giới hạn số dòng
    */
@@ -96,12 +104,17 @@ export class TaskPerformanceUserDto {
   /**
    * ID của user (assignedUserId)
    */
-  assignedUserId: string;
+  assignedUserId: string | null;
 
   /**
    * Tên đầy đủ của user
    */
-  fullName: string;
+  fullName: string | null;
+
+  /**
+   * Loại group mà user tham gia (join bởi dấu phẩy, ví dụ: "digital_marketing,sale")
+   */
+  groupType: string | null;
 
   /**
    * Số contact khách hàng mới
@@ -179,7 +192,12 @@ export class TaskPerformanceResponseDto {
   /**
    * Danh sách thống kê theo từng user
    */
-  users: TaskPerformanceUserDto[];
+  data: TaskPerformanceUserDto[];
+
+  /**
+   * Dữ liệu tổng hợp (luôn là dòng đầu tiên trong query result với sort_key = 0)
+   */
+  totalData: TaskPerformanceUserDto | null;
 }
 
 /**
