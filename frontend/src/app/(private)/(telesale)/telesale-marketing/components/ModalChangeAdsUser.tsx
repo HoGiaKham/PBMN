@@ -92,7 +92,6 @@ export default function ModalChangeAdsUser({
     if (!submitting) onClose()
   }
 
-  if (!isOpen) return null
 
   return (
     <Modal title="Phân công nhân viên quảng cáo" isOpen={isOpen} onClose={handleClose}>
