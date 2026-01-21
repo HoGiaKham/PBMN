@@ -11,7 +11,6 @@ export class UpdateFieldsChange1768882551024 implements MigrationInterface {
         await queryRunner.query(`CREATE INDEX "IDX_f9c16458a4e128ded7531eafd6" ON "accounting_vat_invoice_history" ("success") `);
         await queryRunner.query(`CREATE INDEX "IDX_ed6c2417815583a4ce822affdd" ON "accounting_vat_invoice_history" ("created_at") `);
         await queryRunner.query(`CREATE INDEX "IDX_02b2393ebcf36bfeb8501ab7c3" ON "accounting_vat_invoice_history" ("order_id") `);
-        await queryRunner.query(`ALTER TABLE "telesales_flow_assignment_user" DROP COLUMN "can_manage_orders"`);
         await queryRunner.query(`ALTER TABLE "orders" ADD "cod_amount" numeric(15,2) DEFAULT '0'`);
         await queryRunner.query(`ALTER TABLE "orders" ADD "deposit_amount" numeric(15,2) DEFAULT '0'`);
         await queryRunner.query(`ALTER TABLE "telesales_flow_assignment_user_permission" ADD CONSTRAINT "FK_70f1a706b2dc1c709371e1edfc3" FOREIGN KEY ("flow_id") REFERENCES "telesales_flow_assignment"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
@@ -31,7 +30,6 @@ export class UpdateFieldsChange1768882551024 implements MigrationInterface {
         await queryRunner.query(`ALTER TABLE "telesales_flow_assignment_user_permission" DROP CONSTRAINT "FK_70f1a706b2dc1c709371e1edfc3"`);
         await queryRunner.query(`ALTER TABLE "orders" DROP COLUMN "deposit_amount"`);
         await queryRunner.query(`ALTER TABLE "orders" DROP COLUMN "cod_amount"`);
-        await queryRunner.query(`ALTER TABLE "telesales_flow_assignment_user" ADD "can_manage_orders" boolean NOT NULL DEFAULT false`);
         await queryRunner.query(`DROP INDEX "public"."IDX_02b2393ebcf36bfeb8501ab7c3"`);
         await queryRunner.query(`DROP INDEX "public"."IDX_ed6c2417815583a4ce822affdd"`);
         await queryRunner.query(`DROP INDEX "public"."IDX_f9c16458a4e128ded7531eafd6"`);

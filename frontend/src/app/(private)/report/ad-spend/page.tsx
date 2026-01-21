@@ -3,6 +3,7 @@
 import { getAdSpendDashboard } from "@/features/report/services/report-service"
 import type { AdSpendDashboardData } from "@/features/report/types/AdSpend.type"
 import { formatViCurrency, queryClientParams } from "@/lib/server"
+import { formatLocalDateTime } from "@/lib/server/formatDate"
 import { useQuery } from "@tanstack/react-query"
 import {
   CategoryScale,
@@ -102,7 +103,11 @@ function calculateTrend(
 export default function AdSpend() {
   const { data, isLoading, error } = useQuery<AdSpendDashboardData>({
     queryKey: ["report", "ad-spend", "dashboard"],
-    queryFn: () => getAdSpendDashboard({ fromDate: new Date(), toDate: new Date() }),
+    queryFn: () =>
+      getAdSpendDashboard({
+        fromDate: formatLocalDateTime(new Date()),
+        toDate: formatLocalDateTime(new Date()),
+      }),
     ...queryClientParams,
   })
 

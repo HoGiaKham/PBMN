@@ -37,9 +37,10 @@ export async function updateAdSpendReport(): Promise<HttpResult> {
 export async function getAdSpendReportByUser(
   payload: AdSpendReportRequest,
 ): Promise<AdSpendReportResponse> {
+  // Dates are already formatted strings; pass through directly
   const body: Record<string, unknown> = {
-    fromDate: payload.fromDate.toLocaleDateString("sv-SE"),
-    toDate: payload.toDate.toLocaleDateString("sv-SE"),
+    fromDate: payload.fromDate,
+    toDate: payload.toDate,
   }
 
   if (payload.userIds && payload.userIds.length > 0) {
@@ -63,9 +64,10 @@ export async function getAdSpendReportByUser(
 export async function getAdSpendReportByChannel(
   payload: AdSpendReportRequest,
 ): Promise<AdSpendChannelReportResponse> {
+  // Dates are already formatted strings; pass through directly
   const body: Record<string, unknown> = {
-    fromDate: payload.fromDate.toLocaleDateString("sv-SE"),
-    toDate: payload.toDate.toLocaleDateString("sv-SE"),
+    fromDate: payload.fromDate,
+    toDate: payload.toDate,
   }
 
   if (payload.userIds && payload.userIds.length > 0) {
@@ -74,6 +76,10 @@ export async function getAdSpendReportByChannel(
 
   if (payload.adChannelIds && payload.adChannelIds.length > 0) {
     body.adChannelIds = payload.adChannelIds
+  }
+
+  if (payload.withDetail !== undefined) {
+    body.withDetail = payload.withDetail
   }
 
   return httpRequest("/report/ad-spend/channels", {
