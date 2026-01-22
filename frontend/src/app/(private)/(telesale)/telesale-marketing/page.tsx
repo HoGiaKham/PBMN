@@ -95,9 +95,6 @@ function TelesaleMarketingPageContent() {
                   {/* trạng thái TN */}
                   <col style={{ width: "6px" }} /> 
 
-                  {/* hành động */}
-                  <col style={{ width: "80px" }} />
-                  
                   {/* loại TN */}
                   <col style={{ width: "200px" }} />
 
@@ -125,9 +122,6 @@ function TelesaleMarketingPageContent() {
                 <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.8rem] font-semibold tracking-tight">
                   <tr>
                     <th className="px-0 py-2.5 border-r border-b border-line text-center w-[6px]"></th>
-                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                      Hành động
-                    </th>
                     <th className="px-2 py-2.5 border-r border-b border-line text-left">
                       Loại TN
                     </th>
