@@ -34,7 +34,7 @@ export default function ModalChangeAdsUser({
   const [submitting, setSubmitting] = useState(false)
 
   const userOptions = useMemo<UserOption[]>(() => {
-    const users = getUsersByFlowId(task?.flowId || null)
+  const users = getUsersByFlowId(task?.flowId || null)
     return users.map((u) => ({
       id: u.userId,
       fullName: u.fullName || u.username || "No Name",
@@ -72,7 +72,7 @@ export default function ModalChangeAdsUser({
     setSubmitting(true)
     try {
       await updateTelesalesTask(task.id, {
-        adsUserId: selectedUser?.id || null, 
+        adsUserId: selectedUser?.id || null, // null nếu bỏ chọn
       })
 
       showToast({
