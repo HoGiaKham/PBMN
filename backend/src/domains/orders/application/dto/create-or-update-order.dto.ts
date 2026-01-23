@@ -67,6 +67,14 @@ export class CreateOrUpdateOrderDto {
 
   @IsString()
   @IsOptional()
+  customerTaxCode?: string; // Mã số thuế của khách hàng
+
+  @IsBoolean()
+  @IsOptional()
+  disableGenerateInvoice?: boolean; // Vô hiệu hóa tự động tạo hóa đơn (false = luôn tự tạo, true = không tự tạo)
+
+  @IsString()
+  @IsOptional()
   providerId?: string;
 
   @IsString()

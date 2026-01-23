@@ -17,6 +17,7 @@ export interface OrderItem extends IdentifiableEntity, TimestampedEntity {
   subtitle?: string
   quantity: number
   price: number
+  discount?: number // Giảm giá trên từng sản phẩm
   total: number
   imageUrl?: string
   sku?: string
@@ -159,6 +160,8 @@ export interface Order extends IdentifiableEntity, TimestampedEntity {
   customerId: string | null
   customer?: Customer | null
   customerPhone?: string // Số điện thoại tại thời điểm tạo đơn
+  customerTaxCode?: string | null // Mã số thuế của khách hàng
+  disableGenerateInvoice?: boolean // Vô hiệu hóa tự động tạo hóa đơn
   orderStatus: OrderStatus
   items: OrderItem[]
   subtotal: number
@@ -231,6 +234,7 @@ export interface CreateOrderItemDto {
   subtitle?: string
   quantity: number
   price: number
+  discount?: number // Giảm giá trên từng sản phẩm
   imageUrl?: string
   sku?: string
   productId?: string
@@ -276,6 +280,8 @@ export interface CreateOrderDto {
   customerName?: string
   customerPhone?: string
   customerEmail?: string
+  customerTaxCode?: string // Mã số thuế của khách hàng
+  disableGenerateInvoice?: boolean // Vô hiệu hóa tự động tạo hóa đơn
   providerId?: string // Provider ID (cho customer metadata)
   items: CreateOrderItemDto[]
   discount?: number

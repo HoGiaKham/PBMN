@@ -179,6 +179,8 @@ export class CreateOrUpdateOrderUseCase {
           channelId: dto.channelId,
           customerId: finalCustomerId,
           customerPhone: dto.customerPhone,
+          customerTaxCode: dto.customerTaxCode || null,
+          disableGenerateInvoice: dto.disableGenerateInvoice || false,
           orderStatus: OrderStatus.NEW,
           subtotal: totals.subtotal,
           discount: totals.discount,
@@ -412,6 +414,10 @@ export class CreateOrUpdateOrderUseCase {
 
       if (dto.customerPhone !== undefined)
         orderUpdates.customerPhone = dto.customerPhone;
+      if (dto.customerTaxCode !== undefined)
+        orderUpdates.customerTaxCode = dto.customerTaxCode || null;
+      if (dto.disableGenerateInvoice !== undefined)
+        orderUpdates.disableGenerateInvoice = dto.disableGenerateInvoice;
       if (updatedCustomerId !== order.customerId)
         orderUpdates.customerId = updatedCustomerId;
       if (dto.orderStatus !== undefined)
@@ -628,9 +634,9 @@ export class CreateOrUpdateOrderUseCase {
           providerWardId: shippingDestination.providerWardId,
         },
         pick: {
-          name: dto.pickName || "",
-          phone: dto.pickPhone || "",
-          address: dto.pickAddress || "",
+          name: dto.pickName,
+          phone: dto.pickPhone,
+          address: dto.pickAddress,
           provinceId: dto.pickProvinceId,
           districtId: dto.pickDistrictId,
           wardId: dto.pickWardId,

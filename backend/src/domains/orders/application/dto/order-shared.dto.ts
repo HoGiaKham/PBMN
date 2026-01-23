@@ -24,6 +24,7 @@ export interface OrderItemDto {
   subtitle?: string;
   quantity: number;
   price: number;
+  discount?: number;
   isGift?: boolean;
   weight?: number | null;
   length?: number | null;

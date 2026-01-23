@@ -319,6 +319,14 @@ export const OrderProductRow = memo(function OrderProductRow({
           disabled={disabled}
         />
       </td>
+      <td className="px-3 py-2">
+        <CurrencyInput
+          value={item.discount || 0}
+          onChange={(value) => onUpdateItem(index, "discount", value)}
+          placeholder="0"
+          disabled={disabled}
+        />
+      </td>
       <td className="px-3 py-2 text-center">
         <DefaultCheckbox
           checked={!!item.isGift}
@@ -330,10 +338,10 @@ export const OrderProductRow = memo(function OrderProductRow({
       <td className="px-3 py-2 text-right text-[0.85rem] font-semibold text-slate-900">
         {item.isGift ? (
           <span className="text-slate-400 line-through">
-            {formatViCurrency(item.quantity * item.price)}
+            {formatViCurrency(item.quantity * item.price - (item.discount || 0))}
           </span>
         ) : (
-          formatViCurrency(item.quantity * item.price)
+          formatViCurrency(item.quantity * item.price - (item.discount || 0))
         )}
       </td>
       <td className="px-3 py-2 flex items-center justify-center">

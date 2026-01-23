@@ -276,6 +276,8 @@ export class OrderRepository implements IOrderRepository {
         "order.deletedBy",
         "order.createdAt",
         "order.updatedAt",
+        "order.customerTaxCode",
+        "order.disableGenerateInvoice",
       ])
       .leftJoin("order.customer", "customer")
       .addSelect([
@@ -311,6 +313,7 @@ export class OrderRepository implements IOrderRepository {
         "items.productId",
         "items.variantId",
         "items.isGift",
+        "items.discount",
         "items.importMetadata",
         "items.createdAt",
         "items.updatedAt",

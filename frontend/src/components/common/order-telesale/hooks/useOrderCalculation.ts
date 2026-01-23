@@ -22,7 +22,8 @@ export function useOrderCalculation({ control }: UseOrderCalculationOptions) {
   const subtotal = useMemo(() => {
     return items.reduce((sum, item) => {
       if (item.isGift) return sum
-      return sum + Number(item.quantity) * Number(item.price)
+      const itemDiscount = Number(item.discount || 0)
+      return sum + Number(item.quantity) * Number(item.price) - itemDiscount
     }, 0)
   }, [items])
 

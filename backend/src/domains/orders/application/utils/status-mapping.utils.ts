@@ -52,18 +52,43 @@ export function mapGHNStatusToShipmentStatus(
   ghnStatus: string,
 ): ShipmentStatus | null {
   const statusMap: Record<string, ShipmentStatus> = {
-    // GHN status -> Internal status
-    ready_to_pick: ShipmentStatus.PENDING,
-    picking: ShipmentStatus.PICKING,
-    picked: ShipmentStatus.PICKED,
-    storing: ShipmentStatus.DELIVERING,
-    delivering: ShipmentStatus.DELIVERING,
-    delivered: ShipmentStatus.DELIVERED,
-    delivery_fail: ShipmentStatus.FAILED_DELIVERY,
-    return: ShipmentStatus.RETURNING,
-    returned: ShipmentStatus.RETURNED,
-    cancel: ShipmentStatus.CANCELLED,
-    cancelled: ShipmentStatus.CANCELLED,
+    // ===== PENDING =====
+    ready_to_pick: ShipmentStatus.PENDING, // Vừa tạo vận đơn
+
+    // ===== PICKING =====
+    picking: ShipmentStatus.PICKING, // Shipper tới lấy
+    money_collect_picking: ShipmentStatus.PICKING, // Shipper làm việc với seller
+
+    // ===== PICKED =====
+    picked: ShipmentStatus.PICKED, // Đã lấy hàng
+
+    // ===== DELIVERING =====
+    storing: ShipmentStatus.DELIVERING, // Vào kho GHN
+    transporting: ShipmentStatus.DELIVERING, // Trung chuyển
+    sorting: ShipmentStatus.DELIVERING, // Phân loại kho
+    delivering: ShipmentStatus.DELIVERING, // Đang giao
+    money_collect_delivering: ShipmentStatus.DELIVERING, // Làm việc với người nhận
+
+    // ===== DELIVERED =====
+    delivered: ShipmentStatus.DELIVERED, // Giao thành công
+
+    // ===== FAILED DELIVERY =====
+    delivery_fail: ShipmentStatus.FAILED_DELIVERY, // Giao thất bại
+    waiting_to_return: ShipmentStatus.FAILED_DELIVERY, // Chờ giao lại / chờ hoàn
+
+    // ===== RETURNING =====
+    return: ShipmentStatus.RETURNING, // Chờ hoàn
+    return_transporting: ShipmentStatus.RETURNING, // Trung chuyển hoàn
+    return_sorting: ShipmentStatus.RETURNING, // Phân loại hoàn
+    returning: ShipmentStatus.RETURNING, // Shipper hoàn hàng
+    return_fail: ShipmentStatus.RETURNING, // Hoàn thất bại
+
+    // ===== RETURNED =====
+    returned: ShipmentStatus.RETURNED, // Hoàn thành công
+
+    // ===== CANCELLED =====
+    cancel: ShipmentStatus.CANCELLED, // Hủy
+    cancelled: ShipmentStatus.CANCELLED, // Hủy
   };
 
   // Normalize status (lowercase, trim)
@@ -79,12 +104,52 @@ export function mapViettelPostStatusToShipmentStatus(
   status: number,
 ): ShipmentStatus | null {
   const statusMap: Record<number, ShipmentStatus> = {
-    101: ShipmentStatus.CANCELLED, // ViettelPost hủy đơn hàng
-    107: ShipmentStatus.CANCELLED, // Đối tác yêu cầu hủy
-    201: ShipmentStatus.CANCELLED, // Hủy nhập phiếu gửi
-    501: ShipmentStatus.DELIVERED, // Phát thành công
-    503: ShipmentStatus.CANCELLED, // Hủy/Hoàn theo yêu cầu KH
-    504: ShipmentStatus.RETURNED, // Chuyển trả người gửi
+    // ===== DRAFT =====
+    [-100]: ShipmentStatus.DRAFT, // Vận đơn mới tạo, chưa gửi
+
+    // ===== PENDING =====
+    [100]: ShipmentStatus.PENDING, // ViettelPost nhận đơn
+    [102]: ShipmentStatus.PENDING, // Đang xử lý
+
+    // ===== PICKING =====
+    [103]: ShipmentStatus.PICKING, // Đưa đến bưu cục
+    [104]: ShipmentStatus.PICKING, // Bưu tá chuẩn bị phát
+
+    // ===== PICKED =====
+    [105]: ShipmentStatus.PICKED, // Bưu tá đã nhận hàng
+
+    // ===== DELIVERING =====
+    [200]: ShipmentStatus.DELIVERING, // Nhận từ bưu tá
+    [202]: ShipmentStatus.DELIVERING, // Điều chỉnh phiếu gửi
+    [300]: ShipmentStatus.DELIVERING, // Đóng hồ sơ giao
+    [320]: ShipmentStatus.DELIVERING, // Trung chuyển
+    [400]: ShipmentStatus.DELIVERING, // Nhận hồ sơ đến
+
+    [500]: ShipmentStatus.DELIVERING, // Giao cho bưu tá
+    [508]: ShipmentStatus.DELIVERING, // Đang giao
+    [509]: ShipmentStatus.DELIVERING, // Giao sang bưu cục khác
+    [550]: ShipmentStatus.DELIVERING, // Yêu cầu phát lại
+
+    // ===== DELIVERED =====
+    [501]: ShipmentStatus.DELIVERED, // Giao thành công
+
+    // ===== FAILED DELIVERY =====
+    [506]: ShipmentStatus.FAILED_DELIVERY, // Không có người nhận
+    [507]: ShipmentStatus.FAILED_DELIVERY, // KH tự đến lấy
+
+    // ===== RETURNING =====
+    [502]: ShipmentStatus.RETURNING, // Hoàn về bưu cục nhận
+    [505]: ShipmentStatus.RETURNING, // Lưu kho chờ hoàn
+    [515]: ShipmentStatus.RETURNING, // Chờ duyệt hoàn
+
+    // ===== RETURNED =====
+    [504]: ShipmentStatus.RETURNED, // Hoàn thành công
+
+    // ===== CANCELLED =====
+    [101]: ShipmentStatus.CANCELLED, // ViettelPost yêu cầu hủy
+    [107]: ShipmentStatus.CANCELLED, // Đối tác yêu cầu hủy
+    [201]: ShipmentStatus.CANCELLED, // Hủy phiếu gửi
+    [503]: ShipmentStatus.CANCELLED, // KH yêu cầu hủy
   };
 
   return statusMap[status] || null;
@@ -224,8 +289,7 @@ export function mapShippingProviderStatus(
       mappedStatus = mapGHTKStatusToShipmentStatus(status as number);
       finalProviderStatusLabel =
         providerStatusLabel ||
-        GHTK_STATUS_LABELS[status as number] ||
-        `Status ${status}`;
+        GHTK_STATUS_LABELS[status as number];
       break;
 
     case "ghn":

@@ -54,9 +54,12 @@ export class CreateManualVatInvoiceUseCase {
     dto: CreateManualVatInvoiceDto,
     user: User | null = null,
   ): Promise<HttpResult<GroupTaskResult>> {
+
+    // Nếu có user thì không kiểm tra disableGenerateInvoice
     const orders = await this.orderRepository.find({
       where: {
         id: In(dto.orderIds),
+        disableGenerateInvoice: user ? undefined : false,
         // orderStatus: OrderStatus.DELIVERED
       },
       relations: [
@@ -213,7 +216,7 @@ export class CreateManualVatInvoiceUseCase {
           // Đã được kiểm tra ở trên, nên flow.metadata và flow.metadata.template chắc chắn tồn tại
           const templateId = flow.metadata?.template?.id;
           const templateMetadata = flow.metadata?.template?.metadata;
-          
+
           if (!templateId || !templateMetadata) return;
 
           const { invoiceType, invoiceTemplateNo } = templateMetadata;
@@ -410,6 +413,7 @@ export class CreateManualVatInvoiceUseCase {
       customerPhone: order.currentShipment?.customer?.phone,
       paymentMethod: 'TM/CK',
       trackingNumber: order.currentShipment?.trackingNumber,
+      discountAmount: order.discount ?? 0,
       items: [...items, ...accessoryItems],
     };
   }
@@ -454,6 +458,7 @@ export class CreateManualVatInvoiceUseCase {
       name: name,
       unit: unit,
       quantity: weight / 1000 * item.quantity,
+      discount: item.discount,
       price: item.price,
       totalAmount: item.total,
       taxPercent: taxPercent,
@@ -531,6 +536,7 @@ export class CreateManualVatInvoiceUseCase {
       unit: unit,
       quantity: quantityInKg,
       price: price,
+      discount: 0,
       totalAmount: totalAmount,
       taxPercent: taxPercent,
       sortOrder: index + 1,

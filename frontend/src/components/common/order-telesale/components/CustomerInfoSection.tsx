@@ -91,6 +91,7 @@ export const CustomerInfoSection = memo(
     // Chỉ watch các field cần thiết cho component này - không watch toàn form
     const name = useWatch({ control, name: "name" })
     const phone = useWatch({ control, name: "phone" })
+    const customerTaxCode = useWatch({ control, name: "customerTaxCode" })
     const internalNotesText = useWatch({ control, name: "internalNotesText" })
     const customerNote = useWatch({ control, name: "customerNote" })
     const addressLine = useWatch({ control, name: "addressLine" })
@@ -147,6 +148,7 @@ export const CustomerInfoSection = memo(
     const values = {
       name,
       phone,
+      customerTaxCode,
       internalNotesText,
       customerNote,
       addressLine,
@@ -278,6 +280,19 @@ export const CustomerInfoSection = memo(
             </div>
           </div>
 
+          {/* Tax Code */}
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-600">Mã số thuế</label>
+            <input
+              type="text"
+              value={values.customerTaxCode || ""}
+              onChange={(e) => onFieldChange("customerTaxCode", e.target.value)}
+              placeholder="Nhập mã số thuế"
+              className="input-normal"
+              disabled={disabled}
+            />
+          </div>
+
           {/* Address Section */}
           <CustomerAddressSection
             control={control}
@@ -296,16 +311,7 @@ export const CustomerInfoSection = memo(
           />
 
           {/* Notes */}
-          <div className="border-t border-line pt-4 space-y-4">
-            {/* Notes cũ (chỉ hiển thị, không cho edit) */}
-            {/* {notes && (
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-600">Ghi chú nội bộ (cũ)</label>
-                <div className="w-full p-2 bg-slate-50 rounded border border-slate-200 text-sm text-slate-700 min-h-[60px]">
-                  {notes}
-                </div>
-              </div>
-            )} */}
+          <div className="border-t border-line pt-4 space-y-4"> 
 
             {/* Internal Notes */}
             <div className="space-y-2">

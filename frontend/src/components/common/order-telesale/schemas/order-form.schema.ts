@@ -49,6 +49,7 @@ export const orderItemSchema = z.object({
   // Cho phép nhận string số từ input và ép về number
   quantity: z.coerce.number().min(1, "Số lượng phải lớn hơn 0"),
   price: z.coerce.number().min(0, "Giá không được âm"),
+  discount: z.coerce.number().min(0, "Giảm giá không được âm").default(0), // Giảm giá trên từng sản phẩm
   isGift: z.boolean(), // Có phải hàng tặng kèm không
   // Dimensions (optional)
   weight: z.coerce.number().min(0, "Khối lượng không được âm").optional(),
@@ -66,6 +67,8 @@ export const orderFormSchema = z.object({
   phone: vietnamesePhoneSchema,
   email: z.union([z.string().email("Email không hợp lệ"), z.literal("")]).default(""),
   customerId: z.string().nullable().optional(),
+  customerTaxCode: z.string().nullable().optional(), // Mã số thuế của khách hàng
+  disableGenerateInvoice: z.boolean().default(false), // Vô hiệu hóa tự động tạo hóa đơn
 
   // Address
   addressLine: z.string().min(1, "Vui lòng nhập địa chỉ chi tiết"),

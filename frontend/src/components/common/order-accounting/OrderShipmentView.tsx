@@ -70,29 +70,6 @@ const OrderShipmentView = memo(
 
     return (
       <div className="flex flex-col min-w-[90vw]">
-        {/* Header */}
-        <div className="border-b border-line p-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold text-gray-900">
-                Thông tin vận đơn - Đơn #{order.orderNumber}
-              </h2>
-              {shipment?.trackingNumber && (
-                <p className="text-sm text-gray-600 mt-1">
-                  Mã vận đơn: <span className="font-medium">{shipment.trackingNumber}</span>
-                </p>
-              )}
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-4 py-2 rounded border border-line text-sm font-medium text-slate-600 hover:bg-slate-50 transition"
-            >
-              Đóng
-            </button>
-          </div>
-        </div>
-
         {/* Scrollable Content */}
         <div className="flex-1 overflow-hidden">
           <div className="grid grid-cols-[2fr_3fr] h-[75vh]">

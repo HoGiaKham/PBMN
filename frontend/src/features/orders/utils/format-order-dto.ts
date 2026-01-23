@@ -5,6 +5,8 @@ interface FormData {
   name: string
   phone: string
   email: string
+  customerTaxCode?: string
+  disableGenerateInvoice?: boolean
   address?: string // Legacy field - có thể có hoặc không
   addressLine: string // Structured address line
   provinceId?: string
@@ -18,18 +20,19 @@ interface FormData {
     subtitle: string
     quantity: number
     price: number
+    discount?: number
     isGift?: boolean
     weight?: number
     length?: number
     width?: number
     height?: number
   }>
-    discount: number
-    shippingFee: number
-    paymentMethod: PaymentMethod
-    codAmount?: number
-    paidAmount?: number
-    customerNote: string
+  discount: number
+  shippingFee: number
+  paymentMethod: PaymentMethod
+  codAmount?: number
+  paidAmount?: number
+  customerNote: string
   internalNotes?: Array<{
     content: string
     createdAt: string
@@ -135,6 +138,8 @@ export function formatCreateOrderDto({
     name,
     phone,
     email,
+    customerTaxCode,
+    disableGenerateInvoice,
     addressLine,
     provinceId,
     districtId,
@@ -174,6 +179,8 @@ export function formatCreateOrderDto({
     customerName: name,
     customerPhone: phone,
     customerEmail: email || undefined,
+    customerTaxCode: customerTaxCode || undefined,
+    disableGenerateInvoice: disableGenerateInvoice || false,
     items: validProducts.map((p) => ({
       productId: p.productId,
       variantId: (p as any).variantId || undefined,
@@ -246,6 +253,8 @@ export function formatUpdateOrderDto({
     name,
     phone,
     email,
+    customerTaxCode,
+    disableGenerateInvoice,
     addressLine,
     provinceId,
     districtId,
@@ -278,7 +287,9 @@ export function formatUpdateOrderDto({
     ...(customerId && { customerId }),
     customerName: name,
     customerPhone: phone,
-    customerEmail: email || undefined,
+    customerEmail: email,
+    customerTaxCode: customerTaxCode,
+    disableGenerateInvoice: disableGenerateInvoice,
     items: validProducts.map((p) => ({
       productId: p.productId,
       variantId: (p as any).variantId || undefined,
@@ -286,6 +297,7 @@ export function formatUpdateOrderDto({
       subtitle: p.subtitle || undefined,
       quantity: Number(p.quantity),
       price: Number(p.price),
+      ...(p.discount !== undefined && p.discount !== null ? { discount: Number(p.discount) } : {}),
       isGift: p.isGift || false,
       weight: p.weight !== undefined && p.weight !== null ? Number(p.weight) : undefined,
       length: p.length !== undefined && p.length !== null ? Number(p.length) : undefined,

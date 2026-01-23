@@ -57,7 +57,8 @@ export class SendVatInvoicesToMisaMapper {
 			// ================== TÍNH TOTAL ==================
 			const totalSaleAmountOC = details.reduce((s, d) => s + d.AmountOC, 0);
 			const totalVATAmountOC = details.reduce((s, d) => s + d.VATAmountOC, 0);
-			const totalAmountOC = totalSaleAmountOC + totalVATAmountOC;
+			const totalDiscountAmountOC = invoice.discountAmount;
+			const totalAmountOC = totalSaleAmountOC + totalVATAmountOC - totalDiscountAmountOC;
 
 
 			return {
@@ -101,8 +102,8 @@ export class SendVatInvoicesToMisaMapper {
 				TotalSaleAmount: totalSaleAmountOC,
 				TotalVATAmountOC: totalVATAmountOC,
 				TotalVATAmount: totalVATAmountOC,
-				TotalDiscountAmountOC: 0,
-				TotalDiscountAmount: 0,
+				TotalDiscountAmountOC: totalDiscountAmountOC,
+				TotalDiscountAmount: totalDiscountAmountOC,
 				// TotalAmountOC = TotalSaleAmountOC – TotalDiscountAmountOC + TotalVATAmountOC
 				TotalAmountOC: totalAmountOC,
 				TotalAmount: totalAmountOC,
@@ -111,11 +112,15 @@ export class SendVatInvoicesToMisaMapper {
 				PaymentMethod: invoice.paymentMethod,
 				IsTaxReduction43: false,
 				InvoiceDetails: details,
-				TrackingNumber: invoice.trackingNumber,
+				TransportContractCode: invoice.trackingNumber,
+				ContractCode: invoice.trackingNumber,
+				BuyerDeliveryOrderNumber: invoice.trackingNumber,
 
 				// Dữ liệu tùy chỉnh
 				CustomData: JSON.stringify({
 					TrackingNumber: invoice.trackingNumber,
+					TransportContractCode: invoice.trackingNumber,
+					ContractCode: invoice.trackingNumber,
 				}),
 			}
 		});

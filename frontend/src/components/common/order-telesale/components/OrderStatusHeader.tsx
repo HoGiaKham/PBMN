@@ -88,7 +88,7 @@ export const OrderStatusHeader = memo(
         )}
       >
         {/* Bên trái: Trạng thái đơn hàng, vận đơn, mã vận đơn và message */}
-        <div className="flex items-center gap-4 flex-1">
+        <div className="flex items-center gap-5 flex-1">
           {/* Assigned User Dropdown */}
           <div className="flex items-center gap-1.5 text-xs min-w-[200px]">
             <span className="text-slate-600 font-medium min-w-max">Nhân viên sale:</span>
@@ -102,7 +102,7 @@ export const OrderStatusHeader = memo(
                 const userId = user ? user.userId : null
                 updateField("assignedUserId", userId)
               }}
-              buttonClassName="!py-1 !px-2 !text-xs !h-6"
+              buttonClassName="!py-2 !px-2 !text-xs"
               dropdownClassName="!min-w-[200px]"
               disabled={disabled}
             />
@@ -119,6 +119,19 @@ export const OrderStatusHeader = memo(
               title="Đánh dấu đơn hàng cần xử lý gấp"
             />
             <span className="text-slate-600 font-medium select-none">Đơn gấp</span>
+          </div>
+
+          {/* Disable Generate Invoice Checkbox */}
+          <div className="flex items-center gap-1.5 text-xs">
+            <DefaultCheckbox
+              checked={watch("disableGenerateInvoice") || false}
+              onChange={(checked) => {
+                updateField("disableGenerateInvoice", checked)
+              }}
+              disabled={disabled}
+              title="Không tự động tạo hóa đơn"
+            />
+            <span className="text-slate-600 font-medium select-none">Không tự tạo hóa đơn</span>
           </div>
 
           {/* Order Status */}
