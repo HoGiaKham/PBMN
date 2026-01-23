@@ -32,7 +32,7 @@ export class SendMessageToFacebookUseCase {
   constructor(
     private readonly httpService: HttpService,
     private readonly getOrUploadAttachmentUseCase: GetOrUploadAttachmentUseCase,
-  ) {}
+  ) { }
 
   async execute(payload: SendMessageToFacebookPayload): Promise<{
     message_id: string;
@@ -177,6 +177,8 @@ export class SendMessageToFacebookUseCase {
               },
             },
           },
+          messaging_type: "MESSAGE_TAG",
+          tag: "HUMAN_AGENT",
         };
 
         const response = await firstValueFrom(
@@ -216,6 +218,8 @@ export class SendMessageToFacebookUseCase {
               },
             },
           },
+          messaging_type: "MESSAGE_TAG",
+          tag: "HUMAN_AGENT",
         };
 
         const response = await firstValueFrom(

@@ -44,7 +44,7 @@ export class GetDailyRevenueReportUseCase {
     }
 
     const userIds = await this.determine(payload, userId);
-
+    const taxRate = 1.1;
     const fromDateUtc = convertLocalDateTimeToUtcIso(range.fromDate, timezone);
     const toDateUtc = convertLocalDateTimeToUtcIso(range.toDate, timezone);
     const fromDate = this.toDateOnly(range.fromDate); // '2026-01-01'
@@ -52,8 +52,6 @@ export class GetDailyRevenueReportUseCase {
 
     // Build userIds string nếu có userIds để filter
     const userIdsStr = userIds.length > 0 ? userIds.map((id) => `'${id.replace(/'/g, "''")}'`).join(",") : "";
-    
-    console.log(userIdsStr)
 
     const combinedQuery = `
       WITH ad_spend_daily AS (
@@ -114,7 +112,7 @@ export class GetDailyRevenueReportUseCase {
       daily_data AS (
         SELECT
           COALESCE(t.created_date, o.created_date, a.created_date) AS created_date,
-          COALESCE(a.spend, 0) AS spend,
+          (COALESCE(a.spend, 0) * ${taxRate}) AS spend,
           COALESCE(a.messaging, 0) AS messaging,
           COALESCE(a.initiate_checkout, 0) AS initiate_checkout,
           COALESCE(a.purchase, 0) AS purchase,
@@ -135,7 +133,7 @@ export class GetDailyRevenueReportUseCase {
       total_data AS (
         SELECT
           NULL::date AS created_date,
-          SUM(spend) AS spend,
+          (SUM(spend) * ${taxRate}) AS spend,
           SUM(messaging) AS messaging,
           SUM(initiate_checkout) AS initiate_checkout,
           SUM(purchase) AS purchase,
@@ -166,7 +164,7 @@ export class GetDailyRevenueReportUseCase {
       ) x
       ORDER BY sort_order, created_date ASC;
     `;
-    
+
     interface CombinedResult {
       created_date: string;
       spend: string | number;
