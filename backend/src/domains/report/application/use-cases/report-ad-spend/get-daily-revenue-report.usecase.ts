@@ -133,7 +133,7 @@ export class GetDailyRevenueReportUseCase {
       total_data AS (
         SELECT
           NULL::date AS created_date,
-          (SUM(spend) * ${taxRate}) AS spend,
+          SUM(spend) AS spend,
           SUM(messaging) AS messaging,
           SUM(initiate_checkout) AS initiate_checkout,
           SUM(purchase) AS purchase,
