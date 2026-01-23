@@ -13,6 +13,7 @@ import { LuFilter, LuSearch } from "react-icons/lu"
 import { useTelesalesUserSettings } from "../contexts/TelesalesUserSettingsContext"
 import type { TimePreset } from "@/components/common/TimeFilter.types"
 import { formatLocalDateTime, parseLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
+import { ORDER_STATUS_CONFIG, OrderStatus } from "@/features/orders"
 
 interface TelesaleHeaderSearchProps {
   filters: SearchTelesalesTaskDto
@@ -52,7 +53,7 @@ function HeaderSearchContent({
     setLocalSearchText("")
     onFiltersChange({
       page: 1,
-      limit: 30, 
+      limit: 30,
       timePreset: "today",
       fromDate: formatLocalDateTime(startOfDay(new Date())),
       toDate: formatLocalDateTime(startOfNextDay(new Date())),
@@ -149,7 +150,7 @@ function HeaderSearchContent({
 
   const selectedFlow = useMemo(() => {
     if (!filters.flowId) return null
-  return flowOptions.find((f) => f.flowId === filters.flowId) || null
+    return flowOptions.find((f) => f.flowId === filters.flowId) || null
   }, [flowOptions, filters.flowId])
 
   const selectedGroup = useMemo(() => {
@@ -161,6 +162,22 @@ function HeaderSearchContent({
     if (!filters.assignedUserId) return null
     return filteredUserOptions.find((u) => u.userId === filters.assignedUserId) || null
   }, [filteredUserOptions, filters.assignedUserId])
+
+  const statusOptions = useMemo(() => {
+    return Object.values(OrderStatus).map((status) => {
+      const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
+
+      return {
+        value: status,
+        label: config.label,
+      }
+    })
+  }, [])
+
+  const selectedOrderStatus = useMemo(() => {
+    if (!filters.orderStatus) return null
+    return statusOptions.find((opt) => opt.value === filters.orderStatus) || null
+  }, [statusOptions, filters.orderStatus])
 
   // Handle click outside to close dropdown
   useEffect(() => {
@@ -418,6 +435,24 @@ function HeaderSearchContent({
                       </div>
                     )}
 
+                    {/* Trạng thái đơn hàng */}
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Trạng thái đơn hàng
+                      </label>
+                      <DefaultSelectDropdown
+                        options={statusOptions}
+                        value={selectedOrderStatus ? selectedOrderStatus.value : null}
+                        onChange={(opt) =>
+                          handleFilterChange("orderStatus", opt ? opt.value : null)
+                        }
+                        getLabel={(opt) => opt.label}
+                        getValue={(opt) => opt.value}
+                        placeholder="Chọn trạng thái đơn hàng"
+                        allowClear
+                        buttonClassName="h-9 !py-0 !text-sm"
+                      />
+                    </div>
                     {/* Có đơn hàng / Không có đơn hàng */}
                     <div>
                       <label className="block text-xs font-medium text-gray-700 mb-1">

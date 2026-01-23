@@ -209,6 +209,7 @@ export interface SearchTelesalesTaskDto extends PaginatedQuery {
   sourceType?: string
   search?: string // General search
   hasOrder?: boolean // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
+  orderStatus?: string // Filter theo trạng thái đơn hàng
   orderBy?: TelesalesTaskOrderBy // Sắp xếp theo: createdAt, updatedAt
   orderDirection?: TelesalesTaskOrderDirection // Hướng sắp xếp: ASC, DESC
   isPendingInteraction?: boolean // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)

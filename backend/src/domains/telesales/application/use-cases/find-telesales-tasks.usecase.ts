@@ -80,6 +80,8 @@ export class FindTelesalesTasksUseCase {
       dateFilterType: dto.dateFilterType,
       // Filter theo có đơn hàng hay không
       hasOrder: dto.hasOrder,
+      // Filter theo trạng thái đơn hàng
+      orderStatus: dto.orderStatus,
       // Order by
       orderBy: dto.orderBy,
       orderDirection: dto.orderDirection,

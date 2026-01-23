@@ -14,8 +14,6 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
   async findAll(params: {
     phone?: string;
     customerName?: string;
-    // status?: string;
-    // statusId?: string;
     statusIds?: string[];
     assignedUserId?: string;
     adsUserId?: string;
@@ -33,6 +31,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     orderFromDate?: string; // Filter theo ngày tạo đơn hàng (từ ngày) - ISO string (deprecated)
     orderToDate?: string; // Filter theo ngày tạo đơn hàng (đến ngày) - ISO string (deprecated)
     hasOrder?: boolean; // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
+    orderStatus?: string; // Filter theo trạng thái đơn hàng
     orderBy?: string; // Sắp xếp theo: assignedUser, createdAt, updatedAt
     orderDirection?: "ASC" | "DESC"; // Hướng sắp xếp: ASC, DESC
     isPendingInteraction?: boolean; // Filter theo isPendingInteraction (true: có, false: không, undefined: không check)
@@ -50,8 +49,6 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     const {
       phone,
       customerName,
-      // status,
-      // statusId,
       statusIds,
       assignedUserId,
       adsUserId,
@@ -67,6 +64,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       toDate,
       dateFilterType,
       hasOrder,
+      orderStatus,
       orderBy,
       orderDirection,
       isPendingInteraction,
@@ -246,26 +244,17 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
           statusIds: statusIds,
         });
       }
-      // Search theo statusId (ưu tiên hơn status)
-      // else if (statusId) {
-      //   qb.andWhere("task.statusId = :statusId", { statusId });
-      // } else if (status) {
-      //   // status luôn là UUID (statusId)
-      //   qb.andWhere("task.statusId = :statusId", {
-      //     statusId: status,
-      //   });
-      // }
+
+      // Filter theo trạng thái đơn hàng
+      if (orderStatus !== undefined) {
+        dataQueryBuilder.andWhere("order.orderStatus = :orderStatus", {
+          orderStatus,
+        });
+      }
     };
-
-    // Query để đếm tổng số records
-    const countQueryBuilder = this.repository.createQueryBuilder("task");
-    applyFilters(countQueryBuilder);
-
-    const total = await countQueryBuilder.getCount();
 
     // Query để lấy data với relations
     const dataQueryBuilder = this.repository.createQueryBuilder("task");
-    applyFilters(dataQueryBuilder);
 
     // Apply joins and selects
     dataQueryBuilder
@@ -374,6 +363,9 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       .leftJoin("task.group", "group")
       .addSelect(["group.id", "group.name", "group.type"]);
 
+
+    applyFilters(dataQueryBuilder);
+
     // Apply order by - phải apply trước skip/take
     // LUÔN LUÔN order theo isPendingInteraction trước (ưu tiên task chưa tương tác)
     dataQueryBuilder.orderBy("task.isPendingInteraction", "DESC");
@@ -395,8 +387,8 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
     // Apply pagination
     const skip = (page - 1) * limit;
     dataQueryBuilder.skip(skip).take(limit);
-
-    const data = await dataQueryBuilder.getMany();
+    const [data, total] = await dataQueryBuilder.getManyAndCount();
+    // const data = await dataQueryBuilder.getMany();
 
     return {
       data,
