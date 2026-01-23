@@ -27,7 +27,6 @@ function TelesaleMarketingPageContent() {
     isLoading,
     refresh,
     reloadData,
-    updateTask,
     filters,
     setFilters,
     hasMore,
@@ -50,13 +49,6 @@ function TelesaleMarketingPageContent() {
   const handleCreateTaskSuccess = useCallback(() => {
     refresh()
   }, [refresh])
-
-  const handleTaskUpdated = useCallback(
-    (updatedTask: TelesalesTask) => {
-      updateTask(updatedTask)
-    },
-    [updateTask],
-  )
 
   const disabled = useMemo(() => {
     return !hasMore || isLoadingMore || isLoading
@@ -93,7 +85,7 @@ function TelesaleMarketingPageContent() {
               <table className="w-full border-separate border-spacing-0 table-fixed">
                 <colgroup>
                   {/* trạng thái TN */}
-                  <col style={{ width: "6px" }} /> 
+                  <col style={{ width: "6px" }} />
 
                   {/* loại TN */}
                   <col style={{ width: "200px" }} />
@@ -131,7 +123,7 @@ function TelesaleMarketingPageContent() {
                     <th className="px-2 py-2.5 border-r border-b border-line text-left">
                       Khách hàng
                     </th>
-                    
+
                     <th className="px-2 py-2.5 border-r border-b border-line text-left">
                       Nhân viên xử lý
                     </th>
@@ -232,12 +224,12 @@ function TelesaleMarketingPageContent() {
       {/* Order Modal - Read Only */}
       <ModalOrderMarketing task={orderTask} isOpen={!!orderTask} onClose={closeOrderModal} readOnly={true} />
 
-           <ModalChangeAdsUser 
+      <ModalChangeAdsUser
         isOpen={!!taskToEditAds}
         onClose={() => setTaskToEditAds(null)}
         task={taskToEditAds}
         onSuccess={() => {
-            refresh()
+          refresh()
         }}
       />
     </div>

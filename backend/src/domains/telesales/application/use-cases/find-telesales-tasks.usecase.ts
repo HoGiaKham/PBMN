@@ -47,7 +47,7 @@ export class FindTelesalesTasksUseCase {
         data: [],
         total: 0,
         page: 1,
-        limit: 20,
+        limit: dto.limit,
       };
     }
 
@@ -61,8 +61,6 @@ export class FindTelesalesTasksUseCase {
     const result = await this.taskRepository.findAll({
       phone: dto.phone,
       customerName: dto.customerName,
-      // status: dto.status,
-      // statusId: dto.statusId,
       statusIds: dto.statusIds,
       assignedUserId: dto.assignedUserId,
       adsUserId: dto.adsUserId,
@@ -80,9 +78,6 @@ export class FindTelesalesTasksUseCase {
       fromDate: fromDateUtc,
       toDate: toDateUtc,
       dateFilterType: dto.dateFilterType,
-      // Filter theo ngày tạo đơn hàng (deprecated)
-      orderFromDate: dto.orderFromDate,
-      orderToDate: dto.orderToDate,
       // Filter theo có đơn hàng hay không
       hasOrder: dto.hasOrder,
       // Order by
