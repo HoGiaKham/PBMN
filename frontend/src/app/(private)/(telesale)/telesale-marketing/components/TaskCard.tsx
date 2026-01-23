@@ -16,7 +16,7 @@ interface TaskCardProps {
   onOpenOrderModal?: (task: TelesalesTask) => void
 }
 
-export default function TaskCard({task, onOpenNotesModal, onEditAdsUser, onOpenOrderModal}: TaskCardProps) {
+export default function TaskCard({ task, onOpenNotesModal, onEditAdsUser, onOpenOrderModal }: TaskCardProps) {
 
   const getStatusLabel = (): string => {
     return task.status?.label || task.statusId || "Chưa có trạng thái"
@@ -69,12 +69,12 @@ export default function TaskCard({task, onOpenNotesModal, onEditAdsUser, onOpenO
           <div className="grid grid-cols-[max-content_1fr] gap-x-2 gap-y-1 mt-1">
             <span className="text-[0.775rem] text-slate-500 font-medium">Ngày tạo:</span>
             <span className="text-[0.775rem] text-slate-600">
-               {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
+              {formatDate(task.createdAt, "HH:mm dd/MM/yyyy")}
             </span>
-            
+
             <span className="text-[0.775rem] text-slate-500 font-medium">Cập nhật:</span>
             <span className="text-[0.775rem] text-slate-600">
-               {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
+              {formatDate(task.updatedAt, "HH:mm dd/MM/yyyy")}
             </span>
           </div>
         </div>
@@ -90,23 +90,23 @@ export default function TaskCard({task, onOpenNotesModal, onEditAdsUser, onOpenO
             <div className="text-[0.775rem] text-blue-800 font-semibold truncate">{providerName}</div>
           )}
           <div className="flex items-center gap-2">
-             <div className="text-[0.775rem] text-slate-600 font-semibold">
-              Nhân viên quảng cáo:{" "}
+            <div className="text-[0.775rem] text-slate-600 font-semibold">
+              Nhân viên:{" "}
               <span className={clsx("font-semibold", task.adsUser ? "text-red-800" : "text-slate-400 italic")}>
                 {task.adsUser?.fullName || "-"}
               </span>
-             </div>
-             
-             <button
-               onClick={(e) => {
-                 e.stopPropagation();
-                 onEditAdsUser();
-               }}
-               className="opacity-0 group-hover:opacity-100 p-1 hover:bg-blue-100 text-blue-600 rounded cursor-pointer transition-all"
-               title="Đổi nhân viên quảng cáo"
-             >
-               <LuPencil size={13} />
-             </button>
+            </div>
+
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                onEditAdsUser();
+              }}
+              className="opacity-0 group-hover:opacity-100 p-1 hover:bg-blue-100 text-blue-600 rounded cursor-pointer transition-all"
+              title="Đổi nhân viên quảng cáo"
+            >
+              <LuPencil size={13} />
+            </button>
           </div>
         </div>
       </td>
@@ -116,9 +116,11 @@ export default function TaskCard({task, onOpenNotesModal, onEditAdsUser, onOpenO
         <div className="space-y-1 min-w-0">
           <div className="text-[0.775rem] font-semibold text-slate-900 truncate">
             {task.customerName || "-"}
-            <div className="text-[0.775rem] text-blue-800 font-semibold truncate">{task.phone || "-"}</div>
           </div>
-          <div className="text-[0.775rem] font-semibold text-blue-800 truncate">
+          <div className="text-[0.775rem] text-blue-800 font-semibold truncate">
+            {task.phone || "-"}
+          </div>
+          <div className="text-[0.775rem] font-semibold text-yellow-800 truncate">
             {TelesalesTaskSourceTypeLabels[task.sourceType as TelesalesTaskSourceType] || "-"}
           </div>
         </div>
@@ -130,7 +132,7 @@ export default function TaskCard({task, onOpenNotesModal, onEditAdsUser, onOpenO
           <div className="text-[0.775rem] text-slate-900 font-semibold truncate">
             {getAssigneeName()}
           </div>
-          <div className="text-[0.775rem] text-slate-600 font-semibold truncate">
+          <div className="text-[0.775rem] text-slate-600 font-semibold truncate italic">
             Nhóm: {getGroupName()}
           </div>
         </div>
