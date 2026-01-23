@@ -15,7 +15,7 @@ import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/te
 import { useAllUsersQuery } from "@/features/user"
 import { useTelesalesUserSettings } from "../../telesale/contexts/TelesalesUserSettingsContext"
 import type { TimePreset } from "@/components/common/TimeFilter.types"
-import { formatLocalDateTime } from "@/lib/server/formatDate"
+import { formatLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 
 interface MarketingHeaderSearchProps {
   filters: SearchTelesalesTaskDto
@@ -31,18 +31,10 @@ function HeaderSearchContent({
 }: MarketingHeaderSearchProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const { data: statistics } = useTaskStatisticsQuery()
-  const { data: users } = useAllUsersQuery({})
+  const { data: users } = useAllUsersQuery({ isActive: true })
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
   const dropdownRef = useRef<HTMLDivElement>(null)
-
-  // Tính toán mặc định là hôm nay (dùng cho Xóa bộ lọc)
-  const getTodayRange = useCallback(() => {
-    const today = new Date()
-    const from = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0)
-    const to = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999)
-    return { from, to }
-  }, [])
 
   const handleFilterChange = useCallback(
     (key: keyof SearchTelesalesTaskDto, value: any) => {
@@ -64,19 +56,15 @@ function HeaderSearchContent({
   )
 
   const handleClearFilters = useCallback(() => {
-    const { from, to } = getTodayRange()
     setLocalSearchText("")
     onFiltersChange({
       page: 1,
       limit: 30,
-      fromDate: formatLocalDateTime(from),
-      toDate: formatLocalDateTime(to),
       timePreset: "today",
-      dateFilterType: "createdAt",
-      orderBy: TelesalesTaskOrderBy.CREATED_AT,
-      orderDirection: TelesalesTaskOrderDirection.DESC,
+      fromDate: formatLocalDateTime(startOfDay(new Date())),
+      toDate: formatLocalDateTime(startOfNextDay(new Date())),
     })
-  }, [onFiltersChange, getTodayRange])
+  }, [onFiltersChange])
 
   // Lấy tất cả users từ tất cả flows trong userSettings
   const userOptions = React.useMemo(() => {

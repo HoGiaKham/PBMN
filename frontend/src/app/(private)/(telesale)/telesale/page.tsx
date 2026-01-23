@@ -2,7 +2,7 @@
 
 import { EmptyState } from "@/components/common/CommonStates"
 import type { TelesalesTask } from "@/features/telesales/types"
-import { useCallback, useMemo, useState } from "react"
+import { useCallback, useMemo } from "react"
 import { LuLoader } from "react-icons/lu"
 import ModalCustomer from "./components/ModalCustomer"
 import ModalNote from "./components/ModalNote"
@@ -22,7 +22,6 @@ function TelesalePageContent() {
   const {
     tasks,
     isLoading,
-    refresh,
     reloadData,
     updateTask,
     filters,

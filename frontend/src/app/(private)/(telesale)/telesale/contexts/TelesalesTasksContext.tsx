@@ -99,6 +99,8 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
     [filters],
   )
 
+  console.log(queryParams)
+
   const { data, isLoading, isRefetching } = useTelesalesTasksQuery(queryParams)
 
   useEffect(() => {

@@ -83,14 +83,6 @@ export class FindTelesalesTasksDto extends PaginatedQuery {
   dateFilterType?: DateFilterType; // Loại filter: createdAt hoặc orderCreatedAt
 
   @IsOptional()
-  @IsDateString()
-  orderFromDate?: string; // Filter theo ngày tạo đơn hàng (từ ngày) - ISO string (deprecated, dùng dateFilterType thay thế)
-
-  @IsOptional()
-  @IsDateString()
-  orderToDate?: string; // Filter theo ngày tạo đơn hàng (đến ngày) - ISO string (deprecated, dùng dateFilterType thay thế)
-
-  @IsOptional()
   @Transform(({ value }) => {
     if (value === "true" || value === true) return true;
     if (value === "false" || value === false) return false;

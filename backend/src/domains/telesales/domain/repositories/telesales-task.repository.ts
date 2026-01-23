@@ -58,7 +58,7 @@ export class TelesalesTaskRepository implements ITelesalesTaskRepository {
       sourceType,
       search,
       page = 1,
-      limit = 20,
+      limit = 30,
       memberGroupIds,
       leaderGroupIds,
       userId,
