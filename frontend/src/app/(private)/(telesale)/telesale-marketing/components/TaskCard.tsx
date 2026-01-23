@@ -48,9 +48,9 @@ export default function TaskCard({ task, onOpenNotesModal, onEditAdsUser, onOpen
     >
       {/* Thanh màu bên trái khi pending (trạng thái TN) */}
       {task.isPendingInteraction ? (
-        <td className="w-1.5 bg-red-700 p-0 border-b border-line" />
+        <td className="min-w-[6px] bg-red-700 p-0 border-b border-line" />
       ) : (
-        <td className="w-1.5 bg-green-700 p-0 border-b border-line" />
+        <td className="min-w-[6px] bg-green-700 p-0 border-b border-line" />
       )}
 
       {/* Loại TN */}
