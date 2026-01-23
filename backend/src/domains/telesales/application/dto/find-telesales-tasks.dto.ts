@@ -3,6 +3,7 @@ import { IsDateString, IsEnum, IsOptional, IsString } from "class-validator";
 import { IsUUID7 } from "src/common/validators/is-uuid7.validator";
 import { PaginatedQuery } from "src/shared/dtos/paginated-query.dto";
 import { TelesalesTaskSourceType } from "src/shared/enums/telesales.enums";
+import { OrderStatus } from "src/shared/enums/order.enums";
 
 export enum TelesalesTaskOrderBy {
   CREATED_AT = "createdAt",
@@ -89,6 +90,10 @@ export class FindTelesalesTasksDto extends PaginatedQuery {
     return undefined;
   })
   hasOrder?: boolean; // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
+
+  @IsOptional()
+  @IsEnum(OrderStatus)
+  orderStatus?: OrderStatus; // Filter theo trạng thái đơn hàng
 
   @IsOptional()
   @IsEnum(TelesalesTaskOrderBy)

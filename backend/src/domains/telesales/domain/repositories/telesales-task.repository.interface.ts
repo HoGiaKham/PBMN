@@ -24,6 +24,7 @@ export interface ITelesalesTaskRepository {
     toDate?: string; // Filter theo thời gian đến ngày (ISO string hoặc YYYY-MM-DD)
     dateFilterType?: "createdAt" | "orderCreatedAt"; // Loại filter: createdAt hoặc orderCreatedAt
     hasOrder?: boolean; // Filter theo có đơn hàng hay không (true: có đơn hàng, false: không có đơn hàng)
+    orderStatus?: string; // Filter theo trạng thái đơn hàng
     // Order by
     orderBy?: string; // Sắp xếp theo: assignedUser, createdAt, updatedAt
     orderDirection?: "ASC" | "DESC"; // Hướng sắp xếp: ASC, DESC
