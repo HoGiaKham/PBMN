@@ -73,9 +73,6 @@ export class SendMessageToFacebookUseCase {
           tag: "HUMAN_AGENT",
         };
 
-        console.log("messagePayload", messagePayload);
-        console.log("params", params);
-
         try {
           const response = await firstValueFrom(
             this.httpService.post(
