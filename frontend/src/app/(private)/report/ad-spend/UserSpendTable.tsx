@@ -398,7 +398,7 @@ function UserSpendTable({
                     users.reduce(
                       (sum: number, user: AdSpendReportUser) => sum + user.totalSpend,
                       0,
-                    ) ,
+                    ) * taxRate,
                   )}
                 </td>
               </tr>
