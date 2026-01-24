@@ -47,11 +47,10 @@ interface OrderFilterProps {
   providerFilter: ShippingProvider | "all"
   onProviderFilterChange: (provider: ShippingProvider | "all") => void
 
-  // Provider filter
-  // flowFilter: string | null
-  // onFlowFilterChange: (flow: TelesalesFlowAssignment) => void
-
-  // // Provider filter
+  // Flow filter (Nguồn dữ liệu)
+  flowId: string | null
+  onFlowFilterChange: (flowId: string | null) => void
+    // // Provider filter
   // productFilter: string | null
   // onProductFilterChange: (product: Product) => void
 
@@ -90,6 +89,10 @@ export default function OrderFilter({
   // Provider
   providerFilter,
   onProviderFilterChange,
+
+  // Flow
+  flowId,
+  onFlowFilterChange,
 
   // Search
   onCustomerSearchChange,
@@ -137,6 +140,25 @@ export default function OrderFilter({
       }),
     ]
   }, [statistics, total])
+
+  // Flow dropdown options
+  const flowOptions = useMemo(() => {
+    if (!flowData) return []
+    return flowData.map((flow) => ({
+      flowId: flow.id,
+      flowName: flow.name,
+    }))
+  }, [flowData])
+
+  // Helper functions for flow dropdown
+  const getFlowLabel = (flow: { flowId: string; flowName: string }) => flow.flowName
+  const getFlowValue = (flow: { flowId: string; flowName: string }) => flow.flowId
+
+  // Get selected flow
+  const selectedFlow = useMemo(() => {
+    if (!flowId) return null
+    return flowOptions.find((f) => f.flowId === flowId) || null
+  }, [flowOptions, flowId])
 
   return (
     <div className="flex flex-col gap-2">
@@ -202,6 +224,29 @@ export default function OrderFilter({
             buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto !text-xs"
           />
         </div>
+
+        {/* Nguồn dữ liệu (Flow) */}
+        {flowOptions.length > 0 && (
+          <div>
+            <DefaultSelectDropdown
+              label="Nguồn dữ liệu"
+              options={flowOptions}
+              value={selectedFlow ? getFlowValue(selectedFlow) : null}
+              onChange={(flow) => onFlowFilterChange(flow ? flow.flowId : null)}
+              getLabel={getFlowLabel}
+              getValue={getFlowValue}
+              placeholder="Chọn nguồn"
+              allowClear
+              buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full !text-xs"
+              labelTextClassName="!text-xs"
+              dropdownClassName="!min-w-[200px]"
+              optionTextClassName="!text-xs"
+              labelClassName="!py-2 !px-3 !text-xs"
+              usePortal={true}
+            />
+          </div>
+        )}
+
         {/* Shipment Filter Dropdown */}
         <div>
           <DefaultSelectDropdown

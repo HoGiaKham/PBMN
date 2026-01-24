@@ -104,6 +104,7 @@ export default function OrdersPage() {
     shippingProvider: undefined,
     isPrinted: undefined,
     hasVatInvoice: undefined,
+    flowId: undefined,
   })
 
   // Use filter storage hook
@@ -245,6 +246,10 @@ export default function OrdersPage() {
   const handleInvoiceFilterChange = (filter: "all" | "has_invoice" | "no_invoice") => {
     const hasVatInvoice = filter === "all" ? undefined : filter === "has_invoice"
     updateFilters({ hasVatInvoice })
+  }
+
+  const handleFlowIdChange = (flowId: string | null) => {
+    updateFilters({ flowId: flowId ?? undefined, page: 1 })
   }
 
   const handleTimeRangeChange = useCallback(
@@ -466,6 +471,8 @@ export default function OrdersPage() {
             onInvoiceFilterChange={handleInvoiceFilterChange}
             providerFilter={providerFilter}
             onProviderFilterChange={handleProviderFilterChange}
+            flowId={filters.flowId ?? null}
+            onFlowFilterChange={handleFlowIdChange}
             onCustomerSearchChange={handleCustomerSearchChange}
             onOrderSearchChange={handleOrderSearchChange}
             onShipmentSearchChange={handleShipmentSearchChange}

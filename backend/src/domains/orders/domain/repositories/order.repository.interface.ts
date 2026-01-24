@@ -14,6 +14,7 @@ export interface IOrderRepository {
     isPrinted?: boolean; // true: đã in vận đơn, false: chưa in vận đơn, undefined: tất cả
     hasVatInvoice?: boolean; // true: đã xuất hóa đơn, false: chưa xuất hóa đơn, undefined: tất cả
     disableGenerateInvoice?: boolean; // true: cần xuất hóa đơn thủ công, false: tự động tạo hóa đơn, undefined: tất cả
+    flowId?: string; // id telesales flow mapping theo table telesales_task của order
     fromDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
     toDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
   }): Promise<{

@@ -29,6 +29,7 @@ export class FindOrdersUseCase {
       disableGenerateInvoice: payload.disableGenerateInvoice,
       fromDate: convertLocalDateTimeToUtcIso(payload.fromDate, timezone),
       toDate: convertLocalDateTimeToUtcIso(payload.toDate, timezone),
+      flowId: payload.flowId
     });
 
     return {

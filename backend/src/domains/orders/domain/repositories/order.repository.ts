@@ -27,6 +27,7 @@ export class OrderRepository implements IOrderRepository {
     disableGenerateInvoice?: boolean; // true: cần xuất hóa đơn thủ công, false: tự động tạo hóa đơn, undefined: tất cả
     fromDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
     toDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
+    flowId?: string; // Filter theo nguồn dữ liệu
   }): Promise<{
     data: OrderEntity[];
     total: number;
@@ -48,6 +49,7 @@ export class OrderRepository implements IOrderRepository {
       disableGenerateInvoice,
       fromDate,
       toDate,
+      flowId,
     } = params;
     const skip = (page - 1) * limit;
 
@@ -116,7 +118,9 @@ export class OrderRepository implements IOrderRepository {
       .leftJoin("lastShipment.creator", "lastShipmentCreator")
       .addSelect(["lastShipmentCreator.id", "lastShipmentCreator.fullName"])
       .leftJoin("order.creator", "creator")
-      .addSelect(["creator.id", "creator.fullName"]);
+      .addSelect(["creator.id", "creator.fullName"])
+      .leftJoin("telesales_task", "task", "task.order_id = order.id")
+      .addSelect(["task.id", "task.flowId"]);
 
     if (status) {
       query.andWhere("order.orderStatus = :status", { status });
@@ -223,6 +227,11 @@ export class OrderRepository implements IOrderRepository {
       if (toDate) {
         query.andWhere("order.createdAt < :toDate", { toDate: toDate });
       }
+    }
+
+    // Filter theo flowId
+    if (flowId) {
+      query.andWhere("task.flowId = :flowId", { flowId });
     }
 
     const total = await query.getCount();
