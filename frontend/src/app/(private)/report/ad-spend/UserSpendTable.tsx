@@ -1,5 +1,5 @@
 import clsx from "clsx"
-import { Fragment, memo, useCallback, useEffect, useState } from "react"
+import { Fragment, memo, useCallback, useEffect, useMemo, useState } from "react"
 import { LOCALE } from "@/lib/constants"
 import { formatViCurrency } from "@/lib/server"
 import { HiMinusSm, HiPlusSm } from "react-icons/hi"
@@ -13,6 +13,7 @@ const getDateKey = (date: Date) => {
 }
 
 interface UserSpendTableProps {
+  enableTaxRate: boolean
   isLoading: boolean
   users: AdSpendReportUser[]
   dateColumns: Date[]
@@ -22,6 +23,7 @@ interface UserSpendTableProps {
 }
 
 function UserSpendTable({
+  enableTaxRate,
   isLoading,
   users,
   dateColumns,
@@ -39,6 +41,9 @@ function UserSpendTable({
       }
     >
   >({})
+  const taxRate = useMemo(() => {
+    return enableTaxRate ? 1.1 : 1
+  }, [enableTaxRate])
   const columnCount = dateColumns.length + 2
   const normalizedAccountSearchTerm = searchAccountTerm?.trim().toLowerCase() ?? ""
 
@@ -104,14 +109,14 @@ function UserSpendTable({
 
       const filteredChannels = normalizedAccountSearchTerm
         ? channels.filter((channel) => {
-            const name = channel.adChannelName || ""
-            const providerId = channel.adProviderId || ""
-            return (
-              name.toLowerCase().includes(normalizedAccountSearchTerm) ||
-              providerId.toLowerCase().includes(normalizedAccountSearchTerm) ||
-              String(channel.adChannelId).includes(normalizedAccountSearchTerm)
-            )
-          })
+          const name = channel.adChannelName || ""
+          const providerId = channel.adProviderId || ""
+          return (
+            name.toLowerCase().includes(normalizedAccountSearchTerm) ||
+            providerId.toLowerCase().includes(normalizedAccountSearchTerm) ||
+            String(channel.adChannelId).includes(normalizedAccountSearchTerm)
+          )
+        })
         : channels
 
       if (filteredChannels.length === 0) {
@@ -184,6 +189,16 @@ function UserSpendTable({
   if (!users || users.length === 0 || dateColumns.length === 0) {
     return <div className="p-8 text-center text-gray-500">Không có dữ liệu chi phí theo user</div>
   }
+  console.log(users.map((user) => user.totalSpend))
+  const total = users.reduce((sum, user) => {
+    const daily = user.dailySpend.reduce((sum, d) => sum + d.spend, 0)
+    return sum + daily
+  }, 0)
+  console.log( total)
+  console.log( users.reduce(
+    (sum: number, user: AdSpendReportUser) => sum + user.totalSpend,
+    0,
+  ) )
 
   return (
     <div className="flex flex-col h-full overflow-hidden">
@@ -298,7 +313,7 @@ function UserSpendTable({
                               isToday && "bg-blue-50",
                             )}
                           >
-                            {spend > 0 ? formatViCurrency(spend) : "-"}
+                            {spend > 0 ? formatViCurrency(spend * taxRate) : "-"}
                           </td>
                         )
                       })}
@@ -306,7 +321,7 @@ function UserSpendTable({
                         className="bg-white px-3 py-4 text-right font-bold text-green-700 border-l border-line min-w-[150px] shadow-[-2px_0_4px_-2px_rgba(0,0,0,0.1)] transition-colors"
                         style={{ position: "sticky", right: 0, zIndex: 2 }}
                       >
-                        {formatViCurrency(user.totalSpend)}
+                        {formatViCurrency(user.totalSpend * taxRate)}
                       </td>
                     </tr>
                     {isExpanded && (
@@ -371,7 +386,7 @@ function UserSpendTable({
                         isToday && "bg-blue-100",
                       )}
                     >
-                      {total > 0 ? formatViCurrency(total) : "-"}
+                      {total > 0 ? formatViCurrency(total * taxRate) : "-"}
                     </td>
                   )
                 })}
@@ -383,7 +398,7 @@ function UserSpendTable({
                     users.reduce(
                       (sum: number, user: AdSpendReportUser) => sum + user.totalSpend,
                       0,
-                    ),
+                    ) ,
                   )}
                 </td>
               </tr>

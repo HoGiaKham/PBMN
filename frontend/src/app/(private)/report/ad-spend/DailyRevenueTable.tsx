@@ -35,25 +35,6 @@ interface DailyRevenueTableProps {
   isLoading?: boolean
 }
 
-const getDayOfWeek = (date: Date | string): string => {
-  const dateObj = typeof date === "string" ? new Date(date) : date
-  const days = ["Chủ nhật", "Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7"]
-  return days[dateObj.getDay()]
-}
-
-const formatDate = (date: Date | string): string => {
-  const dateObj = typeof date === "string" ? new Date(date) : date
-  const day = String(dateObj.getDate()).padStart(2, "0")
-  const month = String(dateObj.getMonth() + 1).padStart(2, "0")
-  const year = dateObj.getFullYear()
-  return `${day}-${month}-${year}`
-}
-
-const formatPercentage = (value: number | null | undefined): string => {
-  if (value === null || value === undefined || isNaN(value)) return "--"
-  return `${value.toFixed(2)}%`
-}
-
 export default function DailyRevenueTable({
   data: propData,
   isLoading: propIsLoading,
@@ -84,8 +65,6 @@ export default function DailyRevenueTable({
   // Parse dates từ string để truyền vào TimeFilter (như OrderFilter)
   const fromDateObj = fromDate ? new Date(fromDate) : null
   const toDateObj = toDate ? new Date(toDate) : null
-
-  const queryClient = useQueryClient()
 
   // Call API để load dữ liệu
   const { data: dailyRevenueData, isLoading: apiIsLoading, refetch } = useQuery({
