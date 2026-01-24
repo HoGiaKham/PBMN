@@ -56,9 +56,10 @@ export class UpdateAccountAdChannelRolesUseCase {
         .andWhere("acc.roles::jsonb ? :role", {
           role: dto.role,
         })
+        .andWhere("acc.isActive = true")
         .getMany();
     }
-
+    console.log(existingAssignments )
     const updatedEntities: AccountAdChannel[] = [];
 
     for (const entity of accountChannels) {
