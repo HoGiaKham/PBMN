@@ -62,4 +62,13 @@ export class GetOrderDto extends PaginatedQuery {
   @IsOptional()
   @IsDateString()
   toDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === "true" || value === true) return true;
+    if (value === "false" || value === false) return false;
+    return undefined;
+  })
+  @IsBoolean()
+  disableGenerateInvoice?: boolean; // true: cần xuất hóa đơn thủ công, false: tự động tạo hóa đơn, undefined: tất cả
 }

@@ -70,6 +70,13 @@ export default function OrderFilter({
         ? "has_invoice"
         : "no_invoice"
 
+  const manualInvoiceFilter: "all" | "manual_invoice" | "auto_invoice" =
+    (filters as any).disableGenerateInvoice === undefined
+      ? "all"
+      : (filters as any).disableGenerateInvoice
+        ? "manual_invoice"
+        : "auto_invoice"
+
   // Handler functions
   const handleCustomerSearchSubmit = useCallback(() => {
     onSearchSubmit()
@@ -132,6 +139,14 @@ export default function OrderFilter({
     [onFilterChange],
   )
 
+  const handleManualInvoiceFilterChange = useCallback(
+    (filter: "all" | "manual_invoice" | "auto_invoice") => {
+      const disableGenerateInvoice = filter === "all" ? undefined : filter === "manual_invoice"
+      onFilterChange({ disableGenerateInvoice } as any)
+    },
+    [onFilterChange],
+  )
+
   const handleCustomerSearchChange = useCallback(
     (value: string) => {
       onFilterChange({ customerSearch: value || undefined })
@@ -175,8 +190,7 @@ export default function OrderFilter({
 
   return (
     <div className="flex flex-col gap-2">
-      {/* Hàng trên: 6 ô dropdown filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-2 items-center">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2 items-center">
         {/* Tìm kiếm theo khách hàng */}
         <div>
           <SearchInput
@@ -306,6 +320,30 @@ export default function OrderFilter({
             buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full !text-xs"
             labelTextClassName="!text-xs"
             dropdownClassName="!min-w-[150px]"
+            optionTextClassName="!text-xs"
+            labelClassName="!py-2 !px-3 !text-xs"
+            usePortal={true}
+          />
+        </div>
+
+        {/* Manual Invoice Filter Dropdown */}
+        <div>
+          <DefaultSelectDropdown
+            options={[
+              { value: "all", label: "Tất cả" },
+              { value: "manual_invoice", label: "Cần xuất hóa đơn" },
+              { value: "auto_invoice", label: "Tự động tạo hóa đơn" },
+            ]}
+            value={manualInvoiceFilter}
+            label="Loại xuất hóa đơn"
+            getLabel={(opt) => opt.label}
+            getValue={(opt) => opt.value}
+            onChange={(opt) =>
+              handleManualInvoiceFilterChange(opt?.value as "all" | "manual_invoice" | "auto_invoice")
+            }
+            buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full !text-xs"
+            labelTextClassName="!text-xs"
+            dropdownClassName="!min-w-[180px]"
             optionTextClassName="!text-xs"
             labelClassName="!py-2 !px-3 !text-xs"
             usePortal={true}

@@ -24,6 +24,7 @@ export class OrderRepository implements IOrderRepository {
     shippingProvider?: string; // Filter theo đơn vị vận chuyển
     isPrinted?: boolean; // true: đã in vận đơn, false: chưa in vận đơn, undefined: tất cả
     hasVatInvoice?: boolean; // true: đã xuất hóa đơn, false: chưa xuất hóa đơn, undefined: tất cả
+    disableGenerateInvoice?: boolean; // true: cần xuất hóa đơn thủ công, false: tự động tạo hóa đơn, undefined: tất cả
     fromDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
     toDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
   }): Promise<{
@@ -44,6 +45,7 @@ export class OrderRepository implements IOrderRepository {
       shippingProvider,
       isPrinted,
       hasVatInvoice,
+      disableGenerateInvoice,
       fromDate,
       toDate,
     } = params;
@@ -195,6 +197,17 @@ export class OrderRepository implements IOrderRepository {
       } else {
         // Chưa xuất hóa đơn: order không có vatInvoicedAt hoặc null
         query.andWhere("order.vatInvoicedAt IS NULL");
+      }
+    }
+
+    // Filter theo disableGenerateInvoice: check order có disableGenerateInvoice hay không
+    if (disableGenerateInvoice !== undefined) {
+      if (disableGenerateInvoice) {
+        // Cần xuất hóa đơn thủ công: disableGenerateInvoice = true
+        query.andWhere("order.disableGenerateInvoice = :disableGenerateInvoice", { disableGenerateInvoice: true });
+      } else {
+        // Tự động tạo hóa đơn: disableGenerateInvoice = false hoặc null
+        query.andWhere("(order.disableGenerateInvoice = :disableGenerateInvoice OR order.disableGenerateInvoice IS NULL)", { disableGenerateInvoice: false });
       }
     }
 

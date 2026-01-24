@@ -34,6 +34,12 @@ const OrderItemsSection = memo(({ items }: OrderItemsSectionProps) => {
                 Số lượng
               </th>
               <th className="text-right py-2 px-3 font-semibold text-slate-700 text-xs whitespace-nowrap">
+                Đơn giá
+              </th>
+              <th className="text-right py-2 px-3 font-semibold text-slate-700 text-xs whitespace-nowrap">
+                Chiết khấu
+              </th>
+              <th className="text-right py-2 px-3 font-semibold text-slate-700 text-xs whitespace-nowrap">
                 Tổng tiền
               </th>
             </tr>
@@ -47,7 +53,11 @@ const OrderItemsSection = memo(({ items }: OrderItemsSectionProps) => {
                     {item.isGift ? "(Hàng tặng)" : ""}
                   </div>
                 </td>
-                <td className="py-2 px-3 text-right text-xs text-slate-700">{item.quantity}</td>
+                <td className="py-2 px-3 text-right text-xs text-slate-700">
+                  {item.quantity}
+                  </td>
+                <td className="py-2 px-3 text-right text-xs text-slate-700">{formatViCurrency(item.price || 0)}</td>
+                <td className="py-2 px-3 text-right text-xs text-slate-700">{formatViCurrency(item.discount || 0)}</td>
                 <td className="py-2 px-3 text-right text-xs font-medium text-slate-900">
                   {formatViCurrency(item.total || item.price * item.quantity)}
                 </td>

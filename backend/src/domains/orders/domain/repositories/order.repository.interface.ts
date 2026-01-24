@@ -13,6 +13,7 @@ export interface IOrderRepository {
     shippingProvider?: string; // Filter theo đơn vị vận chuyển
     isPrinted?: boolean; // true: đã in vận đơn, false: chưa in vận đơn, undefined: tất cả
     hasVatInvoice?: boolean; // true: đã xuất hóa đơn, false: chưa xuất hóa đơn, undefined: tất cả
+    disableGenerateInvoice?: boolean; // true: cần xuất hóa đơn thủ công, false: tự động tạo hóa đơn, undefined: tất cả
     fromDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
     toDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
   }): Promise<{
