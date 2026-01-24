@@ -1,15 +1,15 @@
 "use client"
 
-import { memo, useMemo, useRef } from "react"
+import { memo, useMemo, useRef, useState } from "react"
 import { useFormContext } from "react-hook-form"
-import { IntegrationProvider } from "@/lib/shared/enums/integration.enums"
+import { IntegrationProvider, getProviderName } from "@/lib/shared/enums/integration.enums"
 import { ShippingProvider, ShippingProviderNameMap } from "@/lib/shared/enums/order.enums"
 import clsx from "clsx"
 import type { OrderFormSchema } from "../schemas/order-form.schema"
-import { ShippingConfigSelector } from "./ShippingConfigSelector"
 import { GHNConfigSection, GHTKConfigSection, VTPConfigSection } from "./provider-configs"
 import type { IntegrationConfig } from "@/features/integration-config"
 import type { ProviderMappingResult } from "@/features/address"
+import { LuChevronDown, LuChevronUp, LuCircleCheck, LuCircleX } from "react-icons/lu"
 
 interface ShippingConfigSectionProps {
   configs: IntegrationConfig[]
@@ -42,6 +42,7 @@ export const ShippingConfigSection = memo(
     const shippingProvider = watch("shippingProvider")
     const shippingConfigId = watch("shippingConfigId")
     const prevProviderRef = useRef<ShippingProvider | null>(null)
+    const [isExpanded, setIsExpanded] = useState(false)
 
     // Tìm config đã chọn
     const selectedConfig = useMemo(() => {
@@ -50,6 +51,10 @@ export const ShippingConfigSection = memo(
 
     // Check xem có đang chọn INTERNAL không
     const isInternalSelected = shippingProvider === ShippingProvider.INTERNAL
+
+    // Row đầu tiên luôn chỉ hiển thị 2 config đầu tiên
+    // Row thứ hai (khi expanded) hiển thị các config còn lại
+    const hasMoreConfigs = configs.length > 2
 
     const handleConfigChange = (configId: string) => {
       if (!disabled) {
@@ -87,51 +92,144 @@ export const ShippingConfigSection = memo(
       }
     }
 
+    const renderConfigButton = (config: IntegrationConfig) => {
+      const isSelected = !isInternalSelected && shippingConfigId === config.id
+      return (
+        <button
+          key={config.id}
+          type="button"
+          onClick={() => !disabled && handleConfigChange(config.id)}
+          disabled={disabled}
+          className={clsx(
+            "px-4 py-2.5 rounded-df border text-left transition min-w-[140px] w-full bg-white",
+            isSelected ? "border-primary bg-primary/5" : "border-line hover:border-primary/30",
+            disabled && "opacity-50 cursor-not-allowed",
+          )}
+        >
+          <div className="flex flex-col gap-0.5">
+            <span
+              className={clsx(
+                "text-[0.8rem] font-semibold leading-tight",
+                isSelected ? "text-primary" : "text-slate-700",
+              )}
+            >
+              {config.name || `Config ${config.id.slice(0, 8)}`}
+            </span>
+            <span className="text-[0.65rem] mt-1 text-slate-500 uppercase tracking-wide">
+              {getProviderName(config.provider)}
+            </span>
+            {hasAddressSelected && providerMappings && (
+              <div className="flex items-center gap-1 mt-0.5">
+                {isCheckingMappings ? (
+                  <span className="text-[0.6rem] text-slate-400">Đang kiểm tra...</span>
+                ) : (
+                  <>
+                    {providerMappings[config.provider]?.hasMapping ? (
+                      <>
+                        <LuCircleCheck className="w-3 h-3 text-green-800 shrink-0" />
+                        <span className="text-[0.6rem] text-green-800 font-semibold">
+                          Có địa chỉ
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        <LuCircleX className="w-3 h-3 text-red-800 shrink-0" />
+                        <span className="text-[0.6rem] text-red-800 font-semibold">
+                          Không có địa chỉ
+                        </span>
+                      </>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </button>
+      )
+    }
+
     return (
       <div className="border-b border-line p-2.5 bg-slate-50 rounded-tr-md space-y-4">
         <div className="space-y-2">
-          {/* INTERNAL và External providers cùng hàng với grid-4 */}
-          <div className="grid grid-cols-4 gap-2">
-            {/* INTERNAL option - luôn hiển thị đầu tiên */}
-            <button
-              type="button"
-              onClick={handleInternalSelect}
-              disabled={disabled}
-              className={clsx(
-                "px-4 py-2.5 rounded-df border text-left transition bg-white",
-                isInternalSelected
-                  ? "border-primary bg-primary/5"
-                  : "border-line hover:border-primary/30",
-                disabled && "opacity-50 cursor-not-allowed",
+          {/* INTERNAL và External providers */}
+          <div className="space-y-2">
+            {/* Row đầu tiên: INTERNAL + 2 config đầu tiên */}
+            <div className="grid grid-cols-4 gap-2">
+              {/* INTERNAL option - luôn hiển thị đầu tiên */}
+              <button
+                type="button"
+                onClick={handleInternalSelect}
+                disabled={disabled}
+                className={clsx(
+                  "px-4 py-2.5 rounded-df border text-left transition bg-white",
+                  isInternalSelected
+                    ? "border-primary bg-primary/5"
+                    : "border-line hover:border-primary/30",
+                  disabled && "opacity-50 cursor-not-allowed",
+                )}
+              >
+                <div className="flex flex-col gap-0.5">
+                  <span
+                    className={clsx(
+                      "text-[0.8rem] font-semibold leading-tight",
+                      isInternalSelected ? "text-primary" : "text-slate-700",
+                    )}
+                  >
+                    {ShippingProviderNameMap[ShippingProvider.INTERNAL]}
+                  </span>
+                  <span className="text-[0.65rem] mt-1 text-slate-500 uppercase tracking-wide">
+                    Nội bộ
+                  </span>
+                </div>
+              </button>
+
+              {/* External providers - luôn chỉ hiển thị 2 config đầu tiên trong row đầu tiên */}
+              {isLoading ? (
+                <>
+                  <div className="h-10 w-full bg-slate-200 rounded animate-pulse" />
+                  <div className="h-10 w-full bg-slate-200 rounded animate-pulse" />
+                </>
+              ) : configs.length === 0 ? (
+                <div className="col-span-3 text-sm text-slate-500">
+                  Chưa có cấu hình vận chuyển hoạt động. Vui lòng thêm trong mục Tích hợp.
+                </div>
+              ) : (
+                configs.slice(0, 2).map(renderConfigButton)
               )}
-            >
-              <div className="flex flex-col gap-0.5">
-                <span
+            </div>
+
+            {/* Row thứ hai trở đi: các config còn lại (chỉ hiển thị khi expanded) */}
+            {isExpanded && configs.length > 2 && (
+              <div className="grid grid-cols-4 gap-2">
+                {configs.slice(2).map(renderConfigButton)}
+              </div>
+            )}
+
+            {/* Nút mở rộng/thu gọn */}
+            {hasMoreConfigs && (
+              <div className="flex justify-start">
+                <button
+                  type="button"
+                  onClick={() => setIsExpanded(!isExpanded)}
+                  disabled={disabled}
                   className={clsx(
-                    "text-[0.8rem] font-semibold leading-tight",
-                    isInternalSelected ? "text-primary" : "text-slate-700",
+                    "flex items-center gap-1 px-2 py-1 text-xs text-slate-600 hover:text-primary transition",
+                    disabled && "opacity-50 cursor-not-allowed",
                   )}
                 >
-                  {ShippingProviderNameMap[ShippingProvider.INTERNAL]}
-                </span>
-                <span className="text-[0.65rem] mt-1 text-slate-500 uppercase tracking-wide">
-                  Nội bộ
-                </span>
+                  {isExpanded ? (
+                    <>
+                      <span>Thu gọn</span>
+                      <LuChevronUp className="w-3 h-3" />
+                    </>
+                  ) : (
+                    <>
+                      <span>Xem thêm ({configs.length - 2} đơn vị)</span>
+                      <LuChevronDown className="w-3 h-3" />
+                    </>
+                  )}
+                </button>
               </div>
-            </button>
-
-            {/* External providers */}
-            {configs.length > 0 && (
-              <ShippingConfigSelector
-                configs={configs}
-                selectedConfigId={isInternalSelected ? null : shippingConfigId || null}
-                onSelectConfig={handleConfigChange}
-                isLoading={isLoading}
-                providerMappings={providerMappings}
-                isCheckingMappings={isCheckingMappings}
-                hasAddressSelected={hasAddressSelected}
-                disabled={disabled}
-              />
             )}
           </div>
         </div>
