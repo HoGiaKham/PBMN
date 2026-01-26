@@ -92,7 +92,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
               </p>
             </div>
           </div>
-          <div className="flex items-center" onClick={(e) => e.stopPropagation()}>
+          {/* <div className="flex items-center" onClick={(e) => e.stopPropagation()}>
             <button
               type="button"
               onClick={handleLogout}
@@ -105,7 +105,7 @@ const FacebookAccountItem = memo(({ account, onView }: FacebookAccountItemProps)
                 {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
               </span>
             </button>
-          </div>
+          </div> */}
         </div>
 
         {account.providerAccountEmail && (
