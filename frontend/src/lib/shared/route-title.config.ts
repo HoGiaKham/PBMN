@@ -59,7 +59,13 @@ export const ROUTE_TITLE_MAP: Record<string, string> = {
 
   // Order Management
   "/orders": "Quản lý đơn hàng",
+  "/return-orders": "Quản lý đơn hoàn",
   "/customers": "Quản lý khách hàng",
+
+  // Phiếu nhập kho
+  "/stock-entries": "Phiếu nhập kho",
+  "/stock-current": "Tồn kho hiện tại",
+  "/stock-history": "Lịch sử biến động kho",
 
   // Multi-channel Communication
   "/channels": "Quản lý kênh chat",

@@ -6,7 +6,7 @@ import DataTable, { type DataColumn } from "@/components/common/data-table/DataT
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import {
   getAllCustomers,
   deleteCustomer,
@@ -181,7 +181,6 @@ function SourceTabs({ selectedSource, onSourceChange }: StatusTabsProps) {
 }
 
 export default function CustomersPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selected, setSelected] = useState<Customer | undefined>(undefined)
 
@@ -258,26 +257,21 @@ export default function CustomersPage() {
     setPage(1) // Reset to first page when changing filter
   }
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý khách hàng",
-      subTitle: "Quản lý danh mục khách hàng",
-      icon: <Users size={20} className="text-primary" />,
-      actions: [
+  return (
+    <section>
+      <PageHeader
+      title = "Quản lý khách hàng"
+      subTitle = "Quản lý danh mục khách hàng"
+      icon = {<Users size={20} className="text-primary" />}
+      actions = {[
         {
           icon: <RotateCcw size={16} />,
           variant: "outline",
           type: "reset",
-          onClick: () => {
-            refetch()
-          },
+          onClick: () => { refetch()},
         },
-      ],
-    })
-  }, [setHeaderSectionPage, refetch])
-
-  return (
-    <section>
+      ]}
+      />
       {/* Tabs for source filtering */}
       <SourceTabs selectedSource={selectedSource} onSourceChange={handleSourceChange} />
 

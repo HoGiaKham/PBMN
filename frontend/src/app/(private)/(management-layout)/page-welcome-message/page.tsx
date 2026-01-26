@@ -4,7 +4,7 @@ import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable from "@/components/common/data-table/DataTable"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import Modal from "@/components/common/modal/Modal"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { deletePageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/services/facebook-page-welcome-message.service"
 import type { PageWelcomeMessage } from "@/features/marketing/facebook-page-welcome-message/types"
@@ -22,7 +22,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react"
 import { FacebookPageWelcomeMessagesModal } from "./components/PageWelcomeMessageModal"
 
 export default function PageWelcomeMessagePage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const { setMessage } = useMessageToastStore()
   const [selected, setSelected] = useState<PageWelcomeMessage | undefined>(undefined)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -33,31 +32,6 @@ export default function PageWelcomeMessagePage() {
   useEffect(() => {
     if (data?.data) setMessages(data.data)
   }, [data])
-
-  // Header section config
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Cài đặt tin nhắn mẫu",
-      subTitle: "Theo dõi và quản lý các trang Facebook của bạn",
-      icon: <ClipboardList className="text-primary" />,
-      actions: [
-        {
-          icon: <RotateCcw size={16} />,
-          variant: "outline",
-          type: "reset",
-          onClick: () => {
-            refetch()
-          },
-        },
-        {
-          label: "Tạo tin nhắn mẫu",
-          onClick: () => handleCreate(),
-          icon: <CircleFadingPlus size={19} />,
-        },
-      ],
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setHeaderSectionPage, refetch])
 
   const handleCreate = useCallback(() => {
     setSelected(undefined)
@@ -124,6 +98,26 @@ export default function PageWelcomeMessagePage() {
 
   return (
     <section>
+      <PageHeader
+      title= "Cài đặt tin nhắn mẫu"
+      subTitle= "Theo dõi và quản lý các trang Facebook của bạn"
+      icon = {<ClipboardList className="text-primary" />}
+      actions = {[
+        {
+          icon: <RotateCcw size={16} />,
+          variant: "outline",
+          type: "reset",
+          onClick: () => {
+            refetch()
+          },
+        },
+        {
+          label: "Tạo tin nhắn mẫu",
+          onClick: () => handleCreate(),
+          icon: <CircleFadingPlus size={19} />,
+        },
+      ]}
+    />
       <div className="p-content">
         <PageWelcomeMessageTable
           data={messages}
