@@ -167,7 +167,7 @@ export default function ModalTaskMarketing({
     setSubmitting(true)
     try {
       const payload: any = {
-        phone: phone.trim(),
+        phone: phone.replace(/\s+/g, ''),
         customerName: customerName.trim() || undefined,
         assignedByUserId: currentUserId,
         sourceType: selectedSourceType,
