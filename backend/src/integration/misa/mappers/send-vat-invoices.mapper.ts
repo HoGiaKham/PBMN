@@ -73,9 +73,9 @@ export class SendVatInvoicesToMisaMapper {
 				// Tính tỷ lệ chiết khấu (%)
 				const discountRate = SendVatInvoicesToMisaMapper.roundDiscountRate(discount / totalBeforeDiscount * 100);
 				// Thành tiền
-				const amount = amountOC - discountAmountOC;
+				// const amount = amountOC - discountAmountOC;
 				// Tính tiền VAT
-				const vatAmountOC = amount * vatRate;
+				const vatAmountOC = (amountOC - discountAmountOC) * vatRate;
 
 				return {
 					RefDetailID: item.id,
@@ -87,8 +87,8 @@ export class SendVatInvoicesToMisaMapper {
 					Quantity: item.quantity,
 					UnitPrice: unitPriceOC || 0,
 
-					AmountOC: amount || 0, // Thành tiền trước thuế
-					Amount: amount || 0, // ExchangeRate = 1
+					AmountOC: amountOC || 0, // Thành tiền trước thuế
+					Amount: amountOC || 0, // ExchangeRate = 1
 
 					DiscountRate: discountRate,
 					DiscountAmountOC: discountAmountOC,
@@ -109,7 +109,7 @@ export class SendVatInvoicesToMisaMapper {
 			const totalSaleAmountOC = details.reduce((s, d) => s + d.AmountOC, 0);
 			const totalVATAmountOC = details.reduce((s, d) => s + d.VATAmountOC, 0);
 			const totalDiscountAmountOC = details.reduce((s, d) => s + d.DiscountAmountOC, 0);
-			const totalAmountOC = totalSaleAmountOC + totalVATAmountOC;
+			const totalAmountOC = totalSaleAmountOC - totalDiscountAmountOC + totalVATAmountOC;
 
 			return {
 				/* ================== KEY ================== */
@@ -148,6 +148,7 @@ export class SendVatInvoicesToMisaMapper {
 				ModifiedDate: now,
 				EditVersion: 0,
 				OrgInvoiceType: 1,
+				// Tổng tiền hàng
 				TotalSaleAmountOC: totalSaleAmountOC,
 				TotalSaleAmount: totalSaleAmountOC,
 				TotalVATAmountOC: totalVATAmountOC,

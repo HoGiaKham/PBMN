@@ -171,7 +171,7 @@ export class CreateManualVatInvoiceUseCase {
     const flows = await this.flowRepository.find({
       where: {
         sourceConfigId: In(Array.from(ordersBySourceConfig.keys())),
-        isActive: true,
+        isActive: user ? undefined : true,
       },
       relations: ["sourceConfig", "targetConfig"],
     });
