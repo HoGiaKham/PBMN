@@ -44,6 +44,8 @@ export class SendVatInvoicesToMisaMapper {
 						UnitName: item.unit,
 						Quantity: item.quantity,
 						UnitPrice: 0,
+						IsPromotion: true,
+						IsTemp: false,
 
 						AmountOC: 0, // Thành tiền trước thuế
 						Amount: 0, // ExchangeRate = 1
@@ -80,12 +82,14 @@ export class SendVatInvoicesToMisaMapper {
 				return {
 					RefDetailID: item.id,
 					RefID: invoice.orderId,
-					InventoryItemType: item.type,
+					InventoryItemType: InventoryItemType.Product,
 					InventoryItemCode: item.code,
 					Description: item.name,
 					UnitName: item.unit,
 					Quantity: item.quantity,
 					UnitPrice: unitPriceOC || 0,
+					IsPromotion: false,
+					IsTemp: false,
 
 					AmountOC: amountOC || 0, // Thành tiền trước thuế
 					Amount: amountOC || 0, // ExchangeRate = 1
