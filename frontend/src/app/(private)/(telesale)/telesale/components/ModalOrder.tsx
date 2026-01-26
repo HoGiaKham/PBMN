@@ -18,6 +18,7 @@ interface ModalOrderProps {
 
 const ModalOrder = memo(({ task, isOpen, onClose, readOnly = false }: ModalOrderProps) => {
   const [order, setOrder] = useState<Order | null>(null)
+  const [title, setTitle] = useState<string>("")
 
   // Function to load order data
   const loadOrder = useCallback(async () => {
@@ -67,23 +68,28 @@ const ModalOrder = memo(({ task, isOpen, onClose, readOnly = false }: ModalOrder
   }, [getUsersByFlowId, task?.flowId, task?.groupUserId])
 
 
-  // Get trackingNumber from full order data (not from simplified task.order)
-  // Show trackingNumber variable like {shipment?.trackingNumber || "-"}
+  // Get trackingNumber from loaded order data
   const shipment = order?.currentShipment || order?.lastShipment
 
-  const title = useMemo(() => {
-    const orderNumber = task?.order?.orderNumber
+  // Update title when task or order changes
+  useEffect(() => {
+    if (!task) {
+      setTitle("Tạo đơn hàng")
+      return
+    }
+
+    const orderNumber = task.order?.orderNumber
     const orderCode = orderNumber ? `#${orderNumber}` : undefined
-    const sourceCode = task?.flow?.sourceCode
+    const sourceCode = task.flow?.sourceCode
     const orderInternal = sourceCode && orderCode ? `${sourceCode}${orderCode}` : orderCode || sourceCode || undefined
     const trackingNumber = shipment?.trackingNumber
 
-    return task
-      ? task.orderId
-        ? `Chỉnh sửa đơn hàng - ${task.customerName || task.phone || "Khách hàng"} ${orderInternal ? `- ${orderInternal}` : ''} ${trackingNumber ? `- ${trackingNumber}` : ''}`
-        : `Tạo đơn hàng - ${task.customerName || task.phone || "Khách hàng"}`
-      : "Tạo đơn hàng"
-  }, [task])
+    const newTitle = task.orderId
+      ? `Chỉnh sửa đơn hàng - ${task.customerName || task.phone || "Khách hàng"} ${orderInternal ? `- ${orderInternal}` : ''} ${trackingNumber ? `- ${trackingNumber}` : ''}`
+      : `Tạo đơn hàng - ${task.customerName || task.phone || "Khách hàng"}`
+
+    setTitle(newTitle)
+  }, [task, order, shipment])
 
   // Xác định readOnly dựa trên task.isEditable
   // const isReadOnly = task ? task.isEditable === false : false
