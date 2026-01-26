@@ -12,4 +12,10 @@ export interface FacebookPageWithStatus extends FacebookPage {
   lastSyncedAt?: Date | null;
   isConnected?: boolean;
   initialConnected?: boolean;
+  dataset?: {
+    data?: {
+      id: string;
+      name: string;
+    }[];
+  };
 }

@@ -14,6 +14,8 @@ export interface IOrderRepository {
     isPrinted?: boolean; // true: đã in vận đơn, false: chưa in vận đơn, undefined: tất cả
     hasVatInvoice?: boolean; // true: đã xuất hóa đơn, false: chưa xuất hóa đơn, undefined: tất cả
     disableGenerateInvoice?: boolean; // true: cần xuất hóa đơn thủ công, false: tự động tạo hóa đơn, undefined: tất cả
+    productId?: string; // Filter theo sản phẩm (kiểm tra sản phẩm có trong order items)
+    hasTaxCode?: boolean; // true: có mã số thuế, false: không có mã số thuế, undefined: tất cả
     fromDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
     toDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
   }): Promise<{

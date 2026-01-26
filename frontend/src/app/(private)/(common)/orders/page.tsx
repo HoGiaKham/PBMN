@@ -104,6 +104,7 @@ export default function OrdersPage() {
     shippingProvider: undefined,
     isPrinted: undefined,
     hasVatInvoice: undefined,
+    hasTaxCode: undefined,
   })
 
   // Use filter storage hook
@@ -140,6 +141,11 @@ export default function OrdersPage() {
 
   const invoiceFilter: "all" | "has_invoice" | "no_invoice" =
     filters.hasVatInvoice === undefined ? "all" : filters.hasVatInvoice ? "has_invoice" : "no_invoice"
+
+  const taxCodeFilter: "all" | "has_tax_code" | "no_tax_code" =
+    filters.hasTaxCode === undefined ? "all" : filters.hasTaxCode ? "has_tax_code" : "no_tax_code"
+
+  const productId = filters.productId ?? null
 
   // Selected orders for bulk print
   const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set())
@@ -246,6 +252,18 @@ export default function OrdersPage() {
     const hasVatInvoice = filter === "all" ? undefined : filter === "has_invoice"
     updateFilters({ hasVatInvoice })
   }
+
+  const handleTaxCodeFilterChange = (filter: "all" | "has_tax_code" | "no_tax_code") => {
+    const hasTaxCode = filter === "all" ? undefined : filter === "has_tax_code"
+    updateFilters({ hasTaxCode })
+  }
+
+  const handleProductChange = useCallback(
+    (productId: string | null) => {
+      updateFilters({ productId: productId ?? undefined })
+    },
+    [updateFilters],
+  )
 
   const handleTimeRangeChange = useCallback(
     (preset: TimePreset, from: Date | null, to: Date | null) => {
@@ -464,8 +482,12 @@ export default function OrdersPage() {
             onPrintedFilterChange={handlePrintedFilterChange}
             invoiceFilter={invoiceFilter}
             onInvoiceFilterChange={handleInvoiceFilterChange}
+            taxCodeFilter={taxCodeFilter}
+            onTaxCodeFilterChange={handleTaxCodeFilterChange}
             providerFilter={providerFilter}
             onProviderFilterChange={handleProviderFilterChange}
+            productId={productId}
+            onProductChange={handleProductChange}
             onCustomerSearchChange={handleCustomerSearchChange}
             onOrderSearchChange={handleOrderSearchChange}
             onShipmentSearchChange={handleShipmentSearchChange}
@@ -854,6 +876,17 @@ const OrderTable = React.memo(function OrderTable({
             return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
           return <div className="text-[0.72rem]">{row.customer.name}</div>
+        },
+      },
+      {
+        key: "customerTaxCode",
+        label: "Mã số thuế",
+        className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
+        render: (_: any, row: Order) => {
+          if (!row.customerTaxCode) {
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
+          }
+          return <div className="text-[0.72rem]">{row.customerTaxCode}</div>
         },
       },
       {

@@ -179,7 +179,7 @@ const FacebookChannelItem = memo<Props>(
     const tasks: string[] | undefined = (item as any)?.tasks
 
     return (
-      <tr className="group hover:bg-slate-100 even:bg-slate-100">
+      <tr className="group hover:bg-slate-200 even:bg-slate-50">
         {/* Toggle */}
         <td className="px-3 py-2 text-center border-r border-b border-line">
           <div className="flex flex-col items-center gap-1">
@@ -240,11 +240,11 @@ const FacebookChannelItem = memo<Props>(
               className="min-w-[36px] min-h-[36px] max-w-[36px] max-h-[36px] rounded"
             />
             <div className="flex flex-col">
-              <div className="font-medium line-clamp-1 tracking-tight text-[0.825rem]">
+              <div className="font-medium line-clamp-1 tracking-tight text-[0.775rem]">
                 {item.name}
               </div>
               <div className="flex items-center gap-7 mt-0.5">
-                <span className="text-[0.7rem] text-slate-500 font-medium tracking-tight">
+                <span className="text-[0.75rem] text-slate-500 font-medium tracking-tight">
                   ID: {item.id}
                 </span>
               </div>
@@ -277,7 +277,7 @@ const FacebookChannelItem = memo<Props>(
             </div>
           ) : (
             <div className="flex justify-center">
-              <span className="text-xs text-gray-400">-</span>
+              <span className="text-[0.75rem] text-slate-400">-</span>
             </div>
           )}
         </td>
@@ -297,7 +297,7 @@ const FacebookChannelItem = memo<Props>(
             </div>
           ) : (
             <div className="flex justify-center">
-              <span className="text-xs text-gray-400">-</span>
+              <span className="text-[0.75rem] text-slate-400">-</span>
             </div>
           )}
         </td>
@@ -309,12 +309,31 @@ const FacebookChannelItem = memo<Props>(
               <p className="font-medium text-[0.775rem] tracking-tight line-clamp-1">
                 {item.business.name}
               </p>
-              <p className="mt-1 font-medium text-[0.7rem] tracking-tight text-slate-600">
+              <p className="mt-1 font-medium text-[0.75rem] tracking-tight text-slate-500">
                 ID: {item.business.id}
               </p>
             </div>
           ) : (
-            <span className="text-sm">-</span>
+            <span className="text-[0.75rem] text-slate-400">-</span>
+          )}
+        </td>
+
+        {/* Dataset */}
+        <td className="px-3 py-2 border-r border-b border-line align-middle min-w-[220px] max-w-[220px] w-[220px]">
+          {item.dataset?.data && item.dataset.data.length > 0 ? (
+            <>
+              {item.dataset.data.map((d) => (
+                <div
+                  key={d.id}
+                  className="text-[0.775rem] font-medium flex flex-col gap-0.5 w-full overflow-hidden"
+                >
+                  <p className="text-[0.75rem] text-slate-700 truncate line-clamp-1" title={d.name}>{d.name}</p>
+                  <p className="text-[0.75rem] text-slate-500 truncate line-clamp-1" title={d.id}>ID: {d.id}</p>
+                </div>
+              ))}
+            </>
+          ) : (
+            <span className="text-[0.75rem] text-slate-400">-</span>
           )}
         </td>
 
@@ -345,6 +364,9 @@ const FacebookChannelItem = memo<Props>(
     if (prev.pendingChange !== next.pendingChange) return false
     if (prev.adOwnerSelected !== next.adOwnerSelected) return false
     if (prev.adOwnerHasChanges !== next.adOwnerHasChanges) return false
+    const prevIds = prev.item.dataset?.data?.map((d) => d.id).join(",") ?? ""
+    const nextIds = next.item.dataset?.data?.map((d) => d.id).join(",") ?? ""
+    if (prevIds !== nextIds) return false
     return true
   },
 )

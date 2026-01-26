@@ -14,4 +14,7 @@ export interface FacebookPageWithStatus extends FacebookPage {
   isConnected?: boolean
   initialConnected?: boolean
   roles?: AccountChannelRole[]
+  dataset?: {
+    data?: { id: string; name: string }[]
+  }
 }

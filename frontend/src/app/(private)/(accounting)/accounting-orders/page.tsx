@@ -88,6 +88,7 @@ export default function AccountingOrdersPage() {
     shippingProvider: undefined,
     isPrinted: undefined,
     hasVatInvoice: undefined,
+    hasTaxCode: undefined,
   })
 
   // Use filter storage hook
@@ -640,6 +641,17 @@ const OrderTable = React.memo(function OrderTable({
             return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
           return <div className="text-[0.72rem]">{row.customer.name}</div>
+        },
+      },
+      {
+        key: "customerTaxCode",
+        label: "Mã số thuế",
+        className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
+        render: (_: any, row: Order) => {
+          if (!row.customerTaxCode) {
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
+          }
+          return <div className="text-[0.72rem]">{row.customerTaxCode}</div>
         },
       },
       {

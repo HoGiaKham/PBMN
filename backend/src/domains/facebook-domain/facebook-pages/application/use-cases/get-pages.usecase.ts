@@ -1,12 +1,12 @@
 import { HttpService } from "@nestjs/axios";
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
 import { buildCacheKey } from "src/common/helper/build-cache-key.helper";
 import { handleFacebookApiError } from "src/common/helper/handle-facebook-api-error";
-import { AccountChannelRole } from "src/domains/channels/application/shared/types/enums/account-channel-role.enum";
 import { ChannelProviderEnum } from "src/domains/channels/application/shared/types/channel-provider.type";
-import { ChannelSyncStatusEnum } from "src/domains/channels/application/shared/types/enums/channel-sync-status.enum";
 import { ChannelWebhookStatusEnum } from "src/domains/channels/application/shared/types/channel-webhook-status.enum";
+import { AccountChannelRole } from "src/domains/channels/application/shared/types/enums/account-channel-role.enum";
+import { ChannelSyncStatusEnum } from "src/domains/channels/application/shared/types/enums/channel-sync-status.enum";
 import { AccountChannel } from "src/domains/channels/domain/entities/account-channel.entity";
 import { Channel } from "src/domains/channels/domain/entities/channel.entity";
 import { CacheService } from "src/infrastructure/cache/cache.service";
@@ -51,7 +51,7 @@ export class GetPagesUseCase {
 
       // 🔹 Cache Layer 1: Facebook API Response (TTL dài - 15 phút)
       // Data từ Facebook ít thay đổi (pages list, metadata)
-      const fbCacheKey = buildCacheKey(`${FACEBOOK_PAGES_QUERY}:fb-api`, {
+      const fbCacheKey = buildCacheKey(`${FACEBOOK_PAGES_QUERY}:fb-api1`, {
         accessToken: dto.accessToken,
         after: dto.after,
       });

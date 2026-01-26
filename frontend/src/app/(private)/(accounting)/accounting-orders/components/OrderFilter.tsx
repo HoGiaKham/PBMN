@@ -13,6 +13,8 @@ import {
 } from "@/lib/shared/enums"
 import type { TimePreset } from "@/components/common/TimeFilter.types"
 import type { OrderStatisticsItem, GetAllOrdersParams } from "@/features/orders"
+import { useProductsQuery } from "@/features/products"
+import type { Product } from "@/features/products"
 import { useQuery } from "@tanstack/react-query"
 import { TELESALES_FLOW_ASSIGNMENT_KEY } from "@/lib/constants/query-key"
 import { getTelesalesFlowAssignments } from "@/features/telesales/services"
@@ -43,6 +45,8 @@ export default function OrderFilter({
     ...queryClientParams,
     staleTime: 5000,
   })
+
+  const { data: productsData } = useProductsQuery({ page: 1, limit: 1000, isActive: true })
 
   // Extract UI-specific values from filters
   const selectedStatus = filters.status ?? null
@@ -76,6 +80,11 @@ export default function OrderFilter({
       : (filters as any).disableGenerateInvoice
         ? "manual_invoice"
         : "auto_invoice"
+
+  const taxCodeFilter: "all" | "has_tax_code" | "no_tax_code" =
+    filters.hasTaxCode === undefined ? "all" : filters.hasTaxCode ? "has_tax_code" : "no_tax_code"
+
+  const selectedProductId = filters.productId ?? null
 
   // Handler functions
   const handleCustomerSearchSubmit = useCallback(() => {
@@ -147,6 +156,21 @@ export default function OrderFilter({
     [onFilterChange],
   )
 
+  const handleTaxCodeFilterChange = useCallback(
+    (filter: "all" | "has_tax_code" | "no_tax_code") => {
+      const hasTaxCode = filter === "all" ? undefined : filter === "has_tax_code"
+      onFilterChange({ hasTaxCode })
+    },
+    [onFilterChange],
+  )
+
+  const handleProductChange = useCallback(
+    (productId: string | null) => {
+      onFilterChange({ productId: productId ?? undefined } as any)
+    },
+    [onFilterChange],
+  )
+
   const handleCustomerSearchChange = useCallback(
     (value: string) => {
       onFilterChange({ customerSearch: value || undefined })
@@ -188,9 +212,21 @@ export default function OrderFilter({
     ]
   }, [statistics, total])
 
+  // Product dropdown options
+  const productOptions = useMemo(() => {
+    const products = productsData?.data || []
+    return [
+      { value: null, label: "Tất cả sản phẩm" },
+      ...products.map((product: Product) => ({
+        value: product.id,
+        label: `${product.name}${product.code ? ` (${product.code})` : ""}`,
+      })),
+    ]
+  }, [productsData?.data])
+
   return (
     <div className="flex flex-col gap-2">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-2 items-center">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-2 items-center">
         {/* Tìm kiếm theo khách hàng */}
         <div>
           <SearchInput
@@ -350,6 +386,30 @@ export default function OrderFilter({
           />
         </div>
 
+        {/* Tax Code Filter Dropdown */}
+        <div>
+          <DefaultSelectDropdown
+            options={[
+              { value: "all", label: "Tất cả" },
+              { value: "has_tax_code", label: "Có mã số thuế" },
+              { value: "no_tax_code", label: "Không có mã số thuế" },
+            ]}
+            value={taxCodeFilter}
+            label="Mã số thuế"
+            getLabel={(opt) => opt.label}
+            getValue={(opt) => opt.value}
+            onChange={(opt) =>
+              handleTaxCodeFilterChange(opt?.value as "all" | "has_tax_code" | "no_tax_code")
+            }
+            buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full !text-xs"
+            labelTextClassName="!text-xs"
+            dropdownClassName="!min-w-[150px]"
+            optionTextClassName="!text-xs"
+            labelClassName="!py-2 !px-3 !text-xs"
+            usePortal={true}
+          />
+        </div>
+
         {/* Provider Filter Dropdown */}
         <div>
           <DefaultSelectDropdown
@@ -380,6 +440,25 @@ export default function OrderFilter({
             labelClassName="!py-2 !px-3 !text-xs"
             usePortal={true}
             placeholder="Đơn vị vận chuyển"
+          />
+        </div>
+
+        {/* Product Filter Dropdown */}
+        <div>
+          <DefaultSelectDropdown
+            options={productOptions}
+            value={selectedProductId}
+            label="Sản phẩm"
+            getLabel={(opt) => opt.label}
+            getValue={(opt) => opt.value}
+            onChange={(opt) => handleProductChange(opt?.value)}
+            buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto w-full !text-xs"
+            labelTextClassName="!text-xs"
+            dropdownClassName="!min-w-[200px]"
+            optionTextClassName="!text-xs"
+            labelClassName="!py-2 !px-3 !text-xs"
+            usePortal={true}
+            placeholder="Chọn sản phẩm"
           />
         </div>
       </div>

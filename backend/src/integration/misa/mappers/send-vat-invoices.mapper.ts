@@ -1,8 +1,21 @@
 import { SendVatInvoicesPayload } from "src/application/accouting/ports/payloads";
-import { MisaInvoice, MisaInvoiceDetail } from "../dtos/send-vat-invoice.dto";
+import { InventoryItemType, MisaInvoice, MisaInvoiceDetail } from "../dtos/send-vat-invoice.dto";
 
 
 export class SendVatInvoicesToMisaMapper {
+	static roundDiscountRate(value: number) {
+		if (!value || !isFinite(value)) return 0;
+
+		// Làm tròn 4 chữ số thập phân
+		let rounded = Math.round(value * 10000) / 10000;
+
+		// Giới hạn tối đa 2 chữ số phần nguyên (99.9999)
+		if (rounded > 99.9999) rounded = 99.9999;
+
+		return rounded;
+	};
+
+
 	/**
 	 * Map payload chuẩn hóa → payload MISA
 	 * Dùng khi gửi nhiều hóa đơn cùng lúc
@@ -25,10 +38,10 @@ export class SendVatInvoicesToMisaMapper {
 					return {
 						RefDetailID: item.id,
 						RefID: invoice.orderId,
-						InventoryItemType: item.type,
+						InventoryItemType: InventoryItemType.Promotion,
 						InventoryItemCode: item.code,
 						Description: item.name,
-						UnitName: item.unit, // hoặc lấy từ product nếu có
+						UnitName: item.unit,
 						Quantity: item.quantity,
 						UnitPrice: 0,
 
@@ -58,7 +71,7 @@ export class SendVatInvoicesToMisaMapper {
 				// Tính tiền chiết khấu
 				const discountAmountOC = discount / (1 + vatRate);
 				// Tính tỷ lệ chiết khấu (%)
-				const discountRate = discount / totalBeforeDiscount * 100;
+				const discountRate = SendVatInvoicesToMisaMapper.roundDiscountRate(discount / totalBeforeDiscount * 100);
 				// Thành tiền
 				const amount = amountOC - discountAmountOC;
 				// Tính tiền VAT
@@ -96,7 +109,7 @@ export class SendVatInvoicesToMisaMapper {
 			const totalSaleAmountOC = details.reduce((s, d) => s + d.AmountOC, 0);
 			const totalVATAmountOC = details.reduce((s, d) => s + d.VATAmountOC, 0);
 			const totalDiscountAmountOC = details.reduce((s, d) => s + d.DiscountAmountOC, 0);
-			const totalAmountOC = totalSaleAmountOC + totalVATAmountOC ;
+			const totalAmountOC = totalSaleAmountOC + totalVATAmountOC;
 
 			return {
 				/* ================== KEY ================== */
@@ -150,14 +163,14 @@ export class SendVatInvoicesToMisaMapper {
 				IsTaxReduction43: false,
 				InvoiceDetails: details,
 				TransportContractCode: invoice.trackingNumber,
-				ContractCode: invoice.trackingNumber,
-				BuyerDeliveryOrderNumber: invoice.trackingNumber,
+				// ContractCode: invoice.trackingNumber,
+				// BuyerDeliveryOrderNumber: invoice.trackingNumber,
 
 				// Dữ liệu tùy chỉnh
 				CustomData: JSON.stringify({
 					TrackingNumber: invoice.trackingNumber,
-					TransportContractCode: invoice.trackingNumber,
-					ContractCode: invoice.trackingNumber,
+					// TransportContractCode: invoice.trackingNumber,
+					// ContractCode: invoice.trackingNumber,
 				}),
 			}
 		});

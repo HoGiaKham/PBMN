@@ -18,7 +18,7 @@ export class SendVatInvoicesUseCase {
 
       const config = input.config;
       // console.log(config.accessToken)
-      console.log(config.taxCode)
+      // console.log(config.taxCode)
 
       const response = await this.client.post({
         url: MISA_API_ENDPOINTS.SEND_VAT_INVOICES,
@@ -28,8 +28,6 @@ export class SendVatInvoicesUseCase {
           Authorization: `Bearer ${config.accessToken}`,
         },
       });
-
-      console.log(response)
 
       if (response) {
         let rawData: any;

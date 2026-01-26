@@ -1,0 +1,1 @@
+export { useProductsQuery } from "./useProductsQuery"

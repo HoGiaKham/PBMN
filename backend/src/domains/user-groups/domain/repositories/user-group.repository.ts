@@ -14,7 +14,7 @@ export class UserGroupRepository implements IUserGroupRepository {
     private readonly repository: Repository<UserGroupEntity>,
     @Inject(UserGroupMemberRepositoryToken)
     private readonly memberRepository: IUserGroupMemberRepository,
-  ) {}
+  ) { }
 
   async findAll(params: {
     type?: string;
@@ -84,7 +84,7 @@ export class UserGroupRepository implements IUserGroupRepository {
       ])
       .skip(skip)
       .take(limit)
-      .orderBy("group.createdAt", "DESC");
+      .orderBy("group.createdAt", "DESC"); 
 
     const [data, total] = await queryBuilder.getManyAndCount();
 

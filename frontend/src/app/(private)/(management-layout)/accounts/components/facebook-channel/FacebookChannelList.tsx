@@ -702,23 +702,23 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
               <tr>
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line text-center max-w-[80px] min-w-[80px]"
+                  className="px-3 py-2 border-r border-b border-line text-center max-w-[80px] min-w-[80px]"
                 />
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line min-w-[160px] max-w-[160px] w-[160px]"
+                  className="px-3 py-2 border-r border-b border-line min-w-[160px] max-w-[160px] w-[160px]"
                 >
                   Hành động
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line min-w-[480px] max-w-[480px] w-[480px]"
+                  className="px-3 py-2 border-r border-b border-line min-w-[480px] max-w-[480px] w-[480px]"
                 >
                   Trang
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line text-center max-w-[120px] min-w-[120px]"
+                  className="px-3 py-2 border-r border-b border-line text-center max-w-[120px] min-w-[120px]"
                 >
                   <div className="flex flex-col items-center gap-2">
                     <span>Quảng cáo</span>
@@ -732,22 +732,28 @@ export default function FacebookChannelList({ account }: FacebookChannelListProp
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line min-w-[120px] text-center"
+                  className="px-3 py-2 border-r border-b border-line min-w-[120px] text-center"
                 >
                   Webhook
                 </th>
                 <th
                   rowSpan={2}
-                  className="px-4 py-2.5 border-r border-b border-line min-w-[120px] text-center"
+                  className="px-3 py-2 border-r border-b border-line min-w-[120px] text-center"
                 >
                   Đồng bộ
                 </th>
-                <th rowSpan={2} className="px-4 py-2.5 border-r border-b border-line min-w-[220px]">
+                <th rowSpan={2} className="px-3 py-2 border-r border-b border-line min-w-[220px]">
                   Doanh nghiệp <br /> (Business Manager)
                 </th>
                 <th
+                  rowSpan={2}
+                  className="px-3 py-2 border-r border-b border-line min-w-[220px]"
+                >
+                  Dataset
+                </th>
+                <th
                   colSpan={ACCESS_KEYS.length}
-                  className="px-4 py-2.5 border-r border-b border-line text-center"
+                  className="px-3 py-2 border-r border-b border-line text-center"
                 >
                   Quyền truy cập
                 </th>
