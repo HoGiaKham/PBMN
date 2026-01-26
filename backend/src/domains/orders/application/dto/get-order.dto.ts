@@ -56,6 +56,10 @@ export class GetOrderDto extends PaginatedQuery {
   hasVatInvoice?: boolean; // true: đã xuất hóa đơn, false: chưa xuất hóa đơn, undefined: tất cả
 
   @IsOptional()
+  @IsString()
+  flowId?: string; // id telesales flow mapping theo table telesales_task của order
+
+  @IsOptional()
   @IsDateString()
   fromDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
 

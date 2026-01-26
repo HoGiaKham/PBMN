@@ -31,6 +31,7 @@ export class FindOrdersUseCase {
       hasTaxCode: payload.hasTaxCode,
       fromDate: convertLocalDateTimeToUtcIso(payload.fromDate, timezone),
       toDate: convertLocalDateTimeToUtcIso(payload.toDate, timezone),
+      flowId: payload.flowId
     });
 
     return {

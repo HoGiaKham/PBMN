@@ -105,6 +105,7 @@ export default function OrdersPage() {
     isPrinted: undefined,
     hasVatInvoice: undefined,
     hasTaxCode: undefined,
+    flowId: undefined,
   })
 
   // Use filter storage hook
@@ -264,6 +265,10 @@ export default function OrdersPage() {
     },
     [updateFilters],
   )
+
+  const handleFlowIdChange = (flowId: string | null) => {
+    updateFilters({ flowId: flowId ?? undefined, page: 1 })
+  }
 
   const handleTimeRangeChange = useCallback(
     (preset: TimePreset, from: Date | null, to: Date | null) => {
@@ -488,6 +493,8 @@ export default function OrdersPage() {
             onProviderFilterChange={handleProviderFilterChange}
             productId={productId}
             onProductChange={handleProductChange}
+            flowId={filters.flowId ?? null}
+            onFlowFilterChange={handleFlowIdChange}
             onCustomerSearchChange={handleCustomerSearchChange}
             onOrderSearchChange={handleOrderSearchChange}
             onShipmentSearchChange={handleShipmentSearchChange}
