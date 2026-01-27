@@ -1,5 +1,7 @@
 export const USERS_KEY = "users"
 export const USER_GROUPS_KEY = "user-groups"
+export const EMPLOYEES_KEY = "employees"
+export const EMPLOYEE_FLOW_COMMISSIONS_KEY = "employee-flow-commissions"
 export const USER_GROUPS_LIST_KEY = "user-groups:list"
 export const ROLES_KEY = "roles"
 export const ACCOUNTS_KEY = "accounts"

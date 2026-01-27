@@ -72,24 +72,24 @@ function DataTableInner<T>({
   const isCompact = size === "compact"
 
   // Style classes based on size
-  const headerTextClass = isCompact ? "text-[0.72rem]" : "text-[0.825rem]"
-  const bodyTextClass = isCompact ? "text-[0.72rem]" : "text-[0.825rem]"
-  const headerPaddingClass = isCompact ? "px-1.5 py-2" : "px-2.5 py-2"
-  const bodyPaddingClass = isCompact ? "px-1.5 py-1" : "px-2.5 py-2"
+  const headerTextClass = isCompact ? "text-[0.72rem]" : "text-[0.8rem]"
+  const bodyTextClass = isCompact ? "text-[0.72rem]" : "text-[0.8rem]"
+  const headerPaddingClass = isCompact ? "px-1.5 py-2" : "px-1.5 py-1.5"
+  const bodyPaddingClass = isCompact ? "px-1.5 py-1" : "px-1.5 py-1.5"
   const indexWidthClass = isCompact
     ? "min-w-[45px] max-w-[45px] w-[45px]"
     : "min-w-[60px] max-w-[60px] w-[60px]"
   const footerPaddingClass = isCompact ? "py-1.5" : "py-3"
-  const footerTextClass = isCompact ? "text-[0.72rem]" : "text-[0.825rem]"
+  const footerTextClass = isCompact ? "text-[0.72rem]" : "text-[0.8rem]"
   const emptyStatePaddingClass = isCompact ? "py-4" : "py-6"
-  const emptyStateTextClass = isCompact ? "text-[0.72rem]" : "text-[0.825rem]"
+  const emptyStateTextClass = isCompact ? "text-[0.72rem]" : "text-[0.8rem]"
 
   return (
     <div className="w-full max-w-full relative">
       <TableLoadingOverlay show={showLoading} />
       <div
         className={clsx(
-          "overflow-scroll 2xl:max-h-[65vh] 3xl:max-h-[65vh] max-h-[50vh] border border-line bg-white w-full max-w-full rounded-md relative custom-scrollbar",
+          "overflow-scroll 2xl:max-h-[65vh] 3xl:max-h-[65vh] max-h-[50vh] border border-line bg-white w-full max-w-full rounded relative custom-scrollbar",
           containerClassName,
         )}
       >

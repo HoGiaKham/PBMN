@@ -44,6 +44,7 @@ import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.u
 import { UpdateOrderPaymentUseCase } from "../../application/use-cases/update-order-payment.usecase";
 import { UpdateOrderShippingUseCase } from "../../application/use-cases/update-order-shipping.usecase";
 import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
+import { ProcessOrderConversionUseCase } from "../../application/use-cases/process-order-conversion.usecase";
 import { Timezone } from "src/common/decorators/timezone.decorator";
 
 /**
@@ -69,6 +70,7 @@ export class OrdersController {
     private readonly updateOrderShipping: UpdateOrderShippingUseCase,
     private readonly updateOrderPayment: UpdateOrderPaymentUseCase,
     private readonly excelReportOrderUseCase: ExcelReportOrderUseCase,
+    private readonly processOrderConversion: ProcessOrderConversionUseCase,
   ) { }
   /**
    * Tạo mới hoặc cập nhật đơn hàng
@@ -278,6 +280,17 @@ export class OrdersController {
     @Body() dto: UpdateOrderShippingDto,
   ) {
     return this.updateOrderShipping.execute(id, user.id, dto);
+  }
+
+  /**
+   * Xử lý conversion order (gửi conversion event lên Facebook)
+   * POST /orders/:id/process-conversion
+   * @param id - ID của đơn hàng cần xử lý conversion
+   * @returns Kết quả xử lý conversion
+   */
+  @Post(":id/process-conversion")
+  async processConversion(@Param("id") id: string) {
+    return this.processOrderConversion.execute(id);
   }
 
   /**

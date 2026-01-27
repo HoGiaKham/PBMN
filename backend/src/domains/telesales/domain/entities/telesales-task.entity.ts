@@ -159,6 +159,13 @@ export class TelesalesTaskEntity extends BaseSnowflakeEntity {
   @JoinColumn({ name: "assigned_user_id" })
   assignedUser: User | null; // User được assign task
 
+  @Column({
+    type: "timestamptz",
+    nullable: true,
+    name: "assigned_at",
+  })
+  assignedAt?: Date | null; // Thời gian được assign cho nhân viên
+
   @Column({ type: "uuid", nullable: true, name: "assigned_by_user_id" })
   assignedByUserId?: string | null; // User assign task (người giao việc)
 

@@ -149,3 +149,18 @@ export async function updateOrderShipping(
     body: dto,
   })
 }
+
+/**
+ * Xử lý conversion order (gửi conversion event lên Facebook)
+ */
+export async function processOrderConversion(orderId: string): Promise<{
+  ok: boolean
+  description?: string
+  result?: any
+  metadata?: any
+  error?: string
+}> {
+  return httpRequest(`/orders/${orderId}/process-conversion`, {
+    method: "POST",
+  })
+}

@@ -25,6 +25,8 @@ export const FILTER_STORAGE_KEYS = {
   TELESALES_TASKS: getFilterStorageKey("telesales-tasks", 1),
   TELESALES_MARKETING_TASKS: getFilterStorageKey("telesales-marketing-tasks", 1),
   ORDER: getFilterStorageKey("order", 1),
+  EMPLOYEE: getFilterStorageKey("employee", 1),
+  EMPLOYEE_FLOW_COMMISSION: getFilterStorageKey("employee-flow-commission", 1),
 } as const
 
 export function useFilterStorage<T extends Record<string, any>>({

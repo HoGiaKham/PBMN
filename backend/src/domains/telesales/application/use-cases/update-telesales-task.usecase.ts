@@ -50,11 +50,19 @@ export class UpdateTelesalesTaskUseCase {
     }
 
     // PhoneNumberVariants đã là array format
-    const updateData = {
+    const updateData: any = {
       ...dto,
       phones: dto.phones ? ensurePhoneNumberVariants(dto.phones) : undefined,
       updatedBy: userId || undefined,
     };
+
+    // Nếu assignedUserId thay đổi, cập nhật assignedAt
+    if (
+      dto.assignedUserId !== undefined &&
+      dto.assignedUserId !== task.assignedUserId
+    ) {
+      updateData.assignedAt = new Date();
+    }
 
     const updatedTask = await this.taskRepository.update(id, updateData);
 

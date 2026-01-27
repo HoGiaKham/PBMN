@@ -139,6 +139,18 @@ export const menuItems: MenuItem[] = [
     icon: <FolderCog size={sizeIcon} />,
     children: [
       {
+        label: "Quản lý nhân viên",
+        href: "/employee",
+        icon: <Users size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_AUTOMATION,
+      },
+      {
+        label: "Quản lý cấu hình hoa hồng",
+        href: "/employee-flow-commission",
+        icon: <Users size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_AUTOMATION,
+      },
+      {
         label: "Quản lý địa chỉ",
         href: "/addresses",
         icon: <Bot size={sizeIcon} />,
