@@ -5,8 +5,7 @@ export const employeeFlowCommissionFormSchema = z.object({
   employeeId: z.string().min(1, "Vui lòng chọn nhân viên"),
   flowId: z.string().min(1, "Vui lòng chọn flow"),
   commissionType: z.nativeEnum(CommissionType, {
-    required_error: "Vui lòng chọn loại hoa hồng",
-    invalid_type_error: "Vui lòng chọn loại hoa hồng",
+    message: "Vui lòng chọn loại hoa hồng",
   }),
   commissionValue: z
     .number()
