@@ -109,7 +109,7 @@ export class CreateOrUpdateShipmentUseCase {
         customer: dto.customer,
         pick: dto.pick,
         notes: dto.note,
-        codAmount: dto.codAmount, 
+        codAmount: dto.codAmount,
         metadata: {
           configId: dto.configId || undefined,
           configName: config?.name || undefined,
@@ -163,7 +163,7 @@ export class CreateOrUpdateShipmentUseCase {
       const shipmentItemsToCreate = dto.items.map((item) => {
         // Map subtitle từ DTO hoặc từ order item nếu có orderItemId (trong tương lai có thể có)
         const subtitle = mapOrDefault(item.subtitle, "");
-        
+
         // Combine title + subtitle cho title của shipment item
         const combinedTitle = subtitle && subtitle.trim() !== "" ? `${item.title} - ${subtitle}` : item.title;
 
@@ -188,9 +188,7 @@ export class CreateOrUpdateShipmentUseCase {
       await shipmentItemRepo.save(shipmentItemsToCreate);
 
       // 8. Create history entry
-      const action = isUpdate
-        ? ShipmentHistoryAction.UPDATED
-        : ShipmentHistoryAction.CREATED;
+      const action = isUpdate ? ShipmentHistoryAction.UPDATED : ShipmentHistoryAction.CREATED;
       const description = isUpdate
         ? ShipmentHistoryLogMessage.SHIPMENT_UPDATED_DRAFT
         : ShipmentHistoryLogMessage.SHIPMENT_CREATED_DRAFT;

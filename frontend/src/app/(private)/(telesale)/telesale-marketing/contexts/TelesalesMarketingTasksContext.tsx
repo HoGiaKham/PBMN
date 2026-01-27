@@ -21,6 +21,7 @@ import { getIntegrationConfigs, type IntegrationConfig } from "@/features/integr
 import { IntegrationType } from "@/lib/shared/enums/integration.enums"
 import { INTEGRATION_CONFIGS_KEY } from "@/lib/constants/query-key"
 import { FILTER_STORAGE_KEYS, useFilterStorage } from "@/hooks/useFilterStorage"
+import { formatLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 
 interface TelesalesMarketingTasksContextValue {
   // Data
@@ -56,6 +57,8 @@ const getDefaultFilters = (): SearchTelesalesTaskDto => {
     page: 1,
     limit: 30,
     timePreset: "today",
+    fromDate: formatLocalDateTime(startOfDay(new Date())),
+    toDate: formatLocalDateTime(startOfNextDay(new Date())),
   }
 }
 
@@ -97,6 +100,8 @@ export function TelesalesMarketingTasksProvider({ children }: { children: ReactN
     [filters],
   )
 
+  console.log(queryParams)
+  
   const { data, isLoading, isRefetching } = useTelesalesMarketingTasksQuery(queryParams)
 
   useEffect(() => {

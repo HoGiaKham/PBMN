@@ -1,7 +1,9 @@
-import { HttpException, Injectable, NotFoundException } from "@nestjs/common";
-import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
 import { HttpService } from "@nestjs/axios";
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
+import { AccountAdChannel } from "src/domains/channels/domain/entities/account-ad-channel.entity";
+import { AccountChannel } from "src/domains/channels/domain/entities/account-channel.entity";
+import { Repository } from "typeorm";
 import { AccountUser } from "../../domain/entities/account-user.entity";
 
 /**
@@ -16,7 +18,11 @@ export class LogoutAccountUseCase {
     private readonly http: HttpService,
     @InjectRepository(AccountUser)
     private readonly accountUserRepo: Repository<AccountUser>,
-  ) {}
+    @InjectRepository(AccountChannel)
+    private readonly accountChannelRepo: Repository<AccountChannel>,
+    @InjectRepository(AccountAdChannel)
+    private readonly accountAdChannelRepo: Repository<AccountAdChannel>,
+  ) { }
 
   async execute(
     userId: string,
@@ -39,27 +45,28 @@ export class LogoutAccountUseCase {
       const url = `https://graph.facebook.com/v24.0/${accountUser.account.providerAccountId}/permissions?access_token=${accountUser.accessToken}`;
       await this.http.axiosRef.delete(url);
     } catch (error) {
-      throw new HttpException(error.response.data, error.response.status);
+      // throw new HttpException(error.response.data, error.response.status);
+      console.log(error);
     }
 
-    // // Update AccountChannel: set isActive = false (theo userId và accountId)
-    // const accountChannelsResult = await this.accountChannelRepo.update(
-    //   { userId, accountId },
-    //   { isActive: false },
-    // );
+    // Update AccountChannel: set isActive = false (theo userId và accountId)
+    await this.accountChannelRepo.update(
+      { userId, accountId },
+      { isActive: false },
+    );
 
-    // // Update AccountAdChannel: set isActive = false (theo userId và accountId)
-    // const accountAdChannelsResult = await this.accountAdChannelRepo.update(
-    //   { userId, accountId },
-    //   { isActive: false },
-    // );
+    // Update AccountAdChannel: set isActive = false (theo userId và accountId)
+    await this.accountAdChannelRepo.update(
+      { userId, accountId },
+      { isActive: false },
+    );
 
-    // // Update AccountUser: clear accessToken (theo userId và accountId)
-    // // Sử dụng empty string thay vì null vì type là string (nullable: true trong DB nhưng type TS là string)
-    // const accountUsersResult = await this.accountUserRepo.update(
-    //   { userId, accountId },
-    //   { accessToken: "" as any },
-    // );
+    // Update AccountUser: clear accessToken (theo userId và accountId)
+    // Sử dụng empty string thay vì null vì type là string (nullable: true trong DB nhưng type TS là string)
+    await this.accountUserRepo.update(
+      { userId, accountId },
+      { accessToken: "" as any },
+    );
 
     return {
       accountChannelsUpdated: 0,

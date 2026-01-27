@@ -67,6 +67,7 @@ export const OrderProductsSection = memo(function OrderProductsSection({
                   <th className="px-3 py-2 text-left font-semibold min-w-[280px]">Sản phẩm</th>
                   <th className="px-3 py-2 text-left font-semibold w-40">Đơn giá</th>
                   <th className="px-3 py-2 text-left font-semibold w-28">Số lượng</th>
+                  <th className="px-3 py-2 text-left font-semibold w-32">Giảm giá</th>
                   <th className="px-3 py-2 text-center font-semibold w-24">Tặng kèm</th>
                   <th className="px-3 py-2 text-right font-semibold w-32">Thành tiền</th>
                   <th className="px-3 py-2 text-center font-semibold w-16">Xóa</th>

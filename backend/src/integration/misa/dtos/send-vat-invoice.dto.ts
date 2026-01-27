@@ -166,9 +166,15 @@ export interface MisaInvoice {
 	/** Danh sách chi tiết hàng hóa */
 	InvoiceDetails: MisaInvoiceDetail[];
 
+	/** Mã đơn hàng */
+	TransportContractCode?: string;
+
 	/** Dữ liệu tùy chỉnh */
 	CustomData?: string;
+	
+	[key: string]: any; // any type for custom data
 }
+
 
 export interface MisaInvoiceDetail {
 	/** ID của dòng hàng hóa */

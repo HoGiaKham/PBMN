@@ -2,6 +2,7 @@ import { Column, Entity, JoinColumn, ManyToOne, Index } from "typeorm";
 import { OrderShipmentEntity } from "./order-shipment.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
 import { ShipmentHistorySource } from "src/shared/enums/order.enums";
+import { User } from "src/domains/users/domain/entities/user.entity";
 
 /**
  * Entity cho Order Shipment History (Lịch sử thay đổi vận đơn)
@@ -70,4 +71,8 @@ export class OrderShipmentHistoryEntity extends BaseSnowflakeEntity {
    */
   @Column({ type: "uuid", nullable: true, name: "changed_by" })
   changedBy?: string;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "changed_by" })
+  changedByUser?: User | null;
 }

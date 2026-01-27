@@ -31,6 +31,7 @@ export interface OrderItem {
   weight?: number | null;
   quantity: number;
   price: number;
+  discount?: number;
   isGift?: boolean;
 }
 
@@ -54,6 +55,7 @@ export interface OrderItemEntityData {
   quantity: number;
   price: number;
   total: number;
+  discount: number;
   imageUrl?: string;
   sku?: string;
   productId?: string;
@@ -179,7 +181,7 @@ export function normalizeDimensionSimple(value?: number | null): number {
 }
 
 /**
- * Calculate subtotal - tính tổng tiền sản phẩm (không tính quà tặng)
+ * Calculate subtotal - tính tổng tiền sản phẩm (không tính quà tặng, đã trừ giảm giá từng sản phẩm)
  * @param items - Danh sách items của đơn hàng
  * @returns Tổng tiền sản phẩm (subtotal)
  */
@@ -192,15 +194,16 @@ export function calculateSubtotal(items: OrderItem[]): number {
     if (item.isGift) {
       return sum;
     }
-    return sum + item.quantity * item.price;
+    const itemDiscount = item.discount || 0;
+    return sum + item.quantity * item.price - itemDiscount;
   }, 0);
 }
 
 /**
  * Calculate order totals - tính tổng các khoản của đơn hàng
  * Dùng cho create order (dùng default 0 nếu không có giá trị)
- * @param subtotal - Tổng tiền sản phẩm
- * @param discount - Giảm giá (optional, default: 0)
+ * @param subtotal - Tổng tiền sản phẩm (đã trừ discount từng item)
+ * @param discount - Giảm giá của toàn bộ đơn hàng (optional, default: 0)
  * @param shippingFee - Phí vận chuyển (optional, default: 0)
  * @param tax - Thuế (optional, default: 0)
  * @returns Object chứa các giá trị đã tính toán
@@ -228,8 +231,8 @@ export function calculateOrderTotals(
 /**
  * Calculate order totals from items - tính tổng các khoản từ items và các tham số
  * Dồn logic tính subtotal và totals thành 1 hàm
- * @param items - Danh sách items của đơn hàng
- * @param discount - Giảm giá (optional, default: 0)
+ * @param items - Danh sách items của đơn hàng (mỗi item có thể có discount riêng)
+ * @param discount - Giảm giá của toàn bộ đơn hàng (optional, default: 0)
  * @param shippingFee - Phí vận chuyển (optional, default: 0)
  * @param tax - Thuế (optional, default: 0)
  * @returns Object chứa các giá trị đã tính toán
@@ -262,8 +265,11 @@ export function mapItemDtoToEntityData(
   orderId: string,
   existingItem?: ExistingOrderItem | null,
 ): OrderItemEntityData {
-  // Tính total: nếu là gift thì 0, ngược lại quantity * price
-  const total = item.isGift ? 0 : item.quantity * item.price;
+  // Tính discount: mặc định 0 nếu không có
+  const discount = item.discount || 0;
+  
+  // Tính total: nếu là gift thì 0, ngược lại (quantity * price) - discount
+  const total = item.isGift ? 0 : item.quantity * item.price - discount;
 
   // Nếu có existingItem, preserve wlh từ existing nếu không có giá trị mới
   // Nếu không có existingItem, dùng normalizeDimensionSimple
@@ -287,6 +293,7 @@ export function mapItemDtoToEntityData(
     quantity: item.quantity,
     price: item.price,
     total,
+    discount,
     imageUrl: item.imageUrl,
     sku: item.sku,
     productId: item.productId,

@@ -33,7 +33,7 @@ export class WebhookLogWebhookDbRepository {
   constructor(
     @Inject(WEBHOOK_DATABASE_POOL)
     private readonly pool: Pool,
-  ) {}
+  ) { }
 
   /**
    * Tạo webhook log mới
@@ -134,61 +134,39 @@ export class WebhookLogWebhookDbRepository {
     const offset = (page - 1) * limit;
 
     const conditions: string[] = [];
-    const params: any[] = [];
-    let paramIndex = 1;
 
     if (options.source) {
-      conditions.push(`source = $${paramIndex}`);
-      params.push(options.source);
-      paramIndex++;
+      const escapedSource = options.source.replace(/'/g, "''");
+      conditions.push(`source like '%${escapedSource}%'`);
     }
 
     if (options.event) {
-      conditions.push(`event = $${paramIndex}`);
-      params.push(options.event);
-      paramIndex++;
+      const escapedEvent = options.event.replace(/'/g, "''");
+      conditions.push(`event like '%${escapedEvent}%'`);
     }
 
     // Filter theo events trong metadata.events array
     if (options.events) {
-      conditions.push(`metadata->'events' @> $${paramIndex}::jsonb`);
-      params.push(JSON.stringify([options.events]));
-      paramIndex++;
+      const escapedEvents = JSON.stringify([options.events]).replace(/'/g, "''");
+      conditions.push(`metadata->'events' @> '${escapedEvents}'::jsonb`);
     }
 
     if (options.search) {
-      conditions.push(`payload::text ILIKE $${paramIndex}`);
-      params.push(`%${options.search}%`);
-      paramIndex++;
+      const escapedSearch = options.search.replace(/'/g, "''");
+      conditions.push(`payload::text ILIKE '%${escapedSearch}%'`);
     }
 
-    const whereClause =
-      conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
+    const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
 
-    // Get rows (limit + 1 để check xem còn dữ liệu không)
-    const selectParams = [...params, limit + 1, offset];
-    const limitParamIndex = paramIndex;
-    const offsetParamIndex = paramIndex + 1;
-    const result = await this.pool.query<WebhookLogRow>(
-      `SELECT id, source, event, payload, metadata, created_at, updated_at
+    // Build raw query để dễ debug
+    const rawQuery = `SELECT id, source, event, payload, metadata, created_at, updated_at
        FROM webhook_log
        ${whereClause}
        ORDER BY created_at DESC
-       LIMIT $${limitParamIndex} OFFSET $${offsetParamIndex}`,
-      selectParams,
-    );
+       LIMIT ${limit + 1} OFFSET ${offset}`;
 
-    // Chỉ trả về số lượng rows bằng limit (bỏ row thừa nếu có)
-    const rows = result.rows.slice(0, limit).map((row) => ({
-      ...row,
-      payload:
-        typeof row.payload === "string" ? JSON.parse(row.payload) : row.payload,
-      metadata:
-        row.metadata && typeof row.metadata === "string"
-          ? JSON.parse(row.metadata)
-          : row.metadata,
-    }));
+    const result = await this.pool.query<WebhookLogRow>(rawQuery);
 
-    return { rows };
+    return { rows: result.rows };
   }
 }

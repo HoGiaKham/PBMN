@@ -17,6 +17,7 @@ const CustomerDisplaySection = memo(({ order }: CustomerDisplaySectionProps) => 
   // Lấy thông tin khách hàng từ order
   const customerName = order?.customer?.name || ""
   const customerPhone = order?.customerPhone || order?.customer?.phones?.[0]?.national || ""
+  const customerTaxCode = order?.customerTaxCode || ""
 
   // Lấy địa chỉ từ order
   const customerAddress = order?.shippingAddressLine || ""
@@ -63,6 +64,17 @@ const CustomerDisplaySection = memo(({ order }: CustomerDisplaySectionProps) => 
         </div>
 
         {/* Address Detail */}
+        <div className="space-y-1.5">
+          <label className="text-xs font-semibold text-slate-600">Mã số thuế khách hàng</label>
+          <input
+            type="text"
+            value={customerTaxCode}
+            className="input-normal bg-slate-100 cursor-not-allowed"
+            disabled
+            readOnly
+          />
+        </div>
+
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-slate-600">Địa chỉ chi tiết</label>
           <input

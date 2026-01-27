@@ -39,6 +39,15 @@ export class OrderItemEntity extends BaseSnowflakeEntity {
 
   @Column({
     type: "decimal",
+    precision: 15,
+    scale: 2,
+    default: 0,
+    name: "discount",
+  })
+  discount: number; // Giảm giá trên từng sản phẩm
+
+  @Column({
+    type: "decimal",
     precision: 10,
     scale: 2,
     default: 0,

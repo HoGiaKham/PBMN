@@ -10,12 +10,12 @@ import clsx from "clsx"
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { LuFilter, LuSearch } from "react-icons/lu"
 
-import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
-import { TelesalesTaskOrderBy, TelesalesTaskOrderDirection } from "@/features/telesales/types"
-import { useAllUsersQuery } from "@/features/user"
-import { useTelesalesUserSettings } from "../../telesale/contexts/TelesalesUserSettingsContext"
 import type { TimePreset } from "@/components/common/TimeFilter.types"
-import { formatLocalDateTime } from "@/lib/server/formatDate"
+import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
+import { ORDER_STATUS_CONFIG, OrderStatus } from "@/features/orders"
+import { useAllUsersQuery } from "@/features/user"
+import { formatLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
+import { useTelesalesUserSettings } from "../../telesale/contexts/TelesalesUserSettingsContext"
 
 interface MarketingHeaderSearchProps {
   filters: SearchTelesalesTaskDto
@@ -31,18 +31,10 @@ function HeaderSearchContent({
 }: MarketingHeaderSearchProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const { data: statistics } = useTaskStatisticsQuery()
-  const { data: users } = useAllUsersQuery({})
+  const { data: users } = useAllUsersQuery({ isActive: true })
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
   const dropdownRef = useRef<HTMLDivElement>(null)
-
-  // Tính toán mặc định là hôm nay (dùng cho Xóa bộ lọc)
-  const getTodayRange = useCallback(() => {
-    const today = new Date()
-    const from = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 0, 0, 0, 0)
-    const to = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 59, 999)
-    return { from, to }
-  }, [])
 
   const handleFilterChange = useCallback(
     (key: keyof SearchTelesalesTaskDto, value: any) => {
@@ -64,19 +56,15 @@ function HeaderSearchContent({
   )
 
   const handleClearFilters = useCallback(() => {
-    const { from, to } = getTodayRange()
     setLocalSearchText("")
     onFiltersChange({
       page: 1,
       limit: 30,
-      fromDate: formatLocalDateTime(from),
-      toDate: formatLocalDateTime(to),
       timePreset: "today",
-      dateFilterType: "createdAt",
-      orderBy: TelesalesTaskOrderBy.CREATED_AT,
-      orderDirection: TelesalesTaskOrderDirection.DESC,
+      fromDate: formatLocalDateTime(startOfDay(new Date())),
+      toDate: formatLocalDateTime(startOfNextDay(new Date())),
     })
-  }, [onFiltersChange, getTodayRange])
+  }, [onFiltersChange])
 
   // Lấy tất cả users từ tất cả flows trong userSettings
   const userOptions = React.useMemo(() => {
@@ -191,6 +179,22 @@ function HeaderSearchContent({
     if (!filters.assignedUserId) return null
     return filteredUserOptions.find((u) => u.userId === filters.assignedUserId) || null
   }, [filteredUserOptions, filters.assignedUserId])
+
+  const statusOptions = React.useMemo(() => {
+    return Object.values(OrderStatus).map((status) => {
+      const config = ORDER_STATUS_CONFIG[status as keyof typeof ORDER_STATUS_CONFIG]
+
+      return {
+        value: status,
+        label: config.label,
+      }
+    })
+  }, [])
+
+  const selectedOrderStatus = React.useMemo(() => {
+    if (!filters.orderStatus) return null
+    return statusOptions.find((opt) => opt.value === filters.orderStatus) || null
+  }, [statusOptions, filters.orderStatus])
 
   // Handle click outside to close dropdown
   useEffect(() => {
@@ -450,6 +454,25 @@ function HeaderSearchContent({
                         />
                       </div>
                     )}
+
+                    {/* Trạng thái đơn hàng */}
+                    <div>
+                      <label className="block text-xs font-medium text-gray-700 mb-1">
+                        Trạng thái đơn hàng
+                      </label>
+                      <DefaultSelectDropdown
+                        options={statusOptions}
+                        value={selectedOrderStatus ? selectedOrderStatus.value : null}
+                        onChange={(opt) =>
+                          handleFilterChange("orderStatus", opt ? opt.value : null)
+                        }
+                        getLabel={(opt) => opt.label}
+                        getValue={(opt) => opt.value}
+                        placeholder="Chọn trạng thái đơn hàng"
+                        allowClear
+                        buttonClassName="h-9 !py-0 !text-sm"
+                      />
+                    </div>
 
                     {/* Nhân viên marketing */}
                     <div>

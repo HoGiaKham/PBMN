@@ -2,10 +2,10 @@
 
 import Badge from "@/components/common/Badge"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import type { TimePreset } from "@/components/common/TimeFilter.types"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import DataTable from "@/components/common/data-table/DataTable"
 import DefaultCheckbox from "@/components/common/form/DefaultCheckbox"
+import type { TimePreset } from "@/components/common/TimeFilter.types"
 import { showErrorToast, showSuccessToast, showToast } from "@/components/common/ToastMessage"
 import { useTheme } from "@/context/ThemeContext"
 import { createManualVatInvoices } from "@/features/accounting"
@@ -18,9 +18,9 @@ import {
   useOrdersQuery,
   useOrderStatisticsQuery,
 } from "@/features/orders"
-import { useFilterStorage, FILTER_STORAGE_KEYS } from "@/hooks/useFilterStorage"
+import { FILTER_STORAGE_KEYS, useFilterStorage } from "@/hooks/useFilterStorage"
 import { formatDate, formatViCurrency } from "@/lib/server"
-import { startOfDay, startOfNextDay, formatLocalDateTime } from "@/lib/server/formatDate"
+import { formatLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 import {
   ORDER_STATUS_CONFIG,
   OrderStatus,
@@ -81,13 +81,14 @@ export default function AccountingOrdersPage() {
     fromDate: todayRange.from,
     toDate: todayRange.to,
     status: undefined,
-    customerSearch: "",
-    orderSearch: "",
-    shipmentSearch: "",
+    customerSearch: undefined,
+    orderSearch: undefined,
+    shipmentSearch: undefined,
     hasShipment: undefined,
     shippingProvider: undefined,
     isPrinted: undefined,
     hasVatInvoice: undefined,
+    hasTaxCode: undefined,
   })
 
   // Use filter storage hook
@@ -179,10 +180,6 @@ export default function AccountingOrdersPage() {
     setHistoryOrderId(null)
   }, [])
 
-  const handleSubmitShipment = useCallback(async () => {
-    refetch()
-  }, [refetch])
-
   // Selected orders for bulk actions
   const [selectedOrders, setSelectedOrders] = useState<Set<string>>(new Set())
   const [creatingInvoices, setCreatingInvoices] = useState(false)
@@ -259,6 +256,18 @@ export default function AccountingOrdersPage() {
           content: failedOrders.map((o) => `• ${o.id}: ${o.message}`).join("\n"),
         })
       }
+
+      if (
+        successOrders && successOrders.length === 0 &&
+        failedOrders && failedOrders.length === 0
+      ) {
+        showToast({
+          status: "failed",
+          title: `Không có đơn hàng hợp lệ`,
+          content: `Không có đơn hàng hợp lệ để xuất hóa đơn`,
+        })
+      }
+
     } catch (error: any) {
       showErrorToast({
         title: "Xuất hóa đơn thất bại",
@@ -632,6 +641,17 @@ const OrderTable = React.memo(function OrderTable({
             return <div className="text-slate-400 text-[0.72rem]">-</div>
           }
           return <div className="text-[0.72rem]">{row.customer.name}</div>
+        },
+      },
+      {
+        key: "customerTaxCode",
+        label: "Mã số thuế",
+        className: "w-[150px] min-w-[150px] max-w-[150px] truncate",
+        render: (_: any, row: Order) => {
+          if (!row.customerTaxCode) {
+            return <div className="text-slate-400 text-[0.72rem]">-</div>
+          }
+          return <div className="text-[0.72rem]">{row.customerTaxCode}</div>
         },
       },
       {

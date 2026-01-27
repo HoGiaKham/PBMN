@@ -87,6 +87,7 @@ export const FACEBOOK_PAGES_FIELDS = [
   "is_owned", // Page có thuộc sở hữu của user không
   "tasks", // Quyền của account đối với page
   "business", // Thông tin doanh nghiệp sở hữu
+  // "dataset{id,name}", // Thông tin dataset
 ].join(",");
 
 /** Fields cho đối tượng ad account (Tài khoản quảng cáo) */

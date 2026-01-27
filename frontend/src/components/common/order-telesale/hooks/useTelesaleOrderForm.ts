@@ -309,6 +309,8 @@ export function useTelesaleOrderForm({
         name: formValues.name.trim(),
         phone: formValues.phone.trim(),
         email: formValues.email?.trim() || "",
+        customerTaxCode: formValues.customerTaxCode || undefined,
+        disableGenerateInvoice: formValues.disableGenerateInvoice || false,
         addressLine: formValues.addressLine.trim(),
         provinceId: formValues.provinceId,
         districtId: formValues.districtId,

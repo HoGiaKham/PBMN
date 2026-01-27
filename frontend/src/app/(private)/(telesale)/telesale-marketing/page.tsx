@@ -27,7 +27,6 @@ function TelesaleMarketingPageContent() {
     isLoading,
     refresh,
     reloadData,
-    updateTask,
     filters,
     setFilters,
     hasMore,
@@ -51,13 +50,6 @@ function TelesaleMarketingPageContent() {
     refresh()
   }, [refresh])
 
-  const handleTaskUpdated = useCallback(
-    (updatedTask: TelesalesTask) => {
-      updateTask(updatedTask)
-    },
-    [updateTask],
-  )
-
   const disabled = useMemo(() => {
     return !hasMore || isLoadingMore || isLoading
   }, [hasMore, isLoading, isLoadingMore])
@@ -74,7 +66,7 @@ function TelesaleMarketingPageContent() {
       </div>
 
       {/* Content - Table Layout */}
-      <div className="flex-1 overflow-hidden flex flex-col p-content">
+      <div className="flex-1 overflow-hidden flex flex-col">
         {isLoading ? (
           <div className="flex items-center justify-center py-20">
             <LuLoader size={24} className="animate-spin text-primary" />
@@ -88,16 +80,13 @@ function TelesaleMarketingPageContent() {
             </div>
           </div>
         ) : (
-          <div className="border border-line rounded-df overflow-hidden bg-white h-full flex flex-col">
+          <div className="overflow-hidden bg-white h-full flex flex-col">
             <div className="flex-1 overflow-x-auto overflow-y-auto custom-scrollbar">
               <table className="w-full border-separate border-spacing-0 table-fixed">
                 <colgroup>
                   {/* trạng thái TN */}
-                  <col style={{ width: "6px" }} /> 
+                  <col style={{ width: "6px" }} />
 
-                  {/* hành động */}
-                  <col style={{ width: "80px" }} />
-                  
                   {/* loại TN */}
                   <col style={{ width: "200px" }} />
 
@@ -123,34 +112,31 @@ function TelesaleMarketingPageContent() {
                   <col style={{ width: "320px" }} />
                 </colgroup>
                 <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.8rem] font-semibold tracking-tight">
-                  <tr>
-                    <th className="px-0 py-2.5 border-r border-b border-line text-center w-[6px]"></th>
-                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
-                      Hành động
-                    </th>
-                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                  <tr className="divide-x divide-line">
+                    <th className="p-0 min-w-[6px] bg-primary border-b border-line"></th>
+                    <th className="px-2 py-2.5 border-b border-line text-left">
                       Loại TN
                     </th>
-                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                    <th className="px-2 py-2.5 border-b border-line text-left">
                       Nguồn dữ liệu
                     </th>
-                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                    <th className="px-2 py-2.5 border-b border-line text-left">
                       Khách hàng
                     </th>
-                    
-                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+
+                    <th className="px-2 py-2.5 border-b border-line text-left">
                       Nhân viên xử lý
                     </th>
-                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                    <th className="px-2 py-2.5 border-b border-line text-left">
                       Ghi chú TN
                     </th>
-                    <th className="px-2 py-2.5 border-r border-b border-line text-left">
+                    <th className="px-2 py-2.5 border-b border-line text-left">
                       Kết quả TN
                     </th>
-                    <th className="px-2 py-2.5 border-r border-b border-line text-center">
+                    <th className="px-2 py-2.5 border-b border-line text-center">
                       Đơn hàng
                     </th>
-                    <th className="px-2 py-2.5 border-r border-b border-line text-center">
+                    <th className="px-2 py-2.5 border-b border-line text-center">
                       Sản phẩm trong đơn
                     </th>
                   </tr>
@@ -238,12 +224,12 @@ function TelesaleMarketingPageContent() {
       {/* Order Modal - Read Only */}
       <ModalOrderMarketing task={orderTask} isOpen={!!orderTask} onClose={closeOrderModal} readOnly={true} />
 
-           <ModalChangeAdsUser 
+      <ModalChangeAdsUser
         isOpen={!!taskToEditAds}
         onClose={() => setTaskToEditAds(null)}
         task={taskToEditAds}
         onSuccess={() => {
-            refresh()
+          refresh()
         }}
       />
     </div>

@@ -31,6 +31,7 @@ function ColumnSourceAndCreatedAt({
                   <Link 
                     href={chatLink as any} 
                     target="_blank"
+                    prefetch={false}
                     className="hover:underline"
                   >
                     <span

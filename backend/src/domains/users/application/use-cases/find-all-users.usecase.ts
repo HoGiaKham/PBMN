@@ -30,6 +30,7 @@ export class FindAllUsersUseCase {
     } = query;
 
     const applyFilters = <T extends SelectQueryBuilder<User>>(qb: T): T => {
+      qb.select(["user.id", "user.username", "user.fullName", "user.isActive", "user.createdAt"]);
       qb.where("user.deleted_at IS NULL");
 
       if (username) {

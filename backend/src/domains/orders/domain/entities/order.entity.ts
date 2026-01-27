@@ -102,6 +102,25 @@ export class OrderEntity extends BaseSnowflakeEntity {
   @Column({ nullable: true, name: "customer_phone" })
   customerPhone?: string;
 
+  /**
+   * Mã số thuế của khách hàng
+   */
+  @Column({
+    type: "varchar",
+    length: 50,
+    nullable: true,
+    name: "customer_tax_code",
+  })
+  customerTaxCode?: string | null;
+
+  /**
+   * Vô hiệu hóa tự động tạo hóa đơn
+   * false (mặc định): Luôn tự động tạo hóa đơn
+   * true: Không tự động tạo hóa đơn
+   */
+  @Column({ type: "boolean", default: false, name: "disable_generate_invoice" })
+  disableGenerateInvoice: boolean;
+
   // ============ ORDER STATUS ============
   @Column({
     type: "enum",

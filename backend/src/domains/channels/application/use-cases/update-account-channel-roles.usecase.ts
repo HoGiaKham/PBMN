@@ -52,6 +52,7 @@ export class UpdateAccountChannelRolesUseCase {
         .andWhere("ac.roles::jsonb ? :role", {
           role: dto.role,
         })
+        .andWhere("ac.isActive = true")
         .getMany();
     }
 

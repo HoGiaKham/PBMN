@@ -1,7 +1,7 @@
 "use client"
 
 import { formatCurrency } from "@/lib/server"
-import { memo } from "react"
+import { memo, useState, useRef, useCallback, useEffect } from "react"
 import { FormProvider, useWatch } from "react-hook-form"
 import type { Order } from "@/features/orders"
 import type { TelesalesTask, UserInGroup } from "@/features/telesales/types"
@@ -68,6 +68,64 @@ function TelesaleOrderFormContent({
   // Chỉ watch các field cần thiết cho UI - không watch toàn form
   const discount = useWatch({ control: form.control, name: "discount", defaultValue: 0 })
 
+  // Panel resize state
+  const [leftPanelWidth, setLeftPanelWidth] = useState(40) // percentage
+  const [isDragging, setIsDragging] = useState(false)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  // Handle mouse down on splitter
+  const handleMouseDown = useCallback((e: React.MouseEvent) => {
+    setIsDragging(true)
+    e.preventDefault()
+  }, [])
+
+  // Handle mouse move for dragging
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (!isDragging || !containerRef.current) return
+
+    const containerRect = containerRef.current.getBoundingClientRect()
+    const containerWidth = containerRect.width
+    const mouseX = e.clientX - containerRect.left
+
+    // Calculate percentage (with min/max constraints)
+    const minWidthPercent = 20 // minimum 20%
+    const maxWidthPercent = 70 // maximum 70%
+
+    let newWidthPercent = (mouseX / containerWidth) * 100
+    newWidthPercent = Math.max(minWidthPercent, Math.min(maxWidthPercent, newWidthPercent))
+
+    setLeftPanelWidth(newWidthPercent)
+  }, [isDragging])
+
+  // Handle mouse up to stop dragging
+  const handleMouseUp = useCallback(() => {
+    setIsDragging(false)
+  }, [])
+
+  // Add global mouse event listeners when dragging
+  useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove)
+      document.addEventListener('mouseup', handleMouseUp)
+
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove)
+        document.removeEventListener('mouseup', handleMouseUp)
+      }
+    }
+  }, [isDragging, handleMouseMove, handleMouseUp])
+
+  // Handle window resize to maintain panel proportions
+  useEffect(() => {
+    const handleResize = () => {
+      // Keep the current proportions on window resize
+      // The panels will automatically adjust due to percentage widths
+    }
+
+    window.addEventListener('resize', handleResize)
+    return () => window.removeEventListener('resize', handleResize)
+  }, [])
+
   return (
     <div className="overflow-hidden">
       <div className="w-[90vw] overflow-y-hidden">
@@ -81,10 +139,17 @@ function TelesaleOrderFormContent({
             users={availableUsers || []}
           />
 
-          <div className="bg-white flex-1 min-h-[72vh] h-[72vh] max-h-[72vh] grid grid-cols-[2fr_3fr] gap-0">
-            <div className="h-full flex flex-col overflow-hidden">
-              <div className="h-full overflow-y-scroll custom-scrollbar">
-                <div className="border-r border-line h-full">
+          <div
+            ref={containerRef}
+            className="bg-white flex-1 min-h-[72vh] h-[72vh] max-h-[72vh] flex gap-0 relative"
+          >
+            {/* Left Panel */}
+            <div
+              className="flex flex-col min-w-[200px] max-w-[70%]"
+              style={{ width: `${leftPanelWidth}%`, height: '100%' }}
+            >
+              <div className="overflow-y-auto custom-scrollbar" style={{ maxHeight: '72vh' }}>
+                <div className="border-r border-line">
                   <CustomerInfoSection
                     control={form.control}
                     errors={errors}
@@ -113,7 +178,28 @@ function TelesaleOrderFormContent({
               </div>
             </div>
 
-            <div className="min-h-[72vh] h-[72vh] max-h-[72vh] flex flex-col border-l border-line">
+            {/* Splitter */}
+            <div
+              className="w-3 bg-slate-200 hover:bg-slate-300 active:bg-slate-400 cursor-col-resize transition-colors relative group flex-shrink-0 select-none border-x border-slate-300"
+              onMouseDown={handleMouseDown}
+              title="Click và kéo để thay đổi kích thước cột trái/phải"
+            >
+              {/* Visual indicator - always visible */}
+              <div className="absolute inset-y-0 left-1/2 transform -translate-x-1/2 w-0.5 bg-slate-400 group-hover:bg-slate-600 transition-colors" />
+              {/* Grip lines - more prominent */}
+              <div className="absolute inset-y-0 left-1/2 transform -translate-x-1/2 flex flex-col items-center justify-center space-y-1.5">
+                <div className="w-0.5 h-6 bg-slate-500 group-hover:bg-slate-700 rounded-full transition-colors" />
+                <div className="w-0.5 h-6 bg-slate-500 group-hover:bg-slate-700 rounded-full transition-colors" />
+              </div>
+              {/* Drag zone indicator on hover */}
+              <div className="absolute inset-0 bg-slate-400 opacity-0 group-hover:opacity-10 transition-opacity pointer-events-none" />
+            </div>
+
+            {/* Right Panel */}
+            <div
+              className="min-h-[72vh] h-[72vh] max-h-[72vh] flex flex-col border-l border-line flex-1"
+              style={{ width: `${100 - leftPanelWidth}%`, minWidth: '300px' }}
+            >
               <ShippingConfigSection
                 configs={integrationConfigs}
                 isLoading={isLoadingIntegrationConfigs}
@@ -137,9 +223,9 @@ function TelesaleOrderFormContent({
                 />
 
                 <div className="">
-                  <div className="grid grid-cols-3 gap-2 border-b border-line pb-2  px-3 py-2 ">
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-600 min-w-[100px]">
+                  <div className="flex items-center justify-between gap-2 border-b border-line pb-2 px-3 py-2">
+                  <div className="flex items-center gap-2">
+                      <label className="text-[0.775rem] font-semibold text-slate-600 min-w-[100px]">
                         Giảm giá:
                       </label>
                       <div className="w-[200px]">
@@ -152,7 +238,7 @@ function TelesaleOrderFormContent({
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <label className="text-xs font-semibold text-slate-600 min-w-[100px]">
+                      <label className="text-[0.775rem] font-semibold text-slate-600 min-w-[100px]">
                         Số tiền COD:
                       </label>
                       <div className="w-[200px]">
@@ -165,7 +251,7 @@ function TelesaleOrderFormContent({
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
-                      <label className="text-xs font-semibold text-slate-600 min-w-[100px]">
+                      <label className="text-[0.775rem] font-semibold text-slate-600 min-w-[100px]">
                         Số tiền đã thanh toán:
                       </label>
                       <div className="w-[200px]">

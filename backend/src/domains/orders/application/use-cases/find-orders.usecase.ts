@@ -26,8 +26,12 @@ export class FindOrdersUseCase {
       shippingProvider: payload.shippingProvider,
       isPrinted: payload.isPrinted,
       hasVatInvoice: payload.hasVatInvoice,
+      disableGenerateInvoice: payload.disableGenerateInvoice,
+      productId: payload.productId,
+      hasTaxCode: payload.hasTaxCode,
       fromDate: convertLocalDateTimeToUtcIso(payload.fromDate, timezone),
       toDate: convertLocalDateTimeToUtcIso(payload.toDate, timezone),
+      flowId: payload.flowId
     });
 
     return {

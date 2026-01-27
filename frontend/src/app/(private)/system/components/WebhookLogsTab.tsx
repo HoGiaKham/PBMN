@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react"
 import { TbCopy, TbCheck, TbClock } from "react-icons/tb"
 import { LuSearch, LuRefreshCw } from "react-icons/lu"
 import { showToast } from "@/components/common/ToastMessage"
+import type { GetWebhookLogsDto } from "@/features/webhook/dto/get-webhook-logs.dto"
 
 export default function WebhookLogsTab() {
   const queryClient = useQueryClient()
@@ -40,8 +41,15 @@ export default function WebhookLogsTab() {
     ...queryClientParams,
     queryKey: [WEBHOOK_LOGS_KEY, { limit: 200, search, event, source, events }],
     initialPageParam: 1,
-    queryFn: ({ pageParam }) =>
-      getWebhookLogs({ page: pageParam, limit: 200, search, event, source, events }),
+    queryFn: ({ pageParam }) => {
+      const payload: GetWebhookLogsDto = { page: pageParam, limit: 200 }
+      if (search) payload.search = search
+      if (event) payload.event = event
+      if (source) payload.source = source
+      if (events) payload.events = events
+
+      return getWebhookLogs(payload)
+    },
     getNextPageParam: (lastPage) => {
       // Nếu số lượng items < limit thì đã hết dữ liệu
       return lastPage.data.length < lastPage.limit ? undefined : lastPage.page + 1
@@ -397,9 +405,8 @@ export default function WebhookLogsTab() {
                   <tr
                     key={log.id}
                     onClick={() => setSelectedLog(log)}
-                    className={`cursor-pointer transition-colors ${
-                      selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
-                    }`}
+                    className={`cursor-pointer transition-colors ${selectedLog?.id === log.id ? "bg-[#007acc33]" : "hover:bg-[#2a2d2e]"
+                      }`}
                   >
                     <td className="px-2.5 py-1.5 text-[#cccccc]">
                       {formatDate(log.createdAt, "HH:mm:ss dd/MM/yyyy")}

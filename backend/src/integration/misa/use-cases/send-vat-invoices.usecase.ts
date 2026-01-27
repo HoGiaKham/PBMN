@@ -14,21 +14,24 @@ export class SendVatInvoicesUseCase {
     try {
       // Sử dụng mapper để convert payload sang format MISA API
       const payload = SendVatInvoicesToMisaMapper.map(input);
+      console.log(JSON.stringify(payload, null, 2));
 
       const config = input.config;
+      // console.log(config.accessToken)
+      // console.log(config.taxCode)
 
       const response = await this.client.post({
         url: MISA_API_ENDPOINTS.SEND_VAT_INVOICES,
         body: payload,
         header: {
-          taxcode: config.taxCode,
+          TaxCode: config.taxCode,
           Authorization: `Bearer ${config.accessToken}`,
         },
       });
 
       if (response) {
         let rawData: any;
-        
+
         // Xử lý response có thể là object hoặc string
         if (typeof response === 'string') {
           rawData = JSON.parse(response);
@@ -57,15 +60,15 @@ export class SendVatInvoicesUseCase {
         const results = Object.entries(rawData).map(
           ([orderId, value]: [string, any]) => {
             const isSuccess = value.Success === true || value.Success === 'true';
-            
+
             return {
               id: orderId,
               success: isSuccess,
               message: isSuccess
                 ? value.Message || value.message || 'Xuất hóa đơn thành công'
                 : value.ErrorMessage || value.errorMessage || value.Message || value.message || 'Xuất hóa đơn thất bại',
-              errorCode: isSuccess 
-                ? undefined 
+              errorCode: isSuccess
+                ? undefined
                 : value.ErrorCode || value.errorCode || ErrorCodes.OPERATION_FAILED,
             };
           }
@@ -92,7 +95,7 @@ export class SendVatInvoicesUseCase {
       // Xử lý lỗi và return format chuẩn
       const errorMessage = error?.message || error?.response?.data?.message || 'Lỗi khi gọi MISA API';
       const errorCode = error?.response?.data?.errorCode || ErrorCodes.OPERATION_FAILED;
-      
+
       const orderIds = input.orders.map(order => order.orderId);
       return {
         success: false,

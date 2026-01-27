@@ -56,10 +56,36 @@ export class GetOrderDto extends PaginatedQuery {
   hasVatInvoice?: boolean; // true: đã xuất hóa đơn, false: chưa xuất hóa đơn, undefined: tất cả
 
   @IsOptional()
+  @IsString()
+  flowId?: string; // id telesales flow mapping theo table telesales_task của order
+
+  @IsOptional()
   @IsDateString()
   fromDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
 
   @IsOptional()
   @IsDateString()
   toDate?: string; // Filter theo ngày tạo (format: YYYY-MM-DD), chỉ lấy ngày, bỏ phần giờ
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === "true" || value === true) return true;
+    if (value === "false" || value === false) return false;
+    return undefined;
+  })
+  @IsBoolean()
+  disableGenerateInvoice?: boolean; // true: cần xuất hóa đơn thủ công, false: tự động tạo hóa đơn, undefined: tất cả
+
+  @IsOptional()
+  @IsString()
+  productId?: string; // Filter theo sản phẩm (kiểm tra sản phẩm có trong order items)
+
+  @IsOptional()
+  @Transform(({ value }) => {
+    if (value === "true" || value === true) return true;
+    if (value === "false" || value === false) return false;
+    return undefined;
+  })
+  @IsBoolean()
+  hasTaxCode?: boolean; // true: có mã số thuế, false: không có mã số thuế, undefined: tất cả
 }

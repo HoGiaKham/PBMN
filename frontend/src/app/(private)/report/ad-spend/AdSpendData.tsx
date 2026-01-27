@@ -18,10 +18,12 @@ import type {
 import { queryClientParams } from "@/lib/server"
 import { useQuery } from "@tanstack/react-query"
 import { useCallback, useMemo, useState } from "react"
+import { LuRefreshCw } from "react-icons/lu"
 import UserSpendTable from "./UserSpendTable"
 import { SparklineSpendChart } from "./SparklineSpendChart"
 import { hasPermission } from "@/lib/shared/permissions-storage"
 import { PERMISSIONS } from "@/lib/shared/permission.constants"
+import ToggleSwitch from "@/components/common/form/ToggleSwitch"
 
 type AdSpendDataProps = {}
 
@@ -34,13 +36,14 @@ function getDateKey(date: Date) {
 
 function getDefaultDateRange() {
   const now = new Date()
-  const start = new Date(now)
-  start.setHours(0, 0, 0, 0)
-  start.setDate(start.getDate() - 14)
 
-  const end = new Date(now)
+  // Ngày đầu tháng hiện tại
+  const start = new Date(now.getFullYear(), now.getMonth(), 1)
+  start.setHours(0, 0, 0, 0)
+
+  // Ngày cuối tháng hiện tại
+  const end = new Date(now.getFullYear(), now.getMonth() + 1, 0)
   end.setHours(23, 59, 59, 999)
-  end.setDate(end.getDate() + 3)
 
   return {
     from: start,
@@ -57,6 +60,7 @@ export default function AdSpendData({ }: AdSpendDataProps = {}) {
   const [searchTerm, setSearchTerm] = useState("")
   const [searchAccountTerm, setSearchAccountTerm] = useState("")
   const [isUpdatingReport, setIsUpdatingReport] = useState(false)
+  const [enableTaxRate, setEnableTaxRate] = useState<boolean>(true)
 
   const reportPayload = useMemo(() => {
     if (!fromDate || !toDate) {
@@ -80,7 +84,7 @@ export default function AdSpendData({ }: AdSpendDataProps = {}) {
   )
 
   // Tự quản lý query riêng
-  const { data: userReportData, isLoading: isLoadingUserReport } =
+  const { data: userReportData, isLoading: isLoadingUserReport, refetch } =
     useQuery<AdSpendReportResponse | null>({
       queryKey: ["report", "ad-spend", "users", reportPayload?.fromDate, reportPayload?.toDate],
       enabled: Boolean(reportPayload),
@@ -164,6 +168,10 @@ export default function AdSpendData({ }: AdSpendDataProps = {}) {
     setToDate(to)
   }
 
+  const handleReload = async () => {
+    await refetch()
+  }
+
   const handleUpdateReport = async () => {
     if (isUpdatingReport) {
       return
@@ -210,12 +218,28 @@ export default function AdSpendData({ }: AdSpendDataProps = {}) {
           />
           <SearchInput
             onChange={(value) => setSearchTerm(value)}
-            placeholder="Nhập tên nhân viên..." 
+            placeholder="Nhập tên nhân viên..."
           />
           <SearchInput
             onChange={(value) => setSearchAccountTerm(value)}
-            placeholder="Nhập tên hoặc id tài khoản..." 
+            placeholder="Nhập tên hoặc id tài khoản..."
           />
+          <ToggleSwitch
+            checked={enableTaxRate}
+            onChange={(checked) => setEnableTaxRate(checked)}
+            label="Áp dụng thuế"
+          />
+          {/* Reload button */}
+          <button
+            type="button"
+            onClick={handleReload}
+            disabled={isLoadingUserReport}
+            className="ml-auto mr-0 outline-none flex items-center gap-1.5 px-3 py-1.5 text-[0.8rem] font-semibold text-gray-700 bg-white hover:bg-gray-50 active:bg-gray-100 border border-gray-300 rounded-df shadow-sm hover:shadow-md transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-gray-400/50 disabled:opacity-50 disabled:cursor-not-allowed"
+            title="Làm mới dữ liệu"
+          >
+            <LuRefreshCw size={14} className={isLoadingUserReport ? "animate-spin" : ""} />
+            <span>Làm mới</span>
+          </button>
         </div>
         {hasPermission(PERMISSIONS.ADMIN_SYSTEM) && (
           <Button
@@ -244,6 +268,7 @@ export default function AdSpendData({ }: AdSpendDataProps = {}) {
         <div>
           <div className="overflow-hidden rounded-df border border-line">
             <UserSpendTable
+              enableTaxRate={enableTaxRate}
               isLoading={Boolean(isLoadingUserReport)}
               users={filteredUsers}
               dateColumns={dateColumns}

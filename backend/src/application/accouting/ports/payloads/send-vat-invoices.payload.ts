@@ -20,6 +20,7 @@ export interface SendVatInvoicesPayload {
 export interface SendVatInvoice {
   orderId: string; // Id đơn hàng
   totalAmount: number; // Tổng tiền (đã trừ phần giảm giá)
+  discountAmount: number; // Tiền giảm giá
   customerName?: string; // Tên khách hàng
   customerPhone?: string; // Số điện thoại khách hàng
   paymentMethod: string; // Phương thức thanh toán
@@ -32,6 +33,7 @@ export interface SendVatInvoice {
     name: string,// Tên hàng hóa
     unit: string, // Đơn vị tính
     quantity: number; // Số lượng
+    discount: number; // Tiền giảm giá
     price: number; // Đơn giá
     totalAmount: number // Thành tiền nguyên tệ
     taxPercent: number; // Tỉ lệ thuế

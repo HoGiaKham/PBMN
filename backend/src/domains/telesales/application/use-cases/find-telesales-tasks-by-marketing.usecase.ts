@@ -43,7 +43,7 @@ export class FindTelesalesTasksByMarketingUseCase {
         data: [],
         total: 0,
         page: 1,
-        limit: 20,
+        limit: dto.limit,
       };
     }
 
@@ -58,23 +58,32 @@ export class FindTelesalesTasksByMarketingUseCase {
       search: dto.search,
       page: dto.page,
       limit: dto.limit,
-      flowId: dto.flowId,
+      // Filter theo ngày tạo đơn hàng (deprecated)
       fromDate: dto.fromDate,
       toDate: dto.toDate,
-      orderFromDate: dto.orderFromDate,
-      orderToDate: dto.orderToDate,
+      dateFilterType: dto.dateFilterType,
+      // Filter theo flowId
+      flowId: dto.flowId,
+      // Filter theo có đơn hàng hay không
       hasOrder: dto.hasOrder,
+      // Filter theo trạng thái đơn hàng
+      orderStatus: dto.orderStatus,
+      // Order by
       orderBy: dto.orderBy,
       orderDirection: dto.orderDirection,
+      // Filter theo isPendingInteraction
       isPendingInteraction: dto.isPendingInteraction,
-      // Marketing mode: filter theo adsUserIds
-      isMarketingMode: true,
+      // Filter theo tác nghiệp chưa được gán
+      isUnassigned: dto.isUnassigned,
+      isUpdateFlowPermission,
+      // Group-based filtering
       adsUserIds: adsUserIds,
       leaderGroupIds: leaderGroupIds,
-      memberGroupIds: memberGroupIds,
-      isUnassigned: dto.isUnassigned,
+      memberGroupIds: memberGroupIds, 
+      // Filter theo tác nghiệp chưa được gán adsUser
       isUnassignedAdsUser: dto.isUnassignedAdsUser,
-      isUpdateFlowPermission,
+      // Marketing mode: filter theo adsUserIds
+      isMarketingMode: true,
     });
 
     return {

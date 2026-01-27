@@ -44,6 +44,18 @@ export class CreateOrderItemDto {
   @Type(() => Number)
   price: number;
 
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  @Transform(({ value }) => {
+    if (typeof value === "string") {
+      return parseFloat(value);
+    }
+    return value;
+  })
+  @Type(() => Number)
+  @IsOptional()
+  discount?: number; // Giảm giá trên từng sản phẩm
+
   @IsString()
   @IsOptional()
   imageUrl?: string;
@@ -161,6 +173,22 @@ export class CreateOrderDto {
   @IsString()
   @IsOptional()
   customerEmail?: string;
+
+  /**
+   * Mã số thuế của khách hàng
+   */
+  @IsString()
+  @IsOptional()
+  customerTaxCode?: string;
+
+  /**
+   * Vô hiệu hóa tự động tạo hóa đơn
+   * false (mặc định): Luôn tự động tạo hóa đơn
+   * true: Không tự động tạo hóa đơn
+   */
+  @IsBoolean()
+  @IsOptional()
+  disableGenerateInvoice?: boolean;
 
   // ============ CUSTOMER METADATA ============
   /**

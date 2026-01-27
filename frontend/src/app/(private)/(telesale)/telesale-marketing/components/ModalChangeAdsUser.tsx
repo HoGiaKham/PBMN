@@ -35,7 +35,6 @@ export default function ModalChangeAdsUser({
 
   const userOptions = useMemo<UserOption[]>(() => {
   const users = getUsersByFlowId(task?.flowId || null)
-    
     return users.map((u) => ({
       id: u.userId,
       fullName: u.fullName || u.username || "No Name",
@@ -57,6 +56,15 @@ export default function ModalChangeAdsUser({
       }
     }
   }, [isOpen, task, userOptions])
+  const displayOptions = useMemo(() => {
+    if (!selectedUser) return userOptions;
+    
+    const exists = userOptions.some(u => u.id === selectedUser.id);
+    if (!exists) {
+      return [selectedUser, ...userOptions];
+    }
+    return userOptions;
+  }, [userOptions, selectedUser]);
 
   const handleSubmit = async () => {
     if (!task) return
@@ -107,7 +115,7 @@ export default function ModalChangeAdsUser({
             </label>
             
             <DefaultSelectDropdown<UserOption>
-              options={userOptions}
+              options={displayOptions}
               value={selectedUser?.id}
               
               onChange={(opt) => setSelectedUser(opt)}

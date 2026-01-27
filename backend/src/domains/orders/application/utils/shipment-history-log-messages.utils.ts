@@ -30,7 +30,7 @@ export enum ShipmentHistoryLogMessage {
   SHIPMENT_CREATED_AND_SENT = "Vận đơn được tạo và gửi sang provider với mã {trackingCode}",
 
   /** Vận đơn được tạo ở trạng thái DRAFT */
-  SHIPMENT_CREATED_DRAFT = "Vận đơn được tạo ở trạng thái DRAFT",
+  SHIPMENT_CREATED_DRAFT = "{username} Vận đơn được tạo ở trạng thái DRAFT",
 
   /** Vận đơn được cập nhật */
   SHIPMENT_UPDATED = "Vận đơn được cập nhật",
