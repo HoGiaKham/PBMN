@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner } from "typeorm";
 
-export class UpdateFieldsChange1769513924942 implements MigrationInterface {
-    name = 'UpdateFieldsChange1769513924942'
+export class UpdateFieldsChange1769514210225 implements MigrationInterface {
+    name = 'UpdateFieldsChange1769514210225'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(`CREATE TYPE "public"."employee_flow_commissions_commission_type_enum" AS ENUM('total_orders', 'percentage')`);
@@ -14,7 +14,7 @@ export class UpdateFieldsChange1769513924942 implements MigrationInterface {
         await queryRunner.query(`DROP INDEX "public"."IDX_ca47a77ef65edc93c4d0c0b4d2"`);
         await queryRunner.query(`ALTER TABLE "order_history" DROP COLUMN "action"`);
         await queryRunner.query(`CREATE TYPE "public"."order_history_action_enum" AS ENUM('created', 'updated', 'status_changed', 'cancelled')`);
-        await queryRunner.query(`ALTER TABLE "order_history" ADD "action" "public"."order_history_action_enum" NOT NULL`);
+        await queryRunner.query(`ALTER TABLE "order_history" ADD "action" "public"."order_history_action_enum"`);
         await queryRunner.query(`ALTER TYPE "public"."order_history_source_enum" RENAME TO "order_history_source_enum_old"`);
         await queryRunner.query(`CREATE TYPE "public"."order_history_source_enum" AS ENUM('internal', 'webhook')`);
         await queryRunner.query(`ALTER TABLE "order_history" ALTER COLUMN "source" TYPE "public"."order_history_source_enum" USING "source"::"text"::"public"."order_history_source_enum"`);
