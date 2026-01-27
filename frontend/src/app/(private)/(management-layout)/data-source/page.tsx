@@ -1,10 +1,7 @@
 "use client"
 
-import {
-  useManagementLayoutState
-} from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import { useSearchParams } from "next/navigation"
-import { useEffect } from "react"
 import { LuDatabase } from "react-icons/lu"
 import TelesalesFlowDataTab from "./components/telesales-flow-data/TelesalesFlowDataTab"
 import DataSourceSidebar from "./components/shared/DataSourceSidebar"
@@ -16,20 +13,16 @@ export default function DataSourcePage() {
 }
 
 function Layout() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const searchParams = useSearchParams()
   const tab = (searchParams.get("tab") as TabKey) || "telesales-flow-data"
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý nguồn dữ liệu",
-      subTitle: "Quản lý các nguồn dữ liệu của bạn",
-      icon: <LuDatabase size={24} className="text-primary" />,
-    })
-  }, [setHeaderSectionPage])
-
   return (
     <div className="w-full flex h-screen-minus-header-section">
+      <PageHeader
+        title= "Quản lý nguồn dữ liệu"
+        subTitle= "Quản lý các nguồn dữ liệu của bạn"
+        icon= {<LuDatabase size={24} className="text-primary" />}
+      />
       {/* Fixed Sidebar */}
       <div className="w-[350px] h-screen-minus-header-section relative shrink-0">
         <div className="absolute top-0 left-0 w-full h-full">

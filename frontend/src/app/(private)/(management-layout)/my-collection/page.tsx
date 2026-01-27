@@ -2,9 +2,9 @@
 
 import MediaLightbox from "@/components/common/modal/MediaLightbox"
 import type { LightboxFile } from "@/components/common/modal/MediaLightbox"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import { LuClipboardList as ClipboardList } from "react-icons/lu"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import FacebookAccounts from "./components/FacebookAccounts"
 import FacebookPages from "./components/FacebookPages"
 import SystemFiles from "./components/SystemFile"
@@ -15,7 +15,6 @@ import type { UnifiedMediaFile } from "@/lib/shared/types/unified-file.type"
 import TabButton from "@/components/common/button/TabButton"
 
 export default function MyFilesPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
 
   // Sidebar detail
   const [selectedFile, setSelectedFile] = useState<UnifiedMediaFile | null>(null)
@@ -25,15 +24,6 @@ export default function MyFilesPage() {
   // đồng bộ tab với query param
   const [currentTab, setCurrentTab] = useUrlState("tab", "system", { resetOthers: true })
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "File của tôi",
-      subTitle: "Theo dõi và quản lý file hệ thống của bạn",
-      icon: <ClipboardList className="text-primary" />,
-      actions: [],
-    })
-  }, [setHeaderSectionPage])
-
   const handleChangeTab = (tab: string) => {
     setCurrentTab(tab)
     setSelectedFile(null)
@@ -42,6 +32,12 @@ export default function MyFilesPage() {
 
   return (
     <section className="w-full">
+      <PageHeader
+        title= "File của tôi"
+        subTitle= "Theo dõi và quản lý file hệ thống của bạn"
+        icon = {<ClipboardList className="text-primary" />}
+        actions = {[]}
+      />
       <div className="flex">
         {/* Danh sách file */}
         <div className="flex-1">

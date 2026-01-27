@@ -102,6 +102,7 @@ export const PERMISSIONS = {
   // Order permissions
   MAIN_ORDER: "main.order",
   MAIN_ORDER_LIST: "main.order.list",
+  MAIN_RETURN_ORDER: "main.return-order",
   MAIN_ORDER_REPORT: "main.order.report",
 
   // Customer permissions
