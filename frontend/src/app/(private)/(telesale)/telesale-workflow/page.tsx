@@ -1,10 +1,6 @@
 "use client"
 
 import HeaderSectionPage from "@/components/common/HeaderSectionPage"
-import {
-  ManagementLayoutProvider,
-  useManagementLayoutState,
-} from "@/context/ManagementLayoutContext"
 import { useTheme } from "@/context/ThemeContext"
 import clsx from "clsx"
 import { useSearchParams } from "next/navigation"
@@ -28,25 +24,14 @@ type TabKey =
 
 export default function TelesaleWorkflowPage() {
   return (
-    <ManagementLayoutProvider>
-      <Layout />
-    </ManagementLayoutProvider>
+    <Layout />
   )
 }
 
 function Layout() {
   const { sidebarCollapsed } = useTheme()
-  const { headerSectionPage, setHeaderSectionPage } = useManagementLayoutState()
   const searchParams = useSearchParams()
   const tab = (searchParams.get("tab") as TabKey) || "task-flow"
-
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Telesale",
-      subTitle: "Quản lý quy trình và trạng thái telesale",
-      icon: <BiHistory size={24} className="text-primary" />,
-    })
-  }, [setHeaderSectionPage])
 
   return (
     <>
@@ -58,7 +43,7 @@ function Layout() {
             : "lg:left-[var(--sidebar-width)]",
         )}
       >
-        <HeaderSectionPage {...headerSectionPage} />
+        <HeaderSectionPage title="Telesale" subTitle="Quản lý quy trình và trạng thái telesale" icon={<BiHistory size={24} className="text-primary" />} />
       </div>
       <div className="mt-[var(--header-section-height)]">
         <div className="w-full flex h-screen-minus-header-section">

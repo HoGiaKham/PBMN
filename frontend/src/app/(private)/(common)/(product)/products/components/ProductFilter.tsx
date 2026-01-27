@@ -8,10 +8,10 @@ import { useEffect, useMemo, useState } from "react"
 import { useForm, useWatch } from "react-hook-form"
 import { LuRotateCcw } from "react-icons/lu"
 import { z } from "zod"
-import { Form } from "../../../../../components/core/form/Form"
-import { FormCheckbox } from "../../../../../components/core/form/FormCheckbox"
-import { FormInput } from "../../../../../components/core/form/FormInput"
-import { FormSelect } from "../../../../../components/core/form/FormSelect"
+import { Form } from "@/components/core/form/Form"
+import { FormCheckbox } from "@/components/core/form/FormCheckbox"
+import { FormInput } from "@/components/core/form/FormInput"
+import { FormSelect } from "@/components/core/form/FormSelect"
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value)

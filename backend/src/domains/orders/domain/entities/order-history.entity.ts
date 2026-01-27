@@ -32,8 +32,9 @@ export class OrderHistoryEntity extends BaseSnowflakeEntity {
     type: "enum",
     enum: OrderHistoryAction,
     name: "action",
+    nullable: true,
   })
-  action: OrderHistoryAction;
+  action?: OrderHistoryAction;
 
   /**
    * Trạng thái cũ (nếu có)
