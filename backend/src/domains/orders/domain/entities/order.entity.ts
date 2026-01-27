@@ -33,6 +33,7 @@ import { OrderShipmentEntity } from "./order-shipment.entity";
 @Index(["orderStatus", "createdAt"]) // Index cho filtering
 @Index("idx_orders_conversation_id", ["conversationId"])
 @Index("idx_orders_channel_id", ["channelId"])
+@Index("idx_orders_created_at_desc", ["createdAt"])
 export class OrderEntity extends BaseSnowflakeEntity {
   @Column({
     type: "int",
@@ -136,6 +137,18 @@ export class OrderEntity extends BaseSnowflakeEntity {
    */
   @Column({ type: "timestamptz", nullable: true, name: "status_changed_at" })
   statusChangedAt?: Date | null;
+
+  /**
+   * Thời điểm xác nhận đơn hàng (khi orderStatus = CONFIRMED)
+   */
+  @Column({ type: "timestamptz", nullable: true, name: "confirmed_at" })
+  confirmedAt?: Date | null;
+
+  /**
+   * Thời điểm hoàn thành đơn hàng (khi orderStatus = COMPLETED)
+   */
+  @Column({ type: "timestamptz", nullable: true, name: "completed_at" })
+  completedAt?: Date | null;
 
   // ============ ORDER ITEMS ============
   @OneToMany(() => OrderItemEntity, (item) => item.order, { cascade: true })

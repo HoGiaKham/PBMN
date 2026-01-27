@@ -34,6 +34,7 @@ import { CommentModule } from "./comments/comment.module";
 import { BlacklistModule } from "./blacklist/blacklist.module";
 import { TelesalesFlowDataModule } from "./telesales-flow-data/telesales-flow-data.module";
 import { AccountingModule } from "./accounting/accounting.module";
+import { EmployeesModule } from "./employees/employees.module";
 
 @Module({
   imports: [
@@ -72,6 +73,7 @@ import { AccountingModule } from "./accounting/accounting.module";
     BlacklistModule,
     TelesalesFlowDataModule,
     AccountingModule,
+    EmployeesModule,
   ],
 })
 export class DomainsModule { }

@@ -10,7 +10,7 @@ export class ValidateUseCase {
 
   async execute(input: ValidatePayload): Promise<ValidateResult> {
     // Sử dụng mapper để convert payload sang format GHN API
-    console.log(input)
+    // console.log(input)
 
     const response = await this.client.postForm({
       url: MISA_API_ENDPOINTS.VALIDATE,

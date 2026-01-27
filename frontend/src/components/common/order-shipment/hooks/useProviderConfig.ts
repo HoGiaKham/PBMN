@@ -5,27 +5,6 @@ import { fetchProviderConfig } from "@/features/integration-config"
 import type { IntegrationConfig } from "@/features/integration-config"
 import { PROVIDER_CONFIG_KEY } from "@/lib/constants/query-key"
 
-/**
- * Provider config structure từ backend gateway
- */
-export interface ProviderConfigData {
-  shops?: Array<{
-    id: string
-    name: string
-    phone?: string
-    address?: string
-    wardId?: string
-    districtId?: string
-    provinceId?: string
-    status?: number
-  }>
-  serviceTypes?: Array<{
-    id: number
-    name: string
-    description?: string
-  }>
-  message?: string
-}
 
 /**
  * Hook để fetch provider-specific config (shops, serviceTypes, etc)

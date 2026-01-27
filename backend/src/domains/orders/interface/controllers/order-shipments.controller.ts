@@ -1,6 +1,7 @@
 import { Body, Controller, Get, Param, Post, UseGuards } from "@nestjs/common";
-import { CurrentUserId } from "src/common/decorators";
+import { CurrentUserInfo } from "src/common/decorators";
 import { JwtAuthGuard } from "src/common/guards/jwt-auth.guard";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import { CalculateMultipleShippingFeeDto } from "../../application/dto/calculate-multiple-shipping-fee.dto";
 import { CalculateShippingFeeDto } from "../../application/dto/calculate-shipping-fee.dto";
 import { CancelShipmentDto } from "../../application/dto/cancel-shipment.dto";
@@ -11,10 +12,10 @@ import { CalculateMultipleShippingFeeUseCase } from "../../application/use-cases
 import { CalculateShippingFeeUseCase } from "../../application/use-cases/calculate-shipping-fee.usecase";
 import { CancelShipmentUseCase } from "../../application/use-cases/cancel-shipment.usecase";
 import { CreateOrUpdateShipmentUseCase } from "../../application/use-cases/create-or-update-shipment.usecase";
-import { SendShipmentToProviderUseCase } from "../../application/use-cases/send-shipment-to-provider.usecase";
 import { FindShipmentByIdUseCase } from "../../application/use-cases/find-shipment-by-id.usecase";
 import { FindShipmentsByOrderIdUseCase } from "../../application/use-cases/find-shipments-by-order-id.usecase";
 import { PrintShipmentLabelUseCase } from "../../application/use-cases/print-shipment-label.usecase";
+import { SendShipmentToProviderUseCase } from "../../application/use-cases/send-shipment-to-provider.usecase";
 import { UpdateShipmentStatusUseCase } from "../../application/use-cases/update-shipment-status.usecase";
 
 /**
@@ -34,7 +35,7 @@ export class OrderShipmentsController {
     private readonly findShipmentsByOrderId: FindShipmentsByOrderIdUseCase,
     private readonly printShipmentLabel: PrintShipmentLabelUseCase,
     private readonly updateShipmentStatus: UpdateShipmentStatusUseCase,
-  ) {}
+  ) { }
 
   /**
    * Tạo mới hoặc cập nhật vận đơn (chỉ lưu, không gửi provider)
@@ -45,10 +46,10 @@ export class OrderShipmentsController {
    */
   @Post()
   async createOrUpdate(
-    @CurrentUserId() userId: string,
+    @CurrentUserInfo() user: User,
     @Body() dto: CreateOrUpdateShipmentDto,
   ) {
-    return this.createOrUpdateShipment.execute(userId, dto);
+    return this.createOrUpdateShipment.execute(user, dto);
   }
 
   /**
@@ -60,10 +61,10 @@ export class OrderShipmentsController {
    */
   @Post("send")
   async sendToProvider(
-    @CurrentUserId() userId: string,
+    @CurrentUserInfo() user: User,
     @Body() body: { orderId: string },
   ) {
-    return this.sendShipmentToProvider.execute(body.orderId, userId);
+    return this.sendShipmentToProvider.execute(user, body.orderId);
   }
 
   /**
@@ -120,10 +121,10 @@ export class OrderShipmentsController {
    */
   @Post("cancel")
   async cancel(
-    @CurrentUserId() userId: string,
+    @CurrentUserInfo() user: User,
     @Body() dto: CancelShipmentDto,
   ) {
-    return this.cancelShipment.execute(userId, dto);
+    return this.cancelShipment.execute(user, dto);
   }
 
   /**
@@ -147,10 +148,10 @@ export class OrderShipmentsController {
    */
   @Post(":id/status")
   async updateStatus(
-    @CurrentUserId() userId: string,
+    @CurrentUserInfo() user: User,
     @Param("id") id: string,
     @Body() dto: UpdateShipmentStatusDto,
   ) {
-    return this.updateShipmentStatus.execute(id, userId, dto);
+    return this.updateShipmentStatus.execute(id, user, dto);
   }
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import { useRouter, useSearchParams } from "next/navigation"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import {
   LuMapPin as MapPin,
   LuRotateCcw as RotateCcw,
@@ -26,7 +26,6 @@ type AddressTabType = "provinces" | "districts" | "wards" | "mappings"
 export default function AddressesPage() {
   const router = useRouter()
   const searchParams = useSearchParams()
-  const { setHeaderSectionPage } = useManagementLayoutState()
 
   // Read from URL params
   const activeTab = (searchParams.get("tab") as AddressTabType) || "provinces"
@@ -153,12 +152,13 @@ export default function AddressesPage() {
     setCreateTrigger((prev) => prev + 1)
   }, [])
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý địa chỉ",
-      subTitle: "Quản lý tỉnh/thành, quận/huyện, phường/xã",
-      icon: <MapPin className="text-primary" />,
-      actions: [
+  return (
+    <section>
+      <PageHeader
+      title = "Quản lý địa chỉ"
+      subTitle = "Quản lý tỉnh/thành, quận/huyện, phường/xã"
+      icon =  {<MapPin className="text-primary" />}
+      actions = {[
         {
           icon: <RotateCcw size={16} />,
           variant: "outline",
@@ -182,12 +182,8 @@ export default function AddressesPage() {
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
         },
-      ],
-    })
-  }, [setHeaderSectionPage, activeTab, refetchMappings, handleCreate])
-
-  return (
-    <section>
+      ]}
+    />
       {/* Tabs */}
       <div className="pt-4 pb-3 border-b border-line bg-white px-content">
         <div className="flex gap-2 items-center flex-wrap">

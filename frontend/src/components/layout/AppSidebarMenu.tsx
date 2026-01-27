@@ -37,6 +37,9 @@ import {
   LuUserCog as UserCog,
   LuUsers as Users,
   LuWorkflow as Workflow,
+  LuUndo2,
+  LuFileInput,
+  LuFileOutput,
 } from "react-icons/lu"
 
 const sizeIcon = 16
@@ -138,6 +141,18 @@ export const menuItems: MenuItem[] = [
     label: "Thiết lập danh mục",
     icon: <FolderCog size={sizeIcon} />,
     children: [
+      {
+        label: "Quản lý nhân viên",
+        href: "/employee",
+        icon: <Users size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_AUTOMATION,
+      },
+      {
+        label: "Quản lý cấu hình hoa hồng",
+        href: "/employee-flow-commission",
+        icon: <Users size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_AUTOMATION,
+      },
       {
         label: "Quản lý địa chỉ",
         href: "/addresses",
@@ -277,6 +292,12 @@ export const menuItems: MenuItem[] = [
         permission: PERMISSIONS.MAIN_ORDER_LIST,
       },
       {
+        label: "Quản lý đơn hoàn",
+        href: "/return-orders",
+        icon: <LuUndo2 size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_RETURN_ORDER,
+      },
+      {
         label: "Danh mục loại sản phẩm",
         href: "/product-categories",
         icon: <LuWarehouse size={sizeIcon} />,
@@ -293,6 +314,18 @@ export const menuItems: MenuItem[] = [
         href: "/customers",
         icon: <History size={sizeIcon} />,
         permission: PERMISSIONS.MAIN_CUSTOMER_LIST,
+      },
+      {
+      label: "Phiếu nhập kho",
+      href: "/stock-entries",
+      icon: <LuFileInput size={sizeIcon} />,
+      permission: PERMISSIONS.MAIN_ORDER_LIST, 
+      },
+      {
+        label: "Phiếu xuất kho",
+        href: "/stock-issues",
+        icon: <LuFileOutput size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_ORDER_LIST,
       },
     ],
   },

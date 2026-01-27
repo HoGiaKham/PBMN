@@ -113,7 +113,7 @@ function TelesaleMarketingPageContent() {
                 </colgroup>
                 <thead className="sticky top-0 z-[50] bg-slate-100 text-slate-800 text-[0.8rem] font-semibold tracking-tight">
                   <tr className="divide-x divide-line">
-                    <th className="p-0 min-w-[6px] bg-primary border-b border-line"></th>
+                    <th className="p-0 min-w-[6px] bg-slate-100 border-r-transparent border-b border-line"></th>
                     <th className="px-2 py-2.5 border-b border-line text-left">
                       Loại TN
                     </th>

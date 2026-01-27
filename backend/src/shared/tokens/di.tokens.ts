@@ -110,3 +110,9 @@ export const AddressMappingRepositoryToken = Symbol(
 export const TelesalesFlowAssignmentRepositoryToken = Symbol(
   "ITelesalesFlowAssignmentRepository",
 );
+
+export const EmployeeRepositoryToken = Symbol("IEmployeeRepository");
+
+export const EmployeeFlowCommissionRepositoryToken = Symbol(
+  "IEmployeeFlowCommissionRepository",
+);

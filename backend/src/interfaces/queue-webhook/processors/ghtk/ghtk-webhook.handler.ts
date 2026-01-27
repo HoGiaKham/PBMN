@@ -9,6 +9,7 @@ import {
   ShippingWebhookHandlerService,
   ShippingWebhookHandlerContext,
 } from "src/interfaces/queue-webhook/services/shipping-webhook-handler.service";
+import { ShippingProvider } from "src/shared/enums/order.enums";
 
 /**
  * GHTK Webhook Handler
@@ -69,7 +70,7 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
   constructor(
     private readonly updateShipmentWebhook: UpdateShipmentWebhookUseCase,
     private readonly handlerService: ShippingWebhookHandlerService,
-  ) {}
+  ) { }
 
   /**
    * Job handler - Xử lý webhook từ GHTK
@@ -122,11 +123,7 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
       context.shipment = shipment;
 
       // Map status
-      const statusMapping = mapShippingProviderStatus(
-        "ghtk",
-        payload.status_id,
-      );
-
+      const statusMapping = mapShippingProviderStatus(ShippingProvider.GHTK, payload.status_id);
       context.mappedStatus = statusMapping.mappedStatus;
       context.providerStatus = String(payload.status_id);
       context.providerStatusLabel = statusMapping.providerStatusLabel;
@@ -138,21 +135,14 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
       );
       context.webhookTime = webhookTime;
 
-      // Build reason delivery failed
-      const reasonDeliveryFailed =
-        payload.reason_code || payload.reason || null;
-
       // Process webhook (update status + enqueue telesale job nếu cần)
       const result = await this.updateShipmentWebhook.execute({
         trackingNumber,
-        providerName: "GHTK",
+        providerName: ShippingProvider.GHTK,
         providerStatus: String(payload.status_id),
         providerStatusLabel: statusMapping.mappedStatusLabel,
         mappedStatus: statusMapping.mappedStatus,
         webhookTime,
-        webhookLogId,
-        webhookMetadata: this.buildMetadata(payload),
-        reasonDeliveryFailed,
       });
 
       // Finalize: tự động cập nhật context và ghi log
@@ -178,25 +168,5 @@ export class GHTKWebhookHandler implements IJobHandler<GHTKWebhookJob> {
 
       return { ok: false };
     }
-  }
-
-  /**
-   * Build metadata từ GHTK payload để lưu vào shipment history
-   */
-  private buildMetadata(payload: GHTKWebhookJob["payload"]) {
-    return {
-      labelId: payload.label_id,
-      trackingId: payload.tracking_id,
-      partnerId: payload.partner_id,
-      statusId: payload.status_id,
-      actionTime: payload.action_time,
-      reasonCode: payload.reason_code,
-      reason: payload.reason,
-      weight: payload.weight,
-      fee: payload.fee,
-      pickMoney: payload.pick_money,
-      returnPartPackage: payload.return_part_package,
-      returnFee: payload.return_fee,
-    };
   }
 }

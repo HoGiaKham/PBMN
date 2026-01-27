@@ -1,6 +1,6 @@
 "use client"
 
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import { getChannelById } from "@/features/channel/services/channel-service"
 import type { Channel } from "@/features/channel/types"
 import { useChannelsQuery } from "@/features/channel/queries"
@@ -22,20 +22,9 @@ export default function ChannelSettingsPage({ params }: { params: Promise<{ id: 
 
   const [channel, setChannel] = useState<Channel | null>(null)
   const [loading, setLoading] = useState(true)
-  const { setHeaderSectionPage } = useManagementLayoutState()
 
   // Fetch all channels once at page level
   const { data: allChannels = [] } = useChannelsQuery({ isActive: true })
-
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý trang Facebook",
-      subTitle: "Theo dõi và quản lý các trang Facebook của bạn",
-      icon: <LuFolder className="text-primary" />,
-      actions: [],
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
 
   useEffect(() => {
     const fetchChannel = async () => {
@@ -90,6 +79,12 @@ export default function ChannelSettingsPage({ params }: { params: Promise<{ id: 
 
   return (
     <div className="flex h-screen-minus-header-section">
+      <PageHeader
+        title= "Quản lý trang Facebook"
+        subTitle= "Theo dõi và quản lý các trang Facebook của bạn"
+        icon= {<LuFolder className="text-primary" />}
+        actions= {[]}
+        />
       {/* Fixed Sidebar */}
       <div className="w-[350px] h-screen-minus-header-section relative">
         <div className="absolute top-0 left-0 w-full h-full">

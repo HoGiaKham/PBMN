@@ -1,9 +1,4 @@
 /**
- * Shared Enums for Orders
- * Dùng chung cho cả Backend và Frontend
- */
-
-/**
  * Loại đơn hàng (nguồn tạo đơn)
  */
 export enum OrderType {
@@ -94,7 +89,33 @@ export enum ShippingProvider {
  * Nguồn thay đổi của shipment history
  */
 export enum ShipmentHistorySource {
-  INTERNAL = "internal", // Từ user call API
-  SYSTEM = "system", // Hệ thống tự động thay đổi
+  INTERNAL = "internal", // Từ user call API 
   WEBHOOK = "webhook", // Thay đổi từ webhook
+}
+
+/**
+ * Các loại hành động trong order history
+ */
+export enum OrderHistoryAction {
+  CREATED = "created", // Đơn hàng được tạo
+  UPDATED = "updated", // Đơn hàng được cập nhật
+  STATUS_CHANGED = "status_changed", // Trạng thái đơn hàng được thay đổi
+  CANCELLED = "cancelled", // Đơn hàng đã được hủy
+}
+
+export function getProviderName(provider: ShippingProvider): string {
+  switch (provider) {
+    case ShippingProvider.GHN:
+      return "Giao Hàng Nhanh";
+    case ShippingProvider.GHTK:
+      return "Giao Hàng Tiết Kiệm";
+    case ShippingProvider.VIETTEL_POST:
+      return "Viettel Post";
+    case ShippingProvider.SPX:
+      return "Shopee Express";
+    case ShippingProvider.INTERNAL:
+      return "Đơn vị vận chuyển nội bộ";
+    default:
+      return provider;
+  }
 }

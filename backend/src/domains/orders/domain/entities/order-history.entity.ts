@@ -1,7 +1,8 @@
 import { Column, Entity, JoinColumn, ManyToOne, Index } from "typeorm";
 import { OrderEntity } from "./order.entity";
 import { BaseSnowflakeEntity } from "src/shared/entities/base-snowflake.entity";
-import { ShipmentHistorySource } from "src/shared/enums/order.enums";
+import { ShipmentHistorySource, OrderHistoryAction } from "src/shared/enums/order.enums";
+import { User } from "src/domains/users/domain/entities/user.entity";
 
 /**
  * Entity cho Order History (Lịch sử thay đổi đơn hàng)
@@ -25,10 +26,14 @@ export class OrderHistoryEntity extends BaseSnowflakeEntity {
   order: OrderEntity;
 
   /**
-   * Hành động/thay đổi (created, updated, status_changed, items_updated, etc.)
+   * Hành động/thay đổi (created, updated, status_changed)
    */
-  @Column({ type: "varchar", length: 100, name: "action" })
-  action: string;
+  @Column({
+    type: "enum",
+    enum: OrderHistoryAction,
+    name: "action",
+  })
+  action: OrderHistoryAction;
 
   /**
    * Trạng thái cũ (nếu có)
@@ -70,4 +75,8 @@ export class OrderHistoryEntity extends BaseSnowflakeEntity {
    */
   @Column({ type: "uuid", nullable: true, name: "changed_by" })
   changedBy?: string;
+
+  @ManyToOne(() => User, { nullable: true, onDelete: "SET NULL" })
+  @JoinColumn({ name: "changed_by" })
+  changer?: User | null;
 }

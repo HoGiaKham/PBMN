@@ -2,7 +2,7 @@
 
 import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import FacebookTemplateCampaignModal from "@/app/(private)/(management-layout)/template-campaign/components/TemplateCampaignModal"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { deleteTemplateCampaign } from "@/features/marketing/template-campaign/services/template-campaign.service"
 import type { TemplateCampaign } from "@/features/marketing/template-campaign/types"
@@ -20,7 +20,6 @@ import React, { useCallback, useEffect, useMemo, useState } from "react"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
 
 export default function TemplateCampaignPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const { setMessage } = useMessageToastStore()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [selected, setSelected] = useState<TemplateCampaign | undefined>(undefined)
@@ -63,12 +62,13 @@ export default function TemplateCampaignPage() {
     setSelected(undefined)
   }, [])
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Cài đặt mẫu chiến dịch",
-      subTitle: "Quản lý và sử dụng lại mẫu chiến dịch có sẵn",
-      icon: <MonitorCog className="text-primary" />,
-      actions: [
+  return (
+    <section>
+      <PageHeader
+      title= "Cài đặt mẫu chiến dịch"
+      subTitle= "Quản lý và sử dụng lại mẫu chiến dịch có sẵn"
+      icon= {<MonitorCog className="text-primary" />}
+      actions= {[
         {
           icon: <RotateCcw size={16} />,
           variant: "outline",
@@ -82,12 +82,8 @@ export default function TemplateCampaignPage() {
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
         },
-      ],
-    })
-  }, [setHeaderSectionPage, handleCreate, refetch])
-
-  return (
-    <section>
+      ]}
+    />
       <div className="p-content">
         <TemplateCampaignTable
           campaigns={data?.data || []}

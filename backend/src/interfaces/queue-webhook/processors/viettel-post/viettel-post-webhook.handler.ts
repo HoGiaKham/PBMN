@@ -9,18 +9,18 @@ import {
   ShippingWebhookHandlerService,
   ShippingWebhookHandlerContext,
 } from "src/interfaces/queue-webhook/services/shipping-webhook-handler.service";
+import { ShippingProvider } from "src/shared/enums/order.enums";
 
 @Injectable()
 export class ViettelPostWebhookHandler
-  implements IJobHandler<ViettelPostWebhookJob>
-{
+  implements IJobHandler<ViettelPostWebhookJob> {
   private readonly logger = new Logger(ViettelPostWebhookHandler.name);
   readonly key = JOBS.SHIPPING_WEBHOOK_VIETTEL_POST;
 
   constructor(
     private readonly updateShipmentWebhook: UpdateShipmentWebhookUseCase,
     private readonly handlerService: ShippingWebhookHandlerService,
-  ) {}
+  ) { }
 
   /**
    * Job handler - Xử lý webhook từ Viettel Post
@@ -109,9 +109,8 @@ export class ViettelPostWebhookHandler
 
       // Map status
       const statusMapping = mapShippingProviderStatus(
-        "viettel_post",
+        ShippingProvider.VIETTEL_POST,
         data.ORDER_STATUS,
-        data.STATUS_NAME,
       );
 
       context.mappedStatus = statusMapping.mappedStatus;
@@ -125,23 +124,14 @@ export class ViettelPostWebhookHandler
       );
       context.webhookTime = webhookTime;
 
-      // Build reason delivery failed
-      const reasonDeliveryFailed =
-        data.REASON_CODE !== null && data.REASON_CODE !== undefined
-          ? String(data.REASON_CODE)
-          : data.NOTE || null;
-
       // Process webhook (update status + enqueue telesale job nếu cần)
       const result = await this.updateShipmentWebhook.execute({
         trackingNumber,
-        providerName: "Viettel Post",
+        providerName: ShippingProvider.VIETTEL_POST,
         providerStatus: String(data.ORDER_STATUS),
         providerStatusLabel: statusMapping.mappedStatusLabel,
         mappedStatus: statusMapping.mappedStatus,
         webhookTime,
-        webhookLogId,
-        webhookMetadata: this.buildMetadata(data),
-        reasonDeliveryFailed,
       });
 
       // Finalize: tự động cập nhật context và ghi log
@@ -167,33 +157,5 @@ export class ViettelPostWebhookHandler
 
       return { ok: false };
     }
-  }
-
-  private buildMetadata(data: ViettelPostWebhookJob["payload"]["DATA"]) {
-    return {
-      orderNumber: data.ORDER_NUMBER,
-      orderStatus: data.ORDER_STATUS,
-      statusName: data.STATUS_NAME,
-      note: data.NOTE,
-      moneyCollection: data.MONEY_COLLECTION,
-      moneyTotal: data.MONEY_TOTAL,
-      moneyTotalFee: data.MONEY_TOTALFEE,
-      moneyTotalVat: data.MONEY_TOTALVAT,
-      locationCurrently: data.LOCALION_CURRENTLY || data.LOCATION_CURRENTLY,
-      expectedDelivery: data.EXPECTED_DELIVERY,
-      expectedDeliveryDate: data.EXPECTED_DELIVERY_DATE,
-      employeeName: data.EMPLOYEE_NAME,
-      employeePhone: data.EMPLOYEE_PHONE,
-      isReturning: data.IS_RETURNING,
-      reasonCode: data.REASON_CODE,
-      receiverFullname: data.RECEIVER_FULLNAME,
-      pod: data.POD,
-      orderReference: data.ORDER_REFERENCE,
-      orderPayment: data.ORDER_PAYMENT,
-      groupAddressId: data.GROUPADDRESS_ID,
-      service: data.ORDER_SERVICE,
-      serviceAdd: data.ORDER_SERVICE_ADD,
-      moneyCollectionOrigin: data.MONEY_COLLECTION_ORIGIN,
-    };
   }
 }

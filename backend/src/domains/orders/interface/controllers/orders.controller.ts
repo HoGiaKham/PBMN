@@ -44,6 +44,7 @@ import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.u
 import { UpdateOrderPaymentUseCase } from "../../application/use-cases/update-order-payment.usecase";
 import { UpdateOrderShippingUseCase } from "../../application/use-cases/update-order-shipping.usecase";
 import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
+import { ProcessOrderConversionUseCase } from "../../application/use-cases/process-order-conversion.usecase";
 import { Timezone } from "src/common/decorators/timezone.decorator";
 
 /**
@@ -69,6 +70,7 @@ export class OrdersController {
     private readonly updateOrderShipping: UpdateOrderShippingUseCase,
     private readonly updateOrderPayment: UpdateOrderPaymentUseCase,
     private readonly excelReportOrderUseCase: ExcelReportOrderUseCase,
+    private readonly processOrderConversion: ProcessOrderConversionUseCase,
   ) { }
   /**
    * Tạo mới hoặc cập nhật đơn hàng
@@ -82,7 +84,7 @@ export class OrdersController {
     @CurrentUserInfo() user: User,
     @Body() dto: CreateOrUpdateOrderDto,
   ) {
-    return this.createOrUpdateOrder.execute(user.id, dto);
+    return this.createOrUpdateOrder.execute(user, dto);
   }
 
   /**
@@ -215,7 +217,7 @@ export class OrdersController {
     @CurrentUserInfo() user: User,
     @Body() dto: UpdateOrderStatusDto,
   ) {
-    return this.updateOrderStatus.execute(id, user.id, dto);
+    return this.updateOrderStatus.execute(id, user, dto);
   }
 
   /**
@@ -232,7 +234,7 @@ export class OrdersController {
     @CurrentUserInfo() user: User,
     @Body() dto: UpdateOrderPaymentDto,
   ) {
-    return this.updateOrderPayment.execute(id, user.id, dto);
+    return this.updateOrderPayment.execute(id, user, dto);
   }
 
   /**
@@ -277,7 +279,18 @@ export class OrdersController {
     @CurrentUserInfo() user: User,
     @Body() dto: UpdateOrderShippingDto,
   ) {
-    return this.updateOrderShipping.execute(id, user.id, dto);
+    return this.updateOrderShipping.execute(id, user, dto);
+  }
+
+  /**
+   * Xử lý conversion order (gửi conversion event lên Facebook)
+   * POST /orders/:id/process-conversion
+   * @param id - ID của đơn hàng cần xử lý conversion
+   * @returns Kết quả xử lý conversion
+   */
+  @Post(":id/process-conversion")
+  async processConversion(@Param("id") id: string) {
+    return this.processOrderConversion.execute(id);
   }
 
   /**
@@ -289,7 +302,7 @@ export class OrdersController {
    */
   @Delete(":id")
   async delete(@CurrentUserInfo() user: User, @Param("id") id: string) {
-    await this.deleteOrder.execute(id, user.id);
+    await this.deleteOrder.execute(user, id);
     return { success: true };
   }
 }

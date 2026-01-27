@@ -7,7 +7,7 @@ import AdvancedSelectDropdown from "@/components/common/form/dropdown/AdvancedSe
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { type FilterColumnRequestDto } from "@/features/table-config/dto/filter-column-request.dto"
 import { deleteColumn, getColumnGroups } from "@/features/table-config/services/column-service"
@@ -38,7 +38,6 @@ const enableOptions: Option<boolean | null>[] = [
 ]
 
 export default function ColumnConfigPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const { setMessage } = useMessageToastStore()
   const [groups, setGroups] = useState<ColumnGroup[]>([])
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -118,32 +117,28 @@ export default function ColumnConfigPage() {
     setFilter((prev) => ({ ...prev, page: newPage }))
   }
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Thông số quảng cáo",
-      subTitle: "Thiết lập và sắp xếp các trường dữ liệu",
-      icon: <Columns3 className="text-primary" />,
-      actions: [
-        {
-          icon: <RotateCcw size={16} />,
-          variant: "outline",
-          type: "reset",
-          onClick: () => {
-            refetch()
-          },
-        },
-        {
-          label: "Tạo thông số quảng cáo",
-          onClick: handleCreate,
-          icon: <CirclePlus size={18} />,
-        },
-      ],
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setHeaderSectionPage, refetch])
-
   return (
     <section>
+      <PageHeader 
+        title= "Thông số quảng cáo"
+        subTitle= "Thiết lập và sắp xếp các trường dữ liệu"
+        icon= {<Columns3 className="text-primary" />}
+        actions= {[
+          {
+            icon: <RotateCcw size={16} />,
+            variant: "outline",
+            type: "reset",
+            onClick: () => {
+              refetch()
+            },
+          },
+          {
+            label: "Tạo thông số quảng cáo",
+            onClick: handleCreate,
+            icon: <CirclePlus size={18} />,
+          },
+        ]}
+      />
       <div className="p-content">
         {/* Bộ lọc nhanh */}
         <div className="mb-3 flex gap-3 items-center flex-wrap">

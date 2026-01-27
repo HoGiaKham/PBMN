@@ -14,7 +14,7 @@ export class SendVatInvoicesUseCase {
     try {
       // Sử dụng mapper để convert payload sang format MISA API
       const payload = SendVatInvoicesToMisaMapper.map(input);
-      console.log(JSON.stringify(payload, null, 2));
+      // console.log(JSON.stringify(payload, null, 2));
 
       const config = input.config;
       // console.log(config.accessToken)

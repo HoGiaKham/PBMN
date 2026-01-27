@@ -1,13 +1,15 @@
 import {
-	BadRequestException,
-	Inject,
-	Injectable,
-	NotFoundException,
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
 } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import {
-	ShipmentHistorySource,
-	ShipmentStatus,
+  OrderHistoryAction,
+  ShipmentHistorySource,
+  ShipmentStatus
 } from "src/shared/enums/order.enums";
 import { IntegrationConfigRepositoryToken } from "src/shared/tokens/di.tokens";
 import { DataSource, EntityManager } from "typeorm";
@@ -19,16 +21,10 @@ import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity
 import { OrderEntity } from "../../domain/entities/order.entity";
 import { UpdateOrderShippingDto } from "../dto/update-order-shipping.dto";
 import {
-	formatHistoryMessage,
-	OrderHistoryAction,
-	OrderHistoryLogMessage,
-} from "../utils/order-history-log-messages.utils";
-import {
-	formatShipmentHistoryMessage,
-	ShipmentHistoryAction,
-	ShipmentHistoryLogMessage,
-} from "../utils/shipment-history-log-messages.utils";
+  ShipmentHistoryAction
+} from "../utils/history-log-messages.utils";
 
+// Cập nhật đơn vị vận chuyển cho đơn hàng
 @Injectable()
 export class UpdateOrderShippingUseCase {
   constructor(
@@ -36,19 +32,21 @@ export class UpdateOrderShippingUseCase {
     private readonly dataSource: DataSource,
     @Inject(IntegrationConfigRepositoryToken)
     private readonly integrationConfigRepository: IIntegrationConfigRepository,
-  ) {}
+  ) { }
 
   async execute(
     orderId: string,
-    userId: string,
+    user: User,
     dto: UpdateOrderShippingDto,
   ): Promise<OrderEntity> {
+    const userId = user.id;
+    const userName = user.username;
+    const userFullName = user.fullName;
+
     return this.dataSource.transaction(async (manager: EntityManager) => {
       const orderRepo = manager.getRepository(OrderEntity);
       const shipmentRepo = manager.getRepository(OrderShipmentEntity);
-      const shipmentHistoryRepo = manager.getRepository(
-        OrderShipmentHistoryEntity,
-      );
+      const shipmentHistoryRepo = manager.getRepository(OrderShipmentHistoryEntity);
       const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
 
       // 1. Find order
@@ -79,7 +77,7 @@ export class UpdateOrderShippingUseCase {
         }
       }
 
-      // 3. Create or update shipment
+      // 3. Tạo hoặc cập nhật vận đơn
       let shipment: OrderShipmentEntity;
       const existingShipment = order.currentShipment;
 
@@ -108,28 +106,27 @@ export class UpdateOrderShippingUseCase {
         shipment = updatedShipment;
 
         // Create history entry for shipment update
-        await shipmentHistoryRepo.save(
-          shipmentHistoryRepo.create({
-            shipmentId: shipment.id,
-            action: ShipmentHistoryAction.STATUS_CHANGED,
-            oldStatus: existingShipment.status,
-            newStatus: ShipmentStatus.PENDING,
-            description: formatShipmentHistoryMessage(
-              ShipmentHistoryLogMessage.SHIPMENT_UPDATED,
-              {
-                trackingCode: dto.trackingNumber,
-                provider: dto.shippingProvider,
-              },
-            ),
-            changes: {
-              trackingNumber: dto.trackingNumber,
-              provider: dto.shippingProvider,
-              configId: dto.configId,
+        await shipmentHistoryRepo.save({
+          shipmentId: shipment.id,
+          action: ShipmentHistoryAction.UPDATED,
+          description: `Nhân viên ${userFullName} (${userName}) đã cập nhật thông tin đơn vị vận chuyển cho đơn hàng #${order.orderNumber}`,
+          changes: {
+            status: {
+              old: existingShipment.status,
+              new: ShipmentStatus.PENDING,
             },
-            source: ShipmentHistorySource.INTERNAL,
-            changedBy: userId,
-          }),
-        );
+            trackingNumber: {
+              old: existingShipment.trackingNumber,
+              new: dto.trackingNumber,
+            },
+            provider: {
+              old: existingShipment.shippingProvider,
+              new: dto.shippingProvider,
+            },
+          },
+          source: ShipmentHistorySource.INTERNAL,
+          changedBy: userId,
+        });
       } else {
         // Create new shipment
         shipment = await shipmentRepo.save(
@@ -139,9 +136,9 @@ export class UpdateOrderShippingUseCase {
             shippingProvider: dto.shippingProvider,
             status: ShipmentStatus.PENDING,
             customer: {
-              name: order.customer?.name || "",
-              phone: order.customerPhone || "",
-              address: order.shippingAddressLine || "",
+              name: order.customer?.name,
+              phone: order.customerPhone,
+              address: order.shippingAddressLine,
               provinceId: order.shippingProvinceId,
               districtId: order.shippingDistrictId,
               wardId: order.shippingWardId,
@@ -162,59 +159,50 @@ export class UpdateOrderShippingUseCase {
         });
 
         // Create history entry for shipment creation
-        await shipmentHistoryRepo.save(
-          shipmentHistoryRepo.create({
-            shipmentId: shipment.id,
-            action: ShipmentHistoryAction.STATUS_CHANGED,
-            oldStatus: ShipmentStatus.DRAFT,
-            newStatus: ShipmentStatus.PENDING,
-            description: formatShipmentHistoryMessage(
-              ShipmentHistoryLogMessage.SHIPMENT_CREATED_AND_SENT,
-              {
-                trackingCode: dto.trackingNumber,
-              },
-            ),
-            changes: {
-              trackingNumber: dto.trackingNumber,
-              provider: dto.shippingProvider,
-              configId: dto.configId,
+        await shipmentHistoryRepo.save({
+          shipmentId: shipment.id,
+          action: ShipmentHistoryAction.UPDATED,
+          description: `Nhân viên ${userFullName} (${userName}) đã gán đơn vị vận chuyển cho đơn hàng #${order.orderNumber}`,
+          changes: {
+            trackingNumber: {
+              old: null,
+              new: dto.trackingNumber,
             },
-            source: ShipmentHistorySource.INTERNAL,
-            changedBy: userId,
-          }),
-        );
+            provider: {
+              old: null,
+              new: dto.shippingProvider,
+            },
+            configId: {
+              old: null,
+              new: dto.configId,
+            },
+          },
+          source: ShipmentHistorySource.INTERNAL,
+          changedBy: userId,
+        });
       }
 
-      // 4. Update order status if provided
+      // 4. Cập nhật trạng thái đơn hàng gốc nếu có thay đổi
       if (dto.orderStatus && dto.orderStatus !== order.orderStatus) {
         await orderRepo.update(orderId, {
-          orderStatus: dto.orderStatus as any,
+          orderStatus: dto.orderStatus,
           updatedBy: userId,
         });
 
-        // Create order history entry
-        await orderHistoryRepo.save(
-          orderHistoryRepo.create({
-            orderId: orderId,
-            action: OrderHistoryAction.STATUS_CHANGED,
-            oldStatus: order.orderStatus,
-            newStatus: dto.orderStatus as any,
-            description: formatHistoryMessage(
-              OrderHistoryLogMessage.STATUS_CHANGED,
-              {
-                oldStatus: order.orderStatus,
-                newStatus: dto.orderStatus,
-              },
-            ),
-            changes: {
-              orderNumber: order.orderNumber,
-              previousStatus: order.orderStatus,
-              newStatus: dto.orderStatus,
+        // Lưu lịch sử đơn hàng
+        await orderHistoryRepo.save({
+          orderId: orderId,
+          action: OrderHistoryAction.STATUS_CHANGED,
+          description: `Nhân viên ${userFullName} (${userName}) đã cập nhật trạng thái đơn hàng #${order.orderNumber}`,
+          changes: {
+            status: {
+              old: order.orderStatus,
+              new: dto.orderStatus,
             },
-            changedBy: userId,
-            source: ShipmentHistorySource.INTERNAL,
-          }),
-        );
+          },
+          changedBy: userId,
+          source: ShipmentHistorySource.INTERNAL,
+        });
       }
 
       // 5. Return updated order

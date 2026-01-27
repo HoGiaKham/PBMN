@@ -2,18 +2,20 @@ import { Inject, Injectable, Logger } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { CreateManualVatInvoiceUseCase } from 'src/domains/accounting/application/use-cases/vat-invoices/create-manual-vat-invoice.usecase';
 import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
-import { OrderStatus, ShipmentStatus } from "src/shared/enums/order.enums";
+import { getProviderName, OrderHistoryAction, OrderStatus, ShipmentHistorySource, ShipmentStatus } from "src/shared/enums/order.enums";
 import { OrderShipmentRepositoryToken } from "src/shared/tokens/di.tokens";
 import { DataSource, EntityManager } from "typeorm";
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
+import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment-history.entity";
 import { IOrderShipmentRepository } from "../../domain/repositories/order-shipment.repository.interface";
 import {
 	UpdateShipmentStatusByWebhookDto,
 	UpdateShipmentStatusByWebhookResult,
 } from "../dto/update-shipment-status-by-webhook.dto";
 import { mapShipmentStatusToOrderStatus } from "../utils/shipment-to-order-status-mapper.utils";
-import { CreateOrderHistoryUseCase } from "./create-order-history.usecase";
+import { ShipmentHistoryAction } from "../utils/history-log-messages.utils";
+import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 
 @Injectable()
 export class UpdateShipmentWebhookUseCase {
@@ -24,7 +26,6 @@ export class UpdateShipmentWebhookUseCase {
 		private readonly dataSource: DataSource,
 		@Inject(OrderShipmentRepositoryToken)
 		private readonly shipmentRepo: IOrderShipmentRepository,
-		private readonly createOrderHistory: CreateOrderHistoryUseCase,
 		private readonly telesaleProducer: TelesaleProducer,
 		private readonly createManualVatInvoices: CreateManualVatInvoiceUseCase,
 	) { }
@@ -34,18 +35,14 @@ export class UpdateShipmentWebhookUseCase {
 	): Promise<UpdateShipmentStatusByWebhookResult> {
 		const {
 			trackingNumber,
-			providerName,
 			providerStatus,
-			providerStatusLabel,
+			providerName,
 			mappedStatus,
 			webhookTime,
-			webhookLogId,
-			webhookMetadata = {},
-			reasonDeliveryFailed = null,
 		} = dto;
 
 		const normalizedProviderStatus = providerStatus ?? null;
-		const normalizedProviderStatusLabel = providerStatusLabel ?? null;
+		const normalizedProviderName = getProviderName(providerName);
 
 		const shipment = await this.shipmentRepo.findByTrackingNumber(trackingNumber);
 
@@ -68,60 +65,41 @@ export class UpdateShipmentWebhookUseCase {
 
 		const effectiveWebhookTime = webhookTime || new Date();
 		const shouldUpdateOrderHistory = shipment.statusChangedAt && effectiveWebhookTime < shipment.statusChangedAt;
+		const shipmentHistoryRepo = this.dataSource.getRepository(OrderShipmentHistoryEntity);
 
 		if (shouldUpdateOrderHistory) {
-			await this.createOrderHistory.execute({
-				shipment,
-				trackingNumber,
-				providerName,
-				providerStatus: normalizedProviderStatus,
-				providerStatusLabel: normalizedProviderStatusLabel,
-				oldStatus: shipment.status,
-				newStatus: null,
-				webhookMetadata,
-				webhookLogId,
+			await shipmentHistoryRepo.save({
+				shipmentId: shipment.id,
+				action: ShipmentHistoryAction.UPDATED,
+				description: `[${normalizedProviderName}] Cập nhật trạng thái cho vận đơn ${shipment.trackingNumber} (bỏ qua).`,
+				source: ShipmentHistorySource.WEBHOOK,
 			});
-
-			return {
-				ok: true,
-				success: true,
-				skippedReason: "Webhook time older than current statusChangedAt",
-			};
+			return { ok: true, success: true };
 		}
 
 		if (!mappedStatus) {
-			await this.createOrderHistory.execute({
-				shipment,
-				trackingNumber,
-				providerName,
-				providerStatus: normalizedProviderStatus,
-				providerStatusLabel: normalizedProviderStatusLabel,
-				oldStatus: shipment.status,
-				newStatus: null,
-				webhookMetadata,
-				webhookLogId,
-			});
-
-			return {
-				ok: true,
-				success: true,
-				skippedReason: "Status has no mapping",
-			};
+			await shipmentHistoryRepo.save(
+				shipmentHistoryRepo.create({
+					shipmentId: shipment.id,
+					action: ShipmentHistoryAction.UPDATED,
+					description: `[${normalizedProviderName}] Cập nhật trạng thái cho vận đơn ${shipment.trackingNumber} nhưng không tìm thấy trạng thái hợp lệ ${normalizedProviderStatus ?? "N/A"}. (bỏ qua)`,
+					source: ShipmentHistorySource.WEBHOOK,
+				}),
+			);
+			return { ok: true, success: true };
 		}
 
 		if (shipment.status === mappedStatus) {
-			await this.createOrderHistory.execute({
-				shipment,
-				trackingNumber,
-				providerName,
-				providerStatus: normalizedProviderStatus,
-				providerStatusLabel: normalizedProviderStatusLabel,
-				oldStatus: shipment.status,
-				newStatus: mappedStatus,
-				webhookMetadata,
-				webhookLogId,
-			});
-
+			await shipmentHistoryRepo.save(
+				shipmentHistoryRepo.create({
+					shipmentId: shipment.id,
+					action: ShipmentHistoryAction.UPDATED,
+					oldStatus: shipment.status,
+					newStatus: mappedStatus,
+					description: `[${normalizedProviderName}] Cập nhật trạng thái cho vận đơn ${shipment.trackingNumber} nhưng trạng thái không thay đổi (${shipment.status}). (bỏ qua)`,
+					source: ShipmentHistorySource.WEBHOOK,
+				}),
+			);
 			return {
 				ok: true,
 				success: true,
@@ -139,17 +117,15 @@ export class UpdateShipmentWebhookUseCase {
 
 		// Lấy order từ shipment (đã được load từ repository)
 		const order = shipment.order;
-		const oldOrderStatus = order?.orderStatus;
 
 		try {
 			await this.dataSource.transaction(async (manager: EntityManager) => {
-				const oldStatus = shipment.status;
+				const previousStatus = shipment.status;
 
 				await manager.update(OrderShipmentEntity, shipment.id, {
 					status: mappedStatus,
 					statusChangedAt: effectiveWebhookTime,
 					providerShippingStatus: normalizedProviderStatus,
-					reasonDeliveryFailed: reasonDeliveryFailed,
 				});
 
 				// Cập nhật order status từ shipment status nếu shipment này là currentShipment của order
@@ -177,23 +153,43 @@ export class UpdateShipmentWebhookUseCase {
 							await manager.update(OrderEntity, order.id, orderUpdates);
 							orderUpdated = true;
 							newOrderStatus = mappedOrderStatus;
+
+							// Ghi log đơn giản cho shipment history sau khi cập nhật trạng thái
+							const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
+							await orderHistoryRepo.save({
+								orderId: order.id,
+								action: OrderHistoryAction.UPDATED,
+								description: `[${normalizedProviderName}] Cập nhật trạng thái đơn hàng #${order.orderNumber}`,
+								changes: {
+									status: {
+										old: previousStatus,
+										new: mappedStatus,
+									},
+								},
+								source: ShipmentHistorySource.WEBHOOK,
+							});
+
 						}
 					}
 				}
 
-				await this.createOrderHistory.executeInTransaction(manager, {
-					shipment,
-					trackingNumber,
-					providerName,
-					providerStatus: normalizedProviderStatus,
-					providerStatusLabel: normalizedProviderStatusLabel,
-					oldStatus,
-					newStatus: mappedStatus,
-					oldOrderStatus,
-					newOrderStatus,
-					webhookMetadata,
-					webhookLogId,
+				// Ghi log đơn giản cho shipment history sau khi cập nhật trạng thái
+				const shipmentHistoryRepo = manager.getRepository(OrderShipmentHistoryEntity);
+				await shipmentHistoryRepo.save({
+					shipmentId: shipment.id,
+					action: ShipmentHistoryAction.UPDATED,
+					description: `[${normalizedProviderName}] Cập nhật trạng thái vận đơn ${shipment.trackingNumber}`,
+					changes: {
+						status: {
+							old: previousStatus,
+							new: mappedStatus,
+						},
+					},
+					source: ShipmentHistorySource.WEBHOOK,
 				});
+
+
+
 			});
 		} catch (error: any) {
 			// Transaction đã tự động rollback, log error và return error result
@@ -207,7 +203,7 @@ export class UpdateShipmentWebhookUseCase {
 				success: false,
 				error: `Failed to update shipment status: ${error.message}`,
 				shipmentId: shipment.id,
-				orderId: shipment.orderId || undefined,
+				orderId: shipment.orderId,
 			};
 		}
 
@@ -215,10 +211,10 @@ export class UpdateShipmentWebhookUseCase {
 			ok: true,
 			success: true,
 			statusUpdated: true,
-			orderStatusUpdated: orderUpdated || undefined,
+			orderStatusUpdated: orderUpdated,
 			mappedOrderStatus: newOrderStatus,
 			shipmentId: shipment.id,
-			orderId: shipment.orderId || undefined,
+			orderId: shipment.orderId,
 		};
 
 		// Nếu update thành công và status là DELIVERED -> enqueue job cập nhật task theo order

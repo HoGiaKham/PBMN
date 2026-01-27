@@ -1,7 +1,7 @@
 "use client"
 
 import Modal from "@/components/common/modal/Modal"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { getAllPermissions } from "@/features/permission/services/permission-service"
 import type { Permission } from "@/features/permission/types"
@@ -21,7 +21,6 @@ export type ChangePermission = RolePermissionChange
 
 export default function RolesPage() {
   const { setMessage } = useMessageToastStore()
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const [roles, setRoles] = useState<Role[]>([])
   const [permissions, setPermissions] = useState<Permission[]>([])
   const [loading, setLoading] = useState(true)
@@ -29,35 +28,7 @@ export default function RolesPage() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [changes, setChanges] = useState<ChangePermission[]>([])
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý vai trò",
-      subTitle: "Quản lý vai trò và quyền hạn của người dùng",
-      icon: <Shield className="text-primary" />,
-      actions: [
-        {
-          icon: <RotateCcw size={16} />,
-          variant: "outline",
-          type: "reset",
-          onClick: () => {
-            fetchAllData()
-          },
-        },
-        {
-          label: "Tạo vai trò mới",
-          onClick: handleCreate,
-          icon: <CircleFadingPlus size={19} />,
-        },
-        {
-          label: "Lưu thay đổi",
-          onClick: handleSaveChanges,
-          disabled: !(changes?.length > 0),
-          variant: "primary",
-        },
-      ],
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setHeaderSectionPage, changes])
+
 
   useEffect(() => {
     fetchAllData()
@@ -158,6 +129,30 @@ export default function RolesPage() {
 
   return (
     <section>
+      <PageHeader
+        title="Quản lý vai trò"
+        subTitle="Quản lý vai trò và quyền hạn của người dùng"
+        icon={<Shield className="text-primary" size={24} />}
+        actions={[
+          {
+            icon: <RotateCcw size={16} />,
+            variant: "outline",
+            type: "reset",
+            onClick: () => { fetchAllData() },
+          },
+          {
+            label: "Tạo vai trò mới",
+            onClick: handleCreate,
+            icon: <CircleFadingPlus size={19} />,
+          },
+          {
+            label: "Lưu thay đổi",
+            onClick: handleSaveChanges,
+            disabled: !(changes?.length > 0), 
+            variant: "primary",
+          },
+        ]}
+      />
       <div className="p-content">
         <RBACMatrix
           roles={roles}

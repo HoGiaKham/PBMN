@@ -4,7 +4,7 @@ import DataTable, { type DataColumn } from "@/components/common/data-table/DataT
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import type { GetUserGroupDto } from "@/features/user-group/dto"
 import { deleteUserGroup } from "@/features/user-group/services/user-group-service"
@@ -86,7 +86,6 @@ export default function UserGroupsPage() {
     setSelectedGroupForMembers(undefined)
   }, [])
 
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const queryClient = useQueryClient()
   const [selectedGroup, setSelectedGroup] = useState<UserGroup | undefined>(undefined)
   const [selectedGroupForMembers, setSelectedGroupForMembers] = useState<UserGroup | undefined>(
@@ -100,12 +99,20 @@ export default function UserGroupsPage() {
   const { setMessage } = useMessageToastStore()
   const [searchText, setSearchText] = useState<string | undefined>(undefined)
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý nhóm người dùng",
-      subTitle: "Quản lý thông tin và thành viên của các nhóm",
-      icon: <UsersRound className="text-primary" />,
-      actions: [
+  // Import từ utils thống nhất
+  const getTypeLabel = getGroupTypeLabel
+  const getTypeColorClasses = (type: UserGroupType) => {
+    const style = getGroupTypeStyle(type)
+    return { bg: style, text: "" }
+  }
+
+  return (
+    <section>
+      <PageHeader
+      title = "Quản lý nhóm người dùng"
+      subTitle = "Quản lý thông tin và thành viên của các nhóm"
+      icon = {<UsersRound className="text-primary" />}
+      actions = {[
         {
           icon: <RotateCcw size={16} />,
           variant: "outline",
@@ -119,20 +126,8 @@ export default function UserGroupsPage() {
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
         },
-      ],
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setHeaderSectionPage])
-
-  // Import từ utils thống nhất
-  const getTypeLabel = getGroupTypeLabel
-  const getTypeColorClasses = (type: UserGroupType) => {
-    const style = getGroupTypeStyle(type)
-    return { bg: style, text: "" }
-  }
-
-  return (
-    <section>
+      ]}
+    />
       <div className="p-content">
         <div className="mb-4">
           <SearchInput

@@ -5,16 +5,21 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { OrderStatus, ShipmentHistorySource, ShipmentStatus } from "src/shared/enums/order.enums";
+import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
+import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
+import { OrderHistoryAction, OrderStatus, ShipmentHistorySource, ShipmentStatus } from "src/shared/enums/order.enums";
 import { DataSource, EntityManager } from "typeorm";
+import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment-history.entity";
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
 import { UpdateShipmentStatusDto } from "../dto/update-shipment-status.dto";
+import { ShipmentHistoryAction } from "../utils/history-log-messages.utils";
 import { mapShipmentStatusToOrderStatus } from "../utils/shipment-to-order-status-mapper.utils";
-import { CreateOrderHistoryUseCase } from "./create-order-history.usecase";
-import { TelesaleProducer } from "src/interfaces/queue/producers/telesale.producer";
-import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
+import { getShipmentStatusLabel } from "../utils/status-mapping.utils";
+import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 
+// Cập nhật trạng thái vận đơn
 @Injectable()
 export class UpdateShipmentStatusUseCase {
   private readonly logger = new Logger(UpdateShipmentStatusUseCase.name);
@@ -22,41 +27,45 @@ export class UpdateShipmentStatusUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-    private readonly createOrderHistory: CreateOrderHistoryUseCase,
-    private readonly telesaleProducer: TelesaleProducer,
+     private readonly telesaleProducer: TelesaleProducer,
   ) { }
 
   async execute(
     id: string,
-    userId: string,
+    user: User,
     dto: UpdateShipmentStatusDto,
   ): Promise<OrderShipmentEntity> {
     let orderId: string | null = null;
     let newOrderStatus: OrderStatus | null = null;
     let shouldEnqueueTelesale = false;
-
     let updatedShipment: OrderShipmentEntity;
+    const userId = user.id;
+    const userName = user.username;
+    const userFullName = user.fullName;
 
     try {
       updatedShipment = await this.dataSource.transaction(async (manager: EntityManager) => {
         // Query shipment trong transaction context để đảm bảo đọc được data mới nhất
         const shipmentRepo = manager.getRepository(OrderShipmentEntity);
+        const shipmentHistoryRepo = manager.getRepository(OrderShipmentHistoryEntity);
+        const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
+
         const shipment = await shipmentRepo.findOne({
           where: { id },
           relations: ["order"],
         });
 
         if (!shipment) {
-          throw new NotFoundException(`Shipment with id ${id} not found`);
+          throw new NotFoundException(`Không tìm thấy vận đơn cho đơn hàng hiện tại`);
         }
 
         // Kiểm tra nếu status không thay đổi
         if (shipment.status === dto.status) {
-          throw new BadRequestException(`Shipment status is already ${dto.status}`);
+          throw new BadRequestException(`Trạng thái vận đơn đã là ${getShipmentStatusLabel(dto.status)}`);
         }
 
         if (!shipment.orderId || !shipment.order) {
-          throw new BadRequestException(`Shipment has no order id`);
+          throw new BadRequestException(`Vận đơn không có đơn hàng liên kết`);
         }
 
         // Lưu trạng thái cũ để ghi log
@@ -79,7 +88,7 @@ export class UpdateShipmentStatusUseCase {
         if (shouldUpdateOrder) {
           // Nếu quay trở về trạng thái DRAFT thì set order status về CONFIRMED
           if (dto.status === ShipmentStatus.DRAFT) {
-            // Update order status
+            // Cập nhật trạng thái đơn hàng về CONFIRMED
             await manager.update(OrderEntity, order.id, {
               orderStatus: OrderStatus.CONFIRMED,
               updatedBy: userId,
@@ -100,18 +109,36 @@ export class UpdateShipmentStatusUseCase {
                 await manager.update(TelesalesTaskEntity, { orderId: order.id }, { isEditable: false });
               }
             }
+
+            await orderHistoryRepo.save({
+              orderId: order.id,
+              action: OrderHistoryAction.STATUS_CHANGED,
+              description: `Nhân viên ${userFullName} (${userName}) đã cập nhật trạng thái đơn hàng #${order.orderNumber}`,
+              changes: {
+                status: {
+                  old: oldOrderStatus,
+                  new: newOrderStatus,
+                },
+              },
+              changedBy: userId,
+              source: ShipmentHistorySource.INTERNAL,
+            });
           }
         }
 
-        // Ghi log thay đổi trạng thái cho cả shipment và order
-        await this.createOrderHistory.executeInTransaction(manager, {
-          shipment,
-          oldStatus,
-          newStatus: dto.status,
-          oldOrderStatus,
-          newOrderStatus,
+        // Lưu lịch sử thay đổi trạng thái vận đơn
+        await shipmentHistoryRepo.save({
+          shipmentId: shipment.id,
+          action: ShipmentHistoryAction.UPDATED,
+          description: `Nhân viên ${userFullName} (${userName}) đã cập nhật trạng thái vận đơn ${shipment.trackingNumber}`,
+          changes: {
+            status: {
+              old: oldStatus,
+              new: newOrderStatus,
+            },
+          },
           source: ShipmentHistorySource.INTERNAL,
-          userId,
+          changedBy: userId,
         });
 
         // Query lại shipment trong transaction context để đảm bảo trả về data đã update
@@ -121,9 +148,7 @@ export class UpdateShipmentStatusUseCase {
         });
 
         if (!result) {
-          throw new NotFoundException(
-            `Shipment with id ${id} not found after update`,
-          );
+          throw new NotFoundException(`Không tìm thấy vận đơn sau khi cập nhật trạng thái`);
         }
 
         return result;
@@ -137,7 +162,7 @@ export class UpdateShipmentStatusUseCase {
       throw error;
     }
 
-    // Sau khi transaction thành công, thực hiện các side effects
+    // Sau khi transaction thành công, thực hiện các enqueue job task liên quan đến tác nghiệp
     if (shouldEnqueueTelesale && orderId) {
       try {
         await this.telesaleProducer.enqueueUpdateTaskByOrder({ orderId });

@@ -39,7 +39,6 @@ import { FindShipmentsByOrderIdUseCase } from "./application/use-cases/find-ship
 import { UpdateShipmentStatusUseCase } from "./application/use-cases/update-shipment-status.usecase";
 import { UpdateShipmentWebhookUseCase } from "./application/use-cases/update-shipment-webhook.usecase";
 import { FindOrderHistoryUseCase } from "./application/use-cases/find-order-history.usecase";
-import { CreateOrderHistoryUseCase } from "./application/use-cases/create-order-history.usecase";
 import { CreateInternalNoteUseCase } from "./application/use-cases/create-internal-note.usecase";
 import { UpdateOrderShippingUseCase } from "./application/use-cases/update-order-shipping.usecase";
 import { OrderItemEntity } from "./domain/entities/order-item.entity";
@@ -58,6 +57,9 @@ import { OrdersController } from "./interface/controllers/orders.controller";
 import { ExcelReportOrderUseCase } from "./application/use-cases/excel-report-order.usecase";
 import { AccountingModule } from "../accounting/accounting.module";
 import { UpdateOrderPaymentUseCase } from "./application/use-cases/update-order-payment.usecase";
+import { ProcessOrderConversionUseCase } from "./application/use-cases/process-order-conversion.usecase";
+import { FacebookConversionModule } from "../facebook-domain/facebook-conversion/facebook-conversion.module";
+import { AccountChannel } from "src/domains/channels/domain/entities/account-channel.entity";
 
 @Module({
   imports: [
@@ -72,12 +74,14 @@ import { UpdateOrderPaymentUseCase } from "./application/use-cases/update-order-
       TelesalesTaskLogEntity,
       CustomerEntity,
       User,
+      AccountChannel,
     ]),
     CustomersModule,
     IntegrationConfigModule,
     AddressModule,
     ProducersModule,
     AccountingModule,
+    FacebookConversionModule,
   ],
   controllers: [OrdersController, OrderShipmentsController],
   providers: [
@@ -127,11 +131,11 @@ import { UpdateOrderPaymentUseCase } from "./application/use-cases/update-order-
     UpdateShipmentStatusUseCase,
     UpdateShipmentWebhookUseCase,
     FindOrderHistoryUseCase,
-    CreateOrderHistoryUseCase,
     CreateInternalNoteUseCase,
     UpdateOrderShippingUseCase,
     ExcelReportOrderUseCase,
     UpdateOrderPaymentUseCase,
+    ProcessOrderConversionUseCase,
   ],
   exports: [
     OrderRepositoryToken,
@@ -140,7 +144,6 @@ import { UpdateOrderPaymentUseCase } from "./application/use-cases/update-order-
     FindOrderByIdUseCase,
     FindOrdersByCustomerIdUseCase,
     CheckCustomerHasOrderUseCase,
-    CreateOrderHistoryUseCase,
     UpdateShipmentWebhookUseCase,
   ],
 })

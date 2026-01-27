@@ -227,6 +227,10 @@ export interface Order extends IdentifiableEntity, TimestampedEntity {
     username: string
     fullName?: string
   } | null
+  conversionMetadata?: {
+    conversion: boolean
+    date: string
+  } | null
 }
 
 export interface CreateOrderItemDto {
@@ -360,6 +364,11 @@ export interface OrderHistoryItem extends IdentifiableEntity, TimestampedEntity 
   changes?: Record<string, any>
   source?: string
   changedBy?: string
+  changer?: {
+    id: string
+    username?: string
+    fullName?: string
+  } | null
 }
 
 export interface OrderShipmentHistoryItem extends IdentifiableEntity, TimestampedEntity {
@@ -371,6 +380,11 @@ export interface OrderShipmentHistoryItem extends IdentifiableEntity, Timestampe
   changes?: Record<string, any>
   source?: string
   changedBy?: string
+  changedByUser?: {
+    id: string
+    username?: string
+    fullName?: string
+  } | null
 }
 
 export interface OrderHistoryResponse {

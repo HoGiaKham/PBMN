@@ -7,6 +7,7 @@ import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/web
 import { UpdateShipmentWebhookUseCase } from "src/domains/orders/application/use-cases/update-shipment-webhook.usecase";
 import { ShippingWebhookHandlerService } from "src/interfaces/queue-webhook/services/shipping-webhook-handler.service";
 import { OrderShipmentEntity } from "src/domains/orders/domain/entities/order-shipment.entity";
+import { ShippingProvider } from "src/shared/enums/order.enums";
 
 // "lost"
 // "delivered"
@@ -34,7 +35,7 @@ export class GHNSwitchStatusExecutor implements IGHNActionExecutor {
   constructor(
     private readonly updateShipmentWebhook: UpdateShipmentWebhookUseCase,
     private readonly handlerService: ShippingWebhookHandlerService,
-  ) {}
+  ) { }
 
   async execute(payload: {
     shipment: OrderShipmentEntity;
@@ -42,7 +43,7 @@ export class GHNSwitchStatusExecutor implements IGHNActionExecutor {
     webhookLogId?: string;
     startTime: number;
   }): Promise<WebhookActionResult> {
-    const { shipment, ghnPayload, webhookLogId } = payload;
+    const { shipment, ghnPayload } = payload;
 
     try {
       // Validate shipment có orderId
@@ -63,7 +64,7 @@ export class GHNSwitchStatusExecutor implements IGHNActionExecutor {
       }
 
       // Map GHN status sang internal status
-      const statusMapping = mapShippingProviderStatus("ghn", ghnPayload.Status);
+      const statusMapping = mapShippingProviderStatus(ShippingProvider.GHN, ghnPayload.Status);
 
       // Parse time từ webhook
       const webhookTime = this.handlerService.parseWebhookTime(
@@ -71,31 +72,14 @@ export class GHNSwitchStatusExecutor implements IGHNActionExecutor {
         ghnPayload.Time,
       );
 
-      // Build webhook metadata
-      const webhookMetadata = {
-        ghnOrderCode: ghnPayload.OrderCode,
-        ghnDescription: ghnPayload.Description,
-        ghnTime: ghnPayload.Time,
-        ghnType: ghnPayload.Type,
-        ghnWarehouse: ghnPayload.Warehouse,
-        ghnShipperName: ghnPayload.ShipperName,
-        ghnShipperPhone: ghnPayload.ShipperPhone,
-        ghnReason: ghnPayload.Reason,
-        ghnReasonCode: ghnPayload.ReasonCode,
-        ghnTotalFee: ghnPayload.TotalFee,
-        ghnCODAmount: ghnPayload.CODAmount,
-      };
-
       // Process webhook (update status + enqueue telesale job nếu cần)
       const result = await this.updateShipmentWebhook.execute({
         trackingNumber: ghnPayload.OrderCode,
-        providerName: "GHN",
+        providerName: ShippingProvider.GHN,
         providerStatus: ghnPayload.Status,
         providerStatusLabel: statusMapping.mappedStatusLabel,
         mappedStatus: statusMapping.mappedStatus,
         webhookTime,
-        webhookLogId,
-        webhookMetadata,
       });
 
       // Convert result sang WebhookActionResult

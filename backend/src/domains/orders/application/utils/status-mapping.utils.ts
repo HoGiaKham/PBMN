@@ -1,4 +1,4 @@
-import { OrderStatus, ShipmentStatus } from "src/shared/enums/order.enums";
+import { OrderStatus, ShipmentStatus, ShippingProvider } from "src/shared/enums/order.enums";
 
 /**
  * Mapping ShipmentStatus sang label tiếng Việt
@@ -33,8 +33,9 @@ const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
 /**
  * Lấy label từ ShipmentStatus
  */
-export function getShipmentStatusLabel(status: ShipmentStatus): string {
-  return SHIPMENT_STATUS_LABELS[status] || status;
+export function getShipmentStatusLabel(status?: ShipmentStatus): string {
+  if (!status) return "-";
+  return SHIPMENT_STATUS_LABELS[status] || "-";
 }
 
 /**
@@ -260,6 +261,101 @@ const GHTK_STATUS_LABELS: Record<number, string> = {
 };
 
 /**
+ * GHN Status Labels
+ */
+export const GHN_STATUS_LABELS: Record<string, string> = {
+  // ===== PENDING =====
+  ready_to_pick: "Vừa tạo vận đơn",
+
+  // ===== PICKING =====
+  picking: "Shipper đang tới lấy hàng",
+  money_collect_picking: "Shipper làm việc với người gửi",
+
+  // ===== PICKED =====
+  picked: "Đã lấy hàng",
+
+  // ===== DELIVERING =====
+  storing: "Hàng vào kho GHN",
+  transporting: "Đang trung chuyển",
+  sorting: "Đang phân loại kho",
+  delivering: "Đang giao hàng",
+  money_collect_delivering: "Shipper làm việc với người nhận",
+
+  // ===== DELIVERED =====
+  delivered: "Giao hàng thành công",
+
+  // ===== FAILED DELIVERY =====
+  delivery_fail: "Giao hàng thất bại",
+  waiting_to_return: "Chờ hoàn hàng",
+
+  // ===== RETURNING =====
+  return: "Chờ hoàn hàng",
+  return_transporting: "Đang trung chuyển hoàn",
+  return_sorting: "Đang phân loại hoàn",
+  returning: "Shipper đang hoàn hàng",
+  return_fail: "Hoàn hàng thất bại",
+
+  // ===== RETURNED =====
+  returned: "Hoàn hàng thành công",
+
+  // ===== CANCELLED =====
+  cancel: "Đơn hàng đã hủy",
+  cancelled: "Đơn hàng đã hủy",
+};
+
+/**
+ * Viettel Post Status Labels
+ */
+export const VIETTEL_POST_STATUS_LABELS: Record<number, string> = {
+  // ===== DRAFT =====
+  [-100]: "Vận đơn mới tạo, chưa gửi",
+
+  // ===== PENDING =====
+  [100]: "Viettel Post đã nhận đơn",
+  [102]: "Đang xử lý đơn hàng",
+
+  // ===== PICKING =====
+  [103]: "Đưa hàng đến bưu cục",
+  [104]: "Bưu tá chuẩn bị lấy hàng",
+
+  // ===== PICKED =====
+  [105]: "Bưu tá đã nhận hàng",
+
+  // ===== DELIVERING =====
+  [200]: "Nhận hàng từ bưu tá",
+  [202]: "Điều chỉnh phiếu gửi",
+  [300]: "Đóng hồ sơ giao",
+  [320]: "Đang trung chuyển",
+  [400]: "Nhận hồ sơ đến",
+
+  [500]: "Giao hàng cho bưu tá",
+  [508]: "Đang giao hàng",
+  [509]: "Chuyển sang bưu cục khác",
+  [550]: "Yêu cầu phát lại",
+
+  // ===== DELIVERED =====
+  [501]: "Giao hàng thành công",
+
+  // ===== FAILED DELIVERY =====
+  [506]: "Không có người nhận",
+  [507]: "Khách hàng tự đến lấy",
+
+  // ===== RETURNING =====
+  [502]: "Hoàn hàng về bưu cục nhận",
+  [505]: "Lưu kho chờ hoàn",
+  [515]: "Chờ duyệt hoàn hàng",
+
+  // ===== RETURNED =====
+  [504]: "Hoàn hàng thành công",
+
+  // ===== CANCELLED =====
+  [101]: "Viettel Post yêu cầu hủy",
+  [107]: "Đối tác yêu cầu hủy",
+  [201]: "Hủy phiếu gửi",
+  [503]: "Khách hàng yêu cầu hủy",
+};
+
+/**
  * Map shipping provider status sang internal status và label
  * @param provider - Tên provider: "viettel_post" | "ghtk" | "ghn"
  * @param status - Status từ provider (string cho GHN, number cho GHTK/Viettel Post)
@@ -267,9 +363,8 @@ const GHTK_STATUS_LABELS: Record<number, string> = {
  * @returns Object chứa mappedStatus, mappedStatusLabel, và providerStatusLabel
  */
 export function mapShippingProviderStatus(
-  provider: "viettel_post" | "ghtk" | "ghn",
+  provider: ShippingProvider,
   status: string | number,
-  providerStatusLabel?: string | null,
 ): {
   mappedStatus: ShipmentStatus | null;
   mappedStatusLabel: string | null;
@@ -280,28 +375,24 @@ export function mapShippingProviderStatus(
 
   // Map status dựa trên provider
   switch (provider) {
-    case "viettel_post":
+    case ShippingProvider.VIETTEL_POST:
       mappedStatus = mapViettelPostStatusToShipmentStatus(status as number);
-      finalProviderStatusLabel = providerStatusLabel || null;
+      finalProviderStatusLabel = VIETTEL_POST_STATUS_LABELS[status as number];
       break;
 
-    case "ghtk":
+    case ShippingProvider.GHTK:
       mappedStatus = mapGHTKStatusToShipmentStatus(status as number);
-      finalProviderStatusLabel =
-        providerStatusLabel ||
-        GHTK_STATUS_LABELS[status as number];
+      finalProviderStatusLabel = GHTK_STATUS_LABELS[status as number];
       break;
 
-    case "ghn":
+    case ShippingProvider.GHN:
       mappedStatus = mapGHNStatusToShipmentStatus(status as string);
-      finalProviderStatusLabel = providerStatusLabel || null;
+      finalProviderStatusLabel = GHN_STATUS_LABELS[status as string];
       break;
   }
 
   // Tạo mappedStatusLabel từ mappedStatus
-  const mappedStatusLabel = mappedStatus
-    ? getShipmentStatusLabel(mappedStatus)
-    : null;
+  const mappedStatusLabel = getShipmentStatusLabel(mappedStatus || undefined);
 
   return {
     mappedStatus,

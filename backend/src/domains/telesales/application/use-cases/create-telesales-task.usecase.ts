@@ -252,6 +252,7 @@ export class CreateTelesalesTaskUseCase {
           customerName: dto.customerName || undefined,
           customerId: customer?.id || undefined,
           assignedUserId: finalAssignedUserId,
+          assignedAt: finalAssignedUserId ? new Date() : undefined, // Set assignedAt khi có assignedUserId
           assignedByUserId: dto.assignedByUserId || undefined,
           groupUserId: finalGroupUserId || undefined,
           flowId: finalFlowId || undefined,

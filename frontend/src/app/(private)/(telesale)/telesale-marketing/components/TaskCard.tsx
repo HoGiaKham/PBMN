@@ -1,13 +1,13 @@
 "use client"
 
-import React from "react"
+import { ORDER_STATUS_CONFIG, OrderStatus, useProcessOrderConversionMutation } from "@/features/orders"
 import type { TelesalesTask } from "@/features/telesales/types"
 import { formatDate, formatViCurrency } from "@/lib/server"
 import { TelesalesTaskSourceType, TelesalesTaskSourceTypeLabels } from "@/lib/shared/enums"
-import { ORDER_STATUS_CONFIG } from "@/features/orders"
 import clsx from "clsx"
+import React from "react"
+import { LuPencil, LuSend } from "react-icons/lu"
 import ColumnNotesContent from "../../telesale/components/task-table/columns/ColumnNotesContent"
-import { LuPencil } from "react-icons/lu"
 
 interface TaskCardProps {
   task: TelesalesTask
@@ -17,6 +17,7 @@ interface TaskCardProps {
 }
 
 export default function TaskCard({ task, onOpenNotesModal, onEditAdsUser, onOpenOrderModal }: TaskCardProps) {
+  const processConversionMutation = useProcessOrderConversionMutation()
 
   const getStatusLabel = (): string => {
     return task.status?.label || task.statusId || "Chưa có trạng thái"
@@ -171,37 +172,60 @@ export default function TaskCard({ task, onOpenNotesModal, onEditAdsUser, onOpen
             sourceCode && orderCode ? `${sourceCode}${orderCode}` : orderCode || sourceCode || undefined
 
           if (hasOrder && orderCode) {
+            const order = task.order
+            const isConfirmed = order?.orderStatus === OrderStatus.CONFIRMED
+            const canSendConversion = isConfirmed && order?.id
+
             return (
-              <div
-                className="flex flex-col gap-2 cursor-pointer hover:opacity-80 transition-opacity items-center"
-                onClick={() => onOpenOrderModal?.(task)}
-                title="Xem chi tiết đơn hàng"
-              >
-                {displayText && (
-                  <div className="text-[0.775rem] text-slate-900 font-semibold truncate">
-                    {displayText}
-                  </div>
-                )}
-                {task.order?.orderStatus ? (
-                  <span
-                    className={clsx(
-                      "inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold w-fit",
-                      ORDER_STATUS_CONFIG[
-                        task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG
-                      ]?.color,
-                      ORDER_STATUS_CONFIG[
-                        task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG
-                      ]?.badgeColor,
-                    )}
+              <div className="flex flex-col gap-2 items-center">
+                <div
+                  className="flex flex-col gap-2 cursor-pointer hover:opacity-80 transition-opacity items-center"
+                  onClick={() => onOpenOrderModal?.(task)}
+                  title="Xem chi tiết đơn hàng"
+                >
+                  {displayText && (
+                    <div className="text-[0.775rem] text-slate-900 font-semibold truncate">
+                      {displayText}
+                    </div>
+                  )}
+                  {order?.orderStatus ? (
+                    <span
+                      className={clsx(
+                        "inline-flex items-center rounded-full border px-3 py-0.5 text-xs font-semibold w-fit",
+                        ORDER_STATUS_CONFIG[
+                          order.orderStatus as keyof typeof ORDER_STATUS_CONFIG
+                        ]?.color,
+                        ORDER_STATUS_CONFIG[
+                          order.orderStatus as keyof typeof ORDER_STATUS_CONFIG
+                        ]?.badgeColor,
+                      )}
+                    >
+                      {
+                        ORDER_STATUS_CONFIG[
+                          order.orderStatus as keyof typeof ORDER_STATUS_CONFIG
+                        ]?.label
+                      }
+                    </span>
+                  ) : (
+                    <div className="text-[0.775rem] text-slate-400">-</div>
+                  )}
+                </div>
+                {canSendConversion && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      if (order?.id) {
+                        processConversionMutation.mutate(order.id)
+                      }
+                    }}
+                    disabled={processConversionMutation.isPending}
+                    className="btn-sm-primary text-[0.7rem] px-2 py-1"
+                    title="Gửi conversion event lên Facebook"
                   >
-                    {
-                      ORDER_STATUS_CONFIG[
-                        task.order?.orderStatus as keyof typeof ORDER_STATUS_CONFIG
-                      ]?.label
-                    }
-                  </span>
-                ) : (
-                  <div className="text-[0.775rem] text-slate-400">-</div>
+                    <LuSend size={12} />
+                    <span>Gửi FB</span>
+                  </button>
                 )}
               </div>
             )

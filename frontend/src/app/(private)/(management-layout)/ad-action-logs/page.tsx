@@ -4,7 +4,7 @@ import SingleIconButton from "@/components/common/button/SingleIconButton"
 import DataTable from "@/components/common/data-table/DataTable"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import Modal from "@/components/common/modal/Modal"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import type { AdActionLog } from "@/features/marketing/facebook-ad-action/types/ad-action-log"
 import { useAdActionLogsQuery } from "@/hooks/queries/useAdActionLogsQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
@@ -20,7 +20,6 @@ import StatusBadge from "@/components/common/StatusBadge"
 import { AdActionType } from "@/features/marketing/facebook-ad-action/types/enums/ad-action-log.enum"
 
 export default function AdActionLogsPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const { page, limit, setPage, setLimit } = useTablePagination()
   const { data, isLoading, refetch, isRefetching } = useAdActionLogsQuery({ page, limit })
   const [logs, setLogs] = useState<AdActionLog[]>([])
@@ -41,13 +40,13 @@ export default function AdActionLogsPage() {
     if (data?.data) setLogs(data.data)
   }, [data])
 
-  // Header section config
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Lịch sử thao tác quảng cáo",
-      subTitle: "Theo dõi các hành động như mở rộng, tạm dừng, khôi phục...",
-      icon: <ClipboardList className="text-primary" />,
-      actions: [
+  return (
+    <section>
+      <PageHeader
+      title= "Lịch sử thao tác quảng cáo"
+      subTitle= "Theo dõi các hành động như mở rộng, tạm dừng, khôi phục..."
+      icon= {<ClipboardList className="text-primary" />}
+      actions= {[
         {
           icon: <RotateCcw size={16} />,
           variant: "outline",
@@ -56,12 +55,8 @@ export default function AdActionLogsPage() {
             refetch()
           },
         },
-      ],
-    })
-  }, [setHeaderSectionPage, refetch])
-
-  return (
-    <section>
+      ]}
+    />
       <div className="p-content">
         <AdActionLogsTable
           data={logs}
