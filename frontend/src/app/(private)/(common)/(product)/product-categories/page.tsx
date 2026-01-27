@@ -7,7 +7,7 @@ import type { DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
 import { showToast } from "@/components/common/ToastMessage"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import {
   getAllProductCategories,
   type GetAllProductCategoriesParams,
@@ -28,7 +28,6 @@ import ProductCategoryModalForm from "./components/ProductCategoryModalForm"
 import ProductCategoryFormModal from "./components/ProductCategoryFormModal"
 
 export default function ProductCategoriesPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [isFormModalOpen, setIsFormModalOpen] = useState(false)
   const [selected, setSelected] = useState<ProductCategory | undefined>(undefined)
@@ -104,31 +103,26 @@ export default function ProductCategoriesPage() {
     setPage(newPage)
   }
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý danh mục sản phẩm",
-      subTitle: "Quản lý danh mục sản phẩm",
-      icon: <FolderTree className="text-primary" />,
-      actions: [
-        {
-          icon: <RotateCcw size={16} />,
-          variant: "outline",
-          type: "reset",
-          onClick: () => {
-            refetch()
-          },
-        },
-        {
-          label: "Tạo danh mục",
-          onClick: handleCreate,
-          icon: <CirclePlus size={19} />,
-        },
-      ],
-    })
-  }, [setHeaderSectionPage, refetch, handleCreate])
-
   return (
     <section>
+      <PageHeader
+        title="Quản lý danh mục sản phẩm"
+        subTitle="Quản lý danh mục sản phẩm"
+        icon={<FolderTree className="text-primary" size={24} />}
+        actions={[
+          {
+            icon: <RotateCcw size={16} />,
+            variant: "outline",
+            type: "reset",
+            onClick: () => {refetch()},
+          },
+          {
+            label: "Tạo danh mục",
+            icon: <CirclePlus size={19} />,
+            onClick: handleCreate,
+          },
+        ]}
+      />
       <div className="p-content">
         {/* Bộ lọc nhanh */}
         <div className="mb-3 flex gap-3 items-center flex-wrap">

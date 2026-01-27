@@ -5,7 +5,7 @@ import DataTable from "@/components/common/data-table/DataTable"
 import type { DataColumn } from "@/components/common/data-table/DataTable"
 import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import type { AdBatch, AdBatchStatus } from "@/features/marketing/ads-creator/types"
 import { useAdBatchesQuery, useAdBatchQuery } from "@/hooks/queries/useAdsCreatorQuery"
 import { useTablePagination } from "@/hooks/useTablePagination"
@@ -26,7 +26,6 @@ const BATCH_STATUS_MAP: Record<
 }
 
 export default function AdsCreatorPage() {
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const [selectedBatchId, setSelectedBatchId] = useState<string | undefined>(undefined)
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false)
   const { page, limit, setPage, setLimit } = useTablePagination()
@@ -37,29 +36,6 @@ export default function AdsCreatorPage() {
     refetch: refetchDetail,
     isRefetching: isRefetchingDetail,
   } = useAdBatchQuery(selectedBatchId)
-
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Lịch sử tạo quảng cáo",
-      subTitle: "Theo dõi các lần tạo quảng cáo thông qua ứng dụng",
-      icon: <LuClock size={20} className="text-primary" />,
-      actions: [
-        {
-          icon: <LuRotateCcw size={16} />,
-          variant: "outline",
-          type: "reset",
-          onClick: () => {
-            refetch()
-          },
-        },
-        {
-          label: "Tạo quảng cáo",
-          href: "/ads-creator",
-          icon: <LuCircleFadingPlus size={17} />,
-        },
-      ],
-    })
-  }, [setHeaderSectionPage, refetch])
 
   const handleDetail = useCallback((batch: AdBatch) => {
     setSelectedBatchId(batch.id)
@@ -77,6 +53,26 @@ export default function AdsCreatorPage() {
 
   return (
     <section>
+      <PageHeader 
+      title= "Lịch sử tạo quảng cáo"
+      subTitle= "Theo dõi các lần tạo quảng cáo thông qua ứng dụng"
+      icon= {<LuClock size={20} className="text-primary" />}
+      actions= {[
+        {
+          icon: <LuRotateCcw size={16} />,
+          variant: "outline",
+          type: "reset",
+          onClick: () => {
+            refetch()
+          },
+        },
+        {
+          label: "Tạo quảng cáo",
+          href: "/ads-creator",
+          icon: <LuCircleFadingPlus size={17} />,
+        },
+      ]}
+      />
       <div className="p-content">
         <AdBatchTable
           data={data?.data || []}

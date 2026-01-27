@@ -3,7 +3,7 @@
 import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import SearchInput from "@/components/common/form/SearchInput"
 import Modal from "@/components/common/modal/Modal"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { deleteBlacklistPhone, getAllBlacklistPhones } from "@/features/blacklist"
 import type { BlacklistPhone, GetBlacklistPhonesParams } from "@/features/blacklist"
@@ -63,7 +63,6 @@ export default function BlacklistPage() {
     setSelectedPhone(undefined)
   }, [])
 
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const [selectedPhone, setSelectedPhone] = useState<BlacklistPhone | undefined>(undefined)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { page, limit, setPage, setLimit } = useTablePagination(1, 20)
@@ -87,12 +86,13 @@ export default function BlacklistPage() {
     ...queryClientParams,
   })
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý Blacklist",
-      subTitle: "Quản lý danh sách số điện thoại bị đưa vào blacklist",
-      icon: <ShieldAlert className="text-primary" />,
-      actions: [
+  return (
+    <section>
+      <PageHeader
+      title= "Quản lý Blacklist"
+      subTitle= "Quản lý danh sách số điện thoại bị đưa vào blacklist"
+      icon= {<ShieldAlert className="text-primary" />}
+      actions = {[
         {
           icon: <RotateCcw size={16} />,
           variant: "outline",
@@ -106,13 +106,8 @@ export default function BlacklistPage() {
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
         },
-      ],
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setHeaderSectionPage])
-
-  return (
-    <section>
+      ]}
+    />
       <div className="p-content">
         <div className="mb-2">
           <div className="flex flex-wrap items-end gap-2">

@@ -62,6 +62,7 @@ export const ROUTE_PERMISSION_MAP: Record<string, string> = {
 
   // Order Management
   "/orders": PERMISSIONS.MAIN_ORDER_LIST,
+  "/return-orders": PERMISSIONS.MAIN_RETURN_ORDER,
   "/customers": PERMISSIONS.MAIN_CUSTOMER_LIST,
 
   // Multi-channel Communication

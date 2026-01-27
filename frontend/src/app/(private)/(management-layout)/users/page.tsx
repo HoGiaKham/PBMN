@@ -5,7 +5,7 @@ import SearchInput from "@/components/common/form/SearchInput"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import Modal from "@/components/common/modal/Modal"
 import StatusBadge from "@/components/common/StatusBadge"
-import { useManagementLayoutState } from "@/context/ManagementLayoutContext"
+import PageHeader from "@/components/common/PageHeader"
 import { useMessageToastStore } from "@/context/stores/useMessageToastStore"
 import { deleteUser } from "@/features/user/services/user.service"
 import type { User } from "@/features/user/types/user.type"
@@ -66,7 +66,6 @@ export default function UsersPage() {
     setSelectedUser(undefined)
   }, [])
 
-  const { setHeaderSectionPage } = useManagementLayoutState()
   const [selectedUser, setSelectedUser] = useState<User | undefined>(undefined)
   const [isModalOpen, setIsModalOpen] = useState(false)
   const { page, limit, setPage, setLimit } = useTablePagination(1, 100)
@@ -94,12 +93,13 @@ export default function UsersPage() {
   const { data, isLoading, refetch, isRefetching } = useUsersQuery(filter)
   const { setMessage } = useMessageToastStore()
 
-  useEffect(() => {
-    setHeaderSectionPage({
-      title: "Quản lý người dùng",
-      subTitle: "Quản lý thông tin và quyền của người dùng",
-      icon: <UsersRound className="text-primary" />,
-      actions: [
+  return (
+    <section>
+      <PageHeader
+      title = "Quản lý người dùng"
+      subTitle = "Quản lý thông tin và quyền của người dùng"
+      icon = {<UsersRound className="text-primary" />}
+      actions = {[
         {
           icon: <RotateCcw size={16} />,
           variant: "outline",
@@ -113,13 +113,8 @@ export default function UsersPage() {
           onClick: handleCreate,
           icon: <CirclePlus size={19} />,
         },
-      ],
-    })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [setHeaderSectionPage])
-
-  return (
-    <section>
+      ]}
+    />
       <div className="p-content">
         <div className="mb-2">
           <div className="flex flex-wrap items-end gap-2">
