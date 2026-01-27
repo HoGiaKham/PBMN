@@ -151,6 +151,36 @@ export async function updateOrderShipping(
 }
 
 /**
+ * Cập nhật order item (quantity, price, discount)
+ */
+export async function updateOrderItem(
+  itemId: string,
+  dto: {
+    quantity: number
+    price: number
+    discount?: number
+  },
+): Promise<import("../types/order.types").OrderItem> {
+  return httpRequest(`/orders/items/${itemId}`, {
+    method: "PUT",
+    body: dto,
+  })
+}
+
+/**
+ * Cập nhật tổng tiền đơn hàng
+ */
+export async function updateOrderPayment(
+  orderId: string,
+  totalAmount: number,
+): Promise<Order> {
+  return httpRequest(`/orders/${orderId}/payment`, {
+    method: "PUT",
+    body: { totalAmount },
+  })
+}
+
+/**
  * Xử lý conversion order (gửi conversion event lên Facebook)
  */
 export async function processOrderConversion(orderId: string): Promise<{

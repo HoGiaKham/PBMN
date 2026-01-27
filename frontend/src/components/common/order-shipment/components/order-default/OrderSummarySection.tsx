@@ -4,10 +4,12 @@ import { getPaymentMethodLabel, getPaymentStatusLabel } from "@/lib/shared/enums
 import { formatCurrency } from "@/lib/server/formatCurrency"
 import { memo, useState, useCallback } from "react"
 import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
-import { createInternalNote } from "@/features/orders/services/order.service"
+import { createInternalNote, updateOrderPayment } from "@/features/orders/services/order.service"
 import { showToast } from "@/components/common/ToastMessage"
 import { useQueryClient } from "@tanstack/react-query"
 import { format } from "date-fns"
+import { CurrencyInputVi } from "@/components/common/form/NumberInput"
+import { LuSave, LuLoader } from "react-icons/lu"
 
 /**
  * Section hiển thị thông tin tổng quan của order
@@ -17,6 +19,8 @@ const OrderSummarySection = memo(() => {
   const queryClient = useQueryClient()
   const [noteContent, setNoteContent] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [totalAmount, setTotalAmount] = useState<number | null>(null)
+  const [isSavingTotal, setIsSavingTotal] = useState(false)
 
   const handleAddNote = useCallback(async () => {
     if (!order || !noteContent.trim()) return
@@ -44,6 +48,33 @@ const OrderSummarySection = memo(() => {
       setIsSubmitting(false)
     }
   }, [order, noteContent, queryClient])
+
+  const handleSaveTotalAmount = useCallback(async () => {
+    if (!order || totalAmount === null) return
+
+    setIsSavingTotal(true)
+    try {
+      await updateOrderPayment(order.id, totalAmount)
+      setTotalAmount(null)
+      showToast({
+        status: "success",
+        title: "Thành công",
+        content: "Đã cập nhật tổng tiền đơn hàng",
+      })
+      // Invalidate và refetch order detail
+      await queryClient.invalidateQueries({
+        queryKey: ["order", order.id],
+      })
+    } catch (error: any) {
+      showToast({
+        status: "failed",
+        title: "Lỗi",
+        content: error?.message || "Không thể cập nhật tổng tiền",
+      })
+    } finally {
+      setIsSavingTotal(false)
+    }
+  }, [order, totalAmount, queryClient])
 
   if (!order) return null
 
@@ -76,18 +107,32 @@ const OrderSummarySection = memo(() => {
 
           <div className="flex items-center justify-between text-sm font-semibold pt-2 border-t border-slate-200">
             <span className="text-slate-900 min-w-max">Tổng cộng:</span>
-            <div className="">
-              <input
-                type="text"
-                value={order.totalAmount}
-                onChange={(e) => {
-                  console.log(e.target.value)
-                }}
-                className="input-normal text-right"
+            <div className="flex items-center gap-2">
+              <CurrencyInputVi
+                value={totalAmount ?? order.totalAmount}
+                onChange={(value) => setTotalAmount(value)}
+                className="w-32 !text-xs text-right"
+                containerClassName="!mb-0"
               />
+              <button
+                type="button"
+                onClick={handleSaveTotalAmount}
+                disabled={totalAmount === null || totalAmount === order.totalAmount || isSavingTotal}
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-white bg-primary hover:bg-primary/90 disabled:bg-gray-300 disabled:cursor-not-allowed rounded"
+              >
+                {isSavingTotal ? (
+                  <>
+                    <LuLoader className="animate-spin" size={14} />
+                    <span>Đang lưu...</span>
+                  </>
+                ) : (
+                  <>
+                    <LuSave size={14} />
+                    <span>Lưu</span>
+                  </>
+                )}
+              </button>
             </div>
-            {/* <span className="text-primary text-base">
-              {formatCurrency(order.totalAmount)}</span> */}
           </div>
         </div>
 
@@ -103,13 +148,8 @@ const OrderSummarySection = memo(() => {
         </div>
 
         <div className="flex items-center justify-between text-sm">
-          <span className="text-[0.775rem] text-slate-600">Đã thanh toán:</span>
-          <span className="text-green-600 font-semibold">{formatCurrency(order.paidAmount)}</span>
-        </div>
-
-        <div className="flex items-center justify-between text-sm">
-          <span className="text-[0.775rem] text-slate-600">Đã thanh toán:</span>
-          <span className="text-green-600 font-semibold">{formatCurrency(order.paidAmount)}</span>
+          <span className="text-[0.775rem] text-slate-600">Số tiền COD:</span>
+          <span className="text-green-600 font-semibold">{formatCurrency(order.codAmount)}</span>
         </div>
 
         <div className="flex items-center justify-between text-sm">
