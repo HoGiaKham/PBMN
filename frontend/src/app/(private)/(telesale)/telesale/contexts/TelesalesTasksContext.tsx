@@ -21,7 +21,7 @@ import {
   type ReactNode,
 } from "react"
 import { FILTER_STORAGE_KEYS, useFilterStorage } from "../../../../../hooks/useFilterStorage"
-import { formatLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server"
+import { formatLocalDateTime, queryClientParams, startOfDay, startOfNextDay } from "@/lib/server"
 
 interface TelesalesTasksContextValue {
   // Data
@@ -81,7 +81,9 @@ export function TelesalesTasksProvider({ children }: { children: ReactNode }) {
   const { data: integrationConfigs = [], isLoading: isLoadingIntegrationConfigs } = useQuery({
     queryKey: [INTEGRATION_CONFIGS_KEY, IntegrationType.SHIPPING],
     queryFn: () => getIntegrationConfigs({ type: IntegrationType.SHIPPING }),
-    staleTime: 1000 * 60 * 5, // Cache 5 phút
+    select: (data) => data.filter((config) => config.isActive),
+    ...queryClientParams,
+    staleTime: 1000 * 60 * 5,
   })
 
   const [allTasks, setAllTasks] = useState<TelesalesTask[]>([])

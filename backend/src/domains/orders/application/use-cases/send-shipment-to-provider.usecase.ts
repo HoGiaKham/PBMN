@@ -5,6 +5,7 @@ import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-p
 import { IntegrationConfigEntity } from "src/domains/integration-config/domain/entities/integration-config.entity";
 import { ShippingConfigData } from "src/domains/integration-config/domain/types/integration-config.types";
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import {
   OrderStatus,
   ShipmentHistorySource,
@@ -16,10 +17,8 @@ import { OrderShipmentHistoryEntity } from "../../domain/entities/order-shipment
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
 import {
-  ShipmentHistoryAction,
-  ShipmentHistoryLogMessage,
-  formatShipmentHistoryMessage,
-} from "../utils/shipment-history-log-messages.utils";
+  ShipmentHistoryAction
+} from "../utils/history-log-messages.utils";
 
 /**
  * Use-case để gửi vận đơn sang provider
@@ -34,69 +33,11 @@ export class SendShipmentToProviderUseCase {
     private readonly shippingFactory: ShippingProviderFactory,
   ) { }
 
-  /**
-   * Map shipment entity sang CreateShipmentPayload
-   */
-  private mapShipmentToPayload(
-    shipment: OrderShipmentEntity,
-    order: OrderEntity,
-    integration: IntegrationConfigEntity,
-  ): CreateShipmentPayload {
-    const config = integration?.config as ShippingConfigData;
+  async execute(user: User, orderId: string): Promise<OrderShipmentEntity> {
+    const userId = user.id;
+    const userName = user.username;
+    const userFullName = user.fullName;
 
-    return {
-      orderId: order.id,
-      orderNumber: String(order.orderNumber || order.id),
-      items: (shipment.items || []).map((item) => ({
-        title: item.title,
-        sku: item.sku || "",
-        quantity: item.quantity,
-        price: item.price,
-        total: item.price * item.quantity,
-        weight: item.weight,
-        length: item.length || 0,
-        width: item.width || 0,
-        height: item.height || 0,
-      })),
-      customer: {
-        name: shipment.customer?.name || "",
-        phone: shipment.customer?.phone || "",
-        address: shipment.customer?.address || "",
-        provinceId: shipment.customer?.provinceId || "",
-        districtId: shipment.customer?.districtId || "",
-        wardId: shipment.customer?.wardId || "",
-        hamlet: shipment.customer?.hamlet,
-        providerProvinceId: shipment.customer?.providerProvinceId,
-        providerDistrictId: shipment.customer?.providerDistrictId,
-        providerWardId: shipment.customer?.providerWardId,
-      },
-      pick: {
-        name: shipment.pick?.name || "",
-        phone: shipment.pick?.phone || "",
-        address: shipment.pick?.address || "",
-        provinceId: shipment.pick?.provinceId,
-        districtId: shipment.pick?.districtId,
-        wardId: shipment.pick?.wardId,
-        providerProvinceId: shipment.pick?.providerProvinceId,
-        providerDistrictId: shipment.pick?.providerDistrictId,
-        providerWardId: shipment.pick?.providerWardId,
-      },
-      codAmount: shipment.codAmount ?? 0,
-      codFailedAmount: (shipment.metadata as any)?.codFailedAmount || 50000,
-      // isFreeShip: (!order.shippingFee || order.shippingFee === 0) ? true : false,
-      // transport: (shipment.metadata as any)?.transport,
-      // pickOption: (shipment.metadata as any)?.pickOption,
-      // pickDate: (shipment.metadata as any)?.pickDate,
-      note: shipment.notes || "",
-      providerMetadata: {
-        shopId: shipment.metadata?.shopId,
-        token: config?.token,
-      },
-      configId: integration.id,
-    };
-  }
-
-  async execute(orderId: string, userId: string): Promise<OrderShipmentEntity> {
     return this.dataSource.transaction(async (manager) => {
       const orderRepo = manager.getRepository(OrderEntity);
       const shipmentRepo = manager.getRepository(OrderShipmentEntity);
@@ -180,25 +121,9 @@ export class SendShipmentToProviderUseCase {
       // 7. Create history entry
       const historyEntry = historyRepo.create({
         shipmentId: updatedShipment.id,
-        action: ShipmentHistoryAction.STATUS_CHANGED,
-        oldStatus: ShipmentStatus.DRAFT,
-        newStatus: finalStatus,
-        description: shipmentResult?.trackingCode
-          ? formatShipmentHistoryMessage(
-            ShipmentHistoryLogMessage.SHIPMENT_CREATED_AND_SENT,
-            {
-              trackingCode: shipmentResult.trackingCode,
-            },
-          )
-          : ShipmentHistoryLogMessage.SHIPMENT_CREATED_DRAFT,
-        changes: {
-          trackingNumber: shipmentResult?.trackingCode,
-          provider: shipment.shippingProvider,
-          configId: shipment.metadata?.configId,
-          shopId: shipment.metadata?.shopId,
-          fee: shipmentResult?.fee,
-          sentBy: userId,
-        },
+        action: ShipmentHistoryAction.SENT,
+        description: `Nhân viên ${userFullName} (${userName}) đã gửi vận đơn cho đơn hàng #${order.orderNumber}`,
+        changes: {},
         source: ShipmentHistorySource.INTERNAL,
         changedBy: userId,
       });
@@ -223,5 +148,67 @@ export class SendShipmentToProviderUseCase {
 
       return updatedShipment;
     });
+  }
+
+  /**
+  * Map shipment entity sang CreateShipmentPayload
+  */
+  private mapShipmentToPayload(
+    shipment: OrderShipmentEntity,
+    order: OrderEntity,
+    integration: IntegrationConfigEntity,
+  ): CreateShipmentPayload {
+    const config = integration?.config as ShippingConfigData;
+
+    return {
+      orderId: order.id,
+      orderNumber: String(order.orderNumber || order.id),
+      items: (shipment.items || []).map((item) => ({
+        title: item.title,
+        sku: item.sku || "",
+        quantity: item.quantity,
+        price: item.price,
+        total: item.price * item.quantity,
+        weight: item.weight,
+        length: item.length || 0,
+        width: item.width || 0,
+        height: item.height || 0,
+      })),
+      customer: {
+        name: shipment.customer?.name || "",
+        phone: shipment.customer?.phone || "",
+        address: shipment.customer?.address || "",
+        provinceId: shipment.customer?.provinceId || "",
+        districtId: shipment.customer?.districtId || "",
+        wardId: shipment.customer?.wardId || "",
+        hamlet: shipment.customer?.hamlet,
+        providerProvinceId: shipment.customer?.providerProvinceId,
+        providerDistrictId: shipment.customer?.providerDistrictId,
+        providerWardId: shipment.customer?.providerWardId,
+      },
+      pick: {
+        name: shipment.pick?.name || "",
+        phone: shipment.pick?.phone || "",
+        address: shipment.pick?.address || "",
+        provinceId: shipment.pick?.provinceId,
+        districtId: shipment.pick?.districtId,
+        wardId: shipment.pick?.wardId,
+        providerProvinceId: shipment.pick?.providerProvinceId,
+        providerDistrictId: shipment.pick?.providerDistrictId,
+        providerWardId: shipment.pick?.providerWardId,
+      },
+      codAmount: shipment.codAmount ?? 0,
+      codFailedAmount: (shipment.metadata as any)?.codFailedAmount || 50000,
+      // isFreeShip: (!order.shippingFee || order.shippingFee === 0) ? true : false,
+      // transport: (shipment.metadata as any)?.transport,
+      // pickOption: (shipment.metadata as any)?.pickOption,
+      // pickDate: (shipment.metadata as any)?.pickDate,
+      note: shipment.notes || "",
+      providerMetadata: {
+        shopId: shipment.metadata?.shopId,
+        token: config?.token,
+      },
+      configId: integration.id,
+    };
   }
 }

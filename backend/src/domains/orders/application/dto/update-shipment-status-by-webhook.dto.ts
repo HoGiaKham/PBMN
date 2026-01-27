@@ -1,15 +1,12 @@
-import { OrderStatus, ShipmentStatus } from "src/shared/enums/order.enums";
+import { OrderStatus, ShipmentStatus, ShippingProvider } from "src/shared/enums/order.enums";
 
 export interface UpdateShipmentStatusByWebhookDto {
   trackingNumber: string;
-  providerName: string;
+  providerName: ShippingProvider;
   providerStatus: string | null;
   providerStatusLabel?: string | null;
   mappedStatus: ShipmentStatus | null;
   webhookTime?: Date;
-  webhookLogId?: string;
-  webhookMetadata?: Record<string, any>;
-  reasonDeliveryFailed?: string | null;
 }
 
 export interface UpdateShipmentStatusByWebhookResult {

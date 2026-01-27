@@ -1,23 +1,26 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { ShipmentHistorySource } from "src/shared/enums/order.enums";
+import { User } from "src/domains/users/domain/entities/user.entity";
+import {
+  OrderHistoryAction,
+  ShipmentHistorySource,
+} from "src/shared/enums/order.enums";
 import { DataSource } from "typeorm";
 import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
-import {
-  OrderHistoryAction,
-  OrderHistoryLogMessage,
-  formatHistoryMessage,
-} from "../utils/order-history-log-messages.utils";
 
 @Injectable()
 export class DeleteOrderUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
-  async execute(id: string, userId?: string): Promise<void> {
+  async execute(user: User, id: string): Promise<void> {
+    const userId = user.id;
+    const userName = user.username;
+    const userFullName = user.fullName;
+
     return this.dataSource.transaction(async (manager) => {
       const orderRepo = manager.getRepository(OrderEntity);
       const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
@@ -46,19 +49,9 @@ export class DeleteOrderUseCase {
         await orderHistoryRepo.save(
           orderHistoryRepo.create({
             orderId: id,
-            action: OrderHistoryAction.DELETED,
-            oldStatus: undefined,
-            newStatus: undefined,
-            description: formatHistoryMessage(
-              OrderHistoryLogMessage.ORDER_DELETED,
-              {
-                orderNumber: order.orderNumber,
-              },
-            ),
-            changes: {
-              orderNumber: order.orderNumber,
-              deletedAt: new Date(),
-            },
+            action: OrderHistoryAction.UPDATED,
+            description: `Nhân viên ${userFullName} (${userName}) đã xóa đơn hàng #${order.orderNumber}`,
+            changes: {},
             changedBy: userId,
             source: ShipmentHistorySource.INTERNAL,
           }),

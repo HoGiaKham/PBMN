@@ -12,10 +12,26 @@ export class OrderHistoryRepository implements IOrderHistoryRepository {
   ) {}
 
   async findByOrderId(orderId: string): Promise<OrderHistoryEntity[]> {
-    return this.repository.find({
-      where: { orderId },
-      order: { createdAt: "ASC" },
-    });
+    return this.repository
+      .createQueryBuilder("history")
+      .select([
+        "history.id",
+        "history.orderId",
+        "history.action",
+        "history.oldStatus",
+        "history.newStatus",
+        "history.description",
+        "history.changes",
+        "history.source",
+        "history.changedBy",
+        "history.createdAt",
+        "history.updatedAt",
+      ])
+      .leftJoin("history.changer", "changer")
+      .addSelect(["changer.id", "changer.username", "changer.fullName"])
+      .where("history.orderId = :orderId", { orderId })
+      .orderBy("history.createdAt", "ASC")
+      .getMany();
   }
 
   async create(

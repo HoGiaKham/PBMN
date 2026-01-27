@@ -3,18 +3,15 @@ import {
   NotFoundException
 } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import {
-  ShipmentHistorySource
+  OrderHistoryAction,
+  ShipmentHistorySource,
 } from "src/shared/enums/order.enums";
 import { DataSource, EntityManager } from "typeorm";
 import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
 import { UpdateOrderPaymentDto } from "../dto/update-order-payment.dto";
-import {
-  OrderHistoryAction,
-  OrderHistoryLogMessage,
-  formatHistoryMessage,
-} from "../utils/order-history-log-messages.utils";
 
 @Injectable()
 export class UpdateOrderPaymentUseCase {
@@ -25,9 +22,12 @@ export class UpdateOrderPaymentUseCase {
 
   async execute(
     id: string,
-    userId: string,
+    user: User,
     dto: UpdateOrderPaymentDto,
   ): Promise<OrderEntity> {
+    const userId = user.id;
+    const userName = user.username;
+    const userFullName = user.fullName;
 
     const updatedOrder = await this.dataSource.transaction(async (manager: EntityManager) => {
       // Query order trong transaction context để đảm bảo đọc được data mới nhất
@@ -51,29 +51,23 @@ export class UpdateOrderPaymentUseCase {
       if (!updatedOrder) {
         throw new NotFoundException(`Order with id ${id} not found`);
       }
-      
+
       // Ghi log thay đổi trạng thái
       const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
 
-      await orderHistoryRepo.save(
-        orderHistoryRepo.create({
-          orderId: id,
-          action: OrderHistoryAction.PAYMENT_UPDATED,
-          description: formatHistoryMessage(
-            OrderHistoryLogMessage.PAYMENT_UPDATED,
-            {
-              oldTotalAmount: order.totalAmount,
-              newTotalAmount: updatedOrder.totalAmount,
-            },
-          ),
-          changes: {
-            oldTotalAmount: order.totalAmount,
-            newTotalAmount: updatedOrder.totalAmount,
+      await orderHistoryRepo.save({
+        orderId: id,
+        action: OrderHistoryAction.UPDATED,
+        description: `Nhân viên ${userFullName} (${userName}) đã cập nhật thông tin thanh toán cho đơn hàng #${order.orderNumber}`,
+        changes: {
+          totalAmount: {
+            old: order.totalAmount,
+            new: updatedOrder.totalAmount,
           },
-          changedBy: userId,
-          source: ShipmentHistorySource.INTERNAL,
-        }),
-      );
+        },
+        changedBy: userId,
+        source: ShipmentHistorySource.INTERNAL,
+      });
 
       return updatedOrder;
     });

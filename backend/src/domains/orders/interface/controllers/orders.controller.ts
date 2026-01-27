@@ -84,7 +84,7 @@ export class OrdersController {
     @CurrentUserInfo() user: User,
     @Body() dto: CreateOrUpdateOrderDto,
   ) {
-    return this.createOrUpdateOrder.execute(user.id, dto);
+    return this.createOrUpdateOrder.execute(user, dto);
   }
 
   /**
@@ -217,7 +217,7 @@ export class OrdersController {
     @CurrentUserInfo() user: User,
     @Body() dto: UpdateOrderStatusDto,
   ) {
-    return this.updateOrderStatus.execute(id, user.id, dto);
+    return this.updateOrderStatus.execute(id, user, dto);
   }
 
   /**
@@ -234,7 +234,7 @@ export class OrdersController {
     @CurrentUserInfo() user: User,
     @Body() dto: UpdateOrderPaymentDto,
   ) {
-    return this.updateOrderPayment.execute(id, user.id, dto);
+    return this.updateOrderPayment.execute(id, user, dto);
   }
 
   /**
@@ -279,7 +279,7 @@ export class OrdersController {
     @CurrentUserInfo() user: User,
     @Body() dto: UpdateOrderShippingDto,
   ) {
-    return this.updateOrderShipping.execute(id, user.id, dto);
+    return this.updateOrderShipping.execute(id, user, dto);
   }
 
   /**
@@ -302,7 +302,7 @@ export class OrdersController {
    */
   @Delete(":id")
   async delete(@CurrentUserInfo() user: User, @Param("id") id: string) {
-    await this.deleteOrder.execute(id, user.id);
+    await this.deleteOrder.execute(user, id);
     return { success: true };
   }
 }

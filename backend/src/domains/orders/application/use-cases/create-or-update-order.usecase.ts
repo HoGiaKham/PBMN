@@ -42,11 +42,7 @@ import { OrderShipmentItemEntity } from "../../domain/entities/order-shipment-it
 import { OrderShipmentEntity } from "../../domain/entities/order-shipment.entity";
 import { OrderEntity } from "../../domain/entities/order.entity";
 import { CreateOrUpdateOrderDto } from "../dto/create-or-update-order.dto";
-import {
-  OrderHistoryAction,
-  OrderHistoryLogMessage,
-  formatHistoryMessage,
-} from "../utils/order-history-log-messages.utils";
+import { OrderHistoryAction } from "src/shared/enums/order.enums";
 import {
   calculateOrderTotalsFromItems,
   calculateTotalWeight,
@@ -56,7 +52,12 @@ import {
   validateCustomerInfoForShipment,
   validateShippingAddressForShipment,
 } from "../utils/order.utils";
+import {
+  formatOrderChangesForCreate,
+  formatOrderChanges,
+} from "../utils/history-log-messages.utils";
 import { FindOrderByIdUseCase } from "./find-order-by-id.usecase";
+import { User } from "src/domains/users/domain/entities/user.entity";
 
 /**
  * Use-case để tạo hoặc cập nhật đơn hàng
@@ -73,15 +74,15 @@ export class CreateOrUpdateOrderUseCase {
   ) { }
 
   async execute(
-    userId: string,
+    user: User,
     dto: CreateOrUpdateOrderDto,
   ): Promise<OrderEntity> {
     const isUpdate = !!dto.orderId;
 
     if (isUpdate) {
-      return this.updateOrder(userId, dto);
+      return this.updateOrder(user, dto);
     } else {
-      return this.createOrder(userId, dto);
+      return this.createOrder(user, dto);
     }
   }
 
@@ -89,9 +90,13 @@ export class CreateOrUpdateOrderUseCase {
    * Create new order
    */
   private async createOrder(
-    userId: string,
+    user: User,
     dto: CreateOrUpdateOrderDto,
   ): Promise<OrderEntity> {
+    const userId = user.id;
+    const userName = user.username;
+    const userFullName = user.fullName;
+
     return this.dataSource.transaction(async (manager) => {
       const orderRepo = manager.getRepository(OrderEntity);
       const orderItemRepo = manager.getRepository(OrderItemEntity);
@@ -220,31 +225,24 @@ export class CreateOrUpdateOrderUseCase {
         select: ["id", "orderNumber"],
       });
 
-      await orderHistoryRepo.save(
-        orderHistoryRepo.create({
-          orderId: order.id,
-          action: OrderHistoryAction.CREATED,
-          newStatus: order.orderStatus,
-          description: orderWithNumber?.orderNumber
-            ? formatHistoryMessage(
-              OrderHistoryLogMessage.ORDER_CREATED_WITH_NUMBER,
-              {
-                orderNumber: orderWithNumber.orderNumber,
-              },
-            )
-            : OrderHistoryLogMessage.ORDER_CREATED,
-          changes: {
-            orderType: order.orderType,
-            customerId: finalCustomerId,
-            itemsCount: dto.items.length,
-            totalAmount: totals.totalAmount,
-            paymentMethod: dto.paymentMethod,
-            paymentStatus: dto.paymentStatus,
-          },
-          changedBy: userId,
-          source: ShipmentHistorySource.INTERNAL,
-        }),
+      // Tính toán changes với format { old: undefined, new: value }
+      const createChanges = formatOrderChangesForCreate(
+        dto,
+        totals,
+        order.orderType,
+        finalCustomerId,
+        isOldCustomer,
       );
+
+      await orderHistoryRepo.save({
+        orderId: order.id,
+        action: OrderHistoryAction.CREATED,
+        newStatus: order.orderStatus,
+        description: `Nhân viên ${userFullName} (${userName}) đã tạo đơn hàng${orderWithNumber?.orderNumber ? ` #${orderWithNumber.orderNumber}` : ""}`,
+        changes: createChanges,
+        changedBy: userId,
+        source: ShipmentHistorySource.INTERNAL,
+      });
 
       // Tạo order-shipment nếu có các field cần thiết
       if (
@@ -286,6 +284,7 @@ export class CreateOrUpdateOrderUseCase {
             where: { id: order.id },
             select: ["id", "orderNumber"],
           });
+
           await logRepo.save(
             logRepo.create({
               taskId: dto.taskId,
@@ -328,9 +327,13 @@ export class CreateOrUpdateOrderUseCase {
    * Update existing order
    */
   private async updateOrder(
-    userId: string,
+    user: User,
     dto: CreateOrUpdateOrderDto,
   ): Promise<OrderEntity> {
+    const userId = user.id;
+    const userName = user.username;
+    const userFullName = user.fullName;
+
     const orderCheck = await this.findOrderById.execute(dto.orderId!);
     if (!orderCheck) {
       throw new NotFoundException(`Order with id ${dto.orderId} not found`);
@@ -509,9 +512,7 @@ export class CreateOrUpdateOrderUseCase {
 
       const updatedOrder = await this.findOrderById.execute(dto.orderId!);
       if (!updatedOrder) {
-        throw new NotFoundException(
-          `Order with id ${dto.orderId} not found after update`,
-        );
+        throw new NotFoundException(`Order with id ${dto.orderId} not found after update`);
       }
 
       // Ghi log cập nhật đơn hàng
@@ -520,54 +521,20 @@ export class CreateOrUpdateOrderUseCase {
         select: ["id", "orderNumber", "orderStatus"],
       });
 
-      // Xác định các thay đổi để ghi log chi tiết
-      const changes: Record<string, any> = {};
-      if (dto.items && dto.items.length > 0) {
-        changes.itemsCount = dto.items.length;
-      }
-      if (dto.customerId !== undefined && dto.customerId !== order.customerId) {
-        changes.customerId = dto.customerId;
-      }
-      const finalOrderStatus =
-        dto.orderStatus !== undefined ? dto.orderStatus : order.orderStatus;
-      if (
-        dto.orderStatus !== undefined &&
-        dto.orderStatus !== order.orderStatus
-      ) {
-        changes.orderStatus = dto.orderStatus;
-      }
-      if (
-        dto.paymentStatus !== undefined &&
-        dto.paymentStatus !== order.paymentStatus
-      ) {
-        changes.paymentStatus = dto.paymentStatus;
-      }
-      if (
-        dto.paymentMethod !== undefined &&
-        dto.paymentMethod !== order.paymentMethod
-      ) {
-        changes.paymentMethod = dto.paymentMethod;
-      }
+      // Xác định các thay đổi để ghi log chi tiết với old và new values
+      const finalOrderStatus = dto.orderStatus !== undefined ? dto.orderStatus : order.orderStatus;
+      const changes = formatOrderChanges(order, dto, totals);
 
-      await orderHistoryRepo.save(
-        orderHistoryRepo.create({
-          orderId: dto.orderId!,
-          action: OrderHistoryAction.UPDATED,
-          oldStatus: order.orderStatus,
-          newStatus: finalOrderStatus,
-          description: orderWithNumber?.orderNumber
-            ? formatHistoryMessage(
-              OrderHistoryLogMessage.ORDER_UPDATED_WITH_NUMBER,
-              {
-                orderNumber: orderWithNumber.orderNumber,
-              },
-            )
-            : OrderHistoryLogMessage.ORDER_UPDATED,
-          changes,
-          changedBy: userId,
-          source: ShipmentHistorySource.INTERNAL,
-        }),
-      );
+      await orderHistoryRepo.save({
+        orderId: dto.orderId!,
+        action: OrderHistoryAction.UPDATED,
+        oldStatus: order.orderStatus,
+        newStatus: finalOrderStatus,
+        description: `Nhân viên ${userFullName} (${userName}) đã cập nhật đơn hàng${orderWithNumber?.orderNumber ? ` #${orderWithNumber.orderNumber}` : ""}`,
+        changes: changes,
+        changedBy: userId,
+        source: ShipmentHistorySource.INTERNAL,
+      });
 
       return updatedOrder;
     });

@@ -4,22 +4,20 @@ import {
   NotFoundException,
 } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import {
-  OrderStatus,
-  ShipmentStatus,
-  ShipmentHistorySource,
-} from "src/shared/enums/order.enums";
-import { DataSource, EntityManager } from "typeorm";
-import { OrderEntity } from "../../domain/entities/order.entity";
-import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
-import { UpdateOrderStatusDto } from "../dto/update-order-status.dto";
+import { User } from "src/domains/users/domain/entities/user.entity";
 import {
   OrderHistoryAction,
-  OrderHistoryLogMessage,
-  formatHistoryMessage,
-} from "../utils/order-history-log-messages.utils";
+  OrderStatus,
+  ShipmentHistorySource,
+  ShipmentStatus,
+} from "src/shared/enums/order.enums";
+import { DataSource, EntityManager } from "typeorm";
+import { OrderHistoryEntity } from "../../domain/entities/order-history.entity";
+import { OrderEntity } from "../../domain/entities/order.entity";
+import { UpdateOrderStatusDto } from "../dto/update-order-status.dto";
 import { ProcessOrderConversionUseCase } from "./process-order-conversion.usecase";
 
+// Cập nhật trạng thái đơn hàng
 @Injectable()
 export class UpdateOrderStatusUseCase {
   constructor(
@@ -30,9 +28,13 @@ export class UpdateOrderStatusUseCase {
 
   async execute(
     id: string,
-    userId: string,
+    user: User,
     dto: UpdateOrderStatusDto,
   ): Promise<OrderEntity> {
+    const userId = user.id;
+    const userName = user.username;
+    const userFullName = user.fullName;
+
     // Lưu thông tin cần thiết để sử dụng sau khi transaction thành công
     let shouldSendConversion = false;
 
@@ -97,28 +99,18 @@ export class UpdateOrderStatusUseCase {
         select: ["id", "orderNumber"],
       });
 
-      await orderHistoryRepo.save(
-        orderHistoryRepo.create({
-          orderId: id,
-          action: OrderHistoryAction.STATUS_CHANGED,
-          oldStatus: order.orderStatus,
+      await orderHistoryRepo.save({
+        orderId: id,
+        action: OrderHistoryAction.STATUS_CHANGED,
+        description: `Nhân viên ${userFullName} (${userName}) đã cập nhật trạng thái đơn hàng #${order.orderNumber}`,
+        changes: {
+          orderNumber: orderWithNumber?.orderNumber,
+          previousStatus: order.orderStatus,
           newStatus: dto.orderStatus,
-          description: formatHistoryMessage(
-            OrderHistoryLogMessage.STATUS_CHANGED,
-            {
-              oldStatus: order.orderStatus,
-              newStatus: dto.orderStatus,
-            },
-          ),
-          changes: {
-            orderNumber: orderWithNumber?.orderNumber,
-            previousStatus: order.orderStatus,
-            newStatus: dto.orderStatus,
-          },
-          changedBy: userId,
-          source: ShipmentHistorySource.INTERNAL,
-        }),
-      );
+        },
+        changedBy: userId,
+        source: ShipmentHistorySource.INTERNAL,
+      });
 
       return updatedOrder;
     });

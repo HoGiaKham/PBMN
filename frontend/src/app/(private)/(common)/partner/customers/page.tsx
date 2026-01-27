@@ -260,17 +260,17 @@ export default function CustomersPage() {
   return (
     <section>
       <PageHeader
-      title = "Quản lý khách hàng"
-      subTitle = "Quản lý danh mục khách hàng"
-      icon = {<Users size={20} className="text-primary" />}
-      actions = {[
-        {
-          icon: <RotateCcw size={16} />,
-          variant: "outline",
-          type: "reset",
-          onClick: () => { refetch()},
-        },
-      ]}
+        title="Quản lý khách hàng"
+        subTitle="Quản lý danh mục khách hàng"
+        icon={<Users size={20} className="text-primary" />}
+        actions={[
+          {
+            icon: <RotateCcw size={16} />,
+            variant: "outline",
+            type: "reset",
+            onClick: () => { refetch() },
+          },
+        ]}
       />
       {/* Tabs for source filtering */}
       <SourceTabs selectedSource={selectedSource} onSourceChange={handleSourceChange} />

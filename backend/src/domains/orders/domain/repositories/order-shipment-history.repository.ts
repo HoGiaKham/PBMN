@@ -16,17 +16,48 @@ export class OrderShipmentHistoryRepository
   async findByShipmentId(
     shipmentId: string,
   ): Promise<OrderShipmentHistoryEntity[]> {
-    return this.repository.find({
-      where: { shipmentId },
-      order: { createdAt: "ASC" },
-    });
+    return this.repository
+      .createQueryBuilder("history")
+      .select([
+        "history.id",
+        "history.shipmentId",
+        "history.action",
+        "history.oldStatus",
+        "history.newStatus",
+        "history.description",
+        "history.changes",
+        "history.source",
+        "history.changedBy",
+        "history.createdAt",
+        "history.updatedAt",
+      ])
+      .leftJoin("history.changedByUser", "changedByUser")
+      .addSelect(["changedByUser.id", "changedByUser.username", "changedByUser.fullName"])
+      .where("history.shipmentId = :shipmentId", { shipmentId })
+      .orderBy("history.createdAt", "ASC")
+      .getMany();
   }
 
   async findByOrderId(orderId: string): Promise<OrderShipmentHistoryEntity[]> {
     // Lấy tất cả shipment history của các shipment thuộc order này
     return this.repository
       .createQueryBuilder("history")
+      .select([
+        "history.id",
+        "history.shipmentId",
+        "history.action",
+        "history.oldStatus",
+        "history.newStatus",
+        "history.description",
+        "history.changes",
+        "history.source",
+        "history.changedBy",
+        "history.createdAt",
+        "history.updatedAt",
+      ])
       .innerJoin("history.shipment", "shipment")
+      .leftJoin("history.changedByUser", "changedByUser")
+      .addSelect(["changedByUser.id", "changedByUser.username", "changedByUser.fullName"])
       .where("shipment.orderId = :orderId", { orderId })
       .orderBy("history.createdAt", "ASC")
       .getMany();

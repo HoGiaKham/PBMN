@@ -1,16 +1,15 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource, EntityManager } from "typeorm";
-import { GHNWebhookJob } from "src/interfaces/queue-webhook/interfaces/shipping-webhook";
-import { ShipmentHistorySource } from "src/shared/enums/order.enums";
-import { OrderShipmentEntity } from "src/domains/orders/domain/entities/order-shipment.entity";
-import { OrderShipmentHistoryEntity } from "src/domains/orders/domain/entities/order-shipment-history.entity";
+import { ShipmentHistoryAction } from "src/domains/orders/application/utils/history-log-messages.utils";
 import { OrderHistoryEntity } from "src/domains/orders/domain/entities/order-history.entity";
-import { ShipmentHistoryAction } from "src/domains/orders/application/utils/shipment-history-log-messages.utils";
-import { OrderHistoryAction } from "src/domains/orders/application/utils/order-history-log-messages.utils";
-import { GHN_ACTIONS } from "src/shared/value-objects/queue.constants";
-import { IGHNActionExecutor } from "../ghn-actions/ghn-action-executor.interface";
+import { OrderShipmentHistoryEntity } from "src/domains/orders/domain/entities/order-shipment-history.entity";
+import { OrderShipmentEntity } from "src/domains/orders/domain/entities/order-shipment.entity";
+import { GHNWebhookJob } from "src/interfaces/queue-webhook/interfaces/shipping-webhook";
 import { WebhookActionResult } from "src/interfaces/queue-webhook/interfaces/webhook-action-result.type";
+import { OrderHistoryAction, ShipmentHistorySource } from "src/shared/enums/order.enums";
+import { GHN_ACTIONS } from "src/shared/value-objects/queue.constants";
+import { DataSource, EntityManager } from "typeorm";
+import { IGHNActionExecutor } from "../ghn-actions/ghn-action-executor.interface";
 
 @Injectable()
 export class GHNUpdateFeeExecutor implements IGHNActionExecutor {
@@ -20,7 +19,7 @@ export class GHNUpdateFeeExecutor implements IGHNActionExecutor {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
-  ) {}
+  ) { }
 
   async execute(payload: {
     shipment: OrderShipmentEntity;
@@ -28,7 +27,7 @@ export class GHNUpdateFeeExecutor implements IGHNActionExecutor {
     webhookLogId?: string;
     startTime: number;
   }): Promise<WebhookActionResult> {
-    const { shipment, ghnPayload, webhookLogId } = payload;
+    const { shipment, ghnPayload } = payload;
 
     try {
       // Lấy metadata hiện tại hoặc tạo mới
@@ -56,43 +55,25 @@ export class GHNUpdateFeeExecutor implements IGHNActionExecutor {
         const shipmentHistoryRepo = manager.getRepository(
           OrderShipmentHistoryEntity,
         );
-        await shipmentHistoryRepo.save(
-          shipmentHistoryRepo.create({
-            shipmentId: shipment.id,
-            action: ShipmentHistoryAction.UPDATED,
-            description: `Nhận thông báo cập nhật phí từ GHN: Tổng phí ${ghnPayload.TotalFee}, COD ${ghnPayload.CODAmount}`,
-            changes: {
-              ghnOrderCode: ghnPayload.OrderCode,
-              ghnType: ghnPayload.Type,
-              ghnTotalFee: ghnPayload.TotalFee,
-              ghnCODAmount: ghnPayload.CODAmount,
-              ghnTime: ghnPayload.Time,
-              webhookLogId: webhookLogId,
-            },
-            source: ShipmentHistorySource.WEBHOOK,
-          }),
-        );
+
+        await shipmentHistoryRepo.save({
+          shipmentId: shipment.id,
+          action: ShipmentHistoryAction.UPDATED,
+          description: `Nhận thông báo cập nhật phí từ Giao hàng nhanh: Tổng phí ${ghnPayload.TotalFee}, COD ${ghnPayload.CODAmount}`,
+          changes: {},
+          source: ShipmentHistorySource.WEBHOOK,
+        });
 
         // Ghi log vào order history nếu có order
         if (shipment.orderId) {
           const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
-          await orderHistoryRepo.save(
-            orderHistoryRepo.create({
-              orderId: shipment.orderId,
-              action: OrderHistoryAction.UPDATED,
-              description: `Nhận thông báo cập nhật phí từ GHN cho vận đơn ${ghnPayload.OrderCode}: Tổng phí ${ghnPayload.TotalFee}, COD ${ghnPayload.CODAmount}`,
-              changes: {
-                shipmentId: shipment.id,
-                trackingNumber: ghnPayload.OrderCode,
-                ghnType: ghnPayload.Type,
-                ghnTotalFee: ghnPayload.TotalFee,
-                ghnCODAmount: ghnPayload.CODAmount,
-                ghnTime: ghnPayload.Time,
-                webhookLogId: webhookLogId,
-              },
-              source: ShipmentHistorySource.WEBHOOK,
-            }),
-          );
+          await orderHistoryRepo.save({
+            orderId: shipment.orderId,
+            action: OrderHistoryAction.UPDATED,
+            description: `Nhận thông báo cập nhật phí từ Giao hàng nhanh: Tổng phí ${ghnPayload.TotalFee}, COD ${ghnPayload.CODAmount}`,
+            changes: {},
+            source: ShipmentHistorySource.WEBHOOK,
+          });
         }
       });
 

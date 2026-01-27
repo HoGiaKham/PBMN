@@ -33,6 +33,7 @@ import { OrderShipmentEntity } from "./order-shipment.entity";
 @Index(["orderStatus", "createdAt"]) // Index cho filtering
 @Index("idx_orders_conversation_id", ["conversationId"])
 @Index("idx_orders_channel_id", ["channelId"])
+@Index("idx_orders_created_at_desc", ["createdAt"])
 export class OrderEntity extends BaseSnowflakeEntity {
   @Column({
     type: "int",
