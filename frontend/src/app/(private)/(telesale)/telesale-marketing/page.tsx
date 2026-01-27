@@ -14,6 +14,7 @@ import ModalNoteMarketing from "./components/ModalNoteMarketing"
 import ModalOrderMarketing from "./components/ModalOrderMarketing"
 import ModalTaskMarketing from "./components/ModalTaskMarketing"
 import ModalChangeAdsUser from "./components/ModalChangeAdsUser"
+import ModalCustomer from "../telesale/components/ModalCustomer"
 import TaskCard from "./components/TaskCard"
 import MarketingHeaderSearch from "./components/MarketingHeaderSearch"
 import {
@@ -42,6 +43,9 @@ function TelesaleMarketingPageContent() {
     orderTask,
     openOrderModal,
     closeOrderModal,
+    openCustomerLookup,
+    customerLookupTask,
+    closeCustomerLookup,
   } = useTelesalesModals()
 
   const [taskToEditAds, setTaskToEditAds] = useState<TelesalesTask | null>(null)
@@ -148,6 +152,7 @@ function TelesaleMarketingPageContent() {
                       task={task}
                       onOpenNotesModal={openNotesModal}
                       onOpenOrderModal={openOrderModal}
+                      onOpenCustomerLookup={openCustomerLookup}
                       onEditAdsUser={() => setTaskToEditAds(task)}
                     />
                   ))}
@@ -223,6 +228,9 @@ function TelesaleMarketingPageContent() {
 
       {/* Order Modal - Read Only */}
       <ModalOrderMarketing task={orderTask} isOpen={!!orderTask} onClose={closeOrderModal} readOnly={true} />
+
+      {/* Customer Lookup Modal */}
+      <ModalCustomer task={customerLookupTask} isOpen={!!customerLookupTask} onClose={closeCustomerLookup} />
 
       <ModalChangeAdsUser
         isOpen={!!taskToEditAds}
