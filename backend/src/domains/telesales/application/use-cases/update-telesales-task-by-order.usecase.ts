@@ -124,7 +124,7 @@ export class UpdateTelesalesTaskByOrderUseCase {
               new: OrderStatus.DELIVERED,
             },
           },
-          changedBy: user?.id ?? undefined,
+          changedBy: userId ?? undefined,
           source: ShipmentHistorySource.INTERNAL,
         });
 
