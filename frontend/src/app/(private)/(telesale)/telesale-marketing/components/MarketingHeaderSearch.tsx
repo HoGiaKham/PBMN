@@ -16,6 +16,8 @@ import { ORDER_STATUS_CONFIG, OrderStatus } from "@/features/orders"
 import { useAllUsersQuery } from "@/features/user"
 import { formatLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 import { useTelesalesUserSettings } from "../../telesale/contexts/TelesalesUserSettingsContext"
+import { useQuery } from "@tanstack/react-query"
+import { getRoles } from "@/features/role/services/role-service"
 
 interface MarketingHeaderSearchProps {
   filters: SearchTelesalesTaskDto
@@ -31,7 +33,25 @@ function HeaderSearchContent({
 }: MarketingHeaderSearchProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const { data: statistics } = useTaskStatisticsQuery()
-  const { data: users } = useAllUsersQuery({ isActive: true })
+  
+  // Lấy role "Digital Marketing" để filter users
+  const { data: roles } = useQuery({
+    queryKey: ["roles"],
+    queryFn: () => getRoles(),
+    staleTime: 10 * 60 * 1000, // 10 minutes
+  })
+  
+  const digitalMarketingRoleId = React.useMemo(() => {
+    if (!roles) return undefined
+    const role = roles.find((r) => r.name === "Digital Marketing")
+    return role?.id
+  }, [roles])
+  
+  const { data: users } = useAllUsersQuery({ 
+    isActive: true,
+    roleId: digitalMarketingRoleId,
+  })
+  
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
   const dropdownRef = useRef<HTMLDivElement>(null)
