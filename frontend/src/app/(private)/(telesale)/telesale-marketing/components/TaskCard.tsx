@@ -210,7 +210,7 @@ export default function TaskCard({ task, onOpenNotesModal, onEditAdsUser, onOpen
                     <div className="text-[0.775rem] text-slate-400">-</div>
                   )}
                 </div>
-                {canSendConversion && (
+                {/* {canSendConversion && (
                   <button
                     type="button"
                     onClick={(e) => {
@@ -226,7 +226,7 @@ export default function TaskCard({ task, onOpenNotesModal, onEditAdsUser, onOpen
                     <LuSend size={12} />
                     <span>Gửi FB</span>
                   </button>
-                )}
+                )} */}
               </div>
             )
           } else {
