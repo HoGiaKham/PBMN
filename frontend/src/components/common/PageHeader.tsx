@@ -8,7 +8,7 @@ import type { Route } from "next"
 import Button from "./button/Button"
 import LinkButton from "./button/LinkButton"
 type ButtonVariant = ComponentProps<typeof Button>["variant"]
-type ButtonType = "button" | "submit" | "reset"
+type ButtonType = ComponentProps<typeof Button>["type"]
 
 export interface HeaderAction {
   label?: string
