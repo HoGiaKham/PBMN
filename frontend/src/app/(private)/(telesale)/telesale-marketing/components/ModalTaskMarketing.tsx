@@ -7,10 +7,13 @@ import { showToast } from "@/components/common/ToastMessage"
 import { useAuthStore } from "@/features/auth/stores/useAuthStore"
 import { createTelesalesTask } from "@/features/telesales/services/telesales-task.service"
 import { useEffect, useMemo, useState, type FormEvent } from "react"
-import { LuLoader } from "react-icons/lu"
+import { LuLoader, LuSearch } from "react-icons/lu"
 import { TelesalesTaskSourceType } from "@/lib/shared/enums/telesales.enums"
 import { getPhoneValidationError } from "@/lib/server/phoneValidation"
 import { useUserChannelsAndFlowDataQuery } from "@/features/telesales/queries"
+import { useTelesalesModals } from "../../telesale/contexts/TelesalesModalsContext"
+import ModalCustomer from "../../telesale/components/ModalCustomer"
+import type { TelesalesTask } from "@/features/telesales/types"
 
 interface ModalTaskMarketingProps {
   isOpen: boolean
@@ -41,6 +44,8 @@ export default function ModalTaskMarketing({
 }: ModalTaskMarketingProps) {
   const { currentUser } = useAuthStore()
   const currentUserId = currentUser?.id
+
+  const { openCustomerLookup, customerLookupTask, closeCustomerLookup } = useTelesalesModals()
 
   const [customerName, setCustomerName] = useState("")
   const [phone, setPhone] = useState("")
@@ -118,6 +123,69 @@ export default function ModalTaskMarketing({
     setSelectedChannel(null)
     setSelectedFlowData(null)
   }, [selectedSourceType])
+
+  // Handle open customer lookup - tạo task tạm thời từ phone và customerName
+  const handleOpenCustomerLookup = () => {
+    if (!phone.trim()) {
+      showToast({
+        type: "ERROR",
+        status: "failed",
+        title: "Vui lòng nhập số điện thoại để tra cứu",
+      })
+      return
+    }
+
+    const cleanedPhone = phone.replace(/\s+/g, '')
+
+    // Tạo task tạm thời để lookup customer
+    const tempTask: TelesalesTask = {
+      id: `temp-${Date.now()}`,
+      phone: cleanedPhone,
+      customerName: customerName.trim() || undefined,
+      customerId: undefined,
+      customer: undefined,
+      phones: cleanedPhone ? [
+        {
+          international: cleanedPhone,
+          national: cleanedPhone,
+          raw: cleanedPhone,
+        }
+      ] : [],
+      assignedUserId: currentUserId || '',
+      assignedUser: undefined,
+      assignedByUserId: undefined,
+      assignedByUser: undefined,
+      groupUserId: undefined,
+      group: undefined,
+      flowId: undefined,
+      flow: undefined,
+      adsUserId: undefined,
+      adsUser: undefined,
+      statusId: undefined,
+      status: undefined,
+      previousStatusId: undefined,
+      previousStatus: undefined,
+      actionId: undefined,
+      action: undefined,
+      isPendingInteraction: false,
+      isComplete: false,
+      isEditable: false,
+      isOldCustomer: false,
+      sourceType: selectedSourceType || undefined,
+      metadata: {},
+      notes: undefined,
+      updatedBy: undefined,
+      updatedByUser: undefined,
+      schedulerMetadata: undefined,
+      orderId: undefined,
+      order: undefined,
+      orderCreatedAt: undefined,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    } as TelesalesTask
+
+    openCustomerLookup(tempTask)
+  }
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -255,6 +323,18 @@ export default function ModalTaskMarketing({
                     value={phone}
                     onChange={(v) => setPhone(v)}
                     placeholder="Nhập số điện thoại"
+                    right={
+                      phone.trim() ? (
+                        <button
+                          type="button"
+                          onClick={handleOpenCustomerLookup}
+                          className="outline-none text-gray-400 hover:text-primary transition-colors p-0.5"
+                          title="Tra cứu khách hàng"
+                        >
+                          <LuSearch size={16} />
+                        </button>
+                      ) : undefined
+                    }
                   />
                 </div>
                 <div>
@@ -371,6 +451,7 @@ export default function ModalTaskMarketing({
           </button>
         </div>
       </form>
+      <ModalCustomer task={customerLookupTask} isOpen={!!customerLookupTask} onClose={closeCustomerLookup} />
     </Modal>
   )
 }

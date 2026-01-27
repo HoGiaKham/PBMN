@@ -6,19 +6,21 @@ import { formatDate, formatViCurrency } from "@/lib/server"
 import { TelesalesTaskSourceType, TelesalesTaskSourceTypeLabels } from "@/lib/shared/enums"
 import clsx from "clsx"
 import React from "react"
-import { LuPencil, LuSend } from "react-icons/lu"
 import ColumnNotesContent from "../../telesale/components/task-table/columns/ColumnNotesContent"
+import { LuPencil, LuSend, LuSearch, LuHeart } from "react-icons/lu"
+import { HiOutlineDocumentDuplicate } from "react-icons/hi2"
 
 interface TaskCardProps {
   task: TelesalesTask
   onOpenNotesModal?: (taskId: string) => void
   onEditAdsUser: () => void
   onOpenOrderModal?: (task: TelesalesTask) => void
+  onOpenCustomerLookup?: (task: TelesalesTask) => void
 }
 
-export default function TaskCard({ task, onOpenNotesModal, onEditAdsUser, onOpenOrderModal }: TaskCardProps) {
-  const processConversionMutation = useProcessOrderConversionMutation()
+export default function TaskCard({ task, onOpenNotesModal, onEditAdsUser, onOpenOrderModal, onOpenCustomerLookup }: TaskCardProps) {
 
+  const processConversionMutation = useProcessOrderConversionMutation()
   const getStatusLabel = (): string => {
     return task.status?.label || task.statusId || "Chưa có trạng thái"
   }
@@ -113,7 +115,43 @@ export default function TaskCard({ task, onOpenNotesModal, onEditAdsUser, onOpen
       </td>
 
       {/* Khách hàng */}
-      <td className="px-2 py-2 align-top overflow-hidden border-b border-line">
+      <td className="relative px-2 py-2 align-top overflow-hidden border-b border-line">
+        {((task.isOldCustomer && task.customerId) ||
+          metadata?.duplicatePhoneSameChannel ||
+          metadata?.duplicatePhoneDifferentChannel) && (
+          <div className="flex absolute bottom-1 right-1 gap-1 z-10">
+            {task.isOldCustomer && task.customerId && (
+              <p
+                className="outline-none flex items-center justify-center text-red-800 transition-colors p-0.5"
+                title="Khách hàng cũ"
+              >
+                <LuHeart size={15} /> 
+              </p>
+            )}
+  
+            {metadata?.duplicatePhoneSameChannel && (
+              <p
+                className={clsx(
+                  "outline-none flex items-center justify-center text-red-800 transition-colors p-0.5",
+                )}
+                title="Số điện thoại trùng với trang này"
+              >
+                <HiOutlineDocumentDuplicate size={15} />
+              </p>
+            )}
+  
+            {metadata?.duplicatePhoneDifferentChannel && metadata?.duplicatePhoneSameFlow && (
+              <p
+                className={clsx(
+                  "outline-none flex items-center justify-center transition-colors p-0.5 text-blue-800",
+                )}
+                title="Số điện thoại trùng với trang khác trong cùng nguồn"
+              >
+                <HiOutlineDocumentDuplicate size={15} />
+              </p>
+            )}
+          </div>
+        )}
         <div className="space-y-1 min-w-0">
           <div className="text-[0.775rem] font-semibold text-slate-900 truncate">
             {task.customerName || "-"}
@@ -124,6 +162,18 @@ export default function TaskCard({ task, onOpenNotesModal, onEditAdsUser, onOpen
           <div className="text-[0.775rem] font-semibold text-yellow-800 truncate">
             {TelesalesTaskSourceTypeLabels[task.sourceType as TelesalesTaskSourceType] || "-"}
           </div>
+        </div>
+        <div className="absolute top-1 right-1 flex items-center justify-center">
+          {onOpenCustomerLookup && (
+            <button
+              type="button"
+              tabIndex={-1}
+              onClick={() => onOpenCustomerLookup(task)}
+              className="outline-none text-gray-400 hover:text-primary transition-colors p-0.5 z-10"
+            >
+              <LuSearch size={14} />
+            </button>
+          )}
         </div>
       </td>
 

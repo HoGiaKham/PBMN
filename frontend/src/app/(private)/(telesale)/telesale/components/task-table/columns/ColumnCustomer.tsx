@@ -3,7 +3,7 @@ import clsx from "clsx"
 import React, { useCallback, useEffect, useRef, useState } from "react"
 import { FiUserCheck } from "react-icons/fi"
 import { HiOutlineDocumentDuplicate } from "react-icons/hi2"
-import { LuCheck, LuSearch, LuX } from "react-icons/lu"
+import { LuCheck, LuSearch, LuX, LuHeart } from "react-icons/lu"
 import { MdEdit } from "react-icons/md"
 
 interface ColumnCustomerProps {
@@ -123,7 +123,7 @@ function ColumnCustomer({
               className="outline-none flex items-center justify-center text-red-800 transition-colors p-0.5"
               title="Khách hàng cũ"
             >
-              <FiUserCheck size={15} />
+              <LuHeart size={15} />
             </p>
           )}
 
