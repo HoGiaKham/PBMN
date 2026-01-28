@@ -298,6 +298,11 @@ export default function OrdersPage() {
     updateFilters({ shipmentSearch: value || undefined })
   }, [updateFilters])
 
+  const handleClearFilters = useCallback(() => {
+    const defaultFilters = getDefaultFilters()
+    updateFilters(defaultFilters)
+  }, [updateFilters])
+
   const openShippingModal = useCallback(async (order: Order) => {
     setShippingOrderId(order.id)
     setOrderNumber(order.orderNumber)
@@ -499,6 +504,7 @@ export default function OrdersPage() {
             onOrderSearchChange={handleOrderSearchChange}
             onShipmentSearchChange={handleShipmentSearchChange}
             onSearchSubmit={handleSearchSubmit}
+            onClearFilters={handleClearFilters}
           />
         </div>
       </div>
