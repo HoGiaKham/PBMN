@@ -34,3 +34,10 @@ export interface OrderStatisticsResponse {
   statistics: OrderStatisticsItem[]
   total: number
 }
+
+export interface OrderProductStatisticItem {
+  productId: string | null
+  title: string
+  subtitle: string | null
+  quantity: number
+}

@@ -270,6 +270,182 @@ export class OrderRepository implements IOrderRepository {
     return { data, total, page, limit };
   }
 
+  async getProductStatistics(params: {
+    status?: string;
+    search?: string;
+    customerSearch?: string;
+    orderSearch?: string;
+    shipmentSearch?: string;
+    hasShipment?: boolean;
+    shippingProvider?: string;
+    isPrinted?: boolean;
+    hasVatInvoice?: boolean;
+    disableGenerateInvoice?: boolean;
+    productId?: string;
+    hasTaxCode?: boolean;
+    fromDate?: string;
+    toDate?: string;
+    flowId?: string;
+  }): Promise<
+    Array<{
+      productId: string | null;
+      title: string;
+      subtitle: string | null;
+      quantity: string;
+    }>
+  > {
+    const {
+      status,
+      search,
+      customerSearch,
+      orderSearch,
+      shipmentSearch,
+      hasShipment,
+      shippingProvider,
+      isPrinted,
+      hasVatInvoice,
+      disableGenerateInvoice,
+      productId,
+      hasTaxCode,
+      fromDate,
+      toDate,
+      flowId,
+    } = params;
+
+    const query = this.repository
+      .createQueryBuilder("order")
+      .leftJoin("order.customer", "customer")
+      .leftJoin("order.currentShipment", "currentShipment")
+      .leftJoin("order.lastShipment", "lastShipment")
+      .leftJoin("order.creator", "creator")
+      .leftJoin("telesales_task", "task", "task.order_id = order.id")
+      .leftJoin("order.items", "items");
+
+    if (status) {
+      query.andWhere("order.orderStatus = :status", { status });
+    }
+
+    if (search) {
+      query.andWhere(
+        "(CAST(order.orderNumber AS TEXT) LIKE :search OR order.externalOrderId LIKE :search OR customer.name LIKE :search OR order.customerPhone LIKE :search OR EXISTS (SELECT 1 FROM jsonb_array_elements(customer.phones) AS phone_elem WHERE phone_elem->>'international' LIKE :search OR phone_elem->>'national' LIKE :search OR phone_elem->>'raw' LIKE :search) OR currentShipment.trackingNumber LIKE :search OR lastShipment.trackingNumber LIKE :search OR creator.fullName LIKE :search)",
+        { search: `%${search}%` },
+      );
+    } else {
+      if (customerSearch) {
+        query.andWhere(
+          "(customer.name LIKE :customerSearch OR order.customerPhone LIKE :customerSearch OR EXISTS (SELECT 1 FROM jsonb_array_elements(customer.phones) AS phone_elem WHERE phone_elem->>'international' LIKE :customerSearch OR phone_elem->>'national' LIKE :customerSearch OR phone_elem->>'raw' LIKE :customerSearch))",
+          { customerSearch: `%${customerSearch}%` },
+        );
+      }
+
+      if (orderSearch) {
+        query.andWhere(
+          "(CAST(order.orderNumber AS TEXT) LIKE :orderSearch OR order.externalOrderId LIKE :orderSearch OR creator.fullName LIKE :orderSearch)",
+          { orderSearch: `%${orderSearch}%` },
+        );
+      }
+
+      if (shipmentSearch) {
+        query.andWhere(
+          "(currentShipment.trackingNumber LIKE :shipmentSearch OR lastShipment.trackingNumber LIKE :shipmentSearch)",
+          { shipmentSearch: `%${shipmentSearch}%` },
+        );
+      }
+    }
+
+    if (hasShipment !== undefined) {
+      if (hasShipment) {
+        query.andWhere(
+          "currentShipment.trackingNumber IS NOT NULL AND currentShipment.trackingNumber != ''",
+        );
+      } else {
+        query.andWhere(
+          "(currentShipment.id IS NULL OR currentShipment.trackingNumber IS NULL OR currentShipment.trackingNumber = '')",
+        );
+      }
+    }
+
+    if (shippingProvider) {
+      query.andWhere("currentShipment.shippingProvider = :shippingProvider", {
+        shippingProvider,
+      });
+    }
+
+    if (isPrinted !== undefined) {
+      if (isPrinted) {
+        query.andWhere("currentShipment.printedAt IS NOT NULL");
+      } else {
+        query.andWhere("(currentShipment.id IS NULL OR currentShipment.printedAt IS NULL)");
+      }
+    }
+
+    if (hasVatInvoice !== undefined) {
+      if (hasVatInvoice) {
+        query.andWhere("order.vatInvoicedAt IS NOT NULL");
+      } else {
+        query.andWhere("order.vatInvoicedAt IS NULL");
+      }
+    }
+
+    if (disableGenerateInvoice !== undefined) {
+      if (disableGenerateInvoice) {
+        query.andWhere("order.disableGenerateInvoice = :disableGenerateInvoice", {
+          disableGenerateInvoice: true,
+        });
+      } else {
+        query.andWhere(
+          "(order.disableGenerateInvoice = :disableGenerateInvoice OR order.disableGenerateInvoice IS NULL)",
+          { disableGenerateInvoice: false },
+        );
+      }
+    }
+
+    if (hasTaxCode !== undefined) {
+      if (hasTaxCode) {
+        query.andWhere(
+          "order.customerTaxCode IS NOT NULL AND order.customerTaxCode != ''",
+        );
+      } else {
+        query.andWhere(
+          "(order.customerTaxCode IS NULL OR order.customerTaxCode = '')",
+        );
+      }
+    }
+
+    if (productId) {
+      query.andWhere(
+        "EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = order.id AND oi.product_id = :productId)",
+        { productId },
+      );
+    }
+
+    if (!customerSearch && !orderSearch && !shipmentSearch) {
+      if (fromDate) {
+        query.andWhere("order.createdAt >= :fromDate", { fromDate });
+      }
+      if (toDate) {
+        query.andWhere("order.createdAt < :toDate", { toDate });
+      }
+    }
+
+    if (flowId) {
+      query.andWhere("task.flowId = :flowId", { flowId });
+    }
+
+    const agg = query
+      .select([
+        "items.productId AS productId",
+        "items.title AS title",
+        "items.subtitle AS subtitle",
+        "SUM(items.quantity) AS quantity",
+      ])
+      .groupBy("items.productId")
+      .addGroupBy("items.title")
+      .addGroupBy("items.subtitle");
+
+    return agg.getRawMany();
+  }
+
   async findById(id: string): Promise<OrderEntity | null> {
     return this.repository
       .createQueryBuilder("order")

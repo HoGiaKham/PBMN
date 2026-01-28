@@ -40,6 +40,7 @@ import { FindOrdersByCustomerIdUseCase } from "../../application/use-cases/find-
 import { FindOrdersUseCase } from "../../application/use-cases/find-orders.usecase";
 import { GetOrderDashboardUseCase } from "../../application/use-cases/get-order-dashboard.usecase";
 import { GetOrderStatisticsUseCase } from "../../application/use-cases/get-order-statistics.usecase";
+import { GetOrderProductStatisticsUseCase } from "../../application/use-cases/get-order-product-statistics.usecase";
 import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.usecase";
 import { UpdateOrderPaymentUseCase } from "../../application/use-cases/update-order-payment.usecase";
 import { UpdateOrderShippingUseCase } from "../../application/use-cases/update-order-shipping.usecase";
@@ -71,6 +72,7 @@ export class OrdersController {
     private readonly updateOrderPayment: UpdateOrderPaymentUseCase,
     private readonly excelReportOrderUseCase: ExcelReportOrderUseCase,
     private readonly processOrderConversion: ProcessOrderConversionUseCase,
+    private readonly getOrderProductStatistics: GetOrderProductStatisticsUseCase,
   ) { }
   /**
    * Tạo mới hoặc cập nhật đơn hàng
@@ -116,6 +118,19 @@ export class OrdersController {
     @Query() payload: GetOrderStatisticsDto,
   ): Promise<OrderStatisticsResponse> {
     return this.getOrderStatistics.execute(payload);
+  }
+
+  /**
+   * endpoint thống kê sản phẩm theo bộ lọc đơn hàng
+   * GET /orders/product-statistics
+   */
+  @Get("product-statistics")
+  async getProductStatistics(
+    @CurrentUserId() userId: string,
+    @Query() payload: GetOrderDto,
+    @Timezone() timezone: string,
+  ) {
+    return this.getOrderProductStatistics.execute(payload, timezone);
   }
 
   /**

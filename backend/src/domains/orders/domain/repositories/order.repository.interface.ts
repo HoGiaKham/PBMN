@@ -68,4 +68,29 @@ export interface IOrderRepository {
     phones?: Array<{ international?: string; national?: string; raw?: string }>,
     conversationId?: string,
   ): Promise<boolean>;
+
+  getProductStatistics(params: {
+    status?: string;
+    search?: string;
+    customerSearch?: string;
+    orderSearch?: string;
+    shipmentSearch?: string;
+    hasShipment?: boolean;
+    shippingProvider?: string;
+    isPrinted?: boolean;
+    hasVatInvoice?: boolean;
+    disableGenerateInvoice?: boolean;
+    productId?: string;
+    hasTaxCode?: boolean;
+    fromDate?: string;
+    toDate?: string;
+    flowId?: string;
+  }): Promise<
+    Array<{
+      productId: string | null;
+      title: string;
+      subtitle: string | null;
+      quantity: string;
+    }>
+  >;
 }
