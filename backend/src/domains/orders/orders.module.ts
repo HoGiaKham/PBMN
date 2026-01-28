@@ -40,6 +40,7 @@ import { UpdateShipmentStatusUseCase } from "./application/use-cases/update-ship
 import { UpdateShipmentWebhookUseCase } from "./application/use-cases/update-shipment-webhook.usecase";
 import { FindOrderHistoryUseCase } from "./application/use-cases/find-order-history.usecase";
 import { CreateInternalNoteUseCase } from "./application/use-cases/create-internal-note.usecase";
+import { UpdateOrderItemUseCase } from "./application/use-cases/update-order-item.usecase";
 import { UpdateOrderShippingUseCase } from "./application/use-cases/update-order-shipping.usecase";
 import { OrderItemEntity } from "./domain/entities/order-item.entity";
 import { OrderShipmentHistoryEntity } from "./domain/entities/order-shipment-history.entity";
@@ -134,6 +135,7 @@ import { AccountChannel } from "src/domains/channels/domain/entities/account-cha
     FindOrderHistoryUseCase,
     CreateInternalNoteUseCase,
     UpdateOrderShippingUseCase,
+    UpdateOrderItemUseCase,
     ExcelReportOrderUseCase,
     GetOrderProductStatisticsUseCase,
     UpdateOrderPaymentUseCase,

@@ -7,10 +7,12 @@ import { CreateFollowUpTelesalesTaskUseCase } from "src/domains/telesales/applic
 import { TelesalesTaskEntity } from "src/domains/telesales/domain/entities/telesales-task.entity";
 import { ITelesalesTaskStatusRepository } from "src/domains/telesales/domain/repositories/telesales-task-status.repository.interface";
 import { HttpResult } from "src/shared/dtos/http-result.dto";
-import { OrderStatus, ShipmentStatus } from "src/shared/enums/order.enums";
+import { OrderHistoryAction, OrderStatus, ShipmentHistorySource, ShipmentStatus } from "src/shared/enums/order.enums";
 import { OrderRepositoryToken, TelesalesTaskStatusRepositoryToken } from "src/shared/tokens/di.tokens";
 import { DataSource, EntityManager } from "typeorm";
 import { UpdateTelesalesByOrderDto } from "../dto/update-telesales-by-order.dto";
+import { OrderHistoryEntity } from "src/domains/orders/domain/entities/order-history.entity";
+import { User } from "src/domains/users/domain/entities/user.entity";
 
 @Injectable()
 export class UpdateTelesalesTaskByOrderUseCase {
@@ -42,6 +44,13 @@ export class UpdateTelesalesTaskByOrderUseCase {
         const orderRepo = manager.getRepository(OrderEntity);
         const shipmentRepo = manager.getRepository(OrderShipmentEntity);
         const taskRepo = manager.getRepository(TelesalesTaskEntity);
+        const orderHistoryRepo = manager.getRepository(OrderHistoryEntity);
+        const userRepo = manager.getRepository(User);
+
+        const user = userId ? await userRepo.findOne({
+          where: { id: userId },
+          select: ["fullName", "username"],
+        }) : null;
 
         // 1. Lấy order để check status
         const order = await this.orderRepository.findById(orderId);
@@ -100,6 +109,25 @@ export class UpdateTelesalesTaskByOrderUseCase {
           status: ShipmentStatus.DELIVERED,
         });
 
+        let description = `Hệ thống đã cập nhật trạng thái đơn hàng #${order.orderNumber} và tạo tác nghiệp cho đơn hàng`;
+        if (user?.fullName && user.username) {
+          description = `Nhân viên ${user.fullName} (${user.username}) đã cập nhật trạng thái đơn hàng #${order.orderNumber} và tạo tác nghiệp cho đơn hàng`;
+        }
+
+        await orderHistoryRepo.save({
+          orderId: orderId,
+          action: OrderHistoryAction.STATUS_CHANGED,
+          description: description,
+          changes: {
+            status: {
+              old: order.orderStatus,
+              new: OrderStatus.DELIVERED,
+            },
+          },
+          changedBy: userId ?? undefined,
+          source: ShipmentHistorySource.INTERNAL,
+        });
+
         // Update task
         await taskRepo.update(task.id, {
           isEditable: false,
@@ -112,7 +140,7 @@ export class UpdateTelesalesTaskByOrderUseCase {
         return { task, targetStatus };
       });
 
-      if(!result.task || !result.targetStatus) {
+      if (!result.task || !result.targetStatus) {
         return {
           success: false,
           message: `No task or target status found for order ${orderId}`,

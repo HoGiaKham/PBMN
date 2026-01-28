@@ -27,6 +27,7 @@ import { LookupOrdersDto } from "../../application/dto/lookup-orders.dto";
 import { OrderDashboardResponse } from "../../application/dto/order-dashboard-response.dto";
 import { OrderStatisticsResponse } from "../../application/dto/order-statistics-response.dto";
 import { UpdateOrderPaymentDto } from "../../application/dto/update-order-payment.dto";
+import { UpdateOrderItemDto } from "../../application/dto/update-order-item.dto";
 import { UpdateOrderShippingDto } from "../../application/dto/update-order-shipping.dto";
 import { UpdateOrderStatusDto } from "../../application/dto/update-order-status.dto";
 import { CreateInternalNoteUseCase } from "../../application/use-cases/create-internal-note.usecase";
@@ -43,6 +44,7 @@ import { GetOrderStatisticsUseCase } from "../../application/use-cases/get-order
 import { GetOrderProductStatisticsUseCase } from "../../application/use-cases/get-order-product-statistics.usecase";
 import { LookupOrdersUseCase } from "../../application/use-cases/lookup-orders.usecase";
 import { UpdateOrderPaymentUseCase } from "../../application/use-cases/update-order-payment.usecase";
+import { UpdateOrderItemUseCase } from "../../application/use-cases/update-order-item.usecase";
 import { UpdateOrderShippingUseCase } from "../../application/use-cases/update-order-shipping.usecase";
 import { UpdateOrderStatusUseCase } from "../../application/use-cases/update-order-status.usecase";
 import { ProcessOrderConversionUseCase } from "../../application/use-cases/process-order-conversion.usecase";
@@ -73,6 +75,7 @@ export class OrdersController {
     private readonly excelReportOrderUseCase: ExcelReportOrderUseCase,
     private readonly processOrderConversion: ProcessOrderConversionUseCase,
     private readonly getOrderProductStatistics: GetOrderProductStatisticsUseCase,
+    private readonly updateOrderItemUseCase: UpdateOrderItemUseCase,
   ) { }
   /**
    * Tạo mới hoặc cập nhật đơn hàng
@@ -295,6 +298,23 @@ export class OrdersController {
     @Body() dto: UpdateOrderShippingDto,
   ) {
     return this.updateOrderShipping.execute(id, user, dto);
+  }
+
+  /**
+   * Cập nhật order item (quantity, price, discount)
+   * PUT /orders/items/:itemId
+   * @param itemId - ID của order item cần cập nhật
+   * @param user - Thông tin người dùng thực hiện cập nhật
+   * @param dto - Dữ liệu order item mới
+   * @returns Order item đã được cập nhật
+   */
+  @Put("items/:itemId")
+  async updateOrderItem(
+    @Param("itemId") itemId: string,
+    @CurrentUserInfo() user: User,
+    @Body() dto: UpdateOrderItemDto,
+  ) {
+    return this.updateOrderItemUseCase.execute(itemId, user, dto);
   }
 
   /**
