@@ -69,6 +69,9 @@ export default function OrdersPage() {
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false)
   const [historyOrderId, setHistoryOrderId] = useState<string | null>(null)
 
+  // Product report trigger (dùng timestamp để đảm bảo mỗi lần click trigger một lần)
+  const [triggerOpenProductReport, setTriggerOpenProductReport] = useState(0)
+
   // Date filter - Mặc định chọn "Hôm nay"
   const getTodayDateRange = () => {
     const now = new Date()
@@ -106,6 +109,7 @@ export default function OrdersPage() {
     hasVatInvoice: undefined,
     hasTaxCode: undefined,
     flowId: undefined,
+    productId: undefined,
   })
 
   // Use filter storage hook
@@ -505,6 +509,9 @@ export default function OrdersPage() {
             onShipmentSearchChange={handleShipmentSearchChange}
             onSearchSubmit={handleSearchSubmit}
             onClearFilters={handleClearFilters}
+            orders={data?.data || []}
+            orderQueryParams={queryParams}
+            triggerOpenProductReport={triggerOpenProductReport}
           />
         </div>
       </div>
@@ -626,6 +633,30 @@ export default function OrdersPage() {
               </div>
             </div>
           )}
+        </div>
+
+        {/* Thống kê Button */}
+        <div className="relative group">
+          <button
+            type="button"
+            onClick={() => {
+              setTriggerOpenProductReport(Date.now())
+            }}
+            className={clsx(
+              "w-12 h-12 rounded-full bg-slate-600 text-white hover:bg-slate-700 transition-all flex items-center justify-center shadow-lg",
+              "focus:outline-none focus:ring-2 focus:ring-slate-600 focus:ring-offset-2",
+            )}
+          >
+            <LuPackage size={20} />
+          </button>
+
+          {/* Tooltip on hover */}
+          <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+            <div className="bg-slate-900 text-white text-xs font-medium px-3 py-1.5 rounded whitespace-nowrap shadow-lg">
+              Thống kê
+              <div className="absolute top-full left-1/2 -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-4 border-transparent border-t-slate-900"></div>
+            </div>
+          </div>
         </div>
       </div>
     </section>

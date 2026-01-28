@@ -6,6 +6,7 @@ import type {
   GetAllOrdersParams,
   GetOrderStatisticsParams,
   OrderStatisticsResponse,
+  OrderProductStatisticItem,
 } from "../types/service.types"
 import type { GetOrderDashboardParams, OrderDashboardResponse } from "../types/dashboard.types"
 
@@ -101,6 +102,16 @@ export async function getOrderStatistics(
 ): Promise<OrderStatisticsResponse> {
   const query = params ? buildQueryParams(params) : undefined
   return httpRequest("/orders/statistics", { method: "GET", query })
+}
+
+/**
+ * Lấy thống kê sản phẩm theo bộ lọc đơn hàng
+ */
+export async function getOrderProductStatistics(
+  params?: GetAllOrdersParams,
+): Promise<OrderProductStatisticItem[]> {
+  const query = params ? buildQueryParams(params) : undefined
+  return httpRequest("/orders/product-statistics", { method: "GET", query })
 }
 
 /**

@@ -1,11 +1,19 @@
 "use client"
 
+import React from "react"
 import ConversationOrdersList from "@/components/common/chat/conversation-sidebar-info/ConversationOrdersList"
 import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 import SearchInput from "@/components/common/form/SearchInput"
+import { BaseTextInput } from "@/components/common/form"
 import TimeFilter from "@/components/common/TimeFilter"
+import Modal from "@/components/common/modal/Modal"
 import type { TimePreset } from "@/components/common/TimeFilter.types"
-import type { OrderStatisticsItem } from "@/features/orders"
+import type {
+  GetAllOrdersParams,
+  Order,
+  OrderProductStatisticItem,
+  OrderStatisticsItem,
+} from "@/features/orders"
 import { useProductsQuery, type Product } from "@/features/products"
 import { getTelesalesFlowAssignments } from "@/features/telesales/services"
 import { TELESALES_FLOW_ASSIGNMENT_KEY } from "@/lib/constants"
@@ -17,7 +25,8 @@ import {
   ShippingProviderNameMap
 } from "@/lib/shared/enums"
 import { useQuery } from "@tanstack/react-query"
-import { useCallback, useMemo } from "react"
+import { useCallback, useMemo, useState } from "react"
+import { getOrderProductStatistics } from "@/features/orders/services/order.service"
 
 interface OrderFilterProps {
   // Status filter
@@ -67,6 +76,12 @@ interface OrderFilterProps {
   onShipmentSearchChange: (value: string) => void
   onSearchSubmit: () => void
   onClearFilters?: () => void
+  // Orders list (for report context) - optional, mainly for ConversationOrdersList
+  orders: Order[]
+  // Query params hiện tại dùng cho /orders (để gọi API thống kê sản phẩm)
+  orderQueryParams: GetAllOrdersParams
+  // Trigger để mở modal thống kê từ bên ngoài (timestamp để đảm bảo mỗi lần click trigger một lần)
+  triggerOpenProductReport?: number
 }
 
 export default function OrderFilter({
@@ -116,6 +131,9 @@ export default function OrderFilter({
   onShipmentSearchChange,
   onSearchSubmit,
   onClearFilters,
+  orders,
+  orderQueryParams,
+  triggerOpenProductReport,
 }: OrderFilterProps) {
   const { data: flowData } = useQuery({
     queryKey: [TELESALES_FLOW_ASSIGNMENT_KEY],
@@ -125,8 +143,97 @@ export default function OrderFilter({
   })
 
   const { data: productsData } = useProductsQuery({
-    page: 1, limit: 1000, isActive: true
+    page: 1,
+    limit: 1000,
+    isActive: true,
   })
+
+  // State & data cho popup thống kê sản phẩm
+  const [showProductReport, setShowProductReport] = useState(false)
+  const [productReport, setProductReport] = useState<OrderProductStatisticItem[]>([])
+  const [productReportLoading, setProductReportLoading] = useState(false)
+  const [productReportError, setProductReportError] = useState<string | null>(null)
+  const [productReportSearch, setProductReportSearch] = useState("")
+  const [productReportSort, setProductReportSort] = useState<"name-asc" | "name-desc" | "quantity-desc" | "quantity-asc" | null>(null)
+
+  // Lắng nghe trigger từ bên ngoài để mở modal
+  const prevTriggerRef = React.useRef<number>(0)
+  React.useEffect(() => {
+    // Chỉ trigger khi timestamp thay đổi (mỗi lần click sẽ có timestamp mới)
+    if (
+      triggerOpenProductReport !== undefined &&
+      triggerOpenProductReport > 0 &&
+      triggerOpenProductReport !== prevTriggerRef.current
+    ) {
+      const openModal = async () => {
+        try {
+          setShowProductReport(true)
+          setProductReportLoading(true)
+          setProductReportError(null)
+          setProductReportSearch("") // Reset search khi mở modal
+          setProductReportSort(null) // Reset sort khi mở modal
+          const stats = await getOrderProductStatistics(orderQueryParams)
+          setProductReport(stats || [])
+        } catch (e: any) {
+          setProductReportError(
+            e?.message || "Không thể tải dữ liệu thống kê sản phẩm. Vui lòng thử lại.",
+          )
+          setProductReport([])
+        } finally {
+          setProductReportLoading(false)
+        }
+      }
+      openModal()
+      prevTriggerRef.current = triggerOpenProductReport
+    }
+  }, [triggerOpenProductReport, orderQueryParams])
+
+  // Filter và sort productReport
+  const filteredProductReport = useMemo(() => {
+    // Lọc bỏ items có quantity = 0
+    let validItems = productReport.filter((item) => item.quantity > 0)
+
+    // Filter theo search text
+    if (productReportSearch.trim()) {
+      const searchLower = productReportSearch.toLowerCase().trim()
+      validItems = validItems.filter(
+        (item) =>
+          (item.title && item.title.toLowerCase().includes(searchLower)) ||
+          (item.subtitle && item.subtitle.toLowerCase().includes(searchLower)),
+      )
+    }
+
+    // Sort
+    if (productReportSort) {
+      const sorted = [...validItems]
+      switch (productReportSort) {
+        case "name-asc":
+          sorted.sort((a, b) => {
+            const nameA = (a.title || "").toLowerCase()
+            const nameB = (b.title || "").toLowerCase()
+            return nameA.localeCompare(nameB, "vi")
+          })
+          return sorted
+        case "name-desc":
+          sorted.sort((a, b) => {
+            const nameA = (a.title || "").toLowerCase()
+            const nameB = (b.title || "").toLowerCase()
+            return nameB.localeCompare(nameA, "vi")
+          })
+          return sorted
+        case "quantity-desc":
+          sorted.sort((a, b) => b.quantity - a.quantity)
+          return sorted
+        case "quantity-asc":
+          sorted.sort((a, b) => a.quantity - b.quantity)
+          return sorted
+        default:
+          return sorted
+      }
+    }
+
+    return validItems
+  }, [productReport, productReportSearch, productReportSort])
 
   const handleCustomerSearchSubmit = useCallback(() => {
     onSearchSubmit()
@@ -249,6 +356,122 @@ export default function OrderFilter({
           />
         </div>
       </div>
+
+      {/* Product report modal */}
+      <Modal
+        isOpen={showProductReport}
+        onClose={() => {
+          setShowProductReport(false)
+          setProductReportSearch("") // Reset search khi đóng modal
+          setProductReportSort(null) // Reset sort khi đóng modal
+        }}
+        title="Thống kê sản phẩm theo danh sách đơn hàng"
+      >
+        <div className="w-[60vw] max-w-5xl p-4 space-y-3">
+          {productReportLoading && (
+            <p className="text-sm text-slate-600">Đang tải dữ liệu thống kê sản phẩm...</p>
+          )}
+
+          {productReportError && (
+            <p className="text-sm text-red-600">{productReportError}</p>
+          )}
+
+          {!productReportLoading && !productReportError && productReport.length === 0 && (
+            <p className="text-sm text-slate-600">
+              Không có dữ liệu sản phẩm trong danh sách đơn hàng hiện tại.
+            </p>
+          )}
+
+          {!productReportLoading && !productReportError && productReport.length > 0 && (
+            <div className="h-[60vh] flex flex-col border border-line rounded p-3">
+              <div className="flex items-center justify-between mb-2 flex-shrink-0">
+                <div className="flex items-center gap-4 text-[0.8rem] text-slate-600 font-medium">
+                  <span>
+                    Tổng số mặt hàng:{" "}
+                    <span className="font-semibold text-slate-900">{filteredProductReport.length}</span>
+                  </span>
+                  <span>
+                    Tổng số lượng:{" "}
+                    <span className="font-semibold text-slate-900">
+                      {filteredProductReport.reduce((sum, item) => sum + item.quantity, 0)}
+                    </span>
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  <BaseTextInput
+                    className="w-48 !h-[32px] text-xs"
+                    placeholder="Tìm kiếm sản phẩm..."
+                    value={productReportSearch}
+                    onChange={setProductReportSearch}
+                  />
+                  <DefaultSelectDropdown<{ label: string; value: "name-asc" | "name-desc" | "quantity-desc" | "quantity-asc" }>
+                    options={[
+                      { label: "Sắp xếp A -> Z", value: "name-asc" },
+                      { label: "Sắp xếp Z -> A", value: "name-desc" },
+                      { label: "Số lượng giảm dần", value: "quantity-desc" },
+                      { label: "Số lượng tăng dần", value: "quantity-asc" },
+                    ]}
+                    value={
+                      productReportSort
+                        ? {
+                            label:
+                              productReportSort === "name-asc"
+                                ? "Sắp xếp A -> Z"
+                                : productReportSort === "name-desc"
+                                  ? "Sắp xếp Z -> A"
+                                  : productReportSort === "quantity-desc"
+                                    ? "Số lượng giảm dần"
+                                    : "Số lượng tăng dần",
+                            value: productReportSort,
+                          }
+                        : null
+                    }
+                    onChange={(option) => {
+                      setProductReportSort(option?.value || null)
+                    }}
+                    getLabel={(option) => option.label}
+                    getValue={(option) => option.value}
+                    placeholder="Sắp xếp..."
+                    className="w-48"
+                    buttonClassName="!h-[32px] text-xs"
+                  />
+                </div>
+              </div>
+              <div className="flex-1 overflow-auto custom-scrollbar overflow-x-hidden">
+                {filteredProductReport.length === 0 ? (
+                  <p className="text-sm text-slate-500 text-center py-4">
+                    Không tìm thấy sản phẩm nào phù hợp với từ khóa tìm kiếm.
+                  </p>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1 pb-1">
+                    {filteredProductReport.map((item, index) => (
+                      <div
+                        key={`${item.productId || "no-id"}-${item.title}-${item.subtitle || "no-subtitle"}-${index}`}
+                        className="border border-slate-200 rounded-md p-3 bg-white flex items-center justify-between transition-all duration-150 ease-out hover:shadow-md hover:border-primary/60 hover:-translate-y-0.5"
+                      >
+                        <div className="flex-1 min-w-0">
+                          <p className="text-[0.8rem] font-semibold text-slate-900 line-clamp-2">
+                            {index + 1}. {item.title}
+                          </p>
+                          {item.subtitle && (
+                            <p className="text-[0.75rem] text-slate-500 mt-0.5 line-clamp-2">
+                              {item.subtitle}
+                            </p>
+                          )}
+                        </div>
+                        <div className="ml-3 flex-shrink-0">
+                          <span className="text-[0.8rem] font-bold text-slate-900">{item.quantity}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </Modal>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-2 items-center">
         {/* Status Dropdown */}
         <div>

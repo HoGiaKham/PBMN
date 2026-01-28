@@ -56,6 +56,7 @@ import { OrderHistoryRepository } from "./domain/repositories/order-history.repo
 import { OrderShipmentsController } from "./interface/controllers/order-shipments.controller";
 import { OrdersController } from "./interface/controllers/orders.controller";
 import { ExcelReportOrderUseCase } from "./application/use-cases/excel-report-order.usecase";
+import { GetOrderProductStatisticsUseCase } from "./application/use-cases/get-order-product-statistics.usecase";
 import { AccountingModule } from "../accounting/accounting.module";
 import { UpdateOrderPaymentUseCase } from "./application/use-cases/update-order-payment.usecase";
 import { ProcessOrderConversionUseCase } from "./application/use-cases/process-order-conversion.usecase";
@@ -136,6 +137,7 @@ import { AccountChannel } from "src/domains/channels/domain/entities/account-cha
     UpdateOrderShippingUseCase,
     UpdateOrderItemUseCase,
     ExcelReportOrderUseCase,
+    GetOrderProductStatisticsUseCase,
     UpdateOrderPaymentUseCase,
     ProcessOrderConversionUseCase,
   ],
