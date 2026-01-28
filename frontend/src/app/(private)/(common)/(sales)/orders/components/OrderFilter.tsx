@@ -66,6 +66,7 @@ interface OrderFilterProps {
   onOrderSearchChange: (value: string) => void
   onShipmentSearchChange: (value: string) => void
   onSearchSubmit: () => void
+  onClearFilters?: () => void
 }
 
 export default function OrderFilter({
@@ -114,6 +115,7 @@ export default function OrderFilter({
   onOrderSearchChange,
   onShipmentSearchChange,
   onSearchSubmit,
+  onClearFilters,
 }: OrderFilterProps) {
   const { data: flowData } = useQuery({
     queryKey: [TELESALES_FLOW_ASSIGNMENT_KEY],
@@ -224,6 +226,30 @@ export default function OrderFilter({
             debounceDelay={300}
           />
         </div>
+
+        {/* Clear Filters Button */}
+        {onClearFilters && (
+          <button
+            onClick={onClearFilters}
+            className="px-3 py-1.5 rounded border border-line bg-white hover:bg-gray-50 transition-colors text-xs text-gray-600 whitespace-nowrap h-[32px]"
+          >
+            Xóa bộ lọc
+          </button>
+        )}
+
+         {/* Time Filter */}
+         <div>
+          <TimeFilter
+            selectedPreset={timePreset}
+            selectedFromDate={fromDate}
+            selectedToDate={toDate}
+            onTimeRangeChange={onTimeRangeChange}
+            position="right"
+            buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto !text-xs"
+          />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-7 gap-2 items-center">
         {/* Status Dropdown */}
         <div>
           <DefaultSelectDropdown
@@ -239,17 +265,6 @@ export default function OrderFilter({
             optionTextClassName="!text-xs"
             labelClassName="!py-2 !px-3 !text-xs"
             usePortal={true}
-          />
-        </div>
-        {/* Time Filter */}
-        <div>
-          <TimeFilter
-            selectedPreset={timePreset}
-            selectedFromDate={fromDate}
-            selectedToDate={toDate}
-            onTimeRangeChange={onTimeRangeChange}
-            position="right"
-            buttonClassName="!py-1.5 !px-3 !min-h-[36px] !h-auto !text-xs"
           />
         </div>
 
