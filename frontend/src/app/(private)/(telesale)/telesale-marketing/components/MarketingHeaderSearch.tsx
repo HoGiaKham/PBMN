@@ -16,6 +16,8 @@ import { ORDER_STATUS_CONFIG, OrderStatus } from "@/features/orders"
 import { useAllUsersQuery } from "@/features/user"
 import { formatLocalDateTime, startOfDay, startOfNextDay } from "@/lib/server/formatDate"
 import { useTelesalesUserSettings } from "../../telesale/contexts/TelesalesUserSettingsContext"
+import { useQuery } from "@tanstack/react-query"
+import { getRoles } from "@/features/role/services/role-service"
 
 interface MarketingHeaderSearchProps {
   filters: SearchTelesalesTaskDto
@@ -31,23 +33,48 @@ function HeaderSearchContent({
 }: MarketingHeaderSearchProps) {
   const { userSettings, getGroupsByFlowId } = useTelesalesUserSettings()
   const { data: statistics } = useTaskStatisticsQuery()
-  const { data: users } = useAllUsersQuery({ isActive: true })
+  
+  // Lấy role "Digital Marketing" để filter users
+  const { data: roles } = useQuery({
+    queryKey: ["roles"],
+    queryFn: () => getRoles(),
+    staleTime: 10 * 60 * 1000, // 10 minutes
+  })
+  
+  const digitalMarketingRoleId = React.useMemo(() => {
+    if (!roles) return undefined
+    const role = roles.find((r) => r.name === "Digital Marketing")
+    return role?.id
+  }, [roles])
+  
+  const { data: users } = useAllUsersQuery({ 
+    isActive: true,
+    roleId: digitalMarketingRoleId,
+  })
+  
   const [isDropdownOpen, setIsDropdownOpen] = useState(false)
   const [localSearchText, setLocalSearchText] = useState(filters.search || "")
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const handleFilterChange = useCallback(
     (key: keyof SearchTelesalesTaskDto, value: any) => {
-      const newFilters: SearchTelesalesTaskDto = { ...filters, [key]: value || undefined }
+      const newFilters: SearchTelesalesTaskDto = { ...filters }
+      
+      // Xử lý giá trị: nếu value là undefined/null/empty string thì xóa field, ngược lại set giá trị
+      if (value === undefined || value === null || value === "") {
+        delete newFilters[key]
+      } else {
+        ;(newFilters as any)[key] = value
+      }
 
       // Clear groupId khi flowId thay đổi
       if (key === "flowId" && value !== filters.flowId) {
-        newFilters.groupId = undefined
+        delete newFilters.groupId
       }
 
       // Clear assignedUserId khi groupId thay đổi
       if (key === "groupId" && value && filters.assignedUserId) {
-        newFilters.assignedUserId = undefined
+        delete newFilters.assignedUserId
       }
 
       onFiltersChange(newFilters)
@@ -547,18 +574,17 @@ function HeaderSearchContent({
                               ? -1
                               : null
                         }
-                        onChange={(option) =>
-                          handleFilterChange(
-                            "isPendingInteraction",
-                            option
-                              ? option.value === 1
-                                ? true
-                                : option.value === -1
-                                  ? false
-                                  : undefined
-                              : undefined,
-                          )
-                        }
+                        onChange={(option) => {
+                          if (option) {
+                            if (option.value === 1) {
+                              handleFilterChange("isPendingInteraction", true)
+                            } else if (option.value === -1) {
+                              handleFilterChange("isPendingInteraction", false)
+                            }
+                          } else {
+                            handleFilterChange("isPendingInteraction", undefined)
+                          }
+                        }}
                         getLabel={(opt) => opt.label}
                         getValue={(opt) => opt.value}
                         placeholder="Chọn trạng thái tương tác"
