@@ -106,6 +106,7 @@ export default function OrdersPage() {
     hasVatInvoice: undefined,
     hasTaxCode: undefined,
     flowId: undefined,
+    productId: undefined,
   })
 
   // Use filter storage hook
