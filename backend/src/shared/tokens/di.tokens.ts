@@ -116,3 +116,6 @@ export const EmployeeRepositoryToken = Symbol("IEmployeeRepository");
 export const EmployeeFlowCommissionRepositoryToken = Symbol(
   "IEmployeeFlowCommissionRepository",
 );
+
+export const WarehouseRepositoryToken = Symbol("IWarehouseRepository");
+export const InventoryStockRepositoryToken = Symbol("IInventoryStockRepository");

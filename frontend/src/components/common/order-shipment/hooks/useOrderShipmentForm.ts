@@ -34,6 +34,7 @@ export function useOrderShipmentForm(
     defaultValues: {
       shippingProvider: ShippingProvider.INTERNAL,
       configId: "",
+      warehouseId: "",
       codAmount: 0,
       codFailedAmount: 50000,
       items: [],
@@ -124,6 +125,7 @@ export function useOrderShipmentForm(
       reset({
         shippingProvider: activeShipment.shippingProvider,
         configId: shipmentMetadata.configId || "",
+        warehouseId: (shipmentMetadata as any).warehouseId || "",
         codAmount:  activeShipment.codAmount || undefined,
         codFailedAmount: 50000,
         items: itemsToSet,
@@ -159,6 +161,7 @@ export function useOrderShipmentForm(
       // Create mode: dùng dữ liệu từ order (fallback khi không có shipment)
       reset({
         shippingProvider: ShippingProvider.INTERNAL,
+        warehouseId: "",
         configId: "",
         codAmount: Math.floor(order.totalAmount || 0),
         codFailedAmount: 50000,
@@ -203,11 +206,14 @@ export function useOrderShipmentForm(
     setIsInitialized(true)
   }, [order, configs, reset, setValue])
 
-  // Tính toán isInitializing: chưa có order/configs hoặc chưa initialize
+  // Tính toán isInitializing: chưa có order hoặc chưa initialize
+  // NOTE: Không coi `configs.length === 0` là "đang khởi tạo",
+  // để component có thể hiển thị thông báo "Không có cấu hình vận chuyển...".
   const isInitializing = useMemo(() => {
-    if (!order || configs.length === 0) return true
+    if (!order) return true
+    if (configs.length === 0) return false
     return !isInitialized || initializedOrderIdRef.current !== order.id
-  }, [order, configs, isInitialized])
+  }, [order, configs.length, isInitialized])
 
   // Order address IDs - ưu tiên từ shipment (currentShipment → lastShipment) → order
   const orderProvinceId = useMemo(() => {
@@ -395,6 +401,10 @@ export function useOrderShipmentForm(
         // Add provider-specific config from form
         if (data.providerConfig?.shopId) {
           providerMetadata.shopId = data.providerConfig.shopId
+        }
+
+        if (data.warehouseId) {
+          providerMetadata.warehouseId = data.warehouseId;
         }
 
         // Build API DTO - trực tiếp từ form data, không cần build lại

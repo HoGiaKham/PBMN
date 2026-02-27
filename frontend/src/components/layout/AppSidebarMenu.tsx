@@ -292,6 +292,12 @@ export const menuItems: MenuItem[] = [
         permission: PERMISSIONS.MAIN_ORDER_LIST,
       },
       {
+        label: "Quản lý kho",
+        href: "/inventory",
+        icon: <LuWarehouse size={sizeIcon} />,
+        permission: PERMISSIONS.MAIN_PRODUCT_LIST,
+      },
+      {
         label: "Quản lý đơn hoàn",
         href: "/return-orders",
         icon: <LuUndo2 size={sizeIcon} />,

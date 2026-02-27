@@ -1,4 +1,4 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Inject, Injectable, Logger } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { ShippingProviderFactory } from "src/application/shipping/factories/shipping-provider.factory";
 import { CreateShipmentPayload } from "src/application/shipping/ports/shipping-provider.port";
@@ -19,6 +19,8 @@ import { OrderEntity } from "../../domain/entities/order.entity";
 import {
   ShipmentHistoryAction
 } from "../utils/history-log-messages.utils";
+import { CreateStockOutFromShipmentUseCase } from "../../../inventory/application/use-cases/create-stock-out-from-shipment.usecase";
+import { InventoryStockEntity } from "src/domains/inventory/domain/entities/inventory-stock.entity";
 
 /**
  * Use-case để gửi vận đơn sang provider
@@ -26,11 +28,13 @@ import {
  */
 @Injectable()
 export class SendShipmentToProviderUseCase {
+  private readonly logger = new Logger(SendShipmentToProviderUseCase.name);
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
     @Inject(ShippingProviderFactory)
     private readonly shippingFactory: ShippingProviderFactory,
+    private readonly createStockOutUseCase: CreateStockOutFromShipmentUseCase,
   ) { }
 
   async execute(user: User, orderId: string): Promise<OrderShipmentEntity> {
@@ -81,6 +85,31 @@ export class SendShipmentToProviderUseCase {
 
       if (!config) {
         throw new Error(`Integration config with id ${shipment.metadata?.configId} not found`);
+      }
+
+      const warehouseId = (shipment.metadata as any)?.warehouseId;
+      if (warehouseId) {
+        const itemsToCheck = shipment.items.filter(i => i.productId);
+        for (const item of itemsToCheck) {
+          const stock = await manager.findOne(InventoryStockEntity, {
+            where: { 
+              warehouseId: warehouseId,
+              productId: item.productId 
+            }
+          });
+
+          // Case 1: Sản phẩm chưa từng nhập vào kho
+          if (!stock) {
+            throw new Error(`Sản phẩm "${item.title}" chưa có trong kho xuất hàng! Vui lòng nhập kho trước.`);
+          }
+
+          // Case 2: Số lượng tồn ít hơn số lượng cần giao
+          if (stock.quantity < item.quantity) {
+             throw new Error(
+               `Sản phẩm "${item.title}" không đủ tồn kho (Tồn: ${stock.quantity}, Cần: ${item.quantity}). Không thể tạo vận đơn!`
+             );
+          }
+        }
       }
 
       // 5. Send to provider (skip cho INTERNAL)
@@ -144,6 +173,28 @@ export class SendShipmentToProviderUseCase {
         order.orderStatus === OrderStatus.CANCELLED
       ) {
         await orderRepo.update(orderId, orderUpdates);
+      }
+
+        if (warehouseId) {
+          try {
+            // Gọi UseCase trừ kho
+            await this.createStockOutUseCase.execute({
+              orderId: order.id,
+              warehouseId: warehouseId,
+              createdById: user.id,
+              note: `Auto-export for Shipment #${updatedShipment.trackingNumber || updatedShipment.id}`
+            });
+            
+            this.logger.log(`Đã trừ kho tự động cho đơn hàng #${order.orderNumber}`);
+
+         } catch (error) {
+            this.logger.error(`Lỗi trừ kho tự động: ${error.message}`, error.stack);
+            throw new Error(
+              `Vận đơn đã được gửi sang NVC thành công, NHƯNG lỗi trừ kho: ${error.message}. Vui lòng kiểm tra và trừ kho thủ công!`
+            );
+         }
+      } else {
+         this.logger.warn(`Không tìm thấy warehouseId...`);
       }
 
       return updatedShipment;

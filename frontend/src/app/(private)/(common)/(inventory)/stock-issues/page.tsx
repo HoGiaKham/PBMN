@@ -1,105 +1,219 @@
 "use client"
 
-import { useMemo, useState } from "react"
-import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
+import React, { useMemo, useState, useCallback } from "react"
+import { LuFileOutput, LuEye, LuSearch, LuRotateCcw } from "react-icons/lu"
+import clsx from "clsx"
+
+// Components
 import PageHeader from "@/components/common/PageHeader"
+import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import Badge from "@/components/common/Badge"
-import { LuFileOutput, LuEye } from "react-icons/lu"
+import StatusBadge from "@/components/common/StatusBadge"
+import SearchInput from "@/components/common/form/SearchInput" // SearchInput của dự án bạn
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
 
-// 1. TYPE DEFINITION
-type StockIssue = {
-  id: number
-  name: string
-  reason: string
-  date: string
-  total: number
-  status: string
-}
-
-// 2. MOCK DATA
-const MOCK_DATA: StockIssue[] = [
-  { id: 1, name: "PX001", reason: "Xuất bán hàng", date: "20/01/2026", total: 2500000, status: "completed" },
-  { id: 2, name: "PX002", reason: "Xuất hủy hỏng", date: "21/01/2026", total: 500000, status: "completed" },
-  { id: 3, name: "PX003", reason: "Chuyển kho chi nhánh", date: "22/01/2026", total: 0, status: "pending" },
-]
+// Hooks & Features
+import { formatDate } from "@/lib/server"
+import { useFilterStorage } from "@/hooks/useFilterStorage"
+import { 
+    useStockIssuesQuery, 
+} from "@/features/inventory/queries/useStockIssuesQuery"
+import { 
+    StockIssueStatus, 
+    type StockIssue, 
+    type GetStockIssuesParams 
+} from "@/features/inventory/types/stock-issue.types"
+import { useWarehousesQuery } from "@/features/inventory/queries/useWarehousesQuery" // Dùng để filter theo kho
+import StockIssueDetailModal from "./components/StockIssueDetailModal"
 
 export default function StockIssuesPage() {
-  const [page, setPage] = useState(1)
-  const limit = 10
+  // 1. State Modal
+  const [detailModal, setDetailModal] = useState<{ isOpen: boolean; id: string | null }>({
+    isOpen: false,
+    id: null
+  })
 
-  // 3. CẤU HÌNH CỘT
+  // 2. Filter Hook
+  const { filters, updateFilters, resetFilters } = useFilterStorage<GetStockIssuesParams>({
+    storageKey: "STOCK_ISSUES_FILTERS",
+    defaultFilters: { 
+        page: 1, 
+        limit: 20, 
+        search: "",
+        warehouseId: undefined 
+    },
+  })
+
+  // 3. Queries
+  const { data, isLoading, isRefetching } = useStockIssuesQuery(filters)
+  // Lấy danh sách kho để làm filter dropdown
+  const { data: warehouseData } = useWarehousesQuery({ page: 1, limit: 100, status: "ACTIVE" })
+
+  // 4. Handlers
+  const handleOpenDetail = useCallback((id: string) => {
+    setDetailModal({ isOpen: true, id })
+  }, [])
+
+  // 5. Columns Configuration
   const columns: DataColumn<StockIssue>[] = useMemo(() => [
     {
       key: "action",
-      label: "Hành động",
-      className: "w-[100px] text-center",
-      render: () => (
+      label: "Chi tiết",
+      className: "w-[80px] text-center",
+      render: (_, row) => (
         <div className="flex justify-center">
           <SingleIconButton 
             icon={<LuEye size={18} />} 
             variant="primary" 
-            title="Xem chi tiết"
-            onClick={() => alert("Xem chi tiết phiếu")}
+            title="Xem chi tiết phiếu"
+            onClick={() => handleOpenDetail(row.id)}
           />
         </div>
       )
     },
     { 
       key: "code", 
-      label: "Tên phiếu xuất", 
-      render: (_, row) => <span className="font-bold text-primary">{row.name}</span> 
+      label: "Mã phiếu", 
+      className: "w-[150px]",
+      render: (_, row) => (
+        <button 
+            onClick={() => handleOpenDetail(row.id)}
+            className="font-bold text-blue-600 hover:underline text-left"
+        >
+            {row.code}
+        </button> 
+      )
     },
     { 
-      key: "reason", 
-      label: "Lý do xuất", 
-      render: (_, row) => <div>{row.reason}</div> 
+        key: "order", 
+        label: "Đơn hàng", 
+        className: "w-[140px]",
+        render: (_, row) => (
+            row.order ? (
+                <span className="text-slate-700 font-medium cursor-pointer hover:text-primary transition-colors">
+                    #{row.order.orderNumber}
+                </span>
+            ) : <span className="text-slate-400 italic">--</span>
+        ) 
     },
     { 
-      key: "date", 
+      key: "warehouse", 
+      label: "Kho xuất", 
+      className: "min-w-[180px]",
+      render: (_, row) => <div className="font-medium text-slate-800">{row.warehouse?.name}</div> 
+    },
+    { 
+      key: "issueDate", 
       label: "Ngày xuất", 
-      render: (_, row) => <div>{row.date}</div> 
+      className: "w-[160px]",
+      render: (_, row) => <div className="text-slate-500">{formatDate(row.issueDate, "HH:mm dd/MM/yyyy")}</div> 
+    },
+    { 
+      key: "createdBy", 
+      label: "Người tạo", 
+      className: "w-[160px]",
+      render: (_, row) => (
+        <div className="text-sm truncate max-w-[150px]" title={row.createdBy?.fullName}>
+            {row.createdBy?.fullName || "Hệ thống"}
+        </div>
+      ) 
     },
     { 
       key: "status", 
       label: "Trạng thái",
+      className: "w-[140px]",
       render: (_, row) => {
-        if (row.status === 'completed') return <Badge colorClasses="bg-green-100 text-green-700">Hoàn thành</Badge>
-        return <Badge colorClasses="bg-yellow-100 text-yellow-700">Chờ xử lý</Badge>
+        // Map status backend sang variant StatusBadge của bạn
+        if (row.status === StockIssueStatus.EXPORTED) 
+            return <StatusBadge variant="active" label="Đã xuất kho" />
+        return <StatusBadge variant="failed" label="Đã hủy" />
       }
     },
-    { 
-      key: "total", 
-      label: "Tổng tiền", 
-      className: "text-right font-medium",
-      render: (_, row) => row.total.toLocaleString() + " đ" 
-    },
-  ], [page])
+  ], [handleOpenDetail])
 
   return (
-    <section>
+    <section className="h-full flex flex-col pb-4">
+      {/* HEADER */}
       <PageHeader 
-        title="Quản lý phiếu xuất kho"
-        subTitle="Danh sách phiếu xuất hàng khỏi kho"
+        title="Phiếu xuất kho"
+        subTitle="Lịch sử xuất kho bán hàng tự động từ vận đơn"
         icon={<LuFileOutput size={24} className="text-primary"/>}
-        actions={[
-             { label: "Tạo phiếu xuất", onClick: () => {} }
-        ]}
+        actions={[]} // Không có nút tạo thủ công
       />
 
-      <div className="p-content">
-        <div className="bg-white rounded-lg border border-line">
-          <DataTable 
-            data={MOCK_DATA}
-            columns={columns}
-            page={page}
-            limit={limit}
-            totalItems={MOCK_DATA.length}
-            onPageChange={setPage}
-            loading={false}
-          />
+      {/* FILTER BAR */}
+      <div className="bg-white border-b border-gray-100 px-content py-4">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+             {/* Search Input (Chiếm nhiều không gian) */}
+            <div className="col-span-1 md:col-span-6 lg:col-span-8">
+                <label className="text-[0.8rem] font-semibold text-slate-700 mb-1.5 block">
+                    Tìm kiếm
+                </label>
+                <SearchInput 
+                    placeholder="Tìm theo mã phiếu, mã đơn hàng..."
+                    defaultValue={filters.search}
+                    onChange={(val) => updateFilters({ search: val, page: 1 })}
+                    className="w-full"
+                />
+            </div>
+
+            {/* Filter Warehouse & Reset (Bên phải) */}
+            <div className="col-span-1 md:col-span-6 lg:col-span-4">
+                <label className="text-[0.8rem] font-semibold text-slate-700 mb-1.5 block">
+                    Lọc theo kho
+                </label>
+                <div className="flex items-center gap-2">
+                    <div className="flex-1">
+                        <DefaultSelectDropdown 
+                            options={warehouseData?.data || []}
+                            value={filters.warehouseId}
+                            onChange={(opt) => updateFilters({ warehouseId: opt?.id, page: 1 })}
+                            getLabel={(w) => w.name}
+                            getValue={(w) => w.id}
+                            placeholder="Tất cả kho"
+                            allowClear
+                        />
+                    </div>
+                     <button
+                        onClick={resetFilters}
+                        className={clsx(
+                          "h-[38px] w-[38px] min-w-[38px] flex items-center justify-center rounded-md border border-line bg-white",
+                          "text-slate-500 hover:text-primary hover:border-primary hover:bg-slate-50 transition-all",
+                          "active:scale-95 shadow-sm"
+                        )}
+                        title="Đặt lại bộ lọc"
+                      >
+                        <LuRotateCcw size={18} />
+                      </button>
+                </div>
+            </div>
         </div>
       </div>
+
+      {/* DATA TABLE */}
+      <div className="p-content mt-4 flex-1 min-h-0">
+          <DataTable 
+            data={data?.data || []}
+            columns={columns}
+            loading={isLoading || isRefetching}
+            
+            // Pagination
+            page={data?.page ?? 1}
+            limit={data?.limit ?? 20}
+            totalItems={data?.total ?? 0}
+            onPageChange={(p) => updateFilters({ page: p })}
+            setLimit={(l) => updateFilters({ limit: l })}
+            
+            emptyMessage="Chưa có phiếu xuất kho nào được tạo."
+          />
+      </div>
+
+      {/* MODAL CHI TIẾT */}
+      <StockIssueDetailModal 
+        isOpen={detailModal.isOpen}
+        issueId={detailModal.id}
+        onClose={() => setDetailModal({ isOpen: false, id: null })}
+      />
     </section>
   )
 }

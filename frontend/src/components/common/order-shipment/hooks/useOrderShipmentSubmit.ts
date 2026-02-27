@@ -40,6 +40,10 @@ export function useOrderShipmentSubmit(
     const defaultSchema = defaultSchemaRef.current
     const current = currentSchema
 
+    if ((defaultSchema as any).warehouseId !== (current as any).warehouseId) {
+        return true
+    }
+
     // So sánh các field chính
     if (
       defaultSchema.configId !== current.configId ||
@@ -136,6 +140,10 @@ export function useOrderShipmentSubmit(
     (data: OrderShipmentFormData): string | null => {
       const isInternal = data.shippingProvider === ShippingProvider.INTERNAL
 
+      if (!(data as any).warehouseId) {
+          return "Vui lòng chọn kho xuất hàng"
+      }
+
       // Validation cho INTERNAL
       if (isInternal) {
         // INTERNAL không được có configId
@@ -214,6 +222,10 @@ export function useOrderShipmentSubmit(
           }
         }
 
+        if ((data as any).warehouseId) {
+            providerMetadata.warehouseId = (data as any).warehouseId
+        }
+
         // Build API DTO
         // Với INTERNAL, không cần configId
         const dto = {
@@ -240,7 +252,8 @@ export function useOrderShipmentSubmit(
           pick: data.pick,
           note: data.note,
           // Chỉ thêm providerMetadata nếu có và không phải INTERNAL
-          ...(isInternal || Object.keys(providerMetadata).length === 0 ? {} : { providerMetadata }),
+          // ...(isInternal || Object.keys(providerMetadata).length === 0 ? {} : { providerMetadata }),
+          ...(Object.keys(providerMetadata).length === 0 ? {} : { providerMetadata }),
         }
 
         // Check if this is update or create

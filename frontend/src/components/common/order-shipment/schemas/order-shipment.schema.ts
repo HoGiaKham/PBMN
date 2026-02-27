@@ -32,6 +32,9 @@ export const orderShipmentSchema = z.object({
   // Nếu là INTERNAL thì không cần configId, còn lại thì bắt buộc
   configId: z.string().default(""),
 
+  // Chọn kho để xuất hàng
+  warehouseId: z.string().min(1, "Vui lòng chọn kho xuất hàng").default(""),
+
   // COD amounts - top level fields
   codAmount: z.coerce.number().min(0, "Số tiền COD phải lớn hơn hoặc bằng 0").default(0),
   codFailedAmount: z.coerce

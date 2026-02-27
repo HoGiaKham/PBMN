@@ -62,7 +62,7 @@ import { UpdateOrderPaymentUseCase } from "./application/use-cases/update-order-
 import { ProcessOrderConversionUseCase } from "./application/use-cases/process-order-conversion.usecase";
 import { FacebookConversionModule } from "../facebook-domain/facebook-conversion/facebook-conversion.module";
 import { AccountChannel } from "src/domains/channels/domain/entities/account-channel.entity";
-
+import { InventoryModule } from "../inventory/inventory.module";
 @Module({
   imports: [
     TypeOrmModule.forFeature([
@@ -84,6 +84,7 @@ import { AccountChannel } from "src/domains/channels/domain/entities/account-cha
     ProducersModule,
     AccountingModule,
     FacebookConversionModule,
+    InventoryModule,
   ],
   controllers: [OrdersController, OrderShipmentsController],
   providers: [

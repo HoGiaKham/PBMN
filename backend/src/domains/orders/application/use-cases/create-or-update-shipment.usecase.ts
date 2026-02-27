@@ -5,6 +5,7 @@ import { User } from "src/domains/users/domain/entities/user.entity";
 import {
   OrderStatus,
   ShipmentHistorySource,
+  ShipmentStatus,
   ShippingMethod,
   ShippingProvider
 } from "src/shared/enums/order.enums";
@@ -20,7 +21,7 @@ import {
   formatShipmentChangesForCreate,
   formatShipmentChanges,
 } from "../utils/history-log-messages.utils";
-
+import { CreateStockOutFromShipmentUseCase } from "../../../inventory/application/use-cases/create-stock-out-from-shipment.usecase";
 /**
  * Use-case để tạo hoặc cập nhật vận đơn
  * Nếu có shipmentId thì update, không có thì create
@@ -31,12 +32,20 @@ export class CreateOrUpdateShipmentUseCase {
   constructor(
     @InjectDataSource()
     private readonly dataSource: DataSource,
+    private readonly createStockOutUseCase: CreateStockOutFromShipmentUseCase,
   ) { }
 
   async execute(
     user: User,
     dto: CreateOrUpdateShipmentDto,
   ): Promise<OrderShipmentEntity> {
+
+    // --- [START DEBUG LOGS] ---
+    console.log("🔥 [DEBUG BE] Full DTO received:", JSON.stringify(dto, null, 2));
+    console.log("🔥 [DEBUG BE] providerMetadata:", JSON.stringify(dto.providerMetadata, null, 2));
+    console.log("🔥 [DEBUG BE] warehouseId extracted:", dto.providerMetadata?.warehouseId);
+    // --- [END DEBUG LOGS] ---
+    
     const userId = user.id;
     const userName = user.username;
     const userFullName = user.fullName;
@@ -106,6 +115,7 @@ export class CreateOrUpdateShipmentUseCase {
           configId: dto.configId || undefined,
           configName: config?.name || undefined,
           shopId: dto.providerMetadata?.shopId,
+          warehouseId: dto.providerMetadata?.warehouseId,
           codAmount: dto.codAmount,
           codFailedAmount: dto.codFailedAmount,
           isFreeShip: dto.isFreeShip,
@@ -214,6 +224,26 @@ export class CreateOrUpdateShipmentUseCase {
         throw new Error(
           `Shipment with id ${shipment.id} not found after creation`,
         );
+      }
+
+      const warehouseId = (shipmentWithItems.metadata as any)?.warehouseId;
+      if (warehouseId && shipmentWithItems.status === ShipmentStatus.PENDING) {
+        try {
+          // Gọi sang Inventory để tạo phiếu xuất
+          await this.createStockOutUseCase.execute({
+            orderId: order.id,
+            warehouseId: warehouseId,
+            createdById: user.id,
+            note: `Auto-export for Shipment #${shipmentWithItems.trackingNumber || shipmentWithItems.id}`
+          });
+          
+          console.log(`✅ [AUTO-STOCK] Đã tạo phiếu xuất kho cho đơn hàng #${order.orderNumber}`);
+
+        } catch (error) {
+           console.error(`❌ [AUTO-STOCK] Lỗi trừ kho: ${error.message}`);
+           // Ném lỗi để Frontend biết đường báo đỏ
+           throw new Error(`Lỗi trừ tồn kho: ${error.message}. Vui lòng kiểm tra lại số lượng!`);
+        }
       }
 
       return shipmentWithItems;

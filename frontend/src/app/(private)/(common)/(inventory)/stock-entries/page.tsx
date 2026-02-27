@@ -1,103 +1,172 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import { LuFileInput, LuEye, LuCirclePlus } from "react-icons/lu" 
+
+// Components
 import DataTable, { type DataColumn } from "@/components/common/data-table/DataTable"
 import PageHeader from "@/components/common/PageHeader"
 import SingleIconButton from "@/components/common/button/SingleIconButton"
-import Badge from "@/components/common/Badge"
-import { LuFileInput, LuEye } from "react-icons/lu" 
+import StatusBadge from "@/components/common/StatusBadge" 
+import { formatDate, formatViCurrency } from "@/lib/server"
 
-type StockEntry = {
-  id: number
-  name: string
-  reason: string
-  date: string
-  total: number
-  status: string
-}
+// Modal Component
+import CreateStockEntryModal from "./components/CreateStockEntryModal"
 
-const MOCK_DATA: StockEntry[] = [
-  { id: 1, name: "PN001", reason: "Nhập hàng từ Samsung", date: "20/01/2026", total: 50000000, status: "completed" },
-  { id: 2, name: "PN002", reason: "Nhập hoàn trả khách lẻ", date: "21/01/2026", total: 12500000, status: "pending" },
-  { id: 3, name: "PN003", reason: "Nhập điều chuyển kho", date: "22/01/2026", total: 0, status: "cancelled" },
-]
+// Hooks & Types
+import { 
+  useStockEntriesQuery, 
+  StockEntryType, 
+  StockEntryStatus,
+  type StockEntry 
+} from "@/features/inventory"
+import { useFilterStorage } from "@/hooks/useFilterStorage"
 
 export default function StockEntriesPage() {
-  const [page, setPage] = useState(1)
-  const limit = 10
+  // 1. Quản lý Modal
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
 
+  // 2. Quản lý Filter & Pagination (Lưu vào URL để reload không mất trạng thái)
+  const { filters, updateFilters } = useFilterStorage({
+    storageKey: "STOCK_ENTRY_FILTERS",
+    defaultFilters: { page: 1, limit: 10 }
+  })
+
+  // 3. Lấy dữ liệu từ API
+  const { data, isLoading, isRefetching } = useStockEntriesQuery(filters)
+
+  // 4. Helper format loại phiếu hiển thị cho đẹp
+  const getTypeName = (type: StockEntryType) => {
+    switch (type) {
+      case StockEntryType.IMPORT: return "Nhập hàng mua"
+      case StockEntryType.RETURN: return "Nhập hoàn trả"
+      case StockEntryType.TRANSFER: return "Điều chuyển"
+      case StockEntryType.ADJUSTMENT: return "Cân bằng kho"
+      default: return type
+    }
+  }
+
+  // 5. Cấu hình cột cho bảng
   const columns: DataColumn<StockEntry>[] = useMemo(() => [
     {
       key: "action",
       label: "Hành động",
-      className: "w-[100px] text-center",
-      render: () => (
+      className: "w-[80px] text-center",
+      render: (_, row) => (
         <div className="flex justify-center">
           <SingleIconButton 
             icon={<LuEye size={18} />} 
             variant="primary"
             title="Xem chi tiết"
-            onClick={() => alert("Xem chi tiết phiếu")}
+            onClick={() => alert(`Tính năng xem chi tiết phiếu ${row.code} đang phát triển`)} 
           />
         </div>
       )
     },
     { 
       key: "code", 
-      label: "Tên phiếu nhập", 
-      render: (_, row) => <span className="font-bold text-primary">{row.name}</span> 
+      label: "Mã phiếu", 
+      className: "w-[150px] font-bold text-blue-700",
+      render: (_, row) => row.code 
     },
     { 
-      key: "reason", 
-      label: "Lý do nhập", 
-      render: (_, row) => <div>{row.reason}</div> 
+      key: "warehouse", 
+      label: "Kho nhập", 
+      className: "min-w-[180px]",
+      render: (_, row) => (
+        <div>
+          <div className="font-medium text-slate-800">{row.warehouse?.name || "---"}</div>
+          <div className="text-xs text-slate-500">{row.warehouse?.code}</div>
+        </div>
+      )
     },
     { 
-      key: "date", 
+      key: "type", 
+      label: "Loại phiếu", 
+      className: "w-[150px]",
+      render: (_, row) => <span className="text-slate-700">{getTypeName(row.type)}</span>
+    },
+    { 
+      key: "entryDate", 
       label: "Ngày nhập", 
-      render: (_, row) => <div>{row.date}</div> 
+      className: "w-[140px]",
+      render: (_, row) => <div>{formatDate(row.entryDate)}</div> 
     },
     { 
       key: "status", 
       label: "Trạng thái",
+      className: "w-[120px]",
       render: (_, row) => {
-        if (row.status === 'completed') return <Badge colorClasses="bg-green-100 text-green-700">Hoàn thành</Badge>
-        if (row.status === 'pending') return <Badge colorClasses="bg-yellow-100 text-yellow-700">Chờ xử lý</Badge>
-        return <Badge colorClasses="bg-gray-100 text-gray-700">Đã hủy</Badge>
+        // --- LOGIC MAP STATUS AN TOÀN ---
+        // Map status của BE sang variant có sẵn trong StatusBadge cũ
+        // active = xanh lá, pending = vàng, failed = đỏ
+        const variantMap: Record<string, "active" | "pending" | "failed"> = {
+           [StockEntryStatus.COMPLETED]: "active",
+           [StockEntryStatus.PENDING]: "pending",
+           [StockEntryStatus.CANCELLED]: "failed"
+        }
+        
+        // Map chữ hiển thị tiếng Việt
+        const labelMap: Record<string, string> = {
+            [StockEntryStatus.COMPLETED]: "Hoàn thành",
+            [StockEntryStatus.PENDING]: "Chờ xử lý",
+            [StockEntryStatus.CANCELLED]: "Đã hủy"
+        }
+
+        // Fallback an toàn nếu gặp status lạ
+        const variant = variantMap[row.status] || "pending"
+        const label = labelMap[row.status] || row.status
+
+        return <StatusBadge variant={variant} label={label} />
       }
     },
     { 
-      key: "total", 
+      key: "totalAmount", 
       label: "Tổng tiền", 
-      className: "text-right font-medium",
-      render: (_, row) => row.total.toLocaleString() + " đ" 
+      className: "text-right font-medium min-w-[150px]",
+      render: (_, row) => formatViCurrency(row.totalAmount)
     },
-  ], [page])
+  ], [])
 
   return (
-    <section>
+    <section className="h-full flex flex-col">
+      {/* HEADER */}
       <PageHeader 
         title="Quản lý phiếu nhập kho"
-        subTitle="Danh sách phiếu nhập hàng vào kho"
+        subTitle="Theo dõi lịch sử nhập hàng vào kho"
         icon={<LuFileInput size={24} className="text-primary"/>}
         actions={[
-             { label: "Tạo phiếu nhập", onClick: () => {} }
+             { 
+               label: "Tạo phiếu nhập", 
+               icon: <LuCirclePlus size={18}/>,
+               variant: "primary",
+               onClick: () => setIsCreateModalOpen(true) 
+             }
         ]}
       />
 
-      <div className="p-content">
-        <div className="bg-white rounded-lg border border-line">
+      {/* TABLE CONTENT */}
+      <div className="p-content mt-4 flex-1 min-h-0">
           <DataTable 
-            data={MOCK_DATA}
+            data={data?.data || []}
             columns={columns}
-            page={page}
-            limit={limit}
-            totalItems={MOCK_DATA.length}
-            onPageChange={setPage}
-            loading={false} 
+            loading={isLoading || isRefetching}
+            
+            // Pagination Real
+            page={data?.page || 1}
+            limit={data?.limit || 10}
+            totalItems={data?.total || 0}
+            onPageChange={(p) => updateFilters({ page: p })}
+            
+            emptyMessage="Chưa có phiếu nhập kho nào."
           />
-        </div>
       </div>
+
+      {/* MODAL */}
+      <CreateStockEntryModal 
+        isOpen={isCreateModalOpen} 
+        onClose={() => setIsCreateModalOpen(false)} 
+      />
     </section>
   )
 }

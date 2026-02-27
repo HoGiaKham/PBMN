@@ -208,4 +208,5 @@ export interface ShipmentMetadata {
   configId?: string; // ID cấu hình tích hợp
   configName?: string; // Tên cấu hình (để hiển thị)
   shopId?: string; // ID shop (GHN, GHTK, etc)
+  warehouseId?: string; // ID kho
 }

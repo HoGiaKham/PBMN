@@ -14,6 +14,9 @@ import { useOrderShipmentContext } from "../../context/OrderShipmentContext"
 import type { OrderShipmentFormData } from "../../schemas/order-shipment.schema"
 import { GHNConfigSection, GHTKConfigSection, VTPConfigSection } from "../provider-configs"
 import SelectedShippingProviderDisplay from "./SelectedShippingProviderDisplay"
+import { useWarehousesQuery } from "@/features/inventory/queries/useWarehousesQuery"
+import DefaultSelectDropdown from "@/components/common/form/dropdown/DefaultSelectDropdown"
+import { WarehouseStatus } from "@/features/inventory/types/warehouse.types"
 
 /**
  * Section quản lý shipping config và shops
@@ -29,6 +32,23 @@ const ShippingConfigSection = memo(() => {
 
   const configId = watch("configId")
   const shippingProviderFormValue = watch("shippingProvider")
+  const warehouseId = watch("warehouseId")
+  const savedWarehouseId = (order?.currentShipment?.metadata as any)?.warehouseId;
+
+  useEffect(() => {
+    if (savedWarehouseId && !warehouseId) {
+      setValue("warehouseId", savedWarehouseId, { shouldValidate: true });
+    }
+  }, [savedWarehouseId, warehouseId, setValue]);
+  const { data: warehouseData, isLoading: loadingWarehouses } = useWarehousesQuery({
+    page: 1,
+    limit: 100,
+    status: WarehouseStatus.ACTIVE,
+  })
+
+  const warehouseOptions = useMemo(() => 
+    warehouseData?.data?.map((w: any) => ({ label: w.name, value: w.id })) || [], 
+  [warehouseData])
 
   // Lấy shipment status và shippingProvider từ context
   const shipmentStatus = order?.currentShipment?.status
@@ -78,6 +98,28 @@ const ShippingConfigSection = memo(() => {
 
   return (
     <section className="p-4 space-y-3 border-b border-line">
+      <div className="bg-slate-50 p-3 rounded border border-line mb-3">
+          <label className="text-sm font-medium text-slate-700 mb-1 block">
+              Kho xuất hàng <span className="text-red-500">*</span>
+          </label>
+          {loadingWarehouses ? (
+              <div className="text-xs text-slate-500">Đang tải danh sách kho...</div>
+          ) : (
+              <DefaultSelectDropdown 
+                  options={warehouseOptions}
+                  value={warehouseId}
+                  onChange={(opt) => setValue("warehouseId", opt?.value || "", { shouldValidate: true })}
+                  getLabel={(opt) => opt.label}
+                  getValue={(opt) => opt.value}
+                  placeholder="-- Chọn kho xuất hàng --"
+                  buttonClassName="w-full bg-white"
+                  disabled={!canUpdateProvider}
+              />
+          )}
+          {errors.warehouseId && (
+            <p className="text-xs text-red-600 mt-1">{errors.warehouseId.message}</p>
+          )}
+      </div>
       <div className="space-y-4">
         {/* Config Selection - Readonly when update mode và không phải DRAFT */}
         <div>
